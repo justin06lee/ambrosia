@@ -11,8 +11,11 @@ import Files
 // ground; hairlines between tabs that aren't in front; names in 11,
 // centered; a disc 28 across at the right end with a plus, for a new tab.
 // The pointer over a tab brings a close button to its left end. A tab is
-// dragged along the bar to another place; a file held over a tab brings
-// that tab forward, and dropped on it goes to its folder.
+// dragged along the bar to another place, or off it: let go over another
+// window's toolbar or tab bar it becomes a tab there, anywhere else a
+// window of its own (the system's drag and drop carries it, as text: see
+// FinderWindow.tabAsText). A file held over a tab brings that tab forward,
+// and dropped on it goes to its folder.
 Item {
     id: bar
 
@@ -174,6 +177,14 @@ Item {
                     look(mouse.x, mouse.y);
                     return;
                 }
+                // Pulled off the bar: the system's drag takes it from here.
+                if (bar.count > 1 && (mouse.y < -24 || mouse.y > trough.height + 24)) {
+                    const at = held;
+                    held = -1;
+                    dragged = false;
+                    Qt.callLater(() => carrier.carry(at));
+                    return;
+                }
                 if (Math.abs(mouse.x - from) > 8)
                     dragged = true;
                 if (!dragged)
@@ -193,6 +204,67 @@ Item {
                 held = -1;
                 dragged = false;
                 closing = false;
+            }
+        }
+
+        // A tab on its way to another window, or to one of its own.
+        Rectangle {
+            id: carrier
+
+            property int at: -1
+            property string text: ""
+            readonly property var finder: bar.finder
+
+            function carry(tab) {
+                if (at >= 0 || tab < 0 || tab >= bar.count)
+                    return;
+                at = tab;
+                text = bar.finder.tabAsText(tab);
+                name.text = bar.names[tab];
+                // Its picture under the pointer: the tab as the bar draws it.
+                grabToImage(result => {
+                    Drag.imageSource = result.url;
+                    Drag.active = true;
+                });
+            }
+
+            // Behind the trough, where only the grab sees it.
+            z: -1
+            width: Math.min(180, Math.max(90, trough.share))
+            height: 24
+            radius: 12
+            color: Finder.tabFront
+            border.width: 0.5
+            border.color: Finder.tabRim
+
+            Label {
+                id: name
+                anchors.centerIn: parent
+                width: parent.width - 24
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                style: Theme.text.caption
+                color: Theme.color.label.primary
+            }
+
+            Drag.dragType: Drag.Automatic
+            Drag.supportedActions: Qt.MoveAction | Qt.CopyAction
+            Drag.proposedAction: Qt.MoveAction
+            Drag.hotSpot: Qt.point(width / 2, height / 2)
+            Drag.mimeData: ({ "application/x-ambrosia-files-tab": text })
+            // Moved: another window has it. Copied: let go over this
+            // window's own bar, where it stays. Otherwise nothing took
+            // it, and it gets a window.
+            Drag.onDragFinished: (action) => {
+                const tab = at;
+                at = -1;
+                Drag.active = false;
+                if (tab < 0 || tab >= bar.count)
+                    return;
+                if (action === Qt.MoveAction)
+                    bar.finder.closeTab(tab);
+                else if (action !== Qt.CopyAction)
+                    bar.finder.tabToWindow(tab);
             }
         }
 

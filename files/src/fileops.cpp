@@ -27,6 +27,14 @@
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QGuiApplication>
+#include <QHash>
+#include <QImage>
+#include <QImageReader>
+#include <QImageWriter>
+#include <QPageSize>
+#include <QPainter>
+#include <QPdfWriter>
+#include <QTransform>
 #include <QMimeData>
 #include <QProcess>
 #include <QPushButton>
@@ -39,7 +47,12 @@
 #include <algorithm>
 #include <cmath>
 
+#include <cerrno>
+#include <cstdio>
+#include <cstring>
+
 #include <sys/stat.h>
+#include <sys/xattr.h>
 
 using KIO::FileUndoManager;
 
@@ -513,6 +526,176 @@ int FileOps::compress(const QList<QUrl> &urls)
         Q_EMIT finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(to)} : QList<QUrl>(), ok);
     });
     job->start();
+    return id;
+}
+
+namespace {
+
+// What a picture's file is written as, by its name; empty for a kind the
+// quick actions leave alone.
+QByteArray pictureFormat(const QString &path)
+{
+    static const QHash<QString, QByteArray> known = {{QStringLiteral("jpg"), "jpeg"}, {QStringLiteral("jpeg"), "jpeg"},
+                                                     {QStringLiteral("png"), "png"},  {QStringLiteral("tif"), "tiff"},
+                                                     {QStringLiteral("tiff"), "tiff"}, {QStringLiteral("bmp"), "bmp"},
+                                                     {QStringLiteral("webp"), "webp"}};
+    static const QList<QByteArray> writable = QImageWriter::supportedImageFormats();
+    const QByteArray format = known.value(QFileInfo(path).suffix().toLower());
+    return writable.contains(format) ? format : QByteArray();
+}
+
+// The picture at path a quarter turn to the left, in its place.
+bool turnLeft(const QString &path, const QByteArray &format, QString *why)
+{
+    const QFileInfo info(path);
+    const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName() + QStringLiteral(".turning");
+    bool ok = false;
+    if (format == "jpeg") {
+        // The compressed blocks turned as they are, nothing decoded and
+        // the camera's notes kept. A picture whose sides aren't whole
+        // blocks can't be turned so to its last pixel (jpegtran would
+        // trim up to fifteen off an edge): that one is read and written
+        // again like the other kinds, whole, at a high quality.
+        QFile::remove(made);
+        ok = QProcess::execute(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QStringLiteral("270"), QStringLiteral("-copy"), QStringLiteral("all"),
+                                                             QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path}) == 0
+            && QFileInfo(made).size() > 0;
+    }
+    if (!ok) {
+        QImageReader reader(path);
+        reader.setAutoTransform(true);
+        const QImage picture = reader.read();
+        if (picture.isNull()) {
+            *why = reader.errorString();
+            return false;
+        }
+        QFile::remove(made);
+        QImageWriter writer(made, format);
+        if (format == "jpeg")
+            writer.setQuality(95);
+        if (!writer.write(picture.transformed(QTransform().rotate(-90)))) {
+            *why = writer.errorString();
+            QFile::remove(made);
+            return false;
+        }
+    }
+    // In the old one's place, with its permissions and its tags.
+    const QStringList tags = Tags::read(path);
+    QFile::setPermissions(made, info.permissions());
+    if (std::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) != 0) {
+        *why = QString::fromLocal8Bit(strerror(errno));
+        QFile::remove(made);
+        return false;
+    }
+    if (!tags.isEmpty()) {
+        const QByteArray value = tags.join(QLatin1Char(',')).toUtf8();
+        setxattr(QFile::encodeName(path).constData(), "user.xdg.tags", value.constData(), value.size(), 0);
+    }
+    return true;
+}
+
+}
+
+bool FileOps::pictures(const QList<QUrl> &urls) const
+{
+    if (urls.isEmpty())
+        return false;
+    for (const QUrl &url : urls) {
+        if (!url.isLocalFile())
+            return false;
+        const QFileInfo info(url.toLocalFile());
+        if (!info.isFile() || !info.isWritable() || pictureFormat(info.filePath()).isEmpty())
+            return false;
+    }
+    return true;
+}
+
+int FileOps::rotateLeft(const QList<QUrl> &urls)
+{
+    if (!pictures(urls))
+        return -1;
+    const int id = ++m_next;
+    (void)QtConcurrent::run([this, id, urls] {
+        QList<QUrl> done;
+        QString failed, why;
+        for (const QUrl &url : urls) {
+            const QString path = url.toLocalFile();
+            if (turnLeft(path, pictureFormat(path), &why))
+                done << url;
+            else if (failed.isEmpty())
+                failed = QFileInfo(path).fileName();
+        }
+        QMetaObject::invokeMethod(this, [this, id, done, failed, why] {
+            if (!failed.isEmpty())
+                alert(QStringLiteral("“%1” couldn’t be rotated.").arg(failed), why);
+            Q_EMIT finished(id, done, failed.isEmpty());
+        }, Qt::QueuedConnection);
+    });
+    return id;
+}
+
+int FileOps::createPdf(const QList<QUrl> &urls)
+{
+    if (!pictures(urls))
+        return -1;
+    const QFileInfo first(urls.first().toLocalFile());
+    const QDir dir(first.absolutePath());
+    const QString stem = first.completeBaseName();
+    QString name = stem + QStringLiteral(".pdf");
+    for (int n = 2; dir.exists(name); ++n)
+        name = QStringLiteral("%1 %2.pdf").arg(stem).arg(n);
+    const QString to = dir.filePath(name);
+    const int id = ++m_next;
+    (void)QtConcurrent::run([this, id, urls, to] {
+        // Under a hidden name until it is whole.
+        const QString made = QFileInfo(to).absolutePath() + QStringLiteral("/.") + QFileInfo(to).fileName() + QStringLiteral(".making");
+        QString why;
+        {
+            QPdfWriter writer(made);
+            writer.setCreator(QStringLiteral("Files"));
+            writer.setResolution(72);
+            writer.setPageMargins(QMarginsF(0, 0, 0, 0));
+            QPainter painter;
+            bool begun = false;
+            for (const QUrl &url : urls) {
+                QImageReader reader(url.toLocalFile());
+                reader.setAutoTransform(true);
+                const QImage picture = reader.read();
+                if (picture.isNull()) {
+                    why = QStringLiteral("“%1”: %2").arg(QFileInfo(url.toLocalFile()).fileName(), reader.errorString());
+                    break;
+                }
+                // A page the picture's own size: its pixels by the
+                // resolution it names, a point a pixel when it names none.
+                const qreal perInch = picture.dotsPerMeterX() * 0.0254;
+                const qreal scale = perInch >= 71 && perInch <= 1200 ? 72.0 / perInch : 1.0;
+                writer.setPageSize(QPageSize(QSizeF(picture.width() * scale, picture.height() * scale), QPageSize::Point));
+                writer.setPageMargins(QMarginsF(0, 0, 0, 0));
+                if (!begun) {
+                    if (!painter.begin(&writer)) {
+                        why = QStringLiteral("The PDF couldn’t be written.");
+                        break;
+                    }
+                    begun = true;
+                } else {
+                    writer.newPage();
+                }
+                painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), picture);
+            }
+            if (begun)
+                painter.end();
+            else if (why.isEmpty())
+                why = QStringLiteral("The PDF couldn’t be written.");
+        }
+        const bool ok = why.isEmpty() && std::rename(QFile::encodeName(made).constData(), QFile::encodeName(to).constData()) == 0;
+        if (!ok)
+            QFile::remove(made);
+        QMetaObject::invokeMethod(this, [this, id, to, ok, why] {
+            if (!ok)
+                alert(QStringLiteral("The PDF couldn’t be created."), why);
+            Q_EMIT finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(to)} : QList<QUrl>(), ok);
+        }, Qt::QueuedConnection);
+    });
     return id;
 }
 

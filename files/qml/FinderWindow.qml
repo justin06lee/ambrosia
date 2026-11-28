@@ -160,6 +160,43 @@ Window {
         App.openWindow(tabUrl(at));
         closeTab(at);
     }
+    // A tab as text, for another window to take (a tab dragged off the
+    // bar onto another window's, Merge All Windows): what is kept of one
+    // for next time, its folder and how it is shown.
+    function tabAsText(at) {
+        const tab = tabsNow()[at];
+        const to = keptUrl(tab);
+        return JSON.stringify({ url: to.toString(), view: tab.view, columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString() });
+    }
+    // Takes such a tab in at a place (the end when none is given), and
+    // shows it unless told not to.
+    function addTab(text, at, behind) {
+        let tab;
+        try { tab = JSON.parse(text); } catch (e) { return false; }
+        if (!tab || !tab.url)
+            return false;
+        const to = Qt.url(tab.url);
+        const all = tabsNow();
+        const where = at === undefined || at < 0 ? all.length : Math.min(at, all.length);
+        all.splice(where, 0, { key: ++tabKeys, url: to, view: tab.view || view, history: [to], historyIndex: 0,
+                               columnRoot: Qt.url(tab.columnRoot || tab.url), name: nameFor(to), picked: [] });
+        tabs = all;
+        if (where <= tabAt)
+            tabAt += 1;
+        if (!behind)
+            showTab(where);
+        return true;
+    }
+    // Window ▸ Merge All Windows: every other window's tabs after this
+    // one's, in the order the windows were opened, and those windows gone.
+    function mergeAllWindows() {
+        for (const other of App.otherWindows(win)) {
+            const count = other.tabs.length;
+            for (let i = 0; i < count; ++i)
+                addTab(other.tabAsText(i), -1, true);
+            other.shut();
+        }
+    }
     function tabMenu(at, x, y) {
         shortcuts.urls = [];
         shortcuts.colorOf = "";
@@ -253,7 +290,10 @@ Window {
     // act on, or else the first selected; and its roles (name, kind,
     // sizeText, …), read again whenever the selection is set again.
     readonly property int shownRow: selected[current] ? current : hasSelection ? Number(Object.keys(selected)[0]) : -1
-    readonly property var shownInfo: shownRow >= 0 && selected ? folder.infoAt(shownRow) : ({})
+    // Read again when the folder says the item changed (written to: a
+    // picture turned by the preview's button).
+    property int shownRevision: 0
+    readonly property var shownInfo: (shownRevision, shownRow >= 0 && selected ? folder.infoAt(shownRow) : ({}))
     // Where New Folder, Paste and renaming work: folders on this computer.
     readonly property bool local: url.toString().startsWith("file:")
     readonly property bool inTrash: url.toString().startsWith("trash:")
@@ -741,6 +781,23 @@ Window {
         if (hasSelection && local)
             run(FileOps.compress(selectedUrls()), { select: true });
     }
+    // Finder's Quick Actions, for pictures: the shortcut menu's, and the
+    // buttons under a preview (QuickActions.qml), which say which item.
+    function rotateLeft(urls) {
+        run(FileOps.rotateLeft(urls ?? selectedUrls()), {});
+    }
+    function createPdf(urls) {
+        run(FileOps.createPdf(urls ?? selectedUrls()), { select: true });
+    }
+    function quickActionsMenu(item, x, y) {
+        shortcuts.urls = [];
+        shortcuts.colorOf = "";
+        shortcuts.items = [
+            { text: "Rotate Left", run: () => rotateLeft([item]) },
+            { text: "Create PDF", run: () => createPdf([item]) },
+        ];
+        shortcuts.openAt(x, y);
+    }
     // Finder's Sort By: names and kinds from A, dates and sizes from the
     // newest and the largest.
     readonly property var sortings: [["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
@@ -1031,6 +1088,12 @@ Window {
             { separator: true },
             { tags: true },
             { text: "Tags…", run: () => { tagEditor.urls = selectedUrls(); tagEditor.openAt(x, y); } },
+        ] : [], localItems && !inTrash && FileOps.pictures(selectedUrls()) ? [
+            { separator: true },
+            { text: "Quick Actions", submenu: () => [
+                { text: "Rotate Left", run: () => rotateLeft() },
+                { text: "Create PDF", run: () => createPdf() },
+            ] },
         ] : []));
         shortcuts.urls = row >= 0 ? selectedUrls() : [];
         shortcuts.colorOf = "";
@@ -1095,6 +1158,10 @@ Window {
     FolderModel {
         id: folder
         url: win.url
+        onDataChanged: (from, to, roles) => {
+            if (roles.length === 0 && win.shownRow >= from.row && win.shownRow <= to.row)
+                win.shownRevision += 1;
+        }
         onLoaded: {
             if (win.reselect !== "") {
                 const row = indexOf(win.reselect);
@@ -1352,6 +1419,27 @@ Window {
                 x: win.sidebarShown ? Finder.toolbarGap : bareLights.x + bareLights.width + 14
                 width: parent.width - x
                 finder: win
+            }
+
+            // A tab dragged off another window's bar (TabBar.qml's carrier)
+            // and let go over this one's toolbar or tab bar: a tab here,
+            // after the others. One of this window's own stays where it was.
+            DropArea {
+                width: parent.width
+                height: Finder.tabTop + win.tabStrip
+                enabled: !win.isPanel
+                keys: ["application/x-ambrosia-files-tab"]
+                onEntered: (drag) => drag.accept(drag.source?.finder === win ? Qt.CopyAction : Qt.MoveAction)
+                onDropped: (drop) => {
+                    if (drop.source?.finder === win) {
+                        drop.accept(Qt.CopyAction);
+                        return;
+                    }
+                    const taken = win.addTab(drop.getDataAsString("application/x-ambrosia-files-tab"));
+                    drop.accept(taken ? Qt.MoveAction : Qt.IgnoreAction);
+                    if (taken)
+                        win.requestActivate();
+                }
             }
 
             Label {

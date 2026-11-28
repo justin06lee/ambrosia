@@ -13,7 +13,12 @@ Item {
     readonly property var info: finder.shownInfo
     readonly property bool one: finder.selectedCount === 1
     // Read again whenever the selection is set again, as after a rename.
-    readonly property var times: finder.shownRow >= 0 && finder.selected ? finder.model.timesAt(finder.shownRow) : ({})
+    readonly property var times: (finder.shownRevision, finder.shownRow >= 0 && finder.selected ? finder.model.timesAt(finder.shownRow) : ({}))
+    // The item was written to (a picture turned): what was read of it is old.
+    Connections {
+        target: preview.finder
+        function onShownRevisionChanged() { fileInfo.refresh() }
+    }
     readonly property var dates: [["Created", times.created], ["Modified", times.modified]]
     // Only while the pane shows: hidden, its field would take the keyboard
     // from the view's own and close it.
@@ -105,6 +110,8 @@ Item {
             width: parent.width
             name: preview.info.name ?? ""
             picture: fileInfo.preview === "image"
+            item: preview.info.url ?? ""
+            finder: preview.finder
         }
     }
 }

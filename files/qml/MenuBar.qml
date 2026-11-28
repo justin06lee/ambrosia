@@ -184,5 +184,6 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Show Previous Tab"; shortcut: "Ctrl+PgUp"; enabled: bar.finder.tabs.length > 1; onTriggered: bar.finder.act("previousTab", () => bar.finder.stepTab(-1)) }
         Platform.MenuItem { text: "Show Next Tab"; shortcut: "Ctrl+PgDown"; enabled: bar.finder.tabs.length > 1; onTriggered: bar.finder.act("nextTab", () => bar.finder.stepTab(1)) }
         Platform.MenuItem { text: "Move Tab to New Window"; enabled: bar.finder.tabs.length > 1; onTriggered: bar.finder.tabToWindow(bar.finder.tabAt) }
+        Platform.MenuItem { text: "Merge All Windows"; enabled: App.windowCount > 1; onTriggered: bar.finder.mergeAllWindows() }
     }
 }

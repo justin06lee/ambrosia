@@ -1,4 +1,5 @@
 #include "tags.h"
+#include "app.h"
 #include "index.h"
 
 #include <QDir>
@@ -8,6 +9,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlEngine>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 
@@ -53,10 +55,14 @@ void Tags::load()
               {QStringLiteral("Yellow"), QStringLiteral("yellow")}, {QStringLiteral("Green"), QStringLiteral("green")},
               {QStringLiteral("Blue"), QStringLiteral("blue")},     {QStringLiteral("Purple"), QStringLiteral("purple")},
               {QStringLiteral("Gray"), QStringLiteral("gray")}};
+    m_favorites.clear();
+    for (const Tag &tag : std::as_const(m_tags))
+        m_favorites << tag.name;
     QFile file(storePath());
     if (!file.open(QIODevice::ReadOnly))
         return;
-    const QJsonArray list = QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("tags")).toArray();
+    const QJsonObject store = QJsonDocument::fromJson(file.readAll()).object();
+    const QJsonArray list = store.value(QStringLiteral("tags")).toArray();
     if (list.isEmpty())
         return;
     m_tags.clear();
@@ -64,19 +70,36 @@ void Tags::load()
         const QJsonObject tag = value.toObject();
         const QString name = tag.value(QStringLiteral("name")).toString().trimmed();
         if (!name.isEmpty())
-            m_tags.append({name, tag.value(QStringLiteral("color")).toString()});
+            m_tags.append({name, tag.value(QStringLiteral("color")).toString(), tag.value(QStringLiteral("hidden")).toBool()});
+    }
+    // A store from before there were favorites: the first seven with a
+    // color, which is what the menus showed then.
+    m_favorites.clear();
+    if (store.contains(QStringLiteral("favorites"))) {
+        for (const QJsonValue &name : store.value(QStringLiteral("favorites")).toArray())
+            m_favorites << name.toString();
+    } else {
+        for (const Tag &tag : std::as_const(m_tags))
+            if (!tag.color.isEmpty() && m_favorites.size() < 7)
+                m_favorites << tag.name;
     }
 }
 
 void Tags::save() const
 {
     QJsonArray list;
-    for (const Tag &tag : m_tags)
-        list.append(QJsonObject{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}});
+    for (const Tag &tag : m_tags) {
+        QJsonObject each{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}};
+        if (tag.hidden)
+            each.insert(QStringLiteral("hidden"), true);
+        list.append(each);
+    }
     QDir().mkpath(QFileInfo(storePath()).absolutePath());
     QSaveFile file(storePath());
     if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(QJsonObject{{QStringLiteral("tags"), list}}).toJson());
+        file.write(QJsonDocument(QJsonObject{{QStringLiteral("tags"), list},
+                                             {QStringLiteral("favorites"), QJsonArray::fromStringList(m_favorites)}})
+                       .toJson());
         file.commit();
     }
 }
@@ -85,8 +108,85 @@ QVariantList Tags::all() const
 {
     QVariantList list;
     for (const Tag &tag : m_tags)
-        list << QVariantMap{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}};
+        list << QVariantMap{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}, {QStringLiteral("hidden"), tag.hidden}};
     return list;
+}
+
+QVariantList Tags::favorites() const
+{
+    QVariantList list;
+    for (const QString &name : m_favorites)
+        for (const Tag &tag : m_tags)
+            if (tag.name == name) {
+                list << QVariantMap{{QStringLiteral("name"), tag.name}, {QStringLiteral("color"), tag.color}};
+                break;
+            }
+    return list;
+}
+
+QString Tags::create()
+{
+    const QString base = QStringLiteral("Untitled Tag");
+    QString name = base;
+    for (int n = 2; std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name.compare(name, Qt::CaseInsensitive) == 0; }); ++n)
+        name = base + QLatin1Char(' ') + QString::number(n);
+    m_tags.append({name, QString()});
+    save();
+    Q_EMIT listChanged();
+    return name;
+}
+
+void Tags::setShown(const QString &name, bool shown)
+{
+    for (Tag &tag : m_tags)
+        if (tag.name == name) {
+            if (tag.hidden == !shown)
+                return;
+            tag.hidden = !shown;
+            save();
+            Q_EMIT listChanged();
+            return;
+        }
+}
+
+void Tags::move(int from, int to)
+{
+    if (from < 0 || from >= m_tags.size())
+        return;
+    to = std::clamp(to, 0, int(m_tags.size()) - 1);
+    if (to == from)
+        return;
+    m_tags.move(from, to);
+    save();
+    Q_EMIT listChanged();
+}
+
+void Tags::askRemove(const QString &name)
+{
+    if (std::none_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name == name; }))
+        return;
+    const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), QStringLiteral("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
+                                  QVariantMap{{QStringLiteral("text"), QStringLiteral("Delete Tag")}, {QStringLiteral("role"), QStringLiteral("delete")}, {QStringLiteral("primary"), true}}};
+    App::tell({{QStringLiteral("heading"), QStringLiteral("Are you sure you want to delete the tag “%1”?").arg(name)},
+               {QStringLiteral("detail"), QStringLiteral("Deleting a tag removes it from every item it is attached to.")},
+               {QStringLiteral("buttons"), buttons}},
+              [this, name](const QString &role, const QString &) {
+                  if (role == QLatin1String("delete"))
+                      removeTag(name);
+              });
+}
+
+void Tags::setFavorites(const QStringList &names)
+{
+    QStringList favorites;
+    for (const QString &name : names)
+        if (!favorites.contains(name) && std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name == name; }))
+            favorites << name;
+    if (favorites == m_favorites)
+        return;
+    m_favorites = favorites;
+    save();
+    Q_EMIT listChanged();
 }
 
 QStringList Tags::read(const QString &path)
@@ -269,6 +369,7 @@ bool Tags::rename(const QString &name, const QString &given)
         return false;
     retag(name, to);
     tag->name = to;
+    m_favorites.replaceInStrings(QRegularExpression(QLatin1Char('^') + QRegularExpression::escape(name) + QLatin1Char('$')), to);
     save();
     Q_EMIT listChanged();
     return true;
@@ -281,6 +382,7 @@ void Tags::removeTag(const QString &name)
         return;
     retag(name, QString());
     m_tags.erase(at);
+    m_favorites.removeAll(name);
     save();
     Q_EMIT listChanged();
 }

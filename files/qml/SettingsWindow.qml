@@ -3,10 +3,10 @@ import Ambrosia
 import Files
 
 // Files' Settings (Finder Settings on a Mac), from the Files menu or ⌘,:
-// the kit's Settings window with three tabs, laid out as macOS 27's Finder
+// the kit's Settings window with four tabs, laid out as macOS 27's Finder
 // Settings is. Only what Files really does is here: no desktop items, no
-// tabs in windows, no Tags tab yet. Each control sets Prefs, which every
-// window reads live.
+// tabs in windows. Each control sets Prefs (the Tags tab: Tags), which
+// every window reads live.
 PreferencesWindow {
     id: settings
 
@@ -15,6 +15,7 @@ PreferencesWindow {
     onCurrentChanged: Prefs.tab = current
     tabs: [
         { title: "General", glyph: "gear", page: general },
+        { title: "Tags", glyph: { stroke: "M4 5.5a1.5 1.5 0 0 1 1.5-1.5h5.9a1.5 1.5 0 0 1 1.06.44l7.1 7.1a1.5 1.5 0 0 1 0 2.12l-5.9 5.9a1.5 1.5 0 0 1-2.12 0l-7.1-7.1A1.5 1.5 0 0 1 4 11.4z", fill: "M7.1 8.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" }, page: tags },
         { title: "Sidebar", glyph: "sidebar", page: sidebar },
         { title: "Advanced", glyph: "gears", page: advanced },
     ]
@@ -49,6 +50,506 @@ PreferencesWindow {
                 ]
                 current: Prefs.newWindow
                 onChosen: (value) => Prefs.newWindow = value
+            }
+        }
+    }
+
+    // Tags, measured from macOS 27's (2026-11-27, Dark): the tags in a
+    // box of rows 20 tall (a dot, the name, a checkbox for the sidebar),
+    // + and − under it, the well of favorite tags (the dots a shortcut
+    // menu offers), and the switch for folders in their tag's color.
+    // A row is chosen by a click; its name is typed over after a second
+    // click or a double one, its dot opens the colors, and it is dragged
+    // to another place in the list or into the well. A dot dragged out
+    // of the well is a favorite no more.
+    Component {
+        id: tags
+
+        Item {
+            id: page
+
+            implicitHeight: 503
+            focus: true
+
+            readonly property bool dark: settings.dark
+            readonly property var all: Tags.all
+            readonly property var favorites: Tags.favorites
+            // By name: the row chosen, the one being renamed, the one
+            // whose colors are open.
+            property string chosen: ""
+            property string editing: ""
+            property string coloring: ""
+            property real coloringY: 0
+            // The tag being dragged ({ name, color, from, index }) and
+            // where the pointer has it, in the page.
+            property var carried: null
+            property point carriedAt
+
+            function fill(color) { return Finder.tagFill[color] ?? "transparent" }
+            function rim(color) { return Finder.tagRim[color] ?? settings.colors.label.secondary }
+            function has(name) { return all.some(tag => tag.name === name) }
+            // Between which rows a dragged tag would land (0 … count).
+            function gapAt(y) {
+                return Math.max(0, Math.min(all.length, Math.round((y - box.y + flick.contentY) / 20)));
+            }
+            readonly property bool overWell: carried !== null && carriedAt.x >= well.x && carriedAt.x <= well.x + well.width
+                && carriedAt.y >= well.y - 6 && carriedAt.y <= well.y + well.height + 6
+            readonly property bool overList: carried !== null && !overWell && carriedAt.x >= box.x && carriedAt.x <= box.x + box.width
+                && carriedAt.y >= box.y - 10 && carriedAt.y <= box.y + box.height + 10
+            function dropped() {
+                const tag = carried;
+                if (!tag) return;
+                const names = favorites.map(each => each.name).filter(name => name !== tag.name);
+                if (overWell) {
+                    // Among the dots, by where it was let go; seven fit.
+                    const first = well.x + well.width / 2 - names.length * 16;
+                    const at = Math.max(0, Math.min(names.length, Math.round((carriedAt.x - first) / 32)));
+                    names.splice(at, 0, tag.name);
+                    Tags.setFavorites(names.slice(0, 7));
+                } else if (tag.from === "well") {
+                    Tags.setFavorites(names);
+                } else if (overList) {
+                    const gap = gapAt(carriedAt.y);
+                    Tags.move(tag.index, gap > tag.index ? gap - 1 : gap);
+                }
+                carried = null;
+            }
+            function rename(name, text) {
+                const to = text.trim().replace(/,/g, " ");
+                editing = "";
+                if (to !== "" && to !== name && Tags.rename(name, to))
+                    chosen = to;
+                page.forceActiveFocus();
+            }
+            function add() {
+                const name = Tags.create();
+                chosen = name;
+                editing = name;
+                Qt.callLater(() => flick.contentY = Math.max(0, flick.contentHeight - flick.height));
+            }
+
+            Keys.onPressed: (event) => {
+                if (chosen === "" || editing !== "") return;
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    editing = chosen;
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) {
+                    Tags.askRemove(chosen);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+                    const at = all.findIndex(tag => tag.name === chosen) + (event.key === Qt.Key_Up ? -1 : 1);
+                    if (at >= 0 && at < all.length) chosen = all[at].name;
+                    event.accepted = true;
+                }
+            }
+
+            Line { x: 28; mid: 28.5; text: "Show these tags in the sidebar:" }
+
+            Rectangle {
+                id: box
+                x: 20.5
+                y: 38.5
+                width: 336
+                height: 249.5
+                color: "transparent"
+                border.width: 1
+                border.color: page.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.16)
+
+                Flickable {
+                    id: flick
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    clip: true
+                    contentHeight: Math.max(height, page.all.length * 20)
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    // A click under the last row lets go of the row chosen.
+                    MouseArea {
+                        width: flick.width
+                        height: flick.contentHeight
+                        onPressed: {
+                            if (page.editing === "") page.chosen = "";
+                            page.forceActiveFocus();
+                        }
+                    }
+                    // The stripes go on under the last tag, as the Mac's do.
+                    Repeater {
+                        model: Math.ceil(flick.contentHeight / 20)
+
+                        Rectangle {
+                            required property int index
+                            y: index * 20
+                            width: flick.width
+                            height: 20
+                            visible: index % 2 === 1
+                            color: page.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.04)
+                        }
+                    }
+                    Repeater {
+                        model: page.all
+
+                        Rectangle {
+                            id: row
+
+                            required property var modelData
+                            required property int index
+                            readonly property string name: modelData.name
+                            readonly property bool picked: page.chosen === name
+                            readonly property bool lit: picked && settings.active && page.editing !== name
+
+                            y: index * 20
+                            width: flick.width
+                            height: 20
+                            color: !picked ? "transparent" : settings.active ? Theme.accent.bg
+                                 : page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+
+                            Rectangle {
+                                x: 13.5
+                                y: 4
+                                width: 12
+                                height: 12
+                                radius: 6
+                                color: page.fill(row.modelData.color)
+                                border.width: 1
+                                border.color: row.lit && row.modelData.color === "" ? Theme.accent.fg : page.rim(row.modelData.color)
+                            }
+                            Text {
+                                x: 33.5
+                                width: 262
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: page.editing !== row.name
+                                text: row.name
+                                elide: Text.ElideRight
+                                color: row.lit ? Theme.accent.fg : settings.colors.label.primary
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                id: grip
+                                width: 300
+                                height: parent.height
+                                preventStealing: true
+                                property real fromX
+                                property real fromY
+                                // Chosen before this press: a second click types over the name.
+                                property bool wasPicked: false
+                                onPressed: (mouse) => {
+                                    fromX = mouse.x;
+                                    fromY = mouse.y;
+                                    wasPicked = row.picked;
+                                    page.chosen = row.name;
+                                    page.coloring = "";
+                                    page.forceActiveFocus();
+                                }
+                                onPositionChanged: (mouse) => {
+                                    if (!pressed) return;
+                                    if (page.carried === null && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 5)
+                                        page.carried = { name: row.name, color: row.modelData.color, from: "list", index: row.index };
+                                    if (page.carried !== null)
+                                        page.carriedAt = grip.mapToItem(page, mouse.x, mouse.y);
+                                }
+                                onReleased: (mouse) => {
+                                    if (page.carried !== null) {
+                                        page.dropped();
+                                    } else if (mouse.x < 30) {
+                                        page.coloringY = row.mapToItem(page, 0, 0).y;
+                                        page.coloring = row.name;
+                                    } else if (wasPicked) {
+                                        page.editing = row.name;
+                                    }
+                                }
+                                onCanceled: page.carried = null
+                                onDoubleClicked: (mouse) => { if (mouse.x >= 30) page.editing = row.name }
+                            }
+                            PrefCheck {
+                                x: 305.5
+                                y: 3
+                                box: 14
+                                checked: !row.modelData.hidden
+                                Accessible.name: row.name
+                                onToggled: Tags.setShown(row.name, row.modelData.hidden)
+                            }
+                            Loader {
+                                active: page.editing === row.name
+                                x: 30
+                                y: -1
+                                sourceComponent: Rectangle {
+                                    width: 268
+                                    height: 22
+                                    radius: 4
+                                    color: page.dark ? "#1e1e1e" : "#ffffff"
+                                    border.width: 2
+                                    border.color: Theme.accent.highlight
+
+                                    TextInput {
+                                        id: typed
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 4
+                                        anchors.rightMargin: 4
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        clip: true
+                                        text: row.name
+                                        color: settings.colors.label.primary
+                                        font.family: Theme.uiFont
+                                        font.pixelSize: 13
+                                        renderType: Text.NativeRendering
+                                        selectionColor: Theme.accent.bg
+                                        selectedTextColor: Theme.accent.fg
+                                        selectByMouse: true
+                                        property bool done: false
+                                        function end(take) {
+                                            if (done) return;
+                                            done = true;
+                                            if (take) page.rename(row.name, text);
+                                            else { page.editing = ""; page.forceActiveFocus(); }
+                                        }
+                                        Keys.onReturnPressed: end(true)
+                                        Keys.onEnterPressed: end(true)
+                                        Keys.onEscapePressed: end(false)
+                                        onActiveFocusChanged: if (!activeFocus) end(true)
+                                        Component.onCompleted: {
+                                            forceActiveFocus();
+                                            selectAll();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // Where a row being dragged would land.
+                    Rectangle {
+                        visible: page.overList && page.carried.from === "list"
+                        x: 8
+                        y: page.overList ? page.gapAt(page.carriedAt.y) * 20 - 1 : 0
+                        width: flick.width - 16
+                        height: 2
+                        radius: 1
+                        color: Theme.accent.bg
+                    }
+                }
+            }
+
+            // + and −.
+            Rectangle {
+                x: 20.5
+                y: 298
+                width: 47
+                height: 24
+                radius: 6
+                color: page.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.06)
+
+                Rectangle { x: 6; y: 11.4; width: 11; height: 1.3; radius: 0.65; color: settings.colors.label.primary }
+                Rectangle { x: 10.85; y: 6.5; width: 1.3; height: 11; radius: 0.65; color: settings.colors.label.primary }
+                Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14) }
+                Rectangle {
+                    x: 30; y: 11.4; width: 11; height: 1.3; radius: 0.65
+                    color: settings.colors.label.primary
+                    opacity: page.has(page.chosen) ? 1 : 0.3
+                }
+                MouseArea {
+                    width: 23.5
+                    height: parent.height
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Add"
+                    onClicked: page.add()
+                }
+                MouseArea {
+                    x: 24.5
+                    width: 22.5
+                    height: parent.height
+                    enabled: page.has(page.chosen)
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Remove"
+                    onClicked: Tags.askRemove(page.chosen)
+                }
+            }
+
+            Line { x: 28; mid: 339.5; text: "Drag your favorite tags to the area below to make them" }
+            Line { x: 28; mid: 354; text: "available for quick use in Files menus." }
+
+            Rectangle {
+                id: well
+                x: 61.5
+                y: 367.5
+                width: 254
+                height: 68.5
+                radius: 6
+                color: "transparent"
+                border.width: 1
+                border.color: page.overWell ? Theme.accent.bg : page.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.25)
+
+                Line { x: 22; mid: 14.5; text: "Tags…"; color: settings.colors.label.secondary }
+                Repeater {
+                    model: page.favorites
+
+                    Rectangle {
+                        id: favorite
+
+                        required property var modelData
+                        required property int index
+                        // Dimmed while it is the one being dragged.
+                        opacity: page.carried !== null && page.carried.from === "well" && page.carried.name === modelData.name ? 0.25 : 1
+                        x: well.width / 2 - (page.favorites.length - 1) * 16 + index * 32 - 7
+                        y: 27.5
+                        width: 14
+                        height: 14
+                        radius: 7
+                        color: page.fill(modelData.color)
+                        border.width: 1
+                        border.color: page.rim(modelData.color)
+                        Accessible.name: modelData.name
+
+                        MouseArea {
+                            id: hold
+                            anchors.fill: parent
+                            anchors.margins: -5
+                            property real fromX
+                            property real fromY
+                            onPressed: (mouse) => { fromX = mouse.x; fromY = mouse.y }
+                            onPositionChanged: (mouse) => {
+                                if (!pressed) return;
+                                if (page.carried === null && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 4)
+                                    page.carried = { name: favorite.modelData.name, color: favorite.modelData.color, from: "well", index: favorite.index };
+                                if (page.carried !== null)
+                                    page.carriedAt = hold.mapToItem(page, mouse.x, mouse.y);
+                            }
+                            onReleased: page.dropped()
+                            onCanceled: page.carried = null
+                        }
+                    }
+                }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 55 - height / 2
+                    text: "Favorite Tags"
+                    style: Theme.text.caption
+                    color: settings.colors.label.secondary
+                }
+            }
+
+            Rectangle {
+                x: 20.5
+                y: 447.5
+                width: 335
+                height: 35
+                radius: 8
+                color: page.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.035)
+
+                Line { x: 8; mid: 17.5; text: "Tint folders based on tags" }
+                Rectangle {
+                    id: tint
+                    x: 265.5
+                    y: 6.5
+                    width: 54
+                    height: 22
+                    radius: 11
+                    color: !Prefs.tintFolders ? (page.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14))
+                         : settings.active ? Theme.accent.bg : page.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.26)
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: "Tint folders based on tags"
+                    Accessible.checkable: true
+                    Accessible.checked: Prefs.tintFolders
+                    Keys.onSpacePressed: Prefs.tintFolders = !Prefs.tintFolders
+                    Behavior on color { ColorAnimation { duration: Theme.fade.fast } }
+
+                    Rectangle {
+                        x: Prefs.tintFolders ? 20.5 : 1.5
+                        y: 2.5
+                        width: 32
+                        height: 17
+                        radius: 8.5
+                        color: "#ffffff"
+                        Behavior on x { NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: Prefs.tintFolders = !Prefs.tintFolders }
+                }
+            }
+
+            // A tag's colors, beside its dot: none, then Finder's seven.
+            MouseArea {
+                anchors.fill: parent
+                visible: page.coloring !== ""
+                onPressed: page.coloring = ""
+            }
+            Rectangle {
+                visible: page.coloring !== ""
+                x: 38
+                // Under its row.
+                y: Math.max(4, Math.min(page.height - height - 4, page.coloringY + 22))
+                width: 8 * 17 + 7 * 7 + 20
+                height: 31
+                radius: 8
+                color: page.dark ? "#2e2c2b" : "#f4f4f4"
+                border.width: 1
+                border.color: page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
+
+                Row {
+                    x: 10
+                    y: 7
+                    spacing: 7
+
+                    Repeater {
+                        model: ["", "red", "orange", "yellow", "green", "blue", "purple", "gray"]
+
+                        Rectangle {
+                            required property string modelData
+                            readonly property bool current: page.coloring !== "" && Tags.colorOf(page.coloring) === modelData
+                            width: 17
+                            height: 17
+                            radius: 8.5
+                            color: page.fill(modelData)
+                            border.width: 1
+                            border.color: page.rim(modelData)
+                            Accessible.name: modelData === "" ? "No Color" : modelData.charAt(0).toUpperCase() + modelData.slice(1)
+
+                            Glyph {
+                                visible: parent.current
+                                anchors.centerIn: parent
+                                name: "check"
+                                size: 11
+                                color: parent.modelData === "" ? settings.colors.label.primary : "white"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                onClicked: {
+                                    Tags.setColor(page.coloring, parent.modelData);
+                                    page.coloring = "";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // What is being dragged, under the pointer.
+            Row {
+                visible: page.carried !== null
+                x: page.carriedAt.x - 7
+                y: page.carriedAt.y - 7
+                z: 10
+                spacing: 7
+                opacity: 0.9
+
+                Rectangle {
+                    width: 14
+                    height: 14
+                    radius: 7
+                    color: page.fill(page.carried?.color ?? "")
+                    border.width: 1
+                    border.color: page.rim(page.carried?.color ?? "")
+                }
+                Text {
+                    visible: page.carried?.from === "list" && !page.overWell
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: page.carried?.name ?? ""
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                }
             }
         }
     }

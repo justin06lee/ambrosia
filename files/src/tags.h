@@ -20,14 +20,20 @@ class Tags : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    // [{name, color}], color "red" … "gray", or "" for a tag without one.
+    // [{name, color, hidden}], color "red" … "gray", or "" for a tag
+    // without one; hidden, it is kept out of the sidebar (Settings' Tags
+    // tab), and is a tag everywhere else.
     Q_PROPERTY(QVariantList all READ all NOTIFY listChanged)
+    // The favorite tags, [{name, color}]: the dots a shortcut menu offers
+    // (Settings' Tags tab sets them; Finder's seven colors to begin with).
+    Q_PROPERTY(QVariantList favorites READ favorites NOTIFY listChanged)
 
 public:
     static Tags *instance();
     static Tags *create(QQmlEngine *, QJSEngine *);
 
     QVariantList all() const;
+    QVariantList favorites() const;
 
     // An item's tags, read from the file (local paths).
     static QStringList read(const QString &path);
@@ -51,6 +57,16 @@ public:
     // Takes the tag off the list and off every item the index knows to
     // have it.
     Q_INVOKABLE void removeTag(const QString &name);
+    // Settings' Tags tab. A new tag with no color, named "Untitled Tag"
+    // (then "Untitled Tag 2"…): its name. Whether the sidebar lists a
+    // tag. A tag moved to another place in the list (the sidebar's
+    // order). The favorite tags, by name, in order.
+    Q_INVOKABLE QString create();
+    Q_INVOKABLE void setShown(const QString &name, bool shown);
+    Q_INVOKABLE void move(int from, int to);
+    Q_INVOKABLE void setFavorites(const QStringList &names);
+    // Asks, by Finder's alert, and then takes the tag away (removeTag).
+    Q_INVOKABLE void askRemove(const QString &name);
     // Puts each item's tags back as they were (Undo and Redo), without
     // recording it as an edit.
     void restore(const QList<QUrl> &urls, const QList<QStringList> &tags);
@@ -74,6 +90,9 @@ private:
     struct Tag {
         QString name;
         QString color;
+        bool hidden = false;
     };
     QList<Tag> m_tags;
+    // Names; a name that is no tag's any more is passed over.
+    QStringList m_favorites;
 };

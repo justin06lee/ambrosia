@@ -120,6 +120,16 @@ void Prefs::setPathBar(bool on)
     set(u"pathBar"_s, on);
 }
 
+bool Prefs::tintFolders() const
+{
+    return m_settings.value(u"tintFolders"_s, true).toBool();
+}
+
+void Prefs::setTintFolders(bool on)
+{
+    set(u"tintFolders"_s, on);
+}
+
 bool Prefs::statusBar() const
 {
     return m_settings.value(u"statusBar"_s, false).toBool();

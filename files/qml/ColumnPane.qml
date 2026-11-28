@@ -529,8 +529,21 @@ FocusScope {
         required property var owner
         anchors.fill: parent
         readonly property bool one: owner.finder.current >= 0 && owner.finder.selectedCount === 1
-        readonly property var info: one ? owner.model.infoAt(owner.finder.current) : ({})
-        readonly property var times: one ? owner.model.timesAt(owner.finder.current) : ({})
+        // Read again when the folder says the item changed (it was written
+        // to: a picture turned by the button below).
+        property int revision: 0
+        Connections {
+            target: preview.owner.model
+            function onDataChanged(from, to, roles) {
+                const row = preview.owner.finder.current;
+                if (roles.length === 0 && preview.one && row >= from.row && row <= to.row) {
+                    preview.revision += 1;
+                    fileInfo.refresh();
+                }
+            }
+        }
+        readonly property var info: (revision, one ? owner.model.infoAt(owner.finder.current) : ({}))
+        readonly property var times: (revision, one ? owner.model.timesAt(owner.finder.current) : ({}))
         readonly property bool picture: fileInfo.preview === "image"
         readonly property bool text: fileInfo.preview === "text"
         // An application shows as its icon, which nothing frames.
@@ -682,6 +695,8 @@ FocusScope {
             width: parent.width
             name: preview.info.name ?? ""
             picture: preview.picture
+            item: preview.info.url ?? ""
+            finder: preview.owner.finder
         }
     }
 }

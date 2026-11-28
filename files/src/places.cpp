@@ -164,6 +164,9 @@ QVariantList Places::sections() const
     if (shown.contains(QStringLiteral("tags"))) {
         for (const QVariant &tag : Tags::instance()->all()) {
             QVariantMap map = tag.toMap();
+            // Kept out of the sidebar in Settings' Tags tab.
+            if (map.value(QStringLiteral("hidden")).toBool())
+                continue;
             QUrl url(QStringLiteral("search:"));
             url.setQuery(QStringLiteral("tag=") + QString::fromLatin1(QUrl::toPercentEncoding(map.value(QStringLiteral("name")).toString())));
             map.insert(QStringLiteral("url"), url);

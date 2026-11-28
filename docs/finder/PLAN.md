@@ -777,15 +777,21 @@ D-Bus side. `--panel open|save|folder` opens one to look at.
 
 **Still short of Finder** (listed 2026-11-10, after search and the
 shortcut menu; v1 scope unless marked):
-- the shortcut menu's Share and Quick Actions, and on empty space Show
+- the shortcut menu's Share, and on empty space Show
   View Options, View and Use Groups (Open With, Compress, Make Alias and
-  Sort By are in since 2026-11-25: below);
+  Sort By are in since 2026-11-25: below; Quick Actions for pictures,
+  Rotate Left and Create PDF, since 2026-11-28, round 80, and the
+  buttons under a preview do them);
 - a Tags row in the gallery's pane (renaming and deleting a tag are in
-  since 2026-11-25: a sidebar tag's menu);
+  since 2026-11-25: a sidebar tag's menu; Settings has Finder's Tags tab
+  since round 80: order, names, colors, which show in the sidebar, the
+  favorite tags of the menus, folders tinted or not);
 - This Computer reaching other drives and the installed apps;
 - tabs: in since 2026-11-28 (File ▸ New Tab, ⌘T; `qml/TabBar.qml`; each
-  tab a snapshot in `FinderWindow.tabs`), short of Merge All Windows and
-  a tab dragged between windows. Kept for next time since 2026-11-28
+  tab a snapshot in `FinderWindow.tabs`); Merge All Windows and a tab
+  dragged off its bar, to another window or into one of its own, since
+  round 80 (`FinderWindow.tabAsText`/`addTab`, `TabBar.qml`'s carrier:
+  the system's drag and drop, the tab as text). Kept for next time since 2026-11-28
   (round 74): the windows open when the session ends, their tabs, views
   and places come back at login (`App::remember`, `App::restore`,
   `~/.local/state/ambrosia/files-windows.json`; the places are KWin's,
