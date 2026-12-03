@@ -23,10 +23,12 @@ QImage font(QFile &file, int box);
 // An audio file's embedded cover (ID3, MP4, FLAC, Ogg, WAV), or none.
 QImage audioCover(QFile &file, int box);
 
-// An office document's first page or slide: the preview saved inside it,
-// else, for Word, Excel and PowerPoint files, drawn from its XML (as Quick
-// Look does; OpenDocument files without one stay icons, as in Finder).
-// how says which: "saved", "word", "excel" or "slides".
-QImage office(QFile &file, const QString &suffix, int box, QString *how = nullptr);
+// A document's first page or slide: the preview saved inside an office
+// file, else drawn from what it holds (Word's, Excel's and PowerPoint's
+// XML, an OpenDocument text's, rich text's RTF), as Quick Look does. how
+// says which: "saved", "word", "excel", "slides", "odf" or "rtf". package
+// is the folder of a document that is one (an .rtfd, whose TXT.rtf file
+// is): the files it keeps beside its text are read from there.
+QImage office(QFile &file, const QString &suffix, int box, QString *how = nullptr, const QString &package = QString());
 
 }

@@ -98,10 +98,17 @@ bool openQuietly(QFile &file, const QString &path)
 
 enum class Kind { None, Picture, Text, Video, Font, Audio, Office };
 
+// The file a path's thumbnail is read from: itself, or for a document that
+// is a folder (an .rtfd) the text inside it.
+QString readFrom(const QString &path)
+{
+    return path.endsWith(QLatin1String(".rtfd"), Qt::CaseInsensitive) && QFileInfo(path).isDir() ? path + QStringLiteral("/TXT.rtf") : path;
+}
+
 // What a name's thumbnail would show, by its extension: a picture Qt reads
 // (JPEG, PNG, WebP, HEIF, AVIF, JXL, TIFF, SVG, PDF's first page …), a
 // page of its text, a frame of a video, a font's "Aa", an audio file's
-// cover, or an office document's first page.
+// cover, or a document's first page (an office file's, rich text's).
 Kind kindOf(const QString &name)
 {
     static QMutex lock;
@@ -110,6 +117,10 @@ Kind kindOf(const QString &name)
     if (dot <= 0)
         return Kind::None;
     const QString ext = name.mid(dot + 1).toLower();
+    // Rich text is a page as it is laid out, not a page of its RTF; an
+    // .rtfd is a folder with it inside.
+    if (ext == u"rtf" || ext == u"rtfd")
+        return Kind::Office;
     QMutexLocker locked(&lock);
     if (auto it = kinds.constFind(ext); it != kinds.cend())
         return *it;
@@ -445,7 +456,7 @@ QImage makeKind(Kind kind, QFile &file, const QString &path, int box, QString *h
         return Previews::audioCover(file, box);
     case Kind::Office:
         *how = QStringLiteral("office");
-        return Previews::office(file, suffix, box, how);
+        return Previews::office(file, suffix, box, how, suffix == u"rtfd" && QFileInfo(path).isDir() ? path : QString());
     }
     return {};
 }
@@ -628,8 +639,9 @@ private:
             finish(job, {});
             return true;
         }
+        const QString from = readFrom(job.path);
         struct stat st;
-        if (::stat(QFile::encodeName(job.path).constData(), &st) != 0 || !S_ISREG(st.st_mode) || st.st_size > largest) {
+        if (::stat(QFile::encodeName(from).constData(), &st) != 0 || !S_ISREG(st.st_mode) || st.st_size > largest) {
             finish(job, {});
             return true;
         }
@@ -672,7 +684,7 @@ private:
         bool smaller = false;
         QImage image;
         QFile file;
-        if (openQuietly(file, job.path))
+        if (openQuietly(file, from))
             image = makeKind(kindOf(job.path.section(QLatin1Char('/'), -1)), file, job.path, px, &how, &smaller);
         if (trace)
             std::fprintf(stderr, "files: thumbnail %-5s %6.1f ms %s\n", qPrintable(how), clock.nsecsElapsed() / 1e6, qPrintable(job.path));
@@ -815,7 +827,7 @@ QString Thumbnailer::cached(const QString &path)
 QImage Thumbnailer::make(const QString &path, int box, QString *how)
 {
     QFile file;
-    if (!openQuietly(file, path))
+    if (!openQuietly(file, readFrom(path)))
         return {};
     QString made;
     bool smaller = false;

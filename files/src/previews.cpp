@@ -14,7 +14,9 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStandardPaths>
+#include <QStringDecoder>
 #include <QTextLayout>
 #include <QXmlStreamReader>
 #include <QtMath>
@@ -44,6 +46,8 @@
 #include <unistd.h>
 
 extern char **environ;
+
+using namespace Qt::StringLiterals;
 
 namespace {
 
@@ -228,7 +232,47 @@ struct Run {
     qreal pt = -1;  // unset
     int bold = -1;  // unset, 0 or 1
     QColor color;   // invalid: unset
+    int italic = -1, underline = -1, strike = -1;
+    int script = 0; // 1: raised and smaller, -1: lowered (2 unsets it)
+    QString family; // none: unset
+    int hint = 0;   // the face to fall back on: 1 sans, 2 serif, 3 fixed
+    QColor back;    // a highlight
+    // A picture that stands in the line (an .rtfd's), or with no picture a
+    // file's sheet: its size, twips.
+    QImage picture;
+    QSizeF size;
 };
+
+// What one run says over another's.
+void over(Run &into, const Run &from)
+{
+    if (from.pt > 0)
+        into.pt = from.pt;
+    if (from.bold >= 0)
+        into.bold = from.bold;
+    if (from.color.isValid())
+        into.color = from.color;
+    if (from.italic >= 0)
+        into.italic = from.italic;
+    if (from.underline >= 0)
+        into.underline = from.underline;
+    if (from.strike >= 0)
+        into.strike = from.strike;
+    if (from.script != 0)
+        into.script = from.script == 2 ? 0 : from.script;
+    if (!from.family.isEmpty() || from.hint > 0) {
+        into.family = from.family;
+        into.hint = from.hint;
+    }
+    if (from.back.isValid())
+        into.back = from.back;
+}
+
+bool sameLook(const Run &a, const Run &b)
+{
+    return a.pt == b.pt && a.bold == b.bold && a.color == b.color && a.italic == b.italic && a.underline == b.underline && a.strike == b.strike && a.script == b.script
+        && a.family == b.family && a.hint == b.hint && a.back == b.back && !a.size.isValid() && !b.size.isValid();
+}
 
 struct Para {
     QList<Run> runs;
@@ -236,46 +280,160 @@ struct Para {
     qreal before = -1, after = -1; // twips (Word)
     qreal endPt = -1;
     QString style;
+    qreal first = 0;    // the first line's indent, twips
+    QList<qreal> tabs;  // tab stops from the paragraph's left, twips
+    qreal tabEvery = 0; // and one every so far past them
 };
+
+// The kind of face a font's name stands for, where the font is missing.
+int hintOf(const QString &family)
+{
+    static const QRegularExpression fixed(QStringLiteral("mono|courier|consol|menlo|monaco|typewriter|fixed|terminal"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression serif(QStringLiteral("times|georgia|garamond|palatino|baskerville|cambria|bookman|century|didot|bodoni|charter|minion"
+                                                         "|caslon|serif|roman|antiqua|cochin|hoefler|constantia|libertine|playfair|merriweather|mincho|song"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    if (family.contains(fixed))
+        return 3;
+    if (family.contains(QLatin1String("sans"), Qt::CaseInsensitive))
+        return 1;
+    return family.contains(serif) ? 2 : 1;
+}
+
+// A run's font: the family it names (what fontconfig gives for it, as in
+// TextEdit; a face of its kind where there is none), else the system's.
+QFont fontOf(const Run &run, const Run &base, qreal px)
+{
+    QFont font = sans(px, run.bold >= 0 ? run.bold == 1 : base.bold == 1);
+    const Run &named = run.family.isEmpty() && run.hint == 0 ? base : run;
+    const int hint = named.hint > 0 ? named.hint : named.family.isEmpty() ? 0 : hintOf(named.family);
+    if (hint > 0) {
+        font.setFamilies({named.family.isEmpty() ? QString::fromLatin1(hint == 3 ? "monospace" : hint == 2 ? "serif" : "sans-serif") : named.family});
+        font.setStyleHint(hint == 3 ? QFont::Monospace : hint == 2 ? QFont::Serif : QFont::SansSerif);
+    }
+    font.setItalic(run.italic >= 0 ? run.italic == 1 : base.italic == 1);
+    font.setUnderline(run.underline >= 0 ? run.underline == 1 : base.underline == 1);
+    font.setStrikeOut(run.strike >= 0 ? run.strike == 1 : base.strike == 1);
+    return font;
+}
+
+// A file kept in a document that is no picture: a sheet, its corner folded.
+void fileSheet(QPainter *painter, const QRectF &box)
+{
+    const qreal h = box.height() * 0.94, w = h * 0.76, fold = w * 0.32;
+    const QRectF page(box.center().x() - w / 2, box.bottom() - h, w, h);
+    QPainterPath sheet;
+    sheet.moveTo(page.topLeft());
+    sheet.lineTo(page.right() - fold, page.top());
+    sheet.lineTo(page.right(), page.top() + fold);
+    sheet.lineTo(page.bottomRight());
+    sheet.lineTo(page.bottomLeft());
+    sheet.closeSubpath();
+    painter->save();
+    painter->setPen(QPen(QColor(0xc2, 0xc2, 0xc6), std::max(1.0, h / 36)));
+    painter->setBrush(QColor(0xfb, 0xfb, 0xfb));
+    painter->drawPath(sheet);
+    painter->setBrush(QColor(0xe2, 0xe2, 0xe6));
+    painter->drawPolygon(QPolygonF({QPointF(page.right() - fold, page.top()), QPointF(page.right() - fold, page.top() + fold),
+                                    QPointF(page.right(), page.top() + fold)}));
+    painter->restore();
+}
 
 // Lays out a paragraph's runs in width px from y, wrapped; draws it if a
 // painter is given. Returns its height. pxPerPt turns a run's points into
-// pixels; leading scales the lines (Word's 1.08).
+// pixels; leading scales the lines (Word's 1.08). A picture among the runs
+// stands on the line's baseline, as a letter would, and makes the line as
+// tall as it needs.
 qreal layOut(QPainter *painter, const Para &para, qreal x, qreal y, qreal width, qreal pxPerPt, const Run &base, qreal leading, bool wrap = true)
 {
+    struct Placed {
+        int at;
+        QSizeF px;
+        const Run *run;
+    };
+    QList<Placed> placed;
     QString text;
     QList<QTextLayout::FormatRange> ranges;
     qreal biggest = 0;
     for (const Run &run : para.runs) {
-        const qreal pt = run.pt > 0 ? run.pt : base.pt;
-        biggest = std::max(biggest, pt);
         QTextLayout::FormatRange range;
         range.start = int(text.size());
+        if (run.size.isValid()) {
+            // A letter nobody sees, as wide as the picture (QTextLayout
+            // gives an object no room without a document).
+            QSizeF px = run.size * pxPerPt / 20;
+            if (px.width() > width)
+                px *= width / px.width();
+            QFont font = sans(1, false);
+            font.setLetterSpacing(QFont::AbsoluteSpacing, std::max<qreal>(0, px.width() - QFontMetricsF(font).horizontalAdvance(QLatin1Char('x'))));
+            range.length = 1;
+            range.format.setFont(font);
+            range.format.setForeground(QColor(Qt::transparent));
+            ranges.append(range);
+            placed.append({range.start, px, &run});
+            text += QLatin1Char('x');
+            continue;
+        }
+        const qreal pt = run.pt > 0 ? run.pt : base.pt;
+        biggest = std::max(biggest, pt);
         range.length = int(run.text.size());
-        range.format.setFont(sans(pt * pxPerPt, run.bold >= 0 ? run.bold == 1 : base.bold == 1));
+        range.format.setFont(fontOf(run, base, pt * pxPerPt));
+        // (Qt sets raised and lowered letters at two thirds of their size.)
+        if (run.script == 1 || run.script == -1)
+            range.format.setVerticalAlignment(run.script == 1 ? QTextCharFormat::AlignSuperScript : QTextCharFormat::AlignSubScript);
         range.format.setForeground(run.color.isValid() ? run.color : base.color.isValid() ? base.color : QColor(Qt::black));
+        if (run.back.isValid())
+            range.format.setBackground(run.back);
         ranges.append(range);
         text += run.text;
     }
     const qreal emptyPt = para.endPt > 0 ? para.endPt : base.pt;
     if (text.isEmpty())
-        return QFontMetricsF(sans(emptyPt * pxPerPt, false)).height() * leading;
-    QTextLayout layout(text.replace(QLatin1Char('\n'), QChar::LineSeparator), sans(biggest * pxPerPt, false));
+        return QFontMetricsF(fontOf(base, base, emptyPt * pxPerPt)).height() * leading;
+    QTextLayout layout(text.replace(QLatin1Char('\n'), QChar::LineSeparator), sans((biggest > 0 ? biggest : emptyPt) * pxPerPt, false));
     layout.setFormats(ranges);
     QTextOption option;
     option.setWrapMode(wrap ? QTextOption::WordWrap : QTextOption::NoWrap);
     option.setAlignment(para.align >= 0 ? Qt::Alignment(para.align) : Qt::AlignLeft);
+    if (!para.tabs.isEmpty()) {
+        QList<QTextOption::Tab> stops;
+        for (const qreal stop : para.tabs)
+            stops.append(QTextOption::Tab(stop * pxPerPt / 20, QTextOption::LeftTab));
+        option.setTabs(stops);
+    }
+    if (para.tabEvery > 0)
+        option.setTabStopDistance(para.tabEvery * pxPerPt / 20);
     layout.setTextOption(option);
+    const qreal first = wrap ? para.first * pxPerPt / 20 : 0;
     qreal height = 0;
     layout.beginLayout();
     for (QTextLine line = layout.createLine(); line.isValid(); line = layout.createLine()) {
-        line.setLineWidth(width);
-        line.setPosition(QPointF(0, height));
-        height += line.height() * leading;
+        const qreal lx = line.lineNumber() == 0 ? first : 0;
+        line.setLineWidth(std::max<qreal>(width - lx, 8));
+        qreal tall = 0;
+        for (const Placed &p : std::as_const(placed))
+            if (p.at >= line.textStart() && p.at < line.textStart() + line.textLength())
+                tall = std::max(tall, p.px.height());
+        const qreal more = std::max<qreal>(0, tall - line.ascent());
+        line.setPosition(QPointF(lx, height + more));
+        height += more + line.height() * leading;
     }
     layout.endLayout();
-    if (painter)
+    if (painter) {
         layout.draw(painter, QPointF(x, y));
+        for (const Placed &p : std::as_const(placed)) {
+            const QTextLine line = layout.lineForTextPosition(p.at);
+            if (!line.isValid())
+                continue;
+            const QRectF box(x + line.cursorToX(p.at), y + line.y() + line.ascent() - p.px.height(), p.px.width(), p.px.height());
+            if (p.run->picture.isNull()) {
+                fileSheet(painter, box);
+            } else {
+                painter->setRenderHint(QPainter::SmoothPixmapTransform);
+                painter->drawImage(box, p.run->picture);
+            }
+        }
+    }
     return height;
 }
 
@@ -296,14 +454,251 @@ int boolOf(const QXmlStreamReader &xml)
     return v.isEmpty() || v == u"1" || v == u"true" || v == u"on" ? 1 : 0;
 }
 
-// -- Word: the first page's paragraphs, in their sizes, weights and colors.
+// -- What the readers below make of a document: paragraphs, pictures and
+// tables one under another, drawn down a page.
+
+// How a table's cell looks.
+struct CellLook {
+    qreal pad = -1, padY = -1; // twips, beside its words and over them; unset: 55, and as beside
+    QColor fill;
+    int edges = 0;   // 1 top, 2 left, 4 bottom, 8 right
+    QColor lines[4];
+    int upright = 0; // its words at the top; 1 in the middle, 2 at the bottom
+};
+
+struct Grid;
+
+struct Block {
+    Para para;
+    Run base;
+    qreal left = 0, leading = 1;
+    QString marker;
+    qreal markerLeft = 0;
+    bool framed = false; // it held a picture or a box
+    QImage picture;
+    QSizeF size; // the picture's, twips
+    std::shared_ptr<Grid> table;
+};
+
+struct GridCell {
+    QList<Block> paras;
+    int span = 1, rows = 1;
+    bool covered = false;
+    CellLook look;
+    int joins = 0; // 1: the cells under it that say 2 are part of it
+};
+
+struct Grid {
+    QList<qreal> widths; // twips; -1 where none is said
+    QList<QList<GridCell>> rows;
+};
+
+qreal drawGrid(QPainter *painter, const Grid &table, qreal x, qreal y, qreal width, double k, qreal end);
+
+// Paragraphs, pictures and tables down from y in width px; drawn if a
+// painter is given. Returns their height; stops past end.
+qreal drawBlocks(QPainter *painter, const QList<Block> &paras, qreal x, const qreal top, qreal width, double k, qreal end)
+{
+    qreal y = top;
+    for (const Block &para : paras) {
+        if (y > end)
+            break;
+        if (para.table) {
+            y += drawGrid(painter, *para.table, x, y, width, k, end);
+            continue;
+        }
+        if (!para.picture.isNull()) {
+            QSizeF size = para.size * k;
+            if (size.width() > width)
+                size *= width / size.width();
+            const qreal px = para.para.align == Qt::AlignHCenter ? x + (width - size.width()) / 2 : para.para.align == Qt::AlignRight ? x + width - size.width() : x;
+            if (painter) {
+                painter->setRenderHint(QPainter::SmoothPixmapTransform);
+                painter->drawImage(QRectF(px, y, size.width(), size.height()), para.picture);
+            }
+            y += size.height();
+            continue;
+        }
+        Para shown = para.para;
+        shown.endPt = para.base.pt;
+        if (shown.before > 0 && y > top)
+            y += shown.before * k;
+        qreal left = std::min(para.left * k, width / 2);
+        if (!para.marker.isEmpty()) {
+            Para marker;
+            Run mark = para.base;
+            mark.text = para.marker;
+            if (!shown.runs.isEmpty()) {
+                if (shown.runs.first().pt > 0)
+                    mark.pt = shown.runs.first().pt;
+                mark.color = shown.runs.first().color;
+            }
+            mark.bold = 0;
+            marker.runs.append(mark);
+            const QFontMetricsF metrics(sans(mark.pt * 20 * k, false));
+            const qreal at = std::min(para.markerLeft * k, width / 2);
+            layOut(painter, marker, x + at, y, width, 20 * k, para.base, para.leading, false);
+            // A marker wider than its room pushes the text, as a tab would.
+            left = std::max(left, at + metrics.horizontalAdvance(para.marker) + metrics.horizontalAdvance(QLatin1Char(' ')));
+        }
+        shown.first = std::max(shown.first, -left / k);
+        y += layOut(painter, shown, x + left, y, std::max<qreal>(width - left, 8), 20 * k, para.base, para.leading);
+        y += std::max<qreal>(shown.after, 0) * k;
+    }
+    return y - top;
+}
+
+qreal drawGrid(QPainter *painter, const Grid &table, qreal x, const qreal top, qreal width, double k, qreal end)
+{
+    qsizetype columns = 0;
+    for (const QList<GridCell> &row : table.rows)
+        columns = std::max(columns, row.size());
+    if (columns == 0)
+        return 0;
+    // The columns as wide as said, narrowed together to fit; those with no
+    // width share what the others leave; else alike.
+    QList<qreal> widths;
+    qreal total = 0;
+    qsizetype unsaid = 0;
+    for (qsizetype i = 0; i < columns; ++i) {
+        const qreal said = i < table.widths.size() ? table.widths.at(i) * k : -1;
+        widths.append(said > 0 ? said : -1);
+        total += std::max<qreal>(said, 0);
+        unsaid += said > 0 ? 0 : 1;
+    }
+    const bool shared = unsaid > 0 && unsaid < columns && total < width - 8 * unsaid;
+    for (qsizetype i = 0; i < columns; ++i) {
+        if (unsaid == 0)
+            widths[i] *= std::min<qreal>(1, width / total);
+        else if (!shared)
+            widths[i] = width / columns;
+        else if (widths.at(i) < 0)
+            widths[i] = (width - total) / unsaid;
+    }
+    const qreal hair = std::max(1.0, std::round(k * 15));
+    auto padOf = [&](const GridCell &cell) { return (cell.look.pad >= 0 ? cell.look.pad : 55) * k; };
+    auto padOver = [&](const GridCell &cell) { return cell.look.padY >= 0 ? cell.look.padY * k : padOf(cell); };
+    auto wide = [&](const QList<GridCell> &row, qsizetype c) {
+        qreal w = 0;
+        for (qsizetype j = c; j < std::min<qsizetype>(c + row.at(c).span, columns); ++j)
+            w += widths.at(j);
+        return w;
+    };
+    // Each row as tall as its tallest cell (one that reaches into rows below
+    // counts in its last), then the cells over the rows they span.
+    QList<qreal> tall(table.rows.size(), 0);
+    qreal y = top;
+    for (qsizetype r = 0; r < table.rows.size() && y <= end; ++r) {
+        const QList<GridCell> &row = table.rows.at(r);
+        for (qsizetype c = 0; c < row.size(); ++c) {
+            const GridCell &cell = row.at(c);
+            if (cell.covered || cell.rows > 1)
+                continue;
+            tall[r] = std::max(tall.at(r), drawBlocks(nullptr, cell.paras, 0, 0, std::max<qreal>(wide(row, c) - 2 * padOf(cell), 8), k, 1e9)
+                                               + 2 * padOver(cell));
+        }
+        if (tall.at(r) <= 0)
+            tall[r] = QFontMetricsF(sans(12 * 20 * k, false)).height() + 110 * k;
+        y += tall.at(r);
+    }
+    y = top;
+    for (qsizetype r = 0; r < table.rows.size() && y <= end; ++r) {
+        const QList<GridCell> &row = table.rows.at(r);
+        qreal cx = x;
+        for (qsizetype c = 0; c < row.size(); cx += widths.at(c), ++c) {
+            const GridCell &cell = row.at(c);
+            if (cell.covered || !painter)
+                continue;
+            qreal h = 0;
+            for (qsizetype j = r; j < std::min<qsizetype>(r + cell.rows, table.rows.size()); ++j)
+                h += tall.at(j);
+            const qreal pad = padOf(cell), over = padOver(cell), w = wide(row, c), inner = std::max<qreal>(w - 2 * pad, 8);
+            const QRectF box(std::round(cx), std::round(y), std::round(cx + w) - std::round(cx), std::round(y + h) - std::round(y));
+            if (cell.look.fill.isValid())
+                painter->fillRect(box, cell.look.fill);
+            // Its words where the cell stands them: at the top, in the middle or at the bottom.
+            const qreal spare = cell.look.upright == 0 ? 0 : std::max<qreal>(0, h - 2 * over - drawBlocks(nullptr, cell.paras, 0, 0, inner, k, 1e9));
+            drawBlocks(painter, cell.paras, cx + pad, y + over + (cell.look.upright == 1 ? spare / 2 : spare), inner, k, 1e9);
+            const QRectF edges[] = {QRectF(box.x(), box.y(), box.width() + hair, hair), QRectF(box.x(), box.y(), hair, box.height() + hair),
+                                    QRectF(box.x(), box.bottom(), box.width() + hair, hair), QRectF(box.right(), box.y(), hair, box.height() + hair)};
+            for (int i = 0; i < 4; ++i)
+                if (cell.look.edges & (1 << i))
+                    painter->fillRect(edges[i], cell.look.lines[i]);
+        }
+        y += tall.at(r);
+    }
+    return y - top;
+}
+
+// Cells that say they go on under one above (Word's and RTF's way) become
+// that one, grown; a cell over several columns has covered ones after it.
+void joinDown(Grid &grid)
+{
+    QList<QPair<qsizetype, qsizetype>> above; // by column: the row and the place of the cell that began
+    for (qsizetype r = 0; r < grid.rows.size(); ++r) {
+        QList<GridCell> &row = grid.rows[r];
+        if (above.size() < row.size())
+            above.resize(row.size(), {-1, -1});
+        for (qsizetype c = 0; c < above.size(); ++c) {
+            if (c >= row.size()) {
+                above[c] = {-1, -1};
+                continue;
+            }
+            GridCell &cell = row[c];
+            if (cell.joins == 2 && above.at(c).first >= 0) {
+                cell.covered = true;
+                grid.rows[above.at(c).first][above.at(c).second].rows = int(r - above.at(c).first + 1);
+            } else {
+                above[c] = cell.joins == 1 && !cell.covered ? QPair<qsizetype, qsizetype>(r, c) : QPair<qsizetype, qsizetype>(-1, -1);
+            }
+        }
+    }
+}
+
+// A white page in the shape given, drawn 512 to 1024 px tall by draw
+// (painter, width, height) and fitted in box.
+template<typename F>
+QImage paper(double pageW, double pageH, int box, F draw)
+{
+    if (pageW < 1000 || pageH < 1000 || pageW > 8 * pageH || pageH > 8 * pageW)
+        return {};
+    const int height = std::max(512, std::min(2 * box, 1024)), width = qRound(height * pageW / pageH);
+    QImage page(width, height, QImage::Format_ARGB32_Premultiplied);
+    page.fill(Qt::white);
+    QPainter painter(&page);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setRenderHint(QPainter::TextAntialiasing);
+    draw(painter, width, height);
+    painter.end();
+    return fit(page, box);
+}
+
+// -- Word: the first page's paragraphs and tables, in their sizes, faces,
+// weights and colors.
 
 struct WordStyle {
     Run run;
     qreal after = -1;
     int align = -1;
     QString basedOn;
+    // A table style's lines: top, left, bottom, right, between rows, between columns.
+    int sides = 0;
+    QColor lines[6];
 };
+
+QColor wordHighlight(const QString &name)
+{
+    static const QHash<QString, QColor> colors = {
+        {QStringLiteral("yellow"), QColor(0xff, 0xff, 0x00)},   {QStringLiteral("green"), QColor(0x00, 0xff, 0x00)},
+        {QStringLiteral("cyan"), QColor(0x00, 0xff, 0xff)},     {QStringLiteral("magenta"), QColor(0xff, 0x00, 0xff)},
+        {QStringLiteral("blue"), QColor(0x00, 0x00, 0xff)},     {QStringLiteral("red"), QColor(0xff, 0x00, 0x00)},
+        {QStringLiteral("darkBlue"), QColor(0x00, 0x00, 0x80)}, {QStringLiteral("darkCyan"), QColor(0x00, 0x80, 0x80)},
+        {QStringLiteral("darkGreen"), QColor(0x00, 0x80, 0x00)}, {QStringLiteral("darkMagenta"), QColor(0x80, 0x00, 0x80)},
+        {QStringLiteral("darkRed"), QColor(0x80, 0x00, 0x00)},  {QStringLiteral("darkYellow"), QColor(0x80, 0x80, 0x00)},
+        {QStringLiteral("darkGray"), QColor(0x80, 0x80, 0x80)}, {QStringLiteral("lightGray"), QColor(0xc0, 0xc0, 0xc0)},
+    };
+    return colors.value(name);
+}
 
 void readWordRun(QXmlStreamReader &xml, Run &run)
 {
@@ -311,10 +706,48 @@ void readWordRun(QXmlStreamReader &xml, Run &run)
         const auto n = xml.name();
         if (n == u"b")
             run.bold = boolOf(xml);
+        else if (n == u"i")
+            run.italic = boolOf(xml);
+        else if (n == u"strike")
+            run.strike = boolOf(xml);
+        else if (n == u"u")
+            run.underline = attr(xml, u"val") == u"none" ? 0 : 1;
         else if (n == u"sz")
             run.pt = number(attr(xml, u"val"), -2) / 2;
         else if (n == u"color" && attr(xml, u"val") != u"auto")
             run.color = hex(attr(xml, u"val"));
+        else if (n == u"highlight")
+            run.back = wordHighlight(attr(xml, u"val"));
+        else if (n == u"vertAlign")
+            run.script = attr(xml, u"val") == u"superscript" ? 1 : attr(xml, u"val") == u"subscript" ? -1 : 2;
+        else if (n == u"rFonts" && !attr(xml, u"ascii").isEmpty()) {
+            run.family = attr(xml, u"ascii");
+            run.hint = 0;
+        }
+        return false;
+    });
+}
+
+// The sides spoken of under w:tblBorders or w:tcBorders: bit i of sides
+// where side i (of count) has a line, its color in lines; said, the sides
+// spoken of at all.
+void wordBorders(QXmlStreamReader &xml, int count, int *sides, int *said, QColor *lines)
+{
+    within(xml, [&] {
+        const auto n = xml.name();
+        const int i = n == u"top" ? 0 : n == u"left" || n == u"start" ? 1 : n == u"bottom" ? 2 : n == u"right" || n == u"end" ? 3
+            : n == u"insideH" ? 4 : n == u"insideV" ? 5 : -1;
+        if (i < 0 || i >= count)
+            return false;
+        if (said)
+            *said |= 1 << i;
+        const QString val = attr(xml, u"val"), color = attr(xml, u"color");
+        if (val.isEmpty() || val == u"nil" || val == u"none") {
+            *sides &= ~(1 << i);
+        } else {
+            *sides |= 1 << i;
+            lines[i] = color.isEmpty() || color == u"auto" ? QColor(Qt::black) : hex(color);
+        }
         return false;
     });
 }
@@ -326,6 +759,7 @@ QHash<QString, WordStyle> wordStyles(const QByteArray &bytes, WordStyle *default
     while (!xml.atEnd() && !xml.hasError()) {
         if (xml.readNext() != QXmlStreamReader::StartElement)
             continue;
+        const QString type = xml.name() == u"style" ? attr(xml, u"type") : QString();
         if (xml.name() == u"docDefaults") {
             within(xml, [&] {
                 if (xml.name() == u"rPr") {
@@ -336,9 +770,10 @@ QHash<QString, WordStyle> wordStyles(const QByteArray &bytes, WordStyle *default
                     defaults->after = number(attr(xml, u"after"), -1);
                 return false;
             });
-        } else if (xml.name() == u"style" && attr(xml, u"type") == u"paragraph") {
-            const QString id = attr(xml, u"styleId");
-            if (attr(xml, u"default") == u"1")
+        } else if (type == u"paragraph" || type == u"table") {
+            // (A table's style is kept under "table:", its name may be a paragraph style's too.)
+            const QString id = (type == u"table" ? QStringLiteral("table:") : QString()) + attr(xml, u"styleId");
+            if (attr(xml, u"default") == u"1" && type == u"paragraph")
                 *normal = id;
             WordStyle style;
             within(xml, [&] {
@@ -347,11 +782,19 @@ QHash<QString, WordStyle> wordStyles(const QByteArray &bytes, WordStyle *default
                     readWordRun(xml, style.run);
                     return true;
                 }
+                if (n == u"tblBorders") {
+                    wordBorders(xml, 6, &style.sides, nullptr, style.lines);
+                    return true;
+                }
+                if (n == u"tblStylePr") { // what its first row, its bands… have of their own
+                    xml.skipCurrentElement();
+                    return true;
+                }
                 if (n == u"basedOn")
-                    style.basedOn = attr(xml, u"val");
+                    style.basedOn = (type == u"table" ? QStringLiteral("table:") : QString()) + attr(xml, u"val");
                 else if (n == u"spacing")
                     style.after = number(attr(xml, u"after"), -1);
-                else if (n == u"jc")
+                else if (n == u"jc" && type == u"paragraph")
                     style.align = alignOf(attr(xml, u"val"));
                 return false;
             });
@@ -385,30 +828,186 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
     const double pageW = sectionValue("<w:pgSz", "w", 12240), pageH = sectionValue("<w:pgSz", "h", 15840);
     const double top = sectionValue("<w:pgMar", "top", 1440), bottom = sectionValue("<w:pgMar", "bottom", 1440);
     const double left = sectionValue("<w:pgMar", "left", 1440), right = sectionValue("<w:pgMar", "right", 1440);
-    if (pageW < 1000 || pageH < 1000)
-        return {};
 
-    // Its paragraphs, as many as could fill a page.
-    QList<Para> paras;
+    // A table being read: where it goes when it ends, its lines (its
+    // style's, then its own) and the sides each cell spoke of itself.
+    struct Open {
+        std::shared_ptr<Grid> grid;
+        QList<Block> *outer;
+        WordStyle look;
+        QList<QList<int>> said;
+    };
+    QList<Block> blocks;
+    QList<Block> *sink = &blocks;
+    std::vector<Open> open;
+
+    // A paragraph's style's run and spacing, through what each is based
+    // on; Word's own for the usual headings when there are no styles.
+    auto finish = [&](Block &out) {
+        const QString named = out.para.style;
+        WordStyle style = defaults;
+        if (!open.empty() && open.back().look.after >= 0)
+            style.after = open.back().look.after;
+        QStringList chain;
+        for (QString id = named.isEmpty() ? normal : named; !id.isEmpty() && chain.size() < 8 && !chain.contains(id);) {
+            chain.prepend(id);
+            id = styles.value(id).basedOn;
+        }
+        for (const QString &id : std::as_const(chain)) {
+            const WordStyle s = styles.value(id);
+            over(style.run, s.run);
+            if (s.after >= 0)
+                style.after = s.after;
+            if (s.align >= 0)
+                style.align = s.align;
+        }
+        if (!styles.contains(named)) {
+            if (named == u"Title")
+                style.run.pt = 28;
+            else if (named == u"Heading1")
+                style.run = {QString(), 16, 0, QColor(0x2f, 0x54, 0x96)};
+            else if (named == u"Heading2")
+                style.run = {QString(), 13, 0, QColor(0x2f, 0x54, 0x96)};
+        }
+        out.base = style.run;
+        out.leading = 1.08;
+        if (out.para.align < 0)
+            out.para.align = style.align;
+        if (out.para.after < 0)
+            out.para.after = std::max<qreal>(style.after, 0);
+    };
+    // A table ends: cells joined to those above, and each cell's sides it
+    // didn't speak of from the table's, by where in the table it is.
+    auto close = [&] {
+        Open table = std::move(open.back());
+        open.pop_back();
+        Grid &grid = *table.grid;
+        joinDown(grid);
+        qsizetype columns = 0;
+        for (const QList<GridCell> &row : std::as_const(grid.rows))
+            columns = std::max(columns, row.size());
+        for (qsizetype r = 0; r < grid.rows.size(); ++r)
+            for (qsizetype c = 0; c < grid.rows.at(r).size(); ++c) {
+                GridCell &cell = grid.rows[r][c];
+                const int said = table.said.value(r).value(c);
+                const bool outer[4] = {r == 0, c == 0, r + cell.rows >= grid.rows.size(), c + cell.span >= columns};
+                for (int i = 0; i < 4; ++i) {
+                    const int from = outer[i] ? i : i % 2 == 0 ? 4 : 5;
+                    if (!(said & (1 << i)) && (table.look.sides & (1 << from))) {
+                        cell.look.edges |= 1 << i;
+                        cell.look.lines[i] = table.look.lines[from];
+                    }
+                }
+            }
+        Block out;
+        out.table = table.grid;
+        table.outer->append(out);
+        sink = table.outer;
+    };
+
+    // Its paragraphs and tables, as many as could fill a page.
     QXmlStreamReader xml(document);
-    bool inPara = false;
+    bool inPara = false, done = false, next = false; // (next: this paragraph begins the next page)
+    int count = 0;
+    Block block;
     Run run;
-    while (!xml.atEnd() && !xml.hasError() && paras.size() < 300) {
+    while (!xml.atEnd() && !xml.hasError() && count < 300 && !(done && !inPara)) {
         const auto token = xml.readNext();
-        if (token == QXmlStreamReader::EndElement && xml.name() == u"p") {
-            inPara = false;
+        const auto n = xml.name();
+        if (token == QXmlStreamReader::EndElement) {
+            if (n == u"p" && inPara) {
+                inPara = false;
+                if (next)
+                    break;
+                finish(block);
+                sink->append(block);
+                ++count;
+            } else if (n == u"tc" && !open.empty() && !open.back().grid->rows.isEmpty() && !open.back().grid->rows.last().isEmpty()) {
+                // (One over several columns has covered cells after it.)
+                QList<GridCell> &row = open.back().grid->rows.last();
+                GridCell covered;
+                covered.covered = true;
+                covered.joins = row.last().joins;
+                for (int i = row.last().span; i > 1 && row.size() < 64; --i) {
+                    row.append(covered);
+                    open.back().said.last().append(0);
+                }
+                sink = open.back().outer;
+            } else if (n == u"tbl" && !open.empty()) {
+                close();
+            }
             continue;
         }
         if (token != QXmlStreamReader::StartElement)
             continue;
-        const auto n = xml.name();
-        if (n == u"p") {
-            paras.append(Para());
+        if (n == u"tbl" && !inPara) {
+            open.push_back({std::make_shared<Grid>(), sink, WordStyle(), {}});
+        } else if (n == u"tblPr" && !open.empty() && !inPara) {
+            WordStyle &look = open.back().look;
+            within(xml, [&] {
+                if (xml.name() == u"tblStyle") {
+                    QStringList chain;
+                    for (QString id = QStringLiteral("table:") + attr(xml, u"val"); styles.contains(id) && chain.size() < 8 && !chain.contains(id);) {
+                        chain.prepend(id);
+                        id = styles.value(id).basedOn;
+                    }
+                    for (const QString &id : std::as_const(chain)) {
+                        const WordStyle s = styles.value(id);
+                        if (s.sides != 0) {
+                            look.sides = s.sides;
+                            std::copy(std::begin(s.lines), std::end(s.lines), std::begin(look.lines));
+                        }
+                        if (s.after >= 0)
+                            look.after = s.after;
+                    }
+                } else if (xml.name() == u"tblBorders") {
+                    wordBorders(xml, 6, &look.sides, nullptr, look.lines);
+                    return true;
+                }
+                return false;
+            });
+        } else if (n == u"gridCol" && !open.empty() && !inPara) {
+            if (open.back().grid->widths.size() < 64)
+                open.back().grid->widths.append(number(attr(xml, u"w"), -1));
+        } else if (n == u"tr" && !open.empty() && !inPara) {
+            open.back().grid->rows.append(QList<GridCell>());
+            open.back().said.append(QList<int>());
+        } else if (n == u"tc" && !open.empty() && !inPara && !open.back().grid->rows.isEmpty()) {
+            GridCell cell;
+            cell.look.pad = 108; // Word's, beside the words; none over them
+            cell.look.padY = 0;
+            open.back().grid->rows.last().append(cell);
+            open.back().said.last().append(0);
+            sink = &open.back().grid->rows.last().last().paras;
+        } else if (n == u"tcPr" && !open.empty() && !inPara && !open.back().grid->rows.isEmpty() && !open.back().grid->rows.last().isEmpty()) {
+            GridCell &cell = open.back().grid->rows.last().last();
+            int &said = open.back().said.last().last();
+            within(xml, [&] {
+                const auto m = xml.name();
+                const QString val = attr(xml, u"val");
+                if (m == u"gridSpan") {
+                    cell.span = std::clamp(val.toInt(), 1, 64);
+                } else if (m == u"vMerge") {
+                    cell.joins = val == u"restart" ? 1 : 2;
+                } else if (m == u"shd") {
+                    const QString fill = attr(xml, u"fill");
+                    if (!fill.isEmpty() && fill != u"auto")
+                        cell.look.fill = hex(fill);
+                } else if (m == u"vAlign") {
+                    cell.look.upright = val == u"center" ? 1 : val == u"bottom" ? 2 : 0;
+                } else if (m == u"tcBorders") {
+                    wordBorders(xml, 4, &cell.look.edges, &said, cell.look.lines);
+                    return true;
+                }
+                return false;
+            });
+        } else if (n == u"p") {
+            block = Block();
             inPara = true;
         } else if (!inPara) {
             continue;
         } else if (n == u"pPr") {
-            Para &para = paras.last();
+            Para &para = block.para;
             within(xml, [&] {
                 const auto m = xml.name();
                 if (m == u"pStyle")
@@ -418,7 +1017,11 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
                     para.before = number(attr(xml, u"before"), -1);
                 } else if (m == u"jc")
                     para.align = alignOf(attr(xml, u"val"));
-                else if (m == u"rPr") {
+                else if (m == u"ind") {
+                    const QString from = attr(xml, u"left").isEmpty() ? attr(xml, u"start") : attr(xml, u"left");
+                    block.left = std::max<qreal>(0, number(from));
+                    para.first = attr(xml, u"hanging").isEmpty() ? number(attr(xml, u"firstLine")) : -number(attr(xml, u"hanging"));
+                } else if (m == u"rPr") {
                     xml.skipCurrentElement();
                     return true;
                 }
@@ -431,71 +1034,36 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
         } else if (n == u"t") {
             Run piece = run;
             piece.text = xml.readElementText();
-            paras.last().runs.append(piece);
+            block.para.runs.append(piece);
         } else if (n == u"tab") {
             Run piece = run;
             piece.text = QStringLiteral("    ");
-            paras.last().runs.append(piece);
+            block.para.runs.append(piece);
         } else if (n == u"br" || n == u"cr") {
+            // A page ends here by the writer's word, or where Word last laid it out.
+            if (attr(xml, u"type") == u"page") {
+                done = count > 0 || !block.para.runs.isEmpty();
+                next = done && block.para.runs.isEmpty();
+                continue;
+            }
             Run piece = run;
             piece.text = QStringLiteral("\n");
-            paras.last().runs.append(piece);
+            block.para.runs.append(piece);
+        } else if (n == u"lastRenderedPageBreak") {
+            done = count > 0 || !block.para.runs.isEmpty();
+            next = done && block.para.runs.isEmpty();
         } else if (n == u"drawing" || n == u"pict" || n == u"instrText" || n == u"delText" || n == u"footnoteReference") {
             xml.skipCurrentElement();
         }
     }
+    while (!open.empty())
+        close();
 
-    const int height = std::max(512, std::min(2 * box, 1024)), width = qRound(height * pageW / pageH);
-    QImage page(width, height, QImage::Format_ARGB32_Premultiplied);
-    page.fill(Qt::white);
-    QPainter painter(&page);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setRenderHint(QPainter::TextAntialiasing);
-    const double k = height / pageH; // px a twip
-    const qreal x = left * k, textWidth = (pageW - left - right) * k, end = height - bottom * k;
-    qreal y = top * k;
-    for (const Para &para : paras) {
-        // Its style's run and spacing, through what each is based on;
-        // Word's own for the usual headings when there are no styles.
-        WordStyle style = defaults;
-        QStringList chain;
-        for (QString id = para.style.isEmpty() ? normal : para.style; !id.isEmpty() && chain.size() < 8 && !chain.contains(id);) {
-            chain.prepend(id);
-            id = styles.value(id).basedOn;
-        }
-        for (const QString &id : chain) {
-            const WordStyle s = styles.value(id);
-            if (s.run.pt > 0)
-                style.run.pt = s.run.pt;
-            if (s.run.bold >= 0)
-                style.run.bold = s.run.bold;
-            if (s.run.color.isValid())
-                style.run.color = s.run.color;
-            if (s.after >= 0)
-                style.after = s.after;
-            if (s.align >= 0)
-                style.align = s.align;
-        }
-        if (!styles.contains(para.style)) {
-            if (para.style == u"Title")
-                style.run.pt = 28;
-            else if (para.style == u"Heading1")
-                style.run = {QString(), 16, 0, QColor(0x2f, 0x54, 0x96)};
-            else if (para.style == u"Heading2")
-                style.run = {QString(), 13, 0, QColor(0x2f, 0x54, 0x96)};
-        }
-        Para shown = para;
-        if (shown.align < 0)
-            shown.align = style.align;
-        if (para.before > 0)
-            y += para.before * k;
-        y += layOut(&painter, shown, x, y, textWidth, 20 * k, style.run, 1.08);
-        y += (para.after >= 0 ? para.after : std::max<qreal>(style.after, 0)) * k;
-        if (y > end)
-            break;
-    }
-    painter.end();
-    return fit(page, box);
+    return paper(pageW, pageH, box, [&](QPainter &painter, int, int height) {
+        const double k = height / pageH; // px a twip
+        painter.setClipRect(QRectF(0, 0, pageW * k, height - bottom * k / 2));
+        drawBlocks(&painter, blocks, left * k, top * k, (pageW - left - right) * k, k, height - bottom * k);
+    });
 }
 
 // -- OpenDocument text: the first page as LibreOffice lays it, from the
@@ -514,7 +1082,7 @@ qreal twipsOf(const QString &length)
     return value * (unit == u"in" ? 1440 : unit == u"cm" ? 1440 / 2.54 : unit == u"mm" ? 1440 / 25.4 : unit == u"pc" ? 240 : unit == u"px" ? 15 : 20);
 }
 
-struct OdfStyle {
+struct OdfStyle : CellLook {
     Run run;
     qreal scale = -1;              // a size in percent of what it comes from
     qreal before = -1, after = -1; // twips
@@ -524,11 +1092,7 @@ struct OdfStyle {
     int breaks = 0; // 1: a page begins before it, 2: after it
     bool hidden = false;
     QString parent;
-    // a table's column and cell
-    qreal width = -1, pad = -1;
-    QColor fill;
-    int edges = 0;     // 1 top, 2 left, 4 bottom, 8 right
-    QColor lines[4];
+    qreal width = -1; // a table's column
 };
 
 struct OdfLevel {
@@ -538,40 +1102,15 @@ struct OdfLevel {
     qreal left = -1, indent = 0; // twips: the text's edge, and the marker's from it
 };
 
-struct OdfTable;
-
-struct OdfPara {
-    Para para;
-    Run base;
-    qreal left = 0, leading = 1;
-    QString marker;
-    qreal markerLeft = 0;
-    bool framed = false; // it held a picture or a box
-    QImage picture;
-    QSizeF size; // the picture's, twips
-    std::shared_ptr<OdfTable> table;
-};
-
-struct OdfCell {
-    QList<OdfPara> paras;
-    int span = 1, rows = 1;
-    bool covered = false;
-    OdfStyle look;
-};
-
-struct OdfTable {
-    QList<qreal> widths; // twips; -1 where none is said
-    QList<QList<OdfCell>> rows;
-};
-
 struct Odf {
     const KArchiveDirectory *root = nullptr;
     QHash<QString, OdfStyle> styles; // "paragraph:Name", "text:Name"…; a family alone is its default
     QHash<QString, QHash<int, OdfLevel>> lists;
     QHash<QString, QRectF> layouts; // a page layout's margins as a rectangle's edges; "Name\nsize" its size
+    QHash<QString, Run> faces;      // a font as the file names it: its family and kind
     QString layout;
-    QList<OdfPara> paras;
-    QList<OdfPara> *sink = &paras;
+    QList<Block> paras;
+    QList<Block> *sink = &paras;
     int count = 0, pictures = 0;
     bool done = false; // the first page's end was met
 
@@ -583,16 +1122,11 @@ struct Odf {
             chain.prepend(id);
         for (const QString &id : std::as_const(chain)) {
             const OdfStyle s = styles.value(family + QLatin1Char(':') + id);
-            if (s.run.pt > 0)
-                out.run.pt = s.run.pt;
-            else if (s.scale > 0 && out.run.pt > 0)
+            if (s.run.pt <= 0 && s.scale > 0 && out.run.pt > 0)
                 out.run.pt *= s.scale;
-            else if (s.scale > 0)
+            else if (s.run.pt <= 0 && s.scale > 0)
                 out.scale = (out.scale > 0 ? out.scale : 1) * s.scale;
-            if (s.run.bold >= 0)
-                out.run.bold = s.run.bold;
-            if (s.run.color.isValid())
-                out.run.color = s.run.color;
+            over(out.run, s.run);
             if (s.before >= 0)
                 out.before = s.before;
             if (s.after >= 0)
@@ -626,6 +1160,15 @@ void readOdfStyles(QXmlStreamReader &xml, Odf &odf, bool named)
             return;
         if (n == u"automatic-styles") {
             automatic = true;
+        } else if (n == u"font-face") {
+            QString family = attr(xml, u"font-family");
+            if (family.size() > 1 && family.startsWith(QLatin1Char('\'')) && family.endsWith(QLatin1Char('\'')))
+                family = family.mid(1, family.size() - 2);
+            const QString kind = attr(xml, u"font-family-generic");
+            Run face;
+            face.family = family;
+            face.hint = kind == u"roman" ? 2 : kind == u"modern" ? 3 : kind == u"swiss" ? 1 : 0;
+            odf.faces.insert(attr(xml, u"name"), face);
         } else if (n == u"style" || n == u"default-style") {
             const QString family = attr(xml, u"family");
             if ((family != u"paragraph" && family != u"text" && family != u"table-column" && family != u"table-cell") || (named && automatic)) {
@@ -649,6 +1192,25 @@ void readOdfStyles(QXmlStreamReader &xml, Odf &odf, bool named)
                         style.run.bold = weight == u"bold" || weight.toInt() >= 600 ? 1 : 0;
                     if (color.startsWith(QLatin1Char('#')))
                         style.run.color = hex(color.mid(1));
+                    const QString slant = attr(xml, u"font-style"), under = attr(xml, u"text-underline-style"),
+                                  through = attr(xml, u"text-line-through-style"), back = attr(xml, u"background-color"),
+                                  face = attr(xml, u"font-name");
+                    if (!slant.isEmpty())
+                        style.run.italic = slant == u"normal" ? 0 : 1;
+                    if (!under.isEmpty())
+                        style.run.underline = under == u"none" ? 0 : 1;
+                    if (!through.isEmpty())
+                        style.run.strike = through == u"none" ? 0 : 1;
+                    if (back.startsWith(QLatin1Char('#')))
+                        style.run.back = hex(back.mid(1));
+                    const QString raised = attr(xml, u"text-position");
+                    if (!raised.isEmpty())
+                        style.run.script = raised.startsWith(QLatin1String("super")) ? 1 : raised.startsWith(QLatin1String("sub")) ? -1
+                            : raised.startsWith(QLatin1Char('-')) ? -1 : raised.startsWith(QLatin1String("0%")) ? 2 : 1;
+                    if (odf.faces.contains(face)) {
+                        style.run.family = odf.faces.value(face).family;
+                        style.run.hint = odf.faces.value(face).hint;
+                    }
                     style.hidden = attr(xml, u"display") == u"none";
                 } else if (m == u"paragraph-properties") {
                     const QString align = attr(xml, u"text-align"), line = attr(xml, u"line-height");
@@ -670,6 +1232,8 @@ void readOdfStyles(QXmlStreamReader &xml, Odf &odf, bool named)
                     if (fill.startsWith(QLatin1Char('#')))
                         style.fill = hex(fill.mid(1));
                     style.pad = twipsOf(attr(xml, u"padding"));
+                    const QString upright = attr(xml, u"vertical-align");
+                    style.upright = upright == u"middle" ? 1 : upright == u"bottom" ? 2 : 0;
                     // "0.5pt solid #000000", or none; one for all sides, or each its own
                     static const QStringView sides[] = {u"border-top", u"border-left", u"border-bottom", u"border-right"};
                     const QString all = attr(xml, u"border");
@@ -778,7 +1342,7 @@ void odfText(Para &para, const Run &look, const QString &text)
 {
     if (text.isEmpty())
         return;
-    if (!para.runs.isEmpty() && para.runs.last().pt == look.pt && para.runs.last().bold == look.bold && para.runs.last().color == look.color) {
+    if (!para.runs.isEmpty() && sameLook(para.runs.last(), look)) {
         para.runs.last().text += text;
         return;
     }
@@ -788,7 +1352,7 @@ void odfText(Para &para, const Run &look, const QString &text)
 }
 
 // A paragraph's words, from a p, an h, a span or a link, to its end.
-void odfInline(QXmlStreamReader &xml, Odf &odf, OdfPara &out, const Run &look)
+void odfInline(QXmlStreamReader &xml, Odf &odf, Block &out, const Run &look)
 {
     Para &para = out.para;
     while (!xml.atEnd() && !xml.hasError()) {
@@ -815,14 +1379,9 @@ void odfInline(QXmlStreamReader &xml, Odf &odf, OdfPara &out, const Run &look)
                 continue;
             }
             Run inner = look;
-            if (style.run.pt > 0)
-                inner.pt = style.run.pt;
-            else if (style.scale > 0 && look.pt > 0)
+            over(inner, style.run);
+            if (style.run.pt <= 0 && style.scale > 0 && look.pt > 0)
                 inner.pt = look.pt * style.scale;
-            if (style.run.bold >= 0)
-                inner.bold = style.run.bold;
-            if (style.run.color.isValid())
-                inner.color = style.run.color;
             odfInline(xml, odf, out, inner);
         } else if (n == u"s") {
             odfText(para, look, QString(std::clamp(attr(xml, u"c").toInt(), 1, 200), QChar(0xa0)));
@@ -846,7 +1405,7 @@ void odfInline(QXmlStreamReader &xml, Odf &odf, OdfPara &out, const Run &look)
                     QString path = attr(xml, u"href");
                     if (path.startsWith(QLatin1String("./")))
                         path.remove(0, 2);
-                    OdfPara picture;
+                    Block picture;
                     if (odf.pictures < 8 && !path.isEmpty())
                         picture.picture = decode(entry(odf.root, path), 1024);
                     if (!picture.picture.isNull()) {
@@ -899,8 +1458,8 @@ void odfList(QXmlStreamReader &xml, Odf &odf, int level, const QString &list)
 
 void odfTable(QXmlStreamReader &xml, Odf &odf)
 {
-    auto table = std::make_shared<OdfTable>();
-    QList<OdfPara> *outer = odf.sink;
+    auto table = std::make_shared<Grid>();
+    QList<Block> *outer = odf.sink;
     within(xml, [&] {
         const auto n = xml.name();
         if (n == u"table-column") {
@@ -908,9 +1467,9 @@ void odfTable(QXmlStreamReader &xml, Odf &odf)
             for (int i = std::clamp(attr(xml, u"number-columns-repeated").toInt(), 1, 64); i > 0 && table->widths.size() < 64; --i)
                 table->widths.append(width);
         } else if (n == u"table-row") {
-            table->rows.append(QList<OdfCell>());
+            table->rows.append(QList<GridCell>());
         } else if ((n == u"table-cell" || n == u"covered-table-cell") && !table->rows.isEmpty()) {
-            OdfCell cell;
+            GridCell cell;
             cell.covered = n != u"table-cell";
             cell.span = std::clamp(attr(xml, u"number-columns-spanned").toInt(), 1, 64);
             cell.rows = std::clamp(attr(xml, u"number-rows-spanned").toInt(), 1, 64);
@@ -924,7 +1483,7 @@ void odfTable(QXmlStreamReader &xml, Odf &odf)
         }
         return false;
     });
-    OdfPara out;
+    Block out;
     out.table = table;
     outer->append(out);
 }
@@ -947,7 +1506,7 @@ void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, 
                 xml.skipCurrentElement();
                 return true;
             }
-            OdfPara out;
+            Block out;
             out.base = style.run;
             if (out.base.pt <= 0)
                 out.base.pt = 12 * (style.scale > 0 ? style.scale : 1);
@@ -994,129 +1553,6 @@ void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, 
     });
 }
 
-qreal drawOdfTable(QPainter *painter, const OdfTable &table, qreal x, qreal y, qreal width, double k, qreal end);
-
-// Paragraphs, pictures and tables down from y in width px; drawn if a
-// painter is given. Returns their height; stops past end.
-qreal drawOdf(QPainter *painter, const QList<OdfPara> &paras, qreal x, const qreal top, qreal width, double k, qreal end)
-{
-    qreal y = top;
-    for (const OdfPara &para : paras) {
-        if (y > end)
-            break;
-        if (para.table) {
-            y += drawOdfTable(painter, *para.table, x, y, width, k, end);
-            continue;
-        }
-        if (!para.picture.isNull()) {
-            QSizeF size = para.size * k;
-            if (size.width() > width)
-                size *= width / size.width();
-            const qreal px = para.para.align == Qt::AlignHCenter ? x + (width - size.width()) / 2 : para.para.align == Qt::AlignRight ? x + width - size.width() : x;
-            if (painter) {
-                painter->setRenderHint(QPainter::SmoothPixmapTransform);
-                painter->drawImage(QRectF(px, y, size.width(), size.height()), para.picture);
-            }
-            y += size.height();
-            continue;
-        }
-        Para shown = para.para;
-        shown.endPt = para.base.pt;
-        if (shown.before > 0 && y > top)
-            y += shown.before * k;
-        qreal left = std::min(para.left * k, width / 2);
-        if (!para.marker.isEmpty()) {
-            Para marker;
-            Run mark = para.base;
-            mark.text = para.marker;
-            if (!shown.runs.isEmpty()) {
-                if (shown.runs.first().pt > 0)
-                    mark.pt = shown.runs.first().pt;
-                mark.color = shown.runs.first().color;
-            }
-            mark.bold = 0;
-            marker.runs.append(mark);
-            const QFontMetricsF metrics(sans(mark.pt * 20 * k, false));
-            const qreal at = std::min(para.markerLeft * k, width / 2);
-            layOut(painter, marker, x + at, y, width, 20 * k, para.base, para.leading, false);
-            // A marker wider than its room pushes the text, as a tab would.
-            left = std::max(left, at + metrics.horizontalAdvance(para.marker) + metrics.horizontalAdvance(QLatin1Char(' ')));
-        }
-        y += layOut(painter, shown, x + left, y, std::max<qreal>(width - left, 8), 20 * k, para.base, para.leading);
-        y += std::max<qreal>(shown.after, 0) * k;
-    }
-    return y - top;
-}
-
-qreal drawOdfTable(QPainter *painter, const OdfTable &table, qreal x, const qreal top, qreal width, double k, qreal end)
-{
-    qsizetype columns = 0;
-    for (const QList<OdfCell> &row : table.rows)
-        columns = std::max(columns, row.size());
-    if (columns == 0)
-        return 0;
-    // The columns as wide as said, narrowed together to fit; else alike.
-    QList<qreal> widths;
-    qreal total = 0;
-    bool said = table.widths.size() >= columns;
-    for (qsizetype i = 0; said && i < columns; ++i) {
-        said = table.widths.at(i) > 0;
-        total += table.widths.at(i) * k;
-    }
-    for (qsizetype i = 0; i < columns; ++i)
-        widths.append(said ? table.widths.at(i) * k * std::min<qreal>(1, width / total) : width / columns);
-    const qreal hair = std::max(1.0, std::round(k * 15));
-    auto padOf = [&](const OdfCell &cell) { return (cell.look.pad >= 0 ? cell.look.pad : 55) * k; };
-    auto wide = [&](const QList<OdfCell> &row, qsizetype c) {
-        qreal w = 0;
-        for (qsizetype j = c; j < std::min<qsizetype>(c + row.at(c).span, columns); ++j)
-            w += widths.at(j);
-        return w;
-    };
-    // Each row as tall as its tallest cell (one that reaches into rows below
-    // counts in its last), then the cells over the rows they span.
-    QList<qreal> tall(table.rows.size(), 0);
-    qreal y = top;
-    for (qsizetype r = 0; r < table.rows.size() && y <= end; ++r) {
-        const QList<OdfCell> &row = table.rows.at(r);
-        for (qsizetype c = 0; c < row.size(); ++c) {
-            const OdfCell &cell = row.at(c);
-            if (cell.covered || cell.rows > 1)
-                continue;
-            const qreal pad = padOf(cell);
-            tall[r] = std::max(tall.at(r), drawOdf(nullptr, cell.paras, 0, 0, std::max<qreal>(wide(row, c) - 2 * pad, 8), k, 1e9) + 2 * pad);
-        }
-        if (tall.at(r) <= 0)
-            tall[r] = QFontMetricsF(sans(12 * 20 * k, false)).height() + 110 * k;
-        y += tall.at(r);
-    }
-    y = top;
-    for (qsizetype r = 0; r < table.rows.size() && y <= end; ++r) {
-        const QList<OdfCell> &row = table.rows.at(r);
-        qreal cx = x;
-        for (qsizetype c = 0; c < row.size(); cx += widths.at(c), ++c) {
-            const OdfCell &cell = row.at(c);
-            if (cell.covered || !painter)
-                continue;
-            qreal h = 0;
-            for (qsizetype j = r; j < std::min<qsizetype>(r + cell.rows, table.rows.size()); ++j)
-                h += tall.at(j);
-            const qreal pad = padOf(cell), w = wide(row, c);
-            const QRectF box(std::round(cx), std::round(y), std::round(cx + w) - std::round(cx), std::round(y + h) - std::round(y));
-            if (cell.look.fill.isValid())
-                painter->fillRect(box, cell.look.fill);
-            drawOdf(painter, cell.paras, cx + pad, y + pad, std::max<qreal>(w - 2 * pad, 8), k, 1e9);
-            const QRectF edges[] = {QRectF(box.x(), box.y(), box.width() + hair, hair), QRectF(box.x(), box.y(), hair, box.height() + hair),
-                                    QRectF(box.x(), box.bottom(), box.width() + hair, hair), QRectF(box.right(), box.y(), hair, box.height() + hair)};
-            for (int i = 0; i < 4; ++i)
-                if (cell.look.edges & (1 << i))
-                    painter->fillRect(edges[i], cell.look.lines[i]);
-        }
-        y += tall.at(r);
-    }
-    return y - top;
-}
-
 QImage opendocument(const KArchiveDirectory *root, int box)
 {
     const QByteArray content = entry(root, QStringLiteral("content.xml"));
@@ -1151,17 +1587,893 @@ QImage opendocument(const KArchiveDirectory *root, int box)
     const QRectF margins = odf.layouts.value(odf.layout, QRectF(1134, 1134, 1134, 1134));
     const double pageW = size.width(), pageH = size.height();
 
-    const int height = std::max(512, std::min(2 * box, 1024)), width = qRound(height * pageW / pageH);
-    QImage page(width, height, QImage::Format_ARGB32_Premultiplied);
-    page.fill(Qt::white);
-    QPainter painter(&page);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setRenderHint(QPainter::TextAntialiasing);
-    const double k = height / pageH; // px a twip
-    painter.setClipRect(QRectF(0, 0, width, height - margins.height() * k / 2));
-    drawOdf(&painter, odf.paras, margins.x() * k, margins.y() * k, (pageW - margins.x() - margins.width()) * k, k, height - margins.height() * k);
-    painter.end();
-    return fit(page, box);
+    return paper(pageW, pageH, box, [&](QPainter &painter, int width, int height) {
+        const double k = height / pageH; // px a twip
+        painter.setClipRect(QRectF(0, 0, width, height - margins.height() * k / 2));
+        drawBlocks(&painter, odf.paras, margins.x() * k, margins.y() * k, (pageW - margins.x() - margins.width()) * k, k, height - margins.height() * k);
+    });
+}
+
+// -- Rich text (RTF, and an .rtfd's TXT.rtf with the files beside it): the
+// first page as a Mac's thumbnail has it (measured, macOS 27): a page of
+// the paper's shape, the text as wide as the window it was saved in, 50
+// of 1024 px around it. Read as TextEdit reads it (textedit/qml/rtf.mjs),
+// tables drawn as TextEdit draws them.
+
+struct RtfFont {
+    QString family;
+    int hint = 0;
+    bool bold = false, italic = false;
+    int charset = 0;
+};
+
+// A font's name as a family and what the name says of its style: Cocoa
+// writes PostScript names ("Helvetica-BoldOblique", "TimesNewRomanPSMT").
+void rtfName(const QString &name, RtfFont &font)
+{
+    static const QRegularExpression styled(
+        QStringLiteral("^((Ultra|Extra|Semi|Demi)?(Regular|Roman|Book|Medium|Light|Thin|Bold|Heavy|Black)?(Italic|Oblique|It|Obl)?(MT)?|W\\d)$"),
+        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression heavy(QStringLiteral("bold|heavy|black"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression slanted(QStringLiteral("italic|oblique|it$|obl$|itmt$"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression ending(QStringLiteral("(PSMT|PS|MT)$"));
+    static const QRegularExpression joined(QStringLiteral("([a-z])([A-Z])"));
+    QString family = name.trimmed();
+    const qsizetype dash = family.lastIndexOf(QLatin1Char('-'));
+    if (dash > 0 && !family.contains(QLatin1Char(' '))) {
+        const QString style = family.mid(dash + 1);
+        if (styled.match(style).hasMatch()) {
+            family.truncate(dash);
+            font.bold = style.contains(heavy);
+            font.italic = style.contains(slanted);
+        }
+    }
+    if (!family.contains(QLatin1Char(' '))) {
+        QString bare = family;
+        bare.remove(ending);
+        if (!bare.isEmpty())
+            family = bare;
+        family.replace(joined, QStringLiteral("\\1 \\2")); // HelveticaNeue is Helvetica Neue
+    }
+    font.family = family;
+}
+
+struct RtfChar {
+    int f = -1;
+    qreal pt = 12;
+    bool b = false, i = false, ul = false, strike = false, hidden = false;
+    int cf = 0, cb = 0, script = 0;
+};
+
+struct RtfPara {
+    int align = Qt::AlignLeft;
+    qreal li = 0, fi = 0, sb = 0, sa = 0, sl = 0, tabEvery = 0;
+    int slmult = 0;
+    QList<qreal> tabs;
+    bool intbl = false, breaks = false;
+};
+
+// A cell as its row sets it out.
+struct RtfCell {
+    CellLook look;
+    qreal w = 0, x = 0;
+    int fts = 0;
+    bool mgf = false, mrg = false, vmgf = false, vmrg = false;
+};
+
+enum class RtfDest { Text, Skip, Fonts, Colors, Expanded, Marker, Graphic, Instruction };
+
+struct RtfState {
+    RtfDest dest = RtfDest::Text;
+    RtfChar ch;
+    RtfPara para;
+    int uc = 1;
+    bool field = false, link = false;
+};
+
+struct Rtf {
+    QString folder; // an .rtfd's, where its files are
+    QList<Block> blocks;
+    double paperW = 12240, paperH = 15840, view = 0;
+
+    void read(const QByteArray &source)
+    {
+        const char *d = source.constData();
+        const qsizetype n = source.size();
+        auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+        qsizetype i = 0;
+        while (i < n && !finished && !done) {
+            const uchar ch = uchar(d[i]);
+            if (ch == '{') {
+                flush();
+                skip = 0;
+                if (stack.size() > 400)
+                    break;
+                stack.push_back(state);
+                first = true;
+                starred = false;
+                ++i;
+            } else if (ch == '}') {
+                flush();
+                skip = 0;
+                first = false;
+                if (graphicOpen && state.dest == RtfDest::Graphic)
+                    endGraphic();
+                // The outermost brace ends the document.
+                if (stack.size() <= 1)
+                    finish();
+                if (!stack.empty()) {
+                    state = stack.back();
+                    stack.pop_back();
+                }
+                ++i;
+            } else if (ch == '\\') {
+                const char next = i + 1 < n ? d[i + 1] : '\0';
+                if (letter(next)) {
+                    qsizetype j = i + 1;
+                    while (j < n && letter(d[j]))
+                        ++j;
+                    const QLatin1StringView name(d + i + 1, j - i - 1);
+                    qsizetype k = j;
+                    if (k < n && d[k] == '-')
+                        ++k;
+                    while (k < n && d[k] >= '0' && d[k] <= '9' && k - j < 12)
+                        ++k;
+                    const bool given = k > j && !(k == j + 1 && d[j] == '-');
+                    const int value = given ? QByteArray::fromRawData(d + j, k - j).toInt() : 0;
+                    i = given ? k : j;
+                    if (i < n && d[i] == ' ')
+                        ++i;
+                    flush();
+                    skip = 0;
+                    if (name == "bin"_L1 && value > 0) { // bytes as they are, braces and all
+                        i += value;
+                        continue;
+                    }
+                    word(name, value, given);
+                } else if (next == '\'') {
+                    bool ok = false;
+                    const int value = i + 3 < n ? QByteArray::fromRawData(d + i + 2, 2).toInt(&ok, 16) : 0;
+                    i += 4;
+                    first = false;
+                    if (skip > 0)
+                        --skip;
+                    else if (ok && state.dest != RtfDest::Skip)
+                        byte(value);
+                } else {
+                    i += 2;
+                    if (next == '*') {
+                        starred = true;
+                        continue;
+                    }
+                    first = false;
+                    flush();
+                    if (next == '\n' || next == '\r') {
+                        if (state.dest == RtfDest::Text)
+                            endParagraph();
+                    } else if (next == '~') {
+                        put(QString(QChar(0xa0)));
+                    } else if (next == '_') {
+                        put(QString(QChar(0x2011)));
+                    } else if (next == '\\' || next == '{' || next == '}') {
+                        put(QString(QLatin1Char(next)));
+                    }
+                }
+            } else if (ch == '\n' || ch == '\r') {
+                ++i;
+            } else if (state.dest == RtfDest::Skip) {
+                // (A picture's bytes as letters, megabytes of them.)
+                while (i < n && d[i] != '{' && d[i] != '}' && d[i] != '\\')
+                    ++i;
+                first = false;
+            } else {
+                first = false;
+                if (skip > 0) {
+                    --skip;
+                    ++i;
+                } else if (ch >= 0x80) {
+                    byte(ch);
+                    ++i;
+                } else {
+                    qsizetype j = i + 1;
+                    while (j < n && uchar(d[j]) >= 0x20 && uchar(d[j]) < 0x80 && d[j] != '{' && d[j] != '}' && d[j] != '\\')
+                        ++j;
+                    flush();
+                    put(QString::fromLatin1(d + i, j - i));
+                    i = j;
+                }
+            }
+        }
+        finish();
+    }
+
+private:
+    QHash<int, RtfFont> fonts;
+    QList<QColor> colors;
+    int codepage = 1252, defaultFont = -1;
+    bool cocoa = false;
+    qreal tabEvery = 720;
+    RtfState state;
+    std::vector<RtfState> stack;
+    QList<Run> runs;
+    QByteArray bytes;
+    int bytesPage = 0, skip = 0;
+    bool first = false, starred = false, finished = false, done = false; // done: the first page's end was met
+    int count = 0, pictures = 0;
+    // The tables as they are read.
+    int fontIndex = 0;
+    RtfFont font;
+    QString fontName;
+    int red = 0, green = 0, blue = 0;
+    bool anyColor = false;
+    int expandedIndex = 0;
+    bool expandedAny = false;
+    // What stands before a list's paragraph, as the file spells it out.
+    QString marker;
+    bool marked = false;
+    QString instruction; // a field's
+    // A file beside the text, as it is read, and whether one has just
+    // ended: Cocoa writes a mark (byte 0xac) after it, which is no text.
+    QString graphicName;
+    bool graphicOpen = false, graphicNamed = false, graphicEnded = false;
+    // A table as it is read: a row's cells as they are set out before or
+    // after its text (\trowd … \cellx), the cell being set out and which
+    // of its sides; the paragraphs of the cell being read, the cells of
+    // the row, the rows so far.
+    struct Row {
+        QList<RtfCell> defs;
+        qreal left = 0;
+        QList<QList<Block>> cells;
+    };
+    QList<RtfCell> rowDefs;
+    qreal rowLeft = 0;
+    RtfCell cellDef;
+    int edge = -1;
+    QList<Block> cellParas;
+    QList<QList<Block>> rowCells;
+    QList<Row> tableRows;
+
+    bool inTable() const { return !tableRows.isEmpty() || !rowCells.isEmpty() || !cellParas.isEmpty(); }
+
+    // The code page a byte is in: its font's, else the document's; -2 for
+    // a font of symbols.
+    int page() const
+    {
+        if (state.dest != RtfDest::Text && state.dest != RtfDest::Marker)
+            return codepage;
+        static const QHash<int, int> charsets = {{2, -2},     {77, 10000}, {128, 932},  {129, 949},  {130, 1361}, {134, 936},
+                                                 {136, 950},  {161, 1253}, {162, 1254}, {163, 1258}, {177, 1255}, {178, 1256},
+                                                 {186, 1257}, {204, 1251}, {222, 874},  {238, 1250}};
+        return charsets.value(fonts.value(state.ch.f >= 0 ? state.ch.f : defaultFont).charset, codepage);
+    }
+
+    static QString decoded(const QByteArray &bytes, int from)
+    {
+        // Bytes 0x80 to 0x9f of Windows-1252; the rest are Latin-1.
+        static const char16_t cp1252[] = {0x20ac, 0x81,   0x201a, 0x192,  0x201e, 0x2026, 0x2020, 0x2021, 0x2c6,  0x2030, 0x160,
+                                          0x2039, 0x152,  0x8d,   0x17d,  0x8f,   0x90,   0x2018, 0x2019, 0x201c, 0x201d, 0x2022,
+                                          0x2013, 0x2014, 0x2dc,  0x2122, 0x161,  0x203a, 0x153,  0x9d,   0x17e,  0x178};
+        QString text;
+        if (from == 1252 || from == -2) {
+            for (const char c : bytes) {
+                const uchar b = uchar(c);
+                // (Symbol's and Wingdings' usual list marks.)
+                const char16_t mark = from != -2 ? 0 : b == 0xb7 ? 0x2022 : b == 0xa7 ? 0x25aa : b == 0x6c ? 0x25cf : b == 0x6e ? 0x25a0
+                    : b == 0x76 ? 0x2756 : b == 0xd8 ? 0x27a2 : b == 0xfc ? 0x2713 : 0;
+                text += QChar(mark ? mark : b >= 0x80 && b <= 0x9f ? cp1252[b - 0x80] : char16_t(b));
+            }
+            return text;
+        }
+        const QByteArray name = from == 10000 ? QByteArray("macintosh") : from == 932 ? QByteArray("Shift_JIS") : from == 936 ? QByteArray("GBK")
+            : from == 949 ? QByteArray("windows-949") : from == 950 ? QByteArray("Big5") : from == 65001 ? QByteArray("UTF-8")
+            : from == 437 || from == 850 ? "IBM" + QByteArray::number(from) : "windows-" + QByteArray::number(from);
+        QStringDecoder decoder(name.constData());
+        return decoder.isValid() ? QString(decoder(bytes)) : QString::fromLatin1(bytes);
+    }
+
+    void flush()
+    {
+        if (bytes.isEmpty())
+            return;
+        const QString text = decoded(bytes, bytesPage);
+        bytes.clear();
+        put(text);
+    }
+
+    void byte(int value)
+    {
+        if (graphicEnded && value == 0xac && state.dest == RtfDest::Text) {
+            graphicEnded = false;
+            return;
+        }
+        const int from = page();
+        if (!bytes.isEmpty() && from != bytesPage)
+            flush();
+        bytesPage = from;
+        bytes.append(char(value));
+    }
+
+    // The look of what is being read.
+    Run look() const
+    {
+        const RtfChar &c = state.ch;
+        const RtfFont face = fonts.value(c.f >= 0 ? c.f : defaultFont);
+        Run run;
+        run.family = face.family;
+        run.hint = face.hint;
+        run.pt = c.pt > 0 ? c.pt : 12;
+        run.bold = c.b || face.bold ? 1 : 0;
+        run.italic = c.i || face.italic ? 1 : 0;
+        run.underline = c.ul || state.link ? 1 : 0;
+        run.strike = c.strike ? 1 : 0;
+        // (Cocoa writes raised letters' own smaller size, Word leaves that to the reader.)
+        run.script = c.script;
+        if (c.script != 0 && cocoa)
+            run.pt *= 1.5;
+        // (A link in the color and underline TextEdit gives one.)
+        run.color = state.link ? QColor(0, 104, 218) : colors.value(c.cf);
+        run.back = c.cb > 0 ? colors.value(c.cb) : QColor();
+        return run;
+    }
+
+    void put(const QString &text)
+    {
+        switch (state.dest) {
+        case RtfDest::Text: {
+            graphicEnded = false;
+            if (state.ch.hidden || done)
+                break;
+            Run now = look();
+            if (!runs.isEmpty() && sameLook(runs.last(), now)) {
+                runs.last().text += text;
+            } else {
+                now.text = text;
+                runs.append(now);
+            }
+            break;
+        }
+        case RtfDest::Fonts:
+            for (const QChar ch : text) {
+                if (ch == QLatin1Char(';')) {
+                    rtfName(fontName, font);
+                    fonts.insert(fontIndex, font);
+                    if (defaultFont < 0)
+                        defaultFont = fontIndex;
+                    font = RtfFont();
+                    fontName.clear();
+                } else {
+                    fontName += ch;
+                }
+            }
+            break;
+        case RtfDest::Colors:
+            for (const QChar ch : text)
+                if (ch == QLatin1Char(';')) {
+                    colors.append(anyColor ? QColor(std::clamp(red, 0, 255), std::clamp(green, 0, 255), std::clamp(blue, 0, 255)) : QColor());
+                    red = green = blue = 0;
+                    anyColor = false;
+                }
+            break;
+        case RtfDest::Expanded:
+            // Cocoa's own table beside the plain one: an entry left empty
+            // there is no color at all (its \cb1 after a highlight).
+            for (const QChar ch : text)
+                if (ch == QLatin1Char(';')) {
+                    if (!expandedAny && expandedIndex < colors.size())
+                        colors[expandedIndex] = QColor();
+                    ++expandedIndex;
+                    expandedAny = false;
+                }
+            break;
+        case RtfDest::Marker:
+            marker += text;
+            break;
+        case RtfDest::Graphic:
+            if (!graphicNamed) // the file's name, up to the first word after it
+                graphicName += text;
+            break;
+        case RtfDest::Instruction:
+            instruction += text;
+            break;
+        case RtfDest::Skip:
+            break;
+        }
+    }
+
+    void endGraphic()
+    {
+        graphicOpen = false;
+        const QString name = graphicName.trimmed();
+        if (name.isEmpty() || name.contains(QLatin1Char('/')) || done)
+            return;
+        Run made = look();
+        made.script = 0;
+        made.size = QSizeF(640, 640); // any other file: its sheet, as big as a Mac's icon of it
+        if (!folder.isEmpty() && pictures < 8) {
+            QFile file(folder + QLatin1Char('/') + name);
+            const QByteArray data = file.size() <= (48 << 20) && file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+            QBuffer buffer;
+            buffer.setData(data);
+            buffer.open(QIODevice::ReadOnly);
+            const QSize whole = QImageReader(&buffer).size();
+            made.picture = decode(data, 1024);
+            if (!made.picture.isNull()) {
+                // Its size goes by the file, as in TextEdit: a point to a
+                // pixel, unless it says how many pixels there are to the inch.
+                ++pictures;
+                static const int unsaid = QImage(1, 1, QImage::Format_RGB32).dotsPerMeterX();
+                const qreal perInch = made.picture.dotsPerMeterX() * 0.0254;
+                const qreal longest = std::max({whole.width(), whole.height(), made.picture.width(), made.picture.height()});
+                qreal points = longest / std::max(made.picture.width(), made.picture.height());
+                if (made.picture.dotsPerMeterX() > 0 && made.picture.dotsPerMeterX() != unsaid && (perInch < 71 || perInch > 73))
+                    points *= 72 / perInch;
+                made.size = QSizeF(made.picture.size()) * points * 20;
+            }
+        }
+        runs.append(made);
+        graphicEnded = true;
+    }
+
+    void endRow()
+    {
+        if (rowCells.isEmpty())
+            return;
+        tableRows.append({rowDefs, rowLeft, rowCells});
+        rowCells.clear();
+    }
+
+    // The rows read so far are a table. A cell merged into the one before
+    // it (\clmrg) or above it (\clvmrg) is that one grown.
+    void endTable()
+    {
+        if (!rowCells.isEmpty())
+            endRow();
+        const QList<Row> rows = tableRows;
+        const QList<Block> stray = cellParas;
+        tableRows.clear();
+        cellParas.clear();
+        if (!rows.isEmpty()) {
+            auto grid = std::make_shared<Grid>();
+            const Row *widest = &rows.first();
+            for (const Row &row : rows) {
+                if (row.cells.size() > widest->cells.size())
+                    widest = &row;
+                QList<GridCell> cells;
+                qsizetype last = -1; // the cell the next merged ones are part of
+                for (qsizetype c = 0; c < row.cells.size() && c < 64; ++c) {
+                    const RtfCell def = row.defs.value(c);
+                    GridCell cell;
+                    cell.look = def.look;
+                    cell.look.pad = 100; // Cocoa's 5 points beside the words
+                    cell.look.padY = 20;
+                    cell.joins = def.vmgf ? 1 : def.vmrg ? 2 : 0;
+                    if (def.mrg && last >= 0) {
+                        cell.covered = true;
+                        ++cells[last].span;
+                        for (const Block &para : row.cells.at(c))
+                            if (!para.para.runs.isEmpty())
+                                cells[last].paras.append(para);
+                    } else {
+                        cell.paras = row.cells.at(c);
+                        last = def.mgf ? c : -1;
+                    }
+                    cells.append(cell);
+                    // Its width: Cocoa says its text's, or leaves it to be
+                    // shared out; anyone else's cells end where \cellx says.
+                    while (grid->widths.size() <= c)
+                        grid->widths.append(-1);
+                    if (cocoa && def.fts == 3 && def.w > 0 && !def.mgf && !def.mrg)
+                        grid->widths[c] = def.w + 200;
+                }
+                grid->rows.append(cells);
+            }
+            if (!cocoa) {
+                qreal from = widest->left;
+                for (qsizetype c = 0; c < widest->defs.size() && c < grid->widths.size(); ++c) {
+                    const qreal x = widest->defs.at(c).x;
+                    grid->widths[c] = x > from ? x - from : -1;
+                    from = std::max(from, x);
+                }
+            }
+            joinDown(*grid);
+            Block out;
+            out.table = grid;
+            blocks.append(out);
+        }
+        // (Text said to be in a table that no cell ended.)
+        for (const Block &para : stray)
+            if (!para.para.runs.isEmpty())
+                blocks.append(para);
+    }
+
+    void endParagraph()
+    {
+        flush();
+        const RtfPara &p = state.para;
+        if (p.breaks && count > 0 && !p.intbl && !runs.isEmpty())
+            done = true; // it begins the next page
+        if (done) {
+            runs.clear();
+            marker.clear();
+            marked = false;
+            return;
+        }
+        Block out;
+        out.base = look();
+        out.base.underline = state.ch.ul ? 1 : 0;
+        out.base.color = colors.value(state.ch.cf);
+        out.base.back = QColor();
+        out.para.runs = runs;
+        runs.clear();
+        out.para.align = p.align;
+        out.para.before = p.sb;
+        out.para.after = p.sa;
+        out.para.tabEvery = p.tabEvery > 0 ? p.tabEvery : tabEvery;
+        out.leading = p.slmult == 1 && p.sl != 0 ? std::clamp(std::abs(p.sl) / 240, 0.5, 4.0) : 1;
+        out.left = std::max<qreal>(p.li, 0);
+        if (marked) {
+            // A list's paragraph: its mark where the first line begins (after
+            // the first tab stop when the mark begins with a tab, as Cocoa
+            // writes it), its words at the paragraph's left.
+            const qreal hang = std::max<qreal>(p.li + p.fi, 0);
+            const bool tabbed = marker.startsWith(QLatin1Char('\t')) && !p.tabs.isEmpty() && p.tabs.first() > hang && p.tabs.first() < p.li;
+            out.marker = marker.remove(QLatin1Char('\t')).trimmed();
+            out.markerLeft = tabbed ? p.tabs.first() : hang;
+            if (out.marker.isEmpty())
+                out.para.first = p.fi;
+        } else {
+            out.para.first = p.fi;
+        }
+        for (const qreal stop : p.tabs)
+            if (stop > out.left)
+                out.para.tabs.append(stop - out.left);
+        marker.clear();
+        marked = false;
+        if (++count >= 300)
+            done = true;
+        if (p.intbl) {
+            cellParas.append(out);
+            return;
+        }
+        endTable();
+        blocks.append(out);
+    }
+
+    // A word that sets out a row's cells; false for any other.
+    bool tableWord(QLatin1StringView name, int value)
+    {
+        RtfCell &def = cellDef;
+        if (name == "trowd"_L1) {
+            rowDefs.clear();
+            rowLeft = 0;
+            cellDef = RtfCell();
+            edge = -1;
+        } else if (name == "trleft"_L1) {
+            rowLeft = value;
+        } else if (name == "clvertalt"_L1 || name == "clvertalbase"_L1) {
+            def.look.upright = 0;
+        } else if (name == "clvertalc"_L1) {
+            def.look.upright = 1;
+        } else if (name == "clvertalb"_L1) {
+            def.look.upright = 2;
+        } else if (name == "clcbpat"_L1) {
+            def.look.fill = colors.value(value);
+        } else if (name == "clshdrawnil"_L1) {
+            def.look.fill = QColor();
+        } else if (name == "clwWidth"_L1) {
+            def.w = value;
+        } else if (name == "clftsWidth"_L1) {
+            def.fts = value;
+        } else if (name == "clmgf"_L1) {
+            def.mgf = true;
+        } else if (name == "clmrg"_L1) {
+            def.mrg = true;
+        } else if (name == "clvmgf"_L1) {
+            def.vmgf = true;
+        } else if (name == "clvmrg"_L1) {
+            def.vmrg = true;
+        } else if (name == "clbrdrt"_L1 || name == "clbrdrl"_L1 || name == "clbrdrb"_L1 || name == "clbrdrr"_L1) {
+            edge = name == "clbrdrt"_L1 ? 0 : name == "clbrdrl"_L1 ? 1 : name == "clbrdrb"_L1 ? 2 : 3;
+            def.look.edges &= ~(1 << edge);
+            def.look.lines[edge] = QColor(Qt::black);
+        } else if (name.startsWith("trbrdr"_L1) || name == "brdrt"_L1 || name == "brdrl"_L1 || name == "brdrb"_L1 || name == "brdrr"_L1
+                   || name == "brdrbtw"_L1 || name == "box"_L1) {
+            edge = -1; // a row's own sides, a paragraph's: not a cell's
+        } else if (name == "brdrw"_L1) {
+            if (edge >= 0 && value > 0)
+                def.look.edges |= 1 << edge;
+        } else if (name == "brdrcf"_L1) {
+            if (edge >= 0 && colors.value(value).isValid())
+                def.look.lines[edge] = colors.value(value);
+        } else if (name == "brdrnil"_L1 || name == "brdrnone"_L1) {
+            if (edge >= 0)
+                def.look.edges &= ~(1 << edge);
+        } else if (name == "cellx"_L1) {
+            def.x = value;
+            if (rowDefs.size() < 64)
+                rowDefs.append(def);
+            cellDef = RtfCell();
+            edge = -1;
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    void word(QLatin1StringView name, int value, bool given)
+    {
+        // Groups whose contents are not the document's text.
+        static const QSet<QLatin1StringView> skipped = {
+            "stylesheet"_L1, "info"_L1,      "pict"_L1,      "object"_L1,    "header"_L1,    "headerl"_L1,    "headerr"_L1,   "headerf"_L1,
+            "footer"_L1,     "footerl"_L1,   "footerr"_L1,   "footerf"_L1,   "footnote"_L1,  "annotation"_L1, "datafield"_L1, "themedata"_L1,
+            "colorschememapping"_L1, "latentstyles"_L1, "datastore"_L1, "generator"_L1, "xmlnstbl"_L1, "listtable"_L1, "listoverridetable"_L1,
+            "nonshppict"_L1, "filetbl"_L1,   "revtbl"_L1,    "rsidtbl"_L1,   "mmathPr"_L1,   "bkmkstart"_L1,  "bkmkend"_L1,   "template"_L1,
+            "operator"_L1,   "author"_L1,    "title"_L1,     "subject"_L1,   "keywords"_L1,  "comment"_L1,    "doccomm"_L1,   "company"_L1,
+            "listpicture"_L1, "pgdsctbl"_L1, "pntxta"_L1,    "pntxtb"_L1,    "atnid"_L1,     "atnauthor"_L1,  "ftnsep"_L1,    "ftnsepc"_L1,
+            "aftnsep"_L1,    "aftnsepc"_L1,  "wgrffmtfilter"_L1, "shppict"_L1, "shp"_L1,     "falt"_L1,       "panose"_L1};
+        const RtfDest dest = state.dest;
+        if (first) {
+            // The first word after a brace says what the group is.
+            first = false;
+            const bool star = starred;
+            starred = false;
+            if (dest == RtfDest::Skip)
+                return;
+            if (name == "fonttbl"_L1) {
+                state.dest = RtfDest::Fonts;
+                return;
+            }
+            if (name == "colortbl"_L1) {
+                state.dest = RtfDest::Colors;
+                return;
+            }
+            if (name == "expandedcolortbl"_L1) {
+                state.dest = RtfDest::Expanded;
+                return;
+            }
+            if ((name == "listtext"_L1 || name == "pntext"_L1) && dest == RtfDest::Text) {
+                state.dest = RtfDest::Marker;
+                marker.clear();
+                marked = true;
+                return;
+            }
+            // A field: what it is (HYPERLINK "address", for a link), then
+            // its result, the text.
+            if (name == "field"_L1 && dest == RtfDest::Text) {
+                state.field = true;
+                instruction.clear();
+                return;
+            }
+            if (name == "fldinst"_L1 && dest == RtfDest::Text && state.field) {
+                state.dest = RtfDest::Instruction;
+                return;
+            }
+            if (name == "fldrslt"_L1 && dest == RtfDest::Text && state.field) {
+                static const QRegularExpression link(QStringLiteral("^\\s*HYPERLINK\\s+(\"[^\"]+\"|[^\\s\"\\\\])"), QRegularExpression::CaseInsensitiveOption);
+                state.link = link.match(instruction).hasMatch();
+                return;
+            }
+            if (name == "NeXTGraphic"_L1 && dest == RtfDest::Text) {
+                state.dest = RtfDest::Graphic;
+                graphicOpen = true;
+                graphicNamed = false;
+                graphicName.clear();
+                return;
+            }
+            if (skipped.contains(name) || star) {
+                state.dest = RtfDest::Skip;
+                return;
+            }
+        }
+        const bool on = !given || value != 0;
+        const QChar unit(char16_t(value < 0 ? value + 65536 : value));
+        switch (dest) {
+        case RtfDest::Skip:
+            return;
+        case RtfDest::Instruction:
+            if (name == "u"_L1) {
+                instruction += unit;
+                skip = state.uc;
+            }
+            return;
+        case RtfDest::Graphic:
+            // (A name's letters past ASCII come as \u words.)
+            if (name == "u"_L1 && !graphicNamed) {
+                graphicName += unit;
+                skip = state.uc;
+            } else {
+                graphicNamed = true;
+            }
+            return;
+        case RtfDest::Fonts:
+            if (name == "f"_L1)
+                fontIndex = value;
+            else if (name == "fcharset"_L1)
+                font.charset = value;
+            else if (name == "froman"_L1)
+                font.hint = 2;
+            else if (name == "fmodern"_L1)
+                font.hint = 3;
+            else if (name == "fswiss"_L1)
+                font.hint = 1;
+            else if (name == "u"_L1) {
+                fontName += unit;
+                skip = state.uc;
+            }
+            return;
+        case RtfDest::Colors:
+            if (name == "red"_L1 || name == "green"_L1 || name == "blue"_L1) {
+                (name == "red"_L1 ? red : name == "green"_L1 ? green : blue) = value;
+                anyColor = true;
+            }
+            return;
+        case RtfDest::Expanded:
+            expandedAny = true;
+            return;
+        case RtfDest::Text:
+        case RtfDest::Marker:
+            break;
+        }
+
+        RtfChar &c = state.ch;
+        RtfPara &p = state.para;
+        const bool text = dest == RtfDest::Text;
+        if (text && tableWord(name, value))
+            return;
+        static const QHash<QLatin1StringView, char16_t> symbols = {
+            {"tab"_L1, u'\t'},        {"line"_L1, 0x2028},      {"emdash"_L1, 0x2014},    {"endash"_L1, 0x2013},    {"emspace"_L1, 0x2003},
+            {"enspace"_L1, 0x2002},   {"qmspace"_L1, 0x2005},   {"bullet"_L1, 0x2022},    {"lquote"_L1, 0x2018},    {"rquote"_L1, 0x2019},
+            {"ldblquote"_L1, 0x201c}, {"rdblquote"_L1, 0x201d}, {"nestcell"_L1, u'\t'}};
+        if (name == "u"_L1) {
+            put(QString(unit));
+            skip = state.uc;
+        } else if (const char16_t symbol = symbols.value(name)) {
+            put(QString(QChar(symbol)));
+        } else if (name == "f"_L1) {
+            c.f = value;
+        } else if (name == "fs"_L1) {
+            c.pt = value / 2.0;
+        } else if (name == "fsmilli"_L1) {
+            if (value > 0)
+                c.pt = value / 1000.0;
+        } else if (name == "b"_L1) {
+            c.b = on;
+        } else if (name == "i"_L1) {
+            c.i = on;
+        } else if (name == "ulnone"_L1) {
+            c.ul = false;
+        } else if (name == "ul"_L1 || name == "uld"_L1 || name == "uldb"_L1 || name == "ulw"_L1 || name == "ulth"_L1 || name == "uldash"_L1
+                   || name == "ulwave"_L1) {
+            c.ul = on;
+        } else if (name == "strike"_L1 || name == "striked"_L1) {
+            c.strike = on;
+        } else if (name == "v"_L1) {
+            c.hidden = on;
+        } else if (name == "super"_L1 || name == "up"_L1) {
+            c.script = on ? 1 : 0;
+        } else if (name == "sub"_L1 || name == "dn"_L1) {
+            c.script = on ? -1 : 0;
+        } else if (name == "nosupersub"_L1) {
+            c.script = 0;
+        } else if (name == "cf"_L1) {
+            c.cf = value;
+        } else if (name == "cb"_L1 || name == "highlight"_L1 || name == "chcbpat"_L1) {
+            c.cb = value;
+        } else if (name == "plain"_L1) {
+            const int f = c.f;
+            c = RtfChar();
+            c.f = f;
+        } else if (name == "uc"_L1) {
+            state.uc = std::clamp(value, 0, 8);
+        } else if (!text) {
+            // (a list's mark takes no more than its letters and their look)
+        } else if (name == "par"_L1 || name == "sect"_L1 || name == "nestrow"_L1) {
+            endParagraph();
+        } else if (name == "page"_L1) {
+            endParagraph();
+            done = done || count > 0;
+        } else if (name == "cell"_L1) {
+            // A cell ends, with its last paragraph.
+            if (!p.intbl && !inTable()) {
+                put(QStringLiteral("\t"));
+            } else {
+                p.intbl = true;
+                endParagraph();
+                rowCells.append(cellParas);
+                cellParas.clear();
+            }
+        } else if (name == "row"_L1) {
+            if (!runs.isEmpty())
+                endParagraph();
+            endRow();
+        } else if (name == "intbl"_L1) {
+            p.intbl = true;
+        } else if (name == "pard"_L1) {
+            p = RtfPara();
+        } else if (name == "pagebb"_L1) {
+            p.breaks = on;
+        } else if (name == "ql"_L1) {
+            p.align = Qt::AlignLeft;
+        } else if (name == "qc"_L1) {
+            p.align = Qt::AlignHCenter;
+        } else if (name == "qr"_L1) {
+            p.align = Qt::AlignRight;
+        } else if (name == "qj"_L1 || name == "qd"_L1) {
+            p.align = Qt::AlignJustify;
+        } else if (name == "li"_L1) {
+            p.li = value;
+        } else if (name == "fi"_L1) {
+            p.fi = value;
+        } else if (name == "sb"_L1) {
+            p.sb = value;
+        } else if (name == "sa"_L1) {
+            p.sa = value;
+        } else if (name == "sl"_L1) {
+            p.sl = value;
+        } else if (name == "slmult"_L1) {
+            p.slmult = value;
+        } else if (name == "tx"_L1) {
+            if (p.tabs.size() < 64)
+                p.tabs.append(value);
+        } else if (name == "pardeftab"_L1) {
+            p.tabEvery = value;
+        } else if (name == "deftab"_L1) {
+            if (value > 0)
+                tabEvery = value;
+        } else if (name == "cocoartf"_L1) {
+            cocoa = true;
+        } else if (name == "ansicpg"_L1) {
+            codepage = value;
+        } else if (name == "mac"_L1) {
+            codepage = 10000;
+        } else if (name == "pc"_L1) {
+            codepage = 437;
+        } else if (name == "pca"_L1) {
+            codepage = 850;
+        } else if (name == "deff"_L1) {
+            defaultFont = value;
+        } else if (name == "paperw"_L1) {
+            if (value >= 1000)
+                paperW = value;
+        } else if (name == "paperh"_L1) {
+            if (value >= 1000)
+                paperH = value;
+        } else if (name == "vieww"_L1) {
+            if (value >= 1000)
+                view = value;
+        }
+    }
+
+    // What is left when the text ends is the last paragraph.
+    void finish()
+    {
+        if (finished)
+            return;
+        finished = true;
+        flush();
+        if (!runs.isEmpty())
+            endParagraph();
+        endTable();
+    }
+};
+
+QImage rich(const QByteArray &source, const QString &folder, int box)
+{
+    if (!source.startsWith("{\\rtf"))
+        return {};
+    Rtf rtf;
+    rtf.folder = folder;
+    rtf.read(source);
+    return paper(rtf.paperW, rtf.paperH, box, [&](QPainter &painter, int width, int height) {
+        // The window it was saved in (780 points wide where none is said)
+        // across the page, never more than twice its size; the 5 points
+        // Cocoa leaves beside every line are inside the 50.
+        const qreal unit = height / 1024.0, margin = 50 * unit;
+        const qreal s = std::min(width / ((rtf.view > 0 ? rtf.view / 20 : 780) + 10), 2 * unit); // px a point
+        const qreal x = margin + 5 * s;
+        painter.setClipRect(QRectF(0, 0, width, height - margin / 2));
+        drawBlocks(&painter, rtf.blocks, x, margin, width - 2 * x, s / 20, height - margin);
+    });
 }
 
 // -- Excel: the first sheet's top-left cells on a page, as it would print.
@@ -2141,8 +3453,14 @@ QImage Previews::audioCover(QFile &file, int box)
     return decode(QByteArray(bytes.data(), int(bytes.size())), box);
 }
 
-QImage Previews::office(QFile &file, const QString &suffix, int box, QString *how)
+QImage Previews::office(QFile &file, const QString &suffix, int box, QString *how, const QString &folder)
 {
+    if (suffix == u"rtf" || suffix == u"rtfd") {
+        // (Its first megabytes hold the first page, whatever it goes on to.)
+        if (how)
+            *how = QStringLiteral("rtf");
+        return rich(file.read(4 << 20), folder, box);
+    }
     KZip zip(&file);
     if (!zip.open(QIODevice::ReadOnly))
         return {};

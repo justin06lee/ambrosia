@@ -1378,6 +1378,20 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    Files' pages of documents (round 118): every reader in
+    `files/src/previews.cpp` (Word, OpenDocument, RTF) fills the same
+    `Block`s (a paragraph, a picture or a `Grid`) and `drawBlocks`
+    draws them; a new format is a reader, not a drawer. RTF there is
+    `Rtf`, a port of `rtf.mjs`'s reading rules: change the two
+    together. Its page is a Mac's thumbnail as measured, not the
+    paper's margins: `vieww` (780 points where none) + 10 across the
+    page, 50/1024 around. A picture in a line is a letter nobody sees
+    with letter spacing as wide as the picture (QTextLayout gives an
+    object no room without a document). Compare with a Mac's without
+    Finder: `~/.cache/amb-measure/qlt.swift` (QLThumbnailGenerator;
+    kind 2 is the page; `qlmanage -t` is not what Finder shows) and
+    `ink.py IMG` for where the ink is. Pictures read back into a
+    session are dear: compare by numbers, look at small JPEGs.
     A cell's four sides (round 117): the model's `cell.edges` (top,
     left, bottom, right, each `{ w, color }`) is there only where they
     aren't alike, and `border` is then the widest, which the padding
