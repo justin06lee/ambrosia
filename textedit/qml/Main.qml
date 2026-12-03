@@ -39,6 +39,13 @@ QtObject {
                 spare.forEach(w => w.close());
         }
     }
+    // File ▸ Duplicate: a new document with what this one holds now, to
+    // be saved under a name of its own ("Letter copy", as a Mac names it).
+    function duplicate(of) {
+        const held = of.rich ? { model: of.editor.model(), edited: true } : { text: of.editor.text(), edited: true };
+        make({ rich: of.rich, format: of.format, untitledName: of.name.replace(/\.[^.]+$/, "") + " copy", content: held,
+               width: of.width, height: of.height });
+    }
     function closed(which) {
         // Closed by the session on its way out: open again at the next
         // login (a document never saved has no file to open then).

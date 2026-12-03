@@ -5,11 +5,13 @@ import QtQuick.Window
 import Ambrosia
 import TextEditor
 import "rtf.mjs" as Rtf
+import "docx.mjs" as Docx
 
 // A TextEdit window, measured from macOS 27's (Look.qml): the title bar
 // with the lights, the document's icon and name; for rich text the format
 // bar and the ruler under it; then the text. Plain text is a .txt in the
-// fixed-width font, rich text an .rtf (rtf.mjs reads and writes it), or an
+// fixed-width font, rich text an .rtf (rtf.mjs reads and writes it), a
+// Word document (.docx: docx.mjs, through the same model), or an
 // .rtfd once it holds pictures or other files: a folder of its text and
 // them, as a Mac's TextEdit keeps one (src/editor.h).
 // Frameless: it draws its own corners and lights (KWin draws the shadow;
@@ -29,6 +31,13 @@ Window {
     // puts it).
     property string frameName: ""
     property bool rich: true
+    // What a rich document is saved as when it isn't RTF: "docx" for one
+    // opened from a Word document (or duplicated from one).
+    property string format: ""
+    // In a format that doesn't keep all the file had (a Word document's
+    // headers, notes, styles' names…): the first change asks whether to
+    // go on in a copy, as a Mac's TextEdit does (askLossy).
+    property bool lossy: false
     property string untitledName: "Untitled"
     readonly property string name: file !== "" ? App.name(file) : untitledName
     readonly property bool edited: hands.modified
@@ -184,21 +193,35 @@ Window {
         const got = App.read(target, Prefs.openEncoding);
         if (!got.ok)
             return got.error;
-        // TextEdit's Settings: an RTF file shown as its code is plain text.
-        if (got.rtf && !Prefs.rtfAsCode) {
-            const model = Rtf.parse(got.text, (page, bytes) => App.decode(page, String.fromCharCode.apply(null, bytes)) || null);
+        // A model as this window shows it: the fonts that are installed,
+        // and black as the text's own color (white in Dark, as a Mac's
+        // TextEdit shows it).
+        const taken = (model) => {
             const families = {};
             for (const paragraph of model.paragraphs) {
                 for (const run of paragraph.runs) {
                     run.family = families[run.family] ?? (families[run.family] = App.family(run.family));
-                    // Black is the text's own color: white in Dark, as
-                    // a Mac's TextEdit shows it.
                     if (run.color === "#000000")
                         run.color = "";
                 }
             }
+            return model;
+        };
+        if (got.docx) {
+            const model = Docx.parse(got.parts);
+            if (!model)
+                return "The file isn’t in a format that TextEdit can open.";
             rich = true;
-            content = { model: model, package: got.package ? target : "" };
+            content = { model: taken(model), package: got.media };
+            format = "docx";
+            lossy = true;
+            sizeAsNew();
+        } else if (got.rtf && !Prefs.rtfAsCode) {
+            // (TextEdit's Settings: an RTF file shown as its code is
+            // plain text.)
+            const model = Rtf.parse(got.text, (page, bytes) => App.decode(page, String.fromCharCode.apply(null, bytes)) || null);
+            rich = true;
+            content = { model: taken(model), package: got.package ? target : "" };
             if (model.view) {
                 width = Math.max(Look.richMinWidth, Math.min(Screen.width - 40, Math.round(model.view.width) + Look.viewAside));
                 height = Math.max(Look.minHeight, Math.min(Screen.height - 140, Math.round(model.view.height) + Look.viewAbove));
@@ -213,11 +236,13 @@ Window {
     }
     // The TextEdit is made (anew when the document changes between plain
     // and rich): what it is to hold goes in.
+    property bool filling: false
     function fill() {
         if (!edit)
             return;
         const now = content;
         content = null;
+        filling = true;
         if (now?.model)
             hands.setModel(now.model, now.package ?? "");
         else if (now && now.text !== undefined)
@@ -228,6 +253,7 @@ Window {
             hands.setText("");
         if (now?.edited)
             hands.modified = true;
+        filling = false;
         edit.cursorPosition = 0;
         takeKeys();
     }
@@ -236,16 +262,20 @@ Window {
     // this window, kit/Saving.qml: a rich document's format, a plain one's
     // encoding, as a Mac's TextEdit adds to its panel); `then` once saved.
     function save(then) {
-        // With files in its text it is an .rtfd, a folder.
+        // With files in its text it is an .rtfd, a folder; a Word
+        // document has room for pictures, but for no other file.
         const holds = rich && hands.attachments;
+        const files = holds && Docx.holdsFiles(hands.model());
+        const word = isWord(file);
         if (file === "") {
+            const own = holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" };
             Saving.show({
                 name: name,
-                extension: rich ? (holds ? ".rtfd" : ".rtf") : Prefs.addTxt ? ".txt" : "",
+                extension: rich ? (values) => values.format === "docx" ? ".docx" : holds ? ".rtfd" : ".rtf" : Prefs.addTxt ? ".txt" : "",
                 package: holds,
                 filter: rich ? (holds ? "Rich Text Document with Attachments (*.rtfd)" : "Rich Text Document (*.rtf)") : "Plain Text (*.txt)",
-                rows: rich ? [{ key: "format", label: "File Format:", current: holds ? "rtfd" : "rtf",
-                                items: [holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" }] }]
+                rows: rich ? [{ key: "format", label: "File Format:", current: format === "docx" && !files ? "docx" : own.value,
+                                items: files ? [own] : [own, { text: "Word 2007 (.docx) Document", value: "docx" }] }]
                            : [{ key: "encoding", label: "Plain Text Encoding:", current: Prefs.saveEncoding, items: [
                                  { text: "Automatic", value: "auto" }, {},
                                  { text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }] }],
@@ -257,8 +287,9 @@ Window {
             return;
         }
         // An .rtf that now holds files becomes an .rtfd beside it, as a
-        // Mac's TextEdit asks; the .rtf goes to the Trash.
-        if (holds && !App.isPackage(file)) {
+        // Mac's TextEdit asks; the .rtf goes to the Trash. So does a Word
+        // document that holds what it has no room for; it stays.
+        if (holds && !App.isPackage(file) && (!word || files)) {
             alert.ask("Convert this document to RTFD format?",
                       "Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?",
                       [{ text: "Convert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
@@ -268,7 +299,8 @@ Window {
                           const old = win.file;
                           if (!win.write(String(App.packageFor(old))))
                               return;
-                          App.discard(old);
+                          if (!word)
+                              App.discard(old);
                           if (then)
                               then();
                       });
@@ -277,9 +309,17 @@ Window {
         if (write(file) && then)
             then();
     }
+    // Whether a place is a Word document's: by its name, or because it is
+    // this document's own file and that is one.
+    function isWord(target) {
+        return target !== "" && (/\.docx$/i.test(target) || (target === file && format === "docx"));
+    }
     function write(target, encoding) {
         let failure;
-        if (rich) {
+        const word = rich && isWord(target);
+        if (word) {
+            failure = hands.writeDocx(target, Docx.write(hands.model()));
+        } else if (rich) {
             const model = hands.model();
             model.view = { width: win.width - Look.viewAside, height: win.height - Look.viewAbove };
             const rtf = Rtf.write(model);
@@ -292,8 +332,35 @@ Window {
             return false;
         }
         file = target;
+        format = word ? "docx" : "";
+        // (Saved from here, it holds what this window shows and no more.)
+        lossy = false;
         hands.modified = false;
         return true;
+    }
+    // The first change to a document that won't be saved whole: go on in
+    // a copy (this one is then as it was opened), in place, or not at all.
+    function askLossy() {
+        if (!lossy || !hands.modified || alert.visible || content !== null || filling || !edit)
+            return;
+        const back = () => {
+            for (let n = 0; n < 200 && hands.modified && edit && edit.canUndo; ++n)
+                edit.undo();
+            hands.modified = false;
+        };
+        alert.ask("Are you sure you want to modify the document in place?",
+                  "Modifying the document in place might cause you to lose some of the original formatting. Would you like to duplicate the document first?",
+                  [{ text: "Duplicate", role: "duplicate", primary: true }, { text: "Overwrite", role: "overwrite" },
+                   { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role === "overwrite") {
+                          win.lossy = false;
+                          return;
+                      }
+                      if (role === "duplicate")
+                          win.app.duplicate(win);
+                      back();
+                  });
     }
     function exportPdf() {
         Saving.show({
@@ -355,6 +422,8 @@ Window {
                 untitledName = name.replace(/\.[^.]+$/, "");
                 file = "";
             }
+            format = "";
+            lossy = false;
             to.edited = had;
             content = to;
             if (!rich && width < Look.richMinWidth)
@@ -604,6 +673,7 @@ Window {
         selectionEnd: win.edit?.selectionEnd ?? 0
         onFormatChanged: win.tellPanels()
         onTablesChanged: win.laid += 1
+        onModifiedChanged: win.askLossy()
     }
     Loader {
         id: tablePanel
@@ -623,7 +693,8 @@ Window {
             if (failure !== "")
                 untitledName = App.name(opening);
             opening = "";
-        } else {
+        } else if (content === null) {
+            // (A duplicate comes with its text and its size.)
             sizeAsNew();
         }
         holder.active = true;
@@ -659,6 +730,7 @@ Window {
     Shortcut { sequences: ["Ctrl+J", "Meta+J"]; onActivated: win.act("jump", win.reveal); onActivatedAmbiguously: win.act("jump", win.reveal) }
     Shortcut { sequences: ["Ctrl+;", "Meta+;"]; onActivated: win.act("checkSpelling", win.checkSpelling); onActivatedAmbiguously: win.act("checkSpelling", win.checkSpelling) }
     Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.rich; onActivated: win.act("attach", win.attach); onActivatedAmbiguously: win.act("attach", win.attach) }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("duplicate", () => win.app.duplicate(win)); onActivatedAmbiguously: win.act("duplicate", () => win.app.duplicate(win)) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.rich; onActivated: win.act("link", win.link); onActivatedAmbiguously: win.act("link", win.link) }
     Shortcut { sequences: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"]; onActivated: win.act("pastePlain", win.pastePlain); onActivatedAmbiguously: win.act("pastePlain", win.pastePlain) }
     Shortcut { sequences: ["Ctrl+G", "Meta+G"]; onActivated: win.act("findNext", () => win.findNext(1)); onActivatedAmbiguously: win.act("findNext", () => win.findNext(1)) }

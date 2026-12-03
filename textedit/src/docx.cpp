@@ -1,0 +1,133 @@
+#include "docx.h"
+
+#include <KArchiveDirectory>
+#include <KArchiveFile>
+#include <KZip>
+
+#include <QBuffer>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include <QStringDecoder>
+#include <QTemporaryDir>
+
+namespace
+{
+// More than this in one document is not read (a zip can say anything of
+// what it holds).
+const qint64 PartLimit = 256ll * 1024 * 1024;
+const qint64 WholeLimit = 1024ll * 1024 * 1024;
+
+struct Reading {
+    QVariantMap *parts;
+    QString folder;
+    qint64 taken = 0;
+    bool media = false;
+};
+
+QString textOf(const QByteArray &data)
+{
+    QStringDecoder decoder(QStringConverter::encodingForData(data).value_or(QStringConverter::Utf8));
+    return decoder.decode(data);
+}
+
+void walk(const KArchiveDirectory *directory, const QString &under, Reading &reading)
+{
+    const QStringList names = directory->entries();
+    for (const QString &name : names) {
+        const KArchiveEntry *entry = directory->entry(name);
+        if (!entry)
+            continue;
+        if (entry->isDirectory()) {
+            // (What the document was made from and its own properties
+            // say nothing of its text.)
+            if (under.isEmpty() && (name == QLatin1String("customXml") || name == QLatin1String("docProps")))
+                continue;
+            walk(static_cast<const KArchiveDirectory *>(entry), under + name + QLatin1Char('/'), reading);
+            continue;
+        }
+        const auto *file = static_cast<const KArchiveFile *>(entry);
+        if (file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
+            continue;
+        if (name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".rels"), Qt::CaseInsensitive)) {
+            reading.taken += file->size();
+            reading.parts->insert(under + name, textOf(file->data()));
+        } else if (under.endsWith(QLatin1String("media/")) && !reading.folder.isEmpty()) {
+            // By its name alone: nothing in a zip says where on the disk
+            // a file of it goes.
+            const QString plain = QFileInfo(name).fileName();
+            QFile out(reading.folder + QLatin1Char('/') + plain);
+            if (!plain.isEmpty() && out.open(QIODevice::WriteOnly)) {
+                reading.taken += file->size();
+                out.write(file->data());
+                reading.media = true;
+            }
+        }
+    }
+}
+}
+
+bool Docx::isZip(const QByteArray &data)
+{
+    return data.startsWith("PK\x03\x04");
+}
+
+bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media)
+{
+    QBuffer buffer;
+    buffer.setData(data);
+    KZip zip(&buffer);
+    if (!zip.open(QIODevice::ReadOnly) || !zip.directory())
+        return false;
+    if (!zip.directory()->entry(QStringLiteral("[Content_Types].xml")))
+        return false;
+    // The pictures of each document read, for as long as the program
+    // runs (the Editor takes their bytes in as it sets the text).
+    static QTemporaryDir kept;
+    static int count = 0;
+    Reading reading{parts, {}};
+    if (kept.isValid()) {
+        const QString folder = kept.filePath(QString::number(++count));
+        if (QDir().mkpath(folder))
+            reading.folder = folder;
+    }
+    walk(zip.directory(), QString(), reading);
+    *media = reading.media ? reading.folder : QString();
+    return true;
+}
+
+QString Docx::write(const QString &target, const QVariantMap &parts, const QList<std::pair<QString, QByteArray>> &files)
+{
+    if (target.isEmpty())
+        return QStringLiteral("It can only be saved in a folder of this computer.");
+    // Made whole in memory, then put in its place at once.
+    QBuffer buffer;
+    {
+        KZip zip(&buffer);
+        if (!zip.open(QIODevice::WriteOnly))
+            return zip.errorString();
+        zip.setCompression(KZip::DeflateCompression);
+        const QDateTime now = QDateTime::currentDateTime();
+        bool fine = true;
+        // (The list of the parts' kinds first, as Word writes it:
+        // QVariantMap's order has it so.)
+        for (auto it = parts.constBegin(); it != parts.constEnd() && fine; ++it)
+            fine = zip.writeFile(it.key(), it.value().toString().toUtf8(), 0100644, QString(), QString(), now, now, now);
+        for (const auto &file : files) {
+            if (!fine)
+                break;
+            fine = zip.writeFile(file.first, file.second, 0100644, QString(), QString(), now, now, now);
+        }
+        if (!fine || !zip.close())
+            return zip.errorString().isEmpty() ? QStringLiteral("The document couldn’t be put together.") : zip.errorString();
+    }
+    QSaveFile out(target);
+    if (!out.open(QIODevice::WriteOnly))
+        return out.errorString();
+    out.write(buffer.data());
+    if (!out.commit())
+        return out.errorString();
+    return {};
+}

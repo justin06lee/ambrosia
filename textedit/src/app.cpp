@@ -1,4 +1,5 @@
 #include "app.h"
+#include "docx.h"
 #include "../../kit/placing.h"
 #include "../../kit/resume.h"
 
@@ -181,6 +182,18 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
                 {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.") : source.errorString()}};
     const QByteArray data = source.readAll();
     QVariantMap out{{QStringLiteral("ok"), true}, {QStringLiteral("package"), package}};
+    // A zip: a Word document's parts for docx.mjs, or nothing of ours.
+    if (!package && Docx::isZip(data)) {
+        QVariantMap parts;
+        QString media;
+        if (!Docx::read(data, &parts, &media))
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+        out[QStringLiteral("rtf")] = false;
+        out[QStringLiteral("docx")] = true;
+        out[QStringLiteral("parts")] = parts;
+        out[QStringLiteral("media")] = media.isEmpty() ? QString() : QUrl::fromLocalFile(media).toString();
+        return out;
+    }
     if (data.startsWith("{\\rtf")) {
         out[QStringLiteral("rtf")] = true;
         out[QStringLiteral("text")] = QString::fromLatin1(data);
@@ -305,7 +318,9 @@ void App::chooseFiles()
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setMimeTypeFilters({QStringLiteral("text/plain"), QStringLiteral("application/rtf"), QStringLiteral("application/octet-stream")});
+    dialog->setMimeTypeFilters({QStringLiteral("text/plain"), QStringLiteral("application/rtf"),
+                                QStringLiteral("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+                                QStringLiteral("application/octet-stream")});
     const QStringList documents = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
     if (!documents.isEmpty())
         dialog->setDirectory(documents.first());

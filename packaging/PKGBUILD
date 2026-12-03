@@ -310,8 +310,8 @@ package_ambrosia-textedit() {
   # in (through Qt's string converters). libcups and qt6-webengine: the
   # Print panel's printers and jobs, and its pictures of the pages (Qt's PDF
   # library, as Preview). xdg-utils: a click on a link opens it (xdg-open).
-  # The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem icu libcups inter-font sonnet hunspell hunspell-en_us xdg-utils)
+  # karchive: a Word document (.docx) is a zip. The QML is in the binary.
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem icu libcups inter-font sonnet hunspell hunspell-en_us xdg-utils karchive)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-textedit"
 }
 

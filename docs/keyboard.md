@@ -77,6 +77,7 @@ In every app but a terminal:
 | ⌘1 ⌘2 ⌘3 | Basic, Scientific, Programmer, in Calculator | Ctrl+1, Ctrl+2, Ctrl+3 |
 | ⌥⌘C | Convert, in Calculator | Ctrl+Alt+C |
 | ⌥⌘T | a table, in Notes (Terminal's stand-in no longer opens by it: `session/startambrosia` drops Konsole's Ctrl+Alt+T from the session's copy of its entries) | Ctrl+Alt+T |
+| ⇧⌘S | Duplicate, in TextEdit: a new document, "… copy", with what this one holds | Ctrl+Shift+S |
 | Tab, ⇧Tab | in a table in TextEdit (Format ▸ Table…): the next cell, and from the last one the paragraph under the table; the end of the cell before | Tab, Shift+Tab |
 | ⌥⌘↑ ⌥⌘↓ ⌥⌘← ⌥⌘→ | in a table of Notes: a row over or under the cursor's, a column before or after it. Passed to every app as Ctrl+Alt with the arrow (keyd's ⌥⌘ layer names them; without it they were ⌘'s line ends or ⌥'s words) | Ctrl+Alt+↑ ↓ ← → (with the Linux-first keyboard Super+Alt+arrows are KWin's window switching, so there it is Ctrl+Alt) |
 | Tab, ⇧Tab, Return, ⌥Return | in a table of Notes: the next cell, the one before, the one below (a new row after the last; out of the table from an empty last row), a new line in the cell | the same keys |

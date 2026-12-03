@@ -1160,8 +1160,13 @@ QVariantMap Editor::model() const
             if (!ids.contains(list))
                 ids.insert(list, level > 0 && lastId > 0 ? lastId : nextId++);
             lastId = ids.value(list);
-            paragraph[QStringLiteral("list")] = QVariantMap{{QStringLiteral("marker"), markerOf(list->format().style())},
-                                                            {QStringLiteral("level"), level}, {QStringLiteral("id"), lastId}};
+            QVariantMap item{{QStringLiteral("marker"), markerOf(list->format().style())},
+                             {QStringLiteral("level"), level}, {QStringLiteral("id"), lastId}};
+            // (Its first number, where that isn't 1: a Word document's
+            // list that goes on from another's count.)
+            if (list->format().start() != 1)
+                item[QStringLiteral("start")] = list->format().start();
+            paragraph[QStringLiteral("list")] = item;
             paragraph[QStringLiteral("left")] = 0;
             paragraph[QStringLiteral("first")] = 0;
             tabs.clear();
@@ -1188,6 +1193,7 @@ QVariantMap Editor::model() const
                 if (!link.isEmpty())
                     run[QStringLiteral("link")] = link;
                 run[QStringLiteral("attachment")] = named.value(id);
+                run[QStringLiteral("kept")] = id;
                 run[QStringLiteral("width")] = kept && kept->picture ? kept->points.width() : 32;
                 run[QStringLiteral("height")] = kept && kept->picture ? kept->points.height() : 32;
                 for (int i = 0; kept && i < fragment.length(); ++i)
@@ -1278,7 +1284,9 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
             const QTextCharFormat shown = Links::made(dressed(formatOf(run)), run.value(QStringLiteral("link")).toString(), m_dark);
             const QString attachment = run.value(QStringLiteral("attachment")).toString();
             if (!attachment.isEmpty()) {
-                const QString id = folder.isEmpty() ? QString() : Attachments::read(folder + QLatin1Char('/') + attachment);
+                const QString had = run.value(QStringLiteral("kept")).toString();
+                const QString id = !had.isEmpty() && Attachments::kept(had) ? had
+                    : folder.isEmpty() ? QString() : Attachments::read(folder + QLatin1Char('/') + attachment);
                 if (!id.isEmpty())
                     cursor.insertText(QString(QChar::ObjectReplacementCharacter), Attachments::format(shown, id, attachment));
                 continue;
@@ -1305,6 +1313,8 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
                 QTextListFormat listFormat;
                 listFormat.setStyle(styleOf(list.value(QStringLiteral("marker")).toString()));
                 listFormat.setIndent(level + 1);
+                if (list.contains(QStringLiteral("start")))
+                    listFormat.setStart(list.value(QStringLiteral("start")).toInt());
                 into = cursor.createList(listFormat);
             }
         }
@@ -1379,8 +1389,10 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
     // (The paragraph Qt keeps after a table the text ends with.)
     if (first && !paragraphs.isEmpty())
         helper(cursor);
-    tidyTables([] {});
     cursor.endEditBlock();
+    // (Once the edit is over: until then Qt doesn't list the tables just
+    // put in, and an empty paragraph beside one would get no line.)
+    tidyTables([] {});
     document->setUndoRedoEnabled(true);
     document->setModified(false);
     m_loading = false;
