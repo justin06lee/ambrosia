@@ -9,6 +9,7 @@ import "calc.mjs" as Calc
 import "prog.mjs" as Prog
 import "history.mjs" as History
 import "units.mjs" as Units
+import "rpn.mjs" as Rpn
 
 // Calculator: a Mac's, measured from macOS 27's. Basic: the window 230 by
 // 408, round keys 47 across and 54 apart, the display's figures 30 high
@@ -23,7 +24,10 @@ import "units.mjs" as Units
 // view), and two round buttons stand at the top: that sidebar's, and the
 // one whose menu changes the view. View ▸ Convert puts a second line
 // under the display that says the sum in another unit (ConvertDisplay.qml,
-// 53 more in height; the units are chosen in UnitPicker.qml). Frameless: it draws its own corners and lights (KWin draws the
+// 53 more in height; the units are chosen in UnitPicker.qml). View ▸ RPN
+// Mode makes the Basic and Scientific views work on a stack (rpn.mjs): its
+// rows in the display's place, four keys for the stack itself, enter
+// where = was (90 more in height in Basic, 62 in Scientific). Frameless: it draws its own corners and lights (KWin draws the
 // shadow; App.decorate asks for it), and it can't be resized.
 Window {
     id: win
@@ -55,7 +59,7 @@ Window {
     property var history: []
     property int chosenEntry: -1
     property bool historyShown: false
-    readonly property bool sidebar: historyShown && !programmer
+    readonly property bool sidebar: historyShown && !programmer && !rpn
     readonly property int side: sidebar ? 220 : 0
     readonly property int across: wide + side
     // How numbers are written (View ▸ Decimal Places and Hide Thousands
@@ -72,11 +76,15 @@ Window {
     // lines' units (units.mjs's ids; "" until first switched on) and
     // which line is typed into. Kept, as a Mac's are.
     property bool converting: false
-    readonly property bool convert: converting && !programmer
+    readonly property bool convert: converting && !programmer && !rpn
     property string unitTop: ""
     property string unitBottom: ""
     property bool inputBelow: false
-    readonly property int extra: convert ? 53 : 0
+    // View ▸ RPN Mode is on (kept; changed by setReverse: the sum is of
+    // another kind), and at work: the Programmer view has none of it.
+    property bool reverse: false
+    readonly property bool rpn: reverse && !programmer
+    readonly property int extra: convert ? 53 : rpn ? (scientific ? 62 : 90) : 0
     readonly property int tall: programmer ? (binaryShown ? 582 : 505) : 408 + extra
     // Where the programmer's keys begin.
     readonly property int progKeysY: binaryShown ? 254 : 177
@@ -100,6 +108,7 @@ Window {
         property alias unitTop: win.unitTop
         property alias unitBottom: win.unitBottom
         property alias inputBelow: win.inputBelow
+        property alias reverse: win.reverse
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
@@ -128,12 +137,27 @@ Window {
         second = false;
         chosenEntry = -1;
         deleting = false;
-        sum = to === "programmer" ? Prog.start(base) : Calc.start();
+        sum = to === "programmer" ? Prog.start(base) : fresh();
         mode = to;
+    }
+    // A new sum for the Basic and Scientific views, of the kind RPN Mode
+    // asks for, with the memory and the angle's unit as they were.
+    function fresh() {
+        return Object.assign(reverse ? Rpn.start() : Calc.start(), programmer ? {} : { memory: sum.memory ?? 0, radians: sum.radians ?? false });
+    }
+    function setReverse(on) {
+        if (on === reverse)
+            return;
+        second = false;
+        chosenEntry = -1;
+        deleting = false;
+        reverse = on;
+        if (!programmer)
+            sum = fresh();
     }
     // A sum in the sidebar chosen: shown again, to be carried on from.
     function chooseEntry(index) {
-        if (programmer || index < 0 || index >= history.length)
+        if (programmer || rpn || index < 0 || index >= history.length)
             return;
         sum = History.restored(history[index], { memory: sum.memory ?? 0, radians: sum.radians ?? false });
         chosenEntry = index;
@@ -216,9 +240,11 @@ Window {
     // What has been typed (calc.mjs, or prog.mjs in the Programmer view),
     // and what the display says of it.
     property var sum: Calc.start()
-    readonly property var shown: programmer ? Prog.display(sum) : Calc.display(sum, look)
+    readonly property var shown: programmer ? Prog.display(sum) : rpn ? ({ main: "", top: "" }) : Calc.display(sum, look)
+    // In RPN Mode: the stack's rows, the first to the last.
+    readonly property var stackRows: rpn ? Rpn.rows(sum, look) : []
     // C while there is a number to take away, AC otherwise.
-    readonly property string clearLabel: programmer ? Prog.clearLabel(sum) : Calc.clearLabel(sum)
+    readonly property string clearLabel: programmer ? Prog.clearLabel(sum) : rpn ? Rpn.clearLabel(sum) : Calc.clearLabel(sum)
     readonly property var bitList: programmer ? Prog.bits(sum) : []
     // The key last pressed on the keyboard: its button lights for a moment.
     property string flashed: ""
@@ -238,6 +264,10 @@ Window {
         }
         if (programmer) {
             sum = Prog.press(sum, key);
+            return;
+        }
+        if (rpn) {
+            sum = Rpn.press(sum, key === "=" ? "enter" : key);
             return;
         }
         const before = sum;
@@ -272,10 +302,10 @@ Window {
         press(key);
     }
     function copy() {
-        App.copy(programmer ? Prog.copied(sum) : Calc.copied(sum));
+        App.copy(programmer ? Prog.copied(sum) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
     }
     function paste() {
-        const next = programmer ? Prog.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
+        const next = programmer ? Prog.pasted(sum, App.clipboard()) : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
         if (next)
             sum = next;
     }
@@ -366,6 +396,8 @@ Window {
         fit();
         if (programmer)
             sum = Prog.start(base);
+        else if (reverse)
+            sum = Rpn.start();
         for (const key of App.keys.match(/\[[^\]]+\]|./g) ?? [])
             press(key.startsWith("[") ? key.slice(1, -1) : key);
     }
@@ -391,8 +423,9 @@ Window {
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.setMode("scientific")); onActivatedAmbiguously: win.act("scientific", () => win.setMode("scientific")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("programmer", () => win.setMode("programmer")); onActivatedAmbiguously: win.act("programmer", () => win.setMode("programmer")) }
-    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
-    Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: !win.programmer; onActivated: win.act("rpn", () => win.setReverse(!win.reverse)); onActivatedAmbiguously: win.act("rpn", () => win.setReverse(!win.reverse)) }
+    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
+    Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
 
     Loader {
@@ -404,7 +437,7 @@ Window {
         Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
         Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer; onTriggered: win.setConverting(!win.converting) }
+        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer && !win.rpn; onTriggered: win.setConverting(!win.converting) }
     }
     // The units, in a window of their own: made when first asked for.
     Loader {
@@ -496,7 +529,7 @@ Window {
             onClicked: win.askDelete()
         }
         RoundButton {
-            visible: !win.programmer
+            visible: !win.programmer && !win.rpn
             x: win.sidebar ? 176 : 96
             y: 7
             glyph: "sidebar"
@@ -524,7 +557,7 @@ Window {
 
             // The sum that gave the result, above it, smaller and gray.
             Text {
-                visible: !win.convert
+                visible: !win.convert && !win.rpn
                 x: 12
                 width: parent.width - 24
                 y: (win.programmer ? 84 : 85) - height
@@ -575,7 +608,7 @@ Window {
             // What is being typed, or the result: smaller as it grows longer.
             Text {
                 id: figures
-                visible: !win.convert
+                visible: !win.convert && !win.rpn
                 x: win.programmer ? 10 : 12
                 width: parent.width - 2 * x
                 height: 40
@@ -595,6 +628,66 @@ Window {
                 width: parent.width
                 active: win.convert
                 sourceComponent: Component { ConvertDisplay { window: win } }
+            }
+
+            // RPN Mode: the stack in the display's place, its last rows at
+            // the foot (more are scrolled to), a hairline over each; and
+            // the stack's own four keys, in a row under it in the Basic
+            // view, down its right in the Scientific. A Mac's by measure.
+            ListView {
+                id: stack
+                visible: win.rpn
+                x: 10
+                y: 52
+                width: parent.width - 20 - (win.scientific ? 60 : 0)
+                height: 138
+                clip: true
+                interactive: contentHeight > height
+                verticalLayoutDirection: ListView.BottomToTop
+                boundsBehavior: Flickable.StopAtBounds
+                model: win.rpn ? win.stackRows.slice().reverse() : []
+                onCountChanged: positionViewAtBeginning()
+                delegate: Item {
+                    id: stackRow
+                    required property string modelData
+                    width: stack.width
+                    height: 34.5
+
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: "#3a3a39"
+                    }
+                    Text {
+                        width: parent.width
+                        height: parent.height
+                        horizontalAlignment: Text.AlignRight
+                        verticalAlignment: Text.AlignVCenter
+                        text: stackRow.modelData
+                        color: "white"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 25
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 11
+                    }
+                }
+            }
+            Repeater {
+                model: win.rpn ? [{ name: "swap", label: "x↔y" }, { name: "down", label: "R↓" }, { name: "up", label: "R↑" }, { name: "drop", label: "drop" }] : []
+
+                Key {
+                    required property var modelData
+                    required property int index
+                    x: win.scientific ? 614 : win.keysX + index * win.keyPitch
+                    y: win.scientific ? 55 + index * 34.67 : 190
+                    width: win.scientific ? 50 : win.keySize
+                    height: 28
+                    name: modelData.name
+                    label: modelData.label
+                    textSize: 13
+                    lit: win.looksActive
+                    onPressed: win.press(modelData.name)
+                }
             }
 
             // The Programmer view: a rule under the display, the bases and the
@@ -652,9 +745,10 @@ Window {
                     width: win.scientific ? 60 : win.keySize
                     height: win.scientific ? 48 : win.keySize
                     name: modelData.name
-                    label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
+                    label: modelData.name === "ac" ? win.clearLabel : modelData.name === "=" && win.rpn ? "enter" : modelData.label ?? ""
                     glyph: modelData.glyph ?? ""
                     kind: modelData.kind ?? "digit"
+                    textSize: modelData.name === "=" && win.rpn ? 14 : 0
                     lit: win.looksActive
                     flashed: win.flashed === modelData.name
                     onPressed: win.press(modelData.name)

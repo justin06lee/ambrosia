@@ -50,7 +50,9 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Programmer"; shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
         Platform.MenuSeparator {}
         // A second line that says the sum in another unit.
-        Platform.MenuItem { text: "Convert"; shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
+        Platform.MenuItem { text: "Convert"; shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
+        // The Basic and Scientific views work on a stack.
+        Platform.MenuItem { text: "RPN Mode"; shortcut: "Ctrl+R"; checkable: true; checked: bar.calculator.rpn; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("rpn", () => bar.calculator.setReverse(!bar.calculator.reverse)) }
         Platform.MenuSeparator {}
         // How numbers are written, in the Basic and Scientific views.
         Platform.MenuItem { text: bar.calculator.grouped ? "Hide Thousands Separator" : "Show Thousands Separator"; onTriggered: bar.calculator.grouped = !bar.calculator.grouped }
@@ -71,7 +73,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; shortcut: "Meta+Ctrl+S"; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("history", () => bar.calculator.historyShown = !bar.calculator.historyShown) }
+        Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; shortcut: "Meta+Ctrl+S"; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("history", () => bar.calculator.historyShown = !bar.calculator.historyShown) }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1

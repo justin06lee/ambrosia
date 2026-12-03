@@ -50,7 +50,7 @@ Scanners, Accessibility and Spotlight (`docs/settings/PLAN.md` says what each
 leaves out). Calculator is a Mac's, Basic, Scientific and Programmer: round keys, the sum
 shown as it is typed, the keyboard throughout; whole numbers in base 8, 10 or 16 with their bits; the
 sums worked out kept in a sidebar; results to as many decimal places as you choose; Convert says a sum
-in another unit or currency as you type it. Preview opens pictures and PDFs: pages
+in another unit or currency as you type it, and RPN Mode works on a stack. Preview opens pictures and PDFs: pages
 or pictures down a sidebar, zoom, turning, a PDF's table of contents, its
 text searched, selected and copied, its links followed, its pages one
 or two at a time or all down the window; a picture is
@@ -230,7 +230,7 @@ files/         Files, Ambrosia's Finder: Qt Quick UI, C++ core, art, benchmarks 
 settings/      Settings, Ambrosia's System Settings: Qt Quick window, C++ core, art
 calculator/    Calculator (ambrosia-calculator): the window in QML, its arithmetic in qml/calc.mjs and
                qml/prog.mjs (the Programmer view's), its history in qml/history.mjs, Convert's units
-               in qml/units.mjs; each has a test file bun runs
+               in qml/units.mjs, RPN Mode in qml/rpn.mjs; each has a test file bun runs
 preview-app/   Preview (ambrosia-preview), for pictures and PDFs: the window in QML, PDFs through Qt's PDF
                library (src/document.cpp, src/pages.cpp), its zoom and layout arithmetic in qml/view.mjs,
                which view.test.ts runs under bun (preview/ is the older mock desktop, not this)

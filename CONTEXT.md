@@ -1220,6 +1220,12 @@ package repo below), and they carry `shell/` and `session/` as they are.
     while a currency is one of the two units; to try without a
     network, `AMBROSIA_RATES=/path/rates.json` (`{"at": ms,
     "rates": {"USD": 1.1}}`).
+    RPN Mode (round 106) is a third arithmetic, `rpn.mjs`: the
+    window's `sum` is a state of `calc.mjs`, `prog.mjs` or `rpn.mjs`
+    by `mode` and `reverse`, and only `setMode` and `setReverse`
+    change those (each starts a new sum of the right kind first).
+    One `.mjs` may import another by `./name.mjs` (bun and Qt both
+    resolve it; without the `./` bun does not).
   - **Preview** (`preview-app/`, 2026-11-27; `preview/` was taken by the
     mock desktop) follows it, with windows that resize and one process for
     all of them: `Main.qml` is a windowless root that makes a

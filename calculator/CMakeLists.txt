@@ -39,6 +39,7 @@ qt_add_qml_module(ambrosia-calculator
         qml/HistorySidebar.qml
         qml/RoundButton.qml
         qml/units.mjs
+        qml/rpn.mjs
         qml/ConvertDisplay.qml
         qml/UnitPicker.qml
 )
