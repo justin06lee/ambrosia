@@ -12,7 +12,11 @@ import Ambrosia
 // Quickshell build's DBusMenuItem) and triggered(). With `compose` beside a
 // handle the rows are what it makes of the app's own (rows of ours among
 // them, as a Mac's Window menu has the system's and the app's). A row of
-// ours may carry `mark`, a sign where the check mark goes.
+// ours may carry `mark`, a sign where the check mark goes, or be a `heading`
+// over the rows after it. With `search` a field tops the rows, as a Mac's
+// Help menu: what is typed is Popups.query, and whoever makes the rows reads
+// it. The field holds the keyboard; `keysTo` is handed the keys first (the
+// Overlay's, which moves along the rows).
 Item {
     id: menu
 
@@ -20,6 +24,8 @@ Item {
     property var entries: []
     property QsMenuHandle handle: null
     property var compose: null
+    property bool search: false
+    property Item keysTo: null
     // Rows of an app's menu that are not drawn here: the menu bar has them
     // in its app menu ({ about, settings, quit }, MenuBar.lifted).
     property var lifted: ({})
@@ -29,8 +35,12 @@ Item {
     readonly property int padding: Theme.space.s1_5
     readonly property int minWidth: 236
 
-    implicitWidth: Math.max(minWidth, rows.widest + 2 * padding)
-    implicitHeight: rows.implicitHeight + 2 * padding
+    // The field: a capsule the menu's width, and the gap under it.
+    readonly property int fieldHeight: 24
+    readonly property real fieldRoom: !search ? 0 : fieldHeight + (rows.implicitHeight > 0 ? Theme.space.s1 : 0)
+
+    implicitWidth: Math.max(search ? 280 : minWidth, rows.widest + 2 * padding)
+    implicitHeight: rows.implicitHeight + 2 * padding + fieldRoom
     width: implicitWidth
     height: implicitHeight
 
@@ -107,11 +117,73 @@ Item {
         anchors.fill: parent
     }
 
+    // The field of a menu that searches.
+    readonly property bool searching: search && visible
+    onSearchingChanged: {
+        if (!searching) return;
+        field.text = "";
+        field.forceActiveFocus();
+    }
+    Connections {
+        target: Popups
+        enabled: menu.search
+        function onQueryChanged() {
+            menu.current = -1;
+            if (field.text !== Popups.query) field.text = Popups.query;
+        }
+    }
+    Rectangle {
+        id: well
+        visible: menu.search
+        x: menu.padding
+        y: menu.padding
+        width: menu.width - 2 * menu.padding
+        height: menu.fieldHeight
+        radius: height / 2
+        color: Theme.color.fill.secondary
+
+        Icon {
+            id: magnifier
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            name: "search"
+            size: 13
+            color: Theme.color.label.secondary
+        }
+        TextInput {
+            id: field
+            anchors { left: magnifier.right; right: parent.right; leftMargin: 5; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+            font.family: Theme.uiFont
+            font.pixelSize: Theme.text.body.size
+            color: Theme.color.label.primary
+            selectionColor: Theme.accent.highlight
+            clip: true
+            focus: menu.searching
+            onTextChanged: if (menu.searching) Popups.query = text
+            Keys.forwardTo: menu.keysTo ? [menu.keysTo] : []
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: field.text === ""
+                text: "Search"
+                color: Theme.color.label.tertiary
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.IBeamCursor
+            onPressed: mouse => {
+                field.forceActiveFocus();
+                mouse.accepted = false;
+            }
+        }
+    }
+
     Column {
         id: rows
         property real widest: 0
         x: menu.padding
-        y: menu.padding
+        y: menu.padding + menu.fieldRoom
         width: menu.width - 2 * menu.padding
 
         Repeater {
@@ -159,6 +231,7 @@ Item {
         readonly property bool hasSubmenu: modelData.hasChildren === true || typeof modelData.submenu === "function"
         readonly property bool checked: modelData.checked === true || modelData.checkState === Qt.Checked
         readonly property bool highlighted: menu.current === index && enabled && !separator
+        readonly property bool heading: modelData.heading === true
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.
@@ -238,10 +311,13 @@ Item {
         Label {
             id: label
             visible: !row.separator
-            x: 26
+            x: row.heading ? Theme.space.s3 : 26
             anchors.verticalCenter: parent.verticalCenter
             text: row.modelData.text ?? ""
-            color: !row.enabled ? Theme.color.label.tertiary
+            style: row.heading ? Theme.text.caption : Theme.text.body
+            font.weight: row.heading ? Font.DemiBold : Font.Normal
+            color: row.heading ? Theme.color.label.secondary
+                : !row.enabled ? Theme.color.label.tertiary
                 : row.highlighted ? Theme.accent.fg : Theme.color.label.primary
         }
 

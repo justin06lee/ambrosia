@@ -77,12 +77,21 @@ PopupWindow {
         Item {
             id: keys
             anchors.fill: parent
-            // The emoji picker's field takes the keys itself.
-            focus: overlay.active && Popups.kind !== "emoji"
+            // The emoji picker's field takes the keys itself; a menu's
+            // field (Help's) hands them here first.
+            readonly property bool fielded: Popups.menuOpen && Popups.levels[0]?.search === true
+            focus: overlay.active && Popups.kind !== "emoji" && !fielded
 
             Keys.onPressed: event => {
                 const depth = Popups.menuOpen ? Popups.levels.length : 0;
                 const menu = depth > 0 ? menus.itemAt(depth - 1) : null;
+                // In a menu's field a space is typed, and the arrows move
+                // in what is typed; with nothing typed they go to the
+                // menus beside it.
+                if (fielded && depth === 1) {
+                    const key = event.key;
+                    if (key === Qt.Key_Space || ((key === Qt.Key_Left || key === Qt.Key_Right) && Popups.query !== "")) return;
+                }
                 switch (event.key) {
                 case Qt.Key_Escape:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
@@ -134,6 +143,8 @@ PopupWindow {
                 entries: level?.build ? level.build() : (level?.entries ?? [])
                 handle: level?.handle ?? null
                 compose: level?.compose ?? null
+                search: level?.search === true
+                keysTo: keys
                 lifted: overlay.bar.lifted ?? ({})
                 // Kept on screen; a submenu with no room on the right opens on the left.
                 x: !level ? 0 : Math.max(0, level.x + width > area.width && index > 0

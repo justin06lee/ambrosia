@@ -190,6 +190,12 @@ Singleton {
         const index = indexOf(window);
         if (index) tasksModel.requestToggleMaximized(index);
     }
+    // A Mac's Fill: the window takes the whole desktop, and stays so
+    // when asked again (Zoom goes back and forth).
+    function fillWindow(window) {
+        const index = indexOf(window);
+        if (index && !tasksModel.data(index, TaskManager.AbstractTasksModel.IsMaximized)) tasksModel.requestToggleMaximized(index);
+    }
     // Whether the window in front is full screen on this screen.
     function fullScreenOn(screen) {
         return activeFullScreen && (activeFullScreenOn === "" || activeFullScreenOn === screen.x + "," + screen.y);
@@ -216,11 +222,13 @@ Singleton {
         const any = window.row >= 0;
         const to = (text, where) => ({ text: text, enabled: any, action: () => apps.placeWindow(window, where) });
         return [
+            { text: "Halves", heading: true, enabled: false },
             to("Left", "Window Quick Tile Left"),
             to("Right", "Window Quick Tile Right"),
             to("Top", "Window Quick Tile Top"),
             to("Bottom", "Window Quick Tile Bottom"),
             { separator: true },
+            { text: "Quarters", heading: true, enabled: false },
             to("Top Left", "Window Quick Tile Top Left"),
             to("Top Right", "Window Quick Tile Top Right"),
             to("Bottom Left", "Window Quick Tile Bottom Left"),
