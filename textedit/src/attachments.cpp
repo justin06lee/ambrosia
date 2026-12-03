@@ -1,5 +1,6 @@
 #include "attachments.h"
 #include "editor.h"
+#include "tables.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QBuffer>
@@ -27,6 +28,7 @@
 #include <QTextDocumentFragment>
 #include <QTextLayout>
 #include <QTextList>
+#include <QTextTable>
 
 namespace
 {
@@ -44,11 +46,18 @@ QHash<QString, Attachments::Kept> &store()
     return kept;
 }
 
-// The last copy with attachments, and its mark on the clipboard.
+// The last copy with attachments or a table's cells (what other programs
+// are given of either says less than there is), its mark on the
+// clipboard, and whether it has a table's cells.
 QTextDocumentFragment &copied()
 {
     static QTextDocumentFragment fragment;
     return fragment;
+}
+bool &copiedCells()
+{
+    static bool cells = false;
+    return cells;
 }
 QByteArray &copiedMark()
 {
@@ -530,11 +539,17 @@ bool Editor::copy() const
     if (!document || m_start == m_end)
         return false;
     const QVariantList held = attachmentsIn(m_start, m_end);
-    if (held.isEmpty())
-        return false;
     QTextCursor cursor(document);
     cursor.setPosition(m_start);
     cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    // Cells of a table, or a whole table among other text: copied as
+    // cells, with their looks.
+    bool cells = cursor.hasComplexSelection();
+    const QList<QTextTable *> tables = Tables::all(document);
+    for (const QTextTable *table : tables)
+        cells = cells || (table->firstPosition() >= m_start && table->lastPosition() < m_end);
+    if (held.isEmpty() && !cells)
+        return false;
     const QTextDocumentFragment fragment(cursor);
     auto *data = new QMimeData;
     const QString text = fragment.toPlainText().remove(QChar::ObjectReplacementCharacter);
@@ -549,6 +564,7 @@ bool Editor::copy() const
             data->setImageData(image);
     }
     copied() = fragment;
+    copiedCells() = cells;
     copiedMark() = QByteArray::number(QRandomGenerator::global()->generate64());
     data->setData(ourMime, copiedMark());
     QGuiApplication::clipboard()->setMimeData(data);
@@ -566,7 +582,23 @@ bool Editor::paste()
         QTextCursor cursor(document);
         cursor.setPosition(m_start);
         cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+        // Cells go in as a table of their own; in a table (we have none
+        // inside another) as their words.
+        if (copiedCells() && (Tables::at(document, m_start) || Tables::at(document, m_end))) {
+            cursor.insertText(copied().toPlainText().remove(QChar::ObjectReplacementCharacter));
+            return true;
+        }
         cursor.insertFragment(copied());
+        // Their table shares the text's width among its columns anew.
+        // (Qt knows of a table put in this way once the change is over:
+        // so after it, as one step to undo with it.)
+        if (copiedCells()) {
+            cursor.joinPreviousEditBlock();
+            const QList<QTextTable *> tables = Tables::all(document);
+            for (QTextTable *table : tables)
+                Tables::shape(table, Tables::room(document));
+            cursor.endEditBlock();
+        }
         return true;
     }
     // Files copied in a file manager.

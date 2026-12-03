@@ -1291,7 +1291,39 @@ package repo below), and they carry `shell/` and `session/` as they are.
     AppKit's sheets can be measured without opening anyone's app: a
     small AppKit program (`~/.cache/amb-measure/linkpanel.swift`) shows
     a text view's panel in a window ordered behind everything and
-    prints its views' frames. Fontconfig lists a family's weights as
+    prints its views' frames. A table (round 114) is the document's own
+    `QTextTable`, and Qt draws nothing of it (no border, padding or
+    spacing in its format): what a Mac shows is in each cell's format
+    as properties of ours (`src/tables.h`), the window draws fills under
+    the selection and borders under the text from `Editor.tableCells`,
+    and paper gets them from `exportPdf`'s own page loop. Traps met: a
+    cell's format is also its first paragraph's character format (Qt
+    keeps the two as one), so a cell is never given a format made from
+    nothing nor its first paragraph one not made from the cell's; in a
+    cell `QTextLayout::position()` is relative to the cell and
+    `frameBoundingRect(table)` begins at the first cell's text, so
+    places come from `blockBoundingRect`; Qt Quick draws a cell's text
+    at the cell's top whatever its format says, so upright alignment is
+    `Tables::lay` moving the lines' layout positions after every layout
+    (it finds a row's top from its tallest cell, which it never moves,
+    so doing it twice changes nothing); Qt gives an empty paragraph
+    right before a table no line unless its format has a background
+    property (ours sets an empty brush) and one right after it none
+    either (the table keeps the room as its bottom margin and `lay`
+    puts the paragraph there); a selection across cells is reported
+    only up to the second cell's first place (`hasComplexSelection`,
+    `selectedTableCells` say the rest); a table put in by
+    `insertFragment` isn't among `rootFrame()->childFrames()` until the
+    edit block ends; and Qt Quick's TextEdit, told to draw part of a
+    text again, adds every table's blocks from the table's start and the
+    first paragraph after the place to what it already drew of them
+    (`updatePaintNode`), so text showed twice: `kit/tableredraw.h` marks
+    everything from the first table to the paragraph after the last at
+    each of the TextEdit's own selection signals, each change and each
+    block moved (Notes has it too). AppKit's Table panel can be driven
+    in a helper of ours (`~/.cache/amb-measure/tablepanel.swift`:
+    `setClient:` and `addDefaultTable` on the panel's controller; the
+    text view needs `usesRuler`). Fontconfig lists a family's weights as
     families too ("Inter Black"), which `App::families` drops; an item
     property called `left` or `right` can't be declared (Item's anchor
     lines). In Dark the QTextDocument holds colors as they show

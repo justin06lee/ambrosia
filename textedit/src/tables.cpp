@@ -1,5 +1,6 @@
 #include "tables.h"
 #include "editor.h"
+#include "../../kit/tableredraw.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QFontMetricsF>
@@ -270,7 +271,6 @@ QList<Box> lay(QTextDocument *document, bool *moved)
                 continue;
             for (QTextBlock block = one.first; block.isValid(); block = block.next()) {
                 block.layout()->setPosition(block.layout()->position() + QPointF(0, by));
-                Q_EMIT layout->updateBlock(block);
                 if (block == one.last)
                     break;
             }
@@ -286,7 +286,6 @@ QList<Box> lay(QTextDocument *document, bool *moved)
             const QPointF place(outerLeft, outerTop + whole.height() - format.bottomMargin());
             if ((under.layout()->position() - place).manhattanLength() > 0.01) {
                 under.layout()->setPosition(place);
-                Q_EMIT layout->updateBlock(under);
                 if (moved)
                     *moved = true;
             }
@@ -318,6 +317,9 @@ void Editor::layTables()
             {QStringLiteral("first"), box.first}, {QStringLiteral("last"), box.last},
         };
     }
+    // (What was moved is drawn again: kit/tableredraw.h.)
+    if (moved)
+        kitRedrawTables(document);
     m_laying = false;
     // (Text that was moved is somewhere else for whoever draws by it: the
     // selection's shape, the dots under a word.)
@@ -348,6 +350,21 @@ bool Editor::tidyTables(const std::function<void()> &before)
     };
     const QList<QTextTable *> tables = all(document);
     for (QTextTable *table : tables) {
+        // A table from elsewhere (pasted from a web page): its cells get
+        // a new table's looks, and what Qt would draw of it goes.
+        bool foreign = false;
+        for (int r = 0; r < table->rows(); ++r) {
+            for (int c = 0; c < table->columns(); ++c) {
+                QTextTableCell cell = table->cellAt(r, c);
+                if (!cell.isValid() || cell.row() != r || cell.column() != c || cell.format().hasProperty(Border))
+                    continue;
+                change();
+                cell.setFormat(fresh(cell.format()));
+                foreign = true;
+            }
+        }
+        if (foreign)
+            shape(table, room(document));
         const QTextBlock over = document->findBlock(table->firstPosition() - 1);
         if (over.isValid()) {
             QTextBlockFormat format = over.blockFormat();
@@ -529,6 +546,12 @@ QVariantMap Editor::insertTable()
         under.deleteChar();
         under.setBlockFormat(keep);
         under.setBlockCharFormat(keepChars);
+    }
+    // (Where the table began the text and ends it too, the one Qt made
+    // is the text's last paragraph: shaped as the one that was taken.)
+    if (begins && under.block().length() <= 1 && !under.block().next().isValid()) {
+        under.setBlockFormat(shape_);
+        under.setBlockCharFormat(chars);
     }
     tidyTables([] {});
     cursor.endEditBlock();
@@ -786,8 +809,9 @@ QVariantMap Editor::tableKey(const QString &key)
 }
 
 // A column's text as wide as said (its cells' own width; the others
-// share what is left), by the line right of it being dragged.
-void Editor::setColumnWidth(int tableAt, int column, qreal width)
+// share what is left), by the line right of it being dragged. `more`:
+// the drag goes on, and is one step to undo with what it did before.
+void Editor::setColumnWidth(int tableAt, int column, qreal width, bool more)
 {
     QTextDocument *document = text_();
     QTextTable *table = at(document, tableAt);
@@ -795,7 +819,10 @@ void Editor::setColumnWidth(int tableAt, int column, qreal width)
         return;
     width = qBound(4.0, width, 4000.0);
     QTextCursor cursor(document);
-    cursor.beginEditBlock();
+    if (more)
+        cursor.joinPreviousEditBlock();
+    else
+        cursor.beginEditBlock();
     for (int r = 0; r < table->rows(); ++r) {
         QTextTableCell cell = table->cellAt(r, column);
         if (!cell.isValid() || cell.column() != column || cell.columnSpan() != 1)

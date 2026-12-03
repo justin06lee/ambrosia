@@ -1,6 +1,7 @@
 #include "editor.h"
 #include "attachments.h"
 #include "tables.h"
+#include "../../kit/tableredraw.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QClipboard>
@@ -346,6 +347,7 @@ void Editor::recolor(bool dark)
     document->setUndoRedoEnabled(true);
     document->setModified(modified);
     m_loading = false;
+    kitRedrawTables(document);
     m_trueColors = trueColors;
 }
 
@@ -371,8 +373,16 @@ void Editor::setDocument(QQuickTextDocument *document)
         return;
     if (m_connected)
         m_connected->disconnect(this);
+    if (m_textEdit)
+        m_textEdit->disconnect(this);
     m_document = document;
     m_connected = text_();
+    // (kit/tableredraw.h: whenever the TextEdit draws its selection.)
+    m_textEdit = kitTextEditOf(document);
+    if (m_textEdit) {
+        connect(m_textEdit, SIGNAL(selectedTextChanged()), this, SLOT(selectionDrawn()));
+        connect(m_textEdit, SIGNAL(cursorPositionChanged()), this, SLOT(selectionDrawn()));
+    }
     m_pendingAt = -1;
     if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
@@ -452,6 +462,11 @@ void Editor::page()
     }
     m_paging = false;
     Q_EMIT pagesChanged();
+}
+
+void Editor::selectionDrawn()
+{
+    kitRedrawSelection(m_textEdit, text_(), &m_selected);
 }
 
 void Editor::moved()
@@ -538,6 +553,7 @@ void Editor::contentsChanged(int position, int, int added)
 {
     if (m_loading)
         return;
+    kitRedrawTables(text_());
     if (m_pendingAt >= 0 && added > 0 && position == m_pendingAt) {
         m_typed = m_pending;
         m_typedAt = m_pendingAt;
@@ -629,6 +645,8 @@ void Editor::settle()
     if (joined)
         cursor.endEditBlock();
     m_loading = false;
+    if (joined)
+        kitRedrawTables(document);
     layTables();
     // (What leaveLink chose while the typed character still had the
     // link's format is looked at again now that it has its own.)
@@ -744,6 +762,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
             m_loading = true;
             QTextCursor(block).setBlockCharFormat(own);
             m_loading = false;
+            kitRedrawTables(document);
         }
         m_changed.start();
         return;
@@ -1531,6 +1550,11 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     frame.setBottomMargin(0);
     copy->rootFrame()->setFrameFormat(frame);
     copy->setPageSize(writer.pageLayout().paintRect(QPageLayout::Point).size() * dots / 72);
+    // (Columns that share what the others leave share the paper's width,
+    // not the window's.)
+    const QList<QTextTable *> tables = Tables::all(copy.get());
+    for (QTextTable *table : tables)
+        Tables::shape(table, Tables::room(copy.get()));
     // Page by page, as QTextDocument::print does for a document that has
     // its page already, with what Qt doesn't draw of a table: each cell's
     // fill under the text and its border over it.

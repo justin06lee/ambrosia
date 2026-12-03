@@ -211,7 +211,7 @@ public:
     Q_INVOKABLE void setCellBorderColor(const QString &name);
     Q_INVOKABLE void setCellFill(const QString &name);
     Q_INVOKABLE QVariantMap tableKey(const QString &key);
-    Q_INVOKABLE void setColumnWidth(int tableAt, int column, qreal width);
+    Q_INVOKABLE void setColumnWidth(int tableAt, int column, qreal width, bool more = false);
 
     // An attachment's size in the text, and the attachment drawn.
     QSizeF intrinsicSize(QTextDocument *document, int position, const QTextFormat &format) override;
@@ -267,6 +267,9 @@ Q_SIGNALS:
     void pagesChanged();
     void pasteableChanged();
     void tablesChanged();
+
+private Q_SLOTS:
+    void selectionDrawn();
 
 private:
     struct Chosen {
@@ -335,4 +338,8 @@ private:
     QTimer m_changed;
     QVariantList m_tableCells;
     bool m_laying = false;
+    // The TextEdit the document is of, and whether it had a selection when
+    // it last drew one (kit/tableredraw.h).
+    QPointer<QObject> m_textEdit;
+    bool m_selected = false;
 };

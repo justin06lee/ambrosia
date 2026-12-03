@@ -234,6 +234,9 @@ Q_SIGNALS:
     // The note was changed by hand (not by setParagraphs).
     void edited();
 
+private Q_SLOTS:
+    void selectionDrawn();
+
 private:
     QTextDocument *text_() const;
     QTextCharFormat charFormat() const;
@@ -300,6 +303,10 @@ private:
     int m_touchedTo = -1;
     int m_added = 0;
     bool m_settling = false;
+    // The TextEdit the document is of, and whether it had a selection when
+    // it last drew one (kit/tableredraw.h).
+    QPointer<QObject> m_textEdit;
+    bool m_selected = false;
     bool m_keyed = false;
     bool m_loading = false;
     QVariantList m_markers;

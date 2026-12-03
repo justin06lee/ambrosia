@@ -1033,10 +1033,13 @@ Window {
                     }
                     cursorShape: dragged || line ? Qt.SplitHCursor : over !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
                     onPositionChanged: (mouse) => {
-                        if (dragged)
-                            hands.setColumnWidth(dragged.table, dragged.column, Math.max(8, dragged.text + mouse.x - dragged.from));
-                        else
+                        if (dragged) {
+                            // (One step to undo, however far it goes.)
+                            hands.setColumnWidth(dragged.table, dragged.column, Math.max(8, dragged.text + mouse.x - dragged.from), dragged.moved);
+                            dragged.moved = true;
+                        } else {
                             look(mouse);
+                        }
                     }
                     onReleased: dragged = null
                     onExited: {
@@ -1046,7 +1049,7 @@ Window {
                     onPressed: (mouse) => {
                         look(mouse);
                         if (mouse.button === Qt.LeftButton && line && mouse.modifiers === Qt.NoModifier) {
-                            dragged = { table: line.table, column: line.column, text: line.text, from: mouse.x };
+                            dragged = { table: line.table, column: line.column, text: line.text, from: mouse.x, moved: false };
                             return;
                         }
                         // (With Shift or Command held it is a click in the
@@ -1094,6 +1097,21 @@ Window {
                     radius: 1
                     color: Theme.accent.bg
                     visible: win.edit && win.edit.activeFocus && win.edit.selectionStart === win.edit.selectionEnd
+                    // (The TextEdit puts it where the cursor is when the
+                    // cursor moves; text that moves under a cursor that
+                    // doesn't, a table's above it or a cell's own upright,
+                    // takes it along here.)
+                    Connections {
+                        target: win
+                        function onLaidChanged() {
+                            if (!win.edit)
+                                return;
+                            const at = win.edit.cursorRectangle;
+                            point.x = at.x;
+                            point.y = at.y;
+                            point.height = at.height;
+                        }
+                    }
                     SequentialAnimation on opacity {
                         running: point.visible
                         loops: Animation.Infinite
