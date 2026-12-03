@@ -17,7 +17,7 @@ Item {
     required property Window window
     readonly property var tab: window.tab
     readonly property var rows: window.rows
-    readonly property var columns: tab.columns
+    readonly property var columns: window.columns
     // The width the user dragged a column to: "tab/column" to points.
     property var widths: ({})
 
