@@ -40,6 +40,23 @@ Platform.MenuBar {
     Menu {
         id: viewMenu
         title: "View"
+        // The tab's columns, each shown or not (the name always is).
+        Menu {
+            id: columnsMenu
+            title: "Columns"
+            Instantiator {
+                model: bar.monitor.tab.columns
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.title
+                    checkable: true
+                    checked: !bar.monitor.hiddenColumns.includes(bar.monitor.tabKey + "/" + modelData.key)
+                    onTriggered: bar.monitor.toggleColumn(modelData.key)
+                }
+                onObjectAdded: (index, object) => columnsMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => columnsMenu.removeItem(object)
+            }
+        }
         Menu {
             title: "Update Frequency"
             Platform.MenuItem { text: "Very often (1 sec)"; checkable: true; checked: Sampler.interval === 1000; onTriggered: Sampler.interval = 1000 }

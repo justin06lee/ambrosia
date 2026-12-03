@@ -24,6 +24,16 @@ Window {
     property var sorts: ({})
     readonly property var tab: Monitor.tab(tabKey)
     readonly property var sort: sorts[tabKey] ?? { key: tab.first, descending: true }
+    // The columns View > Columns has taken out, as "tab/column", kept; and
+    // the tab's that show.
+    property var hiddenColumns: []
+    readonly property var columns: tab.columns.filter(column => !hiddenColumns.includes(tabKey + "/" + column.key))
+    function toggleColumn(key) {
+        const name = tabKey + "/" + key;
+        hiddenColumns = hiddenColumns.includes(name) ? hiddenColumns.filter(each => each !== name) : hiddenColumns.concat([name]);
+        if (remembers)
+            kept.hidden = hiddenColumns.join(",");
+    }
     // The processes picked when Selected Processes was asked for.
     property var picked: []
     // The chosen process's id, or -1.
@@ -160,7 +170,7 @@ Window {
     function copy() {
         if (toolbar.search.editing || selectedProcess === null)
             return;
-        App.copy([selectedProcess.name].concat(tab.columns.map(column => Monitor.cell(selectedProcess, column))).join("\t"));
+        App.copy([selectedProcess.name].concat(columns.map(column => Monitor.cell(selectedProcess, column))).join("\t"));
     }
     function filter() {
         toolbar.search.focusField();
@@ -229,6 +239,7 @@ Window {
         property int interval: 5000
         property string diskGraph: "io"
         property string networkGraph: "packets"
+        property string hidden: ""
     }
     readonly property bool remembers: App.tab === ""
     onTabKeyChanged: if (remembers && ready) kept.tab = tabKey
@@ -261,6 +272,7 @@ Window {
     Component.onCompleted: {
         if (remembers) {
             tabKey = Monitor.tab(kept.tab).key;
+            hiddenColumns = kept.hidden.split(",").filter(name => name !== "");
             if (kept.view !== "selected" && Monitor.categoryTitle(kept.view) !== "")
                 category = kept.view;
             Sampler.interval = kept.interval;
