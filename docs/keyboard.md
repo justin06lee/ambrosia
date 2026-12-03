@@ -75,6 +75,7 @@ In every app but a terminal:
 | ⌥⌘G | Go to Page…, in Preview | Ctrl+Alt+G |
 | ⌘1 ⌘2 ⌘3 | Continuous Scroll, Single Page, Two Pages, in Preview with a PDF | Ctrl+1, Ctrl+2, Ctrl+3 |
 | ⌘1 ⌘2 ⌘3 | Basic, Scientific, Programmer, in Calculator | Ctrl+1, Ctrl+2, Ctrl+3 |
+| ⌥⌘C | Convert, in Calculator | Ctrl+Alt+C |
 | ⌃⌘S | Show History, in Calculator (as Files' sidebar: keyd's ⌃⌘ layer names it) | Meta+Ctrl+S |
 | ⌘0 | Notes, in Notes: the main window, brought forward or opened again when it was closed with notes in windows of their own | Ctrl+0 |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |

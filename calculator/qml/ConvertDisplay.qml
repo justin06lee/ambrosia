@@ -1,0 +1,160 @@
+import QtQuick
+import QtQuick.Shapes
+import Ambrosia
+import Calculator
+import "calc.mjs" as Calc
+import "units.mjs" as Units
+
+// The display while View ▸ Convert is on, measured from macOS 27's
+// Calculator (2026-12-03): two lines of figures 62 apart with a rule
+// between them from 33 to the right margin, each line's unit small and
+// gray under its right end with a chip that opens the units (UnitPicker),
+// and two orange arrows at the rule's left that move the typing to the
+// other line. The line typed into is white and shows the sum as the keys
+// write it; the other is gray and says what the sum comes to in its own
+// unit, as it stands (1,234.5 + 1 in kilograms is already 2,723.81124929
+// pounds). The window is 53 taller for it.
+Item {
+    id: view
+
+    // The window: `sum`, `shown`, `look`, `unitTop`, `unitBottom`,
+    // `inputBelow`, `pickUnit(below, item)`.
+    required property var window
+    readonly property string typedUnit: window.inputBelow ? window.unitBottom : window.unitTop
+    readonly property string otherUnit: window.inputBelow ? window.unitTop : window.unitBottom
+    readonly property real other: Units.converted(Calc.valueNow(window.sum), typedUnit, otherUnit, App.rates)
+    readonly property string otherText: {
+        if (!Number.isFinite(other))
+            return "—";
+        const said = Units.unitOf(otherUnit)?.currency ? Calc.money(other) : Calc.format(other, window.places);
+        return window.grouped ? said : Calc.ungrouped(said);
+    }
+
+    height: 180
+
+    component Line: Item {
+        id: line
+        // The lower of the two.
+        property bool below: false
+        readonly property bool typedInto: view.window.inputBelow === below
+        readonly property string unit: below ? view.window.unitBottom : view.window.unitTop
+        // Where the picker's arrow points: the middle of the figures.
+        property alias anchor: middle
+
+        width: view.width
+        height: 62
+
+        Text {
+            x: 33
+            width: parent.width - 43
+            height: 40
+            y: 100 - 64 - height
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignBottom
+            text: line.typedInto ? view.window.shown.main : view.otherText
+            color: line.typedInto ? "white" : "#9a9a9a"
+            font.family: Theme.uiFont
+            font.pixelSize: 30
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 11
+        }
+        Item {
+            id: middle
+            x: unitButton.x + unitButton.width / 2
+            y: 18.5
+            width: 1
+            height: 1
+        }
+        // The unit's sign and the chip beside it: one button.
+        Item {
+            id: unitButton
+            x: parent.width - 12 - width
+            y: 35
+            width: sign.implicitWidth + 5.5 + 11.5
+            height: 13
+            Accessible.role: Accessible.Button
+            Accessible.name: (line.typedInto ? "Input Unit" : "Result Unit") + ": " + (Units.unitOf(line.unit)?.name ?? "")
+
+            Text {
+                id: sign
+                anchors.verticalCenter: parent.verticalCenter
+                text: Units.unitOf(line.unit)?.symbol ?? ""
+                color: "#777776"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: 500
+                renderType: Text.NativeRendering
+            }
+            Rectangle {
+                x: parent.width - width
+                y: 0
+                width: 11.5
+                height: 12.5
+                radius: 3
+                color: unitArea.pressed ? "#7a7a79" : "#5f5f5e"
+                Shape {
+                    anchors.fill: parent
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeColor: "white"
+                        strokeWidth: 1.2
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.RoundJoin
+                        PathSvg { path: "M3.6 5 5.75 2.9 7.9 5M3.6 7.6 5.75 9.7 7.9 7.6" }
+                    }
+                }
+            }
+            MouseArea {
+                id: unitArea
+                anchors.fill: parent
+                anchors.margins: -4
+                onClicked: view.window.pickUnit(line.below, middle)
+            }
+        }
+    }
+
+    Line { y: 64 }
+    Line { y: 126; below: true }
+
+    // The rule between the lines.
+    Rectangle {
+        x: 33
+        y: 122
+        width: parent.width - 43
+        height: 1
+        color: "#3b3b3a"
+    }
+    // Swap Units: the typing moves to the other line, its number with it.
+    Item {
+        x: 2
+        y: 107
+        width: 34
+        height: 30
+        Accessible.role: Accessible.Button
+        Accessible.name: "Swap Units"
+
+        Shape {
+            x: 9.5
+            y: 9.5
+            width: 15
+            height: 13
+            opacity: swapArea.pressed ? 0.6 : 1
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: "#f98b2b"
+                strokeWidth: 1.5
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                // One arrow up, one down.
+                PathSvg { path: "M3.75 12.3V0.9M0.4 4.2 3.75 0.8 7.1 4.2M11.25 0.7V12.1M7.9 8.8 11.25 12.2 14.6 8.8" }
+            }
+        }
+        MouseArea {
+            id: swapArea
+            anchors.fill: parent
+            onClicked: view.window.inputBelow = !view.window.inputBelow
+        }
+    }
+}

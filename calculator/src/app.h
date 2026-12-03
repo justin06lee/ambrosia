@@ -2,13 +2,20 @@
 
 #include <QObject>
 #include <QQuickWindow>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
+
+class QNetworkAccessManager;
 
 class QQmlEngine;
 class QJSEngine;
 
 // What the window can't do from QML: its shadow (KWin draws it), the
-// clipboard, and a picture of itself for checking (--grab).
+// clipboard, a picture of itself for checking (--grab), and what money is
+// worth for View ▸ Convert: the European Central Bank's daily list of how
+// many of each currency a euro buys, fetched when a currency is being
+// converted and the list kept is more than six hours old, and kept in
+// ~/.cache/ambrosia/calculator-rates.json for the next launch.
 class App : public QObject
 {
     Q_OBJECT
@@ -18,6 +25,12 @@ class App : public QObject
     Q_PROPERTY(bool active READ active CONSTANT)
     // Keys to press as it opens ("2+3×4="), for grabs.
     Q_PROPERTY(QString keys READ keys CONSTANT)
+    // { "USD": 1.08, … }: how many of each a euro buys; empty until known.
+    Q_PROPERTY(QVariantMap rates READ rates NOTIFY ratesChanged)
+    // When they were fetched (milliseconds since 1970; 0: never).
+    Q_PROPERTY(double ratesAt READ ratesAt NOTIFY ratesChanged)
+    // The money of where the machine says it is ("USD").
+    Q_PROPERTY(QString currency READ currency CONSTANT)
 
 public:
     struct Options {
@@ -37,8 +50,25 @@ public:
     Q_INVOKABLE void copy(const QString &text);
     Q_INVOKABLE QString clipboard() const;
 
+    QVariantMap rates() const { return m_rates; }
+    double ratesAt() const { return m_ratesAt; }
+    QString currency() const;
+    // A currency is being converted: fetch the rates unless the ones
+    // kept are fresh.
+    Q_INVOKABLE void wantRates();
+
+signals:
+    void ratesChanged();
+
 private:
+    void readRates();
+    bool takeRates(const QByteArray &xml);
+
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    QVariantMap m_rates;
+    double m_ratesAt = 0;
+    double m_askedAt = 0;
+    QNetworkAccessManager *m_network = nullptr;
 };
