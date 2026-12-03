@@ -335,6 +335,7 @@ void Editor::page()
     m_paging = true;
     const bool paged = m_pageHeight > 0;
     const qreal top = paged ? m_pageTop : 0, bottom = paged ? m_pageBottom : 0;
+    bool turned = false;
     QTextFrameFormat format = document->rootFrame()->frameFormat();
     if (!qFuzzyCompare(format.topMargin() + 1, top + 1) || !qFuzzyCompare(format.bottomMargin() + 1, bottom + 1)) {
         const bool modified = document->isModified();
@@ -344,10 +345,26 @@ void Editor::page()
         document->rootFrame()->setFrameFormat(format);
         document->setUndoRedoEnabled(true);
         document->setModified(modified);
+        turned = true;
     }
     const QSizeF size = document->pageSize();
-    if (paged ? !qFuzzyCompare(size.height(), m_pageHeight) : size.height() > 0)
+    if (paged ? !qFuzzyCompare(size.height(), m_pageHeight) : size.height() > 0) {
         document->setPageSize(QSizeF(size.width(), paged ? m_pageHeight : -1));
+        turned = true;
+    }
+    if (turned) {
+        // A page size lays the document out again without a word to
+        // whoever draws it: the TextEdit, which keeps what it drew of
+        // each block, would go on showing the lines where they were (it
+        // did whenever a frame fell between its own change of width and
+        // this). It draws everything again when told the text changed,
+        // which is said here with nothing changed in it.
+        const bool loading = m_loading;
+        m_loading = true;
+        const int length = document->characterCount();
+        Q_EMIT document->contentsChange(0, length, length);
+        m_loading = loading;
+    }
     m_paging = false;
     Q_EMIT pagesChanged();
 }
