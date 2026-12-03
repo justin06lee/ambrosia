@@ -302,7 +302,11 @@ Item {
                         if (pressed && list.window.dragged !== "")
                             list.window.dragged = "";
                     }
-                    onDoubleClicked: list.window.focusNote()
+                    // Two clicks: the note in a window of its own.
+                    onDoubleClicked: (mouse) => {
+                        if (mouse.button === Qt.LeftButton)
+                            list.window.openWindow(cell.modelData.key);
+                    }
                 }
             }
             }
@@ -366,6 +370,8 @@ Item {
         property string about: ""
         readonly property var row: list.window.rowOf(about)
         readonly property bool gone: row?.folder === Logic.deleted
+        Platform.MenuItem { text: "Open Note in New Window"; onTriggered: list.window.openWindow(noteMenu.about) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { visible: !noteMenu.gone; text: noteMenu.row?.pinned ? "Unpin Note" : "Pin Note"; onTriggered: list.window.togglePin(noteMenu.about) }
         Platform.MenuItem { visible: noteMenu.gone; text: "Recover"; onTriggered: list.window.recover(noteMenu.about) }
         Platform.Menu {

@@ -13,7 +13,10 @@ import "notes.mjs" as Logic
 // resized by its edges. Store keeps the files and the Editor the text;
 // what a note's file says, what it is called and where it is listed is
 // notes.mjs's. A note is written a moment after it was last changed, and
-// when it is left; one left with nothing in it is not kept.
+// when it is left; one left with nothing in it is not kept. A note may
+// also be open in a window of its own (NoteWindow.qml; `windows`): this
+// window still keeps the list and does the writing for them, and what is
+// written in one is shown in the other.
 Window {
     id: win
 
@@ -75,6 +78,11 @@ Window {
     // The date over the note: when it was changed, or made if the list is
     // in that order.
     readonly property double shownDate: open === null ? 0 : Prefs.sortBy === "created" ? open.created : open.modified
+
+    // (For the menu bar, which a note's own window shares: this is the
+    // main window, here to be seen, and its note can have a window.)
+    readonly property bool mainShown: visible
+    readonly property bool canWindow: open !== null
 
     readonly property real listX: sidebarShown ? Look.sidebarWidth : 0
     readonly property real noteX: listX + Look.listWidth + 1
@@ -157,11 +165,12 @@ Window {
             seen[keyOf(file.folder, file.id)] = file;
         const made = [];
         let changed = false, shown = null, gone = false;
+        const reread = [];
         for (const row of rows) {
             const file = seen[row.key];
             delete seen[row.key];
             const mine = row.key === chosen;
-            if (row.unsaved || (mine && dirty) || (file !== undefined && file.stamp === row.stamp)) {
+            if (row.unsaved || (mine && dirty) || windowOf(row.key)?.dirty || (file !== undefined && file.stamp === row.stamp)) {
                 made.push(row);
                 continue;
             }
@@ -169,6 +178,7 @@ Window {
             changed = true;
             if (note === null) {
                 gone = gone || mine;
+                windowOf(row.key)?.gone();
                 continue;
             }
             const again = makeRow(row.folder, row.id, note);
@@ -176,6 +186,7 @@ Window {
             made.push(again);
             if (mine)
                 shown = note;
+            reread.push(row.key);
         }
         for (const key of Object.keys(seen)) {
             const file = seen[key];
@@ -199,18 +210,111 @@ Window {
             open = null;
         }
         rows = made;
-        if (shown !== null) {
-            // The note in the editor, as it now is: the insertion point
-            // where it was, as near as can be.
-            const at = pane.edit.cursorPosition, top = pane.scrolled;
-            open = shown;
-            hands.setParagraphs(shown.paragraphs);
-            pane.edit.cursorPosition = Math.min(at, pane.edit.length);
-            pane.scrolled = top;
-            if (finding)
-                pane.recount();
-        }
+        if (shown !== null)
+            putBack(shown);
+        for (const key of reread)
+            echo(key);
         settle();
+    }
+    // The note in the editor, as it now is on disk: the insertion point
+    // where it was, as near as can be.
+    function putBack(note) {
+        const at = pane.edit.cursorPosition, top = pane.scrolled;
+        open = note;
+        hands.setParagraphs(note.paragraphs);
+        pane.edit.cursorPosition = Math.min(at, pane.edit.length);
+        pane.scrolled = top;
+        if (finding)
+            pane.recount();
+    }
+
+    // The notes open in windows of their own.
+    property var windows: []
+    function windowOf(key) {
+        return windows.find(each => each.key === key) ?? null;
+    }
+    // A note in a window of its own (two clicks in the list, Window ▸
+    // Open Note in New Window): made, or brought forward if it has one.
+    function openWindow(key) {
+        const row = rowOf(key);
+        if (!row)
+            return;
+        const has = windowOf(key);
+        if (has) {
+            App.activate(has);
+            return;
+        }
+        // What is being written here is on disk first: the window reads
+        // it from there.
+        if (key === chosen) {
+            flush();
+            if (row.unsaved && open)
+                keep(row, open, false);
+        }
+        const made = noteMaker.createObject(null, { main: win, key: key, frameName: App.frameFor(key) });
+        if (!made)
+            return;
+        windows = windows.concat([made]);
+        made.visible = true;
+        App.activate(made);
+    }
+    // A window's note, written: listed anew, and shown here as it now is
+    // if it is the one chosen.
+    function keepFrom(from) {
+        const row = rowOf(from.key);
+        if (!row)
+            return;
+        keep(row, from.open, false);
+        if (from.key === chosen && !dirty) {
+            const note = read(row);
+            if (note)
+                putBack(note);
+        }
+    }
+    // What was written here (or changed on disk) shown in the note's own
+    // window too; a note that goes by another key now keeps its window.
+    function echo(key) {
+        const has = windowOf(key);
+        if (has && !has.dirty)
+            has.reread();
+    }
+    function rekey(from, to) {
+        const has = windowOf(from);
+        if (!has)
+            return;
+        has.key = to;
+        has.reread();
+    }
+    // A window closed. One left holding a note with nothing in it takes
+    // the note with it, unless it is the one chosen here. With this
+    // window closed too, the last to go ends Notes.
+    function closed(from, key) {
+        windows = windows.filter(each => each !== from);
+        const row = key !== "" && key !== chosen ? rowOf(key) : null;
+        if (row && row.folder !== Logic.deleted) {
+            const note = read(row);
+            if (note && Logic.isEmpty(note)) {
+                Store.remove(row.folder, row.id);
+                rows = rows.filter(entry => entry.key !== key);
+            }
+        }
+        from.destroy(1000);
+        if (!visible && windows.length === 0)
+            Qt.callLater(Qt.quit);
+    }
+    // This window back (closed while notes had windows of their own).
+    function showMain() {
+        visible = true;
+        App.activate(win);
+    }
+    function toggleFolders() {
+        sidebarShown = !sidebarShown;
+    }
+    function quit() {
+        for (const each of windows)
+            each.flush();
+        leave();
+        Qt.quit();
     }
     function read(row) {
         const file = Store.one(row.folder, row.id);
@@ -232,6 +336,7 @@ Window {
         open.modified = Date.now();
         keep(row, open, false);
         openChanged();
+        echo(row.key);
     }
     // A note put on disk and in the list.
     function keep(row, note, unsaved) {
@@ -248,7 +353,7 @@ Window {
     function leave() {
         flush();
         const row = rowOf(chosen);
-        if (row && open && row.folder !== Logic.deleted && Logic.isEmpty(open)) {
+        if (row && open && row.folder !== Logic.deleted && Logic.isEmpty(open) && !windowOf(row.key)) {
             Store.remove(row.folder, row.id);
             rows = rows.filter(entry => entry.key !== row.key);
         }
@@ -345,6 +450,12 @@ Window {
         const at = order.indexOf(key);
         const next = at >= 0 ? (order[at + 1] ?? order[at - 1] ?? "") : "";
         const mine = key === chosen;
+        // Its own window goes with it, what was typed there written first.
+        const own = windowOf(key);
+        if (own) {
+            own.flush();
+            own.gone();
+        }
         if (mine)
             flush();
         const row = rowOf(key);
@@ -379,6 +490,7 @@ Window {
         if (!row || row.folder !== Logic.deleted)
             return;
         const mine = key === chosen;
+        windowOf(key)?.flush();
         const note = mine ? open : read(row);
         if (!note)
             return;
@@ -391,7 +503,9 @@ Window {
         }
         Store.remove(row.folder, row.id);
         rows = rows.filter(entry => entry.key !== key);
-        keep({ folder: target, id: freeId(target, row.id) }, note, false);
+        const back = { folder: target, id: freeId(target, row.id) };
+        keep(back, note, false);
+        rekey(key, keyOf(back.folder, back.id));
         settle();
     }
     function togglePin(key) {
@@ -399,6 +513,7 @@ Window {
         if (!row || row.folder === Logic.deleted)
             return;
         const mine = key === chosen;
+        windowOf(key)?.flush();
         if (mine)
             flush();
         const note = mine ? open : read(row);
@@ -408,12 +523,14 @@ Window {
         keep(row, note, false);
         if (mine)
             openChanged();
+        echo(key);
     }
     function moveNote(key, target) {
         const row = rowOf(key);
         if (!row || row.folder === target || !folderNames.includes(target))
             return;
         const mine = key === chosen;
+        windowOf(key)?.flush();
         if (mine)
             flush();
         const note = mine ? open : read(row);
@@ -427,6 +544,7 @@ Window {
         Store.remove(row.folder, row.id);
         rows = rows.filter(entry => entry.key !== key);
         keep(moved, note, false);
+        rekey(key, keyOf(moved.folder, moved.id));
         if (mine) {
             // It stays open if it is still listed; else the next is.
             chosen = keyOf(moved.folder, moved.id);
@@ -468,8 +586,14 @@ Window {
             return;
         }
         flush();
+        for (const each of windows)
+            each.flush();
         if (!Store.renameFolder(from, wanted))
             return;
+        for (const each of windows) {
+            if (each.key.startsWith(from + "/"))
+                each.key = keyOf(wanted, each.key.slice(from.length + 1));
+        }
         const was = chosen;
         rows = rows.map(row => {
             if (row.folder !== from)
@@ -521,167 +645,29 @@ Window {
         if (toolbar.activeFocus || !pane.edit.activeFocus)
             focusList();
     }
-    // Finding in the note: the bar over it, with the second row for
-    // replacing when asked.
-    function find(replacing) {
-        if (open === null)
-            return;
-        formatShown = false;
-        finding = true;
-        if (replacing === true && editable)
-            pane.findBar.replacing = true;
-        pane.findBar.focusField();
-    }
-    function findNext(direction) {
-        if (open === null)
-            return;
-        if (pane.findBar.text === "") {
-            find(false);
-            return;
-        }
-        pane.findNext(direction);
-    }
-    function endFind() {
-        finding = false;
-        takeKeys();
-    }
-    // What is selected is what to look for.
-    function findSelection() {
-        const chosen = open !== null ? pane.edit.selectedText : "";
-        if (chosen === "" || chosen.includes("\u2029"))
-            return;
-        pane.findBar.text = chosen;
-    }
-    function jump() {
-        pane.reveal(true);
-    }
-    function checkSpelling() {
-        if (open !== null)
-            pane.checkSpelling();
-    }
-    function changeCase(how) {
-        if (open !== null)
-            pane.changeCase(how);
-    }
-    function exportPdf() {
-        if (open === null)
-            return;
-        const title = Logic.titleOf(open);
-        Saving.show({
-            name: title.replace(/\//g, "-").slice(0, 80),
-            extension: ".pdf",
-            filter: "PDF (*.pdf)",
-            save: (path) => hands.exportPdf(Places.url(path), title),
-        }, win);
-    }
-    // The Print panel, over this window (kit/Printing.qml): the note as a
-    // PDF made for the paper chosen there.
-    function printOut() {
-        if (open === null)
-            return;
-        const title = Logic.titleOf(open);
-        Printing.show({
-            title: title,
-            make: (file, size) => hands.exportPdf(file, title, size),
-            save: () => win.exportPdf(),
-        }, win);
-    }
-    // Edit ▸ Add Link…: the selection made a link, the link the cursor is
-    // in changed or taken away, or a new one put in where the cursor is.
-    function addLink() {
-        if (!editable || linkCard.visible || alert.visible)
-            return;
-        formatShown = false;
-        let start = pane.edit.selectionStart, end = pane.edit.selectionEnd, link = "", name = pane.edit.selectedText;
-        let found = hands.linkAt(start);
-        if (found.link === undefined && start === end && start > 0)
-            found = hands.linkAt(start - 1);
-        if (found.link !== undefined && (start === end || (start >= found.start && end <= found.end))) {
-            start = found.start;
-            end = found.end;
-            link = found.link;
-            name = found.text;
-        }
-        // (More than a line's worth keeps its words; an address chosen is
-        // where its link goes.)
-        if (name.includes("\u2029") || name.includes("\u2028") || name.includes(Logic.pictureChar))
-            name = "";
-        if (link === "" && Logic.addressOf(name) !== "" && /^(https?:\/\/|www\.)/i.test(name.trim()))
-            link = Logic.addressOf(name);
-        linkCard.ask(link, name, (answer) => {
-            if (answer.remove)
-                hands.setLink(start, end, "", "");
-            else
-                hands.setLink(start, end, answer.link, answer.name);
-        });
-    }
-    function removeLink(found) {
-        if (editable && found.link !== undefined)
-            hands.setLink(found.start, found.end, "", "");
-    }
-    // Edit ▸ Attach File…: pictures chosen, put in where the cursor is.
-    function attach() {
-        if (editable)
-            App.choosePictures();
-    }
-    function addPictures(files) {
-        if (!editable)
-            return;
-        if (hands.insertPictures(files) > 0) {
-            Qt.callLater(pane.reveal, true);
-            return;
-        }
-        alert.ask("Your Attachment Wasn’t Added", "Notes keeps pictures in a note; this file isn’t one.", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
-    }
+    // What is done to the note in the pane is Editing.qml's, the same
+    // here and in a note's own window.
+    function find(replacing) { deeds.find(replacing); }
+    function findNext(direction) { deeds.findNext(direction); }
+    function endFind() { deeds.endFind(); }
+    function findSelection() { deeds.findSelection(); }
+    function jump() { deeds.jump(); }
+    function checkSpelling() { deeds.checkSpelling(); }
+    function changeCase(how) { deeds.changeCase(how); }
+    function exportPdf() { deeds.exportPdf(); }
+    function printOut() { deeds.printOut(); }
+    function addLink() { deeds.addLink(); }
+    function removeLink(found) { deeds.removeLink(found); }
+    function attach() { deeds.attach(); }
+    function addPictures(files) { deeds.addPictures(files); }
+    function format(what, stay) { deeds.format(what, stay); }
+    function clip(what) { deeds.clip(what); }
+    function paste() { deeds.paste(); }
+    function act(name, run) { deeds.act(name, run); }
     function showSettings() {
         Preferences.show("Notes", "SettingsWindow");
     }
 
-    // What the Format menu, the menu bar and the keys ask of the note.
-    function format(what, stay) {
-        if (!editable)
-            return;
-        switch (what) {
-        case "bold": hands.setBold(!hands.bold); break;
-        case "italic": hands.setItalic(!hands.italic); break;
-        case "underline": hands.setUnderline(!hands.underline); break;
-        case "strike": hands.setStrike(!hands.strike); break;
-        case "quote": hands.setQuote(!hands.quote); break;
-        case "checked": hands.setChecked(!hands.checked); break;
-        case "in": hands.indent(1); break;
-        case "out": hands.indent(-1); break;
-        default: hands.setKind(what);
-        }
-        if (!stay)
-            focusNote();
-    }
-    function clip(what) {
-        if (open === null)
-            return;
-        if (what === "copy")
-            hands.copy();
-        else if (what === "cut" && editable)
-            hands.cut();
-        else if (what === "paste" && editable)
-            paste();
-    }
-    // (What the Editor puts in moves the insertion point without the
-    // TextEdit saying so: it is brought in sight by hand.)
-    function paste() {
-        hands.paste();
-        Qt.callLater(pane.reveal, true);
-    }
-
-    // A key that is also a menu item's shortcut is handed to one of the two
-    // in turn, the window's own marked ambiguous: either way it runs, once.
-    property var lastAct: ({ name: "", at: 0 })
-    function act(name, run) {
-        const stamp = Date.now();
-        if (lastAct.name === name && stamp - lastAct.at < 150)
-            return;
-        lastAct = { name: name, at: stamp };
-        run();
-    }
     function takeKeys() {
         if (alert.visible || linkCard.visible)
             return;
@@ -779,11 +765,17 @@ Window {
             win.sync();
         }
     }
-    Connections {
-        target: App
-        function onPicturesChosen(files) {
-            win.addPictures(files);
-        }
+    Editing {
+        id: deeds
+        window: win
+        pane: pane
+        hands: hands
+        alert: alert
+        linkCard: linkCard
+    }
+    Component {
+        id: noteMaker
+        NoteWindow {}
     }
     // What is kept from one launch to the next.
     Settings {
@@ -810,6 +802,9 @@ Window {
         takeKeys();
         if (App.show === "format")
             formatShown = true;
+        // The notes that had windows of their own when the session ended.
+        for (const key of App.takeKept())
+            openWindow(key);
     }
     onVisibleChanged: {
         if (visible) {
@@ -817,49 +812,6 @@ Window {
             Qt.callLater(App.shown, win);
         }
     }
-
-    component Key: Shortcut {
-        id: key
-        property string name
-        property var run
-        onActivated: win.act(name, run)
-        onActivatedAmbiguously: win.act(name, run)
-    }
-    Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: win.newNote }
-    Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newFolder"; run: win.newFolder }
-    Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: win.close }
-    Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: win.printOut }
-    Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: win.showMinimized }
-    Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => { win.leave(); Qt.quit(); } }
-    Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: win.showSettings }
-    Key { sequences: ["Ctrl+Alt+F", "Meta+Alt+F"]; name: "search"; run: win.search }
-    Key { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; name: "folders"; run: () => win.sidebarShown = !win.sidebarShown }
-    Key { sequences: ["Ctrl+F", "Meta+F"]; name: "find"; run: () => win.find(false) }
-    Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "replace"; run: () => win.find(true) }
-    Key { sequences: ["Ctrl+G", "Meta+G"]; name: "findNext"; run: () => win.findNext(1) }
-    Key { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; name: "findPrevious"; run: () => win.findNext(-1) }
-    Key { sequences: ["Ctrl+E", "Meta+E"]; name: "findSelection"; run: win.findSelection }
-    Key { sequences: ["Ctrl+J", "Meta+J"]; name: "jump"; run: win.jump }
-    Key { sequences: ["Ctrl+;", "Meta+;"]; name: "checkSpelling"; run: win.checkSpelling }
-    Key { sequences: ["Ctrl+K", "Meta+K"]; name: "link"; run: win.addLink }
-    Key { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; name: "attach"; run: win.attach }
-    Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "title"; run: () => win.format("title", false) }
-    Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "heading"; run: () => win.format("heading", false) }
-    Key { sequences: ["Ctrl+Shift+J", "Meta+Shift+J"]; name: "subheading"; run: () => win.format("subheading", false) }
-    Key { sequences: ["Ctrl+Shift+B", "Meta+Shift+B"]; name: "body"; run: () => win.format("body", false) }
-    Key { sequences: ["Ctrl+Shift+M", "Meta+Shift+M"]; name: "mono"; run: () => win.format("mono", false) }
-    Key { sequences: ["Ctrl+Shift+7", "Ctrl+&", "Meta+Shift+7", "Meta+&"]; name: "bullet"; run: () => win.format("bullet", false) }
-    Key { sequences: ["Ctrl+Shift+8", "Ctrl+*", "Meta+Shift+8", "Meta+*"]; name: "dash"; run: () => win.format("dash", false) }
-    Key { sequences: ["Ctrl+Shift+9", "Ctrl+(", "Meta+Shift+9", "Meta+("]; name: "number"; run: () => win.format("number", false) }
-    Key { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; name: "check"; run: () => win.format("check", false) }
-    Key { sequences: ["Ctrl+Shift+U", "Meta+Shift+U"]; name: "checked"; run: () => win.format("checked", false) }
-    Key { sequences: ["Ctrl+'", "Meta+'"]; name: "quote"; run: () => win.format("quote", false) }
-    Key { sequences: ["Ctrl+B", "Meta+B"]; name: "bold"; run: () => win.format("bold", false) }
-    Key { sequences: ["Ctrl+I", "Meta+I"]; name: "italic"; run: () => win.format("italic", false) }
-    Key { sequences: ["Ctrl+U", "Meta+U"]; name: "underline"; run: () => win.format("underline", false) }
-    // (⌘] and ⌘[ come from the session's keyboard as Forward and Back.)
-    Key { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; name: "in"; run: () => win.format("in", false) }
-    Key { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; name: "out"; run: () => win.format("out", false) }
 
     Item {
         id: frame
@@ -869,6 +821,7 @@ Window {
             id: keys
             Keys.onPressed: (event) => win.keyPressed(event)
         }
+        Shortcuts { window: win }
 
         Sidebar {
             id: sidebar

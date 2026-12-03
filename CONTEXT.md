@@ -1396,8 +1396,25 @@ package repo below), and they carry `shell/` and `session/` as they are.
     the TextEdit's insertion point without a signal: `NotesWindow.paste`
     and `addPictures` call `pane.reveal(true)` themselves, and a note
     just shown stays at its top (`NotePane.fresh`) until a key or a
-    click. Not done: tables, a note in a window of its own, other
-    kinds of attachment.
+    click. Not done: tables, other kinds of attachment.
+    **A note in a window of its own** (round 101, `NoteWindow.qml`):
+    the main window (`NotesWindow`) stays the one keeper of `rows` and
+    the one writer to the Store, shown or closed; a note window has its
+    own Editor and a copy of the note (`open`), saves through
+    `main.keepFrom`, and is told by `main.echo`/`rekey`/`gone` when its
+    note was written, moved or deleted elsewhere. Only one window is
+    typed in at a time and each flushes when it stops being active, so
+    the other is never dirty when it is told to read again; anything
+    new in `NotesWindow` that writes a note or changes its key must
+    flush the note's window first (`windowOf(key)?.flush()`) and echo
+    or rekey after. What both windows do to the note in the pane lives
+    once in `Editing.qml` (each window forwards `format`, `find`,
+    `addLink` … to its `deeds`), the keys once in `Shortcuts.qml`, and
+    `MenuBar.qml` serves either (`notes` is whichever window): a new
+    menu row must work on both, so a deed of the main window's needs a
+    forwarder in `NoteWindow`. `App.picturesChosen` names the window
+    that asked. Notes ends when its last window closes
+    (`NotesWindow.closed`, `Main.qml`).
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

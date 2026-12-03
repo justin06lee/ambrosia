@@ -1,14 +1,18 @@
 import QtQuick
 import Notes
 
-// Notes itself: its one window. It goes when its window does (a Mac's
-// stays in the Dock without one); a note is written as it is typed, so
-// nothing is lost by it.
+// Notes itself: its main window, which makes the windows notes have of
+// their own. It goes when its last window does (a Mac's stays in the Dock
+// without one); a note is written as it is typed, so nothing is lost by
+// it.
 QtObject {
     id: main
 
     property NotesWindow window: NotesWindow {
-        onClosing: Qt.callLater(Qt.quit)
+        onClosing: {
+            if (windows.length === 0)
+                Qt.callLater(Qt.quit);
+        }
     }
 
     property Connections app: Connections {

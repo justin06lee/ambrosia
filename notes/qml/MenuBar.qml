@@ -2,9 +2,10 @@ import QtQuick
 import Qt.labs.platform as Platform
 import Notes
 
-// The window's menus, exported to Ambrosia's menu bar over DBusMenu with
-// their shortcuts (as Settings' MenuBar.qml). Ctrl is Command here; the
-// window's own shortcuts take the keys, and NotesWindow.act runs each once.
+// A window's menus (the main window's, and each note's own: `notes` is
+// either), exported to Ambrosia's menu bar over DBusMenu with their
+// shortcuts (as Settings' MenuBar.qml). Ctrl is Command here; the window's
+// own shortcuts take the keys (Shortcuts.qml), and its act runs each once.
 Platform.MenuBar {
     id: bar
 
@@ -147,7 +148,7 @@ Platform.MenuBar {
     }
     Menu {
         title: "View"
-        Platform.MenuItem { text: bar.notes.sidebarShown ? "Hide Folders" : "Show Folders"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.notes.act("folders", () => bar.notes.sidebarShown = !bar.notes.sidebarShown) }
+        Platform.MenuItem { text: bar.notes.sidebarShown ? "Hide Folders" : "Show Folders"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.notes.act("folders", bar.notes.toggleFolders) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Sort by Date Edited"; checkable: true; checked: Prefs.sortBy === "edited"; onTriggered: Prefs.sortBy = "edited" }
         Platform.MenuItem { text: "Sort by Date Created"; checkable: true; checked: Prefs.sortBy === "created"; onTriggered: Prefs.sortBy = "created" }
@@ -163,5 +164,10 @@ Platform.MenuBar {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.notes.act("minimize", bar.notes.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.notes.toggleZoom() }
+        Platform.MenuSeparator {}
+        // The main window back, once it was closed with notes in windows
+        // of their own (while it is up, the menu bar lists it below).
+        Platform.MenuItem { text: "Notes"; shortcut: "Ctrl+0"; visible: !bar.notes.mainShown; onTriggered: bar.notes.act("main", bar.notes.showMain) }
+        Platform.MenuItem { text: "Open Note in New Window"; enabled: bar.notes.canWindow; onTriggered: bar.notes.openWindow(bar.notes.chosen) }
     }
 }
