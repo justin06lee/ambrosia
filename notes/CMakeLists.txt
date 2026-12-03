@@ -75,6 +75,7 @@ qt_add_qml_module(ambrosia-notes
         qml/NotePane.qml
         qml/FormatMenu.qml
         qml/FindBar.qml
+        qml/LinkCard.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml

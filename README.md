@@ -66,8 +66,10 @@ mounts, unmounts and ejects them, checks and repairs a volume (First Aid),
 erases a volume or a whole disk, renames a volume, makes a blank disk image
 (⌘N), opens disk images and encrypted volumes.
 Notes keeps notes in folders: titles and headings, lists and checklists,
-pinned notes, search, find and replace, Recently Deleted; each note is a
-Markdown file, and one changed by another program shows at once.
+links (⌘K, or a web address as it is typed) and pictures (pasted, dragged
+in or attached), pinned notes, search, find and replace, Recently Deleted;
+each note is a Markdown file, and one changed by another program shows at
+once.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each

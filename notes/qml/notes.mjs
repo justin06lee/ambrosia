@@ -9,9 +9,16 @@
 // A paragraph is { kind, level, checked, quote, runs }: one of `kinds`; how
 // far in a list item stands (0 to 8); a checklist item's mark; whether it
 // is quoted; its text as runs of { text, bold, italic, underline, strike }.
+// A run that is a link has `link` too (where it goes); a picture is a run
+// of one character (`pictureChar`) with `picture`: its file's name in the
+// store's attachments. A run that is neither has neither key.
 
 export const kinds = ["title", "heading", "subheading", "body", "mono", "bullet", "dash", "number", "check"];
 export const deepest = 8;
+// What stands in the text where a picture is.
+export const pictureChar = "\ufffc";
+// Where a note's file finds the pictures, from the folder it is in.
+export const attachments = "../.attachments/";
 
 export function isList(kind) {
     return kind === "bullet" || kind === "dash" || kind === "number" || kind === "check";
@@ -50,7 +57,7 @@ function isWord(c) {
 
 // Text as Markdown reads it back unchanged: a backslash before whatever
 // would be taken for a mark.
-function escaped(text) {
+function escaped(text, inLink) {
     let out = "";
     for (let at = 0; at < text.length; ++at) {
         const c = text[at], before = text[at - 1], after = text[at + 1];
@@ -62,10 +69,46 @@ function escaped(text) {
             out += "\\<";
         else if (c === "_" && !isWord(before) && after !== undefined && !isSpace(after))
             out += "\\_";
+        else if ((c === "[" || c === "]") && inLink)
+            out += "\\" + c;
+        else if (c === "[" && /^\[(?:\\.|[^\]\\])*\]\(/.test(text.slice(at)))
+            out += "\\[";
+        else if (c === "<" && /^<https?:\/\//i.test(text.slice(at)))
+            out += "\\<";
+        else if (c === ":" && text.startsWith("//", at + 1) && /https?$/i.test(text.slice(0, at)))
+            out += "\\:";
         else
             out += c;
     }
     return out;
+}
+
+// The web address that begins at a place in text, as Markdown takes one
+// for a link without being told: to the next space, less what closes a
+// sentence or a mark after it. "" when none does.
+export function addressAt(text, at) {
+    const found = /^https?:\/\/[^\s<>]+/i.exec(text.slice(at));
+    if (!found)
+        return "";
+    let url = found[0];
+    for (;;) {
+        const last = url[url.length - 1];
+        if (".,;:!?*_~'\"".includes(last) || (last === ")" && !url.includes("(")))
+            url = url.slice(0, -1);
+        else
+            break;
+    }
+    return /^https?:\/\/[^/]/i.test(url) ? url : "";
+}
+
+// What is typed as a web address ("www." alone will do), as where it goes.
+export function addressOf(typed) {
+    const text = String(typed).trim();
+    if (text === "" || /\s/.test(text))
+        return "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(text))
+        return text;
+    return /^[^\s.]+\.[^\s]+$/.test(text) || text.startsWith("localhost") ? "https://" + text : "";
 }
 
 // Runs cut into pieces of text and of space, a stretch of space keeping
@@ -81,7 +124,11 @@ function pieces(runs) {
             let to = from + 1;
             while (to < text.length && isSpace(text[to]) === space)
                 ++to;
-            cut.push({ text: text.slice(from, to), space: space, bold: !!run.bold, italic: !!run.italic, underline: !!run.underline, strike: !!run.strike });
+            const picture = run.picture && text[from] === pictureChar ? run.picture : "";
+            if (picture)
+                to = from + 1;
+            cut.push({ text: text.slice(from, to), space: space, bold: !!run.bold, italic: !!run.italic, underline: !!run.underline, strike: !!run.strike,
+                       link: picture ? "" : run.link || "", picture: picture });
             from = to;
         }
     }
@@ -93,15 +140,62 @@ function pieces(runs) {
             --before;
         while (after < cut.length && cut[after].space)
             ++after;
+        // (Nor across a link's end: marks are shut there.)
+        const within = before >= 0 && after < cut.length && cut[before].link === cut[after].link;
         for (const flag of flags)
-            cut[at][flag] = before >= 0 && after < cut.length && cut[before][flag] && cut[after][flag];
+            cut[at][flag] = within && cut[before][flag] && cut[after][flag];
+        cut[at].link = within ? cut[before].link : "";
     }
     return cut;
 }
 
+// How a link's pieces (from `at` on) are written: "bare" when its words
+// are where it goes and Markdown will take them for a link as they stand,
+// "angle" between <> when only the first holds, else "full": [words](where).
+function linkForm(cut, at) {
+    const link = cut[at].link;
+    let end = at, text = "", plain = true, even = true;
+    for (; end < cut.length && cut[end].link === link && !cut[end].picture; ++end) {
+        text += cut[end].text;
+        for (const flag of flags) {
+            plain = plain && !cut[end][flag];
+            even = even && cut[end][flag] === cut[at][flag];
+        }
+    }
+    if (text !== link || /[\s<>]/.test(link))
+        return "full";
+    const before = cut[at - 1], after = cut[end];
+    if (even && addressAt(link, 0) === link && (!before || before.space) && (!after || after.space))
+        return "bare";
+    return plain && /^https?:\/\//i.test(link) ? "angle" : "full";
+}
+
 function inlineOut(runs) {
-    let out = "", open = [];
-    for (const piece of pieces(runs)) {
+    let out = "", open = [], link = "", form = "";
+    const cut = pieces(runs);
+    const shut = (keep) => {
+        for (let at = open.length - 1; at >= keep; --at)
+            out += marks[open[at]][1];
+        open = open.slice(0, keep);
+    };
+    const endLink = () => {
+        if (link !== "")
+            out += form === "full" ? "](" + (/[\s()]/.test(link) ? "<" + link + ">" : link) + ")" : form === "angle" ? ">" : "";
+        link = "";
+    };
+    for (let k = 0; k < cut.length; ++k) {
+        const piece = cut[k];
+        if (piece.link !== link) {
+            // A mark never runs across a link's end: Markdown reads the
+            // words of a link by themselves.
+            shut(0);
+            endLink();
+            link = piece.link;
+            if (link !== "") {
+                form = linkForm(cut, k);
+                out += form === "full" ? "[" : form === "angle" ? "<" : "";
+            }
+        }
         let keep = open.length;
         for (let at = 0; at < open.length; ++at) {
             if (!piece[open[at]]) {
@@ -109,19 +203,20 @@ function inlineOut(runs) {
                 break;
             }
         }
-        for (let at = open.length - 1; at >= keep; --at)
-            out += marks[open[at]][1];
-        open = open.slice(0, keep);
+        shut(keep);
         for (const flag of flags) {
             if (piece[flag] && !open.includes(flag)) {
                 out += marks[flag][0];
                 open.push(flag);
             }
         }
-        out += escaped(piece.text);
+        if (piece.picture)
+            out += "![](" + attachments + piece.picture + ")";
+        else
+            out += link !== "" && form !== "full" ? piece.text : escaped(piece.text, link !== "");
     }
-    for (let at = open.length - 1; at >= 0; --at)
-        out += marks[open[at]][1];
+    shut(0);
+    endLink();
     return out;
 }
 
@@ -134,7 +229,7 @@ function inlineIn(source) {
         if (buffer === "")
             return;
         const last = runs[runs.length - 1];
-        if (last && flags.every(flag => last[flag] === state[flag]))
+        if (last && !last.link && !last.picture && flags.every(flag => last[flag] === state[flag]))
             last.text += buffer;
         else
             runs.push({ text: buffer, bold: state.bold, italic: state.italic, underline: state.underline, strike: state.strike });
@@ -143,13 +238,61 @@ function inlineIn(source) {
     // A mark opens only before something and closes only after something.
     const fits = (opens, closes, before, after) =>
         (!opens || (after !== undefined && !isSpace(after))) && (!closes || (before !== undefined && !isSpace(before)));
+    // A run of a link's words, or a picture, in the marks open around it.
+    const special = (text, more) => {
+        flush();
+        const run = { text: text, bold: state.bold || !!more.bold, italic: state.italic || !!more.italic, underline: state.underline || !!more.underline, strike: state.strike || !!more.strike };
+        if (more.link)
+            run.link = more.link;
+        if (more.picture)
+            run.picture = more.picture;
+        const last = runs[runs.length - 1];
+        if (last && run.link && last.link === run.link && flags.every(flag => last[flag] === run[flag]))
+            last.text += text;
+        else
+            runs.push(run);
+    };
     let at = 0;
     while (at < source.length) {
         const c = source[at];
-        if (c === "\\" && at + 1 < source.length && /[\\`*_{}\[\]()#+\-.!~<>|]/.test(source[at + 1])) {
+        if (c === "\\" && at + 1 < source.length && /[\\`*_{}\[\]()#+\-.!~<>|:]/.test(source[at + 1])) {
             buffer += source[at + 1];
             at += 2;
             continue;
+        }
+        if (c === "!" && source[at + 1] === "[") {
+            const picture = /^!\[(?:\\.|[^\]\\])*\]\(\.\.\/\.attachments\/([^()\s\/<>]+)\)/.exec(source.slice(at));
+            if (picture) {
+                special(pictureChar, { picture: picture[1] });
+                at += picture[0].length;
+                continue;
+            }
+        }
+        if (c === "[") {
+            const link = /^\[((?:\\.|[^\]\\])*)\]\((?:<([^<>]*)>|([^()\s<>]*))\)/.exec(source.slice(at));
+            const where = link ? (link[2] !== undefined ? link[2] : link[3]) : "";
+            if (link && where !== "" && link[1] !== "") {
+                for (const run of inlineIn(link[1]))
+                    special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, link: where });
+                at += link[0].length;
+                continue;
+            }
+        }
+        if (c === "<" && /^<https?:\/\//i.test(source.slice(at, at + 9))) {
+            const link = /^<(https?:\/\/[^\s<>]+)>/i.exec(source.slice(at));
+            if (link) {
+                special(link[1], { link: link[1] });
+                at += link[0].length;
+                continue;
+            }
+        }
+        if ((c === "h" || c === "H") && (at === 0 || isSpace(source[at - 1]) || "*_~(>".includes(source[at - 1]))) {
+            const url = addressAt(source, at);
+            if (url !== "") {
+                special(url, { link: url });
+                at += url.length;
+                continue;
+            }
         }
         if (c === "*") {
             let n = 1;
@@ -218,9 +361,10 @@ function inlineIn(source) {
     return runs;
 }
 
-// Some of a paragraph's text is bold, italic, underlined or struck.
+// Some of a paragraph's text is bold, italic, underlined or struck, or a
+// link, or a picture.
 function marked(para) {
-    return (para.runs || []).some(run => run.text !== "" && /[^ \t\u2028\u00a0]/.test(run.text) && flags.some(flag => run[flag]));
+    return (para.runs || []).some(run => run.text !== "" && /[^ \t\u2028\u00a0]/.test(run.text) && (run.link || run.picture || flags.some(flag => run[flag])));
 }
 
 function iso(when) {
@@ -414,7 +558,7 @@ export function parse(text, stamp) {
 // What a note is called and what the list says under its name.
 
 function shown(text) {
-    return text.replace(/[\t\u2028\u00a0]+/g, " ").replace(/ {2,}/g, " ").trim();
+    return text.replace(/\ufffc/g, "").replace(/[\t\u2028\u00a0]+/g, " ").replace(/ {2,}/g, " ").trim();
 }
 
 function saidLines(note) {
@@ -440,7 +584,19 @@ export function snippetOf(note) {
 }
 
 export function plainOf(note) {
-    return (note.paragraphs || []).map(textOf).join("\n");
+    return (note.paragraphs || []).map(textOf).join("\n").replace(/\ufffc/g, "");
+}
+
+// The names of a note's pictures, in order.
+export function picturesOf(note) {
+    const names = [];
+    for (const para of note.paragraphs || []) {
+        for (const run of para.runs || []) {
+            if (run.picture)
+                names.push(run.picture);
+        }
+    }
+    return names;
 }
 
 export function isEmpty(note) {
@@ -451,7 +607,7 @@ export function isEmpty(note) {
 export function entry(folder, id, note) {
     return {
         folder: folder, id: id, created: note.created, modified: note.modified, pinned: !!note.pinned, deleted: note.deleted || 0, from: note.from || "",
-        title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(),
+        title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note),
     };
 }
 

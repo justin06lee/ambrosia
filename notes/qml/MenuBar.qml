@@ -71,6 +71,9 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.can; onTriggered: bar.notes.clip("paste") }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.notes.open !== null; onTriggered: bar.edit.selectAll() }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Attach File…"; shortcut: "Ctrl+Shift+A"; enabled: bar.can; onTriggered: bar.notes.act("attach", bar.notes.attach) }
+        Platform.MenuItem { text: bar.notes.currentLink !== "" ? "Edit Link…" : "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.can; onTriggered: bar.notes.act("link", bar.notes.addLink) }
+        Platform.MenuSeparator {}
         Menu {
             title: "Find"
             Platform.MenuItem { text: "Note List Search…"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.notes.act("search", bar.notes.search) }

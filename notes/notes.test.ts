@@ -120,6 +120,80 @@ describe("the file", () => {
     });
 });
 
+describe("links and pictures", () => {
+    const line = (runs: object[], kind = "body") => body(Notes.serialize(note([para(kind, runs)]))).trimEnd();
+    const back = (runs: object[]) => (there(note([para("body", runs)])) as any).paragraphs[0].runs;
+
+    test("a link is its words and where it goes", () => {
+        const runs = [run("See "), run("the site", { link: "https://example.com/a" }), run(" today")];
+        expect(line(runs)).toBe("See [the site](https://example.com/a) today");
+        expect(back(runs)).toEqual(runs);
+    });
+    test("an address that is its own words is written bare", () => {
+        const runs = [run("At "), run("https://example.com/a?b=1", { link: "https://example.com/a?b=1" }), run(" now.")];
+        expect(line(runs)).toBe("At https://example.com/a?b=1 now.");
+        expect(back(runs)).toEqual(runs);
+        // Hard against a full stop it could not be told from its end.
+        const tight = [run("https://example.com", { link: "https://example.com" }), run(". Next")];
+        expect(line(tight)).toBe("<https://example.com>. Next");
+        expect(back(tight)).toEqual(tight);
+    });
+    test("an address in a file is a link; one that isn't a link stays text", () => {
+        const read = (Notes.parse("Go to https://example.com/x, then (http://a.b/c).", 0) as any).paragraphs[0].runs;
+        expect(read).toEqual([run("Go to "), run("https://example.com/x", { link: "https://example.com/x" }), run(", then ("),
+            run("http://a.b/c", { link: "http://a.b/c" }), run(").")]);
+        const plain = [run("Not https://example.com here")];
+        expect(line(plain)).toBe("Not https\\://example.com here");
+        expect(back(plain)).toEqual(plain);
+    });
+    test("marks in and around a link", () => {
+        const runs = [run("a", { bold: true }), run(" "), run("b", { bold: true, link: "https://x.io" }), run("c", { italic: true, link: "https://x.io" }), run(" d")];
+        expect(line(runs)).toBe("**a** [**b***c*](https://x.io) d");
+        expect(back(runs)).toEqual(runs);
+        const whole = [run("https://x.io", { bold: true, link: "https://x.io" })];
+        expect(line(whole)).toBe("**https://x.io**");
+        expect(back(whole)).toEqual(whole);
+    });
+    test("brackets, and where a link goes with spaces in it", () => {
+        const runs = [run("a [b] c", { link: "file:///tmp/my file (1).txt" }), run(" and [not](a link) nor <https://x.io>")];
+        expect(line(runs)).toBe("[a \\[b\\] c](<file:///tmp/my file (1).txt>) and \\[not](a link) nor \\<https\\://x.io>");
+        expect(back(runs)).toEqual(runs);
+    });
+    test("a picture is a file among the attachments", () => {
+        const runs = [run("Before "), run(Notes.pictureChar, { picture: "0a1b2c.png" }), run(" after")];
+        expect(line(runs)).toBe("Before ![](../.attachments/0a1b2c.png) after");
+        expect(back(runs)).toEqual(runs);
+        const two = [run(Notes.pictureChar, { picture: "a.png" }), run(Notes.pictureChar, { picture: "b.jpg" })];
+        expect(line(two)).toBe("![](../.attachments/a.png)![](../.attachments/b.jpg)");
+        expect(back(two)).toEqual(two);
+        // Another program's picture stays as it was written.
+        const other = (Notes.parse("![cat](https://example.com/cat.png)", 0) as any).paragraphs[0].runs;
+        expect(Notes.serialize(note([para("body", other)]))).toContain("![cat](https://example.com/cat.png)");
+    });
+    test("a picture says nothing in the list, and keeps a note", () => {
+        const only = note([para("body", [run(Notes.pictureChar, { picture: "a.png" })]), para("body", "Words")]);
+        expect(Notes.titleOf(only)).toBe("Words");
+        expect(Notes.isEmpty(note([para("body", [run(Notes.pictureChar, { picture: "a.png" })])]))).toBe(false);
+        expect(Notes.picturesOf(only)).toEqual(["a.png"]);
+        expect(Notes.entry("Notes", "x", only).plain).toBe("\nwords");
+    });
+    test("monostyled text with a link keeps it", () => {
+        const runs = [run("see "), run("docs", { link: "https://x.io/d" })];
+        expect(line(runs, "mono")).toBe("<code>see [docs](https://x.io/d)</code>");
+    });
+    test("what is typed for an address", () => {
+        expect(Notes.addressOf("www.example.com")).toBe("https://www.example.com");
+        expect(Notes.addressOf("example.com/a")).toBe("https://example.com/a");
+        expect(Notes.addressOf(" https://x.io ")).toBe("https://x.io");
+        expect(Notes.addressOf("mailto:a@b.c")).toBe("mailto:a@b.c");
+        expect(Notes.addressOf("two words")).toBe("");
+        expect(Notes.addressOf("word")).toBe("");
+        expect(Notes.addressAt("https://x.io/a).", 0)).toBe("https://x.io/a");
+        expect(Notes.addressAt("https://x.io/a_(b)", 0)).toBe("https://x.io/a_(b)");
+        expect(Notes.addressAt("https://", 0)).toBe("");
+    });
+});
+
 describe("a note's name", () => {
     test("the first line that says something, and the next", () => {
         const n = note([para("body", "  "), para("title", [run("Trip "), run("plan", { bold: true })]), para("body", ""), para("check", "pack\tbags"), para("body", "more")]);
