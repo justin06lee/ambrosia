@@ -51,4 +51,11 @@ Item {
     Key { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; name: "in"; run: () => keys.window.format("in", false) }
     Key { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; name: "out"; run: () => keys.window.format("out", false) }
     Key { sequences: ["Ctrl+0", "Meta+0"]; name: "main"; run: () => keys.window.showMain() }
+    // A table, and in one a row over or under the cursor's, a column
+    // before or after it (a Mac's ⌥⌘T and ⌥⌘ with the arrows).
+    Key { sequences: ["Ctrl+Alt+T", "Meta+Alt+T"]; name: "table"; run: () => keys.window.table("insert") }
+    Key { sequences: ["Ctrl+Alt+Up", "Meta+Alt+Up"]; name: "rowAbove"; run: () => keys.window.table("rowAbove") }
+    Key { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; name: "rowBelow"; run: () => keys.window.table("rowBelow") }
+    Key { sequences: ["Ctrl+Alt+Left", "Meta+Alt+Left"]; name: "columnBefore"; run: () => keys.window.table("columnBefore") }
+    Key { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; name: "columnAfter"; run: () => keys.window.table("columnAfter") }
 }

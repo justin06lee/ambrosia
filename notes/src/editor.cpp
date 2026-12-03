@@ -23,7 +23,9 @@
 #include <QScreen>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QTextFrame>
 #include <QTextList>
+#include <QTextTable>
 
 #include <memory>
 
@@ -52,6 +54,11 @@ const int deepest = 8;
 // Where a list item's text begins after its mark, how much further each
 // level in, and a quoted paragraph's after its bar.
 const qreal listInset = 23, checkInset = 28, levelInset = 30, quoteInset = 14;
+// A table: the room round a cell's text, over the table (where the
+// window's handle for a column goes) and under it, and how many columns
+// one may have (they share the note's width).
+const qreal cellPad = 7, tableAbove = 16, tableBelow = 8;
+const int mostColumns = 12;
 const QString ourMime = QStringLiteral("application/x-ambrosia-notes");
 // What stands in the text where a picture is.
 const QChar pictureChar(0xfffc);
@@ -471,7 +478,8 @@ void Editor::settle()
     const bool typed = typedAt >= 0 && m_cursor > typedAt && m_cursor <= last;
     int list = -1;
     QTextBlock at = document->findBlock(qBound(0, m_cursor, last));
-    if (added == 1 && m_start == m_end && at.isValid() && kindOf(at.blockFormat()) == Body && m_cursor == at.position() + at.length() - 1) {
+    if (added == 1 && m_start == m_end && at.isValid() && kindOf(at.blockFormat()) == Body && m_cursor == at.position() + at.length() - 1
+        && !tableAt(at.position())) {
         const QString text = at.text();
         list = text == QLatin1String("* ") ? Bullet : text == QLatin1String("- ") ? Dash : text == QLatin1String("1. ") ? Number : -1;
     }
@@ -632,10 +640,36 @@ void Editor::remark()
             {QStringLiteral("x"), format.leftMargin()},
         });
     }
-    if (made == m_markers)
-        return;
-    m_markers = made;
-    Q_EMIT markersChanged();
+    if (made != m_markers) {
+        m_markers = made;
+        Q_EMIT markersChanged();
+    }
+    // The tables, and where each cell's text begins and ends.
+    QVariantList tables;
+    const QList<QTextFrame *> frames = document ? document->rootFrame()->childFrames() : QList<QTextFrame *>();
+    for (QTextFrame *frame : frames) {
+        auto *table = qobject_cast<QTextTable *>(frame);
+        if (!table)
+            continue;
+        QVariantList cells;
+        for (int row = 0; row < table->rows(); ++row) {
+            for (int column = 0; column < table->columns(); ++column) {
+                const QTextTableCell cell = table->cellAt(row, column);
+                cells << cell.firstPosition() << cell.lastPosition();
+            }
+        }
+        tables.append(QVariantMap{
+            {QStringLiteral("start"), table->firstPosition()},
+            {QStringLiteral("end"), table->lastPosition()},
+            {QStringLiteral("rows"), table->rows()},
+            {QStringLiteral("columns"), table->columns()},
+            {QStringLiteral("cells"), cells},
+        });
+    }
+    if (tables != m_tables) {
+        m_tables = tables;
+        Q_EMIT tablesChanged();
+    }
 }
 
 void Editor::changeChars(const std::function<void(Marks &)> &change)
@@ -666,7 +700,15 @@ void Editor::changeChars(const std::function<void(Marks &)> &change)
     };
     QList<Piece> pieces;
     QList<QPair<QTextBlock, QTextCharFormat>> bare;
+    // (A range of cells is a rectangle of them: the cells beside it lie
+    // between its ends in the document, and are not of it.)
+    const Chosen cells = chosen();
     for (QTextBlock block = document->findBlock(m_start); block.isValid() && block.position() < m_end; block = block.next()) {
+        if (cells.range && tableAt(block.position()) == cells.table) {
+            const QTextTableCell cell = cells.table->cellAt(block.position());
+            if (cell.row() < cells.row || cell.row() >= cells.row + cells.rows || cell.column() < cells.column || cell.column() >= cells.column + cells.columns)
+                continue;
+        }
         const int kind = kindOf(block.blockFormat());
         if (block.length() <= 1) {
             Marks marks = marksIn(block.charFormat());
@@ -736,8 +778,13 @@ void Editor::changeBlocks(const std::function<void(int &, int &, bool &, bool &)
     // A selection that ends where a paragraph begins doesn't take it in.
     const int to = m_start != m_end ? m_end - 1 : m_cursor;
     QList<QTextBlock> blocks;
-    for (QTextBlock block = document->findBlock(from); block.isValid() && block.position() <= to; block = block.next())
-        blocks.append(block);
+    // (A cell is body text and stays it.)
+    for (QTextBlock block = document->findBlock(from); block.isValid() && block.position() <= to; block = block.next()) {
+        if (!tableAt(block.position()))
+            blocks.append(block);
+    }
+    if (blocks.isEmpty())
+        return;
     QTextCursor cursor(document);
     cursor.beginEditBlock();
     for (const QTextBlock &block : std::as_const(blocks)) {
@@ -890,53 +937,115 @@ bool Editor::backspaceKey()
     return true;
 }
 
+// A paragraph's text between two places, as runs.
+QVariantList Editor::runsOf(const QTextBlock &block, int from, int to) const
+{
+    QVariantList runs;
+    for (auto it = block.begin(); !it.atEnd(); ++it) {
+        const QTextFragment fragment = it.fragment();
+        const int start = qMax(fragment.position(), from), end = qMin(fragment.position() + fragment.length(), to);
+        if (start >= end)
+            continue;
+        if (isPicture(fragment.charFormat())) {
+            // One run for each picture, though like ones side by side
+            // are one fragment.
+            QVariantMap run = runOf(QString(pictureChar), {});
+            run.insert(QStringLiteral("picture"), pictureName(fragment.charFormat()));
+            for (int n = start; n < end; ++n)
+                runs.append(run);
+            continue;
+        }
+        const Marks read = marksIn(fragment.charFormat());
+        const QString text = fragment.text().mid(start - fragment.position(), end - start);
+        if (!runs.isEmpty()) {
+            QVariantMap before = runs.last().toMap();
+            const Marks last = marksOf(before);
+            if (!before.contains(QStringLiteral("picture")) && last.bold == read.bold && last.italic == read.italic && last.underline == read.underline
+                && last.strike == read.strike && last.link == read.link) {
+                before.insert(QStringLiteral("text"), before.value(QStringLiteral("text")).toString() + text);
+                runs.last() = before;
+                continue;
+            }
+        }
+        runs.append(runOf(text, read));
+    }
+    return runs;
+}
+
+// A cell as one paragraph of body text, cut to two places: were it given
+// more paragraphs than one (a paste Qt did), a line's end stands between
+// them.
+QVariantMap Editor::cellOf(const QTextTableCell &cell, int from, int to) const
+{
+    QVariantList runs;
+    const QTextDocument *document = text_();
+    bool first = true;
+    for (QTextBlock block = document->findBlock(cell.firstPosition()); block.isValid() && block.position() <= cell.lastPosition(); block = block.next()) {
+        if (!first && block.position() > from && block.position() <= to)
+            runs.append(runOf(QString(QChar::LineSeparator), {}));
+        runs += runsOf(block, from, to);
+        first = false;
+    }
+    return {
+        {QStringLiteral("kind"), nameOf(Body)},
+        {QStringLiteral("level"), 0},
+        {QStringLiteral("checked"), false},
+        {QStringLiteral("quote"), false},
+        {QStringLiteral("runs"), runs},
+    };
+}
+
 // The paragraphs between two places, the first and the last cut to them.
+// A table wholly between them, or the cells of one that are (a rectangle
+// of them, as a selection among cells is), is a table: each cell a
+// paragraph that says which table, row and column. What is within one
+// cell is that much of its text, of no table.
 QVariantList Editor::taken(int from, int to) const
 {
     QVariantList list;
     const QTextDocument *document = text_();
     if (!document)
         return list;
-    for (QTextBlock block = document->findBlock(from); block.isValid() && block.position() < qMax(to, from + 1); block = block.next()) {
-        const QTextBlockFormat format = block.blockFormat();
-        QVariantList runs;
-        for (auto it = block.begin(); !it.atEnd(); ++it) {
-            const QTextFragment fragment = it.fragment();
-            const int start = qMax(fragment.position(), from), end = qMin(fragment.position() + fragment.length(), to);
-            if (start >= end)
-                continue;
-            if (isPicture(fragment.charFormat())) {
-                // One run for each picture, though like ones side by side
-                // are one fragment.
-                QVariantMap run = runOf(QString(pictureChar), {});
-                run.insert(QStringLiteral("picture"), pictureName(fragment.charFormat()));
-                for (int n = start; n < end; ++n)
-                    runs.append(run);
-                continue;
-            }
-            const Marks read = marksIn(fragment.charFormat());
-            const QString text = fragment.text().mid(start - fragment.position(), end - start);
-            if (!runs.isEmpty()) {
-                QVariantMap before = runs.last().toMap();
-                const Marks last = marksOf(before);
-                if (!before.contains(QStringLiteral("picture")) && last.bold == read.bold && last.italic == read.italic && last.underline == read.underline
-                    && last.strike == read.strike && last.link == read.link) {
-                    before.insert(QStringLiteral("text"), before.value(QStringLiteral("text")).toString() + text);
-                    runs.last() = before;
-                    continue;
+    int tables = 0;
+    QTextBlock block = document->findBlock(from);
+    while (block.isValid() && block.position() < qMax(to, from + 1)) {
+        if (QTextTable *table = tableAt(block.position())) {
+            const int first = table->firstPosition(), last = table->lastPosition();
+            const bool whole = from <= first && to >= last;
+            const QTextTableCell a = whole ? table->cellAt(0, 0) : table->cellAt(qBound(first, from, last));
+            const QTextTableCell b = whole ? table->cellAt(table->rows() - 1, table->columns() - 1) : table->cellAt(qBound(first, to, last));
+            if (a.isValid() && b.isValid() && !whole && a == b) {
+                list.append(cellOf(a, from, to));
+            } else if (a.isValid() && b.isValid()) {
+                const int top = qMin(a.row(), b.row()), bottom = qMax(a.row(), b.row());
+                const int left = qMin(a.column(), b.column()), right = qMax(a.column(), b.column());
+                ++tables;
+                for (int row = top; row <= bottom; ++row) {
+                    for (int column = left; column <= right; ++column) {
+                        QVariantMap paragraph = cellOf(table->cellAt(row, column), 0, document->characterCount());
+                        paragraph.insert(QStringLiteral("table"), tables);
+                        paragraph.insert(QStringLiteral("row"), row - top);
+                        paragraph.insert(QStringLiteral("column"), column - left);
+                        list.append(paragraph);
+                    }
                 }
             }
-            runs.append(runOf(text, read));
+            if (to <= from)
+                break;
+            block = document->findBlock(last).next();
+            continue;
         }
+        const QTextBlockFormat format = block.blockFormat();
         list.append(QVariantMap{
             {QStringLiteral("kind"), nameOf(kindOf(format))},
             {QStringLiteral("level"), levelOf(format)},
             {QStringLiteral("checked"), format.boolProperty(CheckedProperty)},
             {QStringLiteral("quote"), format.boolProperty(QuoteProperty)},
-            {QStringLiteral("runs"), runs},
+            {QStringLiteral("runs"), runsOf(block, from, to)},
         });
         if (to <= from)
             break;
+        block = block.next();
     }
     return list;
 }
@@ -947,14 +1056,65 @@ QVariantList Editor::paragraphs() const
     return document ? taken(0, document->characterCount()) : QVariantList();
 }
 
+// A paragraph's runs put in at a cursor, in a kind's dress.
+void Editor::runsIn(QTextCursor &cursor, int kind, const QVariantList &runs)
+{
+    for (const QVariant &each : runs) {
+        const QVariantMap run = each.toMap();
+        const QString name = run.value(QStringLiteral("picture")).toString();
+        if (!name.isEmpty() && !name.contains(QLatin1Char('/')))
+            cursor.insertText(QString(pictureChar), picture(kind, name));
+        else
+            cursor.insertText(run.value(QStringLiteral("text")).toString().remove(pictureChar), dress(kind, marksOf(run)));
+    }
+}
+
 // Paragraphs put in at a cursor: the first into the paragraph the cursor
 // is in (which takes its kind if it was empty), each of the others in one
-// of its own.
+// of its own. A table's cells make a table, which leaves what was before
+// the cursor in a paragraph over it and what was after in one under it
+// (the next paragraph goes into that one). In a cell nothing of the kind:
+// each paragraph is a line of the cell's text, a table's cells too.
 void Editor::put(QTextCursor &cursor, const QVariantList &paragraphs)
 {
     bool first = true;
-    for (const QVariant &entry : paragraphs) {
-        const QVariantMap paragraph = entry.toMap();
+    const bool inCell = cursor.currentTable() != nullptr;
+    for (int at = 0; at < paragraphs.size(); ++at) {
+        const QVariantMap paragraph = paragraphs.at(at).toMap();
+        const int which = paragraph.value(QStringLiteral("table")).toInt();
+        if (inCell) {
+            if (!first)
+                cursor.insertText(QString(which > 0 && paragraph.value(QStringLiteral("column")).toInt() > 0 ? QChar(QLatin1Char('\t')) : QChar(QChar::LineSeparator)), dress(Body, {}));
+            first = false;
+            runsIn(cursor, Body, paragraph.value(QStringLiteral("runs")).toList());
+            continue;
+        }
+        if (which > 0) {
+            int end = at, rows = 0, columns = 0;
+            for (; end < paragraphs.size() && paragraphs.at(end).toMap().value(QStringLiteral("table")).toInt() == which; ++end) {
+                const QVariantMap cell = paragraphs.at(end).toMap();
+                rows = qMax(rows, cell.value(QStringLiteral("row")).toInt() + 1);
+                columns = qMax(columns, cell.value(QStringLiteral("column")).toInt() + 1);
+            }
+            rows = qBound(1, rows, 500);
+            columns = qBound(1, columns, 64);
+            QTextTable *table = cursor.insertTable(rows, columns, tableShape(columns));
+            dressCells(table, 0, 0, rows, columns);
+            for (int k = at; k < end; ++k) {
+                const QVariantMap entry = paragraphs.at(k).toMap();
+                const QTextTableCell cell = table->cellAt(entry.value(QStringLiteral("row")).toInt(), entry.value(QStringLiteral("column")).toInt());
+                if (!cell.isValid())
+                    continue;
+                QTextCursor in = cell.lastCursorPosition();
+                if (cell.lastPosition() > cell.firstPosition())
+                    in.insertText(QString(QChar::LineSeparator), dress(Body, {}));
+                runsIn(in, Body, entry.value(QStringLiteral("runs")).toList());
+            }
+            cursor.setPosition(table->lastPosition() + 1);
+            first = true;
+            at = end - 1;
+            continue;
+        }
         int kind = kindNamed(paragraph.value(QStringLiteral("kind")).toString());
         const QTextBlockFormat format = shape(kind, paragraph.value(QStringLiteral("level")).toInt(), paragraph.value(QStringLiteral("checked")).toBool(),
                                               paragraph.value(QStringLiteral("quote")).toBool());
@@ -967,15 +1127,12 @@ void Editor::put(QTextCursor &cursor, const QVariantList &paragraphs)
             kind = kindOf(cursor.blockFormat());
         }
         first = false;
-        const QVariantList runs = paragraph.value(QStringLiteral("runs")).toList();
-        for (const QVariant &each : runs) {
-            const QVariantMap run = each.toMap();
-            const QString name = run.value(QStringLiteral("picture")).toString();
-            if (!name.isEmpty() && !name.contains(QLatin1Char('/')))
-                cursor.insertText(QString(pictureChar), picture(kind, name));
-            else
-                cursor.insertText(run.value(QStringLiteral("text")).toString().remove(pictureChar), dress(kind, marksOf(run)));
-        }
+        runsIn(cursor, kind, paragraph.value(QStringLiteral("runs")).toList());
+    }
+    // (What a table left under it, with nothing put in it, is body text.)
+    if (first && !inCell && !paragraphs.isEmpty() && cursor.block().length() <= 1) {
+        cursor.setBlockFormat(shape(Body, 0, false, false));
+        cursor.setBlockCharFormat(dress(Body, {}));
     }
 }
 
@@ -987,7 +1144,10 @@ void Editor::putText(QTextCursor &cursor, const QString &text)
     const int kind = kindOf(cursor.blockFormat());
     Marks marks = marksIn(cursor.charFormat());
     marks.link.clear();
-    const QString clean = QString(text).remove(pictureChar);
+    QString clean = QString(text).remove(pictureChar);
+    // (In a cell a new line is a line of the cell's.)
+    if (cursor.currentTable())
+        clean.replace(QLatin1String("\r\n"), QString(QChar::LineSeparator)).replace(QLatin1Char('\n'), QChar::LineSeparator).replace(QChar::ParagraphSeparator, QChar::LineSeparator);
     if (kind == Mono) {
         cursor.insertText(clean, dress(kind, marks));
         return;
@@ -1054,6 +1214,16 @@ void Editor::copy()
     QList<int> numbers;
     for (const QVariant &entry : list) {
         const QVariantMap paragraph = entry.toMap();
+        // A table's row is a line, a tab between its cells.
+        if (paragraph.value(QStringLiteral("table")).toInt() > 0) {
+            const QString text = textOf(paragraph).replace(QChar::LineSeparator, QLatin1Char(' '));
+            if (paragraph.value(QStringLiteral("column")).toInt() > 0 && !lines.isEmpty())
+                lines.last() += QLatin1Char('\t') + text;
+            else
+                lines.append(text);
+            numbers.clear();
+            continue;
+        }
         const int kind = kindNamed(paragraph.value(QStringLiteral("kind")).toString());
         const int level = isList(kind) ? paragraph.value(QStringLiteral("level")).toInt() : 0;
         QString mark;
@@ -1130,8 +1300,13 @@ void Editor::paste()
     QTextCursor cursor(document);
     cursor.setPosition(m_start);
     cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    const Chosen cells = chosen();
     cursor.beginEditBlock();
     cursor.removeSelectedText();
+    // (Over a range of cells: they are emptied, and it goes into the
+    // first.)
+    if (cells.range)
+        cursor.setPosition(cells.table->cellAt(cells.row, cells.column).firstPosition());
     if (!ours.isEmpty()) {
         put(cursor, ours);
     } else if (!names.isEmpty()) {
@@ -1222,6 +1397,340 @@ void Editor::setLink(int start, int end, const QString &link, const QString &nam
     }
     cursor.endEditBlock();
     m_changed.start();
+}
+
+// ---------------------------------------------------------------------------
+// Tables.
+
+QTextTable *Editor::tableAt(int position) const
+{
+    const QTextDocument *document = text_();
+    if (!document || position < 0 || position >= document->characterCount())
+        return nullptr;
+    for (QTextFrame *frame = document->frameAt(position); frame; frame = frame->parentFrame()) {
+        if (auto *table = qobject_cast<QTextTable *>(frame))
+            return table;
+    }
+    return nullptr;
+}
+
+// As wide as the note, its columns alike, nothing of Qt's drawn round the
+// cells (the window draws the lines).
+QTextTableFormat Editor::tableShape(int columns) const
+{
+    QTextTableFormat format;
+    format.setCellPadding(cellPad);
+    format.setCellSpacing(0);
+    format.setBorder(0);
+    format.setTopMargin(tableAbove);
+    format.setBottomMargin(tableBelow);
+    format.setLeftMargin(0);
+    format.setRightMargin(0);
+    format.setWidth(QTextLength(QTextLength::PercentageLength, 100));
+    format.setColumnWidthConstraints(QList<QTextLength>(qMax(1, columns), QTextLength(QTextLength::PercentageLength, 100.0 / qMax(1, columns))));
+    return format;
+}
+
+// New cells are body text.
+void Editor::dressCells(QTextTable *table, int row, int column, int rows, int columns)
+{
+    for (int r = row; r < row + rows && r < table->rows(); ++r) {
+        for (int c = column; c < column + columns && c < table->columns(); ++c) {
+            QTextCursor in = table->cellAt(r, c).firstCursorPosition();
+            in.setBlockFormat(shape(Body, 0, false, false));
+            in.setBlockCharFormat(dress(Body, {}));
+        }
+    }
+}
+
+// The cells the selection is in. (Among cells a selection is a rectangle
+// of them, from the cell it began in to the one it ends in.)
+Editor::Chosen Editor::chosen() const
+{
+    Chosen found;
+    QTextDocument *document = text_();
+    if (!document)
+        return found;
+    const int last = document->characterCount() - 1;
+    QTextCursor look(document);
+    look.setPosition(qBound(0, m_start != m_end ? m_start : m_cursor, last));
+    if (m_start != m_end)
+        look.setPosition(qBound(0, m_end, last), QTextCursor::KeepAnchor);
+    QTextTable *table = look.currentTable();
+    if (!table || tableAt(look.anchor()) != table)
+        return found;
+    if (look.hasComplexSelection()) {
+        look.selectedTableCells(&found.row, &found.rows, &found.column, &found.columns);
+        found.range = true;
+    } else {
+        const QTextTableCell cell = table->cellAt(look.position());
+        if (!cell.isValid())
+            return found;
+        found.row = cell.row();
+        found.column = cell.column();
+        found.rows = found.columns = 1;
+    }
+    if (found.rows < 1 || found.columns < 1)
+        return found;
+    found.table = table;
+    return found;
+}
+
+QVariantMap Editor::cells() const
+{
+    const Chosen found = chosen();
+    if (!found.table)
+        return {};
+    int which = -1;
+    for (int at = 0; at < m_tables.size() && which < 0; ++at) {
+        if (m_tables.at(at).toMap().value(QStringLiteral("start")).toInt() == found.table->firstPosition())
+            which = at;
+    }
+    if (which < 0)
+        return {};
+    return {
+        {QStringLiteral("table"), which},
+        {QStringLiteral("row"), found.row},
+        {QStringLiteral("column"), found.column},
+        {QStringLiteral("rows"), found.rows},
+        {QStringLiteral("columns"), found.columns},
+        {QStringLiteral("range"), found.range},
+    };
+}
+
+bool Editor::inTable() const
+{
+    return chosen().table != nullptr;
+}
+
+// A cell's text, as a selection to make.
+QVariantMap Editor::cellRange(QTextTable *table, int row, int column) const
+{
+    const QTextTableCell cell = table->cellAt(row, column);
+    if (!cell.isValid())
+        return {};
+    return {{QStringLiteral("start"), cell.firstPosition()}, {QStringLiteral("end"), cell.lastPosition()}};
+}
+
+// A table taken out of the document, the paragraph under it left its own
+// (Qt joins it to the one over the table). Where the one over it ends.
+int Editor::removeTable(QTextTable *table)
+{
+    QTextDocument *document = text_();
+    const int before = table->firstPosition() - 1;
+    const QTextBlock under = document->findBlock(table->lastPosition() + 1);
+    const QTextBlockFormat format = under.blockFormat();
+    const QTextCharFormat chars = under.charFormat();
+    table->removeRows(0, table->rows());
+    QTextCursor cursor(document);
+    cursor.setPosition(qBound(0, before, document->characterCount() - 1));
+    cursor.insertBlock(format, chars);
+    return before;
+}
+
+QVariantMap Editor::insertTable()
+{
+    QTextDocument *document = text_();
+    if (!document || tableAt(m_cursor) || tableAt(m_start) || tableAt(m_end))
+        return {};
+    QTextCursor cursor(document);
+    cursor.setPosition(m_end);
+    cursor.beginEditBlock();
+    const QTextBlock block = cursor.block();
+    // An empty paragraph gives the table its place: it goes after the
+    // paragraph before, and the empty one is the one under it. Else it
+    // goes under the paragraph the cursor is in.
+    if (block.length() <= 1 && block.position() > 0 && !tableAt(block.position() - 1))
+        cursor.setPosition(block.position() - 1);
+    else
+        cursor.movePosition(QTextCursor::EndOfBlock);
+    QTextTable *table = cursor.insertTable(2, 2, tableShape(2));
+    dressCells(table, 0, 0, 2, 2);
+    QTextCursor after(document);
+    after.setPosition(table->lastPosition() + 1);
+    if (after.block().length() <= 1) {
+        after.setBlockFormat(shape(Body, 0, false, false));
+        after.setBlockCharFormat(dress(Body, {}));
+    }
+    cursor.endEditBlock();
+    return cellRange(table, 0, 0);
+}
+
+QVariantMap Editor::tableKey(const QString &key)
+{
+    QTextDocument *document = text_();
+    const Chosen found = chosen();
+    if (!document || !found.table)
+        return {};
+    QTextTable *table = found.table;
+    const int rows = table->rows(), columns = table->columns();
+    int row = found.row, column = found.column;
+    QTextCursor cursor(document);
+    if (key == QLatin1String("backtab")) {
+        if (column > 0) {
+            --column;
+        } else if (row > 0) {
+            --row;
+            column = columns - 1;
+        }
+        return cellRange(table, row, column);
+    }
+    if (key == QLatin1String("tab")) {
+        if (column + 1 < columns) {
+            ++column;
+        } else {
+            ++row;
+            column = 0;
+        }
+    } else if (key == QLatin1String("return")) {
+        row = found.row + found.rows;
+        if (row >= rows && rows > 1) {
+            // A last row with nothing in it: it goes, and the cursor
+            // leaves the table.
+            bool bare = true;
+            for (int c = 0; c < columns && bare; ++c) {
+                const QTextTableCell cell = table->cellAt(rows - 1, c);
+                bare = cell.firstPosition() == cell.lastPosition();
+            }
+            if (bare) {
+                cursor.beginEditBlock();
+                table->removeRows(rows - 1, 1);
+                cursor.endEditBlock();
+                const int after = table->lastPosition() + 1;
+                return {{QStringLiteral("start"), after}, {QStringLiteral("end"), after}};
+            }
+        }
+    } else {
+        return {};
+    }
+    if (row >= rows) {
+        cursor.beginEditBlock();
+        table->appendRows(1);
+        dressCells(table, rows, 0, 1, columns);
+        cursor.endEditBlock();
+    }
+    return cellRange(table, row, column);
+}
+
+QVariantMap Editor::addRow(bool below)
+{
+    QTextDocument *document = text_();
+    const Chosen found = chosen();
+    if (!document || !found.table)
+        return {};
+    const int at = below ? found.row + found.rows : found.row;
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    found.table->insertRows(at, 1);
+    dressCells(found.table, at, 0, 1, found.table->columns());
+    cursor.endEditBlock();
+    return cellRange(found.table, at, found.column);
+}
+
+QVariantMap Editor::addColumn(bool after)
+{
+    QTextDocument *document = text_();
+    const Chosen found = chosen();
+    if (!document || !found.table || found.table->columns() >= mostColumns)
+        return {};
+    const int at = after ? found.column + found.columns : found.column;
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    found.table->insertColumns(at, 1);
+    found.table->setFormat(tableShape(found.table->columns()));
+    dressCells(found.table, 0, at, found.table->rows(), 1);
+    cursor.endEditBlock();
+    return cellRange(found.table, found.row, at);
+}
+
+QVariantMap Editor::deleteRows()
+{
+    QTextDocument *document = text_();
+    const Chosen found = chosen();
+    if (!document || !found.table)
+        return {};
+    QTextTable *table = found.table;
+    QTextCursor cursor(document);
+    if (found.row == 0 && found.rows >= table->rows()) {
+        // Every row: the table. The cursor is left under where it was.
+        cursor.beginEditBlock();
+        const int under = removeTable(table) + 1;
+        cursor.endEditBlock();
+        return {{QStringLiteral("start"), under}, {QStringLiteral("end"), under}};
+    }
+    cursor.beginEditBlock();
+    table->removeRows(found.row, found.rows);
+    cursor.endEditBlock();
+    return cellRange(table, qMin(found.row, table->rows() - 1), found.column);
+}
+
+QVariantMap Editor::deleteColumns()
+{
+    QTextDocument *document = text_();
+    const Chosen found = chosen();
+    if (!document || !found.table)
+        return {};
+    QTextTable *table = found.table;
+    QTextCursor cursor(document);
+    if (found.column == 0 && found.columns >= table->columns()) {
+        cursor.beginEditBlock();
+        const int under = removeTable(table) + 1;
+        cursor.endEditBlock();
+        return {{QStringLiteral("start"), under}, {QStringLiteral("end"), under}};
+    }
+    cursor.beginEditBlock();
+    table->removeColumns(found.column, found.columns);
+    table->setFormat(tableShape(table->columns()));
+    cursor.endEditBlock();
+    return cellRange(table, found.row, qMin(found.column, table->columns() - 1));
+}
+
+QVariantMap Editor::tableToText()
+{
+    QTextDocument *document = text_();
+    const Chosen found = chosen();
+    if (!document || !found.table)
+        return {};
+    QTextTable *table = found.table;
+    // A row a paragraph, a tab between its cells.
+    QVariantList lines;
+    for (int row = 0; row < table->rows(); ++row) {
+        QVariantList runs;
+        for (int column = 0; column < table->columns(); ++column) {
+            if (column > 0)
+                runs.append(runOf(QStringLiteral("\t"), {}));
+            runs += cellOf(table->cellAt(row, column), 0, document->characterCount()).value(QStringLiteral("runs")).toList();
+        }
+        lines.append(QVariantMap{
+            {QStringLiteral("kind"), nameOf(Body)},
+            {QStringLiteral("level"), 0},
+            {QStringLiteral("checked"), false},
+            {QStringLiteral("quote"), false},
+            {QStringLiteral("runs"), runs},
+        });
+    }
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    const int before = removeTable(table);
+    // Into the paragraph that was over the table if nothing is in it,
+    // else under it.
+    cursor.setPosition(qBound(0, before, document->characterCount() - 1));
+    if (cursor.block().length() > 1)
+        cursor.insertBlock(shape(Body, 0, false, false), dress(Body, {}));
+    put(cursor, lines);
+    cursor.endEditBlock();
+    return {{QStringLiteral("start"), cursor.position()}, {QStringLiteral("end"), cursor.position()}};
+}
+
+void Editor::lineBreak()
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    QTextCursor cursor(document);
+    cursor.setPosition(m_start);
+    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    cursor.insertText(QString(QChar::LineSeparator));
 }
 
 // ---------------------------------------------------------------------------
@@ -1497,8 +2006,66 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
     bool first = true;
     QList<int> numbers;
     const QVariantList list = paragraphs();
-    for (const QVariant &entry : list) {
-        const QVariantMap paragraph = entry.toMap();
+    // A run of a paragraph on paper, in a kind's type.
+    const auto onPaper = [this](int kind, bool quoted, const Marks &marks) {
+        QTextCharFormat format;
+        format.setFontPointSize(sizeOf(kind));
+        format.setFontWeight(headed(kind) || marks.bold ? QFont::Bold : QFont::Normal);
+        format.setFontItalic(marks.italic || quoted);
+        format.setFontUnderline(marks.underline || !marks.link.isEmpty());
+        format.setFontStrikeOut(marks.strike);
+        if (kind == Mono) {
+            format.setFontFamilies({m_mono});
+            format.setFontFixedPitch(true);
+        }
+        if (!marks.link.isEmpty()) {
+            // (On paper, the color links have in the light.)
+            format.setAnchor(true);
+            format.setAnchorHref(marks.link);
+            format.setForeground(QColor(0xb5, 0x89, 0x00));
+        }
+        return format;
+    };
+    for (int at = 0; at < list.size(); ++at) {
+        const QVariantMap paragraph = list.at(at).toMap();
+        // A table: Qt's own, with hairlines round its cells (pictures in
+        // one are left out).
+        const int which = paragraph.value(QStringLiteral("table")).toInt();
+        if (which > 0) {
+            int end = at, rows = 0, columns = 0;
+            for (; end < list.size() && list.at(end).toMap().value(QStringLiteral("table")).toInt() == which; ++end) {
+                rows = qMax(rows, list.at(end).toMap().value(QStringLiteral("row")).toInt() + 1);
+                columns = qMax(columns, list.at(end).toMap().value(QStringLiteral("column")).toInt() + 1);
+            }
+            QTextTableFormat shape;
+            shape.setCellPadding(5 * dots / 72);
+            shape.setCellSpacing(0);
+            // (A whole dot of the screen's: Qt draws no thinner line
+            // between cells.)
+            shape.setBorder(1);
+            shape.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
+            shape.setBorderBrush(QColor(0xb0, 0xb0, 0xb0));
+            shape.setBorderCollapse(true);
+            shape.setTopMargin(4 * dots / 72);
+            shape.setBottomMargin(4 * dots / 72);
+            shape.setWidth(QTextLength(QTextLength::PercentageLength, 100));
+            shape.setColumnWidthConstraints(QList<QTextLength>(columns, QTextLength(QTextLength::PercentageLength, 100.0 / columns)));
+            QTextTable *table = cursor.insertTable(rows, columns, shape);
+            for (int k = at; k < end; ++k) {
+                const QVariantMap cell = list.at(k).toMap();
+                QTextCursor in = table->cellAt(cell.value(QStringLiteral("row")).toInt(), cell.value(QStringLiteral("column")).toInt()).firstCursorPosition();
+                const QVariantList runs = cell.value(QStringLiteral("runs")).toList();
+                for (const QVariant &each : runs) {
+                    if (!each.toMap().contains(QStringLiteral("picture")))
+                        in.insertText(each.toMap().value(QStringLiteral("text")).toString(), onPaper(Body, false, marksOf(each.toMap())));
+                }
+            }
+            cursor.setPosition(table->lastPosition() + 1);
+            numbers.clear();
+            first = true;
+            at = end - 1;
+            continue;
+        }
         const int kind = kindNamed(paragraph.value(QStringLiteral("kind")).toString());
         const int level = isList(kind) ? paragraph.value(QStringLiteral("level")).toInt() : 0;
         const bool quoted = paragraph.value(QStringLiteral("quote")).toBool();
@@ -1516,25 +2083,7 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
         }
         QTextBlockFormat block;
         block.setLeftMargin((quoted ? 2 * quoteInset : 0) + (isList(kind) ? 8 + level * levelInset : 0));
-        const auto dressed = [&](const Marks &marks) {
-            QTextCharFormat format;
-            format.setFontPointSize(sizeOf(kind));
-            format.setFontWeight(headed(kind) || marks.bold ? QFont::Bold : QFont::Normal);
-            format.setFontItalic(marks.italic || quoted);
-            format.setFontUnderline(marks.underline || !marks.link.isEmpty());
-            format.setFontStrikeOut(marks.strike);
-            if (kind == Mono) {
-                format.setFontFamilies({m_mono});
-                format.setFontFixedPitch(true);
-            }
-            if (!marks.link.isEmpty()) {
-                // (On paper, the color links have in the light.)
-                format.setAnchor(true);
-                format.setAnchorHref(marks.link);
-                format.setForeground(QColor(0xb5, 0x89, 0x00));
-            }
-            return format;
-        };
+        const auto dressed = [&](const Marks &marks) { return onPaper(kind, quoted, marks); };
         if (first)
             cursor.setBlockFormat(block);
         else

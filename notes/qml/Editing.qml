@@ -36,6 +36,27 @@ QtObject {
         if (!stay)
             window.focusNote();
     }
+    // A table put in where the cursor is, and what is done to the one it
+    // is in: "insert", "rowAbove", "rowBelow", "columnBefore",
+    // "columnAfter", "deleteRows", "deleteColumns", "text". The Editor
+    // says where the selection goes after.
+    function table(what) {
+        if (!window.editable)
+            return;
+        let to = {};
+        switch (what) {
+        case "insert": to = hands.insertTable(); break;
+        case "rowAbove": to = hands.addRow(false); break;
+        case "rowBelow": to = hands.addRow(true); break;
+        case "columnBefore": to = hands.addColumn(false); break;
+        case "columnAfter": to = hands.addColumn(true); break;
+        case "deleteRows": to = hands.deleteRows(); break;
+        case "deleteColumns": to = hands.deleteColumns(); break;
+        case "text": to = hands.tableToText(); break;
+        }
+        window.focusNote();
+        pane.go(to);
+    }
     function clip(what) {
         if (window.open === null)
             return;
@@ -50,6 +71,7 @@ QtObject {
     // TextEdit saying so: it is brought in sight by hand.)
     function paste() {
         hands.paste();
+        pane.redraw();
         Qt.callLater(pane.reveal, true);
     }
 
@@ -164,6 +186,7 @@ QtObject {
         if (!window.editable)
             return;
         if (hands.insertPictures(files) > 0) {
+            pane.redraw();
             Qt.callLater(pane.reveal, true);
             return;
         }

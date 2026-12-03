@@ -158,6 +158,16 @@ Item {
             Accessible.name: "Checklist"
             onClicked: toolbar.window.format("check")
         }
+        ToolButton {
+            width: Look.groupCell
+            window: toolbar.window
+            glyph: "table"
+            glyphSize: 23.5
+            usable: toolbar.window.editable && !toolbar.window.inTable
+            Accessible.role: Accessible.Button
+            Accessible.name: "Table"
+            onClicked: toolbar.window.table("insert")
+        }
     }
 
     Round {

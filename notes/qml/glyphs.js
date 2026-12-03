@@ -33,6 +33,7 @@ var glyphs = {
     compose: { stroke: "M11.5 4.6H7a3 3 0 0 0-3 3V17a3 3 0 0 0 3 3h9.4a3 3 0 0 0 3-3v-4.5M19.6 3.4l1.1 1.1-8.2 8.3-2 .8.8-2z" },
     // Two rows: a ticked ring and an empty one, each before a line.
     checklist: { stroke: circle(5.6, 7.2, 3.1) + circle(5.6, 16.8, 3.1) + "M4.3 7.3l1 1 1.7-2.1M12.2 7.2h8.6M12.2 16.8h8.6", width: 1.45 },
+    table: { stroke: rect(3.2, 5, 17.6, 14, 3) + "M3.2 9.7h17.6M3.2 14.3h17.6M9.1 5v14M14.9 5v14", width: 1.45 },
     pin: { stroke: "M9 3.5h6M10 3.5v5.2l-2.6 3.6v1.4h9.2v-1.4L14 8.7V3.5M12 13.7v6.8" },
     close: { stroke: "M7.5 7.5l9 9M16.5 7.5l-9 9", width: 2.6 },
     clear: { fill: circle(12, 12, 8.5) + "M8.9 9.9l1-1 2.1 2.1 2.1-2.1 1 1-2.1 2.1 2.1 2.1-1 1-2.1-2.1-2.1 2.1-1-1 2.1-2.1z" },
