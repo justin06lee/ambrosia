@@ -206,7 +206,18 @@ Window {
         }
 
         // A picture, as itself: in full screen, as large as the screen takes.
+        // A PDF's page is paper: white under what it leaves bare (Qt draws
+        // the page alone, see-through where nothing is printed).
+        Rectangle {
+            visible: look.picture && shown.status === Image.Ready && /\.pdf$/i.test(info.name)
+            x: shown.x + (shown.width - shown.paintedWidth) / 2
+            y: shown.y + (shown.height - shown.paintedHeight) / 2
+            width: shown.paintedWidth
+            height: shown.paintedHeight
+            color: "#ffffff"
+        }
         Image {
+            id: shown
             visible: look.picture
             x: look.full ? 0 : 5
             y: look.full ? 0 : look.bar

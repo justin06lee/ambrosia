@@ -346,8 +346,10 @@ void blurAlpha(QImage &image, int r)
 
 // Finder's thumbnail as an icon, box pixels square: fitted into 9/10 of it,
 // its corners rounded (6 pt of 64 for a picture, 8.5 for a page), a lighter
-// hairline inside its edge and a soft shadow under it. Art with clear
-// corners (an alpha channel) keeps its own shape, unframed.
+// hairline inside its edge and a soft shadow under it, and a faint dark
+// line round its edge, which is all that tells a white page from a white
+// window in Light. Art with clear corners (an alpha channel) keeps its own
+// shape, unframed.
 QImage framed(const QImage &image, int box, bool page = false)
 {
     QImage out(box, box, QImage::Format_ARGB32_Premultiplied);
@@ -383,6 +385,9 @@ QImage framed(const QImage &image, int box, bool page = false)
     }
     blurAlpha(shadow, std::max(1, qRound(box / 48.0)));
     painter.drawImage(0, 0, shadow);
+    painter.setPen(QPen(QColor(0, 0, 0, 46), std::max(1.0, box / 96.0)));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRoundedRect(rect.adjusted(-0.5, -0.5, 0.5, 0.5), radius + 0.5, radius + 0.5);
     QPainterPath shape;
     shape.addRoundedRect(rect, radius, radius);
     painter.setClipPath(shape);
@@ -391,6 +396,26 @@ QImage framed(const QImage &image, int box, bool page = false)
     painter.setPen(QPen(QColor(255, 255, 255, 120), std::max(1.0, box / 96.0)));
     painter.setBrush(Qt::NoBrush);
     painter.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), radius - 0.5, radius - 0.5);
+    return out;
+}
+
+// A list's small thumbnail: as it is, with a faint line on its edge (gray,
+// to show on a light row and a dark one), so a white page doesn't vanish
+// into a white row. Art with clear corners is left alone.
+QImage lined(const QImage &image)
+{
+    if (image.isNull() || image.width() < 4 || image.height() < 4)
+        return image;
+    if (image.hasAlphaChannel())
+        for (const QPoint corner : {QPoint(0, 0), QPoint(image.width() - 1, 0), QPoint(0, image.height() - 1),
+                                    QPoint(image.width() - 1, image.height() - 1)})
+            if (qAlpha(image.pixel(corner)) < 250)
+                return image;
+    QImage out = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QPainter painter(&out);
+    painter.setPen(QPen(QColor(128, 128, 128, 110), 1));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRect(QRectF(0.5, 0.5, out.width() - 1, out.height() - 1));
     return out;
 }
 
@@ -445,6 +470,7 @@ struct Job {
     QString uri; // as the cache names it: file:// fully percent-encoded
     int box = 256;
     bool tile = false; // framed as Finder's icons (framed())
+    bool row = false; // a list's small one: a line round it (lined())
     quint64 burst = 0; // requests a moment apart: one view's rows
     bool looked = false; // in the cache
     std::atomic<bool> cancelled{false};
@@ -664,7 +690,24 @@ private:
         return true;
     }
 
-    static QImage deliver(const Job &job, const QImage &image) { return job.tile ? framed(image, job.box, isPage(job.path)) : image; }
+    static QImage deliver(const Job &job, const QImage &made)
+    {
+        // A PDF's page is paper: white under what it leaves bare (Qt
+        // draws the page alone, see-through where nothing is printed;
+        // done here, so one kept from before is put right too).
+        QImage image = made;
+        if (!image.isNull() && image.hasAlphaChannel() && job.path.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive)) {
+            QImage paper(image.size(), QImage::Format_RGB32);
+            paper.fill(Qt::white);
+            QPainter painter(&paper);
+            painter.drawImage(0, 0, image);
+            painter.end();
+            image = paper;
+        }
+        // A page shown as it is (the gallery, the Info window) has the
+        // line too: it is the page's only edge on a white ground.
+        return job.tile ? framed(image, job.box, isPage(job.path)) : job.row || isPage(job.path) ? lined(image) : image;
+    }
 
     static void store(QImage image, const QString &dir, const QString &name, const QString &uri, qint64 mtime, qint64 size)
     {
@@ -728,6 +771,7 @@ QQuickImageResponse *Thumbnailer::requestImageResponse(const QString &id, const 
     const QStringList parts = id.split(QLatin1Char('/'));
     job->path = QUrl::fromPercentEncoding(parts.value(1).toUtf8());
     job->tile = parts.mid(2).contains(QLatin1String("tile"));
+    job->row = parts.mid(2).contains(QLatin1String("row"));
     job->uri = QUrl::fromLocalFile(job->path).toString(QUrl::FullyEncoded);
     if (requestedSize.isValid() && !requestedSize.isEmpty())
         job->box = std::max(requestedSize.width(), requestedSize.height());
