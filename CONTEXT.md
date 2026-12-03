@@ -1183,6 +1183,17 @@ package repo below), and they carry `shell/` and `session/` as they are.
     N+2 of group 1 of group 1 of window 1, row by row), so a rule in
     doubt is asked there, not guessed. The Mac's precedence is its
     own (AND binds before + and −, the shifts after): `levels`.
+    **A new key goes last in a QtCore `Settings`** (round 103): at
+    start it reads its properties in the order written, and at the
+    first one the file doesn't have it queues a write of every
+    property as it stands, the ones further down still at their
+    defaults: new keys put before `mode` set a kept view back to
+    Basic at the launch after. Its History (round 103) is
+    `history.mjs` and a JSON string in `calculator.conf`; a sum
+    chosen in the sidebar becomes a `calc.mjs` state by `restored`.
+    On the Mac, answering Calculator's delete sheet through
+    accessibility brought it to the front: menu items and plain
+    buttons don't.
   - **Preview** (`preview-app/`, 2026-11-27; `preview/` was taken by the
     mock desktop) follows it, with windows that resize and one process for
     all of them: `Main.qml` is a windowless root that makes a

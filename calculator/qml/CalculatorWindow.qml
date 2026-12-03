@@ -2,10 +2,12 @@ import QtCore
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calculator
 import "calc.mjs" as Calc
 import "prog.mjs" as Prog
+import "history.mjs" as History
 
 // Calculator: a Mac's, measured from macOS 27's. Basic: the window 230 by
 // 408, round keys 47 across and 54 apart, the display's figures 30 high
@@ -15,7 +17,10 @@ import "prog.mjs" as Prog
 // 582 (505 with the bits hidden), seven columns of keys 61 by 48, the
 // bases and the bits between them and the display (ProgrammerPanel.qml);
 // its arithmetic is prog.mjs's, whole numbers of 64 bits. Dark in either
-// appearance, as a Mac's is. Frameless: it draws its own corners and lights (KWin draws the
+// appearance, as a Mac's is. View ▸ Show History puts the sums worked out
+// down the left (HistorySidebar.qml, 220 more; not in the Programmer
+// view), and two round buttons stand at the top: that sidebar's, and the
+// one whose menu changes the view. Frameless: it draws its own corners and lights (KWin draws the
 // shadow; App.decorate asks for it), and it can't be resized.
 Window {
     id: win
@@ -41,34 +46,55 @@ Window {
     property string charMode: "none"
     property bool binaryShown: true
     readonly property int wide: scientific ? 674 : programmer ? 488 : 230
+    // The sums = has worked out (history.mjs), newest first; which of
+    // them is chosen in the sidebar (-1: none); whether the sidebar is
+    // asked for, and there (the Programmer view has none).
+    property var history: []
+    property int chosenEntry: -1
+    property bool historyShown: false
+    readonly property bool sidebar: historyShown && !programmer
+    readonly property int side: sidebar ? 220 : 0
+    readonly property int across: wide + side
+    // The sheet that asks before a sum is deleted is up.
+    property bool deleting: false
+    // Now, for the sidebar's headings: looked at again each minute.
+    property double now: Date.now()
     readonly property int tall: programmer ? (binaryShown ? 582 : 505) : 408
     // Where the programmer's keys begin.
     readonly property int progKeysY: binaryShown ? 254 : 177
     Settings {
+        id: kept
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/calculator.conf"
+        // (A new key goes last: Settings writes every property as it
+        // stands when it meets a key the file hasn't, and those after
+        // it are not yet read: put before `mode`, a new key set the
+        // view back to Basic once.)
         property alias mode: win.mode
         property alias base: win.base
         property alias charMode: win.charMode
         property alias binaryShown: win.binaryShown
+        property alias historyShown: win.historyShown
+        // history.mjs's `written`.
+        property string history: ""
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
     // gives back the size it kept with the window's place, once.
     function fit() {
-        minimumWidth = Math.min(minimumWidth, wide);
-        maximumWidth = Math.max(maximumWidth, wide);
+        minimumWidth = Math.min(minimumWidth, across);
+        maximumWidth = Math.max(maximumWidth, across);
         minimumHeight = Math.min(minimumHeight, tall);
         maximumHeight = Math.max(maximumHeight, tall);
-        width = wide;
+        width = across;
         height = tall;
-        minimumWidth = wide;
-        maximumWidth = wide;
+        minimumWidth = across;
+        maximumWidth = across;
         minimumHeight = tall;
         maximumHeight = tall;
     }
-    onWideChanged: fit()
+    onAcrossChanged: fit()
     onTallChanged: fit()
-    onWidthChanged: if (width !== wide) Qt.callLater(fit)
+    onWidthChanged: if (width !== across) Qt.callLater(fit)
     onHeightChanged: if (height !== tall) Qt.callLater(fit)
     // Another view: a new sum of its kind (set first: an empty sum is one
     // either arithmetic can show).
@@ -76,8 +102,30 @@ Window {
         if (to === mode)
             return;
         second = false;
+        chosenEntry = -1;
+        deleting = false;
         sum = to === "programmer" ? Prog.start(base) : Calc.start();
         mode = to;
+    }
+    // A sum in the sidebar chosen: shown again, to be carried on from.
+    function chooseEntry(index) {
+        if (programmer || index < 0 || index >= history.length)
+            return;
+        sum = History.restored(history[index], { memory: sum.memory ?? 0, radians: sum.radians ?? false });
+        chosenEntry = index;
+    }
+    // Edit ▸ Delete, and the sidebar's trash: asked first, as a Mac asks.
+    function askDelete() {
+        if (sidebar && chosenEntry >= 0)
+            deleting = true;
+    }
+    function deleteEntry() {
+        deleting = false;
+        if (chosenEntry < 0)
+            return;
+        history = History.removed(history, chosenEntry);
+        chosenEntry = -1;
+        kept.history = History.written(history);
     }
     function setBase(to) {
         base = to;
@@ -134,10 +182,28 @@ Window {
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
 
     function press(key) {
-        if (key === "2nd")
+        if (key === "2nd") {
             second = !second;
-        else
-            sum = programmer ? Prog.press(sum, key) : Calc.press(sum, key);
+            return;
+        }
+        if (programmer) {
+            sum = Prog.press(sum, key);
+            return;
+        }
+        const before = sum;
+        sum = Calc.press(sum, key);
+        if (sum === before)
+            return;
+        // A sum worked out is kept, and chosen in the sidebar; anything
+        // typed after leaves none chosen.
+        if (key === "=" && sum.result !== null && Number.isFinite(sum.result)) {
+            const said = Calc.display(sum);
+            history = History.added(history, { asked: said.top, shown: said.main, value: sum.result, at: Date.now() });
+            chosenEntry = 0;
+            kept.history = History.written(history);
+        } else {
+            chosenEntry = -1;
+        }
     }
     function typed(key) {
         flashed = key;
@@ -163,6 +229,13 @@ Window {
         run();
     }
     function keyPressed(event) {
+        // The sheet takes the keys while it asks: Escape is Cancel.
+        if (deleting) {
+            if (event.key === Qt.Key_Escape)
+                deleting = false;
+            event.accepted = true;
+            return;
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
             return;
         const text = event.text;
@@ -226,6 +299,7 @@ Window {
     Component.onCompleted: {
         if (visible)
             App.decorate(win, win.radius);
+        history = History.read(kept.history);
         fit();
         if (programmer)
             sum = Prog.start(base);
@@ -239,6 +313,13 @@ Window {
         interval: 110
         onTriggered: win.flashed = ""
     }
+    Timer {
+        interval: 60000
+        repeat: true
+        running: win.sidebar
+        onTriggered: win.now = Date.now()
+    }
+    onSidebarChanged: now = Date.now()
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
@@ -251,6 +332,12 @@ Window {
 
     Loader {
         sourceComponent: Component { MenuBar { calculator: win } }
+    }
+    Platform.Menu {
+        id: modeMenu
+        Platform.MenuItem { text: "Basic"; checkable: true; checked: win.mode === "basic"; onTriggered: win.setMode("basic") }
+        Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
+        Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
     }
 
     Rectangle {
@@ -267,6 +354,14 @@ Window {
         DragHandler {
             target: null
             onActiveChanged: if (active) win.startSystemMove()
+        }
+
+        HistorySidebar {
+            visible: win.sidebar
+            height: parent.height
+            topLeftRadius: win.radius
+            bottomLeftRadius: win.radius
+            window: win
         }
 
         // Close and minimize; a calculator doesn't zoom.
@@ -315,151 +410,263 @@ Window {
             }
         }
 
-        // The sum that gave the result, small, above it (larger in the
-        // Programmer view, as a Mac's was seen there).
-        Text {
-            x: 12
-            width: parent.width - 24
-            y: (win.programmer ? 84 : 96) - height
-            horizontalAlignment: Text.AlignRight
-            elide: Text.ElideLeft
-            text: win.shown.top
-            color: "#9c9a9a"
-            font.family: Theme.uiFont
-            font.pixelSize: win.programmer ? 20 : 13
-            renderType: Text.NativeRendering
+        // The round buttons at the top: the sidebar's (with the trash for
+        // the chosen sum beside it while it is open), and the view's.
+        RoundButton {
+            visible: win.sidebar && win.chosenEntry >= 0
+            x: 132
+            y: 7
+            glyph: "trash"
+            lit: win.looksActive
+            onSidebar: true
+            Accessible.name: "Delete"
+            onClicked: win.askDelete()
         }
-        // The character the value is (ASCII or Unicode chosen), on a chip
-        // at the display's left.
-        Rectangle {
-            readonly property string letter: win.programmer ? Prog.character(win.sum, win.charMode) : ""
-            visible: letter !== ""
-            x: 10
-            y: 100
-            width: Math.max(11, chip.implicitWidth + 4)
-            height: 19
-            radius: 3
-            color: "#484747"
+        RoundButton {
+            visible: !win.programmer
+            x: win.sidebar ? 176 : 96
+            y: 7
+            glyph: "sidebar"
+            lit: win.looksActive
+            onSidebar: win.sidebar
+            Accessible.name: win.sidebar ? "Hide Sidebar" : "Show Sidebar"
+            onClicked: win.historyShown = !win.historyShown
+        }
+        RoundButton {
+            x: parent.width - 44
+            y: 7
+            glyph: "mode"
+            lit: win.looksActive
+            Accessible.name: "Mode"
+            onClicked: modeMenu.open(underMode)
+            Item { id: underMode; y: 40; width: 1; height: 1 }
+        }
+
+        // The display and the keys, beside the sidebar.
+        Item {
+            id: pane
+            x: win.side
+            width: win.wide
+            height: parent.height
+
+            // The sum that gave the result, above it, smaller and gray.
             Text {
-                id: chip
-                anchors.centerIn: parent
-                text: parent.letter
+                x: 12
+                width: parent.width - 24
+                y: (win.programmer ? 84 : 85) - height
+                height: 28
+                horizontalAlignment: Text.AlignRight
+                verticalAlignment: Text.AlignBottom
+                elide: Text.ElideLeft
+                text: win.shown.top
+                color: "#9c9a9a"
+                font.family: Theme.uiFont
+                font.pixelSize: win.programmer ? 20 : 21
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 11
+                renderType: Text.NativeRendering
+            }
+            // The character the value is (ASCII or Unicode chosen), on a chip
+            // at the display's left.
+            Rectangle {
+                readonly property string letter: win.programmer ? Prog.character(win.sum, win.charMode) : ""
+                visible: letter !== ""
+                x: 10
+                y: 100
+                width: Math.max(11, chip.implicitWidth + 4)
+                height: 19
+                radius: 3
+                color: "#484747"
+                Text {
+                    id: chip
+                    anchors.centerIn: parent
+                    text: parent.letter
+                    color: "white"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: 700
+                }
+            }
+            // Angles are in radians: said at the display's foot, as a Mac's.
+            Text {
+                visible: win.scientific && (win.sum.radians ?? false)
+                x: 16
+                y: 127 - height - 4
+                text: "Rad"
+                color: "#9c9a9a"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            // What is being typed, or the result: smaller as it grows longer.
+            Text {
+                id: figures
+                x: win.programmer ? 10 : 12
+                width: parent.width - 2 * x
+                height: 40
+                y: (win.programmer ? 126 : 127) - height
+                horizontalAlignment: Text.AlignRight
+                verticalAlignment: Text.AlignBottom
+                text: win.shown.main
                 color: "white"
                 font.family: Theme.uiFont
-                font.pixelSize: 11
-                font.weight: 700
+                font.pixelSize: 30
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 11
+            }
+
+            // The Programmer view: a rule under the display, the bases and the
+            // bits, and its own keys.
+            Rectangle {
+                visible: win.programmer
+                x: 10
+                y: 132
+                width: parent.width - 20
+                height: 1
+                color: "#363535"
+            }
+            Loader {
+                y: 137
+                active: win.programmer
+                sourceComponent: Component { ProgrammerPanel { window: win } }
+            }
+            Repeater {
+                model: win.programmer ? win.programmerKeys : []
+
+                Key {
+                    required property var modelData
+                    required property int index
+                    x: 10 + (index % 7) * 67.67
+                    y: win.progKeysY + Math.floor(index / 7) * 54
+                    width: 61
+                    height: 48
+                    name: modelData.name
+                    label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
+                    glyph: modelData.glyph ?? ""
+                    kind: modelData.kind ?? "digit"
+                    textSize: modelData.size ?? (modelData.name === "ac" ? 21 : 0)
+                    lit: win.looksActive
+                    usable: Prog.allowed(win.base, modelData.name)
+                    flashed: win.flashed === modelData.name
+                    onPressed: win.press(modelData.name)
+                }
+            }
+
+            Repeater {
+                model: win.programmer ? [] : [
+                    { name: "back", glyph: "back", kind: "function" }, { name: "ac", label: "AC", kind: "function" },
+                    { name: "pct", label: "%", kind: "function" }, { name: "÷", label: "÷", kind: "operator" },
+                    { name: "7", label: "7" }, { name: "8", label: "8" }, { name: "9", label: "9" }, { name: "×", label: "×", kind: "operator" },
+                    { name: "4", label: "4" }, { name: "5", label: "5" }, { name: "6", label: "6" }, { name: "−", label: "−", kind: "operator" },
+                    { name: "1", label: "1" }, { name: "2", label: "2" }, { name: "3", label: "3" }, { name: "+", label: "+", kind: "operator" },
+                    { name: "neg", glyph: "sign" }, { name: "0", label: "0" }, { name: ".", label: "." }, { name: "=", label: "=", kind: "operator" },
+                ]
+
+                Key {
+                    required property var modelData
+                    required property int index
+                    x: win.scientific ? 10 + (6 + index % 4) * 66 : win.keysX + (index % 4) * win.keyPitch
+                    y: win.scientific ? 133 + Math.floor(index / 4) * 54 : win.keysY + Math.floor(index / 4) * win.keyPitch
+                    width: win.scientific ? 60 : win.keySize
+                    height: win.scientific ? 48 : win.keySize
+                    name: modelData.name
+                    label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
+                    glyph: modelData.glyph ?? ""
+                    kind: modelData.kind ?? "digit"
+                    lit: win.looksActive
+                    flashed: win.flashed === modelData.name
+                    onPressed: win.press(modelData.name)
+                }
+            }
+            Repeater {
+                model: win.scientific ? win.functionKeys : []
+
+                Key {
+                    required property var modelData
+                    required property int index
+                    readonly property var now: win.second && modelData.also ? modelData.also : modelData
+                    x: 10 + (index % 6) * 66
+                    y: 133 + Math.floor(index / 6) * 54
+                    width: 60
+                    height: 48
+                    name: now.name
+                    // The angle key says what it would change to.
+                    label: now.name === "rad" ? ((win.sum.radians ?? false) ? "Deg" : "Rad") : now.label
+                    kind: "science"
+                    lit: win.looksActive
+                    held: now.name === "2nd" && win.second
+                    flashed: win.flashed === now.name
+                    onPressed: win.press(now.name)
+                }
             }
         }
-        // Angles are in radians: said at the display's foot, as a Mac's.
-        Text {
-            visible: win.scientific && (win.sum.radians ?? false)
-            x: 16
-            y: 127 - height - 4
-            text: "Rad"
-            color: "#9c9a9a"
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            renderType: Text.NativeRendering
-        }
-        // What is being typed, or the result: smaller as it grows longer.
-        Text {
-            id: figures
-            x: win.programmer ? 10 : 12
-            width: parent.width - 2 * x
-            height: 40
-            y: (win.programmer ? 126 : 127) - height
-            horizontalAlignment: Text.AlignRight
-            verticalAlignment: Text.AlignBottom
-            text: win.shown.main
-            color: "white"
-            font.family: Theme.uiFont
-            font.pixelSize: 30
-            fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 11
-        }
 
-        // The Programmer view: a rule under the display, the bases and the
-        // bits, and its own keys.
+        // Asking before a sum is deleted: a Mac's sheet, in the window's
+        // middle, the window dimmed under it.
         Rectangle {
-            visible: win.programmer
-            x: 10
-            y: 132
-            width: parent.width - 20
-            height: 1
-            color: "#363535"
-        }
-        Loader {
-            y: 137
-            active: win.programmer
-            sourceComponent: Component { ProgrammerPanel { window: win } }
-        }
-        Repeater {
-            model: win.programmer ? win.programmerKeys : []
+            visible: win.deleting
+            anchors.fill: parent
+            radius: win.radius
+            color: "#66000000"
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true }
 
-            Key {
-                required property var modelData
-                required property int index
-                x: 10 + (index % 7) * 67.67
-                y: win.progKeysY + Math.floor(index / 7) * 54
-                width: 61
-                height: 48
-                name: modelData.name
-                label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
-                glyph: modelData.glyph ?? ""
-                kind: modelData.kind ?? "digit"
-                textSize: modelData.size ?? (modelData.name === "ac" ? 21 : 0)
-                lit: win.looksActive
-                usable: Prog.allowed(win.base, modelData.name)
-                flashed: win.flashed === modelData.name
-                onPressed: win.press(modelData.name)
-            }
-        }
-
-        Repeater {
-            model: win.programmer ? [] : [
-                { name: "back", glyph: "back", kind: "function" }, { name: "ac", label: "AC", kind: "function" },
-                { name: "pct", label: "%", kind: "function" }, { name: "÷", label: "÷", kind: "operator" },
-                { name: "7", label: "7" }, { name: "8", label: "8" }, { name: "9", label: "9" }, { name: "×", label: "×", kind: "operator" },
-                { name: "4", label: "4" }, { name: "5", label: "5" }, { name: "6", label: "6" }, { name: "−", label: "−", kind: "operator" },
-                { name: "1", label: "1" }, { name: "2", label: "2" }, { name: "3", label: "3" }, { name: "+", label: "+", kind: "operator" },
-                { name: "neg", glyph: "sign" }, { name: "0", label: "0" }, { name: ".", label: "." }, { name: "=", label: "=", kind: "operator" },
-            ]
-
-            Key {
-                required property var modelData
-                required property int index
-                x: win.scientific ? 10 + (6 + index % 4) * 66 : win.keysX + (index % 4) * win.keyPitch
-                y: win.scientific ? 133 + Math.floor(index / 4) * 54 : win.keysY + Math.floor(index / 4) * win.keyPitch
-                width: win.scientific ? 60 : win.keySize
-                height: win.scientific ? 48 : win.keySize
-                name: modelData.name
-                label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
-                glyph: modelData.glyph ?? ""
-                kind: modelData.kind ?? "digit"
-                lit: win.looksActive
-                flashed: win.flashed === modelData.name
-                onPressed: win.press(modelData.name)
-            }
-        }
-        Repeater {
-            model: win.scientific ? win.functionKeys : []
-
-            Key {
-                required property var modelData
-                required property int index
-                readonly property var now: win.second && modelData.also ? modelData.also : modelData
-                x: 10 + (index % 6) * 66
-                y: 133 + Math.floor(index / 6) * 54
-                width: 60
-                height: 48
-                name: now.name
-                // The angle key says what it would change to.
-                label: now.name === "rad" ? ((win.sum.radians ?? false) ? "Deg" : "Rad") : now.label
-                kind: "science"
-                lit: win.looksActive
-                held: now.name === "2nd" && win.second
-                flashed: win.flashed === now.name
-                onPressed: win.press(now.name)
+            Rectangle {
+                anchors.centerIn: parent
+                width: 260
+                height: 138
+                radius: 26
+                color: "#2f2e2d"
+                border.width: 0.5
+                border.color: "#33ffffff"
+                Text {
+                    x: 21
+                    y: 19
+                    width: 218
+                    wrapMode: Text.WordWrap
+                    text: "Are you sure you want to delete this calculation?"
+                    color: "white"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: 700
+                    lineHeight: 17
+                    lineHeightMode: Text.FixedHeight
+                }
+                Text {
+                    x: 21
+                    y: 61
+                    text: "This action cannot be undone."
+                    color: "white"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                }
+                Repeater {
+                    model: [{ text: "Cancel", x: 15, act: () => win.deleting = false }, { text: "Delete", x: 133, act: () => win.deleteEntry() }]
+                    Rectangle {
+                        id: answer
+                        required property var modelData
+                        x: modelData.x
+                        y: 93
+                        width: 112
+                        height: 30
+                        radius: 15
+                        color: answerArea.pressed ? "#5e5c5b" : "#4a4847"
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.text
+                        Text {
+                            anchors.centerIn: parent
+                            text: answer.modelData.text
+                            color: "white"
+                            font.family: Theme.uiFont
+                            font.pixelSize: 13
+                            font.weight: 500
+                        }
+                        MouseArea {
+                            id: answerArea
+                            anchors.fill: parent
+                            onClicked: answer.modelData.act()
+                        }
+                    }
+                }
             }
         }
     }
