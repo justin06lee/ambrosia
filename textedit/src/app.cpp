@@ -8,6 +8,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -18,6 +19,7 @@
 #include <QMimeDatabase>
 #include <QPalette>
 #include <QPointer>
+#include <QProcess>
 #include <QQmlEngine>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -137,6 +139,17 @@ QUrl App::packageFor(const QUrl &file) const
     for (int n = 2; QFileInfo::exists(path); ++n)
         path = info.dir().filePath(QStringLiteral("%1 %2.rtfd").arg(stem).arg(n));
     return QUrl::fromLocalFile(path);
+}
+
+void App::openLink(const QString &link) const
+{
+    if (!link.isEmpty() && !QProcess::startDetached(QStringLiteral("xdg-open"), {link}))
+        qWarning("TextEdit: couldn’t open %s", qPrintable(link));
+}
+
+void App::copyText(const QString &text) const
+{
+    QGuiApplication::clipboard()->setText(text);
 }
 
 void App::discard(const QUrl &file) const

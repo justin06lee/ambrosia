@@ -164,6 +164,69 @@ QColor flipped(const QColor &color)
     color.getHslF(&h, &s, &l, &a);
     return QColor::fromHslF(qMax(0.0f, h), s, 1 - l, a).toRgb();
 }
+
+// A link is an anchor (QTextCharFormat's own word for one). Its text
+// shows in the link color and underlined whatever its characters' own
+// color and underline, as a Mac's text view draws one; those are kept
+// beside (the color as it would show: recolor turns it too) and are what
+// the model, and so the file, gets.
+namespace Links
+{
+enum Property {
+    Color = QTextFormat::UserProperty + 0x10,
+    Underline,
+    // Dressed here; an anchor without it came from elsewhere (pasted).
+    Dressed,
+};
+
+bool is(const QTextCharFormat &format)
+{
+    return format.isAnchor() && !format.anchorHref().isEmpty();
+}
+
+// A Mac's linkColor as its TextEdit shows it (Dark as captured).
+QColor color(bool dark)
+{
+    return dark ? QColor(0x46, 0x91, 0xf8) : QColor(0x00, 0x68, 0xda);
+}
+
+// A link's characters as they are without it.
+QTextCharFormat own(QTextCharFormat format)
+{
+    if (!is(format))
+        return format;
+    if (format.hasProperty(Color))
+        format.setForeground(format.brushProperty(Color));
+    else
+        format.clearProperty(QTextFormat::ForegroundBrush);
+    format.setFontUnderline(format.boolProperty(Underline));
+    for (const int property : {int(Color), int(Underline), int(Dressed), int(QTextFormat::IsAnchor), int(QTextFormat::AnchorHref),
+                               int(QTextFormat::AnchorName)})
+        format.clearProperty(property);
+    return format;
+}
+
+// Characters made a link to `href` (none: left as they are).
+QTextCharFormat made(QTextCharFormat format, const QString &href, bool dark)
+{
+    if (href.isEmpty())
+        return format;
+    if (format.hasProperty(QTextFormat::ForegroundBrush))
+        format.setProperty(Color, format.foreground());
+    format.setProperty(Underline, format.fontUnderline());
+    format.setProperty(Dressed, true);
+    format.setAnchor(true);
+    format.setAnchorHref(href);
+    format.setForeground(color(dark));
+    format.setFontUnderline(true);
+    return format;
+}
+
+QString of(const QTextCharFormat &format)
+{
+    return is(format) ? format.anchorHref() : QString();
+}
+}
 }
 
 QColor Editor::shown(const QColor &stored)
@@ -227,9 +290,17 @@ void Editor::recolor(bool dark)
     QHash<QRgb, QRgb> trueColors;
     const auto turn = [&](QTextCharFormat &format) {
         bool any = false;
-        for (const QTextFormat::Property property : {QTextFormat::ForegroundBrush, QTextFormat::BackgroundBrush}) {
+        const bool link = Links::is(format);
+        for (const int property : {int(QTextFormat::ForegroundBrush), int(QTextFormat::BackgroundBrush), int(Links::Color)}) {
             if (!format.hasProperty(property))
                 continue;
+            // A link shows in the link color of the appearance; its
+            // characters' own, kept beside, is turned like any other.
+            if (link && property == QTextFormat::ForegroundBrush) {
+                format.setForeground(Links::color(dark));
+                any = true;
+                continue;
+            }
             const QColor was = format.brushProperty(property).color();
             const QColor real = stored(was);
             const QColor now = dark ? flipped(real) : real;
@@ -378,8 +449,38 @@ void Editor::moved()
 {
     if (m_pendingAt >= 0 && (m_cursor != m_pendingAt || m_start != m_end))
         m_pendingAt = -1;
+    leaveLink();
     Q_EMIT selectionChanged();
     m_changed.start();
+}
+
+// What is typed where a link ends, or before its first character, is not
+// part of it, as on a Mac; Qt would give it the format of the character
+// beside it, link and all. So the format typed there is chosen here: the
+// link's characters' own.
+void Editor::leaveLink()
+{
+    const QTextDocument *document = text_();
+    if (!document || m_pendingAt >= 0 || m_start != m_end || m_cursor < 0 || m_cursor > document->characterCount() - 1)
+        return;
+    const QTextBlock block = document->findBlock(m_cursor);
+    const int in = m_cursor - block.position(), length = block.length() - 1;
+    if (length <= 0)
+        return;
+    const auto at = [&](int position) {
+        QTextCursor cursor(block);
+        cursor.setPosition(position + 1);
+        return cursor.charFormat();
+    };
+    const QTextCharFormat before = in > 0 ? at(m_cursor - 1) : QTextCharFormat(), after = in < length ? at(m_cursor) : QTextCharFormat();
+    // (Qt types in the format of the character before, or at a
+    // paragraph's start the one after.)
+    const QTextCharFormat typed = in > 0 ? before : after;
+    if (!Links::is(typed) || (in > 0 && Links::of(before) == Links::of(after)))
+        return;
+    m_pending = Attachments::bare(Links::own(typed));
+    m_pendingAt = m_cursor;
+    m_pendingLink = Links::of(typed);
 }
 
 void Editor::setCursorPosition(int position)
@@ -431,6 +532,7 @@ void Editor::contentsChanged(int position, int, int added)
     if (m_pendingAt >= 0 && added > 0 && position == m_pendingAt) {
         m_typed = m_pending;
         m_typedAt = m_pendingAt;
+        m_typedLink = m_pendingLink;
     }
     m_pendingAt = -1;
     m_touchedFrom = m_touchedFrom < 0 ? position : qMin(m_touchedFrom, position);
@@ -463,23 +565,65 @@ void Editor::settle()
             cursor.joinPreviousEditBlock();
         joined = true;
     };
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
     if (typedAt >= 0 && m_cursor > typedAt && m_cursor <= document->characterCount() - 1) {
-        join();
-        cursor.setPosition(typedAt);
-        cursor.setPosition(m_cursor, QTextCursor::KeepAnchor);
-        cursor.setCharFormat(m_typed);
+        if (m_typedLink.isEmpty()) {
+            join();
+            cursor.setPosition(typedAt);
+            cursor.setPosition(m_cursor, QTextCursor::KeepAnchor);
+            cursor.setCharFormat(m_typed);
+        } else {
+            // Beside a link (leaveLink): what took the link from the
+            // character next to it, typed or pasted plain, lets go of
+            // it; what came with a format of its own keeps that.
+            for (QTextBlock block = document->findBlock(typedAt); block.isValid() && block.position() < m_cursor; block = block.next()) {
+                for (auto it = block.begin(); !it.atEnd(); ++it) {
+                    const QTextFragment fragment = it.fragment();
+                    const int start = qMax(fragment.position(), typedAt), end = qMin(fragment.position() + fragment.length(), m_cursor);
+                    if (start < end && Links::of(fragment.charFormat()) == m_typedLink)
+                        pieces.append({start, end, Links::own(fragment.charFormat())});
+                }
+            }
+        }
     }
     for (QTextBlock block = document->findBlock(from); block.isValid() && block.position() <= to; block = block.next()) {
+        // An anchor from elsewhere (pasted from a web page) is a link
+        // like ours, and looks it.
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            const QTextCharFormat format = fragment.charFormat();
+            if (Links::is(format) && !format.boolProperty(Links::Dressed) && fragment.position() + fragment.length() > from && fragment.position() < qMax(to, from + 1))
+                pieces.append({fragment.position(), fragment.position() + fragment.length(),
+                               Links::made(Links::own(format), format.anchorHref(), m_dark)});
+        }
+        // Nor is a paragraph a link by itself (Return typed in one).
         QTextCharFormat format = block.charFormat();
-        if (!format.hasProperty(QTextFormat::BackgroundBrush))
+        if (!format.hasProperty(QTextFormat::BackgroundBrush) && !Links::is(format))
             continue;
         join();
+        format = Links::own(format);
         format.clearProperty(QTextFormat::BackgroundBrush);
         QTextCursor(block).setBlockCharFormat(format);
+    }
+    for (const Piece &piece : std::as_const(pieces)) {
+        join();
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
     }
     if (joined)
         cursor.endEditBlock();
     m_loading = false;
+    // (What leaveLink chose while the typed character still had the
+    // link's format is looked at again now that it has its own.)
+    if (m_pendingAt >= 0 && typedAt >= 0) {
+        m_pendingAt = -1;
+        leaveLink();
+    }
     m_changed.start();
 }
 
@@ -509,7 +653,7 @@ QTextBlockFormat Editor::blockFormat() const
 
 bool Editor::bold() const { return isBold(charFormat()); }
 bool Editor::italic() const { return charFormat().fontItalic(); }
-bool Editor::underline() const { return charFormat().fontUnderline(); }
+bool Editor::underline() const { return Links::own(charFormat()).fontUnderline(); }
 bool Editor::strike() const { return charFormat().fontStrikeOut(); }
 int Editor::weight() const { return charFormat().fontWeight(); }
 
@@ -527,7 +671,7 @@ qreal Editor::size() const
 
 QColor Editor::color() const
 {
-    const QTextCharFormat format = charFormat();
+    const QTextCharFormat format = Links::own(charFormat());
     return format.hasProperty(QTextFormat::ForegroundBrush) ? format.foreground().color() : QColor();
 }
 
@@ -566,16 +710,24 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
     QTextDocument *document = text_();
     if (!document)
         return;
-    if (m_start == m_end) {
-        QTextCharFormat format = charFormat();
+    // (A link's characters are changed as they are without it: its look
+    // stays the link's.)
+    const auto changed = [&](QTextCharFormat format) {
+        const QString link = Links::of(format);
+        format = Links::own(format);
         change(format);
+        return Links::made(format, link, m_dark);
+    };
+    if (m_start == m_end) {
+        const QTextCharFormat format = changed(charFormat());
+        m_pendingLink.clear();
         m_pending = format;
         m_pendingAt = m_cursor;
         // An empty paragraph takes it as its own: what is typed there
         // gets its format from the paragraph.
         const QTextBlock block = document->findBlock(m_cursor);
         if (block.isValid() && block.length() <= 1) {
-            QTextCharFormat own = format;
+            QTextCharFormat own = Links::own(format);
             own.clearProperty(QTextFormat::BackgroundBrush);
             m_loading = true;
             QTextCursor(block).setBlockCharFormat(own);
@@ -598,9 +750,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
             const int from = qMax(fragment.position(), m_start), to = qMin(fragment.position() + fragment.length(), m_end);
             if (from >= to)
                 continue;
-            QTextCharFormat format = fragment.charFormat();
-            change(format);
-            pieces.append({from, to, format});
+            pieces.append({from, to, changed(fragment.charFormat())});
         }
     }
     QTextCursor cursor(document);
@@ -611,7 +761,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
         cursor.setCharFormat(piece.format);
     }
     for (const QTextBlock &block : std::as_const(bare)) {
-        QTextCharFormat format = block.charFormat();
+        QTextCharFormat format = Links::own(block.charFormat());
         change(format);
         format.clearProperty(QTextFormat::BackgroundBrush);
         QTextCursor(block).setBlockCharFormat(format);
@@ -837,6 +987,104 @@ bool Editor::indentList(int by)
     return true;
 }
 
+// The link a place is in: the stretch of text with one address around the
+// character there.
+QVariantMap Editor::linkAt(int position) const
+{
+    const QTextDocument *document = text_();
+    if (!document || position < 0 || position >= document->characterCount() - 1)
+        return {};
+    const QTextBlock block = document->findBlock(position);
+    QString link;
+    int start = -1, end = -1;
+    for (auto it = block.begin(); !it.atEnd(); ++it) {
+        const QTextFragment fragment = it.fragment();
+        const QString here = Links::of(fragment.charFormat());
+        const int from = fragment.position(), to = from + fragment.length();
+        if (!here.isEmpty() && here == link && from == end) {
+            end = to;
+        } else {
+            if (start >= 0 && position >= start && position < end)
+                break;
+            link = here;
+            start = here.isEmpty() ? -1 : from;
+            end = here.isEmpty() ? -1 : to;
+        }
+    }
+    if (start < 0 || position < start || position >= end)
+        return {};
+    return {{QStringLiteral("link"), link}, {QStringLiteral("start"), start}, {QStringLiteral("end"), end}};
+}
+
+// What Edit ▸ Link… is about: the selection, or with none the link the
+// cursor is inside.
+QVariantMap Editor::linkHere() const
+{
+    if (m_start != m_end) {
+        // The first link in the selection, if it has one.
+        const QTextDocument *document = text_();
+        QString link;
+        for (QTextBlock block = document ? document->findBlock(m_start) : QTextBlock(); link.isEmpty() && block.isValid() && block.position() < m_end;
+             block = block.next()) {
+            for (auto it = block.begin(); link.isEmpty() && !it.atEnd(); ++it) {
+                const QTextFragment fragment = it.fragment();
+                if (fragment.position() < m_end && fragment.position() + fragment.length() > m_start)
+                    link = Links::of(fragment.charFormat());
+            }
+        }
+        return {{QStringLiteral("link"), link}, {QStringLiteral("start"), m_start}, {QStringLiteral("end"), m_end}};
+    }
+    // (Inside: a character of it on both sides.)
+    const QVariantMap before = linkAt(m_cursor - 1), after = linkAt(m_cursor);
+    if (!after.isEmpty() && before.value(QStringLiteral("start")) == after.value(QStringLiteral("start")))
+        return after;
+    return {{QStringLiteral("link"), QString()}, {QStringLiteral("start"), m_cursor}, {QStringLiteral("end"), m_cursor}};
+}
+
+void Editor::setLink(int start, int end, const QString &link)
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    start = qBound(0, start, document->characterCount() - 1);
+    end = qBound(start, end, document->characterCount() - 1);
+    QTextCursor cursor(document);
+    if (start == end) {
+        // Nowhere to hang it: the address itself goes in as its text.
+        if (link.isEmpty())
+            return;
+        cursor.setPosition(start);
+        const QTextCharFormat format = Attachments::bare(Links::own(charFormat()));
+        m_pendingAt = -1;
+        cursor.beginEditBlock();
+        cursor.insertText(link, Links::made(format, link, m_dark));
+        cursor.endEditBlock();
+        m_changed.start();
+        return;
+    }
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
+    for (QTextBlock block = document->findBlock(start); block.isValid() && block.position() < end; block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            const int from = qMax(fragment.position(), start), to = qMin(fragment.position() + fragment.length(), end);
+            if (from < to)
+                pieces.append({from, to, Links::made(Links::own(fragment.charFormat()), link, m_dark)});
+        }
+    }
+    cursor.beginEditBlock();
+    for (const Piece &piece : std::as_const(pieces)) {
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
+    }
+    cursor.endEditBlock();
+    m_changed.start();
+}
+
 QVariantMap Editor::model() const
 {
     const QTextDocument *document = text_();
@@ -894,10 +1142,16 @@ QVariantMap Editor::model() const
                 continue;
             // An attachment: a run for each, with its name in the folder
             // and its size as its file says.
+            // (A link's characters as they are without it, and where it
+            // leads.)
+            const QString link = Links::of(fragment.charFormat());
+            const QTextCharFormat own = Links::own(fragment.charFormat());
             if (Attachments::is(fragment.charFormat())) {
                 const QString id = Attachments::idOf(fragment.charFormat());
                 const Attachments::Kept *kept = Attachments::kept(id);
-                QVariantMap run = trueRun(runOf(QString(QChar::ObjectReplacementCharacter), fragment.charFormat(), document));
+                QVariantMap run = trueRun(runOf(QString(QChar::ObjectReplacementCharacter), own, document));
+                if (!link.isEmpty())
+                    run[QStringLiteral("link")] = link;
                 run[QStringLiteral("attachment")] = named.value(id);
                 run[QStringLiteral("width")] = kept && kept->picture ? kept->points.width() : 32;
                 run[QStringLiteral("height")] = kept && kept->picture ? kept->points.height() : 32;
@@ -908,11 +1162,15 @@ QVariantMap Editor::model() const
             // Not the marks other things stand on: they aren't kept.
             QString text = fragment.text();
             text.remove(QChar::ObjectReplacementCharacter);
-            if (!text.isEmpty())
-                runs << trueRun(runOf(text, fragment.charFormat(), document));
+            if (!text.isEmpty()) {
+                QVariantMap run = trueRun(runOf(text, own, document));
+                if (!link.isEmpty())
+                    run[QStringLiteral("link")] = link;
+                runs << run;
+            }
         }
         if (runs.isEmpty())
-            runs << trueRun(runOf(QString(), block.charFormat(), document));
+            runs << trueRun(runOf(QString(), Links::own(block.charFormat()), document));
         paragraph[QStringLiteral("runs")] = runs;
         paragraphs << paragraph;
     }
@@ -960,16 +1218,17 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
         first = false;
         for (const QVariant &item : runs) {
             const QVariantMap run = item.toMap();
+            const QTextCharFormat shown = Links::made(dressed(formatOf(run)), run.value(QStringLiteral("link")).toString(), m_dark);
             const QString attachment = run.value(QStringLiteral("attachment")).toString();
             if (!attachment.isEmpty()) {
                 const QString id = folder.isEmpty() ? QString() : Attachments::read(folder + QLatin1Char('/') + attachment);
                 if (!id.isEmpty())
-                    cursor.insertText(QString(QChar::ObjectReplacementCharacter), Attachments::format(dressed(formatOf(run)), id, attachment));
+                    cursor.insertText(QString(QChar::ObjectReplacementCharacter), Attachments::format(shown, id, attachment));
                 continue;
             }
             const QString text = run.value(QStringLiteral("text")).toString().remove(QChar::ObjectReplacementCharacter);
             if (!text.isEmpty())
-                cursor.insertText(text, dressed(formatOf(run)));
+                cursor.insertText(text, shown);
         }
         const QVariantMap list = paragraph.value(QStringLiteral("list")).toMap();
         if (!list.isEmpty()) {
@@ -1093,6 +1352,42 @@ int Editor::replaceAll(const QString &what, const QString &with)
     return count;
 }
 
+// Paper is white whatever the window is: a copy of the document for it
+// gets the true colors in place of the ones Dark shows, and its links a
+// Mac's link color on white.
+void Editor::truly(QTextDocument *copy) const
+{
+    if (!m_dark)
+        return;
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
+    for (QTextBlock block = copy->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            QTextCharFormat format = fragment.charFormat();
+            bool any = false;
+            for (const int property : {int(QTextFormat::ForegroundBrush), int(QTextFormat::BackgroundBrush)}) {
+                if (!format.hasProperty(property))
+                    continue;
+                const bool link = property == QTextFormat::ForegroundBrush && Links::is(format);
+                format.setProperty(property, QBrush(link ? Links::color(false) : stored(format.brushProperty(property).color())));
+                any = true;
+            }
+            if (any)
+                pieces.append({fragment.position(), fragment.position() + fragment.length(), format});
+        }
+    }
+    QTextCursor cursor(copy);
+    for (const Piece &piece : std::as_const(pieces)) {
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
+    }
+}
+
 bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &paper) const
 {
     const QTextDocument *document = text_();
@@ -1118,6 +1413,7 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     printed.m_scale = dots / 72;
     printed.m_paper = true;
     const std::unique_ptr<QTextDocument> copy(document->clone());
+    truly(copy.get());
     copy->documentLayout()->registerHandler(Attachments::Object, &printed);
     // The window's own page margins (setPaging) are not the paper's.
     QTextFrameFormat frame = copy->rootFrame()->frameFormat();

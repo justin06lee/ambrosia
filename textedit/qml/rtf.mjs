@@ -17,7 +17,8 @@
 //       runs: [ { text, family, size, bold, italic, underline, strike,
 //                 color, background,            "#rrggbb" or "" for none
 //                 script,                       "", "super" or "sub"
-//                 attachment, width, height } ] a file beside the text
+//                 attachment, width, height,    a file beside the text
+//                 link } ]                      an address its text leads to
 //     } ] }
 //
 // A paragraph always has a run, an empty one when it has no text: it says
@@ -25,8 +26,11 @@
 // other: Cocoa's \NeXTGraphic, in a document that is a folder, .rtfd) is a
 // run of its own: `attachment` its name in the folder, its text the one
 // character `attachmentChar`, `width` and `height` its size in points as
-// the file says (a reader goes by the file, not by these). What RTF holds
-// that the model doesn't (pictures inside the file, tables, links, styles,
+// the file says (a reader goes by the file, not by these). A link (RTF's
+// HYPERLINK field) is its runs' `link`, the address; its color and
+// underline are the reader's to draw, the runs keep their own. The keys of
+// the last line are only there where they say something. What RTF holds
+// that the model doesn't (pictures inside the file, tables, styles,
 // headers) is left out on reading; a table's cells come through as text
 // with tabs between them.
 
@@ -47,7 +51,7 @@ const charsets = { 77: 10000, 128: 932, 129: 949, 130: 1361, 134: 936, 136: 950,
 
 // Groups whose contents are not the document's text.
 const skipped = new Set(["stylesheet", "info", "pict", "object", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr",
-    "footerf", "footnote", "annotation", "fldinst", "datafield", "themedata", "colorschememapping", "latentstyles", "datastore",
+    "footerf", "footnote", "annotation", "datafield", "themedata", "colorschememapping", "latentstyles", "datastore",
     "generator", "xmlnstbl", "listtext", "pntext", "nonshppict", "filetbl", "revtbl", "rsidtbl", "mmathPr",
     "bkmkstart", "bkmkend", "template", "operator", "author", "title", "subject", "keywords", "comment", "doccomm", "company",
     "listpicture", "pgdsctbl", "pntxta", "pntxtb", "atnid", "atnauthor", "ftnsep", "ftnsepc", "aftnsep", "aftnsepc", "wgrffmtfilter"]);
@@ -101,7 +105,9 @@ export function parse(source, decode) {
 
     const freshChar = () => ({ f: null, fs: 24, milli: 0, b: false, i: false, ul: false, strike: false, cf: 0, cb: 0, script: "" });
     const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, tabs: [], ls: 0, ilvl: 0 });
-    let state = { dest: "", char: freshChar(), para: freshPara(), uc: 1 };
+    // (`field`: the field a group is part of, its instruction as it is read;
+    // `link`: the address its result's text leads to.)
+    let state = { dest: "", char: freshChar(), para: freshPara(), uc: 1, field: null, link: "" };
     const stack = [];
     let runs = [];
     let bytes = [], bytesPage = 0;
@@ -151,15 +157,19 @@ export function parse(source, decode) {
     function format() {
         const c = state.char;
         const named = fontFromName(fonts[c.f ?? defaultFont]?.name ?? "");
-        return {
+        const made = {
             family: named.family, size: c.milli > 0 ? c.milli / 1000 : c.fs / 2,
             bold: c.b || named.bold, italic: c.i || named.italic, underline: c.ul, strike: c.strike,
             color: colors[c.cf] ?? "", background: colors[c.cb] ?? "", script: c.script,
         };
+        if (state.link)
+            made.link = state.link;
+        return made;
     }
     function same(a, b) {
         return a.family === b.family && a.size === b.size && a.bold === b.bold && a.italic === b.italic && a.underline === b.underline
-            && a.strike === b.strike && a.color === b.color && a.background === b.background && a.script === b.script;
+            && a.strike === b.strike && a.color === b.color && a.background === b.background && a.script === b.script
+            && (a.link ?? "") === (b.link ?? "");
     }
     function emit(text) {
         switch (state.dest) {
@@ -212,6 +222,10 @@ export function parse(source, decode) {
             // The file's name, up to the first word after it.
             if (graphic && !graphic.named)
                 graphic.name += text;
+            break;
+        case "fldinst":
+            if (state.field)
+                state.field.instruction += text;
             break;
         }
     }
@@ -270,6 +284,20 @@ export function parse(source, decode) {
                 state.dest = name;
                 return;
             }
+            // A field: what it is (HYPERLINK "address", for a link), then
+            // its result, the text. Any other field's result is plain text.
+            if (name === "field" && dest === "") {
+                state.field = { instruction: "" };
+                return;
+            }
+            if (name === "fldinst" && dest === "" && state.field) {
+                state.dest = "fldinst";
+                return;
+            }
+            if (name === "fldrslt" && dest === "" && state.field) {
+                state.link = linkOf(state.field.instruction);
+                return;
+            }
             if (name === "NeXTGraphic" && dest === "") {
                 state.dest = "graphic";
                 state.graphic = true;
@@ -283,6 +311,13 @@ export function parse(source, decode) {
         }
         if (dest === "skip")
             return;
+        if (dest === "fldinst") {
+            if (name === "u" && state.field) {
+                state.field.instruction += String.fromCharCode(value < 0 ? value + 65536 : value);
+                skip = state.uc;
+            }
+            return;
+        }
         if (dest === "graphic") {
             // (A name's letters past ASCII come as \u words.)
             if (name === "u" && graphic && !graphic.named) {
@@ -405,7 +440,8 @@ export function parse(source, decode) {
             flush();
             skip = 0;
             stack.push(state);
-            state = { dest: state.dest, char: Object.assign({}, state.char), para: Object.assign({}, state.para), uc: state.uc };
+            state = { dest: state.dest, char: Object.assign({}, state.char), para: Object.assign({}, state.para), uc: state.uc,
+                      field: state.field, link: state.link };
             first = true;
             starred = false;
             ++i;
@@ -419,7 +455,7 @@ export function parse(source, decode) {
             // paragraph's font and settings still hold.
             if (stack.length <= 1)
                 finish();
-            state = stack.pop() ?? { dest: "", char: freshChar(), para: freshPara(), uc: 1 };
+            state = stack.pop() ?? { dest: "", char: freshChar(), para: freshPara(), uc: 1, field: null, link: "" };
             ++i;
         } else if (ch === "\\") {
             const next = source[i + 1] ?? "";
@@ -488,6 +524,27 @@ export function parse(source, decode) {
     if (viewWidth > 0 && viewHeight > 0)
         view = { width: viewWidth / 20, height: viewHeight / 20 };
     return { view, paragraphs };
+}
+
+/** The address a field's instruction says its text leads to: HYPERLINK
+ *  "address", with Word's switches after it or none. A place in the same
+ *  document (\l "name" alone) is none. */
+export function linkOf(instruction) {
+    const found = /^\s*HYPERLINK\s+(?:"([^"]*)"|([^\s"\\]\S*))/i.exec(instruction);
+    return (found?.[1] ?? found?.[2] ?? "").trim();
+}
+
+/** An address as a field's instruction can hold it: what isn't plain
+ *  ASCII, and what RTF or the instruction's quotes would trip on, by its
+ *  percent code (Cocoa reads no \\u word there). */
+function address(link) {
+    return link.replace(/[^\x21-\x7e]|["\\{}]/gu, (ch) => {
+        try {
+            return encodeURIComponent(ch);
+        } catch (error) {
+            return "";
+        }
+    });
 }
 
 /** An attachment's name as RTF's words: Cocoa writes it bare, its letters
@@ -643,7 +700,26 @@ export function write(model) {
             para = settings;
         }
         body += item;
+        // A link's runs go in a field's result, a group: what its words
+        // change is over where it ends, as far as a reader can tell.
+        let link = "", outside = null;
+        const endLink = () => {
+            if (link === "")
+                return;
+            body += "}}";
+            char = outside;
+            link = "";
+        };
         for (const run of paragraph.runs) {
+            const to = run.link ?? "";
+            if (to !== link) {
+                endLink();
+                if (to !== "") {
+                    body += `{\\field{\\*\\fldinst{HYPERLINK "${address(to)}"}}{\\fldrslt `;
+                    outside = char;
+                    link = to;
+                }
+            }
             let words = "";
             const f = fontIndex(run.family || "Helvetica");
             const half = Math.round(run.size * 2), exact = Math.abs(run.size * 2 - half) > 0.001;
@@ -679,6 +755,7 @@ export function write(model) {
             }
             body += escaped(run.text.split(attachmentChar).join(""));
         }
+        endLink();
         if (index < model.paragraphs.length - 1)
             body += "\\\n";
     });

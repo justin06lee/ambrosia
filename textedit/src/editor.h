@@ -152,6 +152,19 @@ public:
     // left of one that begins a line not set at the left, which the
     // text's own drawing wrongly colors when it is selected.
     Q_INVOKABLE QVariantList attachmentsIn(int start, int end) const;
+    // Links. A stretch of text may lead to an address (RTF's HYPERLINK
+    // field): it shows in a Mac's link color, underlined, whatever its
+    // characters' own color and underline, which are kept and saved; what
+    // is typed at either end of it is not part of it. linkAt: the link
+    // the character at a place belongs to, { link, start, end }, or
+    // nothing. linkHere: what Edit ▸ Link… is about, the selection (and
+    // the first address in it) or, with none, the link the cursor is
+    // inside ({ link: "" } and an empty stretch where there is none).
+    // setLink: a stretch made a link, or with no address no link; an
+    // empty stretch gets the address as its text.
+    Q_INVOKABLE QVariantMap linkAt(int position) const;
+    Q_INVOKABLE QVariantMap linkHere() const;
+    Q_INVOKABLE void setLink(int start, int end, const QString &link);
     // The clipboard, where attachments are part of it; false when there
     // was nothing of the kind and it is the TextEdit's to do. A copy
     // keeps its attachments only into this program's own windows; one
@@ -222,6 +235,7 @@ private:
     void contentsChanged(int position, int removed, int added);
     void settle();
     void moved();
+    void leaveLink();
     void page();
     // Each attachment's name in the folder, by what it is made of: the
     // name it came with, or that and a number when another has it.
@@ -231,6 +245,7 @@ private:
     QColor stored(const QColor &shown) const;
     QTextCharFormat dressed(QTextCharFormat format);
     void recolor(bool dark);
+    void truly(QTextDocument *copy) const;
 
     QPointer<QQuickTextDocument> m_document;
     QPointer<QTextDocument> m_connected;
@@ -241,6 +256,9 @@ private:
     // nothing selected: the next characters put there take it.
     QTextCharFormat m_pending;
     int m_pendingAt = -1;
+    // The link the cursor stands beside when that is why (leaveLink).
+    QString m_pendingLink;
+    QString m_typedLink;
     // What settle() has to see to once the TextEdit's own change is done:
     // text typed at m_typedAt that takes m_typed, and the stretch of the
     // document that changed.
