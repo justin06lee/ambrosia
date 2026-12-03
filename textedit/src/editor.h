@@ -19,6 +19,7 @@
 #include <functional>
 
 class QTextDocument;
+class QTextTable;
 
 // A window's hands on its text: the QML TextEdit shows and edits the
 // document, this reads and changes what QML can't reach. It says what the
@@ -37,6 +38,16 @@ class QTextDocument;
 // its kind's icon, 32 across. Their bytes are kept by the program for as
 // long as it runs (attachments.cpp's store), under what they are made of,
 // so that one copied goes into another window, and Undo brings one back.
+//
+// A rich document may hold tables, as a Mac's does (Format ▸ Table…): a
+// table of the document's own (a QTextTable), of which Qt draws nothing.
+// Each cell's border, fill, upright alignment and width are in its format
+// (tables.h); `tableCells` says where the cells are and the window draws
+// their fills and borders, as the Editor does on paper. Measured from
+// AppKit's text view: a cell's text stands 5 points from its border left
+// and right and right against it above and below; columns that say no
+// width share the text's width alike; borders of cells side by side are
+// one line.
 class Editor : public QObject, public QTextObjectInterface
 {
     Q_OBJECT
@@ -84,6 +95,17 @@ class Editor : public QObject, public QTextObjectInterface
     // The clipboard holds what paste() takes: files, a picture by itself,
     // or what copy() put there.
     Q_PROPERTY(bool pasteable READ pasteable NOTIFY pasteableChanged)
+    // Every cell of every table, where it is in the document: { x, y,
+    // width, height (its box, from the middle of one line to the middle
+    // of the next), border, borderColor, fill (none: undefined), table
+    // (where the table begins), row, column, rows, columns, first, last
+    // (its text's places) }.
+    Q_PROPERTY(QVariantList tableCells READ tableCells NOTIFY tablesChanged)
+    // The table the selection is in, for the Table panel; nothing outside
+    // one: { rows, columns, merge and split (whether the cells can be),
+    // across ("left"…), upright ("top", "middle", "bottom", "baseline"),
+    // border, borderColor, fill ("" for none), start }.
+    Q_PROPERTY(QVariantMap table READ table NOTIFY formatChanged)
 
 public:
     explicit Editor(QObject *parent = nullptr);
@@ -175,6 +197,22 @@ public:
     Q_INVOKABLE bool copy() const;
     Q_INVOKABLE bool paste();
 
+    // Tables (tables.cpp). Those that move the cursor say where to: {
+    // start, end }, or nothing when there was nothing to do.
+    QVariantList tableCells() const { return m_tableCells; }
+    QVariantMap table() const;
+    Q_INVOKABLE QVariantMap insertTable();
+    Q_INVOKABLE QVariantMap setTableSize(int rows, int columns);
+    Q_INVOKABLE QVariantMap mergeCells();
+    Q_INVOKABLE QVariantMap splitCells();
+    Q_INVOKABLE void setCellAlignment(const QString &across);
+    Q_INVOKABLE void setCellUpright(const QString &upright);
+    Q_INVOKABLE void setCellBorder(qreal width);
+    Q_INVOKABLE void setCellBorderColor(const QString &name);
+    Q_INVOKABLE void setCellFill(const QString &name);
+    Q_INVOKABLE QVariantMap tableKey(const QString &key);
+    Q_INVOKABLE void setColumnWidth(int tableAt, int column, qreal width, bool more = false);
+
     // An attachment's size in the text, and the attachment drawn.
     QSizeF intrinsicSize(QTextDocument *document, int position, const QTextFormat &format) override;
     void drawObject(QPainter *painter, const QRectF &rect, QTextDocument *document, int position, const QTextFormat &format) override;
@@ -228,8 +266,22 @@ Q_SIGNALS:
     void formatChanged();
     void pagesChanged();
     void pasteableChanged();
+    void tablesChanged();
+
+private Q_SLOTS:
+    void selectionDrawn();
 
 private:
+    struct Chosen {
+        QTextTable *table = nullptr;
+        int row = 0, column = 0, rows = 0, columns = 0;
+        bool range = false;
+    };
+    Chosen chosen() const;
+    void changeCells(const std::function<void(QTextCharFormat &)> &change);
+    void layTables();
+    bool tidyTables(const std::function<void()> &before);
+
     QTextDocument *text_() const;
     QTextCharFormat charFormat() const;
     QTextBlockFormat blockFormat() const;
@@ -284,4 +336,10 @@ private:
     // well, so that writing gives back exactly what was read.
     QHash<QRgb, QRgb> m_trueColors;
     QTimer m_changed;
+    QVariantList m_tableCells;
+    bool m_laying = false;
+    // The TextEdit the document is of, and whether it had a selection when
+    // it last drew one (kit/tableredraw.h).
+    QPointer<QObject> m_textEdit;
+    bool m_selected = false;
 };

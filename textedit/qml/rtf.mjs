@@ -18,7 +18,12 @@
 //                 color, background,            "#rrggbb" or "" for none
 //                 script,                       "", "super" or "sub"
 //                 attachment, width, height,    a file beside the text
-//                 link } ]                      an address its text leads to
+//                 link } ],                     an address its text leads to
+//       cell: { table, row, column,            in a table: which (from 1), where
+//               rows, columns,                 how many it takes up (merged)
+//               width,                         of its text, points; 0: its share
+//               border, borderColor, fill,     points, "#rrggbb", "" for none
+//               valign }                       "top" "middle" "bottom" "baseline"
 //     } ] }
 //
 // A paragraph always has a run, an empty one when it has no text: it says
@@ -29,10 +34,14 @@
 // the file says (a reader goes by the file, not by these). A link (RTF's
 // HYPERLINK field) is its runs' `link`, the address; its color and
 // underline are the reader's to draw, the runs keep their own. The keys of
-// the last line are only there where they say something. What RTF holds
-// that the model doesn't (pictures inside the file, tables, styles,
-// headers) is left out on reading; a table's cells come through as text
-// with tabs between them.
+// the last line are only there where they say something. A table's cell is
+// its paragraphs, one after another, each with the same `cell` (only
+// paragraphs in a table have one); cells come row by row, and a table is
+// the paragraphs next to each other with one `table`. A cell's padding is
+// Cocoa's, 5 points left and right. What RTF holds that the model doesn't
+// (pictures inside the file, styles, headers, a table inside a table's
+// cell, which comes through as text with tabs between its cells) is left
+// out on reading.
 
 // What stands in the text where an attachment is.
 export const attachmentChar = "\ufffc";
@@ -57,7 +66,7 @@ const skipped = new Set(["stylesheet", "info", "pict", "object", "header", "head
     "listpicture", "pgdsctbl", "pntxta", "pntxtb", "atnid", "atnauthor", "ftnsep", "ftnsepc", "aftnsep", "aftnsepc", "wgrffmtfilter"]);
 
 const symbols = { tab: "\t", line: "\u2028", emdash: "—", endash: "–", emspace: "\u2003", enspace: "\u2002", qmspace: "\u2005",
-                  bullet: "•", lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", cell: "\t", nestcell: "\t" };
+                  bullet: "•", lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", nestcell: "\t" };
 
 const alignments = { ql: "left", qc: "center", qr: "right", qj: "justify", qd: "justify" };
 
@@ -104,7 +113,15 @@ export function parse(source, decode) {
     let defaultFont = null;
 
     const freshChar = () => ({ f: null, fs: 24, milli: 0, b: false, i: false, ul: false, strike: false, cf: 0, cb: 0, script: "" });
-    const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, tabs: [], ls: 0, ilvl: 0 });
+    const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, tabs: [], ls: 0, ilvl: 0, intbl: false });
+    // A table as it is read: a row's cells as they are set out before or
+    // after its text (\trowd … \cellx), the cell being set out and which
+    // of its edges; the paragraphs of the cell being read, the cells of
+    // the row, the rows so far.
+    const freshCell = () => ({ valign: "top", fill: "", w: 0, fts: 0, x: 0, edges: {}, mgf: false, mrg: false, vmgf: false, vmrg: false });
+    let rowDef = null, cellDef = freshCell(), edge = null;
+    let cellParas = [], rowCells = [], tableRows = [];
+    let tables = 0, cocoa = false;
     // (`field`: the field a group is part of, its instruction as it is read;
     // `link`: the address its result's text leads to.)
     let state = { dest: "", char: freshChar(), para: freshPara(), uc: 1, field: null, link: "" };
@@ -250,6 +267,75 @@ export function parse(source, decode) {
             return /decimal|octal|hex/.test(named) ? "decimal" : /alpha/.test(named) ? "lower-alpha" : /roman/.test(named) ? "lower-roman" : "disc";
         return numberFormats[level?.nfc] ?? "disc";
     }
+    // The rows read so far are a table: each cell's paragraphs get its
+    // place and look. A cell merged into the one before it (\clmrg) or
+    // above it (\clvmrg) is that one grown, and holds nothing of its own.
+    function endTable() {
+        if (rowCells.length > 0)
+            endRow();
+        const rows = tableRows, stray = cellParas;
+        tableRows = [];
+        cellParas = [];
+        if (rows.length > 0) {
+            const table = ++tables;
+            const above = [];
+            rows.forEach((row, r) => {
+                let last = null, from = row.def ? row.def.left : 0;
+                row.cells.forEach((paras, c) => {
+                    const def = (row.def && row.def.cells[c]) || freshCell();
+                    const left = from;
+                    from = def.x || from;
+                    const said = paras.filter(p => p.runs.some(run => run.text !== ""));
+                    if (def.mrg && last) {
+                        if (last.cell.row === r)
+                            last.cell.columns = c - last.cell.column + 1;
+                        above[c] = last.cell.rows > 1 || last.vmgf ? last : null;
+                        last.paras = last.paras.concat(said);
+                        return;
+                    }
+                    if (def.vmrg && above[c]) {
+                        last = above[c];
+                        last.cell.rows = r - last.cell.row + 1;
+                        last.paras = last.paras.concat(said);
+                        return;
+                    }
+                    const widths = Object.keys(def.edges).map(k => def.edges[k].w);
+                    const border = widths.length > 0 ? Math.max.apply(null, widths) / 20 : 0;
+                    const colored = ["t", "l", "b", "r"].map(k => def.edges[k]).find(e => e && e.w > 0 && e.color);
+                    // Its text's width: Cocoa says it (in twentieths of a
+                    // point) or leaves it to be shared out; anyone else's
+                    // cells end where \cellx says.
+                    const width = def.fts === 3 && def.w > 0 ? def.w / 20
+                        : cocoa || !def.x ? 0 : Math.max(1, (def.x - left) / 20 - 10 - border);
+                    last = { cell: { table, row: r, column: c, rows: 1, columns: 1, width, border, borderColor: colored ? colored.color : "#000000",
+                                     fill: def.fill, valign: def.valign }, paras, vmgf: def.vmgf };
+                    above[c] = def.vmgf ? last : null;
+                    read.push(last);
+                    if (!def.mgf && !def.vmgf)
+                        last = null;
+                });
+            });
+        }
+        for (const one of read) {
+            for (const paragraph of one.paras) {
+                paragraph.cell = Object.assign({}, one.cell);
+                paragraphs.push(paragraph);
+            }
+        }
+        read = [];
+        // (Text said to be in a table that no cell ended.)
+        for (const paragraph of stray)
+            if (paragraph.runs.some(run => run.text !== ""))
+                paragraphs.push(paragraph);
+    }
+    let read = [];
+    function endRow() {
+        if (rowCells.length === 0)
+            return;
+        tableRows.push({ def: rowDef ? { left: rowDef.left, cells: rowDef.cells.slice() } : null, cells: rowCells });
+        rowCells = [];
+    }
+    const inTable = () => tableRows.length > 0 || rowCells.length > 0 || cellParas.length > 0;
     function endParagraph() {
         flush();
         const p = state.para;
@@ -269,8 +355,53 @@ export function parse(source, decode) {
             made.first = 0;
             made.tabs = [];
         }
-        paragraphs.push(made);
         runs = [];
+        if (p.intbl) {
+            cellParas.push(made);
+            return;
+        }
+        endTable();
+        paragraphs.push(made);
+    }
+    // A word that sets out a row's cells; false for any other.
+    function tableWord(name, value) {
+        const def = cellDef;
+        switch (name) {
+        case "trowd": rowDef = { left: 0, cells: [] }; cellDef = freshCell(); edge = null; return true;
+        case "trleft": if (rowDef) rowDef.left = value; return true;
+        case "clvertalt": def.valign = "top"; return true;
+        case "clvertalc": def.valign = "middle"; return true;
+        case "clvertalb": def.valign = "bottom"; return true;
+        case "clvertalbase": def.valign = "baseline"; return true;
+        case "clcbpat": def.fill = colors[value] ?? ""; return true;
+        case "clshdrawnil": def.fill = ""; return true;
+        case "clwWidth": def.w = value; return true;
+        case "clftsWidth": def.fts = value; return true;
+        case "clmgf": def.mgf = true; return true;
+        case "clmrg": def.mrg = true; return true;
+        case "clvmgf": def.vmgf = true; return true;
+        case "clvmrg": def.vmrg = true; return true;
+        case "clbrdrt": case "clbrdrl": case "clbrdrb": case "clbrdrr":
+            edge = def.edges[name[6]] = { w: 0, color: "" };
+            return true;
+        // (A row's own edges, a paragraph's: not a cell's.)
+        case "trbrdrt": case "trbrdrl": case "trbrdrb": case "trbrdrr": case "trbrdrh": case "trbrdrv":
+        case "brdrt": case "brdrl": case "brdrb": case "brdrr": case "brdrbtw": case "box":
+            edge = null;
+            return true;
+        case "brdrw": if (edge) edge.w = value; return true;
+        case "brdrcf": if (edge) edge.color = colors[value] ?? ""; return true;
+        case "brdrnil": case "brdrnone": if (edge) edge.w = 0; return true;
+        case "cellx":
+            if (rowDef) {
+                def.x = value;
+                rowDef.cells.push(def);
+            }
+            cellDef = freshCell();
+            edge = null;
+            return true;
+        }
+        return false;
     }
     function word(name, value, given) {
         const dest = state.dest;
@@ -370,8 +501,29 @@ export function parse(source, decode) {
 
         const c = state.char, p = state.para;
         const on = !given || value !== 0;
+        if (tableWord(name, value))
+            return;
         switch (name) {
-        case "par": case "sect": case "page": case "row": case "nestrow": endParagraph(); break;
+        case "par": case "sect": case "page": case "nestrow": endParagraph(); break;
+        // A cell ends, with its last paragraph; a row ends.
+        case "cell":
+            if (!p.intbl && !inTable()) {
+                emit("\t");
+                break;
+            }
+            p.intbl = true;
+            endParagraph();
+            rowCells.push(cellParas);
+            cellParas = [];
+            break;
+        case "row":
+            flush();
+            if (runs.length > 0)
+                endParagraph();
+            endRow();
+            break;
+        case "intbl": p.intbl = true; break;
+        case "cocoartf": cocoa = true; break;
         case "pard": state.para = freshPara(); break;
         case "plain": state.char = Object.assign(freshChar(), { f: c.f }); break;
         case "ansicpg": codepage = value; break;
@@ -427,8 +579,14 @@ export function parse(source, decode) {
         finished = true;
         flush();
         const ended = runs.length === 0;
+        // (A text that ends with a table has no paragraph after it.)
+        if (ended && inTable() && cellParas.length === 0) {
+            endTable();
+            return;
+        }
         endParagraph();
-        if (ended && paragraphs.length > 1)
+        endTable();
+        if (ended && paragraphs.length > 1 && !paragraphs[paragraphs.length - 1].cell)
             paragraphs[paragraphs.length - 1].list = null;
     }
 
@@ -665,8 +823,10 @@ export function write(model) {
     let para = "";
     let char = null;
     const counters = {};
-    model.paragraphs.forEach((paragraph, index) => {
-        let settings = "\\pard";
+    // A paragraph's words; `cell`: in a table, "first" for the paragraph a
+    // cell begins with (Cocoa sets its paragraph out anew for each).
+    const writeParagraph = (paragraph, cell) => {
+        let settings = cell ? "\\pard\\intbl\\itap1" : "\\pard";
         let item = "";
         if (paragraph.list) {
             const at = listIndex(paragraph.list.id), depth = paragraph.list.level;
@@ -695,7 +855,7 @@ export function write(model) {
             settings += `\\sl${Math.round(paragraph.spacing * 240)}\\slmult1`;
         settings += { center: "\\qc", right: "\\qr", justify: "\\qj" }[paragraph.align] ?? "\\pardirnatural";
         settings += "\\partightenfactor0";
-        if (settings !== para) {
+        if (settings !== para || cell === "first") {
             body += settings + "\n";
             para = settings;
         }
@@ -756,9 +916,77 @@ export function write(model) {
             body += escaped(run.text.split(attachmentChar).join(""));
         }
         endLink();
-        if (index < model.paragraphs.length - 1)
-            body += "\\\n";
-    });
+    };
+    // A table, as Cocoa writes one: each row set out cell by cell (how it
+    // is aligned upright, its fill, its text's width where it has one, its
+    // four edges, Cocoa's padding), then the cells' text. A cell merged
+    // into another is set out too, and empty.
+    const writeTable = (list) => {
+        const cells = [];
+        for (const paragraph of list) {
+            const last = cells[cells.length - 1];
+            if (last && last.cell.row === paragraph.cell.row && last.cell.column === paragraph.cell.column)
+                last.paras.push(paragraph);
+            else
+                cells.push({ cell: paragraph.cell, paras: [paragraph] });
+        }
+        const tall = (cell) => Math.max(1, cell.rows || 1), wide = (cell) => Math.max(1, cell.columns || 1);
+        const rows = Math.max.apply(null, cells.map(one => one.cell.row + tall(one.cell)));
+        const columns = Math.max.apply(null, cells.map(one => one.cell.column + wide(one.cell)));
+        const at = (r, c) => cells.find(one => r >= one.cell.row && r < one.cell.row + tall(one.cell)
+                                               && c >= one.cell.column && c < one.cell.column + wide(one.cell));
+        for (let r = 0; r < rows; ++r) {
+            body += "\n\\itap1\\trowd \\taflags1 \\trgaph108\\trleft-108 "
+                + (r === 0 ? "\\trbrdrt\\brdrnil \\trbrdrl\\brdrnil" : "\\trbrdrl\\brdrnil \\trbrdrt\\brdrnil") + " \\trbrdrr\\brdrnil \n";
+            for (let c = 0; c < columns; ++c) {
+                const cell = (at(r, c) || { cell: { row: r, column: c, valign: "middle" } }).cell;
+                let out = "";
+                if (wide(cell) > 1)
+                    out += cell.column === c ? "\\clmgf " : "\\clmrg ";
+                if (tall(cell) > 1)
+                    out += cell.row === r ? "\\clvmgf " : "\\clvmrg ";
+                out += { top: "\\clvertalt", bottom: "\\clvertalb", baseline: "\\clvertalt\\clvertalbase" }[cell.valign] ?? "\\clvertalc";
+                const fill = colorIndex(cell.fill);
+                out += fill ? ` \\clcbpat${fill}` : " \\clshdrawnil";
+                if (cell.width > 0)
+                    out += ` \\clwWidth${twips(cell.width)}\\clftsWidth3`;
+                const edge = cell.border > 0 ? `\\brdrs\\brdrw${twips(cell.border)}\\brdrcf${colorIndex(cell.borderColor || "#000000")}` : "\\brdrnil";
+                for (const side of ["t", "l", "b", "r"])
+                    out += ` \\clbrdr${side}${edge}`;
+                body += out + ` \\clpadl100 \\clpadr100 \\gaph\\cellx${Math.round(8640 / columns * (c + 1))}\n`;
+            }
+            for (let c = 0; c < columns; ++c) {
+                const one = at(r, c);
+                if (one && one.cell.row === r && one.cell.column === c) {
+                    one.paras.forEach((paragraph, i) => {
+                        writeParagraph(paragraph, i === 0 ? "first" : "more");
+                        if (i < one.paras.length - 1)
+                            body += "\\\n";
+                    });
+                    body += "\\cell ";
+                } else {
+                    para = "\\pard\\intbl\\itap1";
+                    body += para + "\\cell ";
+                }
+                body += c < columns - 1 ? "\n" : r < rows - 1 ? "\\row\n" : "\\lastrow\\row\n";
+            }
+        }
+    };
+    const all = model.paragraphs;
+    for (let index = 0; index < all.length;) {
+        const paragraph = all[index];
+        if (!paragraph.cell) {
+            writeParagraph(paragraph, "");
+            if (++index < all.length)
+                body += "\\\n";
+            continue;
+        }
+        let end = index;
+        while (end < all.length && all[end].cell && all[end].cell.table === paragraph.cell.table)
+            ++end;
+        writeTable(all.slice(index, end));
+        index = end;
+    }
 
     const part = (color, at) => parseInt(color.slice(1 + 2 * at, 3 + 2 * at), 16);
     let out = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n\\cocoatextscaling0\\cocoaplatform0";

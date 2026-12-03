@@ -112,6 +112,8 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.rich ? "Make Plain Text" : "Make Rich Text"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.doc.act("toggleRich", bar.doc.toggleRich) }
         Platform.MenuItem { text: bar.doc.paged ? "Wrap to Window" : "Wrap to Page"; shortcut: "Ctrl+Shift+W"; onTriggered: bar.doc.act("wrap", () => bar.doc.paged = !bar.doc.paged) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Table…"; enabled: bar.rich; onTriggered: bar.doc.showTable() }
     }
     // A Mac's TextEdit has View between Format and Window; of what it holds
     // only full screen is here (the green light and ⌃⌘F do the same).

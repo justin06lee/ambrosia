@@ -1,4 +1,5 @@
 #include "editor.h"
+#include "../../kit/tableredraw.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QBuffer>
@@ -203,8 +204,16 @@ void Editor::setDocument(QQuickTextDocument *document)
         return;
     if (m_connected)
         m_connected->disconnect(this);
+    if (m_textEdit)
+        m_textEdit->disconnect(this);
     m_document = document;
     m_connected = text_();
+    // (kit/tableredraw.h: whenever the TextEdit draws its selection.)
+    m_textEdit = kitTextEditOf(document);
+    if (m_textEdit) {
+        connect(m_textEdit, SIGNAL(selectedTextChanged()), this, SLOT(selectionDrawn()));
+        connect(m_textEdit, SIGNAL(cursorPositionChanged()), this, SLOT(selectionDrawn()));
+    }
     m_pendingAt = -1;
     if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
@@ -261,6 +270,7 @@ void Editor::setLinkColor(const QColor &color)
     document->setUndoRedoEnabled(true);
     document->setModified(modified);
     m_loading = false;
+    kitRedrawTables(document);
 }
 
 void Editor::setAttachments(const QString &directory)
@@ -269,6 +279,11 @@ void Editor::setAttachments(const QString &directory)
         return;
     m_attachments = directory;
     Q_EMIT attachmentsChanged();
+}
+
+void Editor::selectionDrawn()
+{
+    kitRedrawSelection(m_textEdit, text_(), &m_selected);
 }
 
 void Editor::moved()
@@ -389,6 +404,7 @@ void Editor::contentsChanged(int position, int removed, int added)
 {
     if (m_loading)
         return;
+    kitRedrawTables(text_());
     if (m_pendingAt >= 0 && added > 0 && position == m_pendingAt) {
         m_typed = m_pending;
         m_typedAt = m_pendingAt;
@@ -599,6 +615,7 @@ void Editor::settle()
         cursor.endEditBlock();
     }
     m_loading = false;
+    kitRedrawTables(document);
     remark();
     m_changed.start();
     m_told.start();
@@ -690,6 +707,7 @@ void Editor::changeChars(const std::function<void(Marks &)> &change)
             m_loading = true;
             QTextCursor(block).setBlockCharFormat(m_pending);
             m_loading = false;
+            kitRedrawTables(document);
         }
         m_changed.start();
         return;
@@ -1200,6 +1218,7 @@ void Editor::setParagraphs(const QVariantList &paragraphs)
     document->setUndoRedoEnabled(true);
     document->setModified(false);
     m_loading = false;
+    kitRedrawTables(document);
     remark();
     m_changed.start();
 }

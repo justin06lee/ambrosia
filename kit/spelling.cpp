@@ -250,8 +250,9 @@ void Spelling::place()
             const int until = qMin(within + range.length, line.textStart() + line.textLength());
             const qreal from = line.cursorToX(within);
             const qreal to = line.cursorToX(until);
-            // (The document's layout keeps each block's own at its place.)
-            const QPointF origin = block.layout()->position();
+            // (Where the document's layout has the block: inside a
+            // table its own layout only knows its place in the cell.)
+            const QPointF origin = m_document->documentLayout()->blockBoundingRect(block).topLeft();
             m_spots.append({origin.x() + qMin(from, to), origin.y() + line.y() + line.ascent(), qAbs(to - from)});
         }
     }

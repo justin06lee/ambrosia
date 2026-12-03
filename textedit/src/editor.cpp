@@ -1,5 +1,7 @@
 #include "editor.h"
 #include "attachments.h"
+#include "tables.h"
+#include "../../kit/tableredraw.h"
 
 #include <QAbstractTextDocumentLayout>
 #include <QClipboard>
@@ -8,6 +10,8 @@
 #include <QLocale>
 #include <QPageLayout>
 #include <QPageSize>
+#include <QPainter>
+#include <QPen>
 #include <QPdfWriter>
 #include <QScreen>
 #include <QTextBlock>
@@ -15,7 +19,9 @@
 #include <QTextDocument>
 #include <QTextFrame>
 #include <QTextList>
+#include <QTextTable>
 
+#include <algorithm>
 #include <memory>
 
 namespace
@@ -341,6 +347,7 @@ void Editor::recolor(bool dark)
     document->setUndoRedoEnabled(true);
     document->setModified(modified);
     m_loading = false;
+    kitRedrawTables(document);
     m_trueColors = trueColors;
 }
 
@@ -366,8 +373,16 @@ void Editor::setDocument(QQuickTextDocument *document)
         return;
     if (m_connected)
         m_connected->disconnect(this);
+    if (m_textEdit)
+        m_textEdit->disconnect(this);
     m_document = document;
     m_connected = text_();
+    // (kit/tableredraw.h: whenever the TextEdit draws its selection.)
+    m_textEdit = kitTextEditOf(document);
+    if (m_textEdit) {
+        connect(m_textEdit, SIGNAL(selectedTextChanged()), this, SLOT(selectionDrawn()));
+        connect(m_textEdit, SIGNAL(cursorPositionChanged()), this, SLOT(selectionDrawn()));
+    }
     m_pendingAt = -1;
     if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
@@ -381,7 +396,11 @@ void Editor::setDocument(QQuickTextDocument *document)
         connect(m_connected->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged, this, [this] {
             if (m_pageHeight > 0)
                 QMetaObject::invokeMethod(this, &Editor::page, Qt::QueuedConnection);
+            layTables();
         });
+        // Where the tables' cells are, and their text put where it
+        // stands upright, after every layout (which this ends).
+        connect(m_connected->documentLayout(), &QAbstractTextDocumentLayout::update, this, &Editor::layTables);
         page();
     }
     Q_EMIT documentChanged();
@@ -443,6 +462,11 @@ void Editor::page()
     }
     m_paging = false;
     Q_EMIT pagesChanged();
+}
+
+void Editor::selectionDrawn()
+{
+    kitRedrawSelection(m_textEdit, text_(), &m_selected);
 }
 
 void Editor::moved()
@@ -529,6 +553,7 @@ void Editor::contentsChanged(int position, int, int added)
 {
     if (m_loading)
         return;
+    kitRedrawTables(text_());
     if (m_pendingAt >= 0 && added > 0 && position == m_pendingAt) {
         m_typed = m_pending;
         m_typedAt = m_pendingAt;
@@ -615,9 +640,14 @@ void Editor::settle()
         cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
         cursor.setCharFormat(piece.format);
     }
+    // An empty paragraph beside a table keeps its line (tables.cpp).
+    tidyTables(join);
     if (joined)
         cursor.endEditBlock();
     m_loading = false;
+    if (joined)
+        kitRedrawTables(document);
+    layTables();
     // (What leaveLink chose while the typed character still had the
     // link's format is looked at again now that it has its own.)
     if (m_pendingAt >= 0 && typedAt >= 0) {
@@ -732,6 +762,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
             m_loading = true;
             QTextCursor(block).setBlockCharFormat(own);
             m_loading = false;
+            kitRedrawTables(document);
         }
         m_changed.start();
         return;
@@ -1103,8 +1134,12 @@ QVariantMap Editor::model() const
         }
         return run;
     };
+    QHash<const QTextTable *, int> tables;
     for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
         const QTextBlockFormat format = block.blockFormat();
+        // (Not the empty paragraphs Qt keeps beside a table.)
+        if (Tables::isHelper(block))
+            continue;
         QVariantMap paragraph{
             {QStringLiteral("align"), alignmentName(format.alignment())},
             {QStringLiteral("left"), format.leftMargin()},
@@ -1172,6 +1207,23 @@ QVariantMap Editor::model() const
         if (runs.isEmpty())
             runs << trueRun(runOf(QString(), Links::own(block.charFormat()), document));
         paragraph[QStringLiteral("runs")] = runs;
+        // In a table: which, and its cell's place and looks.
+        if (const QTextTable *table = Tables::at(document, block.position())) {
+            const QTextTableCell cell = table->cellAt(block.position());
+            const QTextCharFormat own = cell.format();
+            if (!tables.contains(table))
+                tables.insert(table, tables.size() + 1);
+            paragraph[QStringLiteral("cell")] = QVariantMap{
+                {QStringLiteral("table"), tables.value(table)},
+                {QStringLiteral("row"), cell.row()}, {QStringLiteral("column"), cell.column()},
+                {QStringLiteral("rows"), cell.rowSpan()}, {QStringLiteral("columns"), cell.columnSpan()},
+                {QStringLiteral("width"), own.doubleProperty(Tables::Width)},
+                {QStringLiteral("border"), own.doubleProperty(Tables::Border)},
+                {QStringLiteral("borderColor"), own.colorProperty(Tables::BorderColor).name()},
+                {QStringLiteral("fill"), own.hasProperty(Tables::Fill) ? own.colorProperty(Tables::Fill).name() : QString()},
+                {QStringLiteral("valign"), Tables::uprightName(own.intProperty(Tables::Valign))},
+            };
+        }
         paragraphs << paragraph;
     }
     return {{QStringLiteral("paragraphs"), paragraphs}};
@@ -1191,10 +1243,11 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
     QTextCursor cursor(document);
     cursor.beginEditBlock();
     QHash<QPair<int, int>, QPointer<QTextList>> lists;
-    bool first = true;
-    const QVariantList paragraphs = model.value(QStringLiteral("paragraphs")).toList();
-    for (const QVariant &entry : paragraphs) {
-        const QVariantMap paragraph = entry.toMap();
+    // A paragraph put where a cursor is: in the paragraph it is in
+    // (`fresh`), or in a new one after it.
+    // (`cell`: it is a table cell's first, whose character format is the
+    // cell's own: tables.h.)
+    const auto put = [&](QTextCursor &cursor, const QVariantMap &paragraph, bool fresh, QTextTableCell *cell = nullptr) {
         QTextBlockFormat format;
         format.setAlignment(alignmentOf(paragraph.value(QStringLiteral("align")).toString()));
         format.setLeftMargin(paragraph.value(QStringLiteral("left")).toDouble());
@@ -1209,13 +1262,17 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
         // see settle().)
         QTextCharFormat opening = runs.isEmpty() ? QTextCharFormat() : dressed(formatOf(runs.first().toMap()));
         opening.clearProperty(QTextFormat::BackgroundBrush);
-        if (first) {
+        if (cell) {
+            cursor.setBlockFormat(format);
+            QTextCharFormat both = cell->format();
+            both.merge(opening);
+            cell->setFormat(both);
+        } else if (fresh) {
             cursor.setBlockFormat(format);
             cursor.setBlockCharFormat(opening);
         } else {
             cursor.insertBlock(format, opening);
         }
-        first = false;
         for (const QVariant &item : runs) {
             const QVariantMap run = item.toMap();
             const QTextCharFormat shown = Links::made(dressed(formatOf(run)), run.value(QStringLiteral("link")).toString(), m_dark);
@@ -1251,11 +1308,83 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
                 into = cursor.createList(listFormat);
             }
         }
+    };
+    const auto helper = [](QTextCursor at) {
+        QTextBlockFormat format = at.blockFormat();
+        format.setProperty(Tables::Helper, true);
+        at.setBlockFormat(format);
+    };
+    // `first`: the paragraph the cursor is in is still to be used (the
+    // document's first, or the one Qt keeps after a table).
+    bool first = true;
+    const QVariantList paragraphs = model.value(QStringLiteral("paragraphs")).toList();
+    for (int index = 0; index < paragraphs.size();) {
+        const QVariantMap paragraph = paragraphs.at(index).toMap();
+        const QVariantMap cell = paragraph.value(QStringLiteral("cell")).toMap();
+        if (cell.isEmpty()) {
+            put(cursor, paragraph, first);
+            first = false;
+            ++index;
+            continue;
+        }
+        // A table: its paragraphs are the ones next to each other that
+        // say the same table. It goes after the paragraph before it; the
+        // one Qt has before a table that begins the text, or between two
+        // tables, isn't the text's.
+        int end = index, rows = 1, columns = 1;
+        for (; end < paragraphs.size(); ++end) {
+            const QVariantMap in = paragraphs.at(end).toMap().value(QStringLiteral("cell")).toMap();
+            if (in.isEmpty() || in.value(QStringLiteral("table")) != cell.value(QStringLiteral("table")))
+                break;
+            rows = qMax(rows, in.value(QStringLiteral("row")).toInt() + qMax(1, in.value(QStringLiteral("rows")).toInt()));
+            columns = qMax(columns, in.value(QStringLiteral("column")).toInt() + qMax(1, in.value(QStringLiteral("columns")).toInt()));
+        }
+        if (first)
+            helper(cursor);
+        rows = qMin(rows, 1000);
+        columns = qMin(columns, 60);
+        QTextTable *table = cursor.insertTable(rows, columns);
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < columns; ++c)
+                table->cellAt(r, c).setFormat(Tables::dressed(table->cellAt(r, c).format(), 0, QColor(), QColor(), Tables::Top, 0));
+        }
+        QTextTableCell into;
+        QTextCursor in(document);
+        for (; index < end; ++index) {
+            const QVariantMap one = paragraphs.at(index).toMap();
+            const QVariantMap its = one.value(QStringLiteral("cell")).toMap();
+            const int r = its.value(QStringLiteral("row")).toInt(), c = its.value(QStringLiteral("column")).toInt();
+            if (r < 0 || c < 0 || r >= rows || c >= columns)
+                continue;
+            const QTextTableCell at = table->cellAt(r, c);
+            const bool opens = at != into;
+            if (opens) {
+                const int tall = qBound(1, its.value(QStringLiteral("rows")).toInt(), rows - r);
+                const int wide = qBound(1, its.value(QStringLiteral("columns")).toInt(), columns - c);
+                if (tall > 1 || wide > 1)
+                    table->mergeCells(r, c, tall, wide);
+                into = table->cellAt(r, c);
+                const QString fill = its.value(QStringLiteral("fill")).toString();
+                into.setFormat(Tables::dressed(into.format(), its.value(QStringLiteral("border")).toDouble(), QColor(its.value(QStringLiteral("borderColor")).toString()),
+                                               fill.isEmpty() ? QColor() : QColor(fill), Tables::uprightOf(its.value(QStringLiteral("valign")).toString()),
+                                               its.value(QStringLiteral("width")).toDouble()));
+                in = into.firstCursorPosition();
+            }
+            put(in, one, opens, opens ? &into : nullptr);
+        }
+        Tables::shape(table, Tables::room(document));
+        cursor.setPosition(table->lastPosition() + 1);
+        first = true;
     }
+    // (The paragraph Qt keeps after a table the text ends with.)
+    if (first && !paragraphs.isEmpty())
+        helper(cursor);
+    tidyTables([] {});
     cursor.endEditBlock();
     document->setUndoRedoEnabled(true);
     document->setModified(false);
     m_loading = false;
+    layTables();
     m_changed.start();
 }
 
@@ -1421,6 +1550,47 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     frame.setBottomMargin(0);
     copy->rootFrame()->setFrameFormat(frame);
     copy->setPageSize(writer.pageLayout().paintRect(QPageLayout::Point).size() * dots / 72);
-    copy->print(&writer);
+    // (Columns that share what the others leave share the paper's width,
+    // not the window's.)
+    const QList<QTextTable *> tables = Tables::all(copy.get());
+    for (QTextTable *table : tables)
+        Tables::shape(table, Tables::room(copy.get()));
+    // Page by page, as QTextDocument::print does for a document that has
+    // its page already, with what Qt doesn't draw of a table: each cell's
+    // fill under the text and its border over it.
+    QPainter painter(&writer);
+    if (!painter.isActive())
+        return false;
+    const QSizeF page = copy->pageSize();
+    painter.scale(writer.width() / page.width(), writer.height() / page.height());
+    const int pages = qMax(1, copy->pageCount());
+    const QList<Tables::Box> boxes = Tables::lay(copy.get(), nullptr);
+    for (int at = 0; at < pages; ++at) {
+        if (at > 0 && !writer.newPage())
+            return false;
+        painter.save();
+        painter.translate(0, -at * page.height());
+        const QRectF view(0, at * page.height(), page.width(), page.height());
+        painter.setClipRect(view);
+        for (const Tables::Box &box : boxes) {
+            if (box.fill.isValid() && box.rect.intersects(view))
+                painter.fillRect(box.rect, box.fill);
+        }
+        QAbstractTextDocumentLayout::PaintContext context;
+        context.clip = view;
+        context.palette.setColor(QPalette::Text, Qt::black);
+        copy->documentLayout()->draw(&painter, context);
+        // (Thin borders first: a thicker one beside lies over them.)
+        QList<Tables::Box> edged = boxes;
+        std::stable_sort(edged.begin(), edged.end(), [](const Tables::Box &a, const Tables::Box &b) { return a.border < b.border; });
+        for (const Tables::Box &box : std::as_const(edged)) {
+            if (box.border <= 0 || !box.rect.adjusted(-box.border, -box.border, box.border, box.border).intersects(view))
+                continue;
+            painter.setPen(QPen(box.borderColor, box.border, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawRect(box.rect);
+        }
+        painter.restore();
+    }
     return true;
 }

@@ -21,4 +21,10 @@ var glyphs = {
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
+    // The Table panel's four ways a cell's text stands upright: against
+    // the line it goes to, an arrow.
+    uprightTop: { stroke: "M5 4.5h14M12 20V9M8 12.5l4-4 4 4", width: 1.8 },
+    uprightBaseline: { stroke: "M5 4.5h14M5 8h14M12 20v-8M8 15.5l4-4 4 4", width: 1.8 },
+    uprightMiddle: { stroke: "M5 12h14M12 3v5.5M9.2 6l2.8 2.8L14.8 6M12 21v-5.5M9.2 18l2.8-2.8 2.8 2.8", width: 1.8 },
+    uprightBottom: { stroke: "M5 19.5h14M12 4v11M8 11.5l4 4 4-4", width: 1.8 },
 };

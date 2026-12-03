@@ -149,6 +149,26 @@ Window {
         if (rich)
             Colors.show(colorNow(), applyColor, win);
     }
+    // Format ▸ Table…: the Table panel, and where the selection is in no
+    // table, one put in for it (two rows of three, as a Mac's).
+    function showTable() {
+        if (!rich || !edit)
+            return;
+        if (hands.table.rows === undefined)
+            tableGo(hands.insertTable());
+        tablePanel.active = true;
+        tablePanel.item.show();
+        tablePanel.item.raise();
+        tablePanel.item.requestActivate();
+    }
+    // Where a change to a table leaves the cursor.
+    function tableGo(to) {
+        if (!edit || !to || to.start === undefined)
+            return;
+        edit.cursorPosition = to.start;
+        if (to.end !== to.start)
+            edit.select(to.start, to.end);
+    }
     // (Not while a choice from a panel is on its way in: the panel knows.)
     function tellPanels() {
         if (!rich || !active)
@@ -573,6 +593,7 @@ Window {
         viewTop: flick.contentY - holder.y
         viewBottom: flick.contentY - holder.y + flick.height
         laid: win.laid
+        cells: true
     }
     Editor {
         id: hands
@@ -582,6 +603,16 @@ Window {
         selectionStart: win.edit?.selectionStart ?? 0
         selectionEnd: win.edit?.selectionEnd ?? 0
         onFormatChanged: win.tellPanels()
+        onTablesChanged: win.laid += 1
+    }
+    Loader {
+        id: tablePanel
+        active: false
+        sourceComponent: TablePanel {
+            doc: win
+            editor: hands
+            transientParent: win
+        }
     }
 
     Component.onCompleted: {
@@ -676,7 +707,11 @@ Window {
                 }
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && bare && !(event.modifiers & Qt.ShiftModifier))
                     event.accepted = hands.returnInList();
-                else if (event.key === Qt.Key_Tab && bare)
+                else if ((event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) && bare && hands.table.rows !== undefined) {
+                    // In a table: to the next cell, or the one before.
+                    win.tableGo(hands.tableKey(event.key === Qt.Key_Tab ? "tab" : "backtab"));
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Tab && bare)
                     event.accepted = hands.indentList(1);
                 else if (event.key === Qt.Key_Backtab && bare)
                     event.accepted = hands.indentList(-1);
@@ -799,6 +834,25 @@ Window {
                     }
                 }
 
+                // A table's cells, of which the text's own drawing shows
+                // nothing: each one's fill, under the selection.
+                Item {
+                    id: tables
+                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                    readonly property var cells: win.rich && holder.item ? hands.tableCells : []
+                    Repeater {
+                        model: tables.cells.filter(cell => cell.fill !== undefined)
+                        Rectangle {
+                            required property var modelData
+                            x: modelData.x
+                            y: modelData.y
+                            width: modelData.width
+                            height: modelData.height
+                            color: modelData.fill
+                        }
+                    }
+                }
                 Item {
                     x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
                     y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
@@ -811,6 +865,28 @@ Window {
                             width: modelData.width
                             height: modelData.height
                             color: win.looksActive ? Look.selection : Look.selectionInactive
+                        }
+                    }
+                }
+                // Each cell's border, half of it either side of the line
+                // between two cells (a thicker one lies over its
+                // neighbors'), in the document's own color whatever the
+                // appearance, as a Mac draws them.
+                Item {
+                    x: tables.x
+                    y: tables.y
+                    Repeater {
+                        model: tables.cells.filter(cell => cell.border > 0).sort((a, b) => a.border - b.border)
+                        Rectangle {
+                            required property var modelData
+                            readonly property real out: modelData.border / 2
+                            x: Math.round(modelData.x - out)
+                            y: Math.round(modelData.y - out)
+                            width: Math.round(modelData.x + modelData.width + out) - x
+                            height: Math.round(modelData.y + modelData.height + out) - y
+                            color: "transparent"
+                            border.width: modelData.border
+                            border.color: modelData.borderColor
                         }
                     }
                 }
@@ -936,14 +1012,46 @@ Window {
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     hoverEnabled: win.rich
                     property string over: ""
+                    // The line right of a table's column under the
+                    // pointer: dragged, it makes the column's text as
+                    // wide as it is taken ({ table, column, text }).
+                    property var line: null
+                    property var dragged: null
+                    function lineAt(mouse) {
+                        if (!win.rich || !win.edit)
+                            return null;
+                        const px = mouse.x - win.edit.leftPadding - win.edit.textMargin, py = mouse.y - win.edit.topPadding - win.edit.textMargin;
+                        for (const cell of hands.tableCells) {
+                            if (cell.columns === 1 && Math.abs(px - cell.x - cell.width) <= 3 && py >= cell.y && py <= cell.y + cell.height)
+                                return { table: cell.table, column: cell.column, text: cell.width - 10 - cell.border };
+                        }
+                        return null;
+                    }
                     function look(mouse) {
                         over = win.linkUnder(pointer, mouse.x, mouse.y);
+                        line = over === "" ? lineAt(mouse) : null;
                     }
-                    cursorShape: over !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
-                    onPositionChanged: (mouse) => look(mouse)
-                    onExited: over = ""
+                    cursorShape: dragged || line ? Qt.SplitHCursor : over !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
+                    onPositionChanged: (mouse) => {
+                        if (dragged) {
+                            // (One step to undo, however far it goes.)
+                            hands.setColumnWidth(dragged.table, dragged.column, Math.max(8, dragged.text + mouse.x - dragged.from), dragged.moved);
+                            dragged.moved = true;
+                        } else {
+                            look(mouse);
+                        }
+                    }
+                    onReleased: dragged = null
+                    onExited: {
+                        over = "";
+                        line = null;
+                    }
                     onPressed: (mouse) => {
                         look(mouse);
+                        if (mouse.button === Qt.LeftButton && line && mouse.modifiers === Qt.NoModifier) {
+                            dragged = { table: line.table, column: line.column, text: line.text, from: mouse.x, moved: false };
+                            return;
+                        }
                         // (With Shift or Command held it is a click in the
                         // text, to select with.)
                         if (mouse.button === Qt.LeftButton && (over === "" || mouse.modifiers !== Qt.NoModifier))
@@ -989,6 +1097,21 @@ Window {
                     radius: 1
                     color: Theme.accent.bg
                     visible: win.edit && win.edit.activeFocus && win.edit.selectionStart === win.edit.selectionEnd
+                    // (The TextEdit puts it where the cursor is when the
+                    // cursor moves; text that moves under a cursor that
+                    // doesn't, a table's above it or a cell's own upright,
+                    // takes it along here.)
+                    Connections {
+                        target: win
+                        function onLaidChanged() {
+                            if (!win.edit)
+                                return;
+                            const at = win.edit.cursorRectangle;
+                            point.x = at.x;
+                            point.y = at.y;
+                            point.height = at.height;
+                        }
+                    }
                     SequentialAnimation on opacity {
                         running: point.visible
                         loops: Animation.Infinite
