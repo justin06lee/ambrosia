@@ -17,8 +17,10 @@
 #include <QPaintDevice>
 #include <QPdfDocument>
 #include <QPainter>
+#include <QProcess>
 #include <QRandomGenerator>
 #include <QSet>
+#include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
@@ -362,6 +364,35 @@ QVariantList Editor::attachmentsIn(int start, int end) const
         }
     }
     return found;
+}
+
+// Two clicks on a file in the text open it, as on a Mac. What opens is a
+// copy under the file's name, in a folder of the program's that goes
+// when it quits: the document may not have been saved anywhere yet.
+bool Editor::openAttachment(int at) const
+{
+    QTextDocument *document = text_();
+    if (!document || at < 0 || at >= document->characterCount() - 1)
+        return false;
+    QTextCursor cursor(document);
+    cursor.setPosition(at + 1);
+    const QTextCharFormat format = cursor.charFormat();
+    const QString id = Attachments::idOf(format);
+    const Attachments::Kept *kept = Attachments::is(format) ? Attachments::kept(id) : nullptr;
+    if (!kept)
+        return false;
+    static QTemporaryDir folder;
+    const QString name = names().value(id, Attachments::nameOf(format));
+    const QString inside = folder.path() + QLatin1Char('/') + id.left(12);
+    if (!folder.isValid() || name.isEmpty() || !QDir().mkpath(inside))
+        return false;
+    QFile file(inside + QLatin1Char('/') + name);
+    if (!file.exists()) {
+        if (!file.open(QIODevice::WriteOnly) || file.write(kept->bytes) != kept->bytes.size())
+            return false;
+        file.close();
+    }
+    return QProcess::startDetached(QStringLiteral("xdg-open"), {file.fileName()});
 }
 
 QHash<QString, QString> Editor::names() const

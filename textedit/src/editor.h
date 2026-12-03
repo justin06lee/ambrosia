@@ -152,6 +152,9 @@ public:
     // left of one that begins a line not set at the left, which the
     // text's own drawing wrongly colors when it is selected.
     Q_INVOKABLE QVariantList attachmentsIn(int start, int end) const;
+    // The attachment at a place opened by whatever the system has for
+    // its kind (a copy of it: the document may be nowhere yet).
+    Q_INVOKABLE bool openAttachment(int at) const;
     // Links. A stretch of text may lead to an address (RTF's HYPERLINK
     // field): it shows in a Mac's link color, underlined, whatever its
     // characters' own color and underline, which are kept and saved; what

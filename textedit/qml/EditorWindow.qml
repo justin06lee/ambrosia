@@ -410,6 +410,15 @@ Window {
             alert.ask(done === 0 ? "None of the items could be attached." : "Some of the items could not be attached.", "",
                       [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
     }
+    // Two clicks on a file in the text open it (a place in the TextEdit).
+    function openAttachmentAt(x, y) {
+        if (!rich || !edit)
+            return;
+        const px = x - edit.leftPadding - edit.textMargin, py = y - edit.topPadding - edit.textMargin;
+        const one = attached.all.find(a => px >= a.x && px < a.x + a.width && py >= a.y && py < a.y + a.height);
+        if (one)
+            hands.openAttachment(one.at);
+    }
     property Connections chooser: Connections {
         target: App
         function onAttachmentsChosen(files, asker) {
@@ -644,6 +653,10 @@ Window {
             onContentSizeChanged: win.laid += 1
             onWidthChanged: win.laid += 1
             onTextChanged: win.laid += 1
+            TapHandler {
+                acceptedButtons: Qt.LeftButton
+                onDoubleTapped: (point) => win.openAttachmentAt(point.position.x, point.position.y)
+            }
             Keys.onPressed: (event) => {
                 // A list's keys: Return in an empty item ends the list,
                 // Tab and Shift-Tab move an item a level.
