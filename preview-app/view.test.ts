@@ -36,6 +36,32 @@ test("pages lie one under another, a turned one on its side", () => {
     expect(View.layout([], {}, 1, 10).height).toBe(0);
 });
 
+test("two pages to a row, and a row alone", () => {
+    const sizes = [{ width: 600, height: 800 }, { width: 600, height: 800 }, { width: 600, height: 400 }, { width: 300, height: 800 }, { width: 600, height: 800 }];
+    const one = View.layout(sizes.slice(0, 2), {}, 1, 10);
+    expect(one.lefts).toEqual([0, 0]);
+    const two = View.layout(sizes, {}, 1, 10, 2);
+    expect(two.width).toBe(1210);
+    expect(two.tops).toEqual([0, 0, 1010, 810, 1620]);
+    // The second row is narrower (600 + 10 + 300) and sits in the middle;
+    // the last page keeps the left place of a full row.
+    expect(two.lefts).toEqual([0, 610, 150, 760, 0]);
+    expect(two.height).toBe(2420);
+    const alone = View.layout(sizes, {}, 1, 10, 2, 1);
+    expect(alone.width).toBe(910);
+    expect(alone.height).toBe(800);
+    expect(alone.tops[2]).toBe(200);
+    expect(alone.lefts.slice(2, 4)).toEqual([0, 610]);
+    const single = View.layout(sizes, {}, 0.5, 10, 1, 2);
+    expect(single.width).toBe(300);
+    expect(single.height).toBe(200);
+    expect(View.rowCount(5, 2)).toBe(3);
+    expect(View.rowCount(5, 1)).toBe(5);
+    expect(View.rowSize(sizes, {}, 2, 2)).toEqual({ width: 900, height: 800 });
+    expect(View.rowSize(sizes, {}, 2, 4)).toEqual({ width: 1200, height: 800 });
+    expect(View.rowSize(sizes, { 2: 1 }, 1, 2)).toEqual({ width: 400, height: 600 });
+});
+
 test("the page at a height", () => {
     const tops = [0, 802, 1604];
     expect(View.pageAt(tops, 0)).toBe(0);

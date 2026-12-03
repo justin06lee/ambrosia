@@ -9,6 +9,8 @@ import "view.mjs" as View
 // continuous scroll: 10 apart, each drawn only while it is near the view
 // and redrawn sharp a moment after the zoom settles. A drag over a page
 // selects its text; what the toolbar's search found is marked on the pages.
+// View ▸ Single Page and Two Pages show one page or two side by side at
+// a time: scrolling past its end turns to the next.
 Item {
     id: view
 
@@ -27,10 +29,33 @@ Item {
     property var turns: ({})
     readonly property real least: 0.1
     readonly property real most: 8
-    readonly property var plan: View.layout(doc.pageSizes, turns, zoom, Look.pageGap)
+    // "continuous", "single" or "two" (View's three): every page down
+    // the view, or one row of them at a time, a page or two across.
+    property string mode: "continuous"
+    readonly property bool paged: mode !== "continuous"
+    readonly property int across: mode === "two" ? 2 : 1
+    // The row that shows while paged, and how many there are.
+    property int row: 0
+    readonly property int rows: View.rowCount(doc.pageCount, across)
+    readonly property var plan: View.layout(doc.pageSizes, turns, zoom, Look.pageGap, across, paged ? row : -1)
     readonly property int pageCount: doc.pageCount
-    // The page across the middle of the view.
-    readonly property int currentPage: View.pageAt(plan.tops, flick.contentY - pages.y + flick.height / 2)
+    // The page across the middle of the view; the row's first while paged.
+    readonly property int currentPage: paged ? Math.max(0, Math.min(pageCount - 1, row * across))
+                                             : View.pageAt(plan.tops, flick.contentY - pages.y + flick.height / 2)
+    // The pages in view while paged: [first, last].
+    readonly property var shownPages: [currentPage, Math.min(pageCount - 1, currentPage + across - 1)]
+    function setMode(next) {
+        if (next === mode)
+            return;
+        const page = currentPage;
+        mode = next;
+        row = Math.floor(page / across);
+        // A page or two at a time show whole; every page down the view,
+        // as wide as the view.
+        fitting = paged ? "page" : "width";
+        refit();
+        goToPage(page);
+    }
 
     // The text selected: on one page, or all of every page.
     property int selectedPage: -1
@@ -53,13 +78,14 @@ Item {
         return most;
     }
     function fitted() {
+        const between = (across - 1) * Look.pageGap;
         if (fitting === "width") {
-            const across = widest();
-            return across > 0 ? (flick.width - Look.pagesBeside) / across : zoom;
+            const wide = widest() * across;
+            return wide > 0 ? (flick.width - Look.pagesBeside - between) / wide : zoom;
         }
         if (fitting === "page" && doc.pageSizes.length > 0) {
-            const size = View.turned(doc.pageSizes[currentPage], turns[currentPage] ?? 0);
-            return View.fit(size.width, size.height, flick.width, flick.height);
+            const size = View.rowSize(doc.pageSizes, turns, across, currentPage - currentPage % across);
+            return View.fit(size.width, size.height, flick.width - between, flick.height);
         }
         return zoom;
     }
@@ -110,6 +136,11 @@ Item {
     function goToPage(page, y) {
         if (page < 0 || page >= pageCount)
             return;
+        if (paged) {
+            row = Math.floor(page / across);
+            if (fitting === "page")
+                refit();
+        }
         flick.contentY = View.clamp(pages.y + plan.tops[page] + (y ?? 0) * zoom, 0, Math.max(0, flick.contentHeight - flick.height));
     }
     // A jump (a link, the table of contents, Go to Page…) remembers where
@@ -122,25 +153,37 @@ Item {
     function jump(page, y) {
         if (page < 0 || page >= pageCount)
             return;
-        cameFrom = cameFrom.concat([flick.contentY]);
+        cameFrom = cameFrom.concat([here()]);
         wentTo = [];
         goToPage(page, y);
+    }
+    // A place to come back to: the row (while paged) and how far down.
+    function here() {
+        return { row: row, y: flick.contentY };
+    }
+    function goBackTo(place) {
+        if (paged) {
+            row = Math.max(0, Math.min(rows - 1, place.row));
+            if (fitting === "page")
+                refit();
+        }
+        flick.contentY = View.clamp(place.y, 0, Math.max(0, flick.contentHeight - flick.height));
     }
     function back() {
         if (!canGoBack)
             return;
         const places = cameFrom.slice(), to = places.pop();
-        wentTo = wentTo.concat([flick.contentY]);
+        wentTo = wentTo.concat([here()]);
         cameFrom = places;
-        flick.contentY = View.clamp(to, 0, Math.max(0, flick.contentHeight - flick.height));
+        goBackTo(to);
     }
     function forward() {
         if (!canGoForward)
             return;
         const places = wentTo.slice(), to = places.pop();
-        cameFrom = cameFrom.concat([flick.contentY]);
+        cameFrom = cameFrom.concat([here()]);
         wentTo = places;
-        flick.contentY = View.clamp(to, 0, Math.max(0, flick.contentHeight - flick.height));
+        goBackTo(to);
     }
     // A link clicked: to its place in the document, or out to what opens
     // its address.
@@ -170,8 +213,84 @@ Item {
     }
 
     function scroll(dx, dy) {
+        const end = Math.max(0, flick.contentHeight - flick.height);
+        // Paged, a step past the row's end turns to the next.
+        if (paged && dy > 0 && flick.contentY >= end - 0.5 && turn(1))
+            return;
+        if (paged && dy < 0 && flick.contentY <= 0.5 && turn(-1))
+            return;
         flick.contentX = View.clamp(flick.contentX + dx, 0, Math.max(0, flick.contentWidth - flick.width));
-        flick.contentY = View.clamp(flick.contentY + dy, 0, Math.max(0, flick.contentHeight - flick.height));
+        flick.contentY = View.clamp(flick.contentY + dy, 0, end);
+    }
+    // To the next row (1) at its top or the one before (-1) at its foot.
+    // False at the document's ends.
+    function turn(direction) {
+        if (!paged || row + direction < 0 || row + direction >= rows)
+            return false;
+        row += direction;
+        if (fitting === "page")
+            refit();
+        flick.contentY = direction > 0 ? 0 : Math.max(0, flick.contentHeight - flick.height);
+        return true;
+    }
+    // Two fingers pulling the row past its end (../kit/scrolling.h lets
+    // it give like rubber) turn it, once a pull: the kit is told to let
+    // go, and the row that comes lies at its top or foot at once.
+    property bool pulledOver: false
+    function pulled() {
+        if (!paged || pulledOver)
+            return;
+        const over = flick.contentY - Math.max(0, flick.contentHeight - flick.height);
+        const direction = over > 36 ? 1 : flick.contentY < -36 ? -1 : 0;
+        if (direction === 0 || row + direction < 0 || row + direction >= rows)
+            return;
+        pulledOver = true;
+        lifted.restart();
+        flick.letGo = true;
+        turn(direction);
+    }
+    // What the kit's scrolling doesn't move turns rows too: a mouse's
+    // wheel at a row's end (a notch has no phase and is Qt's to scroll
+    // by), and two fingers on a row that fits the view whole (nothing to
+    // scroll, so the kit leaves it): a push of 60 turns once, and the
+    // next turn waits for the fingers to lift.
+    property real pushed: 0
+    property bool pushedOver: false
+    function wheeled(event) {
+        const end = Math.max(0, flick.contentHeight - flick.height);
+        if (event.phase === Qt.NoScrollPhase) {
+            if (event.angleDelta.y < 0 && flick.contentY >= end - 0.5)
+                turn(1);
+            else if (event.angleDelta.y > 0 && flick.contentY <= 0.5)
+                turn(-1);
+            return;
+        }
+        if (event.phase === Qt.ScrollEnd) {
+            pushed = 0;
+            pushedOver = false;
+            pulledOver = false;
+            return;
+        }
+        lifted.restart();
+        if (pulledOver || end > 0.5)
+            return;
+        if (Math.abs(event.pixelDelta.y) < Math.abs(event.pixelDelta.x))
+            return;
+        pushed += event.pixelDelta.y;
+        if (!pushedOver && Math.abs(pushed) > 60) {
+            pushedOver = true;
+            turn(pushed < 0 ? 1 : -1);
+        }
+    }
+    // (Should the fingers' lifting go unheard.)
+    Timer {
+        id: lifted
+        interval: 400
+        onTriggered: {
+            view.pushed = 0;
+            view.pushedOver = false;
+            view.pulledOver = false;
+        }
     }
     function arrow(dx, dy) {
         scroll(dx * 40, dy * 40);
@@ -180,9 +299,13 @@ Item {
         scroll(0, direction * Math.max(40, flick.height - 40));
     }
     function toStart() {
+        if (paged)
+            goToPage(0);
         flick.contentY = 0;
     }
     function toEnd() {
+        if (paged)
+            goToPage(pageCount - 1);
         flick.contentY = Math.max(0, flick.contentHeight - flick.height);
     }
 
@@ -216,6 +339,11 @@ Item {
         if (at.page === undefined)
             return;
         const turned = (turns[at.page] ?? 0) !== 0;
+        if (paged) {
+            row = Math.floor(at.page / across);
+            if (fitting === "page")
+                refit();
+        }
         flick.contentY = View.clamp(pages.y + plan.tops[at.page] + (turned ? 0 : at.y * zoom) - flick.height / 3, 0, Math.max(0, flick.contentHeight - flick.height));
     }
     function findNext(direction) {
@@ -256,6 +384,7 @@ Item {
         target: view.doc
         function onLoaded() {
             view.turns = ({});
+            view.row = 0;
             view.clearSelection();
             Qt.callLater(view.refit);
         }
@@ -269,6 +398,18 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         acceptedButtons: Qt.NoButton // the mouse selects text; it doesn't drag the pages
         clip: true
+        // Set true to have the trackpad's scrolling let go of it
+        // (../kit/scrolling.h).
+        property bool letGo: false
+        onContentYChanged: view.pulled()
+        // What the kit's scrolling leaves alone (wheeled, above).
+        WheelHandler {
+            enabled: view.paged
+            target: null
+            blocking: false
+            acceptedDevices: PointerDevice.AllDevices
+            onWheel: (event) => view.wheeled(event)
+        }
 
         Controls.ScrollBar.vertical: ScrollThumb {}
         Controls.ScrollBar.horizontal: ScrollThumb {}
@@ -297,9 +438,11 @@ Item {
                     readonly property int quarter: view.turns[index] ?? 0
                     readonly property bool sideways: quarter % 2 !== 0
                     // Near enough the view to be worth drawing.
-                    readonly property bool near: y + height > flick.contentY - pages.y - 900 && y < flick.contentY - pages.y + flick.height + 900
+                    readonly property bool shown: !view.paged || Math.floor(index / view.across) === view.row
+                    readonly property bool near: shown && y + height > flick.contentY - pages.y - 900 && y < flick.contentY - pages.y + flick.height + 900
 
-                    x: Math.round((pages.width - width) / 2)
+                    visible: shown
+                    x: view.plan.lefts[index] ?? 0
                     y: view.plan.tops[index] ?? 0
                     // A page on its side is as much wider than tall by an
                     // even count, so that turned about its middle its

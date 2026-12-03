@@ -1491,6 +1491,16 @@ package repo below), and they carry `shell/` and `session/` as they are.
     has to use the value (`revision >= 0 ? … : …`): a bare read in a
     statement is dropped by qmlcachegen's compiled bindings (seen: the
     title's Edited never came until a turn changed something else).
+    A change to `kit/scrolling.h` can't be tried in an app's dev build
+    as it is: the installed widget style (`ambrosia.so`) puts its own
+    older copy in first ("whoever asks first"). Run the dev build with
+    `-style fusion` (a QML app looks the same) and its own copy runs.
+    Round 97: a Flickable sets `property bool letGo` true to make the
+    kit drop the fingers' gesture after moving itself (Preview's page
+    turn); the kit ignores a Flickable with nothing to scroll, and a
+    `WheelHandler { blocking: false }` on it still hears those wheel
+    events, phases and all (handlers come before the item the kit
+    filters).
     Preview's inspector (round 96, `InspectorWindow.qml`) is a child
     window of its document's (`transientParent`), named `inspector` for
     its place: a window whose height the QML decides and KWin also

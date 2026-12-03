@@ -42,6 +42,11 @@
 // of text) can't be pulled past its end, but it glides: see
 // KitWidgetScrolling below.
 //
+// A Flickable that moves itself somewhere else under the fingers (Preview
+// turning to the next page when one is pulled past its end) sets a
+// `letGo` property of its own true: the fingers and any glide are done
+// with it, where it now lies, until they come down again.
+//
 // AMBROSIA_SCROLLING=trace in the environment writes what it does to the
 // log (which list took the fingers, the speed they left at, where the
 // list was every tenth of a second after), for a look without a hand on a
@@ -177,6 +182,8 @@ protected:
             stop();
             return;
         }
+        if (dropped())
+            return;
         bool moving = false;
         for (Axis *axis : {&m_x, &m_y}) {
             if (!axis->on || axis->mode == Axis::Still)
@@ -324,6 +331,9 @@ private:
         m_owner = list;
         m_window = m_into;
         m_seeking = false;
+        // (An asking left over from fingers that lifted first.)
+        if (list->property("letGo").toBool())
+            list->setProperty("letGo", false);
         if (m_trace) {
             const Span span = spanOf(list, true);
             qInfo("scrolling: took %s at %.0f in %.0f to %.0f, %.0f high", list->metaObject()->className(), placeOf(list, true), span.low, span.high,
@@ -339,8 +349,22 @@ private:
         show(true);
     }
 
+    // The list asked to be let go of (`letGo`): left where it put itself.
+    bool dropped()
+    {
+        if (!m_owner || !m_owner->property("letGo").toBool())
+            return false;
+        m_owner->setProperty("letGo", false);
+        if (m_trace)
+            qInfo("scrolling: let go of by the list itself at %.0f, %.0f", placeOf(m_owner, false), placeOf(m_owner, true));
+        done();
+        return true;
+    }
+
     void follow(const QWheelEvent *wheel)
     {
+        if (dropped())
+            return;
         const QPoint moved = wheel->pixelDelta();
         if (m_y.on) {
             m_y.raw -= moved.y();

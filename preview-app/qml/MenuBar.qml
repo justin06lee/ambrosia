@@ -61,6 +61,12 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Thumbnails"; shortcut: "Ctrl+Alt+2"; checkable: true; checked: bar.preview.sidebarMode === "thumbnails"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("sidebarThumbnails", () => bar.preview.sidebarMode = "thumbnails") }
         Platform.MenuItem { text: "Table of Contents"; shortcut: "Ctrl+Alt+3"; checkable: true; checked: bar.preview.sidebarMode === "outline"; enabled: bar.preview.hasOutline; onTriggered: bar.preview.act("sidebarOutline", () => bar.preview.sidebarMode = "outline") }
         Platform.MenuSeparator {}
+        // How a PDF's pages are laid: every page down the view, or one
+        // or two at a time.
+        Platform.MenuItem { text: "Continuous Scroll"; shortcut: "Ctrl+1"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "continuous"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("continuous", () => bar.view.setMode("continuous")) }
+        Platform.MenuItem { text: "Single Page"; shortcut: "Ctrl+2"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "single"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("single", () => bar.view.setMode("single")) }
+        Platform.MenuItem { text: "Two Pages"; shortcut: "Ctrl+3"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "two"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("two", () => bar.view.setMode("two")) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Actual Size"; shortcut: "Ctrl+0"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("actualSize", () => bar.view.actualSize()) }
         Platform.MenuItem { text: "Zoom to Fit"; shortcut: "Ctrl+9"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomToFit", () => bar.view.zoomToFit()) }
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomIn", () => bar.view.zoomIn()) }
