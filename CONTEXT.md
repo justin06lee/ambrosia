@@ -1318,6 +1318,25 @@ package repo below), and they carry `shell/` and `session/` as they are.
     is behind them. `--show sda1`, `--all` and
     `--sheet erase|firstaid|info|image|rename` choose what a grab shows. In the VM a test disk is a file: `truncate
     -s 300M x.img`, then `ambrosia-disk-utility x.img`.
+  - **Preview's Markup** (round 100): marks are plain objects kept by
+    the picture view (`ImageView.marksBy`, by the picture's place in the
+    window), drawn over the picture by `MarkupLayer.qml` from
+    `markup.mjs`'s SVG paths, and only drawn into the picture
+    (`ImageView.burn` → `App::draw`) when something must read it whole:
+    Save, Copy, Export, Print, a turn, a crop, a flip, a new size. A
+    burn is an Undo step of its own that gives the marks back as marks.
+    `App::draw` and `markup.mjs` draw the same shapes twice (QPainter
+    and Shape): change the one, change the other (the arrow's head and
+    the sketch's midpoint curve above all). A mark's weight and its
+    words' size are the picture's pixels; the bar's are the screen's,
+    multiplied by `unit` (a screen pixel in the picture's at the zoom
+    it was made at). In QML an id named `layer` or `palette` is never
+    reached from inside an Item or a Popup: they have properties of
+    those names (`sheet`, `swatches` here). Annotate's rows have no
+    keys: Meta+Ctrl+R is Spectacle's Record Window and Meta+Ctrl+A
+    KWin's Activate Window Demanding Attention, and the ⌃⌘ layer of
+    keyd passes only the combinations it names
+    (`packaging/keyd/command-control`). Not done: marks on a PDF.
   - **Notes** (`notes/`, 2026-11-28) is one window and one process
     (`org.ambrosia.notes` on the bus; a second launch brings the first
     forward; `--store DIR` runs one apart on a directory of its own, for

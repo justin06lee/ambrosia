@@ -82,6 +82,10 @@ public:
     Q_INVOKABLE bool crop(const QUrl &file, int quarterTurns, const QRectF &part);
     Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height);
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
+    // Markup's marks drawn into the picture, in order (qml/markup.mjs
+    // says what a mark is and how it is drawn; this draws the same). Words
+    // are set in `family`.
+    Q_INVOKABLE bool draw(const QUrl &file, int quarterTurns, const QVariantList &marks, const QString &family);
     // Whether it has changes that Save would write; what an Image shows
     // it by (read again with `revision`); whether its kind can be changed
     // at all (not a drawing: an SVG stays lines).

@@ -1,0 +1,114 @@
+import { describe, expect, test } from "bun:test";
+import * as Markup from "./qml/markup.mjs";
+
+const style = { color: "#e0312f", width: 3, fill: "", size: 18 };
+
+describe("a new mark", () => {
+    test("stands in the middle of what is seen", () => {
+        expect(Markup.made("line", 200, 100, 120, style)).toEqual({ kind: "line", color: "#e0312f", width: 3, x1: 140, y1: 100, x2: 260, y2: 100 });
+        expect(Markup.made("rect", 200, 100, 120, style)).toEqual({ kind: "rect", color: "#e0312f", width: 3, x: 140, y: 60, w: 120, h: 80, fill: "" });
+        const words = Markup.made("text", 200, 100, 120, style);
+        expect(words.text).toBe("Text");
+        expect([words.x, words.w, words.size]).toEqual([140, 120, 18]);
+    });
+});
+
+describe("what a press lands on", () => {
+    const line = { kind: "line", color: "red", width: 4, x1: 10, y1: 10, x2: 110, y2: 10 };
+    const box = { kind: "rect", color: "red", width: 2, x: 20, y: 40, w: 100, h: 60, fill: "" };
+    const oval = { kind: "oval", color: "red", width: 2, x: 200, y: 40, w: 100, h: 60, fill: "" };
+    const words = { kind: "text", color: "red", width: 0, x: 20, y: 200, w: 80, h: 24, text: "Hi", size: 18 };
+    const sketch = { kind: "sketch", color: "red", width: 2, points: [300, 300, 320, 310, 340, 300] };
+
+    test("a line within its width, and a little more", () => {
+        expect(Markup.on(line, 60, 12, 0)).toBe(true);
+        expect(Markup.on(line, 60, 15, 0)).toBe(false);
+        expect(Markup.on(line, 60, 15, 4)).toBe(true);
+        expect(Markup.on(line, 120, 10, 4)).toBe(false);
+    });
+    test("a box by its edge, or anywhere when filled", () => {
+        expect(Markup.on(box, 20, 70, 2)).toBe(true);
+        expect(Markup.on(box, 70, 70, 2)).toBe(false);
+        expect(Markup.on(Object.assign({}, box, { fill: "blue" }), 70, 70, 2)).toBe(true);
+        expect(Markup.on(box, 140, 70, 2)).toBe(false);
+    });
+    test("an oval by its edge", () => {
+        expect(Markup.on(oval, 200, 70, 2)).toBe(true);
+        expect(Markup.on(oval, 250, 40, 2)).toBe(true);
+        expect(Markup.on(oval, 250, 70, 2)).toBe(false);
+        expect(Markup.on(oval, 202, 42, 2)).toBe(false);
+        expect(Markup.on(Object.assign({}, oval, { fill: "blue" }), 250, 70, 2)).toBe(true);
+    });
+    test("words in their box, a sketch along its line", () => {
+        expect(Markup.on(words, 50, 210, 0)).toBe(true);
+        expect(Markup.on(words, 150, 210, 0)).toBe(false);
+        expect(Markup.on(sketch, 310, 305, 1)).toBe(true);
+        expect(Markup.on(sketch, 320, 290, 1)).toBe(false);
+    });
+    test("the topmost of those under the pointer", () => {
+        const over = Object.assign({}, box, { fill: "blue" });
+        expect(Markup.hit([line, box, over], 20, 70, 2)).toBe(2);
+        expect(Markup.hit([line, box], 60, 10, 2)).toBe(0);
+        expect(Markup.hit([line, box], 400, 400, 2)).toBe(-1);
+    });
+});
+
+describe("moving and reshaping", () => {
+    const line = { kind: "line", color: "red", width: 4, x1: 10, y1: 10, x2: 110, y2: 10 };
+    const box = { kind: "rect", color: "red", width: 2, x: 20, y: 40, w: 100, h: 60, fill: "" };
+    const sketch = { kind: "sketch", color: "red", width: 2, points: [0, 0, 10, 20, 20, 0] };
+    const words = { kind: "text", color: "red", width: 0, x: 20, y: 200, w: 80, h: 24, text: "Hi", size: 18 };
+
+    test("a move takes every point along", () => {
+        expect(Markup.moved(line, 5, -5)).toMatchObject({ x1: 15, y1: 5, x2: 115, y2: 5 });
+        expect(Markup.moved(box, 5, -5)).toMatchObject({ x: 25, y: 35, w: 100, h: 60 });
+        expect(Markup.moved(sketch, 1, 2).points).toEqual([1, 2, 11, 22, 21, 2]);
+        expect(sketch.points).toEqual([0, 0, 10, 20, 20, 0]);
+    });
+    test("a line by its ends", () => {
+        expect(Markup.handles(line).map(h => h.name)).toEqual(["a", "b"]);
+        expect(Markup.resized(line, "b", 50, 60)).toMatchObject({ x1: 10, y1: 10, x2: 50, y2: 60 });
+    });
+    test("a box by its corners and sides, never inside out", () => {
+        expect(Markup.handles(box).length).toBe(8);
+        expect(Markup.resized(box, "se", 150, 120)).toMatchObject({ x: 20, y: 40, w: 130, h: 80 });
+        expect(Markup.resized(box, "n", 0, 20)).toMatchObject({ x: 20, y: 20, w: 100, h: 80 });
+        expect(Markup.resized(box, "w", 500, 0)).toMatchObject({ x: 119, w: 1 });
+    });
+    test("a sketch is stretched with its box", () => {
+        expect(Markup.bounds(sketch)).toEqual({ x: 0, y: 0, w: 20, h: 20 });
+        expect(Markup.resized(sketch, "se", 40, 10).points).toEqual([0, 0, 20, 10, 40, 0]);
+    });
+    test("words by their sides alone", () => {
+        expect(Markup.handles(words).map(h => h.name)).toEqual(["w", "e"]);
+        expect(Markup.resized(words, "e", 200, 999)).toMatchObject({ x: 20, y: 200, w: 180, h: 24 });
+    });
+});
+
+describe("how a mark is drawn", () => {
+    test("paths", () => {
+        expect(Markup.outline({ kind: "line", x1: 1, y1: 2, x2: 3, y2: 4 })).toBe("M1 2L3 4");
+        expect(Markup.outline({ kind: "rect", x: 1, y: 2, w: 10, h: 5 })).toBe("M1 2h10v5h-10z");
+        expect(Markup.outline({ kind: "sketch", points: [0, 0, 10, 10, 20, 0, 30, 10] })).toBe("M0 0Q10 10 15 5Q20 0 25 5L30 10");
+        expect(Markup.outline({ kind: "oval", x: 0, y: 0, w: 20, h: 10 })).toBe("M0 5a10 5 0 1 0 20 0a10 5 0 1 0 -20 0z");
+    });
+    test("an arrow's head ends at the line's end, the line inside it", () => {
+        const arrow = { kind: "arrow", width: 2, x1: 0, y1: 0, x2: 100, y2: 0 };
+        const head = Markup.head(arrow);
+        expect(head.tip).toEqual([100, 0]);
+        expect(head.left[0]).toBeCloseTo(86);
+        expect(head.left[1]).toBeCloseTo(6.3);
+        expect(head.right[1]).toBeCloseTo(-6.3);
+        expect(Markup.outline(arrow)).toBe("M0 0L88.8 0");
+        expect(Markup.headPath(arrow)).toBe("M100 0L86 6.3L86 -6.3z");
+    });
+    test("a sketch's points are thinned, its last kept", () => {
+        expect(Markup.thinned([0, 0, 1, 0, 2, 0, 5, 0, 6, 0, 6.5, 0], 3)).toEqual([0, 0, 5, 0, 6.5, 0]);
+    });
+    test("a look is changed only where the kind has it", () => {
+        const line = { kind: "line", color: "red", width: 2, x1: 0, y1: 0, x2: 1, y2: 1 };
+        expect(Markup.styled(line, "fill", "blue")).toBe(line);
+        expect(Markup.styled(line, "width", 5).width).toBe(5);
+        expect(Markup.styled({ kind: "rect", fill: "" }, "fill", "blue").fill).toBe("blue");
+    });
+});

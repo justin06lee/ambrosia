@@ -31,6 +31,9 @@ QtObject {
     readonly property real titleX: 165.5
     readonly property int titleAfterSidebar: 20
     readonly property real zoomWidth: 110
+    // The Markup toolbar under it, and its capsules (ours, not measured).
+    readonly property int markupBar: 44
+    readonly property int markupControl: 32
     readonly property real searchWidth: 288.5
 
     // The sidebar: 205 wide, flush and full height; thumbnails 159 across

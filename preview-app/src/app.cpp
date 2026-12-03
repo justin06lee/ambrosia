@@ -23,6 +23,7 @@
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPdfWriter>
 #include <QPalette>
 #include <QProcess>
@@ -33,6 +34,7 @@
 #include <QTimer>
 #include <QTransform>
 
+#include <cmath>
 #include <cstdio>
 
 App *App::s_instance = nullptr;
@@ -157,6 +159,82 @@ bool App::flip(const QUrl &file, int quarterTurns, bool sideways)
 {
     return change(file, quarterTurns, [&](const QImage &picture) {
         return picture.transformed(QTransform().scale(sideways ? -1 : 1, sideways ? 1 : -1));
+    });
+}
+
+bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, const QString &family)
+{
+    if (marks.isEmpty())
+        return false;
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        // (A painter needs a picture of whole colors: one of a palette,
+        // or of grays alone, becomes one.)
+        QImage drawn = picture.convertToFormat(picture.hasAlphaChannel() ? QImage::Format_ARGB32_Premultiplied : QImage::Format_RGB32);
+        drawn.setDotsPerMeterX(picture.dotsPerMeterX());
+        drawn.setDotsPerMeterY(picture.dotsPerMeterY());
+        QPainter painter(&drawn);
+        painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
+        for (const QVariant &each : marks) {
+            const QVariantMap mark = each.toMap();
+            const QString kind = mark.value(QStringLiteral("kind")).toString();
+            const QColor color(mark.value(QStringLiteral("color")).toString());
+            const qreal width = mark.value(QStringLiteral("width")).toDouble();
+            const auto number = [&mark](const char *key) { return mark.value(QLatin1String(key)).toDouble(); };
+            painter.setPen(QPen(color, width, Qt::SolidLine, Qt::RoundCap, kind == QLatin1String("rect") ? Qt::MiterJoin : Qt::RoundJoin));
+            painter.setBrush(Qt::NoBrush);
+            if (kind == QLatin1String("line")) {
+                painter.drawLine(QPointF(number("x1"), number("y1")), QPointF(number("x2"), number("y2")));
+            } else if (kind == QLatin1String("arrow")) {
+                // markup.mjs head(): the head as long as four widths and
+                // six more, the line stopping inside it.
+                const QPointF from(number("x1"), number("y1")), tip(number("x2"), number("y2"));
+                const qreal length = qMax(1.0, std::hypot(tip.x() - from.x(), tip.y() - from.y()));
+                const QPointF unit = (tip - from) / length;
+                const qreal reach = qMin(width * 4 + 6, length), half = reach * 0.45;
+                const QPointF back = tip - unit * reach, across(-unit.y(), unit.x());
+                painter.drawLine(from, tip - unit * reach * 0.8);
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(color);
+                painter.drawPolygon(QPolygonF({tip, back + across * half, back - across * half}));
+            } else if (kind == QLatin1String("rect") || kind == QLatin1String("round") || kind == QLatin1String("oval")) {
+                const QRectF box(number("x"), number("y"), number("w"), number("h"));
+                const QString fill = mark.value(QStringLiteral("fill")).toString();
+                if (!fill.isEmpty())
+                    painter.setBrush(QColor(fill));
+                if (kind == QLatin1String("oval")) {
+                    painter.drawEllipse(box);
+                } else if (kind == QLatin1String("round")) {
+                    const qreal radius = qMin(box.width(), box.height()) * 0.2;
+                    painter.drawRoundedRect(box, radius, radius);
+                } else {
+                    painter.drawRect(box);
+                }
+            } else if (kind == QLatin1String("sketch")) {
+                // Through its points' midpoints, as markup.mjs outline().
+                const QVariantList points = mark.value(QStringLiteral("points")).toList();
+                const auto at = [&points](int n) { return QPointF(points.value(2 * n).toDouble(), points.value(2 * n + 1).toDouble()); };
+                const int count = points.size() / 2;
+                if (count < 1)
+                    continue;
+                QPainterPath path(at(0));
+                if (count == 1)
+                    path.lineTo(at(0) + QPointF(0.01, 0));
+                for (int n = 1; n + 1 < count; ++n)
+                    path.quadTo(at(n), (at(n) + at(n + 1)) / 2);
+                if (count > 1)
+                    path.lineTo(at(count - 1));
+                painter.drawPath(path);
+            } else if (kind == QLatin1String("text")) {
+                QFont font(family);
+                font.setPixelSize(qMax(1, qRound(number("size"))));
+                painter.setFont(font);
+                QTextOption wrap;
+                wrap.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+                painter.drawText(QRectF(number("x"), number("y"), number("w"), 1e6), mark.value(QStringLiteral("text")).toString(), wrap);
+            }
+        }
+        painter.end();
+        return drawn;
     });
 }
 

@@ -52,8 +52,9 @@ shown as it is typed, the keyboard throughout. Preview opens pictures and PDFs: 
 or pictures down a sidebar, zoom, turning, a PDF's table of contents, its
 text searched, selected and copied, its links followed, its pages one
 or two at a time or all down the window; a picture is
-cropped to a selection, resized, flipped and saved, and an inspector
-(⌘I) says what a picture or PDF is. TextEdit writes plain text and rich
+cropped to a selection, resized, flipped, marked up (shapes, arrows, a
+sketch by hand, words: ⇧⌘A) and saved, and an inspector (⌘I) says what a
+picture or PDF is. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
 writes too; it and Notes mark misspelled words as they are typed and
 curl typed quotes. Activity Monitor lists every process on five tabs (CPU, Memory,

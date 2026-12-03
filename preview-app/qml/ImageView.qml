@@ -4,6 +4,7 @@ import QtQuick.Shapes
 import Ambrosia
 import Preview
 import "view.mjs" as View
+import "markup.mjs" as Markup
 
 // A picture on the window's ground, in the middle of it. One that was
 // shrunk to fit as it opened keeps fitting as the window is resized, until
@@ -13,6 +14,11 @@ import "view.mjs" as View
 // crawls, eight handles, the part moved by a drag inside it), which Copy
 // copies and Tools ▸ Crop keeps; Crop, Adjust Size and the flips change
 // the picture kept for it in memory (App, edits.h) until it is saved.
+// Markup's marks (markup.mjs; MarkupLayer draws them) lie over the picture
+// as things that can still be chosen, moved, reshaped and deleted, each
+// picture's its own; they are drawn into the picture (`burn`) only when
+// something needs it whole: Save, Copy, Export, Print, a turn, a crop.
+// Undo takes that back too, and the marks are marks again.
 Item {
     id: view
 
@@ -52,7 +58,7 @@ Item {
     property rect selection: Qt.rect(0, 0, 0, 0)
     readonly property bool selected: selection.width >= 1 && selection.height >= 1
     // Something Save would write: a change kept in memory, or a turn.
-    readonly property bool edited: !failed && revision >= 0 && (App.edited(source) || quarter !== 0)
+    readonly property bool edited: !failed && revision >= 0 && (App.edited(source) || quarter !== 0 || marks.length > 0)
     readonly property bool canFind: false
     // A drawing keeps its lines sharp however far it is zoomed.
     readonly property bool drawing: /\.svgz?$/i.test(source.toString())
@@ -126,8 +132,13 @@ Item {
         const mine = (steps[index] ?? []).slice(), last = mine.pop();
         if (!last)
             return;
-        if (last.kind === "change")
+        if (last.kind === "change" || last.kind === "burn")
             App.undo(source);
+        if (last.kind === "marks" || last.kind === "burn") {
+            editing = -1;
+            chosen = -1;
+            setMarksAt(index, last.marks);
+        }
         setTurns(index, last.turns);
         const next = Object.assign({}, steps);
         next[index] = mine;
@@ -140,6 +151,7 @@ Item {
         steps = ({});
     }
     function rotate(direction) {
+        burn(index);
         remember("turn", quarter);
         setTurns(index, (quarter + direction + 4) % 4);
         clearSelection();
@@ -155,16 +167,203 @@ Item {
         Qt.callLater(refit);
     }
     function crop() {
-        if (editable && selected)
-            changed(App.crop(source, quarter, selection), quarter);
+        if (!editable || !selected)
+            return;
+        burn(index);
+        changed(App.crop(source, quarter, selection), quarter);
     }
     function flip(sideways) {
-        if (editable)
-            changed(App.flip(source, quarter, sideways), quarter);
+        if (!editable)
+            return;
+        burn(index);
+        changed(App.flip(source, quarter, sideways), quarter);
     }
     function resize(width, height) {
-        if (editable)
-            changed(App.resize(source, quarter, width, height), quarter);
+        if (!editable)
+            return;
+        burn(index);
+        changed(App.resize(source, quarter, width, height), quarter);
+    }
+
+    // Markup. Each picture's marks, by its place in the window; the one
+    // chosen (-1: none), the words being typed (-1: none), and what a drag
+    // on the picture does: "" selects a part, "sketch" draws.
+    property var marksBy: ({})
+    readonly property var marks: marksBy[index] ?? []
+    property int chosen: -1
+    property int editing: -1
+    property string tool: ""
+    // How a new mark looks: its line's width and its words' size in the
+    // screen's pixels as the picture now shows (`unit` of the picture's
+    // to one of them), so a mark on a large photograph is not a hair.
+    property var style: ({ color: "#e0312f", width: 3, fill: "", size: 18 })
+    readonly property real unit: Math.max(1, Math.round(1 / zoom))
+
+    function setMarksAt(at, next) {
+        const all = Object.assign({}, marksBy);
+        all[at] = next;
+        marksBy = all;
+    }
+    // What the marks were, kept for Undo before they change.
+    function rememberMarks() {
+        const next = Object.assign({}, steps);
+        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks }]);
+        steps = next;
+    }
+    function changeMarks(next) {
+        rememberMarks();
+        setMarksAt(index, next);
+    }
+    function replaceMark(at, mark) {
+        const next = marks.slice();
+        next[at] = mark;
+        setMarksAt(index, next);
+    }
+    // A new shape, or words, in the middle of what is seen of the
+    // picture, a third of it across, chosen (words: ready to be typed).
+    function addMark(kind) {
+        if (!editable)
+            return;
+        window.markupShown = true;
+        endEdit();
+        tool = "";
+        const left = Math.max(0, (flick.contentX - slot.x) / zoom), top = Math.max(0, (flick.contentY - slot.y) / zoom);
+        const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / zoom);
+        const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / zoom);
+        const span = Math.max(8, Math.min(right - left, bottom - top) / 3);
+        const mark = Markup.made(kind, (left + right) / 2, (top + bottom) / 2, span,
+                                 { color: style.color, width: style.width * unit, fill: style.fill, size: style.size * unit });
+        if (kind === "text")
+            mark.h = sheet.heightOf(mark);
+        changeMarks(marks.concat([mark]));
+        chosen = marks.length - 1;
+        clearSelection();
+        if (kind === "text")
+            editMark(chosen);
+    }
+    // A look chosen in the Markup bar: new marks take it, and the chosen
+    // one does now.
+    function setStyle(key, value) {
+        const looks = Object.assign({}, style);
+        looks[key] = value;
+        style = looks;
+        const mark = marks[chosen];
+        if (!mark)
+            return;
+        const made = Markup.styled(mark, key, key === "width" || key === "size" ? value * unit : value);
+        if (made === mark)
+            return;
+        if (made.kind === "text")
+            made.h = sheet.heightOf(made);
+        const next = marks.slice();
+        next[chosen] = made;
+        changeMarks(next);
+    }
+    function deleteMark() {
+        if (chosen < 0 || chosen >= marks.length)
+            return false;
+        const next = marks.slice();
+        next.splice(chosen, 1);
+        editing = -1;
+        chosen = -1;
+        changeMarks(next);
+        return true;
+    }
+    function nudge(dx, dy) {
+        const mark = marks[chosen];
+        if (!mark)
+            return;
+        const next = marks.slice();
+        next[chosen] = Markup.moved(mark, dx, dy);
+        changeMarks(next);
+    }
+    function editMark(at) {
+        if (marks[at]?.kind !== "text")
+            return;
+        chosen = at;
+        editing = at;
+        sheet.entry.text = marks[at].text;
+        sheet.entry.forceActiveFocus();
+        sheet.entry.selectAll();
+    }
+    // The typing is over: the words are the mark's (none: no mark).
+    function endEdit() {
+        if (editing < 0)
+            return;
+        const at = editing, mark = marks[at], text = sheet.entry.text, had = sheet.entry.activeFocus;
+        editing = -1;
+        if (mark && text.trim() === "") {
+            chosen = at;
+            deleteMark();
+        } else if (mark && text !== mark.text) {
+            const made = Object.assign({}, mark);
+            made.text = text;
+            made.h = sheet.heightOf(made);
+            const next = marks.slice();
+            next[at] = made;
+            changeMarks(next);
+        }
+        if (had)
+            window.takeKeys();
+    }
+    // A picture's marks drawn into it (what reads the picture reads them
+    // too); Undo makes them marks again.
+    function burn(at) {
+        if (at === index)
+            endEdit();
+        const mine = marksBy[at] ?? [];
+        if (mine.length === 0)
+            return;
+        const was = turns[at] ?? 0;
+        if (!App.draw(files[at], was, mine, Theme.uiFont))
+            return;
+        const next = Object.assign({}, steps);
+        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine }]);
+        steps = next;
+        setMarksAt(at, []);
+        setTurns(at, 0);
+        if (at === index)
+            chosen = -1;
+    }
+    function burnAll() {
+        for (const key of Object.keys(marksBy))
+            burn(Number(key));
+    }
+    // Revert to Saved: the marks go with the other changes.
+    function dropMarks() {
+        editing = -1;
+        chosen = -1;
+        marksBy = ({});
+    }
+    // The keys while a mark is chosen: Delete removes it, the arrows move
+    // it (ten times as far with Shift), Return types in words, Escape
+    // lets it go (and puts the Sketch tool down). False: not Markup's key.
+    function markKey(event) {
+        if (editing >= 0)
+            return false;
+        if (event.key === Qt.Key_Escape && tool !== "") {
+            tool = "";
+            return true;
+        }
+        if (chosen < 0 || chosen >= marks.length)
+            return false;
+        const far = unit * (event.modifiers & Qt.ShiftModifier ? 10 : 1);
+        switch (event.key) {
+        case Qt.Key_Backspace:
+        case Qt.Key_Delete: deleteMark(); return true;
+        case Qt.Key_Escape: chosen = -1; return true;
+        case Qt.Key_Left: nudge(-far, 0); return true;
+        case Qt.Key_Right: nudge(far, 0); return true;
+        case Qt.Key_Up: nudge(0, -far); return true;
+        case Qt.Key_Down: nudge(0, far); return true;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            if (marks[chosen].kind !== "text")
+                return false;
+            editMark(chosen);
+            return true;
+        }
+        return false;
     }
     function jump(page) {
         goToPage(page);
@@ -212,8 +411,10 @@ Item {
         selection = Qt.rect(0, 0, 0, 0);
     }
     function copy() {
-        if (!failed)
-            App.copyPicture(source, quarter, selected ? selection : Qt.rect(0, 0, 0, 0));
+        if (failed)
+            return;
+        burn(index);
+        App.copyPicture(source, quarter, selected ? selection : Qt.rect(0, 0, 0, 0));
     }
     function findNext(direction) {}
 
@@ -226,6 +427,8 @@ Item {
     onWidthChanged: fresh ? reset() : refit()
     onHeightChanged: fresh ? reset() : refit()
     onSourceChanged: {
+        editing = -1;
+        chosen = -1;
         clearSelection();
         Qt.callLater(reset);
     }
@@ -271,6 +474,38 @@ Item {
                     if (longer > 8192)
                         return Qt.size(Math.round(view.natural.width * 8192 / longer), Math.round(view.natural.height * 8192 / longer));
                     return undefined;
+                }
+            }
+
+            MarkupLayer {
+                id: sheet
+                view: view
+            }
+            // The chosen mark: words in a thin box, and the handles it is
+            // reshaped by, the screen's size at any zoom.
+            Rectangle {
+                readonly property var mark: view.marks[view.chosen] ?? null
+                visible: mark !== null && mark.kind === "text"
+                x: (mark?.x ?? 0) * view.zoom - 3
+                y: (mark?.y ?? 0) * view.zoom - 2
+                width: (mark?.w ?? 0) * view.zoom + 6
+                height: (view.editing >= 0 ? sheet.entry.contentHeight : (mark?.h ?? 0)) * view.zoom + 4
+                color: "transparent"
+                border.width: 1
+                border.color: Theme.accent.bg
+            }
+            Repeater {
+                model: view.editing < 0 && view.marks[view.chosen] ? Markup.handles(view.marks[view.chosen]) : []
+                Rectangle {
+                    required property var modelData
+                    x: modelData.x * view.zoom - width / 2
+                    y: modelData.y * view.zoom - height / 2
+                    width: 9
+                    height: 9
+                    radius: 4.5
+                    color: Theme.accent.bg
+                    border.width: 1
+                    border.color: "white"
                 }
             }
 
@@ -348,6 +583,18 @@ Item {
             property point from
             property rect had
             property point pointer
+            // Markup: the mark under the pointer, the one a drag began on
+            // as it was then, whether the drag has moved it yet, and the
+            // points of a stroke being sketched.
+            property int overMark: -1
+            property var hadMark: null
+            property bool markMoved: false
+            property var strokePoints: []
+
+            // The place in the picture's pixels, outside it too.
+            function raw(x, y) {
+                return Qt.point((x - slot.x) / view.zoom, (y - slot.y) / view.zoom);
+            }
 
             // The place in the picture's pixels, kept inside it.
             function at(x, y) {
@@ -360,6 +607,23 @@ Item {
             function hit(x, y) {
                 if (!view.editable)
                     return "";
+                // Markup first: the Sketch tool draws; a chosen mark's
+                // handles reshape it; a mark is chosen and moved.
+                if (view.tool === "sketch" && view.window.markupShown)
+                    return onPicture(x, y) ? "sketch" : "";
+                if (view.marks.length > 0) {
+                    const mark = view.editing < 0 ? view.marks[view.chosen] : null;
+                    if (mark) {
+                        for (const handle of Markup.handles(mark)) {
+                            if (Math.abs(x - (slot.x + handle.x * view.zoom)) <= 7 && Math.abs(y - (slot.y + handle.y * view.zoom)) <= 7)
+                                return "mark:" + handle.name;
+                        }
+                    }
+                    const place = raw(x, y);
+                    overMark = Markup.hit(view.marks, place.x, place.y, 4 / view.zoom);
+                    if (overMark >= 0)
+                        return "mark";
+                }
                 if (view.selected) {
                     const left = slot.x + marquee.x, top = slot.y + marquee.y;
                     for (const handle of handles) {
@@ -373,6 +637,27 @@ Item {
                 return "new";
             }
             function drag(x, y) {
+                if (doing === "sketch") {
+                    const point = at(x, y);
+                    strokePoints.push(point.x, point.y);
+                    sheet.stroke = { kind: "sketch", color: view.style.color, width: view.style.width * view.unit, points: strokePoints };
+                    return;
+                }
+                if (doing.startsWith("mark")) {
+                    const place = raw(x, y);
+                    const dx = Math.round(place.x - from.x), dy = Math.round(place.y - from.y);
+                    if (!markMoved) {
+                        if (Math.abs(dx) + Math.abs(dy) < 2 / view.zoom)
+                            return;
+                        view.rememberMarks();
+                        markMoved = true;
+                    }
+                    let made = doing === "mark" ? Markup.moved(hadMark, dx, dy) : Markup.resized(hadMark, doing.slice(5), Math.round(place.x), Math.round(place.y));
+                    if (made.kind === "text" && doing !== "mark")
+                        made.h = sheet.heightOf(made);
+                    view.replaceMark(view.chosen, made);
+                    return;
+                }
                 const to = at(x, y);
                 let x1 = had.x, y1 = had.y, x2 = had.x + had.width, y2 = had.y + had.height;
                 if (doing === "new") {
@@ -392,7 +677,11 @@ Item {
             }
 
             cursorShape: {
-                const what = doing !== "" ? doing : over;
+                const which = doing !== "" ? doing : over;
+                if (which === "sketch") return Qt.CrossCursor;
+                if (which === "mark") return pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor;
+                if (which === "mark:a" || which === "mark:b") return Qt.CrossCursor;
+                const what = which.startsWith("mark:") ? which.slice(5) : which;
                 if (what === "new") return pressed || onPicture(pointer.x, pointer.y) ? Qt.CrossCursor : Qt.ArrowCursor;
                 if (what === "move") return pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor;
                 if (what === "n" || what === "s") return Qt.SizeVerCursor;
@@ -404,11 +693,34 @@ Item {
             onPressed: (mouse) => {
                 view.window.takeKeys();
                 doing = hit(mouse.x, mouse.y);
-                from = at(mouse.x, mouse.y);
-                had = view.selection;
                 pointer = Qt.point(mouse.x, mouse.y);
+                if (doing.startsWith("mark")) {
+                    if (doing === "mark")
+                        view.chosen = overMark;
+                    hadMark = view.marks[view.chosen];
+                    markMoved = false;
+                    from = raw(mouse.x, mouse.y);
+                    view.clearSelection();
+                    return;
+                }
+                view.chosen = -1;
+                from = at(mouse.x, mouse.y);
+                if (doing === "sketch") {
+                    strokePoints = [from.x, from.y];
+                    sheet.stroke = { kind: "sketch", color: view.style.color, width: view.style.width * view.unit, points: strokePoints };
+                    view.clearSelection();
+                    return;
+                }
+                had = view.selection;
                 if (doing === "" || doing === "new")
                     view.clearSelection();
+            }
+            // Two clicks on words: they are typed in.
+            onDoubleClicked: (mouse) => {
+                if (hit(mouse.x, mouse.y) === "mark" && view.marks[overMark]?.kind === "text") {
+                    doing = "";
+                    view.editMark(overMark);
+                }
             }
             onPositionChanged: (mouse) => {
                 pointer = Qt.point(mouse.x, mouse.y);
@@ -418,12 +730,23 @@ Item {
                     over = hit(mouse.x, mouse.y);
             }
             onReleased: (mouse) => {
+                if (doing === "sketch") {
+                    // The stroke is a mark like the others, its points
+                    // thinned to what draws the same line.
+                    const points = Markup.thinned(strokePoints, 1.5 * view.unit);
+                    sheet.stroke = null;
+                    strokePoints = [];
+                    view.changeMarks(view.marks.concat([{ kind: "sketch", color: view.style.color, width: view.style.width * view.unit, points: points }]));
+                }
                 if (!view.selected)
                     view.clearSelection();
                 doing = "";
                 over = hit(mouse.x, mouse.y);
             }
-            onCanceled: doing = ""
+            onCanceled: {
+                doing = "";
+                sheet.stroke = null;
+            }
             onExited: over = ""
 
             // How large the part is, by the pointer while it is drawn.
