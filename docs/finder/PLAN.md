@@ -646,6 +646,9 @@ other kinds in r187, 2026-10-22):
   where the file says the page ends (`opendocument()`, round 117: what
   TextEdit and a Mac write carries no saved preview); Quick Look shows
   an office document's page large (`preview` "page");
+  rich text (.rtf, and an .rtfd's `TXT.rtf` with the pictures beside it)
+  as the page a Mac's thumbnail shows, read by TextEdit's rules
+  (`Rtf`, `rich()`, round 118), a Word document's tables as grids;
   Excel's first sheet as Quick Look shows it (the cells across the page,
   no gridlines, bold where the cells are); PowerPoint's first slide with
   its background, shapes, pictures and text, placeholders placed by the
