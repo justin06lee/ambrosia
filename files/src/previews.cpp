@@ -706,6 +706,10 @@ struct WordStyle {
     qreal after = -1;
     int align = -1;
     QString basedOn;
+    // A paragraph style's indent (twips; left unset: -1) and the list it puts its paragraphs in.
+    qreal left = -1, first = 0;
+    QString list;
+    int level = -1;
     // A table style's lines: top, left, bottom, right, between rows, between columns.
     int sides = 0;
     QColor lines[6];
@@ -821,12 +825,126 @@ QHash<QString, WordStyle> wordStyles(const QByteArray &bytes, WordStyle *default
                     style.after = number(attr(xml, u"after"), -1);
                 else if (n == u"jc" && type == u"paragraph")
                     style.align = alignOf(attr(xml, u"val"));
+                else if (n == u"ind" && type == u"paragraph") {
+                    const QString from = attr(xml, u"left").isEmpty() ? attr(xml, u"start") : attr(xml, u"left");
+                    style.left = std::max<qreal>(0, number(from));
+                    style.first = attr(xml, u"hanging").isEmpty() ? number(attr(xml, u"firstLine")) : -number(attr(xml, u"hanging"));
+                } else if (n == u"numId" && type == u"paragraph")
+                    style.list = attr(xml, u"val");
+                else if (n == u"ilvl" && type == u"paragraph")
+                    style.level = attr(xml, u"val").toInt();
                 return false;
             });
             styles.insert(id, style);
         }
     }
     return styles;
+}
+
+// A list's level, as the numbering part sets it out.
+struct WordLevel {
+    QString format = QStringLiteral("decimal"), text;
+    int start = 1;
+    qreal left = -1, first = 0; // twips, as a paragraph's
+};
+
+QString roman(int n);
+
+// The lists by their ids (w:num), each level by its depth: the levels of
+// what the list is made from (w:abstractNum), then what it says over them.
+QHash<QString, QHash<int, WordLevel>> wordLists(const QByteArray &bytes)
+{
+    QHash<QString, QHash<int, WordLevel>> abstracts, lists;
+    auto readLevel = [](QXmlStreamReader &xml, WordLevel &level) {
+        within(xml, [&] {
+            const auto n = xml.name();
+            if (n == u"start")
+                level.start = attr(xml, u"val").toInt();
+            else if (n == u"numFmt")
+                level.format = attr(xml, u"val");
+            else if (n == u"lvlText")
+                level.text = attr(xml, u"val");
+            else if (n == u"ind") {
+                const QString from = attr(xml, u"left").isEmpty() ? attr(xml, u"start") : attr(xml, u"left");
+                level.left = std::max<qreal>(0, number(from));
+                level.first = attr(xml, u"hanging").isEmpty() ? number(attr(xml, u"firstLine")) : -number(attr(xml, u"hanging"));
+            } else if (n == u"rPr") { // (its marker's own look)
+                xml.skipCurrentElement();
+                return true;
+            }
+            return false;
+        });
+    };
+    QXmlStreamReader xml(bytes);
+    while (!xml.atEnd() && !xml.hasError()) {
+        if (xml.readNext() != QXmlStreamReader::StartElement)
+            continue;
+        if (xml.name() == u"abstractNum") {
+            QHash<int, WordLevel> &levels = abstracts[attr(xml, u"abstractNumId")];
+            within(xml, [&] {
+                if (xml.name() != u"lvl")
+                    return false;
+                readLevel(xml, levels[attr(xml, u"ilvl").toInt()]);
+                return true;
+            });
+        } else if (xml.name() == u"num") {
+            QHash<int, WordLevel> &levels = lists[attr(xml, u"numId")];
+            int depth = 0;
+            within(xml, [&] {
+                const auto n = xml.name();
+                if (n == u"abstractNumId") {
+                    levels = abstracts.value(attr(xml, u"val"));
+                } else if (n == u"lvlOverride") {
+                    depth = attr(xml, u"ilvl").toInt();
+                } else if (n == u"startOverride") {
+                    levels[depth].start = attr(xml, u"val").toInt();
+                } else if (n == u"lvl") {
+                    WordLevel level;
+                    readLevel(xml, level);
+                    levels[depth] = level;
+                    return true;
+                }
+                return false;
+            });
+        }
+    }
+    return lists;
+}
+
+// A number as a level writes numbers.
+QString wordNumber(const QString &format, int n)
+{
+    if (format == u"lowerLetter" || format == u"upperLetter") {
+        const QString letters = QString(QChar(u'a' + (std::max(n, 1) - 1) % 26)).repeated(std::min((std::max(n, 1) - 1) / 26 + 1, 8));
+        return format.startsWith(u'u') ? letters.toUpper() : letters;
+    }
+    if (format == u"lowerRoman")
+        return roman(n);
+    if (format == u"upperRoman")
+        return roman(n).toUpper();
+    if (format == u"decimalZero")
+        return QStringLiteral("%1").arg(n, 2, 10, QLatin1Char('0'));
+    return QString::number(n);
+}
+
+// A bullet as it shows: Word's are letters of Symbol and Wingdings, kept
+// where no other font has any.
+QString wordBullet(const QString &text)
+{
+    if (text.isEmpty())
+        return QString(QChar(0x2022));
+    const char16_t c = text.at(0).unicode();
+    if (c == 0xf0a7 || c == 0xa7)
+        return QString(QChar(0x25aa)); // Wingdings' small square
+    if (c == u'o')
+        return QString(QChar(0x25e6)); // Courier New's o: a ring
+    if (c == 0xf0d8)
+        return QString(QChar(0x27a2)); // an arrowhead
+    if (c == 0xf0fc)
+        return QString(QChar(0x2713)); // a check
+    if (c == 0xf0b7 || c == 0xb7 || text.at(0).category() == QChar::Other_PrivateUse)
+        return QString(QChar(0x2022));
+    return text;
 }
 
 Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
@@ -838,7 +956,15 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
     defaults.run.pt = 10; // the spec's, without docDefaults
     defaults.run.bold = 0;
     QString normal;
-    const QHash<QString, WordStyle> styles = wordStyles(entry(root, relsOf(root, main).byType.value(QStringLiteral("styles"))), &defaults, &normal);
+    const Rels rels = relsOf(root, main);
+    const QHash<QString, WordStyle> styles = wordStyles(entry(root, rels.byType.value(QStringLiteral("styles"))), &defaults, &normal);
+    const QHash<QString, QHash<int, WordLevel>> lists = wordLists(entry(root, rels.byType.value(QStringLiteral("numbering"))));
+    // Where each list's counting is, level by level (0: not begun).
+    QHash<QString, QList<int>> counted;
+    // What the paragraph being read says of itself: an indent, a list.
+    bool saidIndent = false;
+    QString listed;
+    int depth = -1, pictures = 0;
 
     // The page and its margins (twips), from the last section's properties.
     auto sectionValue = [&](const char *element, const char *name, double fallback) {
@@ -885,6 +1011,14 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
                 style.after = s.after;
             if (s.align >= 0)
                 style.align = s.align;
+            if (s.left >= 0) {
+                style.left = s.left;
+                style.first = s.first;
+            }
+            if (!s.list.isEmpty())
+                style.list = s.list;
+            if (s.level >= 0)
+                style.level = s.level;
         }
         if (!styles.contains(named)) {
             if (named == u"Title")
@@ -896,6 +1030,42 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
         }
         out.base = style.run;
         out.leading = 1.08;
+        // Its indent: its own, else its list's level's, else its style's.
+        // In a list its marker stands where the first line would begin,
+        // and its words at the indent.
+        const QString list = listed.isEmpty() ? style.list : listed;
+        const int level = std::clamp(depth >= 0 ? depth : style.level, 0, 8);
+        if (!saidIndent && style.left >= 0) {
+            out.left = style.left;
+            out.para.first = style.first;
+        }
+        if (!list.isEmpty() && list != u"0" && lists.contains(list)) {
+            const QHash<int, WordLevel> levels = lists.value(list);
+            const WordLevel here = levels.value(level);
+            if (!saidIndent && here.left >= 0) {
+                out.left = here.left;
+                out.para.first = here.first;
+            }
+            QList<int> &counts = counted[list];
+            counts.resize(9, 0);
+            counts[level] = counts.at(level) > 0 ? counts.at(level) + 1 : std::max(here.start, 0);
+            for (int deeper = level + 1; deeper < 9; ++deeper)
+                counts[deeper] = 0;
+            if (here.format == u"bullet") {
+                out.marker = wordBullet(here.text);
+            } else if (here.format != u"none") {
+                out.marker = here.text;
+                for (int one = 0; one < 9; ++one) {
+                    const WordLevel that = levels.value(one);
+                    out.marker.replace(QLatin1Char('%') + QString::number(one + 1),
+                                       wordNumber(that.format, counts.at(one) > 0 ? counts.at(one) : std::max(that.start, 1)));
+                }
+            }
+            if (!out.marker.isEmpty()) {
+                out.markerLeft = std::max<qreal>(0, out.left + std::min<qreal>(out.para.first, 0));
+                out.para.first = std::max<qreal>(out.para.first, 0);
+            }
+        }
         if (out.para.align < 0)
             out.para.align = style.align;
         if (out.para.after < 0)
@@ -1029,6 +1199,9 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
         } else if (n == u"p") {
             block = Block();
             inPara = true;
+            saidIndent = false;
+            listed.clear();
+            depth = -1;
         } else if (!inPara) {
             continue;
         } else if (n == u"pPr") {
@@ -1046,7 +1219,12 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
                     const QString from = attr(xml, u"left").isEmpty() ? attr(xml, u"start") : attr(xml, u"left");
                     block.left = std::max<qreal>(0, number(from));
                     para.first = attr(xml, u"hanging").isEmpty() ? number(attr(xml, u"firstLine")) : -number(attr(xml, u"hanging"));
-                } else if (m == u"rPr") {
+                    saidIndent = true;
+                } else if (m == u"numId")
+                    listed = attr(xml, u"val");
+                else if (m == u"ilvl")
+                    depth = attr(xml, u"val").toInt();
+                else if (m == u"rPr") {
                     xml.skipCurrentElement();
                     return true;
                 }
@@ -1077,7 +1255,37 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
         } else if (n == u"lastRenderedPageBreak") {
             done = !whole && (count > 0 || !block.para.runs.isEmpty());
             next = done && block.para.runs.isEmpty();
-        } else if (n == u"drawing" || n == u"pict" || n == u"instrText" || n == u"delText" || n == u"footnoteReference") {
+        } else if (n == u"drawing" || n == u"pict") {
+            // A picture, in its line: as large as the document says (EMU,
+            // or an older one's points), else a pixel to 1/96 inch.
+            QString id;
+            QSizeF size;
+            within(xml, [&] {
+                const auto m = xml.name();
+                if (m == u"extent" && !size.isValid())
+                    size = QSizeF(number(attr(xml, u"cx")), number(attr(xml, u"cy"))) / 635;
+                else if (m == u"blip" && id.isEmpty())
+                    id = attr(xml, u"embed");
+                else if (m == u"imagedata" && id.isEmpty())
+                    id = nsAttr(xml, u"id");
+                else if (m == u"shape" && !size.isValid()) {
+                    static const QRegularExpression wide(QStringLiteral("(?:^|;)\\s*width:\\s*([0-9.]+)pt")), tall(QStringLiteral("(?:^|;)\\s*height:\\s*([0-9.]+)pt"));
+                    const QString style = attr(xml, u"style");
+                    const auto w = wide.match(style), h = tall.match(style);
+                    if (w.hasMatch() && h.hasMatch())
+                        size = QSizeF(w.captured(1).toDouble(), h.captured(1).toDouble()) * 20;
+                }
+                return false;
+            });
+            Run piece = run;
+            if (pictures < (whole ? 48 : 8) && rels.byId.contains(id))
+                piece.picture = decode(entry(root, rels.byId.value(id)), 1024);
+            if (!piece.picture.isNull()) {
+                ++pictures;
+                piece.size = size.width() > 0 && size.height() > 0 ? size : QSizeF(piece.picture.size()) * 15;
+                block.para.runs.append(piece);
+            }
+        } else if (n == u"instrText" || n == u"delText" || n == u"footnoteReference") {
             xml.skipCurrentElement();
         }
     }
