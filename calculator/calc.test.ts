@@ -267,3 +267,16 @@ test("Hide Thousands Separator runs the thousands together, in the sum and in th
   expect(Calc.display(sum, { places: 8, grouped: false })).toEqual({ main: "1234567000", top: "1234567×1000" });
   expect(Calc.display(typed("12345"), { places: 8, grouped: false }).main).toBe("12345");
 });
+
+test("money has two places; Convert's other line follows the sum as it stands", () => {
+  expect(Calc.money(0)).toBe("0.00");
+  expect(Calc.money(1234.5)).toBe("1,234.50");
+  expect(Calc.money(2 / 3)).toBe("0.67");
+  expect(Calc.money(-0.001)).toBe("0.00");
+  expect(Calc.money(-12.345)).toBe("−12.35");
+  expect(Calc.valueNow(typed("1234.5"))).toBe(1234.5);
+  expect(Calc.valueNow(typed("1234.5+1"))).toBe(1235.5);
+  expect(Calc.valueNow(typed("1234.5+"))).toBe(1234.5);
+  expect(Calc.valueNow(typed("1234.5+1="))).toBe(1235.5);
+  expect(Calc.valueNow(Calc.start())).toBe(0);
+});

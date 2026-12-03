@@ -20,6 +20,9 @@ Rectangle {
     // `chooseEntry`.
     required property var window
     readonly property var listed: History.rows(window.history, window.now)
+    function written(text) {
+        return window.grouped ? text : Calc.ungrouped(text);
+    }
 
     width: 220
     color: "#282624"
@@ -77,7 +80,9 @@ Rectangle {
                 width: parent.width - 32
                 y: 29 - baselineOffset
                 elide: Text.ElideLeft
-                text: row.heading ? "" : sidebar.window.grouped ? row.modelData.entry.asked : Calc.ungrouped(row.modelData.entry.asked)
+                // A sum that was converted: what it came to with its
+                // unit, over the same in the other.
+                text: row.heading ? "" : sidebar.written(row.modelData.entry.unit ? Calc.format(row.modelData.entry.value, 3) + " " + row.modelData.entry.unit : row.modelData.entry.asked)
                 color: "#9e9d9d"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -89,7 +94,9 @@ Rectangle {
                 width: parent.width - 32
                 y: 44 - baselineOffset
                 elide: Text.ElideRight
-                text: row.heading ? "" : sidebar.window.grouped ? Calc.format(row.modelData.entry.value, 3) : Calc.ungrouped(Calc.format(row.modelData.entry.value, 3))
+                text: row.heading ? "" : sidebar.written(row.modelData.entry.unit
+                    ? (row.modelData.entry.money ? Calc.money(row.modelData.entry.other) : Calc.format(row.modelData.entry.other, 3)) + " " + row.modelData.entry.otherUnit
+                    : Calc.format(row.modelData.entry.value, 3))
                 color: "#e9e9e9"
                 font.family: Theme.uiFont
                 font.pixelSize: 13

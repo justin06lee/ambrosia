@@ -8,6 +8,7 @@ import Calculator
 import "calc.mjs" as Calc
 import "prog.mjs" as Prog
 import "history.mjs" as History
+import "units.mjs" as Units
 
 // Calculator: a Mac's, measured from macOS 27's. Basic: the window 230 by
 // 408, round keys 47 across and 54 apart, the display's figures 30 high
@@ -20,7 +21,9 @@ import "history.mjs" as History
 // appearance, as a Mac's is. View ▸ Show History puts the sums worked out
 // down the left (HistorySidebar.qml, 220 more; not in the Programmer
 // view), and two round buttons stand at the top: that sidebar's, and the
-// one whose menu changes the view. Frameless: it draws its own corners and lights (KWin draws the
+// one whose menu changes the view. View ▸ Convert puts a second line
+// under the display that says the sum in another unit (ConvertDisplay.qml,
+// 53 more in height; the units are chosen in UnitPicker.qml). Frameless: it draws its own corners and lights (KWin draws the
 // shadow; App.decorate asks for it), and it can't be resized.
 Window {
     id: win
@@ -65,7 +68,16 @@ Window {
     property bool deleting: false
     // Now, for the sidebar's headings: looked at again each minute.
     property double now: Date.now()
-    readonly property int tall: programmer ? (binaryShown ? 582 : 505) : 408
+    // View ▸ Convert is on (the Programmer view has none): the two
+    // lines' units (units.mjs's ids; "" until first switched on) and
+    // which line is typed into. Kept, as a Mac's are.
+    property bool converting: false
+    readonly property bool convert: converting && !programmer
+    property string unitTop: ""
+    property string unitBottom: ""
+    property bool inputBelow: false
+    readonly property int extra: convert ? 53 : 0
+    readonly property int tall: programmer ? (binaryShown ? 582 : 505) : 408 + extra
     // Where the programmer's keys begin.
     readonly property int progKeysY: binaryShown ? 254 : 177
     Settings {
@@ -84,6 +96,10 @@ Window {
         property string history: ""
         property alias places: win.places
         property alias grouped: win.grouped
+        property alias converting: win.converting
+        property alias unitTop: win.unitTop
+        property alias unitBottom: win.unitBottom
+        property alias inputBelow: win.inputBelow
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
@@ -135,6 +151,32 @@ Window {
         chosenEntry = -1;
         kept.history = History.written(history);
     }
+    // Convert, on or off: the first time, from the money of where the
+    // machine says it is into euros, as a Mac's opens.
+    function setConverting(on) {
+        if (on && (Units.unitOf(unitTop) === undefined || Units.unitOf(unitBottom) === undefined)) {
+            const pair = Units.opening(App.currency);
+            unitTop = pair.from;
+            unitBottom = pair.to;
+            inputBelow = false;
+        }
+        converting = on;
+    }
+    // A line's unit chosen in the picker: of another kind of measure,
+    // the other line takes its partner.
+    function setUnit(below, id) {
+        const pair = Units.chosen({ from: unitTop, to: unitBottom }, below ? "to" : "from", id);
+        unitTop = pair.from;
+        unitBottom = pair.to;
+    }
+    function pickUnit(below, item) {
+        unitPicker.active = true;
+        unitPicker.item.openOver(item, below);
+    }
+    // Money is being converted: its rates are wanted (fetched when the
+    // ones kept are old).
+    readonly property bool wantsRates: convert && ((Units.unitOf(unitTop)?.currency ?? false) || (Units.unitOf(unitBottom)?.currency ?? false))
+    onWantsRatesChanged: if (wantsRates) App.wantRates()
     function setBase(to) {
         base = to;
         sum = Prog.withBase(sum, to);
@@ -208,7 +250,16 @@ Window {
             // (As written with the thousands apart: the sidebar runs
             // them together itself when told to.)
             const said = Calc.display(sum, { places: places, grouped: true });
-            history = History.added(history, { asked: said.top, shown: said.main, value: sum.result, at: Date.now() });
+            const entry = { asked: said.top, shown: said.main, value: sum.result, at: Date.now() };
+            // Converted: what it came to in each line's unit, as a Mac's
+            // list has it ("1,235.5 kg" over "2,723.811 lb").
+            if (convert) {
+                const from = inputBelow ? unitBottom : unitTop, to = inputBelow ? unitTop : unitBottom;
+                const other = Units.converted(sum.result, from, to, App.rates);
+                if (Number.isFinite(other))
+                    Object.assign(entry, { unit: Units.unitOf(from).symbol, other: other, otherUnit: Units.unitOf(to).symbol, money: Units.unitOf(to).currency === true });
+            }
+            history = History.added(history, entry);
             chosenEntry = 0;
             kept.history = History.written(history);
         } else {
@@ -310,6 +361,8 @@ Window {
         if (visible)
             App.decorate(win, win.radius);
         history = History.read(kept.history);
+        if (converting)
+            setConverting(true);
         fit();
         if (programmer)
             sum = Prog.start(base);
@@ -338,6 +391,7 @@ Window {
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.setMode("scientific")); onActivatedAmbiguously: win.act("scientific", () => win.setMode("scientific")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("programmer", () => win.setMode("programmer")); onActivatedAmbiguously: win.act("programmer", () => win.setMode("programmer")) }
+    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
     Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
 
@@ -349,6 +403,14 @@ Window {
         Platform.MenuItem { text: "Basic"; checkable: true; checked: win.mode === "basic"; onTriggered: win.setMode("basic") }
         Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
         Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer; onTriggered: win.setConverting(!win.converting) }
+    }
+    // The units, in a window of their own: made when first asked for.
+    Loader {
+        id: unitPicker
+        active: false
+        sourceComponent: Component { UnitPicker { window: win } }
     }
 
     Rectangle {
@@ -462,6 +524,7 @@ Window {
 
             // The sum that gave the result, above it, smaller and gray.
             Text {
+                visible: !win.convert
                 x: 12
                 width: parent.width - 24
                 y: (win.programmer ? 84 : 85) - height
@@ -502,7 +565,7 @@ Window {
             Text {
                 visible: win.scientific && (win.sum.radians ?? false)
                 x: 16
-                y: 127 - height - 4
+                y: 127 + win.extra - height - 4
                 text: "Rad"
                 color: "#9c9a9a"
                 font.family: Theme.uiFont
@@ -512,6 +575,7 @@ Window {
             // What is being typed, or the result: smaller as it grows longer.
             Text {
                 id: figures
+                visible: !win.convert
                 x: win.programmer ? 10 : 12
                 width: parent.width - 2 * x
                 height: 40
@@ -524,6 +588,13 @@ Window {
                 font.pixelSize: 30
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 11
+            }
+
+            // View ▸ Convert: the two lines in the display's place.
+            Loader {
+                width: parent.width
+                active: win.convert
+                sourceComponent: Component { ConvertDisplay { window: win } }
             }
 
             // The Programmer view: a rule under the display, the bases and the
@@ -577,7 +648,7 @@ Window {
                     required property var modelData
                     required property int index
                     x: win.scientific ? 10 + (6 + index % 4) * 66 : win.keysX + (index % 4) * win.keyPitch
-                    y: win.scientific ? 133 + Math.floor(index / 4) * 54 : win.keysY + Math.floor(index / 4) * win.keyPitch
+                    y: win.extra + (win.scientific ? 133 + Math.floor(index / 4) * 54 : win.keysY + Math.floor(index / 4) * win.keyPitch)
                     width: win.scientific ? 60 : win.keySize
                     height: win.scientific ? 48 : win.keySize
                     name: modelData.name
@@ -597,7 +668,7 @@ Window {
                     required property int index
                     readonly property var now: win.second && modelData.also ? modelData.also : modelData
                     x: 10 + (index % 6) * 66
-                    y: 133 + Math.floor(index / 6) * 54
+                    y: win.extra + 133 + Math.floor(index / 6) * 54
                     width: 60
                     height: 48
                     name: now.name

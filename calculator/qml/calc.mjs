@@ -247,6 +247,24 @@ export function format(x, places = 8) {
     return minus + (dot < 0 ? grouped(s) : grouped(s.slice(0, dot)) + s.slice(dot));
 }
 
+// An amount of money: two figures after the point, always (a Mac's
+// Convert writes 0.00 for none).
+export function money(x) {
+    if (!Number.isFinite(x))
+        return "Not a number";
+    const a = Math.abs(tidy(x)) * (1 + Number.EPSILON);
+    if (a >= 1e16)
+        return format(x);
+    const s = a.toFixed(2), dot = s.indexOf(".");
+    return (x < 0 && /[1-9]/.test(s) ? "−" : "") + grouped(s.slice(0, dot)) + s.slice(dot);
+}
+
+// What the sum comes to as it stands, for Convert's other line: the
+// result, or what = would give now.
+export function valueNow(state) {
+    return state.result !== null ? state.result : evaluate(state.tokens, state.radians ?? false);
+}
+
 // The same for the clipboard: every figure, and nothing a spreadsheet
 // wouldn't read.
 export function plain(x) {

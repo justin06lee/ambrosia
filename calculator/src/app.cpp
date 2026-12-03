@@ -4,9 +4,35 @@
 #include <KWindowShadow>
 
 #include <QClipboard>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocale>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
 #include <QQmlEngine>
+#include <QSaveFile>
+#include <QStandardPaths>
 #include <QTimer>
+#include <QXmlStreamReader>
+
+namespace {
+// The European Central Bank's euro foreign exchange reference rates: one
+// small XML file, new each working day at about 16:00 in Frankfurt.
+const char *const ratesUrl = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
+constexpr double fresh = 6 * 3600 * 1000.0;
+constexpr double patience = 60 * 1000.0; // between two tries that failed
+
+QString ratesFile()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/ambrosia/calculator-rates.json");
+}
+}
 
 App *App::s_instance = nullptr;
 
@@ -14,6 +40,7 @@ App::App(const Options &options)
     : m_options(options)
 {
     s_instance = this;
+    readRates();
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)
@@ -51,4 +78,69 @@ void App::copy(const QString &text)
 QString App::clipboard() const
 {
     return QGuiApplication::clipboard()->text();
+}
+
+QString App::currency() const
+{
+    return QLocale().currencySymbol(QLocale::CurrencyIsoCode);
+}
+
+void App::readRates()
+{
+    // AMBROSIA_RATES=/some/file.json: rates to use as they are, for trying
+    // Convert where there is no network.
+    const QString given = qEnvironmentVariable("AMBROSIA_RATES");
+    QFile file(given.isEmpty() ? ratesFile() : given);
+    if (!file.open(QIODevice::ReadOnly))
+        return;
+    const QJsonObject kept = QJsonDocument::fromJson(file.readAll()).object();
+    m_rates = kept.value(QStringLiteral("rates")).toObject().toVariantMap();
+    m_ratesAt = m_rates.isEmpty() ? 0 : kept.value(QStringLiteral("at")).toDouble();
+}
+
+bool App::takeRates(const QByteArray &xml)
+{
+    QVariantMap rates;
+    QXmlStreamReader reader(xml);
+    while (!reader.atEnd()) {
+        if (reader.readNext() != QXmlStreamReader::StartElement || reader.name() != QLatin1String("Cube"))
+            continue;
+        const auto attributes = reader.attributes();
+        const QString code = attributes.value(QLatin1String("currency")).toString();
+        bool ok = false;
+        const double rate = attributes.value(QLatin1String("rate")).toDouble(&ok);
+        if (code.size() == 3 && ok && rate > 0)
+            rates.insert(code, rate);
+    }
+    if (rates.isEmpty())
+        return false;
+    m_rates = rates;
+    m_ratesAt = double(QDateTime::currentMSecsSinceEpoch());
+    QDir().mkpath(QFileInfo(ratesFile()).path());
+    QSaveFile file(ratesFile());
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QJsonDocument(QJsonObject{{QStringLiteral("at"), m_ratesAt}, {QStringLiteral("rates"), QJsonObject::fromVariantMap(m_rates)}}).toJson(QJsonDocument::Compact));
+        file.commit();
+    }
+    emit ratesChanged();
+    return true;
+}
+
+void App::wantRates()
+{
+    const double now = double(QDateTime::currentMSecsSinceEpoch());
+    if (!qEnvironmentVariableIsEmpty("AMBROSIA_RATES") || (m_ratesAt > 0 && now - m_ratesAt < fresh) || now - m_askedAt < patience)
+        return;
+    m_askedAt = now;
+    if (!m_network)
+        m_network = new QNetworkAccessManager(this);
+    QNetworkRequest request{QUrl(QString::fromLatin1(ratesUrl))};
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("ambrosia-calculator"));
+    request.setTransferTimeout(15000);
+    QNetworkReply *reply = m_network->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError || !takeRates(reply->readAll()))
+            qWarning("Calculator: no currency rates (%s)", qPrintable(reply->errorString()));
+    });
 }

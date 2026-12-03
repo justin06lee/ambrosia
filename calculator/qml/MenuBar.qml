@@ -49,6 +49,9 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Scientific"; shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.setMode("scientific")) }
         Platform.MenuItem { text: "Programmer"; shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
         Platform.MenuSeparator {}
+        // A second line that says the sum in another unit.
+        Platform.MenuItem { text: "Convert"; shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
+        Platform.MenuSeparator {}
         // How numbers are written, in the Basic and Scientific views.
         Platform.MenuItem { text: bar.calculator.grouped ? "Hide Thousands Separator" : "Show Thousands Separator"; onTriggered: bar.calculator.grouped = !bar.calculator.grouped }
         Platform.Menu {

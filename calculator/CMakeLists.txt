@@ -7,8 +7,9 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-# DBus: the wait for the menu bar at login (kit/menubar.h).
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus)
+# DBus: the wait for the menu bar at login (kit/menubar.h). Network: the
+# currencies' rates for View > Convert (src/app.cpp).
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network)
 find_package(KF6WindowSystem REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -37,12 +38,15 @@ qt_add_qml_module(ambrosia-calculator
         qml/history.mjs
         qml/HistorySidebar.qml
         qml/RoundButton.qml
+        qml/units.mjs
+        qml/ConvertDisplay.qml
+        qml/UnitPicker.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)
 
 target_link_libraries(ambrosia-calculator PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus KF6::WindowSystem
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Network KF6::WindowSystem
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.

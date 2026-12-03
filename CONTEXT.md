@@ -1207,6 +1207,19 @@ package repo below), and they carry `shell/` and `session/` as they are.
     (`axselall Calculator HistoryView`), press the toolbar's Delete
     and the sheet's `action-button-1`, and put its preferences back
     (`defaults read com.apple.calculator` before and after).
+    Convert (round 105) is `units.mjs` (the kinds, units and
+    arithmetic), `ConvertDisplay.qml` and `UnitPicker.qml`. The
+    picker is the first popover of ours larger than its window: a
+    QML `Window` with `flags: Qt.Popup | Qt.FramelessWindowHint`,
+    `transientParent` the calculator and `x`/`y` set from the
+    parent's own before `show()`: on Wayland that is an xdg popup
+    placed where asked (KWin slides it back on screen), closed by
+    a click outside. Its shadow is drawn inside its own margin
+    (KWin gives a popup none). Currency rates are the European
+    Central Bank's daily XML through Qt Network, asked for only
+    while a currency is one of the two units; to try without a
+    network, `AMBROSIA_RATES=/path/rates.json` (`{"at": ms,
+    "rates": {"USD": 1.1}}`).
   - **Preview** (`preview-app/`, 2026-11-27; `preview/` was taken by the
     mock desktop) follows it, with windows that resize and one process for
     all of them: `Main.qml` is a windowless root that makes a
