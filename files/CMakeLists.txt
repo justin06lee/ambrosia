@@ -96,6 +96,7 @@ qt_add_qml_module(ambrosia-files
         qml/PanelBar.qml
         qml/PanelName.qml
         qml/PanelAlert.qml
+        qml/ConvertCard.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml

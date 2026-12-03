@@ -781,7 +781,8 @@ shortcut menu; v1 scope unless marked):
   View Options, View and Use Groups (Open With, Compress, Make Alias and
   Sort By are in since 2026-11-25: below; Quick Actions for pictures,
   Rotate Left and Create PDF, since 2026-11-28, round 80, and the
-  buttons under a preview do them);
+  buttons under a preview do them; Convert Image since 2026-12-03,
+  round 88: `qml/ConvertCard.qml`, `FileOps::convertImages`);
 - a Tags row in the gallery's pane (renaming and deleting a tag are in
   since 2026-11-25: a sidebar tag's menu; Settings has Finder's Tags tab
   since round 80: order, names, colors, which show in the sidebar, the

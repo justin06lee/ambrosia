@@ -789,12 +789,16 @@ Window {
     function createPdf(urls) {
         run(FileOps.createPdf(urls ?? selectedUrls()), { select: true });
     }
+    function convertImage(urls) {
+        convertCard.ask(urls ?? selectedUrls());
+    }
     function quickActionsMenu(item, x, y) {
         shortcuts.urls = [];
         shortcuts.colorOf = "";
         shortcuts.items = [
             { text: "Rotate Left", run: () => rotateLeft([item]) },
             { text: "Create PDF", run: () => createPdf([item]) },
+            { text: "Convert Image", run: () => convertImage([item]) },
         ];
         shortcuts.openAt(x, y);
     }
@@ -1093,6 +1097,7 @@ Window {
             { text: "Quick Actions", submenu: () => [
                 { text: "Rotate Left", run: () => rotateLeft() },
                 { text: "Create PDF", run: () => createPdf() },
+                { text: "Convert Image", run: () => convertImage() },
             ] },
         ] : []));
         shortcuts.urls = row >= 0 ? selectedUrls() : [];
@@ -1482,6 +1487,13 @@ Window {
             y: parent.height - Finder.panelBar
             width: main.width
             sourceComponent: Component { PanelBar { finder: win } }
+        }
+        ConvertCard {
+            id: convertCard
+            anchors.fill: parent
+            z: 2
+            finder: win
+            onAccepted: (urls, format, longest) => win.run(FileOps.convertImages(urls, format, longest), { select: true })
         }
         PanelAlert {
             id: panelAlert
