@@ -81,6 +81,7 @@ In every app but a terminal:
 | Tab, ⇧Tab, Return, ⌥Return | in a table of Notes: the next cell, the one before, the one below (a new row after the last; out of the table from an empty last row), a new line in the cell | the same keys |
 | ⌘R | RPN Mode, in Calculator | Ctrl+R |
 | ⌃⌘S | Show History, in Calculator (as Files' sidebar: keyd's ⌃⌘ layer names it) | Meta+Ctrl+S |
+| ↑ ↓, ⇧↑ ⇧↓, ⌘A | in Calculator's History with a sum chosen: the one above or below, several, all of them | the same keys; Ctrl+A |
 | ⌘0 | Notes, in Notes: the main window, brought forward or opened again when it was closed with notes in windows of their own | Ctrl+0 |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |

@@ -57,7 +57,17 @@ Window {
     // them is chosen in the sidebar (-1: none); whether the sidebar is
     // asked for, and there (the Programmer view has none).
     property var history: []
-    property int chosenEntry: -1
+    // (Several can be: `chosen` their places in order, the first of them
+    // the one the display shows; a run of them began at `anchorEntry` and
+    // was last taken to `leadEntry`.)
+    property var chosen: []
+    property int anchorEntry: -1
+    property int leadEntry: -1
+    readonly property int chosenEntry: chosen.length > 0 ? chosen[0] : -1
+    function chooseOnly(index) {
+        chosen = index < 0 ? [] : [index];
+        anchorEntry = leadEntry = index;
+    }
     property bool historyShown: false
     readonly property bool sidebar: historyShown && !programmer && !rpn
     readonly property int side: sidebar ? 220 : 0
@@ -135,7 +145,7 @@ Window {
         if (to === mode)
             return;
         second = false;
-        chosenEntry = -1;
+        chooseOnly(-1);
         deleting = false;
         sum = to === "programmer" ? Prog.start(base) : fresh(reverse);
         mode = to;
@@ -151,18 +161,41 @@ Window {
         if (on === reverse)
             return;
         second = false;
-        chosenEntry = -1;
+        chooseOnly(-1);
         deleting = false;
         if (!programmer)
             sum = fresh(on);
         reverse = on;
     }
     // A sum in the sidebar chosen: shown again, to be carried on from.
-    function chooseEntry(index) {
+    // With Command ("toggle") it joins or leaves those chosen, with Shift
+    // ("range") all from the one before to it are; the first of them is
+    // the one shown.
+    function chooseEntry(index, how) {
         if (programmer || rpn || index < 0 || index >= history.length)
             return;
-        sum = History.restored(history[index], { memory: sum.memory ?? 0, radians: sum.radians ?? false });
-        chosenEntry = index;
+        takeChosen(History.picked({ chosen: chosen, anchor: anchorEntry, lead: leadEntry }, index, how ?? ""));
+    }
+    function takeChosen(next) {
+        chosen = next.chosen;
+        anchorEntry = next.anchor;
+        leadEntry = next.lead;
+        if (chosen.length > 0)
+            sum = History.restored(history[chosen[0]], { memory: sum.memory ?? 0, radians: sum.radians ?? false });
+    }
+    // ↑ and ↓ with one chosen: the one above or below (with Shift, as
+    // well). False: none is chosen, the key is not the list's.
+    function stepEntry(by, extend) {
+        if (!sidebar || chosen.length === 0)
+            return false;
+        takeChosen(History.stepped({ chosen: chosen, anchor: anchorEntry, lead: leadEntry }, by, extend, history.length));
+        return true;
+    }
+    // Edit ▸ Select All: every sum of the list.
+    function chooseAll() {
+        if (!sidebar || history.length === 0)
+            return;
+        takeChosen({ chosen: history.map((entry, at) => at), anchor: 0, lead: history.length - 1 });
     }
     // Edit ▸ Delete, and the sidebar's trash: asked first, as a Mac asks.
     function askDelete() {
@@ -173,8 +206,8 @@ Window {
         deleting = false;
         if (chosenEntry < 0)
             return;
-        history = History.removed(history, chosenEntry);
-        chosenEntry = -1;
+        history = History.without(history, chosen);
+        chooseOnly(-1);
         kept.history = History.written(history);
     }
     // Convert, on or off: the first time, from the money of where the
@@ -292,10 +325,10 @@ Window {
                     Object.assign(entry, { unit: Units.unitOf(from).symbol, other: other, otherUnit: Units.unitOf(to).symbol, money: Units.unitOf(to).currency === true });
             }
             history = History.added(history, entry);
-            chosenEntry = 0;
+            chooseOnly(0);
             kept.history = History.written(history);
         } else {
-            chosenEntry = -1;
+            chooseOnly(-1);
         }
     }
     function typed(key) {
@@ -303,8 +336,12 @@ Window {
         unflash.restart();
         press(key);
     }
+    // (Several sums chosen in the list: what each came to, a line each.)
     function copy() {
-        App.copy(programmer ? Prog.copied(sum) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
+        if (sidebar && chosen.length > 1)
+            App.copy(chosen.map(at => Calc.plain(history[at].value)).join("\n"));
+        else
+            App.copy(programmer ? Prog.copied(sum) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
     }
     function paste() {
         const next = programmer ? Prog.pasted(sum, App.clipboard()) : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
@@ -331,6 +368,11 @@ Window {
         }
         if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
             return;
+        // ↑ and ↓ go through the list's sums while one is chosen.
+        if ((event.key === Qt.Key_Up || event.key === Qt.Key_Down) && !(event.modifiers & Qt.AltModifier)) {
+            event.accepted = stepEntry(event.key === Qt.Key_Up ? -1 : 1, !!(event.modifiers & Qt.ShiftModifier));
+            return;
+        }
         const text = event.text;
         let key = "";
         if (programmer && /^[a-fA-F]$/.test(text) && base === 16)
@@ -420,6 +462,7 @@ Window {
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
+    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
@@ -801,7 +844,7 @@ Window {
                     y: 19
                     width: 218
                     wrapMode: Text.WordWrap
-                    text: "Are you sure you want to delete this calculation?"
+                    text: History.deleteWords(win.chosen.length, win.history.length).title
                     color: "white"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -818,7 +861,8 @@ Window {
                     font.pixelSize: 13
                 }
                 Repeater {
-                    model: [{ text: "Cancel", x: 15, act: () => win.deleting = false }, { text: "Delete", x: 133, act: () => win.deleteEntry() }]
+                    model: [{ text: "Cancel", x: 15, act: () => win.deleting = false },
+                            { text: History.deleteWords(win.chosen.length, win.history.length).button, x: 133, act: () => win.deleteEntry() }]
                     Rectangle {
                         id: answer
                         required property var modelData

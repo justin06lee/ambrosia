@@ -16,6 +16,55 @@ export function removed(list, index) {
     return list.filter((entry, at) => at !== index);
 }
 
+// Without the sums at several places.
+export function without(list, places) {
+    return list.filter((entry, at) => !places.includes(at));
+}
+
+// The sums chosen in the sidebar: { chosen, anchor, lead }, the places
+// chosen in order, where a run of them began and where it was last taken
+// to. `picked` is a click on one: alone; "toggle" (with Command) in or out
+// of those chosen; "range" (with Shift) from the anchor to it.
+export const none = { chosen: [], anchor: -1, lead: -1 };
+
+function run(from, to) {
+    const out = [];
+    for (let at = Math.min(from, to); at <= Math.max(from, to); ++at)
+        out.push(at);
+    return out;
+}
+
+export function picked(selection, index, how) {
+    if (how === "toggle") {
+        const chosen = selection.chosen.includes(index) ? selection.chosen.filter(at => at !== index) : selection.chosen.concat([index]).sort((a, b) => a - b);
+        return { chosen: chosen, anchor: index, lead: index };
+    }
+    if (how === "range" && selection.anchor >= 0)
+        return { chosen: run(selection.anchor, index), anchor: selection.anchor, lead: index };
+    return { chosen: [index], anchor: index, lead: index };
+}
+
+// An arrow key: the one above or below the last taken, alone or (with
+// Shift) with all from the anchor to it. Nothing chosen: nothing.
+export function stepped(selection, by, extend, count) {
+    if (selection.lead < 0 || selection.chosen.length === 0 || count <= 0)
+        return selection;
+    const next = Math.max(0, Math.min(count - 1, selection.lead + by));
+    if (extend)
+        return { chosen: run(selection.anchor >= 0 ? selection.anchor : next, next), anchor: selection.anchor >= 0 ? selection.anchor : next, lead: next };
+    return { chosen: [next], anchor: next, lead: next };
+}
+
+// What the sheet asks before sums are deleted, and its button, as a
+// Mac's words them: one, several, or all there are.
+export function deleteWords(chosen, total) {
+    if (chosen > 1 && chosen >= total)
+        return { title: "Are you sure you want to delete all calculations?", button: "Clear History" };
+    if (chosen > 1)
+        return { title: "Are you sure you want to delete " + chosen + " calculations?", button: "Delete" };
+    return { title: "Are you sure you want to delete this calculation?", button: "Delete" };
+}
+
 function midnight(at) {
     const date = new Date(at);
     return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();

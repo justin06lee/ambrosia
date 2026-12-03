@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Qt.labs.platform as Platform
 import Ambrosia
 import "history.mjs" as History
 import "calc.mjs" as Calc
@@ -10,14 +11,16 @@ import "calc.mjs" as Calc
 // hairline 10.5 over the first sum), each sum 64 tall, what was asked small
 // and gray over what it came to, the chosen one on a rounded fill 10 in
 // from each side. A click on one shows it again in the display, to be
-// carried on from. What a sum came to is written to three places here,
+// carried on from; with Command or Shift several are chosen (the fills of
+// neighbors run together), ↑ and ↓ go from one to the next, and a right
+// click offers Copy and Delete, as a Mac's rows do. What a sum came to is written to three places here,
 // whatever Decimal Places says (a Mac's: 2 ÷ 3 is 0.667 in the list).
 // With none, a clock and "No History".
 Rectangle {
     id: sidebar
 
-    // The window: `history`, `chosenEntry`, `now`, `looksActive`,
-    // `chooseEntry`.
+    // The window: `history`, `chosen`, `leadEntry`, `now`, `looksActive`,
+    // `chooseEntry`, `copy`, `askDelete`.
     required property var window
     readonly property var listed: History.rows(window.history, window.now)
     function written(text) {
@@ -40,7 +43,16 @@ Rectangle {
             id: row
             required property var modelData
             readonly property bool heading: modelData.heading !== undefined
-            readonly property bool chosen: !heading && modelData.index === sidebar.window.chosenEntry
+            required property int index
+            readonly property bool chosen: !heading && sidebar.window.chosen.includes(modelData.index)
+            // (The sum over or under it in the list is chosen too: no
+            // round corners between them.)
+            function chosenAt(place) {
+                const other = sidebar.listed[place];
+                return other !== undefined && other.heading === undefined && sidebar.window.chosen.includes(other.index);
+            }
+            readonly property bool joinedAbove: chosen && chosenAt(index - 1)
+            readonly property bool joinedBelow: chosen && chosenAt(index + 1)
             width: list.width
             height: heading ? 36 : 64
 
@@ -72,6 +84,10 @@ Rectangle {
                 width: parent.width - 20
                 height: parent.height
                 radius: 8
+                topLeftRadius: row.joinedAbove ? 0 : 8
+                topRightRadius: row.joinedAbove ? 0 : 8
+                bottomLeftRadius: row.joinedBelow ? 0 : 8
+                bottomRightRadius: row.joinedBelow ? 0 : 8
                 color: sidebar.window.looksActive ? "#464544" : "#3d3d3d"
             }
             Text {
@@ -105,9 +121,36 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 enabled: !row.heading
-                onClicked: sidebar.window.chooseEntry(row.modelData.index)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        // (On one not chosen: it alone is, first.)
+                        if (!row.chosen)
+                            sidebar.window.chooseEntry(row.modelData.index, "");
+                        rowMenu.open();
+                        return;
+                    }
+                    sidebar.window.chooseEntry(row.modelData.index, mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier) ? "toggle"
+                                               : mouse.modifiers & Qt.ShiftModifier ? "range" : "");
+                }
             }
         }
+    }
+    // The one an arrow key took the choice to stays in sight.
+    Connections {
+        target: sidebar.window
+        function onLeadEntryChanged() {
+            const place = sidebar.listed.findIndex(row => row.index === sidebar.window.leadEntry);
+            if (place >= 0)
+                list.positionViewAtIndex(place, ListView.Contain);
+        }
+    }
+    Platform.Menu {
+        id: rowMenu
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
+        Platform.MenuItem { text: "Copy"; onTriggered: sidebar.window.copy() }
+        Platform.MenuItem { text: "Delete"; onTriggered: sidebar.window.askDelete() }
     }
 
     // Nothing worked out yet.
