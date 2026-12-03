@@ -41,6 +41,13 @@ Platform.MenuBar {
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
+        title: "View"
+        Platform.MenuItem { text: "Basic"; shortcut: "Ctrl+1"; checkable: true; checked: bar.calculator.mode === "basic"; onTriggered: bar.calculator.act("basic", () => bar.calculator.mode = "basic") }
+        Platform.MenuItem { text: "Scientific"; shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.mode = "scientific") }
+    }
+    Platform.Menu {
+        onAboutToShow: bar.calculator.menusOpen += 1
+        onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.calculator.act("minimize", bar.calculator.showMinimized) }
     }

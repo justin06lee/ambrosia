@@ -106,3 +106,116 @@ test("AC clears everything", () => {
   expect(main("2+3[ac]")).toBe("0");
   expect(main("2+3=[ac]4")).toBe("4");
 });
+
+/** The same with any name in brackets: "[sin]30=", "2[^]10=", "[m+]". */
+function keyed(keys: string, from = Calc.start()) {
+  let state = from;
+  for (const key of keys.match(/\[[^\]]+\]|./g) ?? [])
+    state = Calc.press(state, key.startsWith("[") ? key.slice(1, -1) : key);
+  return state;
+}
+const sci = (keys: string, from = Calc.start()) => Calc.display(keyed(keys, from)).main;
+
+test("brackets come first, and close themselves at =", () => {
+  expect(sci("2×(3+4)=")).toBe("14");
+  expect(sci("2×(3+4=")).toBe("14");
+  expect(Calc.display(keyed("2×(3+4=")).top).toBe("2×(3+4)");
+  expect(sci("((2+3)×(4−1))=")).toBe("15");
+  expect(sci("2+(=")).toBe("2");
+  // ) with nothing open, or nothing in the bracket, isn't taken.
+  expect(sci("2)")).toBe("2");
+  expect(sci("(")).toBe("(");
+  expect(sci("()")).toBe("(");
+});
+
+test("a value begun after another multiplies it", () => {
+  expect(sci("2(3+4)=")).toBe("14");
+  expect(sci("2[pi]")).toBe("2×π");
+  expect(sci("(1+1)(2+2)=")).toBe("8");
+  expect(sci("[pi]2")).toBe("π×2");
+  expect(sci("3[sq]4=")).toBe("36");
+});
+
+test("powers, roots and what follows a number", () => {
+  expect(sci("5[sq]=")).toBe("25");
+  expect(sci("2[cube]=")).toBe("8");
+  expect(sci("4[inv]=")).toBe("0.25");
+  expect(sci("5[fact]=")).toBe("120");
+  expect(sci("0[fact]=")).toBe("1");
+  expect(keyed("0.5[fact]=").result).toBeCloseTo(0.886226925452758, 12);
+  expect(sci("2[^]10=")).toBe("1,024");
+  expect(sci("2[^]3[^]2=")).toBe("512");
+  expect(sci("2×3[sq]=")).toBe("18");
+  expect(sci("27[root]3=")).toBe("3");
+  expect(sci("8[neg][root]3=")).toBe("−2");
+  expect(sci("[sqrt]16=")).toBe("4");
+  expect(sci("[cbrt]27=")).toBe("3");
+  expect(sci("[exp]1=")).toBe("2.71828182845905");
+  expect(sci("[pow10]3=")).toBe("1,000");
+  expect(sci("[pow2]8=")).toBe("256");
+  expect(sci("3[ypow]2=")).toBe("8");
+  expect(sci("8[logy]2=")).toBe("3");
+  expect(sci("5[sq]")).toBe("5²");
+  expect(sci("[sqrt]16")).toBe("√(16");
+  expect(sci("[pow10]3")).toBe("10^(3");
+});
+
+test("logarithms and constants", () => {
+  expect(sci("[ln][e]=")).toBe("1");
+  expect(sci("[log10]1000=")).toBe("3");
+  expect(sci("[log2]8=")).toBe("3");
+  expect(sci("[pi]=")).toBe("3.14159265358979");
+  expect(sci("2[pi]=")).toBe("6.28318530717959");
+  expect(sci("[ln]0=")).toBe("Not a number");
+});
+
+test("angles in degrees, or radians once asked", () => {
+  expect(sci("[sin]30=")).toBe("0.5");
+  expect(sci("[cos]60=")).toBe("0.5");
+  expect(sci("[tan]45=")).toBe("1");
+  expect(sci("[sin]180=")).toBe("0");
+  expect(sci("[cos]90=")).toBe("0");
+  expect(sci("[tan]90=")).toBe("Not a number");
+  expect(sci("[asin]1=")).toBe("90");
+  expect(sci("[atan]1=")).toBe("45");
+  expect(sci("[rad][sin]([pi]÷2)=")).toBe("1");
+  expect(sci("[rad][acos]1=")).toBe("0");
+  expect(sci("[sinh]0=")).toBe("0");
+  expect(sci("[cosh]0=")).toBe("1");
+  expect(sci("[atanh]0=")).toBe("0");
+  expect(sci("[sin]30")).toBe("sin(30");
+  expect(sci("[asin]1")).toBe("sin⁻¹(1");
+  // AC keeps the angle's measure.
+  expect(keyed("[rad]5[ac]").radians).toBe(true);
+});
+
+test("EE types a power of ten", () => {
+  expect(sci("1.5[ee]3")).toBe("1.5E3");
+  expect(sci("1.5[ee]3=")).toBe("1,500");
+  expect(sci("2[ee]3[neg]")).toBe("2E−3");
+  expect(sci("2[ee]3[neg]=")).toBe("0.002");
+  expect(sci("2[ee]1234")).toBe("2E123");
+  expect(sci("2[ee]3[back][back]")).toBe("2");
+  expect(sci("2[ee]=")).toBe("2");
+});
+
+test("the memory", () => {
+  expect(sci("5[m+]3[m+][ac][mr]=")).toBe("8");
+  expect(sci("5[m+]2[m-][ac]10×[mr]=")).toBe("30");
+  expect(sci("2+3=[m+][ac][mr]")).toBe("5");
+  expect(sci("5[m+][mc][ac][mr]=")).toBe("0");
+  expect(sci("2+3[m+][ac][mr]=")).toBe("5");
+});
+
+test("delete takes back a bracket, a function or a sign as one", () => {
+  expect(sci("2×[sin][back]")).toBe("2×");
+  expect(sci("5[sq][back]")).toBe("5");
+  expect(sci("(2+3)[back]")).toBe("(2+3");
+  expect(sci("2[pi][back][back]")).toBe("2");
+});
+
+test("a random number is between 0 and 1", () => {
+  const got = keyed("[rand]=").result;
+  expect(got).toBeGreaterThanOrEqual(0);
+  expect(got).toBeLessThan(1);
+});

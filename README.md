@@ -47,8 +47,8 @@ and a window of our apps opens where it was last left.
 Settings (a System Settings look-alike) has every pane of its plan built on
 the system's own services, from Wi-Fi and Bluetooth to Printers &
 Scanners, Accessibility and Spotlight (`docs/settings/PLAN.md` says what each
-leaves out). Calculator is a Mac's basic one: round keys, the sum shown as it
-is typed, the keyboard throughout. Preview opens pictures and PDFs: pages
+leaves out). Calculator is a Mac's, Basic and Scientific: round keys, the sum
+shown as it is typed, the keyboard throughout. Preview opens pictures and PDFs: pages
 or pictures down a sidebar, zoom, turning, a PDF's table of contents, its
 text searched, selected and copied, its links followed, its pages one
 or two at a time or all down the window; a picture is

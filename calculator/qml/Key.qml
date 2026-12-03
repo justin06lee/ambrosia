@@ -2,9 +2,12 @@ import QtQuick
 import QtQuick.Shapes
 import Ambrosia
 
-// One round key. `kind` says which of the three faces it wears: a digit's
-// dark gray, a function's lighter gray (delete, AC, %), an operator's
-// orange. With the window behind another, all are gray, as a Mac's.
+// One round key (a pill when it is wider than tall, as the scientific
+// view's are). `kind` says which face it wears: a digit's dark gray, a
+// function's lighter gray (delete, AC, %), an operator's orange, a
+// scientific key's darker gray (#413f3f measured behind another window;
+// taken for the one in front too). With the window behind another, all
+// are gray, as a Mac's. A label may hold <sup>, <sub> and <i>.
 Rectangle {
     id: key
 
@@ -17,15 +20,17 @@ Rectangle {
     property bool lit: true
     // Set for a moment when its key on the keyboard is pressed.
     property bool flashed: false
+    // Stays down (2nd while it is on).
+    property bool held: false
     signal pressed()
 
     readonly property color face: kind === "operator" ? (lit ? Theme.color.palette.orange : "#4e4e4e")
-        : kind === "function" ? (lit ? "#5d5b5b" : "#4e4e4e") : "#474545"
-    readonly property bool down: area.pressed || flashed
+        : kind === "function" ? (lit ? "#5d5b5b" : "#4e4e4e") : kind === "science" ? "#413f3f" : "#474545"
+    readonly property bool down: area.pressed || flashed || held
 
     width: 47
     height: 47
-    radius: width / 2
+    radius: Math.min(width, height) / 2
     color: down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
     Behavior on color {
         ColorAnimation { duration: 80 }
@@ -37,9 +42,10 @@ Rectangle {
         // The signs sit a little low in the font for a circle.
         anchors.verticalCenterOffset: key.kind === "operator" ? -1.5 : 0
         text: key.label
+        textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
         color: "white"
         font.family: Theme.uiFont
-        font.pixelSize: key.kind === "operator" ? 27 : key.label.length > 1 ? 17 : 21
+        font.pixelSize: key.kind === "operator" ? 27 : key.kind === "science" ? 16 : key.label.length > 1 ? 17 : 21
         font.weight: key.kind === "operator" ? 400 : 500
         renderType: Text.NativeRendering
     }
