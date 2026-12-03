@@ -18,6 +18,8 @@ Item {
     readonly property Editor editor: window.editor
     // How wide the text is, between its margins.
     property real textWidth: 0
+    // Where the text's left edge is, across the ruler.
+    property real origin: Look.rulerOrigin
     readonly property bool metric: Qt.locale().measurementSystem === Locale.MetricSystem
     readonly property real unit: metric ? Look.centimetre : Look.inch
     // Marks: one a centimetre, numbered every second; or one a half
@@ -35,7 +37,7 @@ Item {
         return Math.round(position / step) * step;
     }
     function place(x) {
-        return snapped(Math.max(0, Math.min(textWidth, x - Look.rulerOrigin)));
+        return snapped(Math.max(0, Math.min(textWidth, x - ruler.origin)));
     }
 
     clip: true
@@ -51,7 +53,7 @@ Item {
             id: tick
             required property int index
             readonly property bool numbered: index % 2 === 0
-            x: Look.rulerOrigin - 0.5 + index * ruler.mark
+            x: ruler.origin - 0.5 + index * ruler.mark
             Rectangle {
                 y: ruler.line
                 width: 1
@@ -101,7 +103,7 @@ Item {
         signal moved(real to)
         signal dropped()
 
-        x: Look.rulerOrigin + shown - shapeWidth / 2
+        x: ruler.origin + shown - shapeWidth / 2
         width: shapeWidth
         opacity: away ? 0.3 : 1
         visible: !ruler.list
@@ -149,7 +151,7 @@ Item {
             y: 5
             shapeWidth: 6
             // The stop is at the arrowhead's flat side.
-            x: Look.rulerOrigin + shown
+            x: ruler.origin + shown
             position: modelData
             path: "M0 0L6 4.6L0 9.2z"
             removable: true

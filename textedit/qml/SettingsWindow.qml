@@ -220,6 +220,8 @@ Window {
         // Our letters run wider than a Mac's: the line is fitted to the box.
         Line { x: 43; mid: 113; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11; text: "Use the Format menu to choose settings for an open document." }
         Radio { mid: 131; text: "Rich text"; chosen: Prefs.rich; onPicked: Prefs.rich = true }
+        // Beside the two, as on a Mac (its place there not measured).
+        Check { x: 226; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
         Radio { mid: 148.5; text: "Plain text"; chosen: !Prefs.rich; onPicked: Prefs.rich = false }
 
         Heading { mid: 175.5; text: "Window Size" }
