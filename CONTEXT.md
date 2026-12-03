@@ -1378,6 +1378,26 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    A cell's four sides (round 117): the model's `cell.edges` (top,
+    left, bottom, right, each `{ w, color }`) is there only where they
+    aren't alike, and `border` is then the widest, which the padding
+    and the widths go by; in the document it is the `Tables::Edges`
+    property, a text (a list would not compare or hash as a format's
+    property must). `xml.mjs`'s `sided` and `sideOf` are the one place
+    readers and writers turn sides into the model's keys. The window
+    draws such a cell's lines as rectangles (`tables.lines`), a border
+    all round as before; nothing drawn is thinner than a screen pixel,
+    because a Rectangle with a border under half a pixel and a
+    transparent fill draws a hole through the window (seen with
+    LibreOffice's 0.002 cm lines). An .odt TextEdit wrote says each
+    cell's own sides (`meta:generator`), so they come back as they
+    were; anyone else's are read from neighbors too. Files' picture of
+    an .odt with no saved thumbnail is `opendocument()` in
+    `files/src/previews.cpp`; look at what it draws without a window:
+    `~/.cache/amb-measure/thumbs-run.sh` (the dev build's
+    `--bench-thumbs DIR` with `AMBROSIA_THUMBS_OUT=DIR`, files in
+    `DIR/Kinds`) and `sheet.sh OUT H IMG…` to set pictures side by
+    side with ffmpeg.
   - **Activity Monitor** (`activity-monitor/`, 2026-11-27) is one window
     and an inspector per process, one process (`org.ambrosia.activitymonitor`
     on the bus). The `Sampler` (C++) only reads the kernel and counts;

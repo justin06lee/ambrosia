@@ -221,16 +221,25 @@ test("a numbered list's first number: a list of its own that goes on from anothe
     expect(Rtf.parse(rtfText).paragraphs.map((p: any) => p.list?.start)).toEqual([undefined, undefined, 3, 3, 4]);
 });
 
-test("a table's lines: a cell's border is all round it or not there", () => {
+test("a table's lines: a cell's four sides, each its own where they aren't alike", () => {
     const edge = (side: string) => `<w:${side} w:val="single" w:sz="8" w:color="00FF00"/>`;
     const cell = (edges: string, words: string) => `<w:tc><w:tcPr><w:tcBorders>${edges}</w:tcBorders></w:tcPr>${para(words)}</w:tc>`;
     const model = doc(`<w:tbl><w:tr>${cell(edge("top") + edge("bottom"), "ruled")}${cell(edge("top") + edge("start") + edge("bottom") + edge("end"), "boxed")}</w:tr></w:tbl>`
         + `<w:tbl><w:tblPr><w:tblBorders>${edge("top")}${edge("left")}${edge("bottom")}${edge("right")}</w:tblBorders></w:tblPr><w:tr><w:tc>${para("alone")}</w:tc></w:tr><w:tr><w:tc>${para("under")}</w:tc></w:tr></w:tbl>`);
-    expect(model.paragraphs.map((p: any) => [text(p), p.cell.table, p.cell.border, p.cell.borderColor])).toEqual([
-        ["ruled", 1, 0, "#000000"], ["boxed", 1, 1, "#00ff00"],
-        // A box round the table and no lines inside: no cell has all four.
-        ["alone", 2, 0, "#000000"], ["under", 2, 0, "#000000"],
+    const green = { w: 1, color: "#00ff00" }, none = { w: 0, color: "#000000" };
+    expect(model.paragraphs.map((p: any) => [text(p), p.cell.table, p.cell.border, p.cell.borderColor, p.cell.edges])).toEqual([
+        ["ruled", 1, 1, "#00ff00", [green, none, green, none]], ["boxed", 1, 1, "#00ff00", undefined],
+        // A box round the table and no lines inside: each cell has the
+        // table's outer lines where it is at the table's edge.
+        ["alone", 2, 1, "#00ff00", [green, green, none, green]], ["under", 2, 1, "#00ff00", [none, green, green, green]],
     ]);
+    // Written, each side is said; and read back they are the same, in a
+    // Word document and in RTF.
+    const written = Docx.write(model);
+    expect(written.parts["word/document.xml"]).toContain('<w:tcBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="00FF00"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="00FF00"/><w:right w:val="nil"/></w:tcBorders>');
+    const edges = (m: any) => m.paragraphs.filter((p: any) => p.cell).map((p: any) => p.cell.edges);
+    expect(edges(Docx.parse(written.parts))).toEqual(edges(model));
+    expect(edges(Rtf.parse(Rtf.write(model)))).toEqual(edges(model));
 });
 
 test("paragraphs of one style that leave out the space between them (Word's list paragraphs)", () => {

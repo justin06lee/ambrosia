@@ -180,6 +180,27 @@ export function closeUp(paragraphs) {
     return paragraphs;
 }
 
+/** A cell's four sides (its top, left, bottom and right, each
+ *  { w: points, color } or nothing for no line) put on a model's cell:
+ *  `border` (the widest) and `borderColor`, and `edges`, the four, where
+ *  they aren't alike. */
+export function sided(cell, sides) {
+    const four = sides.map(side => side && side.w > 0 ? { w: side.w, color: side.color || "#000000" } : { w: 0, color: "#000000" });
+    const drawn = four.find(side => side.w > 0);
+    cell.border = Math.max.apply(null, four.map(side => side.w));
+    cell.borderColor = drawn ? drawn.color : "#000000";
+    if (four.some(side => side.w !== four[0].w || side.color !== four[0].color))
+        cell.edges = four;
+    else
+        delete cell.edges;
+    return cell;
+}
+
+/** A model's cell's side (0 top, 1 left, 2 bottom, 3 right): { w, color }. */
+export function sideOf(cell, i) {
+    return cell.edges ? cell.edges[i] : { w: cell.border || 0, color: cell.borderColor || "#000000" };
+}
+
 /** Text as an XML file holds it (what XML has no way to say is left out). */
 export function escaped(text) {
     let out = "";

@@ -6,6 +6,9 @@
 #include <QTextFormat>
 #include <QTextTableCellFormat>
 #include <QTextTableFormat>
+#include <QVariantList>
+
+#include <array>
 
 class QTextBlock;
 class QTextDocument;
@@ -31,6 +34,11 @@ enum Property {
     // the text's (Qt keeps one before a table that begins the text and one
     // after every table; a text may begin or end with its table).
     Helper,
+    // A cell's again: its four sides where they aren't alike (lines under
+    // a heading row only, a rule above and below), as text: top, left,
+    // bottom and right, each "width #rrggbb", with | between. Border is
+    // then the widest of them, and what the padding goes by.
+    Edges,
 };
 enum Upright { Top, Middle, Bottom, Baseline };
 
@@ -49,7 +57,19 @@ int uprightOf(const QString &name);
 // format, the one an empty paragraph types in: Qt keeps the two as one.
 // So a cell is never given a format made from nothing, and its first
 // paragraph never a character format that isn't made from the cell's.)
-QTextCharFormat dressed(QTextCharFormat base, qreal border, const QColor &borderColor, const QColor &fill, int upright, qreal width);
+QTextCharFormat dressed(QTextCharFormat base, qreal border, const QColor &borderColor, const QColor &fill, int upright, qreal width,
+                        const QString &edges = QString());
+// A cell's four sides between the model's shape ([{ w, color }] for top,
+// left, bottom, right) and the Edges property's; nothing for anything
+// that isn't four sides, or four alike.
+QString edgesText(const QVariantList &edges);
+QVariantList edgesList(const QString &text);
+struct Edge {
+    qreal w = 0;
+    QColor color;
+};
+// The four as a format has them: its Edges, or its border all round.
+std::array<Edge, 4> edgesOf(const QTextCharFormat &format);
 // A new cell's, as the Table panel makes one: a hairline of 75% gray,
 // upright in the middle, no fill.
 QTextCharFormat fresh(const QTextCharFormat &base);
@@ -71,6 +91,17 @@ struct Box {
     QRectF rect;
     qreal border = 0;
     QColor borderColor, fill;
+    bool edged = false; // its sides aren't alike: edges says each
+    std::array<Edge, 4> edges;
+    // Side i's line: half of it either side of the box's edge, its ends
+    // square (as the border all round is drawn).
+    QRectF line(int i) const
+    {
+        const qreal w = edges[i].w;
+        const QRectF out = rect.adjusted(-w / 2, -w / 2, w / 2, w / 2);
+        return i == 0 ? QRectF(out.x(), out.y(), out.width(), w) : i == 1 ? QRectF(out.x(), out.y(), w, out.height())
+             : i == 2 ? QRectF(out.x(), out.bottom() - w, out.width(), w) : QRectF(out.right() - w, out.y(), w, out.height());
+    }
     int table = 0, row = 0, column = 0, rows = 1, columns = 1, first = 0, last = 0;
 };
 

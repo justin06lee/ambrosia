@@ -1219,7 +1219,7 @@ QVariantMap Editor::model() const
             const QTextCharFormat own = cell.format();
             if (!tables.contains(table))
                 tables.insert(table, tables.size() + 1);
-            paragraph[QStringLiteral("cell")] = QVariantMap{
+            QVariantMap its{
                 {QStringLiteral("table"), tables.value(table)},
                 {QStringLiteral("row"), cell.row()}, {QStringLiteral("column"), cell.column()},
                 {QStringLiteral("rows"), cell.rowSpan()}, {QStringLiteral("columns"), cell.columnSpan()},
@@ -1229,6 +1229,10 @@ QVariantMap Editor::model() const
                 {QStringLiteral("fill"), own.hasProperty(Tables::Fill) ? own.colorProperty(Tables::Fill).name() : QString()},
                 {QStringLiteral("valign"), Tables::uprightName(own.intProperty(Tables::Valign))},
             };
+            // (Its four sides, only where they aren't alike.)
+            if (own.hasProperty(Tables::Edges))
+                its[QStringLiteral("edges")] = Tables::edgesList(own.stringProperty(Tables::Edges));
+            paragraph[QStringLiteral("cell")] = its;
         }
         paragraphs << paragraph;
     }
@@ -1377,7 +1381,7 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
                 const QString fill = its.value(QStringLiteral("fill")).toString();
                 into.setFormat(Tables::dressed(into.format(), its.value(QStringLiteral("border")).toDouble(), QColor(its.value(QStringLiteral("borderColor")).toString()),
                                                fill.isEmpty() ? QColor() : QColor(fill), Tables::uprightOf(its.value(QStringLiteral("valign")).toString()),
-                                               its.value(QStringLiteral("width")).toDouble()));
+                                               its.value(QStringLiteral("width")).toDouble(), Tables::edgesText(its.value(QStringLiteral("edges")).toList())));
                 in = into.firstCursorPosition();
             }
             put(in, one, opens, opens ? &into : nullptr);
@@ -1598,7 +1602,20 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
         for (const Tables::Box &box : std::as_const(edged)) {
             if (box.border <= 0 || !box.rect.adjusted(-box.border, -box.border, box.border, box.border).intersects(view))
                 continue;
-            painter.setPen(QPen(box.borderColor, box.border, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+            // (No line thinner than a quarter of a point: a word
+            // processor's hairlines are a twentieth, which no printer
+            // shows.)
+            if (box.edged) {
+                // Its sides each their own.
+                Tables::Box drawn = box;
+                for (int i = 0; i < 4; ++i) {
+                    drawn.edges[i].w = qMax(0.25, box.edges[i].w);
+                    if (box.edges[i].w > 0)
+                        painter.fillRect(drawn.line(i), box.edges[i].color);
+                }
+                continue;
+            }
+            painter.setPen(QPen(box.borderColor, qMax(0.25, box.border), Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
             painter.setBrush(Qt::NoBrush);
             painter.drawRect(box.rect);
         }

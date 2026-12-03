@@ -175,9 +175,16 @@ test("tables: columns' widths, merged cells, a line between two cells said by ei
     expect(by(model, "Head")).toMatchObject({ align: "center" });
     expect(by(model, "Head").runs[0].bold).toBe(true);
     expect(by(model, "In a cell").list).toMatchObject({ marker: "disc", level: 0 });
-    // Rules above and below only: no box is drawn for them. (A table
-    // at the left, columns of 2 inches: less the cell's padding.)
-    expect(by(model, "Ruled").cell).toMatchObject({ border: 0, width: 134 });
+    // Rules above and below only: the cell's four sides, each its own.
+    // (A table at the left, columns of 2 inches: less the cell's padding
+    // and its widest line.)
+    expect(by(model, "Ruled").cell).toMatchObject({ border: 1, width: 133, edges: [
+        { w: 1, color: "#000000" }, { w: 0, color: "#000000" }, { w: 0.5, color: "#000000" }, { w: 0, color: "#000000" }] });
+    // Written and read back, they are as they were (one of ours says each
+    // cell's own sides).
+    const ruled = again({ paragraphs: model.paragraphs.filter((p: any) => p.cell?.table === 2), paper: model.paper });
+    expect(ruled.written.parts["content.xml"]).toContain('fo:border-top="1pt solid #000000" fo:border-left="none" fo:border-bottom="0.5pt solid #000000" fo:border-right="none"');
+    expect(ruled.model.paragraphs.map((p: any) => p.cell.edges)).toEqual([by(model, "Ruled").cell.edges, by(model, "only").cell.edges]);
     expect(by(model, "After the table").cell).toBeUndefined();
 });
 

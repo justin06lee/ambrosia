@@ -641,6 +641,10 @@ other kinds in r187, 2026-10-22):
   saved preview (OpenDocument's `Thumbnails/thumbnail.png`, Office's
   `docProps/thumbnail.*`), else its first page drawn from its XML: Word's
   paragraphs in their sizes, weights, colors and spacing on its page size;
+  an OpenDocument text's the same way and with its lists' markers, its
+  tables as grids (columns, fills, each side's line) and its pictures, to
+  where the file says the page ends (`opendocument()`, round 117: what
+  TextEdit and a Mac write carries no saved preview);
   Excel's first sheet as Quick Look shows it (the cells across the page,
   no gridlines, bold where the cells are); PowerPoint's first slide with
   its background, shapes, pictures and text, placeholders placed by the

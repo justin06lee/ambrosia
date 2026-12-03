@@ -157,6 +157,9 @@ int benchThumbs(const QString &dir)
                 runs.push_back(clock.nsecsElapsed() / 1e6);
             }
             const double ms = median(runs);
+            // AMBROSIA_THUMBS_OUT=DIR keeps each at 1024, to look at.
+            if (const QByteArray out = qgetenv("AMBROSIA_THUMBS_OUT"); !out.isEmpty())
+                Thumbnailer::make(path, 1024, &how).save(QString::fromLocal8Bit(out) + QLatin1Char('/') + QFileInfo(path).fileName() + QStringLiteral(".png"));
             std::printf("    %-28s %-7s %6.1f ms  %s\n", qPrintable(QFileInfo(path).fileName()), qPrintable(how), ms,
                         image.isNull() ? "none (its icon)" : qPrintable(QStringLiteral("%1x%2").arg(image.width()).arg(image.height())));
             if (!image.isNull())

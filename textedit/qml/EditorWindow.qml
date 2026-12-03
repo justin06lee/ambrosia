@@ -921,6 +921,25 @@ Window {
                     x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
                     y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
                     readonly property var cells: win.rich && holder.item ? hands.tableCells : []
+                    // The lines of cells whose sides aren't alike, thin
+                    // ones first, on whole pixels as a border all round
+                    // is.
+                    readonly property var lines: {
+                        const out = [];
+                        for (const cell of cells) {
+                            if (!cell.edged)
+                                continue;
+                            for (const line of cell.lines) {
+                                const w = Math.max(1 / win.ratio, line.w), half = w / 2;
+                                const x0 = Math.round(cell.x - half), y0 = Math.round(cell.y - half);
+                                const x1 = Math.round(cell.x + cell.width + half), y1 = Math.round(cell.y + cell.height + half);
+                                const across = line.side === 0 || line.side === 2;
+                                out.push({ x: line.side === 3 ? x1 - w : x0, y: line.side === 2 ? y1 - w : y0,
+                                           width: across ? x1 - x0 : w, height: across ? w : y1 - y0, w: w, color: line.color });
+                            }
+                        }
+                        return out.sort((a, b) => a.w - b.w);
+                    }
                     Repeater {
                         model: tables.cells.filter(cell => cell.fill !== undefined)
                         Rectangle {
@@ -951,22 +970,41 @@ Window {
                 // Each cell's border, half of it either side of the line
                 // between two cells (a thicker one lies over its
                 // neighbors'), in the document's own color whatever the
-                // appearance, as a Mac draws them.
+                // appearance, as a Mac draws them. (No line is thinner
+                // than a pixel of the screen: a word processor's
+                // hairlines are a twentieth of a point, and a Rectangle
+                // with such a border draws a hole in the window.)
                 Item {
                     x: tables.x
                     y: tables.y
                     Repeater {
-                        model: tables.cells.filter(cell => cell.border > 0).sort((a, b) => a.border - b.border)
+                        model: tables.cells.filter(cell => cell.border > 0 && !cell.edged).sort((a, b) => a.border - b.border)
                         Rectangle {
                             required property var modelData
-                            readonly property real out: modelData.border / 2
+                            readonly property real line: Math.max(1 / win.ratio, modelData.border)
+                            readonly property real out: line / 2
                             x: Math.round(modelData.x - out)
                             y: Math.round(modelData.y - out)
                             width: Math.round(modelData.x + modelData.width + out) - x
                             height: Math.round(modelData.y + modelData.height + out) - y
                             color: "transparent"
-                            border.width: modelData.border
+                            border.width: line
                             border.color: modelData.borderColor
+                        }
+                    }
+                    // A cell whose sides aren't alike (a rule under a
+                    // heading row, lines above and below only): each
+                    // side's line where the border all round would have
+                    // it.
+                    Repeater {
+                        model: tables.lines
+                        Rectangle {
+                            required property var modelData
+                            x: modelData.x
+                            y: modelData.y
+                            width: modelData.width
+                            height: modelData.height
+                            color: modelData.color
                         }
                     }
                 }

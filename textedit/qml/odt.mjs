@@ -8,14 +8,13 @@
 // document's default, a paragraph's style with those it comes from, what
 // the paragraph's own automatic style says, then each span's), lists get
 // their markers and first numbers from their list styles, links their
-// addresses, tables their columns' widths, their cells' borders, fills
-// and merging, and pictures come as attachments, named as in the zip's
-// Pictures folder.
+// addresses, tables their columns' widths, their cells' borders (each
+// side its own where they aren't alike), fills and merging, and pictures
+// come as attachments, named as in the zip's Pictures folder.
 //
 // What a document holds that the model doesn't is left out: headers and
 // footers, comments, columns and page breaks, a style's
-// name (only its look is kept), lines on some of a cell's edges only (a
-// cell has one border, all round it), headings' numbers, tab stops that
+// name (only its look is kept), headings' numbers, tab stops that
 // aren't left ones, exact line heights, a picture's size where it isn't
 // the file's own, formulas and charts. What a text box says comes after
 // the paragraph it is anchored to; a footnote's or an endnote's mark stays
@@ -29,7 +28,7 @@
 // ones, links real links, tables real tables, pictures drawn in line. Any
 // other attachment is left out, as in a Word document.
 
-import { xml as tree, child, children, find, escaped, closeUp } from "./xml.mjs";
+import { xml as tree, child, children, find, escaped, closeUp, sided, sideOf } from "./xml.mjs";
 
 const attachmentChar = String.fromCharCode(0xfffc);
 const lineEnd = String.fromCharCode(0x2028);
@@ -285,6 +284,10 @@ export function parse(parts) {
         tabsFromIndent = false;
     else if (/config:name="TabsRelativeToIndent"[^>]*>\s*false/.test(parts["settings.xml"] ?? ""))
         tabsFromIndent = false;
+
+    // One TextEdit wrote: each cell says its own sides (a word processor
+    // gives a line between two cells to one of them).
+    const ours = /<meta:generator>Ambrosia TextEdit</.test(parts["meta.xml"] ?? "");
 
     // The fonts by the names styles call them.
     const fonts = {};
@@ -729,9 +732,11 @@ export function parse(parts) {
         const columns = Math.max(widths.length, Math.max.apply(null, places.map(row => row.length)));
         // A place's line on a side: its own style's, or (a place a merged
         // cell covers) that cell's.
-        const lineAt = (r, c, side) => {
+        const lineAt = (r, c, side, beside) => {
             const place = places[r] ? places[r][c] : undefined;
-            if (!place)
+            // (One of ours says each cell's own sides: a line is the
+            // cell's that drew it, and comes back so.)
+            if (!place || (beside && ours))
                 return undefined;
             const edge = place.look[side];
             if (edge && edge.w > 0)
@@ -752,21 +757,19 @@ export function parse(parts) {
         }
         for (const one of read) {
             const bottom = one.row + one.rows - 1, right = one.column + one.columns - 1;
-            // A line between two cells is either's to say: one that has
-            // it on every side has a border.
-            const drawn = [lineAt(one.row, one.column, "top") ?? lineAt(one.row - 1, one.column, "bottom"),
-                           lineAt(one.row, one.column, "left") ?? lineAt(one.row, one.column - 1, "right"),
-                           lineAt(bottom, one.column, "bottom") ?? lineAt(bottom + 1, one.column, "top"),
-                           lineAt(one.row, right, "right") ?? lineAt(one.row, right + 1, "left")].filter(edge => edge);
-            const four = drawn.length === 4 ? drawn : [];
-            const border = four.length > 0 ? Math.max.apply(null, four.map(edge => edge.w)) : 0;
+            // A line between two cells is either's to say.
+            const four = [lineAt(one.row, one.column, "top") ?? lineAt(one.row - 1, one.column, "bottom", true),
+                          lineAt(one.row, one.column, "left") ?? lineAt(one.row, one.column - 1, "right", true),
+                          lineAt(bottom, one.column, "bottom") ?? lineAt(bottom + 1, one.column, "top", true),
+                          lineAt(one.row, right, "right") ?? lineAt(one.row, right + 1, "left", true)];
+            const border = Math.max.apply(null, four.map(edge => edge ? edge.w : 0));
             let width = 0;
             for (let k = one.column; k <= right; ++k)
                 width += widths[k] ?? 0;
-            const cell = { table, row: one.row, column: one.column, rows: one.rows, columns: one.columns,
-                           width: width > 0 ? Math.max(1, hundredth(width - 10 - border)) : 0,
-                           border, borderColor: four.length > 0 ? four[0].color || "#000000" : "#000000",
-                           fill: one.look.fill ?? "", valign: one.look.valign ?? "top" };
+            const cell = sided({ table, row: one.row, column: one.column, rows: one.rows, columns: one.columns,
+                                 width: width > 0 ? Math.max(1, hundredth(width - 10 - border)) : 0 }, four);
+            cell.fill = one.look.fill ?? "";
+            cell.valign = one.look.valign ?? "top";
             const paras = [];
             blocks(one.node, paras, true);
             if (paras.length === 0)
@@ -1108,8 +1111,11 @@ export function write(model) {
                     out += "<table:covered-table-cell/>";
                     continue;
                 }
-                const line = cell.border > 0 ? `${pointsOf(cell.border)} solid ${cell.borderColor || "#000000"}` : "none";
-                const style = named("Cell", `<style:table-cell-properties fo:padding-left="0.0694in" fo:padding-right="0.0694in" fo:padding-top="0in" fo:padding-bottom="0in" fo:border="${line}"`
+                const line = (i) => sideOf(cell, i).w > 0 ? `${pointsOf(sideOf(cell, i).w)} solid ${sideOf(cell, i).color || "#000000"}` : "none";
+                const lines = cell.edges
+                    ? `fo:border-top="${line(0)}" fo:border-left="${line(1)}" fo:border-bottom="${line(2)}" fo:border-right="${line(3)}"`
+                    : `fo:border="${line(0)}"`;
+                const style = named("Cell", `<style:table-cell-properties fo:padding-left="0.0694in" fo:padding-right="0.0694in" fo:padding-top="0in" fo:padding-bottom="0in" ${lines}`
                     + (cell.fill ? ` fo:background-color="${cell.fill}"` : "")
                     + ` style:vertical-align="${{ middle: "middle", bottom: "bottom" }[cell.valign] ?? "top"}"/>`);
                 out += `<table:table-cell table:style-name="${style}"`

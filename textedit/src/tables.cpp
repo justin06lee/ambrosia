@@ -33,8 +33,61 @@ int uprightOf(const QString &name)
     return name == QLatin1String("baseline") ? Baseline : Top;
 }
 
-QTextCharFormat dressed(QTextCharFormat base, qreal border, const QColor &borderColor, const QColor &fill, int upright, qreal width)
+QString edgesText(const QVariantList &edges)
 {
+    if (edges.size() != 4)
+        return {};
+    QStringList sides;
+    bool alike = true;
+    for (const QVariant &edge : edges) {
+        const QVariantMap one = edge.toMap();
+        const qreal w = qBound(0.0, one.value(QStringLiteral("w")).toDouble(), 100.0);
+        const QColor color(one.value(QStringLiteral("color")).toString());
+        sides << QString::number(w) + QLatin1Char(' ') + (w > 0 && color.isValid() ? color.name() : QStringLiteral("#000000"));
+        alike = alike && sides.last() == sides.first();
+    }
+    return alike ? QString() : sides.join(QLatin1Char('|'));
+}
+
+QVariantList edgesList(const QString &text)
+{
+    const QStringList sides = text.split(QLatin1Char('|'));
+    if (sides.size() != 4)
+        return {};
+    QVariantList edges;
+    for (const QString &side : sides)
+        edges << QVariantMap{{QStringLiteral("w"), side.section(QLatin1Char(' '), 0, 0).toDouble()}, {QStringLiteral("color"), side.section(QLatin1Char(' '), 1, 1)}};
+    return edges;
+}
+
+std::array<Edge, 4> edgesOf(const QTextCharFormat &format)
+{
+    std::array<Edge, 4> out;
+    const QVariantList edges = edgesList(format.stringProperty(Edges));
+    for (int i = 0; i < 4; ++i) {
+        if (edges.isEmpty()) {
+            out[i] = {format.doubleProperty(Border), format.colorProperty(BorderColor)};
+        } else {
+            const QVariantMap one = edges.at(i).toMap();
+            out[i] = {one.value(QStringLiteral("w")).toDouble(), QColor(one.value(QStringLiteral("color")).toString())};
+        }
+    }
+    return out;
+}
+
+QTextCharFormat dressed(QTextCharFormat base, qreal border, const QColor &borderColor, const QColor &fill, int upright, qreal width, const QString &edges)
+{
+    // (Sides that aren't alike: the widest is the border the padding and
+    // the widths go by.)
+    const QVariantList sides = edgesList(edges);
+    if (sides.isEmpty()) {
+        base.clearProperty(Edges);
+    } else {
+        base.setProperty(Edges, edges);
+        border = 0;
+        for (const QVariant &side : sides)
+            border = qMax(border, side.toMap().value(QStringLiteral("w")).toDouble());
+    }
     border = qBound(0.0, border, 100.0);
     base.setProperty(QTextFormat::TableCellTopPadding, border / 2);
     base.setProperty(QTextFormat::TableCellBottomPadding, border / 2);
@@ -247,6 +300,8 @@ QList<Box> lay(QTextDocument *document, bool *moved)
             box.rect = QRectF(lefts.at(c), top, lefts.at(qMin(columns, c + one.cell.columnSpan())) - lefts.at(c), bottom - top);
             box.border = own.doubleProperty(Border);
             box.borderColor = own.colorProperty(BorderColor);
+            box.edged = own.hasProperty(Edges);
+            box.edges = edgesOf(own);
             box.fill = own.hasProperty(Fill) ? own.colorProperty(Fill) : QColor();
             box.table = table->firstPosition();
             box.row = r;
@@ -307,7 +362,15 @@ void Editor::layTables()
     QVariantList cells;
     const QList<Box> boxes = lay(document, &moved);
     for (const Box &box : boxes) {
+        // (Its sides' lines, where they aren't alike: the window draws
+        // those, each where it is, and no border all round.)
+        QVariantList lines;
+        for (int i = 0; box.edged && i < 4; ++i) {
+            if (box.edges[i].w > 0)
+                lines << QVariantMap{{QStringLiteral("side"), i}, {QStringLiteral("w"), box.edges[i].w}, {QStringLiteral("color"), box.edges[i].color}};
+        }
         cells << QVariantMap{
+            {QStringLiteral("edged"), box.edged}, {QStringLiteral("lines"), lines},
             {QStringLiteral("x"), box.rect.x()}, {QStringLiteral("y"), box.rect.y()},
             {QStringLiteral("width"), box.rect.width()}, {QStringLiteral("height"), box.rect.height()},
             {QStringLiteral("border"), box.border}, {QStringLiteral("borderColor"), box.borderColor},
@@ -718,7 +781,7 @@ void Editor::changeCells(const std::function<void(QTextCharFormat &)> &change)
         // (The padding goes by the border.)
         QTextTableCell(cell).setFormat(Tables::dressed(format, format.doubleProperty(Border), format.colorProperty(BorderColor),
                                                format.hasProperty(Fill) ? format.colorProperty(Fill) : QColor(), format.intProperty(Valign),
-                                               format.doubleProperty(Width)));
+                                               format.doubleProperty(Width), format.stringProperty(Edges)));
     }
     shape(found.table, room(document));
     cursor.endEditBlock();
@@ -758,7 +821,11 @@ void Editor::setCellUpright(const QString &upright)
 void Editor::setCellBorder(qreal width)
 {
     width = qBound(0.0, width, 100.0);
-    changeCells([width](QTextCharFormat &format) { format.setProperty(Border, width); });
+    // (All four sides, as the panel's on a Mac sets them.)
+    changeCells([width](QTextCharFormat &format) {
+        format.setProperty(Border, width);
+        format.clearProperty(Edges);
+    });
 }
 
 void Editor::setCellBorderColor(const QString &name)
@@ -766,7 +833,18 @@ void Editor::setCellBorderColor(const QString &name)
     const QColor color(name);
     if (!color.isValid())
         return;
-    changeCells([&color](QTextCharFormat &format) { format.setProperty(BorderColor, color); });
+    // (Sides that aren't alike keep their widths.)
+    changeCells([&color](QTextCharFormat &format) {
+        format.setProperty(BorderColor, color);
+        QVariantList edges = edgesList(format.stringProperty(Edges));
+        for (QVariant &edge : edges) {
+            QVariantMap one = edge.toMap();
+            one[QStringLiteral("color")] = color.name();
+            edge = one;
+        }
+        if (!edges.isEmpty())
+            format.setProperty(Edges, edgesText(edges));
+    });
 }
 
 void Editor::setCellFill(const QString &name)
