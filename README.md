@@ -49,7 +49,7 @@ the system's own services, from Wi-Fi and Bluetooth to Printers &
 Scanners, Accessibility and Spotlight (`docs/settings/PLAN.md` says what each
 leaves out). Calculator is a Mac's, Basic, Scientific and Programmer: round keys, the sum
 shown as it is typed, the keyboard throughout; whole numbers in base 8, 10 or 16 with their bits; the
-sums worked out kept in a sidebar. Preview opens pictures and PDFs: pages
+sums worked out kept in a sidebar; results to as many decimal places as you choose. Preview opens pictures and PDFs: pages
 or pictures down a sidebar, zoom, turning, a PDF's table of contents, its
 text searched, selected and copied, its links followed, its pages one
 or two at a time or all down the window; a picture is

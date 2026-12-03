@@ -1194,6 +1194,19 @@ package repo below), and they carry `shell/` and `session/` as they are.
     On the Mac, answering Calculator's delete sheet through
     accessibility brought it to the front: menu items and plain
     buttons don't.
+    How numbers are written (round 104) is `calc.mjs`'s `format(x,
+    places)` and `display(state, look)`: a result to eight places
+    unless View ▸ Decimal Places says otherwise, a Mac's rule (not
+    fifteen figures, as it was), the History always to three. A
+    Mac app is read fastest by `/tmp/amb-measure/axtree APP` (its
+    whole accessibility tree with identifiers and frames, a second)
+    and pressed by `axpress APP IDENTIFIER AXButton`; `mconv.sh` and
+    `mrpn.sh` press Calculator's keys by identifier (`One`, `Add`,
+    `Equals`, `AllClear` or `Clear`) and print what its texts say.
+    Sums worked out there land in its History: choose every row
+    (`axselall Calculator HistoryView`), press the toolbar's Delete
+    and the sheet's `action-button-1`, and put its preferences back
+    (`defaults read com.apple.calculator` before and after).
   - **Preview** (`preview-app/`, 2026-11-27; `preview/` was taken by the
     mock desktop) follows it, with windows that resize and one process for
     all of them: `Main.qml` is a windowless root that makes a
