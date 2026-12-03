@@ -1,0 +1,190 @@
+import QtQuick
+import Ambrosia
+import Notes
+import "notes.mjs" as Logic
+
+// What is done to the note in a window, the same in the main window and in
+// a note's own (NoteWindow.qml): the Format menu's and the menu bar's
+// deeds, the clipboard, finding, links, pictures, the PDF and the
+// printout. The window says which note is `open`, whether it is
+// `editable`, and holds `finding` and `formatShown`; it hands over its
+// pane, its Editor, its alert and its link card.
+QtObject {
+    id: editing
+
+    required property var window
+    required property var pane
+    required property var hands
+    required property var alert
+    required property var linkCard
+
+    // What the Format menu, the menu bar and the keys ask of the note.
+    function format(what, stay) {
+        if (!window.editable)
+            return;
+        switch (what) {
+        case "bold": hands.setBold(!hands.bold); break;
+        case "italic": hands.setItalic(!hands.italic); break;
+        case "underline": hands.setUnderline(!hands.underline); break;
+        case "strike": hands.setStrike(!hands.strike); break;
+        case "quote": hands.setQuote(!hands.quote); break;
+        case "checked": hands.setChecked(!hands.checked); break;
+        case "in": hands.indent(1); break;
+        case "out": hands.indent(-1); break;
+        default: hands.setKind(what);
+        }
+        if (!stay)
+            window.focusNote();
+    }
+    function clip(what) {
+        if (window.open === null)
+            return;
+        if (what === "copy")
+            hands.copy();
+        else if (what === "cut" && window.editable)
+            hands.cut();
+        else if (what === "paste" && window.editable)
+            paste();
+    }
+    // (What the Editor puts in moves the insertion point without the
+    // TextEdit saying so: it is brought in sight by hand.)
+    function paste() {
+        hands.paste();
+        Qt.callLater(pane.reveal, true);
+    }
+
+    // Finding in the note: the bar over it, with the second row for
+    // replacing when asked.
+    function find(replacing) {
+        if (window.open === null)
+            return;
+        window.formatShown = false;
+        window.finding = true;
+        if (replacing === true && window.editable)
+            pane.findBar.replacing = true;
+        pane.findBar.focusField();
+    }
+    function findNext(direction) {
+        if (window.open === null)
+            return;
+        if (pane.findBar.text === "") {
+            find(false);
+            return;
+        }
+        pane.findNext(direction);
+    }
+    function endFind() {
+        window.finding = false;
+        window.takeKeys();
+    }
+    // What is selected is what to look for.
+    function findSelection() {
+        const chosen = window.open !== null ? pane.edit.selectedText : "";
+        if (chosen === "" || chosen.includes(" "))
+            return;
+        pane.findBar.text = chosen;
+    }
+    function jump() {
+        pane.reveal(true);
+    }
+    function checkSpelling() {
+        if (window.open !== null)
+            pane.checkSpelling();
+    }
+    function changeCase(how) {
+        if (window.open !== null)
+            pane.changeCase(how);
+    }
+
+    function exportPdf() {
+        if (window.open === null)
+            return;
+        const title = Logic.titleOf(window.open);
+        Saving.show({
+            name: title.replace(/\//g, "-").slice(0, 80),
+            extension: ".pdf",
+            filter: "PDF (*.pdf)",
+            save: (path) => hands.exportPdf(Places.url(path), title),
+        }, window);
+    }
+    // The Print panel, over the window (kit/Printing.qml): the note as a
+    // PDF made for the paper chosen there.
+    function printOut() {
+        if (window.open === null)
+            return;
+        const title = Logic.titleOf(window.open);
+        Printing.show({
+            title: title,
+            make: (file, size) => hands.exportPdf(file, title, size),
+            save: () => editing.exportPdf(),
+        }, window);
+    }
+
+    // Edit ▸ Add Link…: the selection made a link, the link the cursor is
+    // in changed or taken away, or a new one put in where the cursor is.
+    function addLink() {
+        if (!window.editable || linkCard.visible || alert.visible)
+            return;
+        window.formatShown = false;
+        let start = pane.edit.selectionStart, end = pane.edit.selectionEnd, link = "", name = pane.edit.selectedText;
+        let found = hands.linkAt(start);
+        if (found.link === undefined && start === end && start > 0)
+            found = hands.linkAt(start - 1);
+        if (found.link !== undefined && (start === end || (start >= found.start && end <= found.end))) {
+            start = found.start;
+            end = found.end;
+            link = found.link;
+            name = found.text;
+        }
+        // (More than a line's worth keeps its words; an address chosen is
+        // where its link goes.)
+        if (name.includes(" ") || name.includes(" ") || name.includes(Logic.pictureChar))
+            name = "";
+        if (link === "" && Logic.addressOf(name) !== "" && /^(https?:\/\/|www\.)/i.test(name.trim()))
+            link = Logic.addressOf(name);
+        linkCard.ask(link, name, (answer) => {
+            if (answer.remove)
+                hands.setLink(start, end, "", "");
+            else
+                hands.setLink(start, end, answer.link, answer.name);
+        });
+    }
+    function removeLink(found) {
+        if (window.editable && found.link !== undefined)
+            hands.setLink(found.start, found.end, "", "");
+    }
+
+    // Edit ▸ Attach File…: pictures chosen, put in where the cursor is
+    // (App says which window asked).
+    function attach() {
+        if (window.editable)
+            App.choosePictures(window);
+    }
+    function addPictures(files) {
+        if (!window.editable)
+            return;
+        if (hands.insertPictures(files) > 0) {
+            Qt.callLater(pane.reveal, true);
+            return;
+        }
+        alert.ask("Your Attachment Wasn’t Added", "Notes keeps pictures in a note; this file isn’t one.", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+    }
+    property Connections chooser: Connections {
+        target: App
+        function onPicturesChosen(files, asker) {
+            if (asker === editing.window)
+                editing.addPictures(files);
+        }
+    }
+
+    // A key that is also a menu item's shortcut is handed to one of the two
+    // in turn, the window's own marked ambiguous: either way it runs, once.
+    property var lastAct: ({ name: "", at: 0 })
+    function act(name, run) {
+        const stamp = Date.now();
+        if (lastAct.name === name && stamp - lastAct.at < 150)
+            return;
+        lastAct = { name: name, at: stamp };
+        run();
+    }
+}

@@ -69,8 +69,8 @@ erases a volume or a whole disk, renames a volume, makes a blank disk image
 Notes keeps notes in folders: titles and headings, lists and checklists,
 links (⌘K, or a web address as it is typed) and pictures (pasted, dragged
 in or attached), pinned notes, search, find and replace, Recently Deleted;
-each note is a Markdown file, and one changed by another program shows at
-once.
+two clicks on a note open it in a window of its own; each note is a
+Markdown file, and one changed by another program shows at once.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each
@@ -251,7 +251,7 @@ fontbook/      Font Book (ambrosia-fontbook): the windows in QML, the fonts list
 disk-utility/  Disk Utility (ambrosia-disk-utility): the windows in QML, the disks read from UDisks2 and
                everything done to them through it by src/disks.cpp, what is listed, said and allowed in
                qml/disks.mjs, which disks.test.ts runs under bun
-notes/         Notes (ambrosia-notes): the window in QML, a note's text kept a note by src/editor.cpp,
+notes/         Notes (ambrosia-notes): the windows in QML (the main one, and a note's own), a note's text kept a note by src/editor.cpp,
                the files by src/store.cpp, the Markdown format and what is listed in qml/notes.mjs,
                which notes.test.ts runs under bun
 docs/GAPS.md   what still tells Ambrosia from a Mac, biggest first, and the rounds closing it

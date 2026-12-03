@@ -54,12 +54,23 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     // Edit ▸ Attach File…: the Open panel for pictures; `picturesChosen`
-    // says which.
-    Q_INVOKABLE void choosePictures();
+    // says which, and which window asked.
+    Q_INVOKABLE void choosePictures(QQuickWindow *asker);
     // A file opened in the program that is its kind's (a picture's:
     // Preview). Not by Qt's own way, which asks the desktop's portal,
     // which asks which program each time.
     Q_INVOKABLE void openFile(const QString &path);
+
+    // A note's own window opens where the last of its name was left
+    // (../../kit/placing.h): the name for a note's key.
+    Q_INVOKABLE QString frameFor(const QString &key) const;
+    // The windows notes had of their own when the session ended are
+    // open again at the next start (../../kit/resume.h): whether a
+    // window closing now is one to keep, one more kept, and those kept
+    // (taken: they are forgotten).
+    Q_INVOKABLE bool leaving() const;
+    Q_INVOKABLE void keep(const QString &key) const;
+    Q_INVOKABLE QStringList takeKept() const;
 
 public Q_SLOTS:
     // A second launch: bring the window forward.
@@ -68,7 +79,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
-    void picturesChosen(const QStringList &files);
+    void picturesChosen(const QStringList &files, QQuickWindow *asker);
 
 private:
     static App *s_instance;

@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/placing.h"
 #include "shadow.h"
 
 #include <KWindowShadow>
@@ -9,6 +10,7 @@
 #include <QImageReader>
 #include <QLocale>
 #include <QPalette>
+#include <QPointer>
 #include <QProcess>
 #include <QQmlEngine>
 #include <QStandardPaths>
@@ -37,7 +39,38 @@ void App::openFile(const QString &path)
         qWarning("Notes: couldn’t open %s", qPrintable(path));
 }
 
-void App::choosePictures()
+QString App::frameFor(const QString &key) const
+{
+    return key.isEmpty() || !m_options.grab.isEmpty() ? QString() : kitFrameName(QStringLiteral("note:") + key);
+}
+
+bool App::leaving() const
+{
+    return m_options.grab.isEmpty() && kitKeeping();
+}
+
+void App::keep(const QString &key) const
+{
+    kitKeepWindow(QStringLiteral("notes"), {key});
+}
+
+QStringList App::takeKept() const
+{
+    // (Not kitTakeKept: these are notes' keys, not files' addresses.)
+    QStringList keys;
+    if (!m_options.grab.isEmpty())
+        return keys;
+    const QJsonArray kept = kitKeptWindows(QStringLiteral("notes"));
+    QFile::remove(kitKeptPath(QStringLiteral("notes")));
+    for (const QJsonValue &each : kept) {
+        const QString key = each.toArray().first().toString();
+        if (!key.isEmpty() && !keys.contains(key))
+            keys.append(key);
+    }
+    return keys;
+}
+
+void App::choosePictures(QQuickWindow *asker)
 {
     if (m_choosing)
         return;
@@ -57,7 +90,7 @@ void App::choosePictures()
     const QStringList pictures = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
     if (!pictures.isEmpty())
         dialog->setDirectory(pictures.first());
-    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+    connect(dialog, &QFileDialog::finished, this, [this, dialog, asked = QPointer<QQuickWindow>(asker)](int result) {
         m_choosing = false;
         QStringList chosen;
         if (result == QDialog::Accepted) {
@@ -65,8 +98,8 @@ void App::choosePictures()
             for (const QUrl &url : urls)
                 chosen << url.toString();
         }
-        if (!chosen.isEmpty())
-            Q_EMIT picturesChosen(chosen);
+        if (!chosen.isEmpty() && asked)
+            Q_EMIT picturesChosen(chosen, asked);
     });
     dialog->open();
 }

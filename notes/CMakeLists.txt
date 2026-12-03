@@ -63,6 +63,9 @@ qt_add_qml_module(ambrosia-notes
         qml/SettingsWindow.qml
         qml/Main.qml
         qml/NotesWindow.qml
+        qml/NoteWindow.qml
+        qml/Editing.qml
+        qml/Shortcuts.qml
         qml/Look.qml
         qml/Appearance.qml
         qml/MenuBar.qml
