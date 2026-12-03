@@ -1333,6 +1333,29 @@ package repo below), and they carry `shell/` and `session/` as they are.
     touching undo's history or "Edited". Its mask doesn't draw off-screen either, so there `--grab`
     goes without it and shows the whole window. In the VM, `ui.py type`
     takes one word: `key space` between words.
+    Word documents (.docx, round 115) go through the same model:
+    `qml/docx.mjs` reads a document's XML parts (`App::read` hands them
+    over as text under their zip paths, `src/docx.cpp` having unzipped
+    them with KArchive and put the media folder's files where
+    `Editor::setModel` reads attachments from) and writes them back
+    (`Editor::writeDocx` zips). It has an XML reader of its own (QML's
+    engine has none): names come under the usual prefixes whatever
+    namespace prefix a file uses. We read more than Cocoa does (styles,
+    numbering, links, pictures: `textutil -convert rtf` shows what Cocoa
+    makes of a .docx, and it is little), so the oracle for words is
+    `textutil -convert txt`, for looks the document's own XML, and for
+    what we write the standard's schema (`xmllint --schema wml.xsd`;
+    a copy sits in the docx skill's folder under `~/.claude/skills`).
+    A document from a format that loses on saving is `lossy`: its first
+    change asks (a Mac's alert, `askLossy`), and `format` says what an
+    untitled one saves as. A list's first number is `list.start`
+    (`QTextListFormat::start`), there only when it isn't 1. Traps met:
+    a tool call that types a backslash-u escape into a file writes the
+    character itself, and QML's engine refuses a line separator inside
+    a string (bun doesn't): `~/.cache/amb-measure/escapes.py FILE` puts
+    the escapes back, and tests pass under bun either way, so run it;
+    `tidyTables` inside the edit block that made the tables finds none
+    (Qt lists a new table among the frames only once the block ends).
   - **Activity Monitor** (`activity-monitor/`, 2026-11-27) is one window
     and an inspector per process, one process (`org.ambrosia.activitymonitor`
     on the bus). The `Sampler` (C++) only reads the kernel and counts;

@@ -154,7 +154,9 @@ public:
     // The whole document as rtf.mjs's model, and from one (which empties
     // the undo history and leaves it unmodified). `package`: the folder
     // the model's attachments are read from (one whose file isn't there
-    // is left out, as a Mac shows nothing for it).
+    // is left out, as a Mac shows nothing for it). An attachment's run
+    // also says what it is kept under while the program runs (`kept`):
+    // a model handed to another window (File ▸ Duplicate) needs no folder.
     Q_INVOKABLE QVariantMap model() const;
     Q_INVOKABLE void setModel(const QVariantMap &model, const QUrl &package = QUrl());
     // The document as a folder (.rtfd): `rtf` as its TXT.rtf, and each
@@ -162,6 +164,10 @@ public:
     // beside where it goes and then put in its place; what went wrong, or
     // nothing.
     Q_INVOKABLE QString writePackage(const QUrl &to, const QString &rtf) const;
+    // The document as a Word document: what docx.mjs wrote ({ parts,
+    // media }), zipped with the pictures it names; what went wrong, or
+    // nothing.
+    Q_INVOKABLE QString writeDocx(const QUrl &to, const QVariantMap &written) const;
     bool attachments() const;
     bool pasteable() const;
     // Files (paths or file: addresses) put in where the cursor is, in

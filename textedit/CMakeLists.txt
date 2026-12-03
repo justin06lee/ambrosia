@@ -11,6 +11,8 @@ endif()
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6Sonnet REQUIRED)
+# A Word document is a zip (src/docx.cpp).
+find_package(KF6Archive REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -49,6 +51,7 @@ qt_add_qml_module(ambrosia-textedit
         src/editor.h src/editor.cpp
         src/attachments.h src/attachments.cpp
         src/tables.h src/tables.cpp
+        src/docx.h src/docx.cpp
         ../kit/screencolor.h
         ../kit/printing.h ../kit/printing.cpp
         ../kit/spelling.h ../kit/spelling.cpp
@@ -96,12 +99,13 @@ qt_add_qml_module(ambrosia-textedit
         qml/Label.qml
         qml/glyphs.js
         qml/rtf.mjs
+        qml/docx.mjs
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-textedit PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem KF6::SonnetCore PkgConfig::CUPS
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem KF6::SonnetCore KF6::Archive PkgConfig::CUPS
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.

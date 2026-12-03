@@ -67,7 +67,9 @@ public:
     // text is its bytes, one to a character (rtf.mjs reads them); any
     // other file is read as UTF-8 (or UTF-16 by its mark), as Latin-1 when
     // it isn't. A folder (an .rtfd, rich text with the files it holds
-    // beside it) is read from its TXT.rtf, and `package` says so.
+    // beside it) is read from its TXT.rtf, and `package` says so. A Word
+    // document (.docx, a zip) comes as { ok, docx, parts, media }: its
+    // XML parts for docx.mjs, and the folder its pictures were put in.
     Q_INVOKABLE QVariantMap read(const QUrl &file, const QString &encoding = QString()) const;
     // Writes it whole or not at all; what went wrong, or nothing.
     // `bytes`: a character to a byte (RTF); otherwise as UTF-8.

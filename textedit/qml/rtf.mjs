@@ -14,6 +14,8 @@
 //       spacing,                               line height, 1 being single
 //       tabs: [points…],
 //       list: null | { marker, level, id },    level from 0; marker as markers
+//                                              (and `start`, a numbered one's
+//                                              first number where it isn't 1)
 //       runs: [ { text, family, size, bold, italic, underline, strike,
 //                 color, background,            "#rrggbb" or "" for none
 //                 script,                       "", "super" or "sub"
@@ -350,6 +352,9 @@ export function parse(source, decode) {
             const id = overrides[p.ls] ?? p.ls;
             const of = lists.find(l => l.id === id);
             made.list = { marker: markerOf(of?.levels[p.ilvl] ?? of?.levels[0]), level: p.ilvl, id: p.ls };
+            const start = of?.levels[p.ilvl]?.start ?? 1;
+            if (start !== 1 && numbered(made.list.marker))
+                made.list.start = start;
             // The list sets these; ours does too.
             made.left = 0;
             made.first = 0;
@@ -482,10 +487,12 @@ export function parse(source, decode) {
                 list = { id: 0, levels: [] };
                 lists.push(list);
             } else if (name === "listlevel" && list) {
-                level = { nfc: 0, marker: "" };
+                level = { nfc: 0, marker: "", start: 1 };
                 list.levels.push(level);
             } else if (name === "levelnfc" && level) {
                 level.nfc = value;
+            } else if (name === "levelstartat" && level) {
+                level.start = value;
             } else if (name === "listid" && list) {
                 list.id = value;
             }
@@ -803,20 +810,23 @@ export function write(model) {
             at = colors.push(color.toLowerCase()) - 1;
         return at + 2;
     };
-    // The lists, numbered as they first come, and each level's marker.
+    // The lists, numbered as they first come, and each level's marker
+    // (and the number it starts at, where that isn't 1).
     const lists = [];
     const listIndex = (id) => {
         let at = lists.findIndex(l => l.id === id);
         if (at < 0)
-            at = lists.push({ id, levels: [] }) - 1;
+            at = lists.push({ id, levels: [], starts: [] }) - 1;
         return at;
     };
     for (const paragraph of model.paragraphs) {
         if (!paragraph.list)
             continue;
-        const levels = lists[listIndex(paragraph.list.id)].levels;
+        const list = lists[listIndex(paragraph.list.id)], levels = list.levels;
         for (let l = 0; l <= paragraph.list.level; ++l)
             levels[l] = l === paragraph.list.level ? paragraph.list.marker : levels[l] ?? paragraph.list.marker;
+        if (paragraph.list.start !== undefined && list.starts[paragraph.list.level] === undefined)
+            list.starts[paragraph.list.level] = paragraph.list.start;
     }
 
     let body = "";
@@ -833,7 +843,7 @@ export function write(model) {
             const inset = 720 * (depth + 1);
             settings += `\\tx${inset - 500}\\tx${inset}\\pardeftab720\\li${inset}\\fi-${inset}`;
             const counts = counters[at] ?? (counters[at] = []);
-            counts[depth] = (counts[depth] ?? 0) + 1;
+            counts[depth] = (counts[depth] ?? (lists[at].starts[depth] ?? 1) - 1) + 1;
             counts.length = depth + 1;
             item = `\\ls${at + 1}\\ilvl${depth}`;
             item += ` {\\listtext\\tab ${escaped(ordinal(paragraph.list.marker, counts[depth]))}\\tab }`;
@@ -998,7 +1008,7 @@ export function write(model) {
             const count = numbered(marker);
             const nfc = Object.keys(numberFormats).find(k => numberFormats[k] === marker) ?? 23;
             const inset = 720 * (depth + 1);
-            return `{\\listlevel\\levelnfc${nfc}\\levelnfcn${nfc}\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat1\\levelspace360\\levelindent0`
+            return `{\\listlevel\\levelnfc${nfc}\\levelnfcn${nfc}\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat${list.starts[depth] ?? 1}\\levelspace360\\levelindent0`
                 + `{\\*\\levelmarker \\{${marker}\\}${count ? "." : ""}}`
                 + (count ? `{\\leveltext\\leveltemplateid${at * 100 + depth + 1}\\'02\\'0${depth}.;}{\\levelnumbers\\'01;}`
                          : `{\\leveltext\\leveltemplateid${at * 100 + depth + 1}\\'01${escaped(ordinal(marker, 1))};}{\\levelnumbers;}`)

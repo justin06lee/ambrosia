@@ -1,4 +1,5 @@
 #include "attachments.h"
+#include "docx.h"
 #include "editor.h"
 #include "tables.h"
 
@@ -483,6 +484,23 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
     if (!failure.isEmpty())
         QDir(making).removeRecursively();
     return failure;
+}
+
+QString Editor::writeDocx(const QUrl &to, const QVariantMap &written) const
+{
+    if (!text_())
+        return QStringLiteral("There is no document to save.");
+    // Each picture docx.mjs named, by the name model() gave it.
+    const QHash<QString, QString> named = names();
+    QList<std::pair<QString, QByteArray>> files;
+    const QVariantList media = written.value(QStringLiteral("media")).toList();
+    for (const QVariant &item : media) {
+        const QVariantMap one = item.toMap();
+        const QString id = named.key(one.value(QStringLiteral("name")).toString());
+        if (const Attachments::Kept *kept = id.isEmpty() ? nullptr : Attachments::kept(id))
+            files.append({one.value(QStringLiteral("path")).toString(), kept->bytes});
+    }
+    return Docx::write(to.toLocalFile(), written.value(QStringLiteral("parts")).toMap(), files);
 }
 
 void Editor::put(const QStringList &ids, const QStringList &names)
