@@ -9,7 +9,9 @@ import "rtf.mjs" as Rtf
 // A TextEdit window, measured from macOS 27's (Look.qml): the title bar
 // with the lights, the document's icon and name; for rich text the format
 // bar and the ruler under it; then the text. Plain text is a .txt in the
-// fixed-width font, rich text an .rtf (rtf.mjs reads and writes it).
+// fixed-width font, rich text an .rtf (rtf.mjs reads and writes it), or an
+// .rtfd once it holds pictures or other files: a folder of its text and
+// them, as a Mac's TextEdit keeps one (src/editor.h).
 // Frameless: it draws its own corners and lights (KWin draws the shadow;
 // App.decorate asks for it) and is moved by its title bar and resized by
 // its edges.
@@ -49,6 +51,9 @@ Window {
         Qt.callLater(reveal);
     }
     readonly property Editor editor: hands
+    // Counts up whenever the text is laid out anew: what is drawn over it
+    // (the attachments) follows.
+    property int laid: 0
     property bool finding: false
     // What the text will be once its TextEdit is made: { model } or
     // { text }, and whether it counts as changed already.
@@ -173,7 +178,7 @@ Window {
                 }
             }
             rich = true;
-            content = { model: model };
+            content = { model: model, package: got.package ? target : "" };
             if (model.view) {
                 width = Math.max(Look.richMinWidth, Math.min(Screen.width - 40, Math.round(model.view.width) + Look.viewAside));
                 height = Math.max(Look.minHeight, Math.min(Screen.height - 140, Math.round(model.view.height) + Look.viewAbove));
@@ -194,7 +199,7 @@ Window {
         const now = content;
         content = null;
         if (now?.model)
-            hands.setModel(now.model);
+            hands.setModel(now.model, now.package ?? "");
         else if (now && now.text !== undefined)
             hands.setText(now.text);
         else if (rich)
@@ -211,12 +216,16 @@ Window {
     // this window, kit/Saving.qml: a rich document's format, a plain one's
     // encoding, as a Mac's TextEdit adds to its panel); `then` once saved.
     function save(then) {
+        // With files in its text it is an .rtfd, a folder.
+        const holds = rich && hands.attachments;
         if (file === "") {
             Saving.show({
                 name: name,
-                extension: rich ? ".rtf" : Prefs.addTxt ? ".txt" : "",
-                filter: rich ? "Rich Text Document (*.rtf)" : "Plain Text (*.txt)",
-                rows: rich ? [{ key: "format", label: "File Format:", items: [{ text: "Rich Text Document", value: "rtf" }], current: "rtf" }]
+                extension: rich ? (holds ? ".rtfd" : ".rtf") : Prefs.addTxt ? ".txt" : "",
+                package: holds,
+                filter: rich ? (holds ? "Rich Text Document with Attachments (*.rtfd)" : "Rich Text Document (*.rtf)") : "Plain Text (*.txt)",
+                rows: rich ? [{ key: "format", label: "File Format:", current: holds ? "rtfd" : "rtf",
+                                items: [holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" }] }]
                            : [{ key: "encoding", label: "Plain Text Encoding:", current: Prefs.saveEncoding, items: [
                                  { text: "Automatic", value: "auto" }, {},
                                  { text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }] }],
@@ -227,6 +236,24 @@ Window {
             }, win);
             return;
         }
+        // An .rtf that now holds files becomes an .rtfd beside it, as a
+        // Mac's TextEdit asks; the .rtf goes to the Trash.
+        if (holds && !App.isPackage(file)) {
+            alert.ask("Convert this document to RTFD format?",
+                      "Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?",
+                      [{ text: "Convert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                      (role) => {
+                          if (role !== "ok")
+                              return;
+                          const old = win.file;
+                          if (!win.write(String(App.packageFor(old))))
+                              return;
+                          App.discard(old);
+                          if (then)
+                              then();
+                      });
+            return;
+        }
         if (write(file) && then)
             then();
     }
@@ -235,7 +262,8 @@ Window {
         if (rich) {
             const model = hands.model();
             model.view = { width: win.width - Look.viewAside, height: win.height - Look.viewAbove };
-            failure = App.write(target, Rtf.write(model), true);
+            const rtf = Rtf.write(model);
+            failure = App.isPackage(target) ? hands.writePackage(target, rtf) : App.write(target, rtf, true);
         } else {
             failure = App.write(target, hands.text(), false, encoding ?? Prefs.saveEncoding);
         }
@@ -319,7 +347,8 @@ Window {
                 plain();
             else
                 alert.ask("Convert this document to plain text?",
-                          "Making a document plain text will remove all text styles and document properties.",
+                          hands.attachments ? "Making a document plain text will remove all text styles, images, attachments, and document properties."
+                                            : "Making a document plain text will remove all text styles and document properties.",
                           [{ text: "OK", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
                           (role) => { if (role === "ok") plain(); });
         } else {
@@ -329,6 +358,63 @@ Window {
                 runs: [{ text: line, family: Prefs.richFamily, size: Prefs.richSize, bold: false, italic: false, underline: false, strike: false,
                          color: "", background: "", script: "" }],
             })) } });
+        }
+    }
+
+    // The clipboard. Where attachments are part of it, it is the Editor's
+    // (they don't go through Qt's own copy); otherwise the TextEdit's.
+    function copy() {
+        if (edit && !(rich && hands.copy()))
+            edit.copy();
+    }
+    function cut() {
+        if (!edit)
+            return;
+        if (rich && hands.copy())
+            edit.remove(edit.selectionStart, edit.selectionEnd);
+        else
+            edit.cut();
+    }
+    function paste() {
+        if (!edit)
+            return;
+        if (rich && hands.paste())
+            redraw();
+        else
+            edit.paste();
+    }
+    readonly property bool canPaste: (edit?.canPaste ?? false) || (rich && hands.pasteable)
+    // What the Editor puts in by a cursor of its own leaves the caret
+    // drawn where it was: moved off and back, it is drawn anew.
+    function redraw() {
+        if (!edit || edit.selectionStart !== edit.selectionEnd)
+            return;
+        const at = edit.cursorPosition;
+        edit.cursorPosition = at > 0 ? at - 1 : at + 1;
+        edit.cursorPosition = at;
+        Qt.callLater(reveal);
+    }
+    // Edit ▸ Attach Files…, and files dropped on the text: put in where
+    // the cursor is, a picture as itself and any other file as its icon.
+    function attach() {
+        if (rich)
+            App.chooseAttachments(win);
+    }
+    function attachFiles(files) {
+        if (!rich || !edit || files.length === 0)
+            return;
+        const done = hands.attach(files);
+        if (done > 0)
+            redraw();
+        if (done < files.length)
+            alert.ask(done === 0 ? "None of the items could be attached." : "Some of the items could not be attached.", "",
+                      [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+    }
+    property Connections chooser: Connections {
+        target: App
+        function onAttachmentsChosen(files, asker) {
+            if (asker === win)
+                win.attachFiles(files);
         }
     }
 
@@ -487,6 +573,7 @@ Window {
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("useSelection", win.useSelection); onActivatedAmbiguously: win.act("useSelection", win.useSelection) }
     Shortcut { sequences: ["Ctrl+J", "Meta+J"]; onActivated: win.act("jump", win.reveal); onActivatedAmbiguously: win.act("jump", win.reveal) }
     Shortcut { sequences: ["Ctrl+;", "Meta+;"]; onActivated: win.act("checkSpelling", win.checkSpelling); onActivatedAmbiguously: win.act("checkSpelling", win.checkSpelling) }
+    Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.rich; onActivated: win.act("attach", win.attach); onActivatedAmbiguously: win.act("attach", win.attach) }
     Shortcut { sequences: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"]; onActivated: win.act("pastePlain", win.pastePlain); onActivatedAmbiguously: win.act("pastePlain", win.pastePlain) }
     Shortcut { sequences: ["Ctrl+G", "Meta+G"]; onActivated: win.act("findNext", () => win.findNext(1)); onActivatedAmbiguously: win.act("findNext", () => win.findNext(1)) }
     Shortcut { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; onActivated: win.act("findPrevious", () => win.findNext(-1)); onActivatedAmbiguously: win.act("findPrevious", () => win.findNext(-1)) }
@@ -508,10 +595,26 @@ Window {
             font.pointSize: Prefs.richSize
             leftPadding: Look.richInset
             rightPadding: Look.richInset
+            onContentSizeChanged: win.laid += 1
+            onWidthChanged: win.laid += 1
+            onTextChanged: win.laid += 1
             Keys.onPressed: (event) => {
                 // A list's keys: Return in an empty item ends the list,
                 // Tab and Shift-Tab move an item a level.
                 const bare = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+                // The clipboard's keys are the window's: a copy may hold
+                // attachments, a paste be files or a picture.
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.AltModifier | Qt.ShiftModifier))
+                        && (event.key === Qt.Key_C || event.key === Qt.Key_X || event.key === Qt.Key_V)) {
+                    if (event.key === Qt.Key_C)
+                        win.copy();
+                    else if (event.key === Qt.Key_X)
+                        win.cut();
+                    else
+                        win.paste();
+                    event.accepted = true;
+                    return;
+                }
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && bare && !(event.modifiers & Qt.ShiftModifier))
                     event.accepted = hands.returnInList();
                 else if (event.key === Qt.Key_Tab && bare)
@@ -658,6 +761,72 @@ Window {
                         win.turnPages();
                     }
                 }
+                // The files the text holds, each drawn where the Editor
+                // says its character is (the text's own drawing leaves its
+                // room empty: src/attachments.cpp says why): a picture as
+                // large as its file says and cut off where its paragraph's
+                // text ends, any other file as its icon. One selected is
+                // under the selection's color, as text is.
+                Item {
+                    id: attached
+                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                    readonly property var all: win.rich && holder.item && win.laid >= 0 && hands.pages > 0 ? hands.attachmentsIn(0, 1073741823) : []
+                    readonly property int from: holder.item?.selectionStart ?? 0
+                    readonly property int to: holder.item?.selectionEnd ?? 0
+                    // (What the text's own drawing colors left of a
+                    // selected one that begins a centered line: covered.)
+                    Repeater {
+                        model: attached.all.filter(one => one.gap > 0 && one.at >= attached.from && one.at < attached.to)
+                        Rectangle {
+                            required property var modelData
+                            x: modelData.x - modelData.gap
+                            y: modelData.lineY
+                            width: modelData.gap
+                            height: modelData.lineHeight
+                            color: Look.page
+                        }
+                    }
+                    Repeater {
+                        model: attached.all
+                        Item {
+                            id: one
+                            required property var modelData
+                            x: modelData.x
+                            y: modelData.y
+                            width: modelData.width
+                            height: modelData.height
+                            clip: true
+                            Image {
+                                width: one.modelData.whole
+                                height: one.height
+                                sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
+                                source: "image://attachment/" + one.modelData.id
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                visible: one.modelData.at >= attached.from && one.modelData.at < attached.to
+                                color: win.looksActive ? Look.selection : Look.selectionInactive
+                                opacity: 0.5
+                            }
+                        }
+                    }
+                }
+                // Files dragged in from elsewhere land where they are let go.
+                DropArea {
+                    anchors.fill: holder
+                    enabled: win.rich && !alert.visible
+                    onEntered: (drag) => drag.accepted = drag.hasUrls
+                    onDropped: (drop) => {
+                        if (!drop.hasUrls || !win.edit)
+                            return;
+                        const at = mapToItem(win.edit, drop.x, drop.y);
+                        win.edit.cursorPosition = win.edit.positionAt(at.x, at.y);
+                        win.takeKeys();
+                        win.attachFiles(drop.urls.map(url => url.toString()));
+                        drop.accept();
+                    }
+                }
                 // A Mac's red dots under each word the dictionaries don't
                 // have (Spelling's marks: where, on the line's baseline).
                 Item {
@@ -736,7 +905,7 @@ Window {
                     .concat([
                     { text: "Cut", value: "cut", enabled: (win.edit?.selectedText ?? "") !== "" },
                     { text: "Copy", value: "copy", enabled: (win.edit?.selectedText ?? "") !== "" },
-                    { text: "Paste", value: "paste", enabled: win.edit?.canPaste ?? false },
+                    { text: "Paste", value: "paste", enabled: win.canPaste },
                 ])
                 onChosen: (what) => {
                     if (what.startsWith("guess:"))
@@ -746,11 +915,11 @@ Window {
                     else if (what === "learn")
                         spelling.learn(context.word);
                     else if (what === "cut")
-                        win.edit.cut();
+                        win.cut();
                     else if (what === "copy")
-                        win.edit.copy();
+                        win.copy();
                     else
-                        win.edit.paste();
+                        win.paste();
                     win.takeKeys();
                 }
             }

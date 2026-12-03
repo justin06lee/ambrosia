@@ -63,9 +63,11 @@ public:
     // The name a window shows for the file, and its kind's icon.
     Q_INVOKABLE QString name(const QUrl &file) const;
     Q_INVOKABLE QString iconName(const QUrl &file) const;
-    // A file's contents: { ok, rtf, text, error }. An RTF file's text is
-    // its bytes, one to a character (rtf.mjs reads them); any other file
-    // is read as UTF-8 (or UTF-16 by its mark), as Latin-1 when it isn't.
+    // A file's contents: { ok, rtf, text, error, package }. An RTF file's
+    // text is its bytes, one to a character (rtf.mjs reads them); any
+    // other file is read as UTF-8 (or UTF-16 by its mark), as Latin-1 when
+    // it isn't. A folder (an .rtfd, rich text with the files it holds
+    // beside it) is read from its TXT.rtf, and `package` says so.
     Q_INVOKABLE QVariantMap read(const QUrl &file, const QString &encoding = QString()) const;
     // Writes it whole or not at all; what went wrong, or nothing.
     // `bytes`: a character to a byte (RTF); otherwise as UTF-8.
@@ -83,6 +85,16 @@ public:
     // The Open panel (the desktop's, through the portal): openRequested
     // with what was chosen.
     Q_INVOKABLE void chooseFiles();
+    // Edit ▸ Attach Files…: the Open panel for any files;
+    // `attachmentsChosen` with them and the window that asked.
+    Q_INVOKABLE void chooseAttachments(QQuickWindow *asker);
+    // Whether a document's place is an .rtfd's, and that place for a
+    // document that is to become one: beside it, under a name not taken.
+    Q_INVOKABLE bool isPackage(const QUrl &file) const;
+    Q_INVOKABLE QUrl packageFor(const QUrl &file) const;
+    // A document's old file put out of the way once it is saved as an
+    // .rtfd in its stead (to the Trash, where it can be had back).
+    Q_INVOKABLE void discard(const QUrl &file) const;
     // The documents open when the session ended are open again at the
     // next login (../kit/resume.h): a window closing asks `leaving`, and
     // if the session is (and its windows are wanted back), has its
@@ -106,6 +118,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void appearanceChanged();
     void openRequested(const QStringList &files);
+    void attachmentsChosen(const QStringList &files, QQuickWindow *asker);
     // A second launch with nothing to open: come to the front.
     void raiseRequested();
 

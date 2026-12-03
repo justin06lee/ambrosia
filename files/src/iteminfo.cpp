@@ -181,7 +181,8 @@ void ItemInfo::read(bool recount)
     m_dev = makedev(sx.stx_dev_major, sx.stx_dev_minor);
     m_ino = sx.stx_ino;
     m_mtime = sx.stx_mtime.tv_sec * 1000000000LL + sx.stx_mtime.tv_nsec;
-    m_isDir = S_ISDIR(sx.stx_mode);
+    m_package = S_ISDIR(sx.stx_mode) && Format::isPackage(m_name);
+    m_isDir = S_ISDIR(sx.stx_mode) && !m_package;
     m_kind = Format::kind(m_name, m_isDir);
     m_badge = Format::badge(m_name, m_isDir);
     if (sx.stx_mask & STATX_BTIME)
@@ -199,9 +200,15 @@ void ItemInfo::read(bool recount)
         m_where = parts.join(QStringLiteral(" ▸ "));
     }
 
-    if (m_isDir) {
+    if (m_isDir || m_package) {
         if (recount)
             countFolder();
+        // (A package opens in TextEdit: App::openFile.)
+        const KService::Ptr app = m_package ? KService::serviceByDesktopName(QStringLiteral("org.ambrosia.textedit")) : KService::Ptr();
+        if (app) {
+            m_appName = app->name();
+            m_appIcon = app->icon();
+        }
     } else {
         m_bytes = qint64(sx.stx_size);
         m_disk = qint64(sx.stx_blocks) * 512;
@@ -298,7 +305,7 @@ void ItemInfo::follow()
         // A folder is counted again only when its own items changed, not
         // when the folder around it did.
         const qint64 mtime = st.st_mtim.tv_sec * 1000000000LL + st.st_mtim.tv_nsec;
-        read(!m_isDir || mtime != m_mtime);
+        read(!(m_isDir || m_package) || mtime != m_mtime);
         watch();
         return;
     }

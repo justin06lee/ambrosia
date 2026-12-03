@@ -50,12 +50,14 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.edit?.canUndo ?? false; onTriggered: bar.edit.undo() }
         Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.edit?.canRedo ?? false; onTriggered: bar.edit.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.cut() }
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.copy() }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.edit?.canPaste ?? false; onTriggered: bar.edit.paste() }
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.cut() }
+        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.copy() }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.doc.canPaste; onTriggered: bar.doc.paste() }
         Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: bar.edit?.canPaste ?? false; onTriggered: bar.doc.act("pastePlain", bar.doc.pastePlain) }
         Platform.MenuItem { text: "Delete"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.edit.selectAll() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.doc.rich; onTriggered: bar.doc.act("attach", bar.doc.attach) }
         Platform.MenuSeparator {}
         Menu {
             title: "Find"

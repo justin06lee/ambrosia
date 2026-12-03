@@ -17,6 +17,7 @@
 #include <QIcon>
 #include <QMimeDatabase>
 #include <QPalette>
+#include <QPointer>
 #include <QQmlEngine>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -117,7 +118,32 @@ QString App::name(const QUrl &file) const
 
 QString App::iconName(const QUrl &file) const
 {
+    // (An .rtfd is a folder to the system: it shows as rich text.)
+    if (isPackage(file))
+        return QMimeDatabase().mimeTypeForName(QStringLiteral("application/rtf")).iconName();
     return QMimeDatabase().mimeTypeForFile(file.toLocalFile()).iconName();
+}
+
+bool App::isPackage(const QUrl &file) const
+{
+    return file.fileName().endsWith(QLatin1String(".rtfd"), Qt::CaseInsensitive);
+}
+
+QUrl App::packageFor(const QUrl &file) const
+{
+    const QFileInfo info(file.toLocalFile());
+    const QString stem = info.completeBaseName();
+    QString path = info.dir().filePath(stem + QStringLiteral(".rtfd"));
+    for (int n = 2; QFileInfo::exists(path); ++n)
+        path = info.dir().filePath(QStringLiteral("%1 %2.rtfd").arg(stem).arg(n));
+    return QUrl::fromLocalFile(path);
+}
+
+void App::discard(const QUrl &file) const
+{
+    const QString path = file.toLocalFile();
+    if (!path.isEmpty() && QFileInfo(path).isFile() && !QFile::moveToTrash(path))
+        QFile::remove(path);
 }
 
 // TextEdit's Settings name an encoding for plain text ("utf-8", "utf-16",
@@ -135,11 +161,13 @@ static std::optional<QStringConverter::Encoding> named(const QString &encoding)
 
 QVariantMap App::read(const QUrl &file, const QString &encoding) const
 {
-    QFile source(file.toLocalFile());
+    const bool package = QFileInfo(file.toLocalFile()).isDir();
+    QFile source(package ? file.toLocalFile() + QStringLiteral("/TXT.rtf") : file.toLocalFile());
     if (!source.open(QIODevice::ReadOnly))
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), source.errorString()}};
+        return {{QStringLiteral("ok"), false},
+                {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.") : source.errorString()}};
     const QByteArray data = source.readAll();
-    QVariantMap out{{QStringLiteral("ok"), true}};
+    QVariantMap out{{QStringLiteral("ok"), true}, {QStringLiteral("package"), package}};
     if (data.startsWith("{\\rtf")) {
         out[QStringLiteral("rtf")] = true;
         out[QStringLiteral("text")] = QString::fromLatin1(data);
@@ -282,6 +310,33 @@ void App::chooseFiles()
     dialog->open();
 }
 
+void App::chooseAttachments(QQuickWindow *asker)
+{
+    if (m_choosing)
+        return;
+    m_choosing = true;
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Attach"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Open"));
+    const QStringList documents = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
+    if (!documents.isEmpty())
+        dialog->setDirectory(documents.first());
+    connect(dialog, &QFileDialog::finished, this, [this, dialog, asked = QPointer<QQuickWindow>(asker)](int result) {
+        m_choosing = false;
+        QStringList chosen;
+        if (result == QDialog::Accepted) {
+            const QList<QUrl> urls = dialog->selectedUrls();
+            for (const QUrl &url : urls)
+                chosen << url.toString();
+        }
+        if (!chosen.isEmpty() && asked)
+            Q_EMIT attachmentsChosen(chosen, asked);
+    });
+    dialog->open();
+}
+
 QStringList App::urls(const QStringList &arguments)
 {
     QStringList urls;
@@ -290,7 +345,7 @@ QStringList App::urls(const QStringList &arguments)
         if (given.isValid() && !given.scheme().isEmpty() && given.scheme().size() > 1)
             urls << given.toString();
         else
-            urls << QUrl::fromLocalFile(QFileInfo(argument).absoluteFilePath()).toString();
+            urls << QUrl::fromLocalFile(QDir::cleanPath(QFileInfo(argument).absoluteFilePath())).toString();
     }
     return urls;
 }

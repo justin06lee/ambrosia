@@ -130,6 +130,9 @@ private:
     QVariantList m_permissions, m_details;
     QStringList m_tags;
     bool m_isDir = false;
+    // A folder that is one document (Format::isPackage): shown as a file,
+    // counted as a folder.
+    bool m_package = false;
     qint64 m_bytes = -1; // its size; a folder's contents', once counted
     qint64 m_disk = -1;  // the blocks they take on disk
     qint64 m_items = -1; // a folder's items, inside its folders too

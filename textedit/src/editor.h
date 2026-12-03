@@ -2,12 +2,14 @@
 
 #include <QColor>
 #include <QHash>
+#include <QImage>
 #include <QObject>
 #include <QPointer>
 #include <QQuickTextDocument>
 #include <QSizeF>
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
+#include <QTextObjectInterface>
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
@@ -24,9 +26,21 @@ class QTextDocument;
 // changes the selection's characters and paragraphs, turns the document
 // into rtf.mjs's model and back, finds and replaces, and prints to a PDF.
 // Sizes are in points, which here are the window's pixels (main.cpp).
-class Editor : public QObject
+//
+// A rich document may hold files beside its text (a picture, or any
+// other: an .rtfd, as a Mac's TextEdit keeps them). One stands in the text
+// as a single character, a text object of our own kind that the Editor
+// sizes, the window draws over its place and the Editor itself draws on
+// paper: a picture as large as its file says (a point to a pixel unless
+// the file says how many to the inch; a PDF as its first page), cut off
+// where the paragraph's text ends, as a Mac shows one; any other file as
+// its kind's icon, 32 across. Their bytes are kept by the program for as
+// long as it runs (attachments.cpp's store), under what they are made of,
+// so that one copied goes into another window, and Undo brings one back.
+class Editor : public QObject, public QTextObjectInterface
 {
     Q_OBJECT
+    Q_INTERFACES(QTextObjectInterface)
     QML_ELEMENT
     Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY documentChanged)
     // Where the TextEdit's cursor and selection are (bound from it).
@@ -65,6 +79,11 @@ class Editor : public QObject
     // How many pages the text fills while it is wrapped to a page
     // (setPaging); 1 otherwise.
     Q_PROPERTY(int pages READ pages NOTIFY pagesChanged)
+    // The text holds a file: the document is to be saved as an .rtfd.
+    Q_PROPERTY(bool attachments READ attachments NOTIFY formatChanged)
+    // The clipboard holds what paste() takes: files, a picture by itself,
+    // or what copy() put there.
+    Q_PROPERTY(bool pasteable READ pasteable NOTIFY pasteableChanged)
 
 public:
     explicit Editor(QObject *parent = nullptr);
@@ -111,9 +130,38 @@ public:
     QVariantList tabs() const;
 
     // The whole document as rtf.mjs's model, and from one (which empties
-    // the undo history and leaves it unmodified).
+    // the undo history and leaves it unmodified). `package`: the folder
+    // the model's attachments are read from (one whose file isn't there
+    // is left out, as a Mac shows nothing for it).
     Q_INVOKABLE QVariantMap model() const;
-    Q_INVOKABLE void setModel(const QVariantMap &model);
+    Q_INVOKABLE void setModel(const QVariantMap &model, const QUrl &package = QUrl());
+    // The document as a folder (.rtfd): `rtf` as its TXT.rtf, and each
+    // file the text holds under the name model() gave it. Made whole
+    // beside where it goes and then put in its place; what went wrong, or
+    // nothing.
+    Q_INVOKABLE QString writePackage(const QUrl &to, const QString &rtf) const;
+    bool attachments() const;
+    bool pasteable() const;
+    // Files (paths or file: addresses) put in where the cursor is, in
+    // place of the selection. How many of them could be.
+    Q_INVOKABLE int attach(const QStringList &files);
+    // The attachments between two places, and where each is in the
+    // document: [{ at, id, x, y, width, height, whole, gap }]. The window
+    // draws them there itself (image://attachment/ID), `whole` wide and
+    // cut off at `width`. `gap` (with `lineY`, `lineHeight`): the room
+    // left of one that begins a line not set at the left, which the
+    // text's own drawing wrongly colors when it is selected.
+    Q_INVOKABLE QVariantList attachmentsIn(int start, int end) const;
+    // The clipboard, where attachments are part of it; false when there
+    // was nothing of the kind and it is the TextEdit's to do. A copy
+    // keeps its attachments only into this program's own windows; one
+    // picture copied by itself is a picture to any other.
+    Q_INVOKABLE bool copy() const;
+    Q_INVOKABLE bool paste();
+
+    // An attachment's size in the text, and the attachment drawn.
+    QSizeF intrinsicSize(QTextDocument *document, int position, const QTextFormat &format) override;
+    void drawObject(QPainter *painter, const QRectF &rect, QTextDocument *document, int position, const QTextFormat &format) override;
     // The text alone, and a plain document from text.
     Q_INVOKABLE QString text() const;
     Q_INVOKABLE void setText(const QString &text);
@@ -163,6 +211,7 @@ Q_SIGNALS:
     void darkChanged();
     void formatChanged();
     void pagesChanged();
+    void pasteableChanged();
 
 private:
     QTextDocument *text_() const;
@@ -174,6 +223,10 @@ private:
     void settle();
     void moved();
     void page();
+    // Each attachment's name in the folder, by what it is made of: the
+    // name it came with, or that and a number when another has it.
+    QHash<QString, QString> names() const;
+    void put(const QStringList &ids, const QStringList &names);
     QColor shown(const QColor &stored);
     QColor stored(const QColor &shown) const;
     QTextCharFormat dressed(QTextCharFormat format);
@@ -202,6 +255,10 @@ private:
     qreal m_pageTop = 0;
     qreal m_pageBottom = 0;
     bool m_paging = false;
+    // Sizes on paper are in the screen's dots (exportPdf): how many of
+    // them a point is there.
+    qreal m_scale = 1;
+    bool m_paper = false;
     // In Dark: each shown color's true one, where it came from a file or a
     // well, so that writing gives back exactly what was read.
     QHash<QRgb, QRgb> m_trueColors;
