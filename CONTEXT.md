@@ -1672,7 +1672,12 @@ package repo below), and they carry `shell/` and `session/` as they are.
   pass it values instead (see `AppMenu.qml`).
 - **Apps only send their menus to the bar while `org.kde.kappmenuview` is on
   the bus** (Plasma's appmenu kded only collects them then). `Apps.qml` holds
-  the name with `dbus-test-tool black-hole`.
+  the name with `dbus-test-tool black-hole`. A process asks once, at its
+  first menu bar, whether `com.canonical.AppMenu.Registrar` is there, and
+  keeps the answer: an app started at login before the shell had the
+  name up went without menus until started again. Ours wait for it
+  (`kit/menubar.h`, `kitAwaitMenuBar()` in every `main()`, round 81); an
+  app that isn't ours and is quicker than the shell still loses.
 - **Menus keep the app's window active; Search doesn't.** Menus, the control
   center and confirmations draw on a grabbing popup of the menu bar
   (`Overlay.qml`): KWin sends it the keys without activating it. A layer
