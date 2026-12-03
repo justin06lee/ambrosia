@@ -58,12 +58,14 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Filter Processes"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.monitor.act("filter", bar.monitor.filter) }
         Platform.MenuItem { text: "Inspect Process"; shortcut: "Ctrl+I"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("inspect", bar.monitor.inspectSelected) }
         Platform.MenuItem { text: "Quit Process"; shortcut: "Ctrl+Alt+Q"; enabled: bar.monitor.canQuit; onTriggered: bar.monitor.act("quitProcess", bar.monitor.quitSelected) }
+        Platform.MenuSeparator {}
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem { text: bar.monitor.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.monitor.visibility === Window.FullScreen ? bar.monitor.showNormal() : bar.monitor.showFullScreen() }
     }
     Menu {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.monitor.act("minimize", bar.monitor.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.monitor.toggleZoom() }
-        // Full screen and back, as the green light and ⌃⌘F (the session's key).
-        Platform.MenuItem { text: bar.monitor.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.monitor.visibility === Window.FullScreen ? bar.monitor.showNormal() : bar.monitor.showFullScreen() }
     }
 }

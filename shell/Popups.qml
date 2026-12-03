@@ -39,9 +39,15 @@ Singleton {
     // Left or right arrow in an open menu: the menu bar opens its neighbor.
     signal step(int direction)
 
+    // What a menu is made of: rows of ours (a list, or a function that
+    // builds one as it opens), an app's own menu (its handle), or an
+    // app's menu with rows of ours among its own ({ handle, compose }:
+    // `compose` takes the app's rows and gives back the menu's).
     function levelFor(source) {
         if (typeof source === "function") return { build: source };
-        return Array.isArray(source) ? { entries: source } : { handle: source };
+        if (Array.isArray(source)) return { entries: source };
+        if (source && typeof source.compose === "function") return { handle: source.handle, compose: source.compose };
+        return { handle: source };
     }
 
     function openMenu(screen, owner, source, x, y) {

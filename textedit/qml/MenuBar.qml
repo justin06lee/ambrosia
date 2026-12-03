@@ -85,11 +85,15 @@ Platform.MenuBar {
         Platform.MenuItem { text: bar.rich ? "Make Plain Text" : "Make Rich Text"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.doc.act("toggleRich", bar.doc.toggleRich) }
         Platform.MenuItem { text: bar.doc.paged ? "Wrap to Window" : "Wrap to Page"; shortcut: "Ctrl+Shift+W"; onTriggered: bar.doc.act("wrap", () => bar.doc.paged = !bar.doc.paged) }
     }
+    // A Mac's TextEdit has View between Format and Window; of what it holds
+    // only full screen is here (the green light and ⌃⌘F do the same).
+    Menu {
+        title: "View"
+        Platform.MenuItem { text: bar.doc.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.doc.visibility === Window.FullScreen ? bar.doc.showNormal() : bar.doc.showFullScreen() }
+    }
     Menu {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.doc.act("minimize", bar.doc.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.doc.toggleZoom() }
-        // Full screen and back, as the green light and ⌃⌘F (the session's key).
-        Platform.MenuItem { text: bar.doc.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.doc.visibility === Window.FullScreen ? bar.doc.showNormal() : bar.doc.showFullScreen() }
     }
 }
