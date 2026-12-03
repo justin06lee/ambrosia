@@ -1378,6 +1378,29 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    Quick Look's whole documents (round 119): `Previews::Flow` reads
+    a document of words whole through the same readers (`wordText`,
+    `odfText`, `richText` with `whole`: no stop at a page's end) and
+    lays it out once, a point a pixel, keeping each block's top; a
+    strip of it is drawn by `drawBlock` over the blocks that reach
+    into it, scaled by the painter, so text wraps the same at any
+    scale. QML's `DocumentFlow` reads on the thread pool and names
+    the flow for `image://flow/ID/N`; `QuickLook.qml` lists the
+    strips (512 points each; a `ListView` keeps only those in view).
+    Strips are see-through: the panel's page shows under them (white
+    for a Word document). The geometry is a Mac's panel as measured:
+    a text view for rich text and OpenDocument (`vieww` + 16 across,
+    806 where none; 33 of it are no words: a scroller's 17, 3 and 5
+    on each side), a sheet for Word (the page + 25 across, words
+    inside its margins). Measure a Mac's panel without Finder:
+    `~/.cache/amb-measure/qlpanel.swift FILE [dark|light] --shot
+    OUT.png` (the real `QLPreviewPanel`, ordered behind everything;
+    its text view's total height is an estimate until scrolled, don't
+    compare totals). `flow-run.sh [DIR] [INK]` runs the bench over
+    `thumbs/DIR` and fetches the first strips. A Word list's markers
+    (round 120) are made in the reader's `finish` from `wordLists`;
+    `Block.marker` stands at `markerLeft`, the words at `left`, and a
+    marked paragraph's `first` is never negative.
     Files' pages of documents (round 118): every reader in
     `files/src/previews.cpp` (Word, OpenDocument, RTF) fills the same
     `Block`s (a paragraph, a picture or a `Grid`) and `drawBlocks`

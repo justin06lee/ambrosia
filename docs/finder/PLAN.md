@@ -648,7 +648,12 @@ other kinds in r187, 2026-10-22):
   an office document's page large (`preview` "page");
   rich text (.rtf, and an .rtfd's `TXT.rtf` with the pictures beside it)
   as the page a Mac's thumbnail shows, read by TextEdit's rules
-  (`Rtf`, `rich()`, round 118), a Word document's tables as grids;
+  (`Rtf`, `rich()`, round 118), a Word document's tables as grids, its
+  lists' bullets and numbers and the pictures in its lines (round 120);
+  in Quick Look a document of words is read whole and scrolls
+  (`Previews::Flow`, `DocumentFlow`, `image://flow`, round 119: a text
+  view for rich text and OpenDocument, a white sheet for Word, sized as
+  a Mac's panel);
   Excel's first sheet as Quick Look shows it (the cells across the page,
   no gridlines, bold where the cells are); PowerPoint's first slide with
   its background, shapes, pictures and text, placeholders placed by the
