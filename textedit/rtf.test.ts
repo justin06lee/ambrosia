@@ -153,3 +153,38 @@ test("a list's numbers", () => {
     expect(Rtf.ordinal("decimal", 12)).toBe("12.");
     expect(Rtf.ordinal("disc", 3)).toBe("•");
 });
+
+test("Cocoa's attachments (TXT.rtf of an .rtfd): each a run of its own, the mark after it no text", () => {
+    const model = Rtf.parse(sample("cocoa-attachments"));
+    expect(model.paragraphs.map(text)).toEqual(["Before \ufffc after.", "\ufffc", "End", ""]);
+    const runs = model.paragraphs[0].runs;
+    expect(runs.map((run: any) => run.text)).toEqual(["Before ", "\ufffc", " after."]);
+    expect(runs[1]).toMatchObject({ attachment: "Attachment.png", family: "Times", size: 12 });
+    expect(runs[0].attachment).toBeUndefined();
+    expect(Rtf.attachments(model)).toEqual(["Attachment.png"]);
+    expect(Rtf.plain(model)).toBe("Before  after.\n\nEnd\n");
+});
+
+test("attachments written as Cocoa writes them, and read back", () => {
+    const run = (text: string, more = {}) => Object.assign({ text, family: "Helvetica", size: 12, bold: false, italic: false, underline: false,
+        strike: false, color: "", background: "", script: "" }, more);
+    const paragraph = (runs: any[]) => ({ align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], list: null, runs });
+    const model = { view: null, paragraphs: [
+        paragraph([run("See "), run("\ufffc", { attachment: "Pasted Graphic 1.png", width: 120, height: 80 }),
+                   run("\ufffc", { attachment: "Pasted Graphic 1.png", width: 120, height: 80 }), run(" and ")]),
+        paragraph([run("\ufffc", { attachment: "Résumé {final}.pdf", width: 32, height: 32 })]),
+    ] };
+    const rtf = Rtf.write(model);
+    expect(rtf).toContain("See {{\\NeXTGraphic Pasted Graphic 1.png \\width2400 \\height1600 \\appleattachmentpadding0 \\appleembedtype0 \\appleaqc\n}\u00ac}{{\\NeXTGraphic");
+    expect(rtf).toContain("{{\\NeXTGraphic R\\u233?sum\\u233? \\{final\\}.pdf \\width640 \\height640 ");
+    // A byte to a character: nothing past Latin-1 in what goes to the file.
+    expect([...rtf].every(ch => ch.charCodeAt(0) < 256)).toBe(true);
+    const back = Rtf.parse(rtf);
+    expect(back.paragraphs.map(text)).toEqual(["See \ufffc\ufffc and ", "\ufffc"]);
+    expect(back.paragraphs[0].runs.map((r: any) => r.attachment)).toEqual([undefined, "Pasted Graphic 1.png", "Pasted Graphic 1.png", undefined]);
+    expect(back.paragraphs[1].runs[0].attachment).toBe("Résumé {final}.pdf");
+    expect(Rtf.attachments(back)).toEqual(["Pasted Graphic 1.png", "Résumé {final}.pdf"]);
+    // A name that would leave the folder is no attachment.
+    expect(Rtf.attachments(Rtf.parse("{\\rtf1 a{{\\NeXTGraphic ../x.png \\width20 \\height20\n}\\'ac}b}"))).toEqual([]);
+    expect(text(Rtf.parse("{\\rtf1 a{{\\NeXTGraphic ../x.png \\width20 \\height20\n}\\'ac}b}").paragraphs[0])).toBe("a\u00acb");
+});

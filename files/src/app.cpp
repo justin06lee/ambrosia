@@ -327,7 +327,9 @@ bool App::accepts(const QString &name, const QStringList &globs, const QStringLi
     if (mimes.isEmpty())
         return false;
     static const QMimeDatabase db;
-    const QMimeType type = db.mimeTypeForFile(name, QMimeDatabase::MatchExtension);
+    // (A package, an .rtfd, is rich text to an app that opens rich text.)
+    const QMimeType type = Format::isPackage(name) ? db.mimeTypeForName(QStringLiteral("application/rtf"))
+                                                   : db.mimeTypeForFile(name, QMimeDatabase::MatchExtension);
     for (const QString &mime : mimes) {
         if (mime.endsWith(QLatin1String("/*")) ? type.name().startsWith(QStringView(mime).chopped(1)) : type.inherits(mime))
             return true;
@@ -398,6 +400,20 @@ void App::openFile(const QUrl &url)
         const KService::Ptr app(new KService(url.toLocalFile()));
         if (app->isValid() && app->isApplication()) {
             auto *job = new KIO::ApplicationLauncherJob(app);
+            job->start();
+            return;
+        }
+    }
+    // A package (a folder that is one document, an .rtfd) opens in
+    // TextEdit, or in whatever opens rich text when that isn't installed:
+    // to the system it is a folder, which would open here.
+    if (url.isLocalFile() && Format::isPackage(url.fileName()) && QFileInfo(url.toLocalFile()).isDir()) {
+        KService::Ptr app = KService::serviceByDesktopName(QStringLiteral("org.ambrosia.textedit"));
+        if (!app)
+            app = KApplicationTrader::preferredService(QStringLiteral("application/rtf"));
+        if (app) {
+            auto *job = new KIO::ApplicationLauncherJob(app);
+            job->setUrls({url});
             job->start();
             return;
         }

@@ -16,13 +16,22 @@
 //       list: null | { marker, level, id },    level from 0; marker as markers
 //       runs: [ { text, family, size, bold, italic, underline, strike,
 //                 color, background,            "#rrggbb" or "" for none
-//                 script } ]                    "", "super" or "sub"
+//                 script,                       "", "super" or "sub"
+//                 attachment, width, height } ] a file beside the text
 //     } ] }
 //
 // A paragraph always has a run, an empty one when it has no text: it says
-// what will be typed there. What RTF holds that the model doesn't
-// (pictures, tables, links, styles, headers) is left out on reading; a
-// table's cells come through as text with tabs between them.
+// what will be typed there. A file kept beside the text (a picture, or any
+// other: Cocoa's \NeXTGraphic, in a document that is a folder, .rtfd) is a
+// run of its own: `attachment` its name in the folder, its text the one
+// character `attachmentChar`, `width` and `height` its size in points as
+// the file says (a reader goes by the file, not by these). What RTF holds
+// that the model doesn't (pictures inside the file, tables, links, styles,
+// headers) is left out on reading; a table's cells come through as text
+// with tabs between them.
+
+// What stands in the text where an attachment is.
+export const attachmentChar = "\ufffc";
 
 export const markers = ["disc", "circle", "square", "decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"];
 
@@ -39,7 +48,7 @@ const charsets = { 77: 10000, 128: 932, 129: 949, 130: 1361, 134: 936, 136: 950,
 // Groups whose contents are not the document's text.
 const skipped = new Set(["stylesheet", "info", "pict", "object", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr",
     "footerf", "footnote", "annotation", "fldinst", "datafield", "themedata", "colorschememapping", "latentstyles", "datastore",
-    "generator", "xmlnstbl", "listtext", "pntext", "NeXTGraphic", "nonshppict", "filetbl", "revtbl", "rsidtbl", "mmathPr",
+    "generator", "xmlnstbl", "listtext", "pntext", "nonshppict", "filetbl", "revtbl", "rsidtbl", "mmathPr",
     "bkmkstart", "bkmkend", "template", "operator", "author", "title", "subject", "keywords", "comment", "doccomm", "company",
     "listpicture", "pgdsctbl", "pntxta", "pntxtb", "atnid", "atnauthor", "ftnsep", "ftnsepc", "aftnsep", "aftnsepc", "wgrffmtfilter"]);
 
@@ -103,6 +112,9 @@ export function parse(source, decode) {
     let expanded = { index: 0, any: false };
     let list = null, level = null, overrideList = 0;
     let starred = false, first = true;
+    // An attachment as it is read, and whether one has just ended: Cocoa
+    // writes a mark (byte 0xac) after it, which is no text.
+    let graphic = null, graphicEnded = false;
 
     function page() {
         if (state.dest !== "")
@@ -126,6 +138,10 @@ export function parse(source, decode) {
         emit(text);
     }
     function byte(value) {
+        if (graphicEnded && value === 0xac && state.dest === "") {
+            graphicEnded = false;
+            return;
+        }
         const from = page();
         if (bytes.length > 0 && from !== bytesPage)
             flush();
@@ -148,9 +164,10 @@ export function parse(source, decode) {
     function emit(text) {
         switch (state.dest) {
         case "": {
+            graphicEnded = false;
             const now = format();
             const last = runs[runs.length - 1];
-            if (last && same(last, now))
+            if (last && !last.attachment && same(last, now))
                 last.text += text;
             else
                 runs.push(Object.assign({ text: text }, now));
@@ -191,7 +208,22 @@ export function parse(source, decode) {
             if (level)
                 level.marker += text;
             break;
+        case "graphic":
+            // The file's name, up to the first word after it.
+            if (graphic && !graphic.named)
+                graphic.name += text;
+            break;
         }
+    }
+    function endGraphic() {
+        const name = graphic.name.trim();
+        graphic = null;
+        if (name === "" || name.includes("/"))
+            return;
+        const made = Object.assign({ text: attachmentChar }, format());
+        made.attachment = name;
+        runs.push(made);
+        graphicEnded = true;
     }
     function markerOf(level) {
         const named = /\{([a-z-]+)\}/.exec(level?.marker ?? "")?.[1];
@@ -238,6 +270,12 @@ export function parse(source, decode) {
                 state.dest = name;
                 return;
             }
+            if (name === "NeXTGraphic" && dest === "") {
+                state.dest = "graphic";
+                state.graphic = true;
+                graphic = { name: "", named: false };
+                return;
+            }
             if (skipped.has(name) || (star && !(dest === "listtable" || dest === "listoverridetable"))) {
                 state.dest = "skip";
                 return;
@@ -245,6 +283,16 @@ export function parse(source, decode) {
         }
         if (dest === "skip")
             return;
+        if (dest === "graphic") {
+            // (A name's letters past ASCII come as \u words.)
+            if (name === "u" && graphic && !graphic.named) {
+                graphic.name += String.fromCharCode(value < 0 ? value + 65536 : value);
+                skip = state.uc;
+            } else if (graphic) {
+                graphic.named = true;
+            }
+            return;
+        }
         if (dest === "fonttbl") {
             if (name === "f")
                 font.index = value;
@@ -365,6 +413,8 @@ export function parse(source, decode) {
             flush();
             skip = 0;
             first = false;
+            if (state.graphic && graphic)
+                endGraphic();
             // The outermost brace ends the document, while its last
             // paragraph's font and settings still hold.
             if (stack.length <= 1)
@@ -440,6 +490,12 @@ export function parse(source, decode) {
     return { view, paragraphs };
 }
 
+/** An attachment's name as RTF's words: Cocoa writes it bare, its letters
+ *  past ASCII as \u words. */
+function named(name) {
+    return escaped(name).replace(/\\(tab|line) /g, " ");
+}
+
 function twips(points) {
     return Math.round(points * 20);
 }
@@ -502,6 +558,16 @@ export function ordinal(marker, n) {
 }
 
 const numbered = (marker) => !["disc", "circle", "square"].includes(marker);
+
+/** The names of the files a model's text holds, in its order, each once. */
+export function attachments(model) {
+    const names = [];
+    for (const paragraph of model.paragraphs)
+        for (const run of paragraph.runs)
+            if (run.attachment && !names.includes(run.attachment))
+                names.push(run.attachment);
+    return names;
+}
 
 /** Writes the model as RTF, in Cocoa's dialect. */
 export function write(model) {
@@ -604,7 +670,14 @@ export function write(model) {
                      script: run.script ?? "", cf, cb };
             if (words !== "")
                 body += words + " ";
-            body += escaped(run.text);
+            if (run.attachment) {
+                // As Cocoa writes one: the file's name, its size, and the
+                // mark (byte 0xac) that stands for it in the text.
+                body += `{{\\NeXTGraphic ${named(run.attachment)} \\width${twips(run.width || 32)} \\height${twips(run.height || 32)}`
+                    + " \\appleattachmentpadding0 \\appleembedtype0 \\appleaqc\n}\u00ac}";
+                continue;
+            }
+            body += escaped(run.text.split(attachmentChar).join(""));
         }
         if (index < model.paragraphs.length - 1)
             body += "\\\n";
@@ -638,5 +711,5 @@ export function write(model) {
 
 /** The text alone, a paragraph to a line. */
 export function plain(model) {
-    return model.paragraphs.map(p => p.runs.map(r => r.text).join("")).join("\n");
+    return model.paragraphs.map(p => p.runs.map(r => r.attachment ? "" : r.text).join("")).join("\n");
 }

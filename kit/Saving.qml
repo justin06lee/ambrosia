@@ -9,6 +9,8 @@ import QtQuick
 //   extension  ".rtf": added to what is typed unless it ends so already;
 //              or a function of the rows' values, for a format pop-up
 //   folder     where it opens ("": where this app last saved, or Documents)
+//   package    what is saved is itself a folder (TextEdit's .rtfd): one of
+//              its extension already there may be replaced like a file
 //   rows       the app's own part of the panel, between two rules: pop-ups
 //              [{ key, label, items: [{ text, value }], current }], and by
 //              `kind` a "slider" (0 to 1, its ends named `least` and

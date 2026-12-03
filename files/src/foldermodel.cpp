@@ -45,6 +45,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include <dirent.h>
 #include <fcntl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
@@ -110,6 +111,28 @@ QString errorText(int error)
     }
 }
 
+// A package's size: what the files in it come to (it has no folders of its
+// own to go into); -1 when it can't be read.
+qint64 packageSize(int dirfd, const char *name)
+{
+    const int fd = openat(dirfd, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    DIR *d = fdopendir(fd);
+    if (!d) {
+        ::close(fd);
+        return -1;
+    }
+    qint64 size = 0;
+    while (const dirent *e = readdir(d)) {
+        struct stat st;
+        if (e->d_name[0] != '.' && fstatat(fd, e->d_name, &st, AT_SYMLINK_NOFOLLOW) == 0 && S_ISREG(st.st_mode))
+            size += st.st_size;
+    }
+    closedir(d);
+    return size;
+}
+
 // Fills in type, size and modification time for entries [begin, end).
 void statRange(int dirfd, Listing &l, size_t begin, size_t end)
 {
@@ -127,11 +150,12 @@ void statRange(int dirfd, Listing &l, size_t begin, size_t end)
             if (statx(dirfd, name, AT_STATX_DONT_SYNC, mask, &sx) != 0)
                 continue;
         }
-        if (S_ISDIR(sx.stx_mode))
+        // (A package, a folder that is one document, is listed as a file.)
+        if (S_ISDIR(sx.stx_mode) && !Format::isPackage(name, strlen(name)))
             e.flags |= FolderModel::Dir;
         else
             e.flags &= ~FolderModel::Dir;
-        e.size = S_ISDIR(sx.stx_mode) ? -1 : qint64(sx.stx_size);
+        e.size = S_ISDIR(sx.stx_mode) ? ((e.flags & FolderModel::Dir) ? -1 : packageSize(dirfd, name)) : qint64(sx.stx_size);
         e.mtime = sx.stx_mtime.tv_sec;
         e.atime = sx.stx_atime.tv_sec;
     }
@@ -185,7 +209,7 @@ int readNames(const QString &path, bool showHidden, Listing &l)
                 continue;
             Entry e;
             e.name = e.display = addString(l, d->name, len);
-            e.flags = (d->type == DT_DIR ? FolderModel::Dir : 0) | (hidden ? FolderModel::Hidden : 0);
+            e.flags = (d->type == DT_DIR && !Format::isPackage(d->name, len) ? FolderModel::Dir : 0) | (hidden ? FolderModel::Hidden : 0);
             l.entries.push_back(e);
         }
         if (buffer.size() < (1u << 20))
@@ -480,7 +504,7 @@ KJob *listWithKio(QObject *context, const QUrl &base, bool showHidden, const std
             Entry e;
             e.name = addString(*listing, n.constData(), n.size());
             e.display = addString(*listing, d.constData(), d.size());
-            e.flags = (u.isDir() ? FolderModel::Dir : 0) | (hidden ? FolderModel::Hidden : 0);
+            e.flags = (u.isDir() && !Format::isPackage(name) ? FolderModel::Dir : 0) | (hidden ? FolderModel::Hidden : 0);
             e.size = u.isDir() ? -1 : u.numberValue(KIO::UDSEntry::UDS_SIZE, -1);
             e.mtime = u.numberValue(KIO::UDSEntry::UDS_MODIFICATION_TIME, 0);
             e.atime = u.numberValue(KIO::UDSEntry::UDS_ACCESS_TIME, e.mtime);
@@ -591,7 +615,7 @@ std::shared_ptr<Listing> listPaths(const std::vector<std::string> &paths, const 
         const std::string &p = paths[i];
         const size_t slash = p.rfind('/');
         const size_t base = slash == std::string::npos ? 0 : slash + 1;
-        const bool dir = i < dirs.size() && dirs[i];
+        const bool dir = i < dirs.size() && dirs[i] && !Format::isPackage(p.data() + base, p.size() - base);
         if (!ofKind(kind, QString::fromUtf8(p.data() + base, qsizetype(p.size() - base)), dir))
             continue;
         Entry e;

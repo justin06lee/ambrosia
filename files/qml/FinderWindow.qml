@@ -695,6 +695,10 @@ Window {
             return;
         select(row, many && (modifiers & Qt.ShiftModifier), many && (modifiers & Qt.ControlModifier));
     }
+    // A folder that is one document (Format::isPackage), listed as a file.
+    function isPackage(row) {
+        return row >= 0 && /.\.rtfd$/i.test(folder.nameAt(row));
+    }
     // With Command held a folder opens in a new tab, as in Finder.
     function open(row, modifiers) {
         const target = folder.urlAt(row);
@@ -1092,6 +1096,10 @@ Window {
             { text: "Open in New Tab", run: () => newTab(folder.urlAt(shownRow)) },
         ] : [], [
             { text: "Open With", enabled: !inTrash, submenu: () => openWithEntries() },
+        ], selectedCount === 1 && !isPanel && isPackage(shownRow) ? [
+            // A package (an .rtfd) is a folder underneath: this goes in.
+            { text: "Show Package Contents", run: () => go(folder.urlAt(shownRow)) },
+        ] : [], [
             { separator: true },
             { text: inTrash ? "Put Back" : "Move to Trash", enabled: !inApplications, run: () => trashSelection() },
             { separator: true },

@@ -3,6 +3,7 @@
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
 #include "app.h"
+#include "attachments.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -69,6 +70,7 @@ int main(int argc, char *argv[])
         bus.registerObject(QStringLiteral("/org/ambrosia/textedit"), &textedit, QDBusConnection::ExportScriptableSlots);
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icon"), new Icons);
+    engine.addImageProvider(QStringLiteral("attachment"), new AttachmentImages);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule(QStringLiteral("TextEditor"), QStringLiteral("Main"));
     return app.exec();

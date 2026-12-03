@@ -136,7 +136,9 @@ Window {
             return;
         const path = (folder === "/" ? "" : folder) + "/" + name;
         if (Places.exists(path)) {
-            takenFolder = Places.isFolder(path);
+            // (A document that is itself a folder, `package`, replaces
+            // one of its kind like a file.)
+            takenFolder = Places.isFolder(path) && !(job.package === true && extension !== "" && name.toLowerCase().endsWith(extension.toLowerCase()));
             taken = path;
             alertKeys.forceActiveFocus();
             return;

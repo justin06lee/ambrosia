@@ -47,6 +47,7 @@ qt_add_qml_module(ambrosia-textedit
     SOURCES
         src/app.h src/app.cpp
         src/editor.h src/editor.cpp
+        src/attachments.h src/attachments.cpp
         ../kit/screencolor.h
         ../kit/printing.h ../kit/printing.cpp
         ../kit/spelling.h ../kit/spelling.cpp

@@ -1,5 +1,6 @@
 #include "format.h"
 
+#include <strings.h>
 #include <QDateTime>
 #include <QHash>
 #include <QLocale>
@@ -101,6 +102,8 @@ const QHash<QString, QString> &finderKinds()
 {
     static const QHash<QString, QString> kinds = {
         {QStringLiteral("application/pdf"), QStringLiteral("PDF Document")},
+        {QStringLiteral("application/rtf"), QStringLiteral("Rich Text Document")},
+        {QStringLiteral("text/rtf"), QStringLiteral("Rich Text Document")},
         {QStringLiteral("text/plain"), QStringLiteral("Plain Text")},
         {QStringLiteral("text/markdown"), QStringLiteral("Markdown Document")},
         {QStringLiteral("text/html"), QStringLiteral("HTML text")},
@@ -147,8 +150,20 @@ const QHash<QString, QString> &finderKinds()
 
 }
 
+bool Format::isPackage(const QString &name)
+{
+    return name.size() > 5 && name.endsWith(QLatin1String(".rtfd"), Qt::CaseInsensitive);
+}
+
+bool Format::isPackage(const char *name, size_t length)
+{
+    return length > 5 && strncasecmp(name + length - 5, ".rtfd", 5) == 0;
+}
+
 QString Format::kind(const QString &name, bool dir)
 {
+    if (isPackage(name))
+        return QStringLiteral("Rich Text Document with Attachments");
     if (dir)
         return QStringLiteral("Folder");
     static const QMimeDatabase mimes;

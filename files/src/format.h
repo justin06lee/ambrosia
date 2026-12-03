@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <QString>
 
 // How Finder writes sizes, dates and kinds in its views.
@@ -19,6 +20,11 @@ QString secondsDate(qint64 secsSinceEpoch);
 QString bytes(qint64 bytes);
 // "Folder", "PDF Document", "Plain Text", ... from the name's extension.
 QString kind(const QString &name, bool dir);
+// A folder that is one document (TextEdit's .rtfd: rich text with the
+// files it holds beside it): listed, opened and chosen as a file, as
+// Finder shows one. By its name alone.
+bool isPackage(const QString &name);
+bool isPackage(const char *name, size_t length);
 // What Finder writes for a kind when its column is too narrow: "Text",
 // "PDF", "ZIP"; the kind itself when it has no shorter name.
 QString shortKind(const QString &kind);

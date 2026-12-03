@@ -1259,7 +1259,22 @@ package repo below), and they carry `shell/` and `session/` as they are.
     change, `setModel` on loading); `QTextDocument::print` adds 2 cm
     inside the page's margins; `QT_FONT_DPI=72` (in `main.cpp`) makes a
     point a pixel, as on a Mac, and touches nothing of the interface,
-    which is all in pixels; fontconfig lists a family's weights as
+    which is all in pixels. Files a rich document holds (round 110, an
+    .rtfd) are text objects of our own kind (`src/attachments.cpp`):
+    their bytes live in a store for the program's life, by what they
+    are made of, so the object's format names only that and the file's
+    name. The window draws them itself, over the text, where
+    `Editor::attachmentsIn` says each is (`image://attachment/ID`), and
+    `drawObject` draws only on paper: Qt Quick places an object that is
+    the first thing on its line by the line's origin, not where the
+    line's text starts, so one beginning a centered or right-aligned
+    line was drawn at the left (and its selection is still colored from
+    there: the overlay covers that gap). A copy with attachments in it
+    can't go through Qt's own (its HTML loses them): the Editor keeps
+    the fragment and marks the clipboard. An .rtfd is a folder to the
+    system: Files shows `Format::isPackage` names as files and starts
+    TextEdit itself (`App::openFile`), and `xdg-open` of one still
+    opens the folder. Fontconfig lists a family's weights as
     families too ("Inter Black"), which `App::families` drops; an item
     property called `left` or `right` can't be declared (Item's anchor
     lines). In Dark the QTextDocument holds colors as they show

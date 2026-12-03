@@ -58,7 +58,9 @@ cropped to a selection, resized, flipped, marked up (shapes, arrows, a
 sketch by hand, words: ⇧⌘A) and saved, and an inspector (⌘I) says what a
 picture or PDF is. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
-writes too; it and Notes mark misspelled words as they are typed and
+writes too, with pictures and other files in the text kept as a Mac
+keeps them (an .rtfd, which Files shows as one document); it and Notes
+mark misspelled words as they are typed and
 curl typed quotes. Activity Monitor lists every process on five tabs (CPU, Memory,
 Energy, Disk, Network) over a panel about the whole computer, inspects one
 and quits one. Font Book shows the computer's typefaces as cards, samples
@@ -238,7 +240,7 @@ preview-app/   Preview (ambrosia-preview), for pictures and PDFs: the window in 
                which view.test.ts runs under bun (preview/ is the older mock desktop, not this)
 textedit/      TextEdit (ambrosia-textedit), plain and rich text: the window in QML, the document through
                src/editor.cpp, RTF read and written by qml/rtf.mjs, which rtf.test.ts runs under bun on
-               Cocoa's own samples (samples/)
+               Cocoa's own samples (samples/); the files a document holds (.rtfd) in src/attachments.cpp
 kit/           what our apps share, compiled into each: the About panel, the Settings window and its
                controls (Files' Settings is files/qml/SettingsWindow.qml over src/prefs.cpp), the
                Colors and Fonts panels, the Print panel (printing.cpp asks CUPS), firstshortcut.h,

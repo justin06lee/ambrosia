@@ -1,6 +1,8 @@
 #include "editor.h"
+#include "attachments.h"
 
 #include <QAbstractTextDocumentLayout>
+#include <QClipboard>
 #include <QFont>
 #include <QGuiApplication>
 #include <QLocale>
@@ -279,6 +281,7 @@ Editor::Editor(QObject *parent)
     m_changed.setSingleShot(true);
     m_changed.setInterval(0);
     connect(&m_changed, &QTimer::timeout, this, &Editor::formatChanged);
+    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &Editor::pasteableChanged);
 }
 
 QTextDocument *Editor::text_() const
@@ -298,6 +301,8 @@ void Editor::setDocument(QQuickTextDocument *document)
     if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
         connect(m_connected, &QTextDocument::modificationChanged, this, &Editor::modifiedChanged);
+        // The files it holds are ours to size and draw.
+        m_connected->documentLayout()->registerHandler(Attachments::Object, this);
         // Text set anew starts a document without its page (Qt makes the
         // root frame again), and the TextEdit, given another width, lays
         // it out endless: looked at after every layout, put right a
@@ -488,9 +493,10 @@ QTextCharFormat Editor::charFormat() const
     const int last = document->characterCount() - 1;
     QTextCursor cursor(document);
     // A cursor's format is that of the character before it: for a
-    // selection, the first one in it.
+    // selection, the first one in it. (An attachment's, without what
+    // makes it one.)
     cursor.setPosition(qBound(0, m_start != m_end ? qMin(m_start + 1, m_end) : m_cursor, last));
-    return cursor.charFormat();
+    return Attachments::bare(cursor.charFormat());
 }
 
 QTextBlockFormat Editor::blockFormat() const
@@ -839,6 +845,7 @@ QVariantMap Editor::model() const
         return {};
     QHash<const QTextList *, int> ids;
     int lastId = 0, nextId = 1;
+    const QHash<QString, QString> named = names();
     // A run with the colors the file is to hold, not the ones shown.
     const auto trueRun = [this](QVariantMap run) {
         for (const QString &key : {QStringLiteral("color"), QStringLiteral("background")}) {
@@ -885,7 +892,20 @@ QVariantMap Editor::model() const
             const QTextFragment fragment = it.fragment();
             if (!fragment.isValid())
                 continue;
-            // Not the marks pictures stand on: they aren't kept.
+            // An attachment: a run for each, with its name in the folder
+            // and its size as its file says.
+            if (Attachments::is(fragment.charFormat())) {
+                const QString id = Attachments::idOf(fragment.charFormat());
+                const Attachments::Kept *kept = Attachments::kept(id);
+                QVariantMap run = trueRun(runOf(QString(QChar::ObjectReplacementCharacter), fragment.charFormat(), document));
+                run[QStringLiteral("attachment")] = named.value(id);
+                run[QStringLiteral("width")] = kept && kept->picture ? kept->points.width() : 32;
+                run[QStringLiteral("height")] = kept && kept->picture ? kept->points.height() : 32;
+                for (int i = 0; kept && i < fragment.length(); ++i)
+                    runs << run;
+                continue;
+            }
+            // Not the marks other things stand on: they aren't kept.
             QString text = fragment.text();
             text.remove(QChar::ObjectReplacementCharacter);
             if (!text.isEmpty())
@@ -899,8 +919,9 @@ QVariantMap Editor::model() const
     return {{QStringLiteral("paragraphs"), paragraphs}};
 }
 
-void Editor::setModel(const QVariantMap &model)
+void Editor::setModel(const QVariantMap &model, const QUrl &package)
 {
+    const QString folder = package.toLocalFile();
     QTextDocument *document = text_();
     if (!document)
         return;
@@ -939,7 +960,14 @@ void Editor::setModel(const QVariantMap &model)
         first = false;
         for (const QVariant &item : runs) {
             const QVariantMap run = item.toMap();
-            const QString text = run.value(QStringLiteral("text")).toString();
+            const QString attachment = run.value(QStringLiteral("attachment")).toString();
+            if (!attachment.isEmpty()) {
+                const QString id = folder.isEmpty() ? QString() : Attachments::read(folder + QLatin1Char('/') + attachment);
+                if (!id.isEmpty())
+                    cursor.insertText(QString(QChar::ObjectReplacementCharacter), Attachments::format(dressed(formatOf(run)), id, attachment));
+                continue;
+            }
+            const QString text = run.value(QStringLiteral("text")).toString().remove(QChar::ObjectReplacementCharacter);
             if (!text.isEmpty())
                 cursor.insertText(text, dressed(formatOf(run)));
         }
@@ -975,7 +1003,7 @@ void Editor::setModel(const QVariantMap &model)
 QString Editor::text() const
 {
     const QTextDocument *document = text_();
-    return document ? document->toPlainText() : QString();
+    return document ? document->toPlainText().remove(QChar::ObjectReplacementCharacter) : QString();
 }
 
 void Editor::setText(const QString &text)
@@ -1080,17 +1108,22 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     writer.setPageOrientation(paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait);
     // An inch all round, as a Mac's TextEdit prints.
     writer.setPageMargins(QMarginsF(72, 72, 72, 72), QPageLayout::Point);
-    const std::unique_ptr<QTextDocument> copy(document->clone());
-    // The window's own page margins (setPaging) are not the paper's.
-    QTextFrameFormat frame = copy->rootFrame()->frameFormat();
-    frame.setTopMargin(0);
-    frame.setBottomMargin(0);
-    copy->rootFrame()->setFrameFormat(frame);
     // Laid out for the page here, in the screen's dots (print() turns them
     // into the paper's): left to lay it out itself, print() numbers the
     // pages, and a Mac's are bare.
     const QScreen *screen = QGuiApplication::primaryScreen();
     const qreal dots = screen ? qRound(screen->logicalDotsPerInchX()) : 96;
+    // The files it holds, sized and drawn for paper.
+    Editor printed;
+    printed.m_scale = dots / 72;
+    printed.m_paper = true;
+    const std::unique_ptr<QTextDocument> copy(document->clone());
+    copy->documentLayout()->registerHandler(Attachments::Object, &printed);
+    // The window's own page margins (setPaging) are not the paper's.
+    QTextFrameFormat frame = copy->rootFrame()->frameFormat();
+    frame.setTopMargin(0);
+    frame.setBottomMargin(0);
+    copy->rootFrame()->setFrameFormat(frame);
     copy->setPageSize(writer.pageLayout().paintRect(QPageLayout::Point).size() * dots / 72);
     copy->print(&writer);
     return true;
