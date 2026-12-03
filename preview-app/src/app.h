@@ -103,6 +103,11 @@ public:
     // A picture's size as it shows (turned as its camera says); empty when
     // the file isn't a picture that can be read.
     Q_INVOKABLE QSize imageSize(const QUrl &file) const;
+    // Tools ▸ Show Inspector, for a picture (info.h): General Info's rows,
+    // [label, value] each with an empty one for a rule, and More Info's
+    // groups, [{title, rows}].
+    Q_INVOKABLE QVariantList info(const QUrl &file) const;
+    Q_INVOKABLE QVariantList moreInfo(const QUrl &file) const;
     // The name a window shows for the file.
     Q_INVOKABLE QString name(const QUrl &file) const;
     // The Open panel (the desktop's, through the portal): openRequested with

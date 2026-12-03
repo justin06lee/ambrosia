@@ -81,6 +81,8 @@ Platform.MenuBar {
     }
     Menu {
         title: "Tools"
+        Platform.MenuItem { text: bar.preview.inspecting ? "Hide Inspector" : "Show Inspector"; shortcut: "Ctrl+I"; enabled: bar.preview.showsDocument || bar.preview.inspecting; onTriggered: bar.preview.act("inspect", bar.preview.inspect) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Adjust Size…"; enabled: bar.preview.editable; onTriggered: bar.preview.adjustSize() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+L"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("rotateLeft", () => bar.view.rotate(-1)) }

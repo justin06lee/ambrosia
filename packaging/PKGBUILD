@@ -28,7 +28,7 @@ url="https://github.com/justin06lee/ambrosia"
 license=(LicenseRef-TBD)
 makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive freetype2 purpose sonnet
              kdecoration kcoreaddons pulseaudio-qt networkmanager-qt bluez-qt libkscreen wayland wayland-protocols
-             kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine)
+             kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine libexif)
 options=(!debug)
 
 _root="$(realpath "$startdir/..")"
@@ -297,8 +297,9 @@ package_ambrosia-preview() {
   # icon. qt6-webengine: Qt's PDF library is part of it on Arch (PDFium; no
   # browser is started). kimageformats and qt6-imageformats: HEIF, AVIF, JPEG
   # XL, WebP, TIFF and the rest beyond what Qt reads alone. libcups: the
-  # Print panel's printers and jobs. The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative qt6-svg qt6-webengine qt6-imageformats kimageformats kwindowsystem libcups libjpeg-turbo inter-font)
+  # Print panel's printers and jobs. libexif: what a camera wrote in a
+  # JPEG, for the inspector. The QML is in the binary.
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-svg qt6-webengine qt6-imageformats kimageformats kwindowsystem libcups libjpeg-turbo libexif inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-preview"
 }
 

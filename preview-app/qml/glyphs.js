@@ -27,5 +27,9 @@ var glyphs = {
     search: { stroke: lens, width: 1.9 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
+    // The inspector's tabs: a page with its lines (General Info), and
+    // an i in a ring (More Info).
+    page: { stroke: "M7.2 3.5h6.6l4.5 4.5v10.4a2.1 2.1 0 0 1-2.1 2.1H7.2a2.1 2.1 0 0 1-2.1-2.1V5.6a2.1 2.1 0 0 1 2.1-2.1zM13.6 3.7v4.5h4.5M8.6 12.6h6.8M8.6 16h6.8", width: 1.5 },
+    info: { stroke: circle(12, 12, 8.6) + "M12 11.2v5.2", fill: circle(12, 7.9, 1.05), width: 1.6 },
     lock: { stroke: "M6.82 11V7.2a5.18 5.18 0 0 1 10.36 0V11" + rect(4.5, 11, 15, 10.5, 2.6) },
 };

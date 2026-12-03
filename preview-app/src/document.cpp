@@ -1,7 +1,10 @@
 #include "document.h"
+#include "info.h"
 #include "pages.h"
 
 #include <QElapsedTimer>
+#include <QFile>
+#include <QLocale>
 #include <QPdfBookmarkModel>
 #include <QPdfDocument>
 #include <QPdfLink>
@@ -97,6 +100,56 @@ void Document::load()
         walk({});
     }
     Q_EMIT loaded();
+}
+
+QVariantList Document::info(int page) const
+{
+    const QString path = m_source.toLocalFile();
+    const auto row = [](const char *label, const QString &value) {
+        return QVariant(QVariantList{QString::fromLatin1(label), value.isEmpty() ? QStringLiteral("-") : value});
+    };
+    const bool open = !m_locked && !m_failed && m_document->pageCount() > 0;
+    const auto said = [&](QPdfDocument::MetaDataField field) {
+        const QVariant value = open ? m_document->metaData(field) : QVariant();
+        return value.typeId() == QMetaType::QDateTime ? Info::date(value.toDateTime()) : value.toString();
+    };
+    // "%PDF-1.7" opens the file.
+    QString version;
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly)) {
+        const QByteArray start = file.read(1024);
+        const int at = start.indexOf("%PDF-");
+        if (at >= 0)
+            version = QString::fromLatin1(start.mid(at + 5, 3)).trimmed();
+    }
+    // A page's size in the units the place measures paper by.
+    QString size;
+    if (open && page >= 0 && page < m_document->pageCount()) {
+        const QSizeF points = m_document->pagePointSize(page);
+        const QLocale locale;
+        const bool inches = locale.measurementSystem() != QLocale::MetricSystem;
+        const auto side = [&](qreal value) {
+            QString text = locale.toString(inches ? value / 72 : value / 72 * 2.54, 'f', 2);
+            while (text.contains(locale.decimalPoint()) && (text.endsWith(QLatin1Char('0')) || text.endsWith(locale.decimalPoint())))
+                text.chop(1);
+            return text;
+        };
+        size = QStringLiteral("%1 × %2 %3").arg(side(points.width()), side(points.height()), inches ? QStringLiteral("inches") : QStringLiteral("cm"));
+    }
+    QVariantList rows = Info::file(path);
+    rows.append(QVariant(QVariantList()));
+    rows.append(row("PDF version:", version));
+    rows.append(row("Page count:", open ? QLocale().toString(m_document->pageCount()) : QString()));
+    rows.append(row("Page size:", size));
+    rows.append(QVariant(QVariantList()));
+    rows.append(row("Title:", said(QPdfDocument::MetaDataField::Title)));
+    rows.append(row("Author:", said(QPdfDocument::MetaDataField::Author)));
+    rows.append(row("Subject:", said(QPdfDocument::MetaDataField::Subject)));
+    rows.append(row("PDF Producer:", said(QPdfDocument::MetaDataField::Producer)));
+    rows.append(row("Content creator:", said(QPdfDocument::MetaDataField::Creator)));
+    rows.append(row("Creation date:", said(QPdfDocument::MetaDataField::CreationDate)));
+    rows.append(row("Modification date:", said(QPdfDocument::MetaDataField::ModificationDate)));
+    return rows;
 }
 
 void Document::setFind(const QString &text)
