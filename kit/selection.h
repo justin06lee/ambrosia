@@ -1,0 +1,136 @@
+#pragma once
+
+#include <QAbstractTextDocumentLayout>
+#include <QObject>
+#include <QPointer>
+#include <QQuickTextDocument>
+#include <QRectF>
+#include <QTextBlock>
+#include <QTextCursor>
+#include <QTextDocument>
+#include <QTextLayout>
+#include <QTextTable>
+#include <QVariantList>
+#include <QtQml/qqmlregistration.h>
+
+// A selection's shape as a Mac draws it, for an app of ours that edits a
+// text in a Qt Quick TextEdit (TextEdit, Notes). Measured from AppKit's
+// text view (macOS 27): on the line a selection begins in it starts at the
+// first selected letter and on the line it ends in it stops at the last;
+// every line it runs past the end of is filled to the text's right edge,
+// and every line it came into from the one before from the text's left
+// edge, whatever the paragraph's alignment or indent; the room between
+// two paragraphs is filled too. Qt Quick colors only behind the letters.
+//
+// So the app draws these rectangles under its TextEdit, in the color it
+// gives the TextEdit for its own selection, which has to be opaque: the
+// TextEdit's coloring then lies over part of this one and the two show as
+// one shape. A header alone: an app lists it among its QML module's
+// sources.
+//
+// In the document's own coordinates (the TextEdit's, less its padding).
+// Only the lines between `viewTop` and `viewBottom` are looked at. Lines
+// in a table are left to Qt.
+class SelectionShape : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QQuickTextDocument *document MEMBER m_document NOTIFY changed)
+    Q_PROPERTY(int start MEMBER m_start NOTIFY changed)
+    Q_PROPERTY(int end MEMBER m_end NOTIFY changed)
+    Q_PROPERTY(qreal viewTop MEMBER m_top NOTIFY changed)
+    Q_PROPERTY(qreal viewBottom MEMBER m_bottom NOTIFY changed)
+    // Counted up by the app whenever the text is laid out anew.
+    Q_PROPERTY(int laid MEMBER m_laid NOTIFY changed)
+    Q_PROPERTY(QVariantList rects READ rects NOTIFY changed)
+
+public:
+    using QObject::QObject;
+
+    QVariantList rects() const
+    {
+        QVariantList out;
+        const QTextDocument *document = m_document ? m_document->textDocument() : nullptr;
+        if (!document || m_start >= m_end)
+            return out;
+        const QAbstractTextDocumentLayout *layout = document->documentLayout();
+        const qreal across = document->textWidth() > 0 ? document->textWidth() : layout->documentSize().width();
+        const qreal left = document->documentMargin(), right = across - document->documentMargin();
+        // The rectangle being built, whether its last line was selected
+        // past its end, and how far below it the next line may begin and
+        // still be joined to it.
+        QRectF last;
+        bool open = false;
+        qreal reach = 0;
+        const auto flush = [&] {
+            if (last.isValid())
+                out << last;
+            last = QRectF();
+            open = false;
+        };
+        for (QTextBlock block = document->findBlock(m_start); block.isValid() && block.position() < m_end; block = block.next()) {
+            const QRectF bounds = layout->blockBoundingRect(block);
+            if (bounds.bottom() < m_top) {
+                flush();
+                continue;
+            }
+            if (bounds.top() > m_bottom)
+                break;
+            const QTextLayout *lines = block.layout();
+            if (!lines || lines->lineCount() == 0 || QTextCursor(block).currentTable()) {
+                flush();
+                continue;
+            }
+            const QPointF origin = lines->position();
+            const QTextBlockFormat format = block.blockFormat();
+            const int first = block.position(), mark = first + block.length() - 1;
+            for (int i = 0; i < lines->lineCount(); ++i) {
+                const QTextLine line = lines->lineAt(i);
+                const bool closing = i == lines->lineCount() - 1;
+                // The line's characters, and for a paragraph's last line
+                // the mark that ends it.
+                const int from = first + line.textStart(), to = closing ? mark : from + line.textLength();
+                if (m_start >= (closing ? to + 1 : to) || m_end <= from) {
+                    if (m_end <= from)
+                        break;
+                    continue;
+                }
+                const bool before = m_start < from, after = m_end > to;
+                const qreal x0 = before ? left : origin.x() + line.cursorToX(m_start - first);
+                const qreal x1 = after ? right : origin.x() + line.cursorToX(qMin(m_end, to) - first);
+                const qreal y = origin.y() + line.y();
+                QRectF rect(qMin(x0, x1), y, qAbs(x1 - x0), line.height());
+                // What lies between this line and the one before, when
+                // the selection ran on from there: the room between two
+                // lines or two paragraphs, not the gap between two pages.
+                if (open && last.isValid()) {
+                    const qreal gap = y - last.bottom();
+                    if (gap > 0 && gap <= (i == 0 ? reach + format.topMargin() : last.height()) + 0.5)
+                        last.setBottom(y);
+                }
+                if (last.isValid() && qAbs(last.left() - rect.left()) < 0.01 && qAbs(last.right() - rect.right()) < 0.01
+                        && qAbs(last.bottom() - rect.top()) < 0.5) {
+                    last.setBottom(rect.bottom());
+                } else {
+                    flush();
+                    last = rect;
+                }
+                open = after;
+                reach = format.bottomMargin();
+            }
+        }
+        flush();
+        return out;
+    }
+
+Q_SIGNALS:
+    void changed();
+
+private:
+    QPointer<QQuickTextDocument> m_document;
+    int m_start = 0;
+    int m_end = 0;
+    qreal m_top = 0;
+    qreal m_bottom = 0;
+    int m_laid = 0;
+};

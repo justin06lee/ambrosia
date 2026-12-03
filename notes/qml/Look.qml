@@ -115,6 +115,10 @@ QtObject {
     readonly property color chosenNoteInactive: dark ? "#3d3d3d" : "#e6e6e6"
     readonly property color selection: dark ? "#66ffd60a" : "#80ffd60a"
     readonly property color selectionInactive: dark ? "#3a3a3a" : "#dcdcdc"
+    // In a note, opaque (the same over the note's ground): the selection
+    // is colored twice over, by the TextEdit and under it
+    // (kit/selection.h).
+    readonly property color noteSelection: Qt.tint(noteFill, selection)
 
     readonly property color sidebarHeadingInk: dark ? "#8a8685" : "#8a8a8a"
     readonly property color sidebarHeadingInactive: dark ? "#5c5a58" : "#b0b0b0"
