@@ -1464,6 +1464,14 @@ package repo below), and they carry `shell/` and `session/` as they are.
     dismisses KWin's notification about it at 100 s
     (`NotificationStore.callOff`), which cancels the log out instead,
     and says so on a card with OK alone (`Session.timedOut`, round 79).
+    Files' Settings has Finder's Tags tab (round 80, the `tags`
+    Component in `files/qml/SettingsWindow.qml` on `Tags`: hidden,
+    favorites, order); pictures have Quick Actions (`FileOps.rotateLeft`
+    by `jpegtran`, `createPdf`); a tab goes between Files' windows by
+    the system's drag and drop as text (`TabBar.qml`'s carrier,
+    `FinderWindow.addTab`), which is also how Merge All Windows moves
+    them. A preview that must follow a file written to reads the folder
+    model's `dataChanged` (`shownRevision`).
     A named window closing while full screen leaves full screen first
     (round 79, `KitPlacer::leaveFull`, from the Quick window's `closing`
     once accepted: Qt hides a window before it says its surface is

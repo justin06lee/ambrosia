@@ -157,6 +157,7 @@ QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVar
     window->setProperty("first", m_first);
     m_first = false;
     remember();
+    Q_EMIT windowsChanged();
     return window;
 }
 
@@ -197,9 +198,30 @@ QJsonObject App::keptOf(QQuickWindow *window) const
     return kept;
 }
 
+int App::windowCount() const
+{
+    int count = 0;
+    for (const QPointer<QQuickWindow> &window : m_windows)
+        if (window && !window->property("isPanel").toBool())
+            ++count;
+    return count;
+}
+
+QVariantList App::otherWindows(QQuickWindow *self) const
+{
+    QVariantList others;
+    for (const QPointer<QQuickWindow> &window : m_windows)
+        if (window && window != self && !window->property("isPanel").toBool())
+            others << QVariant::fromValue<QObject *>(window.data());
+    return others;
+}
+
 void App::left(QQuickWindow *window)
 {
-    if (!m_windows.removeOne(window) || !m_keeping)
+    const bool was = m_windows.removeOne(window);
+    if (was)
+        Q_EMIT windowsChanged();
+    if (!was || !m_keeping)
         return;
     // Not closed by the user: by the session on its way out (kept, for
     // the next login, unless the user said not to reopen windows) or by

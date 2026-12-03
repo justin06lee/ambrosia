@@ -33,6 +33,8 @@ class Prefs : public QObject
     Q_PROPERTY(bool sidebar READ sidebar WRITE setSidebar NOTIFY changed)
     Q_PROPERTY(bool pathBar READ pathBar WRITE setPathBar NOTIFY changed)
     Q_PROPERTY(bool statusBar READ statusBar WRITE setStatusBar NOTIFY changed)
+    // Settings' Tags tab: a folder with a tag is drawn in the tag's color.
+    Q_PROPERTY(bool tintFolders READ tintFolders WRITE setTintFolders NOTIFY changed)
     Q_PROPERTY(bool warnEmptyTrash READ warnEmptyTrash WRITE setWarnEmptyTrash NOTIFY changed)
     Q_PROPERTY(bool trashExpires READ trashExpires WRITE setTrashExpires NOTIFY changed)
     Q_PROPERTY(bool foldersFirst READ foldersFirst WRITE setFoldersFirst NOTIFY foldersFirstChanged)
@@ -61,6 +63,8 @@ public:
     void setPathBar(bool on);
     bool statusBar() const;
     void setStatusBar(bool on);
+    bool tintFolders() const;
+    void setTintFolders(bool on);
     bool warnEmptyTrash() const;
     void setWarnEmptyTrash(bool on);
     bool trashExpires() const;

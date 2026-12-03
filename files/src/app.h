@@ -33,6 +33,8 @@ class App : public QObject
     Q_PROPERTY(bool active READ active CONSTANT)
     // "floating" (the inset glass panel) or "flush" (the stub along the edge).
     Q_PROPERTY(QString sidebar READ sidebar CONSTANT)
+    // How many Finder windows are open (Window ▸ Merge All Windows).
+    Q_PROPERTY(int windowCount READ windowCount NOTIFY windowsChanged)
 
 public:
     struct Options {
@@ -75,6 +77,9 @@ public:
     // way out (kit/resume.h's kitLeaving) stays in the file, and is in it
     // still if Files is ended with windows open.
     Q_INVOKABLE void remember();
+    int windowCount() const;
+    // The other Finder windows, for one that takes their tabs.
+    Q_INVOKABLE QVariantList otherWindows(QQuickWindow *window) const;
     // Opens the windows kept, at the start of the process (and from then
     // on they are kept: a run that only grabs or measures never calls
     // this). How many came back.
@@ -133,6 +138,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void appearanceChanged();
+    void windowsChanged();
 
 private:
     QQmlEngine *m_engine;

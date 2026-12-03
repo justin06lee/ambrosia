@@ -1098,9 +1098,16 @@ it is a copy.
     on the very window it is about.
     Since round 43 the shortcut menu has Open With (the apps
     for the kind, with their icons), Compress, Make Alias and, on empty
-    space, Sort By, which the View menu has too. Left
-    (`docs/finder/PLAN.md`, "Still short of Finder"): Share and Quick
-    Actions in the menu. Since round 72 a zip being made (Compress) is in
+    space, Sort By, which the View menu has too. Since round 80 pictures have
+    Quick Actions there (Rotate Left and Create PDF: `FileOps.rotateLeft`
+    turns a JPEG by `jpegtran` without decoding it where its size allows,
+    any other by reading and writing it again, tags kept;
+    `FileOps.createPdf` makes one PDF beside the first picture, a page a
+    picture), and the buttons under a preview do them: Rotate Left, and
+    More… for both (Markup has nothing behind it and stays dim). Left
+    (`docs/finder/PLAN.md`, "Still short of Finder"): Share, and Quick
+    Actions for anything but pictures (Markup, Convert Image, Remove
+    Background, Customize…). Since round 72 a zip being made (Compress) is in
     the progress window as an expansion is, "Compressing “Big”" with how
     much is done and how long is left, and can be stopped, which leaves
     nothing behind; and the View menu has Finder's Hide Sidebar (⌃⌘S: the
@@ -1117,9 +1124,14 @@ it is a copy.
     close button under the pointer, a plus at its end, tabs dragged
     along it, a tab's own menu (Close Other Tabs, Move Tab to New
     Window), and files held over a tab or dropped on it. Each tab keeps
-    its folder, view, history, selection and search. Short of Finder's:
-    no Merge All Windows, a tab can't be dragged out of its window or
-    into another, no Show All Tabs. Since round 74 the windows open when
+    its folder, view, history, selection and search. Since round 80
+    Window ▸ Merge All Windows brings every window's tabs into the one
+    in front, and a tab dragged off its bar goes to the window whose
+    toolbar or tab bar it is let go over, or, let go anywhere else, into
+    a window of its own. Short of Finder's: no Show All Tabs; the window
+    a dragged-off tab gets opens where KWin puts it, not under the
+    pointer; a tab moved to another window starts its history again.
+    Since round 74 the windows open when
     the session ends are there again at the next login, each with its
     tabs, the tab in front, every tab's view, and where it stood (gap 6),
     as Finder's are: Files writes them down as they change
@@ -1145,9 +1157,20 @@ it is a copy.
     extension changes, with Finder's Keep and Use buttons; the warning
     before the Trash is emptied; items leaving the Trash after 30 days;
     folders on top when sorting by name; where a search looks first).
-    Only what Files does is there. Short of Finder's: no Tags tab, no
+    Only what Files does is there. Since round 80 it has Finder's Tags
+    tab, laid out by measure: the tags in a box (a click on a chosen
+    one's name, or a double click, renames it; its dot opens the colors;
+    its checkbox says whether the sidebar lists it; a row is dragged to
+    another place, which is the sidebar's order), + for a new tag and −
+    to delete the chosen one (asked first), the well of favorite tags
+    (the dots a shortcut menu offers: a tag is dragged in from the list,
+    and out to take it away; seven fit), and "Tint folders based on
+    tags". Short of Finder's: no
     desktop items, no "show all filename extensions" (Files always shows
-    them); the 30 days are counted when Files starts and every six hours.
+    them); the 30 days are counted when Files starts and every six
+    hours; a tag's checkbox has two states where Finder's has a third
+    (a dash, whose meaning wasn't looked into); the new tag's name
+    ("Untitled Tag") is a guess at Finder's.
 27. **Settings.** What each pane leaves out is in `docs/settings/PLAN.md`
     and `CONTEXT.md` (Next, 7): the trackpad's gesture tabs, scanners,
     VoiceOver, and the sheets still of our own design.
@@ -1204,6 +1227,7 @@ login screen, the keyboard, Files, Settings) is in `CONTEXT.md`.
 
 | Round | Gap | What was built | Checked how |
 |---|---|---|---|
+| 80, 2026-11-28 | 26, Files: the Tags tab, Quick Actions, tabs between windows | `Tags` (`files/src/tags.cpp`) keeps `hidden` per tag and a list of `favorites` (the first seven colored ones for a store from before), with `create`, `setShown`, `move`, `setFavorites`, `askRemove` (the alert, then `removeTag`); `Places::sections` leaves hidden tags out; `ContextMenu`'s dots are `Tags.favorites` (one with no color is a ring); `Prefs.tintFolders` (read in `FileIcon.qml`). The tab is the `tags` Component in `files/qml/SettingsWindow.qml`, by the Mac's numbers (377 by 591: the box at 20.5,38.5 336 by 249.5 with 20-tall rows, the + and − control 47 by 24, the well 254 by 68.5 with 14-point dots 32 apart, the switch 54 by 22 in a 335 by 35 box): one MouseArea a row does choosing, the second click that renames, the dot's colors and the drag (a ghost under the pointer, a line where it would land, the well lit while over it). `FileOps.pictures`, `rotateLeft` and `createPdf` (on a thread; `jpegtran -rotate 270 -copy all -perfect`, else `QImageReader`/`QImageWriter`; `QPdfWriter` with a page the picture's own size; each made under a hidden name and renamed into place); `FinderWindow.rotateLeft`, `createPdf`, `quickActionsMenu`; `QuickActions.qml`'s buttons work for a picture; the previews read a changed item again (`shownRevision`, and `PreviewColumn.revision` in `ColumnPane.qml`, on the folder model's `dataChanged`). `App.windowCount` and `otherWindows`, `FinderWindow.tabAsText`, `addTab`, `mergeAllWindows`; `TabBar.qml`'s `carrier` starts the system's drag once the pointer is 24 off the strip (the tab as text under `application/x-ambrosia-files-tab`, its picture grabbed from the bar) and a `DropArea` over each window's toolbar and tab bar takes it (Move: the source closes its tab; Copy for the window it came from; anything else: `tabToWindow`). | Test VM, dev build: the tab against the Mac's picture; a tag added and named Work, made green, moved to second place, dragged into the well (seven kept, the last dropped), Red dragged out, Purple unchecked (gone from the sidebar), Work deleted through the alert, the switch off (`tintFolders=false`), all read back from `tags.json` and `files.conf`. Rotate Left on a 3840 by 2400 PNG (2400 by 3840 after), on a 160 by 96 JPEG (96 by 160, its tag kept) and a 67 by 96 one (96 by 67, whole, written again); Create PDF on three pictures (three pages, each its picture's size); the preview column's Rotate Left and More…, the preview redrawn after. Merge All Windows on two windows (one, two tabs); a tab dragged off (a window of its own), onto the other window's toolbar (a tab there), and back onto its own bar (nothing changed). Not seen: Light; 2x; a picture with a camera's notes (EXIF) turned; a tinted folder with the switch off; the gallery's preview pane buttons. |
 | 79, 2026-11-28 | 6, 12 and 18: what the session's end left wrong | `KitPlacer` (`kit/placing.h`) connects to a named Quick window's `closing` after the window's own handlers and, when the close is accepted and the window is full screen, asks to leave full screen and flushes the Wayland connection (`wl_display_flush`, resolved from the libwayland Qt loaded) before Qt hides the window, so KWin's kept size is the window's own; with the session ending and windows to be reopened (`kitKeeping`, only where Qt's D-Bus module is linked) the window's name goes into `~/.local/state/ambrosia/<app id>-full`, taken at the app's next start, and the window of that name is made full screen at its `Show` event (Qt Quick sets a window's state itself just before showing, over anything set at `SurfaceCreated`). `NotificationStore.callOff` reads the apps KWin listed before letting its notification go and calls `Session.timedOut`, which raises the confirm card with `alone: true` (one button across, no Cancel; `ConfirmDialog.qml`); `Session.leavingBy` remembers which of the three was asked for. `Notifications.qml`: the banners' window is up while there are banners and for the exit's length after (a Timer): it had read `running` of the view's remove Transition, which stayed true, and an empty 384 by 32 window stayed mapped on the Overlay layer after the first banner of a session. | Test VM, dev builds: a TextEdit document made full screen and closed (⌘W) opened again at 1200,100 673 by 439, where it had been (before: full screen again, then the screen's size); made full screen and logged out, it was full screen on a Space "TextEdit" after the login and back at 1200,100 673 by 439 after ⌃⌘F. A log out with an unsaved document: KWin's notification after ten seconds, gone at a hundred, then the alert, put away by Return. A banner shown and gone: no shell window left at the top right. Not seen: Restart's and Shut Down's words; two apps holding the log out up; a window hidden without being closed while full screen. |
 | 78, 2026-11-28 | 12 and 8, a full-screen window on a Space of its own | `session/kwin-scripts/ambrosia_spaces` (switched on in the session's `kwinrc`): on a normal window's `fullScreenChanged`, a tick later, `workspace.createDesktop` at the end, named the caption's last part ("TextEdit") with a zero-width space after it as our mark, `window.desktops = [it]`, `workspace.currentDesktop = it`; on leaving full screen or `windowRemoved` everything on the Space goes back to the desktop it was made from, that desktop is shown and the Space removed. A window of another app (pid and class both differ) added while a Space is shown is moved to the desktop the Space came from, which is shown. A full-screen window that isn't the screen's size and place is put back (`frameGeometryChanged`: showing the Space left it 28 down, KWin moving it out from under the menu bar, back for the moment nothing was in front). Marked desktops with no full-screen window are removed as the script starts (KWin keeps its desktops in kwinrc), and one with such a window is taken as that window's | In the test VM, the script loaded into KWin over r608 (`Scripting.loadScript`): TextEdit made full screen had a desktop "TextEdit" at the end, shown, the window at (0, 0) the screen's size (28 down before its place was held); out again, one desktop and the window where it had been; Calculator started from the Space opened on Desktop 1, which was shown, the menu bar and Dock there; a PDF in Preview made full screen had a third desktop, ⌃← went back to TextEdit's, and closing Preview's window took its Space away; started again with a full-screen window up, the script took that Space as the window's and removed it after; TextEdit's own green light made the Space, Mission Control's strip named "Desktop 1" and "TextEdit", and ⌃⌘F unmade it. From the packages (r612): the script loaded by the session's `kwinrc`; the green light and ⌃⌘F again; logged out with the document full screen, it was open again after the login, full screen on a Space of its own, two desktops in all, and leaving full screen took the Space away but left the window the screen's size a menu bar down (KWin had kept the full-screen size as the window's own). `bun test`, `bun run build` |
 | 77, 2026-11-28 | 28, fingers at rest stop a glide | `kit/hold.h` (a header alone, nothing generated or linked): `KitHold::listen(held)` makes a `wl_registry` on Qt's `wl_display` (`QNativeInterface::QWaylandApplication`), binds `zwp_pointer_gestures_v1` at version 3 when it is announced and takes a `zwp_pointer_gesture_hold_v1` for Qt's `wl_pointer` (`KitHold::look()`, again whenever Qt's pointer has changed: called as a scroll begins); the two interfaces are written out by hand as libwayland's `wl_interface` tables and libwayland-client's `wl_proxy_marshal_flags`, `wl_proxy_add_listener`, `wl_proxy_get_version` and `wl_registry_interface` are resolved from the library Qt has loaded (`QLibrary`). `kitScrolling` listens once and tells `KitScrolling::held` (a glide inside its ends is settled where it is; one past an end is left to spring home) and `KitWidgetScrolling::held`. `tools/fake-touchpad.py` gained `rest N MS` | In the test VM, dev builds of Files and of the style plugin over r608 (Files gets its scrolling from the style plugin, which asks first: with the packaged plugin nothing changed until the plugin was built too), `AMBROSIA_SCROLLING=trace`: `WAYLAND_DEBUG=1` showed the bind at version 3, `get_hold_gesture` and `begin(…, 2)` as the made-up pad's two fingers came down; a flick of 120 files glided 2.4 s left alone and stopped 0.75 s in when `rest 2 600` followed it, where it was; Terminal's scrollback glided 2.7 s left alone and stopped 0.75 s in the same way. The style built on the Mac (the Wayland part compiled out). From the packages (r612): the same flick glided 2.4 s left alone and stopped 0.8 s in under `rest 2 600`. Not tried: a real trackpad, one finger, a list past its end when the fingers come down, a pointing device plugged in afterwards. `bun test`, `bun run build` |

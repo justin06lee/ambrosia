@@ -105,6 +105,17 @@ public:
     // item, "Archive.zip" for several, then "Archive 2.zip" (Finder's
     // Compress). Local items only; not one of Undo's.
     Q_INVOKABLE int compress(const QList<QUrl> &urls);
+    // Finder's Quick Actions for pictures. Whether every item is a picture
+    // these can write back (a JPEG, PNG, TIFF, BMP or WebP file here).
+    // Rotate Left turns each a quarter turn where it lies: a JPEG without
+    // being decoded where its size allows (libjpeg's jpegtran, which
+    // keeps what the camera wrote), the others read and written again
+    // (what a camera wrote in one is then lost); its tags stay. Create
+    // PDF makes one PDF beside the first, a page a picture, named for the
+    // first ("Photo.pdf", then "Photo 2.pdf"). Neither is one of Undo's.
+    Q_INVOKABLE bool pictures(const QList<QUrl> &urls) const;
+    Q_INVOKABLE int rotateLeft(const QList<QUrl> &urls);
+    Q_INVOKABLE int createPdf(const QList<QUrl> &urls);
     // Expands archives beside themselves, as a Mac's Archive Utility does
     // (expand.h): each in the progress window if it takes long, where it
     // can be stopped. Local ones only; not one of Undo's. The id is the

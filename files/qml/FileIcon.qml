@@ -13,7 +13,8 @@ Item {
 
     property string kind: "document" // "folder" or "document"
     property string badge
-    // A folder takes its first colored tag's color ("purple"), as in macOS 26.
+    // A folder takes its first colored tag's color ("purple"), as in macOS
+    // 26, unless Settings' Tags tab says not to tint folders.
     property string tint
     property real size: 16
     // Its thumbnail's image source (the model's thumb), or "".
@@ -29,7 +30,7 @@ Item {
     Image {
         anchors.fill: parent
         visible: !icon.showsThumb
-        source: icon.kind === "folder" && icon.tint !== "" ? "image://folder/" + icon.tint
+        source: icon.kind === "folder" && icon.tint !== "" && Prefs.tintFolders ? "image://folder/" + icon.tint
             : "qrc:/qt/qml/Files/art/" + (icon.kind === "folder" ? "folder" : icon.audio ? "audio" : icon.size <= 32 ? "document-small" : "document") + ".svg"
         sourceSize: Qt.size(icon.size * 2, icon.size * 2)
         smooth: true

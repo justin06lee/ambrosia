@@ -25,7 +25,9 @@ Controls.Popup {
     property string colorOf: ""
     signal colorChosen(string color)
     readonly property var colors: ["red", "orange", "yellow", "green", "blue", "purple", "gray"]
-    readonly property var colored: Tags.all.filter(tag => tag.color !== "").slice(0, 7)
+    // The favorite tags (Settings' Tags tab): Finder's seven colors
+    // unless that was changed.
+    readonly property var colored: Tags.favorites
     property string hint: ""
     // Rows with a mark or an icon push every row's words right, as a Mac's.
     readonly property bool marks: items.some(item => item.icon !== undefined || item.checked !== undefined)
@@ -356,9 +358,10 @@ Controls.Popup {
                                 width: hover.hovered ? parent.width + 4 : parent.width
                                 height: width
                                 radius: width / 2
-                                color: Finder.tagFill[dot.color_]
+                                // A favorite with no color is a ring.
+                                color: Finder.tagFill[dot.color_] ?? "transparent"
                                 border.width: 1
-                                border.color: Finder.tagRim[dot.color_]
+                                border.color: Finder.tagRim[dot.color_] ?? Theme.color.label.secondary
                                 Behavior on width { NumberAnimation { duration: 80 } }
                             }
                             Glyph {
@@ -366,7 +369,7 @@ Controls.Popup {
                                 anchors.centerIn: parent
                                 name: dot.has && (hover.hovered || menu.colorOf !== "") ? (menu.colorOf !== "" ? "check" : "close") : "plus"
                                 size: 11
-                                color: "white"
+                                color: dot.color_ === "" ? Theme.color.label.primary : "white"
                             }
                             HoverHandler {
                                 id: hover
