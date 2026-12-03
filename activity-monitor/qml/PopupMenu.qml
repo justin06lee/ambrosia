@@ -10,7 +10,8 @@ import ActivityMonitor
 Controls.Popup {
     id: menu
 
-    // [{text, value}]; an item without a value is a separator.
+    // [{text, value}]; an item without a value is a separator; one with
+    // `checked` shows a check whatever `current` is (a menu of switches).
     property var items: []
     property var current
     property int lit: -1
@@ -23,6 +24,13 @@ Controls.Popup {
         parent = control;
         x = 0;
         y = control.height + 4;
+        open();
+    }
+    // Opens at a place in an item: a shortcut menu.
+    function openAt(item, x, y) {
+        parent = item;
+        menu.x = x;
+        menu.y = y;
         open();
     }
     function choose(i) {
@@ -114,7 +122,7 @@ Controls.Popup {
                     color: Theme.accent.bg
                 }
                 Glyph {
-                    visible: !row.separator && menu.current === row.modelData.value
+                    visible: !row.separator && (menu.current === row.modelData.value || row.modelData.checked === true)
                     x: 4
                     anchors.verticalCenter: parent.verticalCenter
                     name: "check"
