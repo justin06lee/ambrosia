@@ -33,6 +33,21 @@ Window {
     // Nothing typed and no file: the first document opened takes its place.
     readonly property bool pristine: file === "" && opening === "" && !edited && hands.empty
     readonly property var edit: holder.item
+    // Format ▸ Wrap to Page: the text in pages of the paper's size (A4
+    // where the system measures in centimetres, US Letter otherwise), a
+    // hairline round each page's text, as a Mac's TextEdit shows them;
+    // otherwise it wraps at the window's edge. A new window starts as
+    // Settings say.
+    property bool paged: false
+    readonly property size paper: Qt.locale().measurementSystem === Locale.MetricSystem ? Qt.size(595, 842) : Qt.size(612, 792)
+    readonly property real pageStep: paper.height + Look.pageGap
+    function turnPages() {
+        hands.setPaging(paged ? pageStep : 0, Look.pageMargin, Look.pageMargin + Look.pageGap);
+    }
+    onPagedChanged: {
+        turnPages();
+        Qt.callLater(reveal);
+    }
     readonly property Editor editor: hands
     property bool finding: false
     // What the text will be once its TextEdit is made: { model } or
@@ -379,6 +394,7 @@ Window {
     }
 
     Component.onCompleted: {
+        paged = Prefs.wrapToPage;
         let failure = "";
         if (opening !== "") {
             failure = load(opening);
@@ -480,7 +496,7 @@ Window {
                 maskSpreadAtMin: 1.0
             }
 
-            Rectangle { anchors.fill: parent; color: Look.page }
+            Rectangle { anchors.fill: parent; color: win.paged ? Look.desk : Look.page }
 
             Ruler {
                 id: ruler
@@ -488,7 +504,8 @@ Window {
                 width: parent.width
                 height: win.rich && Prefs.ruler ? win.rulerEnd - win.formatBar : 0
                 window: win
-                textWidth: flick.width - 2 * Look.richInset
+                textWidth: win.paged ? win.paper.width - 2 * Look.pageMargin : flick.width - 2 * Look.richInset
+                origin: win.paged ? Look.pageMargin + 0.5 - flick.contentX : Look.rulerOrigin
             }
             FindBar {
                 id: findBar
@@ -528,22 +545,49 @@ Window {
                 y: ruler.height + (win.finding ? findBar.height : 0)
                 width: parent.width
                 height: parent.height - y
-                contentWidth: width
-                contentHeight: holder.item ? holder.item.height : height
+                contentWidth: win.paged ? Math.max(width, win.paper.width) : width
+                contentHeight: win.paged ? hands.pages * win.pageStep : holder.item ? holder.item.height : height
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
                 Controls.ScrollBar.vertical: ScrollThumb {}
+
+                // The pages: each a sheet (which only Light tells from the
+                // ground) with a hairline one out from where its text goes.
+                Repeater {
+                    model: win.paged ? hands.pages : 0
+
+                    Rectangle {
+                        required property int index
+                        y: index * win.pageStep
+                        width: win.paper.width
+                        height: win.paper.height
+                        color: Look.page
+
+                        Rectangle {
+                            x: Look.pageMargin - holder.inset - 1
+                            y: Look.pageMargin - 1
+                            width: parent.width - 2 * (Look.pageMargin - holder.inset) + 2
+                            height: parent.height - 2 * Look.pageMargin + 2
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Look.pageLine
+                        }
+                    }
+                }
 
                 Loader {
                     id: holder
                     active: false
                     sourceComponent: win.rich ? richEdit : plainEdit
+                    // The room the TextEdit leaves either side of its text.
+                    readonly property real inset: win.rich ? Look.richInset : Look.plainInset
+                    x: win.paged ? Look.pageMargin - inset : 0
                     onLoaded: {
-                        item.width = Qt.binding(() => flick.width);
-                        item.height = Qt.binding(() => Math.max(item.implicitHeight, flick.height));
+                        item.width = Qt.binding(() => win.paged ? win.paper.width - 2 * (Look.pageMargin - holder.inset) : flick.width);
+                        item.height = Qt.binding(() => win.paged ? item.implicitHeight : Math.max(item.implicitHeight, flick.height));
                         item.wrapMode = TextEdit.Wrap;
                         item.tabStopDistance = 28;
-                        item.bottomPadding = 6;
+                        item.bottomPadding = Qt.binding(() => win.paged ? 0 : 6);
                         item.color = Qt.binding(() => Look.text);
                         item.selectionColor = Qt.binding(() => win.looksActive ? Look.selection : Look.selectionInactive);
                         item.selectedTextColor = Qt.binding(() => Look.text);
@@ -552,6 +596,7 @@ Window {
                         item.cursorDelegate = caret;
                         item.cursorRectangleChanged.connect(win.reveal);
                         win.fill();
+                        win.turnPages();
                     }
                 }
                 // Right-click: the usual three.

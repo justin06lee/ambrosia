@@ -1472,6 +1472,12 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `FinderWindow.addTab`), which is also how Merge All Windows moves
     them. A preview that must follow a file written to reads the folder
     model's `dataChanged` (`shownRevision`).
+    TextEdit's Wrap to Page (round 82) paginates the live document:
+    `Editor::setPaging` gives `pageSize` a height and the root frame
+    top and bottom margins (set with Undo off: Qt keeps a frame's
+    format as an edit); `page()` re-applies after text is set anew.
+    Anything that clones the document for another layout (printing)
+    must take those margins off its copy.
     A named window closing while full screen leaves full screen first
     (round 79, `KitPlacer::leaveFull`, from the Quick window's `closing`
     once accepted: Qt hides a window before it says its surface is

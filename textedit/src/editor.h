@@ -62,9 +62,22 @@ class Editor : public QObject
     Q_PROPERTY(qreal firstIndent READ firstIndent NOTIFY formatChanged)
     Q_PROPERTY(qreal rightIndent READ rightIndent NOTIFY formatChanged)
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY formatChanged)
+    // How many pages the text fills while it is wrapped to a page
+    // (setPaging); 1 otherwise.
+    Q_PROPERTY(int pages READ pages NOTIFY pagesChanged)
 
 public:
     explicit Editor(QObject *parent = nullptr);
+
+    // Wrap to Page: the text laid out in pages `height` tall, `top` and
+    // `bottom` of each kept clear (the paper's margins, and the gap the
+    // window shows between two pages); 0 for one endless page, as a
+    // window wraps it. The TextEdit goes on showing the document as one
+    // tall item: the lines are simply placed page by page. The margins
+    // are the root frame's, which Qt keeps as an edit: so that Undo can't
+    // take them back they are set with Undo off, and its history goes.
+    Q_INVOKABLE void setPaging(qreal height, qreal top, qreal bottom);
+    int pages() const;
 
     QQuickTextDocument *document() const { return m_document; }
     void setDocument(QQuickTextDocument *document);
@@ -149,6 +162,7 @@ Q_SIGNALS:
     void modifiedChanged();
     void darkChanged();
     void formatChanged();
+    void pagesChanged();
 
 private:
     QTextDocument *text_() const;
@@ -159,6 +173,7 @@ private:
     void contentsChanged(int position, int removed, int added);
     void settle();
     void moved();
+    void page();
     QColor shown(const QColor &stored);
     QColor stored(const QColor &shown) const;
     QTextCharFormat dressed(QTextCharFormat format);
@@ -183,6 +198,10 @@ private:
     bool m_settling = false;
     bool m_loading = false;
     bool m_dark = false;
+    qreal m_pageHeight = 0;
+    qreal m_pageTop = 0;
+    qreal m_pageBottom = 0;
+    bool m_paging = false;
     // In Dark: each shown color's true one, where it came from a file or a
     // well, so that writing gives back exactly what was read.
     QHash<QRgb, QRgb> m_trueColors;

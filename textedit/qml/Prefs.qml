@@ -21,6 +21,8 @@ QtObject {
     property alias richFamily: saved.richFamily
     property alias richSize: saved.richSize
     property alias ruler: saved.ruler
+    // A new document's window shows it in pages (Format ▸ Wrap to Page).
+    property alias wrapToPage: saved.wrapToPage
     property alias rtfAsCode: saved.rtfAsCode
     property alias addTxt: saved.addTxt
     // "auto", "utf-8", "utf-16" or "latin1".
@@ -38,6 +40,7 @@ QtObject {
         richFamily = "Helvetica";
         richSize = 12;
         ruler = true;
+        wrapToPage = false;
         rtfAsCode = false;
         addTxt = true;
         openEncoding = "auto";
@@ -68,6 +71,7 @@ QtObject {
         property string richFamily: "Helvetica"
         property real richSize: 12
         property bool ruler: true
+        property bool wrapToPage: false
         property bool rtfAsCode: false
         property bool addTxt: true
         property string openEncoding: "auto"

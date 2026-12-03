@@ -67,6 +67,15 @@ QtObject {
     readonly property color rulerNumber: dark ? "#dddddd" : "#3c3c3c"
     readonly property color marker: dark ? "#9b9b9a" : "#7a7a7a"
     readonly property color page: dark ? "#1c1c1c" : "#ffffff"
+    // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
+    // pages from the window's left edge, 5 apart, the paper's margins an
+    // inch; nothing marks a page in Dark but a hairline box one out from
+    // its text's rectangle, the ground the page's own color. In Light a
+    // Mac's pages are white on gray (its colors here are ours, unmeasured).
+    readonly property real pageGap: 5
+    readonly property real pageMargin: 72
+    readonly property color desk: dark ? "#1c1c1c" : "#e4e4e4"
+    readonly property color pageLine: dark ? "#4b4b4b" : "#aaaaaa"
     readonly property color text: dark ? "#ffffff" : "#000000"
     readonly property color title: dark ? "#e6e6e6" : "#262626"
     readonly property color titleInactive: dark ? "#646261" : "#a8a8a8"

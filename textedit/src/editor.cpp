@@ -1,5 +1,6 @@
 #include "editor.h"
 
+#include <QAbstractTextDocumentLayout>
 #include <QFont>
 #include <QGuiApplication>
 #include <QLocale>
@@ -10,6 +11,7 @@
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QTextFrame>
 #include <QTextList>
 
 #include <memory>
@@ -296,10 +298,75 @@ void Editor::setDocument(QQuickTextDocument *document)
     if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
         connect(m_connected, &QTextDocument::modificationChanged, this, &Editor::modifiedChanged);
+        // Text set anew starts a document without its page (Qt makes the
+        // root frame again), and the TextEdit, given another width, lays
+        // it out endless: looked at after every layout, put right a
+        // moment later.
+        connect(m_connected->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged, this, [this] {
+            if (m_pageHeight > 0)
+                QMetaObject::invokeMethod(this, &Editor::page, Qt::QueuedConnection);
+        });
+        page();
     }
     Q_EMIT documentChanged();
     Q_EMIT modifiedChanged();
     m_changed.start();
+}
+
+void Editor::setPaging(qreal height, qreal top, qreal bottom)
+{
+    m_pageHeight = qMax(0.0, height);
+    m_pageTop = top;
+    m_pageBottom = bottom;
+    page();
+}
+
+int Editor::pages() const
+{
+    const QTextDocument *document = text_();
+    return document && m_pageHeight > 0 ? qMax(1, document->pageCount()) : 1;
+}
+
+void Editor::page()
+{
+    QTextDocument *document = text_();
+    if (!document || m_paging)
+        return;
+    m_paging = true;
+    const bool paged = m_pageHeight > 0;
+    const qreal top = paged ? m_pageTop : 0, bottom = paged ? m_pageBottom : 0;
+    bool turned = false;
+    QTextFrameFormat format = document->rootFrame()->frameFormat();
+    if (!qFuzzyCompare(format.topMargin() + 1, top + 1) || !qFuzzyCompare(format.bottomMargin() + 1, bottom + 1)) {
+        const bool modified = document->isModified();
+        document->setUndoRedoEnabled(false);
+        format.setTopMargin(top);
+        format.setBottomMargin(bottom);
+        document->rootFrame()->setFrameFormat(format);
+        document->setUndoRedoEnabled(true);
+        document->setModified(modified);
+        turned = true;
+    }
+    const QSizeF size = document->pageSize();
+    if (paged ? !qFuzzyCompare(size.height(), m_pageHeight) : size.height() > 0) {
+        document->setPageSize(QSizeF(size.width(), paged ? m_pageHeight : -1));
+        turned = true;
+    }
+    if (turned) {
+        // A page size lays the document out again without a word to
+        // whoever draws it: the TextEdit, which keeps what it drew of
+        // each block, would go on showing the lines where they were (it
+        // did whenever a frame fell between its own change of width and
+        // this). It draws everything again when told the text changed,
+        // which is said here with nothing changed in it.
+        const bool loading = m_loading;
+        m_loading = true;
+        const int length = document->characterCount();
+        Q_EMIT document->contentsChange(0, length, length);
+        m_loading = loading;
+    }
+    m_paging = false;
+    Q_EMIT pagesChanged();
 }
 
 void Editor::moved()
@@ -1014,6 +1081,11 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     // An inch all round, as a Mac's TextEdit prints.
     writer.setPageMargins(QMarginsF(72, 72, 72, 72), QPageLayout::Point);
     const std::unique_ptr<QTextDocument> copy(document->clone());
+    // The window's own page margins (setPaging) are not the paper's.
+    QTextFrameFormat frame = copy->rootFrame()->frameFormat();
+    frame.setTopMargin(0);
+    frame.setBottomMargin(0);
+    copy->rootFrame()->setFrameFormat(frame);
     // Laid out for the page here, in the screen's dots (print() turns them
     // into the paper's): left to lay it out itself, print() numbers the
     // pages, and a Mac's are bare.
