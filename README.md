@@ -66,7 +66,9 @@ pinned notes, search, find and replace, Recently Deleted; each note is a
 Markdown file, and one changed by another program shows at once.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
-exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF.
+exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each
+kind's own choices (a JPEG's quality, a page's resolution) and the size
+the file will have.
 TextEdit, Notes and Preview print (⌘P) through a Print panel of ours on
 CUPS, and choose colors and fonts in panels of ours.
 

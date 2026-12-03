@@ -206,11 +206,30 @@ Window {
             Printing.show({ title: title, pdf: false, make: (file, size) => App.picturesPdf(files, file, size) }, win);
     }
     // File > Export…: the Save sheet with the kinds it can be written as
-    // (a Mac's has a quality slider under JPEG; ours writes at 90), and
-    // Export as PDF…, the same with no choice.
+    // and each kind's own choices, as a Mac's: a JPEG's quality, whether a
+    // PNG keeps what is see-through, a TIFF's compression, how many pixels
+    // to the inch a PDF's page is drawn at, and how large the file will
+    // be, worked out again as the choices change. Export as PDF…, the same
+    // with no choice.
+    property var exportSet: null
+    property int exportAsked: 0
+    function sizeWords(bytes) {
+        return bytes < 0 ? "" : bytes < 1000 ? bytes + " bytes"
+            : bytes < 999500 ? Math.round(bytes / 1000) + " KB"
+            : bytes < 999950000 ? (bytes / 1e6).toFixed(1).replace(/\.0$/, "") + " MB"
+            : (bytes / 1e9).toFixed(2) + " GB";
+    }
+    Connections {
+        target: App
+        function onExportMeasured(asked, bytes) {
+            if (asked === win.exportAsked && win.exportSet)
+                win.exportSet("size", win.sizeWords(bytes));
+        }
+    }
     function exportAs(onlyPdf) {
         if (!showsDocument)
             return;
+        const fromPdf = pdf;
         const source = files[pdf ? 0 : index];
         const page = pdf ? (view?.currentPage ?? 0) : 0;
         const turns = pdf ? 0 : (view?.quarter ?? 0);
@@ -220,12 +239,35 @@ Window {
         const suffix = (name.match(/\.([^.]+)$/)?.[1] ?? "").toLowerCase();
         const now = pdf ? "pdf" : ({ jpg: "jpeg", jpeg: "jpeg", png: "png", tif: "tiff", tiff: "tiff" }[suffix] ?? "png");
         const endings = { jpeg: ".jpg", png: ".png", tiff: ".tiff", pdf: ".pdf" };
+        const seeThrough = !fromPdf && App.hasAlpha(source);
+        const picture = (values) => values.format !== "pdf";
+        const done = () => {
+            win.exportSet = null;
+            App.forgetExport();
+        };
         Saving.show({
             name: name.replace(/\.[^.]+$/, ""),
             prompt: "Export As:",
             extension: (values) => onlyPdf ? ".pdf" : (endings[values.format] ?? ""),
-            rows: onlyPdf ? [] : [{ key: "format", label: "Format:", items: kinds, current: kinds.some(kind => kind.value === now) ? now : "pdf" }],
-            save: (path, values) => App.exportAs(source, page, turns, Places.url(path), onlyPdf ? "pdf" : values.format),
+            rows: onlyPdf ? [] : [
+                { key: "format", label: "Format:", items: kinds, current: kinds.some(kind => kind.value === now) ? now : "pdf" },
+                { key: "quality", kind: "slider", label: "Quality:", least: "Least", most: "Best", current: 0.85, shown: (values) => values.format === "jpeg" },
+                { key: "alpha", kind: "check", text: "Alpha", current: true, shown: (values) => seeThrough && (values.format === "png" || values.format === "tiff") },
+                { key: "compression", label: "Compression:", items: [{ text: "None", value: "none" }, { text: "LZW", value: "lzw" }], current: "none", shown: (values) => values.format === "tiff" },
+                { key: "resolution", kind: "field", label: "Resolution:", unit: "pixels/inch", least: 18, most: 1200, current: 150, shown: (values) => fromPdf && picture(values) },
+                { key: "size", kind: "words", label: "File Size:", current: "", shown: picture },
+            ],
+            changed: (values, set) => {
+                if (onlyPdf || !picture(values))
+                    return;
+                win.exportSet = set;
+                win.exportAsked = App.measureExport(source, page, turns, values.format, values);
+            },
+            save: (path, values) => {
+                done();
+                App.exportAs(source, page, turns, Places.url(path), onlyPdf ? "pdf" : values.format, onlyPdf ? {} : values);
+            },
+            cancel: done,
         }, win);
     }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }

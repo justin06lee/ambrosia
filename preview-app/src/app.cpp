@@ -7,6 +7,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QBuffer>
 #include <QClipboard>
 #include <QDir>
 #include <QFileDialog>
@@ -25,6 +26,7 @@
 #include <QQmlEngine>
 #include <QStandardPaths>
 #include <QStyleHints>
+#include <QThreadPool>
 #include <QTimer>
 #include <QTransform>
 
@@ -159,7 +161,83 @@ QStringList App::exportFormats() const
     return formats;
 }
 
-bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &target, const QString &format)
+namespace {
+// What Export writes: the picture as it is shown, or the PDF's page drawn
+// at `dpi` to the inch. Null with the reason in `why`.
+QImage exportPicture(const QString &from, bool fromPdf, int page, int quarterTurns, int dpi, QString *why)
+{
+    QImage picture;
+    if (fromPdf) {
+        QPdfDocument document;
+        if (document.load(from) != QPdfDocument::Error::None || page < 0 || page >= document.pageCount()) {
+            *why = QStringLiteral("The PDF couldn’t be read.");
+            return {};
+        }
+        const QSizeF points = document.pagePointSize(page);
+        const QSize pixels = (points * dpi / 72.0).toSize();
+        const QImage drawn = document.render(page, pixels);
+        if (drawn.isNull()) {
+            *why = QStringLiteral("The page couldn’t be drawn.");
+            return {};
+        }
+        // A page is paper: white under what it leaves bare.
+        picture = QImage(pixels, QImage::Format_RGB32);
+        picture.fill(Qt::white);
+        QPainter painter(&picture);
+        painter.drawImage(0, 0, drawn);
+        painter.end();
+        picture.setDotsPerMeterX(qRound(dpi / 0.0254));
+        picture.setDotsPerMeterY(qRound(dpi / 0.0254));
+    } else {
+        QImageReader reader(from);
+        reader.setAutoTransform(true);
+        picture = reader.read();
+        if (picture.isNull()) {
+            *why = reader.errorString();
+            return {};
+        }
+    }
+    if (quarterTurns % 4 != 0)
+        picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    return picture;
+}
+
+// The picture written as a jpeg, png or tiff, by what the Export sheet
+// chose: `quality` (0 to 1, a JPEG's), `alpha` (false: a PNG or TIFF with
+// nothing see-through) and `compression` ("lzw", a TIFF's).
+bool writePicture(QIODevice *to, QImage picture, const QString &format, const QVariantMap &options, QString *why)
+{
+    const bool flat = format == QLatin1String("jpeg") || !options.value(QStringLiteral("alpha"), true).toBool();
+    if (flat && picture.hasAlphaChannel()) {
+        // No see-through: white under it, as a Mac's.
+        QImage ground(picture.size(), QImage::Format_RGB32);
+        ground.fill(Qt::white);
+        QPainter painter(&ground);
+        painter.drawImage(0, 0, picture);
+        painter.end();
+        ground.setDotsPerMeterX(picture.dotsPerMeterX());
+        ground.setDotsPerMeterY(picture.dotsPerMeterY());
+        picture = ground;
+    }
+    QImageWriter writer(to, format.toLatin1());
+    if (format == QLatin1String("jpeg"))
+        writer.setQuality(qBound(0, qRound(options.value(QStringLiteral("quality"), 0.85).toDouble() * 100), 100));
+    else if (format == QLatin1String("tiff"))
+        writer.setCompression(options.value(QStringLiteral("compression")).toString() == QLatin1String("lzw") ? 1 : 0);
+    if (!writer.write(picture)) {
+        *why = writer.errorString();
+        return false;
+    }
+    return true;
+}
+
+int exportDpi(const QVariantMap &options)
+{
+    return qBound(18, options.value(QStringLiteral("resolution"), 150).toInt(), 1200);
+}
+}
+
+bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &target, const QString &format, const QVariantMap &options)
 {
     const QString from = source.toLocalFile(), to = target.toLocalFile();
     auto fail = [&](const QString &why) {
@@ -175,34 +253,10 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         QFile::remove(to);
         return QFile::copy(from, to) ? true : fail(QStringLiteral("The file couldn’t be written there."));
     }
-    // What is written: the picture as it is shown, or the PDF's page.
-    QImage picture;
-    if (fromPdf) {
-        QPdfDocument document;
-        if (document.load(from) != QPdfDocument::Error::None || page < 0 || page >= document.pageCount())
-            return fail(QStringLiteral("The PDF couldn’t be read."));
-        const QSizeF points = document.pagePointSize(page);
-        const QSize pixels = (points * 150.0 / 72.0).toSize();
-        const QImage drawn = document.render(page, pixels);
-        if (drawn.isNull())
-            return fail(QStringLiteral("The page couldn’t be drawn."));
-        // A page is paper: white under what it leaves bare.
-        picture = QImage(pixels, QImage::Format_RGB32);
-        picture.fill(Qt::white);
-        QPainter painter(&picture);
-        painter.drawImage(0, 0, drawn);
-        painter.end();
-        picture.setDotsPerMeterX(qRound(150 / 0.0254));
-        picture.setDotsPerMeterY(qRound(150 / 0.0254));
-    } else {
-        QImageReader reader(from);
-        reader.setAutoTransform(true);
-        picture = reader.read();
-        if (picture.isNull())
-            return fail(reader.errorString());
-    }
-    if (quarterTurns % 4 != 0)
-        picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    QString why;
+    const QImage picture = exportPicture(from, fromPdf, page, quarterTurns, exportDpi(options), &why);
+    if (picture.isNull())
+        return fail(why);
 
     if (format == QLatin1String("pdf")) {
         // One page the picture's own size: a point a pixel unless the
@@ -223,29 +277,79 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         painter.end();
         return true;
     }
-    if (format == QLatin1String("jpeg") && picture.hasAlphaChannel()) {
-        // JPEG has no see-through: white under it, as a Mac's.
-        QImage flat(picture.size(), QImage::Format_RGB32);
-        flat.fill(Qt::white);
-        QPainter painter(&flat);
-        painter.drawImage(0, 0, picture);
-        painter.end();
-        flat.setDotsPerMeterX(picture.dotsPerMeterX());
-        flat.setDotsPerMeterY(picture.dotsPerMeterY());
-        picture = flat;
-    }
     QSaveFile file(to);
     if (!file.open(QIODevice::WriteOnly))
         return fail(file.errorString());
-    QImageWriter writer(&file, format.toLatin1());
-    if (format == QLatin1String("jpeg"))
-        writer.setQuality(90);
-    if (!writer.write(picture)) {
-        const QString why = writer.errorString();
+    if (!writePicture(&file, picture, format, options, &why)) {
         file.cancelWriting();
         return fail(why);
     }
     return file.commit() ? true : fail(file.errorString());
+}
+
+bool App::hasAlpha(const QUrl &file) const
+{
+    QImageReader reader(file.toLocalFile());
+    const QImage::Format format = reader.imageFormat();
+    if (format != QImage::Format_Invalid)
+        return QImage(1, 1, format).hasAlphaChannel();
+    // A kind that can't say without being read.
+    return reader.read().hasAlphaChannel();
+}
+
+// The size Export's file would have: the picture is read (or the page
+// drawn) once for the sheet and kept while only the choices change, and
+// written into memory on another thread; the newest asking is the one
+// that is answered for.
+int App::measureExport(const QUrl &source, int page, int quarterTurns, const QString &format, const QVariantMap &options)
+{
+    const int asked = ++m_measure;
+    if (format == QLatin1String("pdf"))
+        return asked;
+    const QString from = source.toLocalFile();
+    const bool fromPdf = isPdf(source);
+    const int dpi = exportDpi(options);
+    const QString key = QStringLiteral("%1|%2|%3|%4").arg(from).arg(page).arg(quarterTurns).arg(fromPdf ? dpi : 0);
+    auto held = m_measured;
+    QThreadPool::globalInstance()->start([this, asked, from, fromPdf, page, quarterTurns, dpi, key, format, options, held]() {
+        QImage picture;
+        {
+            QMutexLocker lock(&held->lock);
+            // Asked again while this one waited: nothing to work out.
+            if (asked != m_measure.load())
+                return;
+            if (held->key != key) {
+                QString why;
+                held->picture = exportPicture(from, fromPdf, page, quarterTurns, dpi, &why);
+                held->key = key;
+            }
+            picture = held->picture;
+        }
+        qint64 bytes = -1;
+        if (!picture.isNull()) {
+            QBuffer buffer;
+            buffer.open(QIODevice::WriteOnly);
+            QString why;
+            if (writePicture(&buffer, picture, format, options, &why))
+                bytes = buffer.size();
+        }
+        QMetaObject::invokeMethod(this, [this, asked, bytes]() {
+            if (asked == m_measure)
+                Q_EMIT exportMeasured(asked, bytes);
+        }, Qt::QueuedConnection);
+    });
+    return asked;
+}
+
+void App::forgetExport()
+{
+    ++m_measure;
+    auto held = m_measured;
+    QThreadPool::globalInstance()->start([held]() {
+        QMutexLocker lock(&held->lock);
+        held->picture = QImage();
+        held->key.clear();
+    });
 }
 
 QSize App::imageSize(const QUrl &file) const

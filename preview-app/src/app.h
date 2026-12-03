@@ -1,13 +1,19 @@
 #pragma once
 
 #include <QColor>
+#include <QImage>
+#include <QMutex>
 #include <QObject>
 #include <QQuickWindow>
 #include <QSize>
 #include <QStringList>
 #include <QUrl>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
+
+#include <atomic>
+#include <memory>
 
 class QQmlEngine;
 class QJSEngine;
@@ -91,9 +97,20 @@ public:
     // File > Export: what a window shows written as another kind of file.
     // A picture (turned `quarterTurns`) as a picture or a PDF of one page
     // its size; a PDF copied as it is, or its page `page` (from 0) as a
-    // picture at 150 to the inch, as a Mac's Preview makes one. Says so
-    // itself when it can't, and returns whether it could.
-    Q_INVOKABLE bool exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &target, const QString &format);
+    // picture, as a Mac's Preview makes one. `options` is what the sheet
+    // chose: `quality` (a JPEG's, 0 to 1; 0.85 unsaid), `alpha` (false: a
+    // PNG or TIFF with nothing see-through), `compression` ("lzw": a
+    // TIFF's) and `resolution` (a PDF's page, pixels to the inch; 150
+    // unsaid). Says so itself when it can't, and returns whether it could.
+    Q_INVOKABLE bool exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &target, const QString &format, const QVariantMap &options = {});
+    // Whether a picture has anything see-through to keep.
+    Q_INVOKABLE bool hasAlpha(const QUrl &file) const;
+    // How large the file Export would write is: asked with the same words,
+    // answered by exportMeasured with the number given back here (only the
+    // newest asking is answered; -1 bytes when it can't be written).
+    // forgetExport lets go of the picture kept between askings.
+    Q_INVOKABLE int measureExport(const QUrl &source, int page, int quarterTurns, const QString &format, const QVariantMap &options);
+    Q_INVOKABLE void forgetExport();
 
     // A URL for each argument: a path (taken from the folder the app was
     // started in) or a URL already.
@@ -107,9 +124,19 @@ Q_SIGNALS:
     void appearanceChanged();
     void openRequested(const QStringList &files);
     void chooseCancelled();
+    void exportMeasured(int asked, qint64 bytes);
 
 private:
     QQmlEngine *m_engine = nullptr;
+    // The picture Export's size is worked out from, kept between askings
+    // and shared with the thread that writes it; the newest asking.
+    struct Measured {
+        QMutex lock;
+        QString key;
+        QImage picture;
+    };
+    std::shared_ptr<Measured> m_measured = std::make_shared<Measured>();
+    std::atomic<int> m_measure = 0;
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
