@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFile>
 #include <QImage>
 #include <QQuickAsyncImageProvider>
 #include <QString>
@@ -27,6 +28,9 @@ public:
     // Whether a name is an office document's (a text, a sheet, slides):
     // its thumbnail is its first page, which Quick Look shows large.
     static bool isDocument(const QString &name);
+    // A document opened to be read (quietly: it doesn't count as opened):
+    // an .rtfd's text, with package the folder its files are in.
+    static bool openDocument(QFile &file, const QString &path, QString *package);
 
     // One thumbnail made on the calling thread, at most box pixels on its
     // longer side, without the cache (for the benchmark); how says which

@@ -495,6 +495,53 @@ struct Grid {
 
 qreal drawGrid(QPainter *painter, const Grid &table, qreal x, qreal y, qreal width, double k, qreal end);
 
+// A paragraph, a picture or a table at y in width px; drawn if a painter
+// is given. Returns its height. below: something stands over it (its space
+// before counts then); a table stops past end.
+qreal drawBlock(QPainter *painter, const Block &para, qreal x, const qreal top, bool below, qreal width, double k, qreal end)
+{
+    qreal y = top;
+    if (para.table)
+        return drawGrid(painter, *para.table, x, y, width, k, end);
+    if (!para.picture.isNull()) {
+        QSizeF size = para.size * k;
+        if (size.width() > width)
+            size *= width / size.width();
+        const qreal px = para.para.align == Qt::AlignHCenter ? x + (width - size.width()) / 2 : para.para.align == Qt::AlignRight ? x + width - size.width() : x;
+        if (painter) {
+            painter->setRenderHint(QPainter::SmoothPixmapTransform);
+            painter->drawImage(QRectF(px, y, size.width(), size.height()), para.picture);
+        }
+        return size.height();
+    }
+    Para shown = para.para;
+    shown.endPt = para.base.pt;
+    if (shown.before > 0 && below)
+        y += shown.before * k;
+    qreal left = std::min(para.left * k, width / 2);
+    if (!para.marker.isEmpty()) {
+        Para marker;
+        Run mark = para.base;
+        mark.text = para.marker;
+        if (!shown.runs.isEmpty()) {
+            if (shown.runs.first().pt > 0)
+                mark.pt = shown.runs.first().pt;
+            mark.color = shown.runs.first().color;
+        }
+        mark.bold = 0;
+        marker.runs.append(mark);
+        const QFontMetricsF metrics(sans(mark.pt * 20 * k, false));
+        const qreal at = std::min(para.markerLeft * k, width / 2);
+        layOut(painter, marker, x + at, y, width, 20 * k, para.base, para.leading, false);
+        // A marker wider than its room pushes the text, as a tab would.
+        left = std::max(left, at + metrics.horizontalAdvance(para.marker) + metrics.horizontalAdvance(QLatin1Char(' ')));
+    }
+    shown.first = std::max(shown.first, -left / k);
+    y += layOut(painter, shown, x + left, y, std::max<qreal>(width - left, 8), 20 * k, para.base, para.leading);
+    y += std::max<qreal>(shown.after, 0) * k;
+    return y - top;
+}
+
 // Paragraphs, pictures and tables down from y in width px; drawn if a
 // painter is given. Returns their height; stops past end.
 qreal drawBlocks(QPainter *painter, const QList<Block> &paras, qreal x, const qreal top, qreal width, double k, qreal end)
@@ -503,49 +550,27 @@ qreal drawBlocks(QPainter *painter, const QList<Block> &paras, qreal x, const qr
     for (const Block &para : paras) {
         if (y > end)
             break;
-        if (para.table) {
-            y += drawGrid(painter, *para.table, x, y, width, k, end);
-            continue;
-        }
-        if (!para.picture.isNull()) {
-            QSizeF size = para.size * k;
-            if (size.width() > width)
-                size *= width / size.width();
-            const qreal px = para.para.align == Qt::AlignHCenter ? x + (width - size.width()) / 2 : para.para.align == Qt::AlignRight ? x + width - size.width() : x;
-            if (painter) {
-                painter->setRenderHint(QPainter::SmoothPixmapTransform);
-                painter->drawImage(QRectF(px, y, size.width(), size.height()), para.picture);
-            }
-            y += size.height();
-            continue;
-        }
-        Para shown = para.para;
-        shown.endPt = para.base.pt;
-        if (shown.before > 0 && y > top)
-            y += shown.before * k;
-        qreal left = std::min(para.left * k, width / 2);
-        if (!para.marker.isEmpty()) {
-            Para marker;
-            Run mark = para.base;
-            mark.text = para.marker;
-            if (!shown.runs.isEmpty()) {
-                if (shown.runs.first().pt > 0)
-                    mark.pt = shown.runs.first().pt;
-                mark.color = shown.runs.first().color;
-            }
-            mark.bold = 0;
-            marker.runs.append(mark);
-            const QFontMetricsF metrics(sans(mark.pt * 20 * k, false));
-            const qreal at = std::min(para.markerLeft * k, width / 2);
-            layOut(painter, marker, x + at, y, width, 20 * k, para.base, para.leading, false);
-            // A marker wider than its room pushes the text, as a tab would.
-            left = std::max(left, at + metrics.horizontalAdvance(para.marker) + metrics.horizontalAdvance(QLatin1Char(' ')));
-        }
-        shown.first = std::max(shown.first, -left / k);
-        y += layOut(painter, shown, x + left, y, std::max<qreal>(width - left, 8), 20 * k, para.base, para.leading);
-        y += std::max<qreal>(shown.after, 0) * k;
+        y += drawBlock(painter, para, x, y, y > top, width, k, end);
     }
     return y - top;
+}
+
+// What a reader made of a document: its paragraphs, pictures and tables,
+// and the page they go on (twips). whole: all of it was asked for, not the
+// first page's worth.
+struct Text {
+    QList<Block> blocks;
+    double pageW = 12240, pageH = 15840;
+    double left = 1440, top = 1440, right = 1440, bottom = 1440;
+    double view = 0; // rich text: the window it was saved in, across
+    bool read = false;
+};
+
+// As many paragraphs as a first page could hold, or as a document read
+// whole may have.
+int most(bool whole)
+{
+    return whole ? 40000 : 300;
 }
 
 qreal drawGrid(QPainter *painter, const Grid &table, qreal x, const qreal top, qreal width, double k, qreal end)
@@ -804,7 +829,7 @@ QHash<QString, WordStyle> wordStyles(const QByteArray &bytes, WordStyle *default
     return styles;
 }
 
-QImage word(const KArchiveDirectory *root, const QString &main, int box)
+Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
 {
     const QByteArray document = entry(root, main);
     if (document.isEmpty())
@@ -911,7 +936,7 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
     int count = 0;
     Block block;
     Run run;
-    while (!xml.atEnd() && !xml.hasError() && count < 300 && !(done && !inPara)) {
+    while (!xml.atEnd() && !xml.hasError() && count < most(whole) && !(done && !inPara)) {
         const auto token = xml.readNext();
         const auto n = xml.name();
         if (token == QXmlStreamReader::EndElement) {
@@ -1042,7 +1067,7 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
         } else if (n == u"br" || n == u"cr") {
             // A page ends here by the writer's word, or where Word last laid it out.
             if (attr(xml, u"type") == u"page") {
-                done = count > 0 || !block.para.runs.isEmpty();
+                done = !whole && (count > 0 || !block.para.runs.isEmpty());
                 next = done && block.para.runs.isEmpty();
                 continue;
             }
@@ -1050,7 +1075,7 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
             piece.text = QStringLiteral("\n");
             block.para.runs.append(piece);
         } else if (n == u"lastRenderedPageBreak") {
-            done = count > 0 || !block.para.runs.isEmpty();
+            done = !whole && (count > 0 || !block.para.runs.isEmpty());
             next = done && block.para.runs.isEmpty();
         } else if (n == u"drawing" || n == u"pict" || n == u"instrText" || n == u"delText" || n == u"footnoteReference") {
             xml.skipCurrentElement();
@@ -1058,11 +1083,18 @@ QImage word(const KArchiveDirectory *root, const QString &main, int box)
     }
     while (!open.empty())
         close();
+    return {blocks, pageW, pageH, left, top, right, bottom, 0, true};
+}
 
-    return paper(pageW, pageH, box, [&](QPainter &painter, int, int height) {
-        const double k = height / pageH; // px a twip
-        painter.setClipRect(QRectF(0, 0, pageW * k, height - bottom * k / 2));
-        drawBlocks(&painter, blocks, left * k, top * k, (pageW - left - right) * k, k, height - bottom * k);
+// A document's first page on its paper, inside its margins.
+QImage firstPage(const Text &text, int box)
+{
+    if (!text.read)
+        return {};
+    return paper(text.pageW, text.pageH, box, [&](QPainter &painter, int width, int height) {
+        const double k = height / text.pageH; // px a twip
+        painter.setClipRect(QRectF(0, 0, width, height - text.bottom * k / 2));
+        drawBlocks(&painter, text.blocks, text.left * k, text.top * k, (text.pageW - text.left - text.right) * k, k, height - text.bottom * k);
     });
 }
 
@@ -1113,6 +1145,7 @@ struct Odf {
     QList<Block> *sink = &paras;
     int count = 0, pictures = 0;
     bool done = false; // the first page's end was met
+    bool whole = false; // (never, then: the whole text is wanted)
 
     OdfStyle resolved(const QString &family, const QString &name) const
     {
@@ -1393,7 +1426,7 @@ void odfInline(QXmlStreamReader &xml, Odf &odf, Block &out, const Run &look)
             odfText(para, look, QStringLiteral("\n"));
             xml.skipCurrentElement();
         } else if (n == u"soft-page-break") {
-            odf.done = true;
+            odf.done = !odf.whole;
             xml.skipCurrentElement();
         } else if (n == u"frame") {
             // A picture, or a box of paragraphs (a caption's): each comes
@@ -1406,7 +1439,7 @@ void odfInline(QXmlStreamReader &xml, Odf &odf, Block &out, const Run &look)
                     if (path.startsWith(QLatin1String("./")))
                         path.remove(0, 2);
                     Block picture;
-                    if (odf.pictures < 8 && !path.isEmpty())
+                    if (odf.pictures < (odf.whole ? 48 : 8) && !path.isEmpty())
                         picture.picture = decode(entry(odf.root, path), 1024);
                     if (!picture.picture.isNull()) {
                         ++odf.pictures;
@@ -1493,7 +1526,7 @@ void odfTable(QXmlStreamReader &xml, Odf &odf)
 void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, QString *marker)
 {
     within(xml, [&] {
-        if (odf.done || odf.count >= 300) {
+        if (odf.done || odf.count >= most(odf.whole)) {
             xml.skipCurrentElement();
             return true;
         }
@@ -1501,7 +1534,7 @@ void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, 
         if (n == u"p" || n == u"h") {
             const OdfStyle style = odf.resolved(QStringLiteral("paragraph"), attr(xml, u"style-name"));
             if (style.breaks == 1 && odf.count > 0)
-                odf.done = true;
+                odf.done = !odf.whole;
             if (odf.done || style.hidden) {
                 xml.skipCurrentElement();
                 return true;
@@ -1529,7 +1562,7 @@ void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, 
             if (!out.framed || !out.para.runs.isEmpty() || !out.marker.isEmpty())
                 odf.sink->append(out);
             if (style.breaks == 2)
-                odf.done = true;
+                odf.done = !odf.whole;
             return true;
         }
         if (n == u"list") {
@@ -1542,7 +1575,7 @@ void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, 
             return true;
         }
         if (n == u"soft-page-break") {
-            odf.done = odf.count > 0;
+            odf.done = !odf.whole && odf.count > 0;
             return false;
         }
         if (n == u"tracked-changes" || n == u"forms" || n == u"annotation" || n == u"table-of-content-source" || n == u"index-title-template") {
@@ -1553,13 +1586,14 @@ void odfBlocks(QXmlStreamReader &xml, Odf &odf, int level, const QString &list, 
     });
 }
 
-QImage opendocument(const KArchiveDirectory *root, int box)
+Text odfText(const KArchiveDirectory *root, bool whole)
 {
     const QByteArray content = entry(root, QStringLiteral("content.xml"));
     if (content.isEmpty())
         return {};
     Odf odf;
     odf.root = root;
+    odf.whole = whole;
     {
         QXmlStreamReader styles(entry(root, QStringLiteral("styles.xml")));
         readOdfStyles(styles, odf, true);
@@ -1585,13 +1619,7 @@ QImage opendocument(const KArchiveDirectory *root, int box)
             }
     const QRectF size = odf.layouts.value(odf.layout + QStringLiteral("\nsize"), QRectF(0, 0, 12240, 15840));
     const QRectF margins = odf.layouts.value(odf.layout, QRectF(1134, 1134, 1134, 1134));
-    const double pageW = size.width(), pageH = size.height();
-
-    return paper(pageW, pageH, box, [&](QPainter &painter, int width, int height) {
-        const double k = height / pageH; // px a twip
-        painter.setClipRect(QRectF(0, 0, width, height - margins.height() * k / 2));
-        drawBlocks(&painter, odf.paras, margins.x() * k, margins.y() * k, (pageW - margins.x() - margins.width()) * k, k, height - margins.height() * k);
-    });
+    return {odf.paras, size.width(), size.height(), margins.x(), margins.y(), margins.width(), margins.height(), 0, true};
 }
 
 // -- Rich text (RTF, and an .rtfd's TXT.rtf with the files beside it): the
@@ -1673,6 +1701,7 @@ struct RtfState {
 
 struct Rtf {
     QString folder; // an .rtfd's, where its files are
+    bool whole = false; // all of it is wanted, not the first page
     QList<Block> blocks;
     double paperW = 12240, paperH = 15840, view = 0;
 
@@ -1989,7 +2018,7 @@ private:
         Run made = look();
         made.script = 0;
         made.size = QSizeF(640, 640); // any other file: its sheet, as big as a Mac's icon of it
-        if (!folder.isEmpty() && pictures < 8) {
+        if (!folder.isEmpty() && pictures < (whole ? 48 : 8)) {
             QFile file(folder + QLatin1Char('/') + name);
             const QByteArray data = file.size() <= (48 << 20) && file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
             QBuffer buffer;
@@ -2091,7 +2120,7 @@ private:
         flush();
         const RtfPara &p = state.para;
         if (p.breaks && count > 0 && !p.intbl && !runs.isEmpty())
-            done = true; // it begins the next page
+            done = !whole; // it begins the next page
         if (done) {
             runs.clear();
             marker.clear();
@@ -2129,7 +2158,7 @@ private:
                 out.para.tabs.append(stop - out.left);
         marker.clear();
         marked = false;
-        if (++count >= 300)
+        if (++count >= most(whole))
             done = true;
         if (p.intbl) {
             cellParas.append(out);
@@ -2371,7 +2400,7 @@ private:
             endParagraph();
         } else if (name == "page"_L1) {
             endParagraph();
-            done = done || count > 0;
+            done = done || (count > 0 && !whole);
         } else if (name == "cell"_L1) {
             // A cell ends, with its last paragraph.
             if (!p.intbl && !inTable()) {
@@ -2457,14 +2486,23 @@ private:
     }
 };
 
-QImage rich(const QByteArray &source, const QString &folder, int box)
+Text richText(const QByteArray &source, const QString &folder, bool whole)
 {
     if (!source.startsWith("{\\rtf"))
         return {};
     Rtf rtf;
     rtf.folder = folder;
+    rtf.whole = whole;
     rtf.read(source);
-    return paper(rtf.paperW, rtf.paperH, box, [&](QPainter &painter, int width, int height) {
+    return {rtf.blocks, rtf.paperW, rtf.paperH, 0, 0, 0, 0, rtf.view, true};
+}
+
+QImage rich(const QByteArray &source, const QString &folder, int box)
+{
+    const Text rtf = richText(source, folder, false);
+    if (!rtf.read)
+        return {};
+    return paper(rtf.pageW, rtf.pageH, box, [&](QPainter &painter, int width, int height) {
         // The window it was saved in (780 points wide where none is said)
         // across the page, never more than twice its size; the 5 points
         // Cocoa leaves beside every line are inside the 50.
@@ -3453,6 +3491,133 @@ QImage Previews::audioCover(QFile &file, int box)
     return decode(QByteArray(bytes.data(), int(bytes.size())), box);
 }
 
+// -- A document whole, for Quick Look.
+
+namespace {
+
+// The ink of every word that names no color of its own, tables' too.
+void inked(QList<Block> &blocks, const QColor &ink)
+{
+    for (Block &block : blocks) {
+        if (!block.base.color.isValid())
+            block.base.color = ink;
+        if (block.table)
+            for (QList<GridCell> &row : block.table->rows)
+                for (GridCell &cell : row)
+                    inked(cell.paras, ink);
+    }
+}
+
+} // namespace
+
+struct Previews::Flow::Laid {
+    Text text;
+    QList<qreal> tops; // each block's, and the end of the last
+    qreal x = 0, across = 0; // the words' column
+    qreal width = 0, height = 0, page = 0;
+    bool sheet = false;
+};
+
+Previews::Flow::Flow() : d(new Laid) {}
+Previews::Flow::~Flow() = default;
+
+qreal Previews::Flow::width() const
+{
+    return d->width;
+}
+
+qreal Previews::Flow::height() const
+{
+    return d->height;
+}
+
+qreal Previews::Flow::page() const
+{
+    return d->page;
+}
+
+bool Previews::Flow::sheet() const
+{
+    return d->sheet;
+}
+
+std::shared_ptr<const Previews::Flow> Previews::Flow::read(QFile &file, const QString &suffix, const QString &package, const QColor &ink)
+{
+    Text text;
+    bool sheet = false;
+    if (suffix == u"rtf" || suffix == u"rtfd") {
+        text = richText(file.read(64 << 20), package, true);
+    } else {
+        KZip zip(&file);
+        if (!zip.open(QIODevice::ReadOnly) || !zip.directory())
+            return {};
+        const KArchiveDirectory *root = zip.directory();
+        if (suffix.startsWith(QLatin1Char('o'))) {
+            if (entry(root, QStringLiteral("mimetype")).trimmed().endsWith("text") || suffix == u"odt" || suffix == u"ott")
+                text = odfText(root, true);
+        } else {
+            const QString main = relsOf(root, QString()).byType.value(QStringLiteral("officeDocument"));
+            if (main.section(QLatin1Char('/'), 0, 0) == u"word")
+                text = wordText(root, main, true);
+            sheet = true;
+        }
+    }
+    if (!text.read)
+        return {};
+    std::shared_ptr<Flow> flow(new Flow);
+    Laid &d = *flow->d;
+    d.sheet = sheet;
+    qreal top = 3, bottom = 3;
+    if (sheet) {
+        d.width = text.pageW / 20 + 25;
+        d.page = text.pageH / 20;
+        d.x = text.left / 20;
+        d.across = (text.pageW - text.left - text.right) / 20;
+        top = text.top / 20;
+        bottom = text.bottom / 20;
+    } else {
+        // (The 33: a scroller's 17, the view's 3 and Cocoa's 5 on each side.)
+        d.width = text.view > 0 ? text.view / 20 + 16 : 806;
+        d.page = text.view > 0 ? 800 : 806;
+        d.x = 8;
+        d.across = d.width - 33;
+        inked(text.blocks, ink);
+    }
+    d.across = std::max<qreal>(d.across, 40);
+    qreal y = top;
+    d.tops.reserve(text.blocks.size() + 1);
+    for (const Block &block : std::as_const(text.blocks)) {
+        d.tops.append(y);
+        y += drawBlock(nullptr, block, d.x, y, y > top, d.across, 1.0 / 20, 1e12);
+    }
+    d.tops.append(y);
+    d.height = std::ceil(y + bottom);
+    d.text = std::move(text);
+    return flow;
+}
+
+QImage Previews::Flow::strip(qreal from, qreal tall, qreal scale) const
+{
+    tall = std::min(tall, d->height - from);
+    if (tall <= 0 || scale <= 0)
+        return {};
+    QImage image(std::max(1, qCeil(d->width * scale)), std::max(1, qCeil(tall * scale)), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setRenderHint(QPainter::TextAntialiasing);
+    painter.scale(scale, scale);
+    painter.translate(0, -from);
+    painter.setClipRect(QRectF(0, from, d->width, tall));
+    const QList<Block> &blocks = d->text.blocks;
+    // From the last block that begins at or over the strip's top.
+    qsizetype i = std::upper_bound(d->tops.cbegin(), d->tops.cend(), from) - d->tops.cbegin() - 1;
+    for (i = std::max<qsizetype>(i, 0); i < blocks.size() && d->tops.at(i) < from + tall; ++i)
+        drawBlock(&painter, blocks.at(i), d->x, d->tops.at(i), i > 0, d->across, 1.0 / 20, from + tall);
+    painter.end();
+    return image;
+}
+
 QImage Previews::office(QFile &file, const QString &suffix, int box, QString *how, const QString &folder)
 {
     if (suffix == u"rtf" || suffix == u"rtfd") {
@@ -3484,14 +3649,14 @@ QImage Previews::office(QFile &file, const QString &suffix, int box, QString *ho
         // One that carries no picture of itself (TextEdit's, a Mac's): a text's first page.
         if (how)
             *how = QStringLiteral("odf");
-        return entry(root, QStringLiteral("mimetype")).trimmed().endsWith("text") || suffix == u"odt" || suffix == u"ott" ? opendocument(root, box) : QImage();
+        return entry(root, QStringLiteral("mimetype")).trimmed().endsWith("text") || suffix == u"odt" || suffix == u"ott" ? firstPage(odfText(root, false), box) : QImage();
     }
     const QString main = package.byType.value(QStringLiteral("officeDocument"));
     const QString part = main.section(QLatin1Char('/'), 0, 0);
     if (how)
         *how = part == u"word" ? QStringLiteral("word") : part == u"xl" ? QStringLiteral("excel") : QStringLiteral("slides");
     if (part == u"word")
-        return word(root, main, box);
+        return firstPage(wordText(root, main, false), box);
     if (part == u"xl")
         return excel(root, main, box);
     if (part == u"ppt")

@@ -1,7 +1,10 @@
 #pragma once
 
+#include <QColor>
 #include <QImage>
 #include <QString>
+
+#include <memory>
 
 class QFile;
 
@@ -30,5 +33,32 @@ QImage audioCover(QFile &file, int box);
 // is the folder of a document that is one (an .rtfd, whose TXT.rtf file
 // is): the files it keeps beside its text are read from there.
 QImage office(QFile &file, const QString &suffix, int box, QString *how = nullptr, const QString &package = QString());
+
+// A document read whole and laid out to be scrolled through, as a Mac's
+// Quick Look shows one (measured, macOS 27), a point a pixel: rich text and
+// an OpenDocument text in a text view (the window it was saved in + 16
+// across, 806 where none is said; its words 8 in and 3 down, in ink where
+// they name no color), a Word document on a white sheet (its page + 25
+// across, its words inside the page's margins). Sizes in points.
+class Flow
+{
+public:
+    // None for a kind that isn't flowed (a sheet, slides) or can't be read.
+    static std::shared_ptr<const Flow> read(QFile &file, const QString &suffix, const QString &package, const QColor &ink);
+    ~Flow();
+
+    qreal width() const;  // the panel's content
+    qreal height() const; // all of it
+    qreal page() const;   // the height the panel shows of it at first
+    bool sheet() const;   // white, whatever the appearance
+    // The part from..from + tall, scale pixels a point, on nothing (the
+    // panel's page shows under it); on the calling thread.
+    QImage strip(qreal from, qreal tall, qreal scale) const;
+
+private:
+    Flow();
+    struct Laid;
+    std::unique_ptr<Laid> d;
+};
 
 }

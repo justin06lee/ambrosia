@@ -814,6 +814,14 @@ bool Thumbnailer::isDocument(const QString &name)
     return kindOf(name) == Kind::Office;
 }
 
+bool Thumbnailer::openDocument(QFile &file, const QString &path, QString *package)
+{
+    const QString from = readFrom(path);
+    if (package)
+        *package = from == path ? QString() : path;
+    return openQuietly(file, from);
+}
+
 QString Thumbnailer::cached(const QString &path)
 {
     const QString uri = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
