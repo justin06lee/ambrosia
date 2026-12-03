@@ -25,6 +25,9 @@
 //               rows, columns,                 how many it takes up (merged)
 //               width,                         of its text, points; 0: its share
 //               border, borderColor, fill,     points, "#rrggbb", "" for none
+//               edges: [{ w, color } × 4],     its top, left, bottom and right
+//                                              where they aren't alike (border
+//                                              is then the widest of them)
 //               valign }                       "top" "middle" "bottom" "baseline"
 //     } ] }
 //
@@ -288,9 +291,13 @@ export function parse(source, decode) {
                     const left = from;
                     from = def.x || from;
                     const said = paras.filter(p => p.runs.some(run => run.text !== ""));
+                    // (A merged cell's right and bottom sides are its
+                    // last pieces'.)
                     if (def.mrg && last) {
-                        if (last.cell.row === r)
+                        if (last.cell.row === r) {
                             last.cell.columns = c - last.cell.column + 1;
+                            last.sides[3] = sideOf(def, "r");
+                        }
                         above[c] = last.cell.rows > 1 || last.vmgf ? last : null;
                         last.paras = last.paras.concat(said);
                         return;
@@ -298,19 +305,20 @@ export function parse(source, decode) {
                     if (def.vmrg && above[c]) {
                         last = above[c];
                         last.cell.rows = r - last.cell.row + 1;
+                        if (last.cell.columns === 1)
+                            last.sides[2] = sideOf(def, "b");
                         last.paras = last.paras.concat(said);
                         return;
                     }
-                    const widths = Object.keys(def.edges).map(k => def.edges[k].w);
-                    const border = widths.length > 0 ? Math.max.apply(null, widths) / 20 : 0;
-                    const colored = ["t", "l", "b", "r"].map(k => def.edges[k]).find(e => e && e.w > 0 && e.color);
+                    const sides = ["t", "l", "b", "r"].map(k => sideOf(def, k));
+                    const border = Math.max.apply(null, sides.map(side => side.w));
                     // Its text's width: Cocoa says it (in twentieths of a
                     // point) or leaves it to be shared out; anyone else's
                     // cells end where \cellx says.
                     const width = def.fts === 3 && def.w > 0 ? def.w / 20
                         : cocoa || !def.x ? 0 : Math.max(1, (def.x - left) / 20 - 10 - border);
-                    last = { cell: { table, row: r, column: c, rows: 1, columns: 1, width, border, borderColor: colored ? colored.color : "#000000",
-                                     fill: def.fill, valign: def.valign }, paras, vmgf: def.vmgf };
+                    last = { cell: { table, row: r, column: c, rows: 1, columns: 1, width, border, borderColor: "#000000",
+                                     fill: def.fill, valign: def.valign }, paras, vmgf: def.vmgf, sides };
                     above[c] = def.vmgf ? last : null;
                     read.push(last);
                     if (!def.mgf && !def.vmgf)
@@ -319,6 +327,12 @@ export function parse(source, decode) {
             });
         }
         for (const one of read) {
+            // Its sides: one border all round, or each its own.
+            const sides = one.sides, drawn = sides.find(side => side.w > 0);
+            one.cell.border = Math.max.apply(null, sides.map(side => side.w));
+            one.cell.borderColor = drawn ? drawn.color : "#000000";
+            if (sides.some(side => side.w !== sides[0].w || side.color !== sides[0].color))
+                one.cell.edges = sides;
             for (const paragraph of one.paras) {
                 paragraph.cell = Object.assign({}, one.cell);
                 paragraphs.push(paragraph);
@@ -331,6 +345,12 @@ export function parse(source, decode) {
                 paragraphs.push(paragraph);
     }
     let read = [];
+    // A cell's side as its row says it: points wide, and its color (black
+    // where none is said, and for a side with no line).
+    function sideOf(def, k) {
+        const edge = def.edges[k];
+        return edge && edge.w > 0 ? { w: edge.w / 20, color: edge.color || "#000000" } : { w: 0, color: "#000000" };
+    }
     function endRow() {
         if (rowCells.length === 0)
             return;
@@ -960,9 +980,14 @@ export function write(model) {
                 out += fill ? ` \\clcbpat${fill}` : " \\clshdrawnil";
                 if (cell.width > 0)
                     out += ` \\clwWidth${twips(cell.width)}\\clftsWidth3`;
-                const edge = cell.border > 0 ? `\\brdrs\\brdrw${twips(cell.border)}\\brdrcf${colorIndex(cell.borderColor || "#000000")}` : "\\brdrnil";
-                for (const side of ["t", "l", "b", "r"])
-                    out += ` \\clbrdr${side}${edge}`;
+                // (Sides that aren't alike: a merged cell's are its outer
+                // pieces'.)
+                ["t", "l", "b", "r"].forEach((side, i) => {
+                    const outer = i === 0 ? r === cell.row : i === 1 ? c === cell.column
+                                : i === 2 ? r === cell.row + tall(cell) - 1 : c === cell.column + wide(cell) - 1;
+                    const edge = !cell.edges ? { w: cell.border, color: cell.borderColor } : outer ? cell.edges[i] : null;
+                    out += ` \\clbrdr${side}` + (edge && edge.w > 0 ? `\\brdrs\\brdrw${twips(edge.w)}\\brdrcf${colorIndex(edge.color || "#000000")}` : "\\brdrnil");
+                });
                 body += out + ` \\clpadl100 \\clpadr100 \\gaph\\cellx${Math.round(8640 / columns * (c + 1))}\n`;
             }
             for (let c = 0; c < columns; ++c) {

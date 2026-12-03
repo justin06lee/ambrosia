@@ -12,14 +12,14 @@
 // then what the paragraph and the run say themselves), lists get their
 // markers from the numbering part, links their addresses (the hyperlink
 // element, and HYPERLINK fields of both kinds), tables their cells'
-// widths, borders, fills and merging, and pictures come as attachments,
-// named as in the zip's media folder.
+// widths, borders (each side its own where they aren't alike), fills and
+// merging, and pictures come as attachments, named as in the zip's media
+// folder.
 //
 // What a Word document holds that the model doesn't is left out: headers
 // and footers, comments, shapes, columns, a
-// style's name (only its look is kept), lines on some of a cell's edges
-// only (a cell has one border, all round it), a table style's banding,
-// exact line heights, tab stops that aren't left ones, small capitals, a
+// style's name (only its look is kept), a table style's banding, lines
+// that aren't single ones (a double line is one), exact line heights, tab stops that aren't left ones, small capitals, a
 // picture's size where it isn't the file's own. What a text box or a
 // shape says comes after the paragraph it is anchored to; a footnote's or
 // an endnote's mark stays where it is, raised, and the notes come at the
@@ -32,7 +32,7 @@
 // links real links, tables real tables, pictures drawn in line. Any other
 // attachment is left out: a .docx has no place for a file beside the text.
 
-import { xml as tree, child, children, find, escaped, closeUp } from "./xml.mjs";
+import { xml as tree, child, children, find, escaped, closeUp, sided, sideOf } from "./xml.mjs";
 
 const attachmentChar = "\ufffc";
 
@@ -755,19 +755,19 @@ export function parse(parts) {
                 c += span;
                 // A cell that goes on from the one above it is that one,
                 // a row taller.
+                // Its sides: its own, else the table's (the outer lines at
+                // the table's edge, the inner ones between cells).
+                const own = edges(child(pr, "w:tcBorders"), {});
+                const four = [own.top ?? (r === 0 ? lines.top : lines.insideH), own.left ?? (at === 0 ? lines.left : lines.insideV),
+                              own.bottom ?? (r === rows.length - 1 ? lines.bottom : lines.insideH),
+                              own.right ?? (at + span >= columns ? lines.right : lines.insideV)];
                 if (merge && (merge.a["w:val"] ?? "continue") === "continue" && above[at]) {
+                    // (Its bottom is its last piece's.)
                     above[at].cell.rows = r - above[at].cell.row + 1;
+                    above[at].sides[2] = four[2];
                     continue;
                 }
-                const own = edges(child(pr, "w:tcBorders"), {});
-                // A cell has one border here, all round it: lines on some
-                // of its edges only (a rule under a heading row) are left
-                // out rather than drawn as a box.
-                const drawn = [own.top ?? (r === 0 ? lines.top : lines.insideH), own.left ?? (at === 0 ? lines.left : lines.insideV),
-                               own.bottom ?? (r === rows.length - 1 ? lines.bottom : lines.insideH),
-                               own.right ?? (at + span >= columns ? lines.right : lines.insideV)].filter(e => e && e.w > 0);
-                const four = drawn.length === 4 ? drawn : [];
-                const border = four.length > 0 ? Math.max.apply(null, four.map(e => e.w)) : 0;
+                const border = Math.max.apply(null, four.map(e => e ? e.w : 0));
                 const said = child(pr, "w:tcW"), kind = said ? (said.a["w:type"] ?? "dxa") : "";
                 let width = 0;
                 if (kind === "dxa" && Number(said.a["w:w"]) > 0) {
@@ -779,10 +779,10 @@ export function parse(parts) {
                 const upright = val(pr, "w:vAlign");
                 const one = { cell: { table, row: r, column: at, rows: 1, columns: span,
                                       width: width > 0 ? Math.max(1, width - 10 - border) : 0,
-                                      border, borderColor: four.length > 0 ? four[0].color || "#000000" : "#000000",
+                                      border, borderColor: "#000000",
                                       fill: colorOf(child(pr, "w:shd")?.a["w:fill"]),
                                       valign: upright === "center" ? "middle" : upright === "bottom" ? "bottom" : "top" },
-                              paras: [] };
+                              paras: [], sides: four };
                 blocks(tc, style, one.paras, true);
                 if (one.paras.length === 0)
                     one.paras.push(Object.assign({}, paraDefaults, { tabs: [], list: null, runs: [Object.assign({ text: "" }, shaped(inherited(styles.usual.paragraph, style).run))] }));
@@ -792,6 +792,14 @@ export function parse(parts) {
             }
         });
         for (const one of read) {
+            // (border, borderColor, and the four where they aren't alike;
+            // fill and valign stay the last keys.)
+            const cell = one.cell, fill = cell.fill, valign = cell.valign;
+            delete cell.fill;
+            delete cell.valign;
+            sided(cell, one.sides);
+            cell.fill = fill;
+            cell.valign = valign;
             for (const paragraph of one.paras) {
                 paragraph.cell = Object.assign({}, one.cell);
                 paragraphs.push(paragraph);
@@ -1044,10 +1052,16 @@ export function write(model) {
                     pr += `<w:gridSpan w:val="${wide(cell)}"/>`;
                 if (tall(cell) > 1)
                     pr += cell.row === r ? "<w:vMerge w:val=\"restart\"/>" : "<w:vMerge/>";
-                const line = cell.border > 0
-                    ? `w:val="single" w:sz="${Math.max(2, Math.round(cell.border * 8))}" w:space="0" w:color="${hexOf(cell.borderColor || "#000000")}"`
-                    : "w:val=\"nil\"";
-                pr += `<w:tcBorders><w:top ${line}/><w:left ${line}/><w:bottom ${line}/><w:right ${line}/></w:tcBorders>`;
+                // (A cell merged down: its top is its first piece's, its
+                // bottom its last's.)
+                const line = (i) => {
+                    const side = sideOf(cell, i);
+                    const outer = !cell.edges || (i === 0 ? cell.row === r : i === 2 ? r === cell.row + tall(cell) - 1 : true);
+                    return outer && side.w > 0
+                        ? `w:val="single" w:sz="${Math.max(2, Math.round(side.w * 8))}" w:space="0" w:color="${hexOf(side.color || "#000000")}"`
+                        : "w:val=\"nil\"";
+                };
+                pr += `<w:tcBorders><w:top ${line(0)}/><w:left ${line(1)}/><w:bottom ${line(2)}/><w:right ${line(3)}/></w:tcBorders>`;
                 if (cell.fill)
                     pr += `<w:shd w:val="clear" w:color="auto" w:fill="${hexOf(cell.fill)}"/>`;
                 pr += `<w:vAlign w:val="${{ middle: "center", bottom: "bottom" }[cell.valign] ?? "top"}"/>`;

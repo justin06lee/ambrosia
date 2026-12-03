@@ -6,8 +6,9 @@ import Files
 
 // Quick Look (Space, ⌘Y): the item selected, in a dark panel over its
 // window. A picture shows as itself at one point a pixel (smaller if the
-// screen is), text as text, anything else as its icon beside its name, size
-// and date. It follows the window's selection: the arrows move it, Space,
+// screen is), text as text, an office document (a Word or OpenDocument
+// text, a sheet, slides) as its first page, anything else as its icon
+// beside its name, size and date. It follows the window's selection: the arrows move it, Space,
 // Esc or ⌘Y close it. Placed on Finder's measurements, in points.
 Window {
     id: look
@@ -18,6 +19,9 @@ Window {
     readonly property int bar: 38 // the title bar
     readonly property bool picture: info.preview === "image"
     readonly property bool text: info.preview === "text"
+    // An office document's first page, once it is drawn (until then, and
+    // if it can't be, the small panel).
+    readonly property bool firstPage: info.preview === "page" && sheet.status === Image.Ready && sheet.implicitWidth > 1
     readonly property bool full: visibility === Window.FullScreen
     // In full screen, whether the pointer moved a moment ago: the bar shows.
     property bool awake: true
@@ -28,7 +32,7 @@ Window {
     // The panel's size for what it shows: a picture with a 5-point frame
     // beside and below it, fitted to the screen; text in Finder's page;
     // anything else in the small panel.
-    readonly property size natural: {
+    readonly property size wanted: {
         if (picture) {
             const p = info.pictureSize;
             const k = Math.min(1, (Screen.desktopAvailableWidth * 0.85 - 10) / p.width,
@@ -37,12 +41,33 @@ Window {
         }
         if (text)
             return Qt.size(816, Math.min(849, Math.round(Screen.desktopAvailableHeight * 0.9)));
+        if (firstPage) {
+            // The page as tall as the screen takes, to a point a pixel.
+            const tall = Math.min(sheet.implicitHeight / Screen.devicePixelRatio, Screen.desktopAvailableHeight * 0.85 - bar - 5);
+            return Qt.size(Math.round(tall * sheet.implicitWidth / sheet.implicitHeight) + 10, Math.round(tall) + bar + 5);
+        }
         return Qt.size(576, 328);
     }
 
+    // (A document's page comes a moment after it is asked for: the panel
+    // keeps its size meanwhile, and first shows once the page is there. A
+    // size that changed just as the window appeared lost to the size the
+    // compositor had been told.)
+    readonly property bool waiting: info.preview === "page" && info.thumb !== "" && (sheet.status === Image.Loading || sheet.status === Image.Null)
+    property size natural: Qt.size(576, 328)
+    property bool opened: false
+    function settle() {
+        if (waiting)
+            return;
+        natural = wanted;
+        opened = true;
+    }
+    onWantedChanged: settle()
+    onWaitingChanged: settle()
+
     width: natural.width
     height: natural.height
-    visible: true
+    visible: opened
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     title: info.title
@@ -68,7 +93,7 @@ Window {
     }
 
     onVisibleChanged: if (visible) App.decorate(look, Finder.lookRadius)
-    Component.onCompleted: if (visible) App.decorate(look, Finder.lookRadius)
+    Component.onCompleted: settle()
 
     Rectangle {
         id: panel
@@ -231,6 +256,22 @@ Window {
             mipmap: true
         }
 
+        // An office document's first page, as its thumbnail draws it.
+        Image {
+            id: sheet
+            visible: look.firstPage
+            x: look.full ? 0 : 5
+            y: look.full ? 0 : look.bar
+            width: look.full ? parent.width : parent.width - 10
+            height: look.full ? parent.height : parent.height - look.bar - 5
+            source: info.preview === "page" ? info.thumb : ""
+            asynchronous: true
+            fillMode: Image.PreserveAspectFit
+            sourceSize: Qt.size(1024, 1024)
+            smooth: true
+            mipmap: true
+        }
+
         // Text, in its page: in full screen, the page in the middle.
         Rectangle {
             visible: look.text
@@ -272,7 +313,7 @@ Window {
 
         // Anything else: its icon, and beside it its name, size and date.
         Item {
-            visible: !look.picture && !look.text
+            visible: !look.picture && !look.text && !look.firstPage && !look.waiting
             // In full screen the small panel's layout, in the middle.
             x: look.full ? Math.round((parent.width - 576) / 2) : 0
             y: look.full ? Math.round((parent.height - 328) / 2) : 0

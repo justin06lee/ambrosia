@@ -97,7 +97,9 @@ class Editor : public QObject, public QTextObjectInterface
     Q_PROPERTY(bool pasteable READ pasteable NOTIFY pasteableChanged)
     // Every cell of every table, where it is in the document: { x, y,
     // width, height (its box, from the middle of one line to the middle
-    // of the next), border, borderColor, fill (none: undefined), table
+    // of the next), border, borderColor, edged and lines (a cell whose
+    // sides aren't alike: each drawn side's { side (0 top, 1 left, 2
+    // bottom, 3 right), w, color }), fill (none: undefined), table
     // (where the table begins), row, column, rows, columns, first, last
     // (its text's places) }.
     Q_PROPERTY(QVariantList tableCells READ tableCells NOTIFY tablesChanged)

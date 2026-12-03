@@ -24,6 +24,9 @@ public:
     // The cache's picture of a file if it has one already (the smallest
     // kept), or "": for callers that show only what's there (Search).
     static QString cached(const QString &path);
+    // Whether a name is an office document's (a text, a sheet, slides):
+    // its thumbnail is its first page, which Quick Look shows large.
+    static bool isDocument(const QString &name);
 
     // One thumbnail made on the calling thread, at most box pixels on its
     // longer side, without the cache (for the benchmark); how says which

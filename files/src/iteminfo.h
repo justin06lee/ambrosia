@@ -30,7 +30,8 @@ class ItemInfo : public QObject
     Q_PROPERTY(bool isDir READ isDir NOTIFY changed)
     Q_PROPERTY(QString kind READ kind NOTIFY changed)
     Q_PROPERTY(QString badge READ badge NOTIFY changed)
-    // How it previews: "image", "text" or "generic" (its icon).
+    // How it previews: "image", "text", "page" (an office document: its
+    // thumbnail is its first page) or "generic" (its icon).
     Q_PROPERTY(QString preview READ preview NOTIFY changed)
     // The file itself, for pictures (a Trash item's too).
     Q_PROPERTY(QUrl fileUrl READ fileUrl NOTIFY changed)

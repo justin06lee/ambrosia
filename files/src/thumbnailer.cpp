@@ -797,6 +797,11 @@ QString Thumbnailer::source(const QUrl &url, const QString &name, bool isDir, qi
         + (kind == Kind::Audio ? QStringLiteral("/audio") : QString());
 }
 
+bool Thumbnailer::isDocument(const QString &name)
+{
+    return kindOf(name) == Kind::Office;
+}
+
 QString Thumbnailer::cached(const QString &path)
 {
     const QString uri = QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded);
