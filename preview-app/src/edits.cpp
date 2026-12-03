@@ -1,0 +1,104 @@
+#include "edits.h"
+
+#include <QHash>
+#include <QImageReader>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QUrl>
+
+namespace
+{
+struct Store {
+    QMutex lock;
+    QHash<QString, QImage> pictures;
+    QHash<QString, int> revisions;
+};
+Store &store()
+{
+    static Store kept;
+    return kept;
+}
+}
+
+QImage Edits::read(const QString &path, QString *why)
+{
+    {
+        QMutexLocker locker(&store().lock);
+        const auto found = store().pictures.constFind(path);
+        if (found != store().pictures.constEnd())
+            return *found;
+    }
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QImage picture = reader.read();
+    if (picture.isNull() && why)
+        *why = reader.errorString();
+    return picture;
+}
+
+bool Edits::has(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    return store().pictures.contains(path);
+}
+
+void Edits::set(const QString &path, const QImage &picture)
+{
+    QMutexLocker locker(&store().lock);
+    store().pictures.insert(path, picture);
+    store().revisions[path] += 1;
+}
+
+void Edits::drop(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    if (store().pictures.remove(path) > 0)
+        store().revisions[path] += 1;
+}
+
+void Edits::touch(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    store().revisions[path] += 1;
+}
+
+int Edits::revision(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    return store().revisions.value(path, 0);
+}
+
+QUrl Edits::shownAs(const QString &path)
+{
+    const int revision = Edits::revision(path);
+    if (revision == 0)
+        return QUrl::fromLocalFile(path);
+    return QUrl(QStringLiteral("image://edit/%1/%2").arg(revision).arg(QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals))));
+}
+
+EditProvider::EditProvider()
+    : QQuickImageProvider(QQuickImageProvider::Image)
+{
+}
+
+QImage EditProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
+{
+    const QString path = QString::fromUtf8(QByteArray::fromBase64(id.section(QLatin1Char('/'), 1).toLatin1(), QByteArray::Base64UrlEncoding));
+    QImage picture = Edits::read(path);
+    if (size)
+        *size = picture.size();
+    if (picture.isNull())
+        return picture;
+    // As an Image's sourceSize asks of a file: one side given, the other
+    // follows; never larger than the picture.
+    QSize wanted = picture.size();
+    if (requestedSize.width() > 0 && requestedSize.height() > 0)
+        wanted.scale(requestedSize, Qt::KeepAspectRatio);
+    else if (requestedSize.width() > 0)
+        wanted.scale(requestedSize.width(), 1 << 24, Qt::KeepAspectRatio);
+    else if (requestedSize.height() > 0)
+        wanted.scale(1 << 24, requestedSize.height(), Qt::KeepAspectRatio);
+    if (wanted.width() < picture.width())
+        picture = picture.scaled(wanted, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    return picture;
+}

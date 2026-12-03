@@ -34,7 +34,7 @@ Item {
             required property int index
             readonly property bool current: ListView.isCurrentItem
             readonly property int quarter: sidebar.view?.turns[index] ?? 0
-            readonly property size natural: sidebar.pdf ? (sidebar.window.doc.pageSizes[index] ?? Qt.size(612, 792)) : App.imageSize(sidebar.window.files[index])
+            readonly property size natural: sidebar.pdf ? (sidebar.window.doc.pageSizes[index] ?? Qt.size(612, 792)) : App.revision >= 0 ? App.imageSize(sidebar.window.files[index]) : Qt.size(0, 0)
             readonly property var shown: View.turned(natural, quarter)
             // As tall as its shape makes it, within reason for a very long or very wide one.
             readonly property int thumbHeight: shown.width > 0 ? View.clamp(Math.round(Look.thumbWidth * shown.height / shown.width), 40, 280) : 120
@@ -65,7 +65,8 @@ Item {
                     width: cell.quarter % 2 !== 0 ? parent.height : parent.width
                     height: cell.quarter % 2 !== 0 ? parent.width : parent.height
                     rotation: cell.quarter * 90
-                    source: sidebar.pdf ? "image://page/" + sidebar.window.doc.id + "/" + cell.index : sidebar.window.files[cell.index]
+                    // A picture changed here shows as it stands (edits.h).
+                    source: sidebar.pdf ? "image://page/" + sidebar.window.doc.id + "/" + cell.index : App.revision >= 0 ? App.shownAs(sidebar.window.files[cell.index]) : ""
                     sourceSize.width: Math.round(Look.thumbWidth * Screen.devicePixelRatio * (cell.quarter % 2 !== 0 ? cell.thumbHeight / Look.thumbWidth : 1))
                     fillMode: Image.PreserveAspectFit
                     autoTransform: true

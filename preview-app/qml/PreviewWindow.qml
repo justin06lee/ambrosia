@@ -34,6 +34,13 @@ Window {
     readonly property real side: sidebarShown ? Look.sidebarWidth : 0
     readonly property bool hasOutline: pdf && document.outline.length > 0
     readonly property bool canFind: pdf && document.pageCount > 0
+    // Main, which made this window: Quit asks every window through it.
+    property var app: null
+    // The picture in view has changes Save would write (cropped, sized,
+    // flipped or turned): the title says Edited.
+    readonly property bool edited: !pdf && (view?.edited ?? false)
+    readonly property bool editable: !pdf && (view?.editable ?? false)
+    property bool closingForSure: false
 
     readonly property string name: App.name(files[pdf ? 0 : index] ?? "")
     readonly property string subtitle: pdf
@@ -74,9 +81,91 @@ Window {
     function toggleZoom() {
         maximized ? showNormal() : showMaximized();
     }
+
+    // Which of the window's pictures have changes, by their place in it.
+    function changedOnes() {
+        if (pdf || !view)
+            return [];
+        const ones = [];
+        for (let i = 0; i < files.length; ++i) {
+            if (App.edited(files[i]) || (view.turns[i] ?? 0) !== 0)
+                ones.push(i);
+        }
+        return ones;
+    }
+    // File ▸ Save: each changed picture written over its file (App.save
+    // says so itself when one can't be). True when all were.
+    function save() {
+        let all = true;
+        const turns = Object.assign({}, view?.turns ?? {});
+        for (const i of changedOnes()) {
+            if (App.save(files[i], turns[i] ?? 0))
+                turns[i] = 0;
+            else
+                all = false;
+        }
+        if (view) {
+            view.turns = turns;
+            view.clearSelection();
+            Qt.callLater(view.refit);
+        }
+        return all;
+    }
+    // File ▸ Revert to Saved: the changes let go.
+    function revert() {
+        for (const i of changedOnes())
+            App.revert(files[i]);
+        if (view) {
+            view.turns = {};
+            view.clearSelection();
+            Qt.callLater(view.refit);
+        }
+    }
+    // Closing with changes asks first, as TextEdit's windows do.
+    onClosing: (close) => {
+        if (!closingForSure && changedOnes().length > 0) {
+            close.accepted = false;
+            askClose(null);
+        }
+    }
+    function askClose(then) {
+        const ones = changedOnes();
+        alert.ask(ones.length === 1 ? "Do you want to save the changes made to the document “" + App.name(files[ones[0]]) + "”?"
+                                    : "Do you want to save the changes made to " + ones.length + " documents?",
+                  "Your changes will be lost if you don’t save them.",
+                  [{ text: "Save", role: "save", primary: true },
+                   { text: "Revert Changes", role: "discard", discard: true },
+                   { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role === "save") {
+                          if (win.save())
+                              win.finish(then);
+                      } else if (role === "discard") {
+                          win.revert();
+                          win.finish(then);
+                      }
+                  });
+    }
+    function finish(then) {
+        closingForSure = true;
+        close();
+        if (then)
+            then();
+    }
+    // Tools ▸ Adjust Size…
+    function adjustSize() {
+        if (editable)
+            sizeCard.ask(Qt.size(view.shown.width, view.shown.height), (width, height) => view.resize(width, height));
+    }
     function copy() {
         if (!toolbar.search.editing)
             view?.copy();
+    }
+    function quit() {
+        if (app)
+            app.quit();
+        else
+            Qt.quit();
     }
     function selectAll() {
         if (!toolbar.search.editing)
@@ -271,7 +360,9 @@ Window {
         }, win);
     }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
-    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", Qt.quit); onActivatedAmbiguously: win.act("quit", Qt.quit) }
+    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.quit); onActivatedAmbiguously: win.act("quit", win.quit) }
+    Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.edited; onActivated: win.act("save", win.save); onActivatedAmbiguously: win.act("save", win.save) }
+    Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
@@ -500,6 +591,19 @@ Window {
             color: "transparent"
             border.width: 0.5
             border.color: Look.rim
+        }
+
+        // What asks over the window: before changes are lost, and for a
+        // picture's new size.
+        Alert {
+            id: alert
+            anchors.fill: parent
+            window: win
+        }
+        SizeCard {
+            id: sizeCard
+            anchors.fill: parent
+            window: win
         }
 
         // Resizing by the edges and corners.

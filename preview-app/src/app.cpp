@@ -2,6 +2,7 @@
 #include "../../kit/placing.h"
 #include "../../kit/resume.h"
 #include "../../kit/alert.h"
+#include "edits.h"
 #include "shadow.h"
 
 #include <KWindowShadow>
@@ -23,12 +24,15 @@
 #include <QPainter>
 #include <QPdfWriter>
 #include <QPalette>
+#include <QProcess>
 #include <QQmlEngine>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QThreadPool>
 #include <QTimer>
 #include <QTransform>
+
+#include <cstdio>
 
 App *App::s_instance = nullptr;
 
@@ -96,16 +100,144 @@ void App::copy(const QString &text)
     QGuiApplication::clipboard()->setText(text);
 }
 
-void App::copyPicture(const QUrl &file, int quarterTurns)
+void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part)
 {
-    QImageReader reader(file.toLocalFile());
-    reader.setAutoTransform(true);
-    QImage picture = reader.read();
+    QImage picture = Edits::read(file.toLocalFile());
     if (picture.isNull())
         return;
     if (quarterTurns % 4 != 0)
         picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    const QRect chosen = part.toAlignedRect().intersected(picture.rect());
+    if (!part.isEmpty() && !chosen.isEmpty())
+        picture = picture.copy(chosen);
     QGuiApplication::clipboard()->setImage(picture);
+}
+
+// One of Tools' changes: the picture as it stands, turned as it shows,
+// changed, and kept as the changed one.
+bool App::change(const QUrl &file, int quarterTurns, const std::function<QImage(const QImage &)> &how)
+{
+    const QString path = file.toLocalFile();
+    QImage picture = Edits::read(path);
+    if (picture.isNull())
+        return false;
+    if (quarterTurns % 4 != 0)
+        picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    const QImage changed = how(picture);
+    if (changed.isNull())
+        return false;
+    Edits::set(path, changed);
+    ++m_revision;
+    Q_EMIT pictureChanged();
+    return true;
+}
+
+bool App::crop(const QUrl &file, int quarterTurns, const QRectF &part)
+{
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        const QRect chosen = part.toAlignedRect().intersected(picture.rect());
+        return chosen.isEmpty() ? QImage() : picture.copy(chosen);
+    });
+}
+
+bool App::resize(const QUrl &file, int quarterTurns, int width, int height)
+{
+    if (width < 1 || height < 1 || width > 30000 || height > 30000)
+        return false;
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        QImage sized = picture.scaled(width, height, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        sized.setDotsPerMeterX(picture.dotsPerMeterX());
+        sized.setDotsPerMeterY(picture.dotsPerMeterY());
+        return sized;
+    });
+}
+
+bool App::flip(const QUrl &file, int quarterTurns, bool sideways)
+{
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        return picture.transformed(QTransform().scale(sideways ? -1 : 1, sideways ? 1 : -1));
+    });
+}
+
+bool App::edited(const QUrl &file) const
+{
+    return Edits::has(file.toLocalFile());
+}
+
+QUrl App::shownAs(const QUrl &file) const
+{
+    return file.isLocalFile() ? Edits::shownAs(file.toLocalFile()) : file;
+}
+
+void App::revert(const QUrl &file)
+{
+    Edits::drop(file.toLocalFile());
+    ++m_revision;
+    Q_EMIT pictureChanged();
+}
+
+bool App::save(const QUrl &file, int quarterTurns)
+{
+    const QString path = file.toLocalFile();
+    const int turns = ((quarterTurns % 4) + 4) % 4;
+    const bool changed = Edits::has(path);
+    if (!changed && turns == 0)
+        return true;
+    auto fail = [&](const QString &why) {
+        const QString heading = QStringLiteral("The document “%1” could not be saved.").arg(QFileInfo(path).fileName());
+        if (!kitAlert(m_engine, QStringLiteral("Preview"), {{QStringLiteral("icon"), QStringLiteral("org.ambrosia.preview")}, {QStringLiteral("heading"), heading}, {QStringLiteral("detail"), why}}))
+            qWarning("Preview: %s %s", qPrintable(heading), qPrintable(why));
+        return false;
+    };
+    auto done = [&] {
+        Edits::drop(path);
+        Edits::touch(path);
+        ++m_revision;
+        Q_EMIT pictureChanged();
+        return true;
+    };
+    QImageReader kind(path);
+    const QByteArray format = kind.format();
+    const QFileInfo info(path);
+    // A JPEG that was only turned: its compressed blocks turned as they
+    // are, nothing unpacked and the camera's notes kept. Not one a camera
+    // marked mirrored (the turn would go the other way), nor one whose
+    // sides aren't whole blocks (jpegtran says no: -perfect).
+    if (!changed && format == "jpeg" && !(kind.transformation() & (QImageIOHandler::TransformationMirror | QImageIOHandler::TransformationFlip))) {
+        const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName() + QStringLiteral(".turning");
+        QFile::remove(made);
+        const bool turned = QProcess::execute(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QString::number(90 * turns), QStringLiteral("-copy"), QStringLiteral("all"),
+                                                                           QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path}) == 0
+            && QFileInfo(made).size() > 0;
+        if (turned) {
+            QFile::setPermissions(made, QFile::permissions(path));
+            if (::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) == 0)
+                return done();
+        }
+        QFile::remove(made);
+    }
+    if (!QImageWriter::supportedImageFormats().contains(format))
+        return fail(QStringLiteral("Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind."));
+    QString why;
+    QImage picture = Edits::read(path, &why);
+    if (picture.isNull())
+        return fail(why);
+    if (turns != 0)
+        picture = picture.transformed(QTransform().rotate(90 * turns));
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly))
+        return fail(out.errorString());
+    QImageWriter writer(&out, format);
+    if (format == "jpeg")
+        writer.setQuality(92);
+    if (!writer.write(picture)) {
+        const QString said = writer.errorString();
+        out.cancelWriting();
+        return fail(said);
+    }
+    if (!out.commit())
+        return fail(out.errorString());
+    return done();
 }
 
 bool App::isPdf(const QUrl &file) const
@@ -127,9 +259,7 @@ bool App::picturesPdf(const QVariantList &files, const QUrl &target, const QSize
     QPainter painter;
     bool first = true;
     for (const QVariant &each : files) {
-        QImageReader reader(each.toUrl().toLocalFile());
-        reader.setAutoTransform(true);
-        const QImage picture = reader.read();
+        const QImage picture = Edits::read(each.toUrl().toLocalFile());
         if (picture.isNull())
             continue;
         if (first) {
@@ -189,13 +319,9 @@ QImage exportPicture(const QString &from, bool fromPdf, int page, int quarterTur
         picture.setDotsPerMeterX(qRound(dpi / 0.0254));
         picture.setDotsPerMeterY(qRound(dpi / 0.0254));
     } else {
-        QImageReader reader(from);
-        reader.setAutoTransform(true);
-        picture = reader.read();
-        if (picture.isNull()) {
-            *why = reader.errorString();
+        picture = Edits::read(from, why);
+        if (picture.isNull())
             return {};
-        }
     }
     if (quarterTurns % 4 != 0)
         picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
@@ -289,6 +415,8 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
 
 bool App::hasAlpha(const QUrl &file) const
 {
+    if (Edits::has(file.toLocalFile()))
+        return Edits::read(file.toLocalFile()).hasAlphaChannel();
     QImageReader reader(file.toLocalFile());
     const QImage::Format format = reader.imageFormat();
     if (format != QImage::Format_Invalid)
@@ -309,7 +437,7 @@ int App::measureExport(const QUrl &source, int page, int quarterTurns, const QSt
     const QString from = source.toLocalFile();
     const bool fromPdf = isPdf(source);
     const int dpi = exportDpi(options);
-    const QString key = QStringLiteral("%1|%2|%3|%4").arg(from).arg(page).arg(quarterTurns).arg(fromPdf ? dpi : 0);
+    const QString key = QStringLiteral("%1|%2|%3|%4|%5").arg(from).arg(page).arg(quarterTurns).arg(fromPdf ? dpi : 0).arg(Edits::revision(from));
     auto held = m_measured;
     QThreadPool::globalInstance()->start([this, asked, from, fromPdf, page, quarterTurns, dpi, key, format, options, held]() {
         QImage picture;
@@ -354,6 +482,8 @@ void App::forgetExport()
 
 QSize App::imageSize(const QUrl &file) const
 {
+    if (Edits::has(file.toLocalFile()))
+        return Edits::read(file.toLocalFile()).size();
     QImageReader reader(file.toLocalFile());
     reader.setAutoTransform(true);
     QSize size = reader.size();

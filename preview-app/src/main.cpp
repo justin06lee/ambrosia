@@ -3,6 +3,7 @@
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
 #include "app.h"
+#include "edits.h"
 #include "pages.h"
 
 #include <QApplication>
@@ -68,6 +69,7 @@ int main(int argc, char *argv[])
         bus.registerObject(QStringLiteral("/org/ambrosia/preview"), &preview, QDBusConnection::ExportScriptableSlots);
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("page"), new Pages);
+    engine.addImageProvider(QStringLiteral("edit"), new EditProvider);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule(QStringLiteral("Preview"), QStringLiteral("Main"));
     return app.exec();
