@@ -291,10 +291,24 @@ export function pasted(state, text) {
     return Object.assign({}, state, { tokens: tokens, result: null, asked: "" });
 }
 
+// What the clear key says, as a Mac's: C while there is something typed
+// that it would take away (the number being typed; with none, nothing,
+// and it says AC from then on), AC otherwise.
+export function clearLabel(state) {
+    return state.result === null && state.tokens.length > 0 && !state.cleared ? "C" : "AC";
+}
+
 export function press(state, key) {
     const kept = { memory: state.memory ?? 0, radians: state.radians ?? false };
-    if (key === "ac")
-        return Object.assign(start(), kept);
+    if (key === "ac") {
+        if (clearLabel(state) === "AC")
+            return Object.assign(start(), kept);
+        // C: the number being typed goes; the key is AC from then on.
+        const left = state.tokens.slice();
+        if (isNumber(left[left.length - 1]))
+            left.pop();
+        return left.length === 0 ? Object.assign(start(), kept) : Object.assign({ tokens: left, result: null, asked: "", cleared: true }, kept);
+    }
     let tokens = state.tokens.slice();
     const done = state.result !== null;
     const carried = () => [{ fixed: Number.isFinite(state.result) ? state.result : 0, pct: false }];

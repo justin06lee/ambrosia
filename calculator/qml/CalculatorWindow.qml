@@ -5,13 +5,17 @@ import QtQuick.Window
 import Ambrosia
 import Calculator
 import "calc.mjs" as Calc
+import "prog.mjs" as Prog
 
 // Calculator: a Mac's, measured from macOS 27's. Basic: the window 230 by
 // 408, round keys 47 across and 54 apart, the display's figures 30 high
 // on a line 12 from the right edge. Scientific (View ▸ Scientific): 674
 // by 408, every key 60 by 48, 66 and 54 apart, six columns of functions
-// to the left of the basic four. Dark in either appearance, as a Mac's
-// is. Frameless: it draws its own corners and lights (KWin draws the
+// to the left of the basic four. Programmer (View ▸ Programmer): 488 by
+// 582 (505 with the bits hidden), seven columns of keys 61 by 48, the
+// bases and the bits between them and the display (ProgrammerPanel.qml);
+// its arithmetic is prog.mjs's, whole numbers of 64 bits. Dark in either
+// appearance, as a Mac's is. Frameless: it draws its own corners and lights (KWin draws the
 // shadow; App.decorate asks for it), and it can't be resized.
 Window {
     id: win
@@ -23,28 +27,80 @@ Window {
     readonly property real keysY: 133.5
     readonly property color face: "#212020"
 
-    // "basic" or "scientific": kept, as a Mac's view is.
+    // "basic", "scientific" or "programmer": kept, as a Mac's view is
+    // (changed by setMode: each has its own kind of sum).
     property string mode: "basic"
     readonly property bool scientific: mode === "scientific"
+    readonly property bool programmer: mode === "programmer"
     // 2nd is down: the keys with a second meaning show and do it.
     property bool second: false
-    readonly property int wide: scientific ? 674 : 230
+    // The Programmer view's: the base numbers are shown and typed in, the
+    // character shown for the value ("none", "ascii", "unicode"), whether
+    // the bits show. Kept, as a Mac's are.
+    property int base: 16
+    property string charMode: "none"
+    property bool binaryShown: true
+    readonly property int wide: scientific ? 674 : programmer ? 488 : 230
+    readonly property int tall: programmer ? (binaryShown ? 582 : 505) : 408
+    // Where the programmer's keys begin.
+    readonly property int progKeysY: binaryShown ? 254 : 177
     Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/calculator.conf"
         property alias mode: win.mode
+        property alias base: win.base
+        property alias charMode: win.charMode
+        property alias binaryShown: win.binaryShown
     }
-    // The window as wide as its view: the limits are moved out of the way
-    // first (Qt holds a new width to them) and closed on it after; KWin
-    // gives back the width it kept with the window's place, once.
+    // The window as large as its view: the limits are moved out of the way
+    // first (Qt holds a new size to them) and closed on it after; KWin
+    // gives back the size it kept with the window's place, once.
     function fit() {
         minimumWidth = Math.min(minimumWidth, wide);
         maximumWidth = Math.max(maximumWidth, wide);
+        minimumHeight = Math.min(minimumHeight, tall);
+        maximumHeight = Math.max(maximumHeight, tall);
         width = wide;
+        height = tall;
         minimumWidth = wide;
         maximumWidth = wide;
+        minimumHeight = tall;
+        maximumHeight = tall;
     }
     onWideChanged: fit()
+    onTallChanged: fit()
     onWidthChanged: if (width !== wide) Qt.callLater(fit)
+    onHeightChanged: if (height !== tall) Qt.callLater(fit)
+    // Another view: a new sum of its kind (set first: an empty sum is one
+    // either arithmetic can show).
+    function setMode(to) {
+        if (to === mode)
+            return;
+        second = false;
+        sum = to === "programmer" ? Prog.start(base) : Calc.start();
+        mode = to;
+    }
+    function setBase(to) {
+        base = to;
+        sum = Prog.withBase(sum, to);
+    }
+    function toggleBit(place) {
+        sum = Prog.toggled(sum, place);
+    }
+    // The programmer's keys, seven to a row.
+    readonly property var programmerKeys: [
+        { name: "back", glyph: "back", kind: "science" }, { name: "(", label: "(", kind: "science" }, { name: ")", label: ")", kind: "science" },
+        { name: "D", label: "D" }, { name: "E", label: "E" }, { name: "F", label: "F" }, { name: "ac", label: "AC", kind: "function" },
+        { name: "AND", label: "AND", kind: "science" }, { name: "OR", label: "OR", kind: "science" }, { name: "XOR", label: "XOR", kind: "science" },
+        { name: "A", label: "A" }, { name: "B", label: "B" }, { name: "C", label: "C" }, { name: "÷", label: "÷", kind: "operator" },
+        { name: "NOR", label: "NOR", kind: "science" }, { name: "<<", label: "&lt;&lt;", kind: "science" }, { name: ">>", label: "&gt;&gt;", kind: "science" },
+        { name: "7", label: "7" }, { name: "8", label: "8" }, { name: "9", label: "9" }, { name: "×", label: "×", kind: "operator" },
+        { name: "NOT", label: "NOT", kind: "science" }, { name: "X<<Y", label: "X&lt;&lt;Y", kind: "science" }, { name: "X>>Y", label: "X&gt;&gt;Y", kind: "science" },
+        { name: "4", label: "4" }, { name: "5", label: "5" }, { name: "6", label: "6" }, { name: "−", label: "−", kind: "operator" },
+        { name: "NEG", label: "NEG", kind: "science" }, { name: "RoL", label: "RoL", kind: "science" }, { name: "RoR", label: "RoR", kind: "science" },
+        { name: "1", label: "1" }, { name: "2", label: "2" }, { name: "3", label: "3" }, { name: "+", label: "+", kind: "operator" },
+        { name: "mod", label: "mod", kind: "science" }, { name: "flip8", label: "flip<sub>8</sub>", kind: "science" }, { name: "flip16", label: "flip<sub>16</sub>", kind: "science" },
+        { name: "FF", label: "FF", size: 21 }, { name: "0", label: "0" }, { name: "00", label: "00", size: 21 }, { name: "=", label: "=", kind: "operator" },
+    ]
     // The scientific keys, six to a row; `also` is what a key is and says
     // while 2nd is down.
     readonly property var functionKeys: [
@@ -59,9 +115,13 @@ Window {
         { name: "tanh", label: "tanh", also: { name: "atanh", label: "tanh<sup>-1</sup>" } }, { name: "pi", label: "π" }, { name: "rad", label: "Rad" },
     ]
 
-    // What has been typed (calc.mjs), and what the display says of it.
+    // What has been typed (calc.mjs, or prog.mjs in the Programmer view),
+    // and what the display says of it.
     property var sum: Calc.start()
-    readonly property var shown: Calc.display(sum)
+    readonly property var shown: programmer ? Prog.display(sum) : Calc.display(sum)
+    // C while there is a number to take away, AC otherwise.
+    readonly property string clearLabel: programmer ? Prog.clearLabel(sum) : Calc.clearLabel(sum)
+    readonly property var bitList: programmer ? Prog.bits(sum) : []
     // The key last pressed on the keyboard: its button lights for a moment.
     property string flashed: ""
 
@@ -77,7 +137,7 @@ Window {
         if (key === "2nd")
             second = !second;
         else
-            sum = Calc.press(sum, key);
+            sum = programmer ? Prog.press(sum, key) : Calc.press(sum, key);
     }
     function typed(key) {
         flashed = key;
@@ -85,10 +145,10 @@ Window {
         press(key);
     }
     function copy() {
-        App.copy(Calc.copied(sum));
+        App.copy(programmer ? Prog.copied(sum) : Calc.copied(sum));
     }
     function paste() {
-        const next = Calc.pasted(sum, App.clipboard());
+        const next = programmer ? Prog.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
         if (next)
             sum = next;
     }
@@ -107,14 +167,24 @@ Window {
             return;
         const text = event.text;
         let key = "";
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || text === "=")
+        if (programmer && /^[a-fA-F]$/.test(text) && base === 16)
+            key = text.toUpperCase(); // a digit there, C too
+        else if (programmer && "&|^~<>".includes(text) && text !== "")
+            key = { "&": "AND", "|": "OR", "^": "XOR", "~": "NOT", "<": "<<", ">": ">>" }[text];
+        else if (programmer && text === "%")
+            key = "mod";
+        else if (programmer && (text === "(" || text === ")"))
+            key = text;
+        else if (programmer && (text === "." || text === ","))
+            return;
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || text === "=")
             key = "=";
         else if (event.key === Qt.Key_Escape || text === "c" || text === "C")
             key = "ac";
         else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete)
             key = "back";
         else if ((event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Minus)
-            key = "neg"; // ⌥−, as on a Mac
+            key = programmer ? "NEG" : "neg"; // ⌥−, as on a Mac
         else if (/^[0-9]$/.test(text))
             key = text;
         else if (text === "." || text === ",")
@@ -133,7 +203,7 @@ Window {
             key = text;
         else if (scientific && text === "!")
             key = "fact";
-        if (key === "")
+        if (key === "" || (programmer && !Prog.allowed(base, key)))
             return;
         event.accepted = true;
         typed(key);
@@ -143,8 +213,8 @@ Window {
     height: 408
     minimumWidth: 230
     maximumWidth: 230
-    minimumHeight: height
-    maximumHeight: height
+    minimumHeight: 408
+    maximumHeight: 408
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -157,6 +227,8 @@ Window {
         if (visible)
             App.decorate(win, win.radius);
         fit();
+        if (programmer)
+            sum = Prog.start(base);
         for (const key of App.keys.match(/\[[^\]]+\]|./g) ?? [])
             press(key.startsWith("[") ? key.slice(1, -1) : key);
     }
@@ -172,8 +244,9 @@ Window {
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
-    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.mode = "basic"); onActivatedAmbiguously: win.act("basic", () => win.mode = "basic") }
-    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.mode = "scientific"); onActivatedAmbiguously: win.act("scientific", () => win.mode = "scientific") }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.setMode("scientific")); onActivatedAmbiguously: win.act("scientific", () => win.setMode("scientific")) }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("programmer", () => win.setMode("programmer")); onActivatedAmbiguously: win.act("programmer", () => win.setMode("programmer")) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
 
     Loader {
@@ -242,18 +315,40 @@ Window {
             }
         }
 
-        // The sum that gave the result, small, above it.
+        // The sum that gave the result, small, above it (larger in the
+        // Programmer view, as a Mac's was seen there).
         Text {
             x: 12
             width: parent.width - 24
-            y: 96 - height
+            y: (win.programmer ? 84 : 96) - height
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideLeft
             text: win.shown.top
             color: "#9c9a9a"
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: win.programmer ? 20 : 13
             renderType: Text.NativeRendering
+        }
+        // The character the value is (ASCII or Unicode chosen), on a chip
+        // at the display's left.
+        Rectangle {
+            readonly property string letter: win.programmer ? Prog.character(win.sum, win.charMode) : ""
+            visible: letter !== ""
+            x: 10
+            y: 100
+            width: Math.max(11, chip.implicitWidth + 4)
+            height: 19
+            radius: 3
+            color: "#484747"
+            Text {
+                id: chip
+                anchors.centerIn: parent
+                text: parent.letter
+                color: "white"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: 700
+            }
         }
         // Angles are in radians: said at the display's foot, as a Mac's.
         Text {
@@ -269,10 +364,10 @@ Window {
         // What is being typed, or the result: smaller as it grows longer.
         Text {
             id: figures
-            x: 12
-            width: parent.width - 24
+            x: win.programmer ? 10 : 12
+            width: parent.width - 2 * x
             height: 40
-            y: 127 - height
+            y: (win.programmer ? 126 : 127) - height
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignBottom
             text: win.shown.main
@@ -283,8 +378,45 @@ Window {
             minimumPixelSize: 11
         }
 
+        // The Programmer view: a rule under the display, the bases and the
+        // bits, and its own keys.
+        Rectangle {
+            visible: win.programmer
+            x: 10
+            y: 132
+            width: parent.width - 20
+            height: 1
+            color: "#363535"
+        }
+        Loader {
+            y: 137
+            active: win.programmer
+            sourceComponent: Component { ProgrammerPanel { window: win } }
+        }
         Repeater {
-            model: [
+            model: win.programmer ? win.programmerKeys : []
+
+            Key {
+                required property var modelData
+                required property int index
+                x: 10 + (index % 7) * 67.67
+                y: win.progKeysY + Math.floor(index / 7) * 54
+                width: 61
+                height: 48
+                name: modelData.name
+                label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
+                glyph: modelData.glyph ?? ""
+                kind: modelData.kind ?? "digit"
+                textSize: modelData.size ?? (modelData.name === "ac" ? 21 : 0)
+                lit: win.looksActive
+                usable: Prog.allowed(win.base, modelData.name)
+                flashed: win.flashed === modelData.name
+                onPressed: win.press(modelData.name)
+            }
+        }
+
+        Repeater {
+            model: win.programmer ? [] : [
                 { name: "back", glyph: "back", kind: "function" }, { name: "ac", label: "AC", kind: "function" },
                 { name: "pct", label: "%", kind: "function" }, { name: "÷", label: "÷", kind: "operator" },
                 { name: "7", label: "7" }, { name: "8", label: "8" }, { name: "9", label: "9" }, { name: "×", label: "×", kind: "operator" },
@@ -301,7 +433,7 @@ Window {
                 width: win.scientific ? 60 : win.keySize
                 height: win.scientific ? 48 : win.keySize
                 name: modelData.name
-                label: modelData.label ?? ""
+                label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
                 glyph: modelData.glyph ?? ""
                 kind: modelData.kind ?? "digit"
                 lit: win.looksActive

@@ -103,7 +103,7 @@ test("copy and paste", () => {
 });
 
 test("AC clears everything", () => {
-  expect(main("2+3[ac]")).toBe("0");
+  expect(main("2+3[ac][ac]")).toBe("0");
   expect(main("2+3=[ac]4")).toBe("4");
 });
 
@@ -218,4 +218,19 @@ test("a random number is between 0 and 1", () => {
   const got = keyed("[rand]=").result;
   expect(got).toBeGreaterThanOrEqual(0);
   expect(got).toBeLessThan(1);
+});
+
+test("the clear key is C while a sum is being typed: it takes the number, and is AC after", () => {
+  expect(Calc.clearLabel(Calc.start())).toBe("AC");
+  expect(Calc.clearLabel(typed("5"))).toBe("C");
+  expect(Calc.clearLabel(typed("12+"))).toBe("C");
+  const cleared = typed("12+3[ac]");
+  expect(Calc.display(cleared).main).toBe("12+");
+  expect(Calc.clearLabel(cleared)).toBe("AC");
+  expect(Calc.display(typed("4=", cleared)).main).toBe("16");
+  expect(Calc.display(typed("12+3[ac][ac]")).main).toBe("0");
+  expect(Calc.clearLabel(typed("12+3="))).toBe("AC");
+  expect(Calc.display(typed("12+3=[ac]")).main).toBe("0");
+  expect(Calc.clearLabel(typed("7", typed("12+[ac]")))).toBe("C");
+  expect(Calc.display(typed("5[ac]")).main).toBe("0");
 });

@@ -7,7 +7,8 @@ import Ambrosia
 // function's lighter gray (delete, AC, %), an operator's orange, a
 // scientific key's darker gray (#413f3f measured behind another window;
 // taken for the one in front too). With the window behind another, all
-// are gray, as a Mac's. A label may hold <sup>, <sub> and <i>.
+// are gray, as a Mac's. A label may hold <sup>, <sub> and <i>. One that
+// can't be pressed now (a digit the base hasn't) is darker, its label gray.
 Rectangle {
     id: key
 
@@ -22,16 +23,19 @@ Rectangle {
     property bool flashed: false
     // Stays down (2nd while it is on).
     property bool held: false
+    property bool usable: true
+    // The label's size, when not its kind's.
+    property real textSize: 0
     signal pressed()
 
     readonly property color face: kind === "operator" ? (lit ? Theme.color.palette.orange : "#4e4e4e")
         : kind === "function" ? (lit ? "#5d5b5b" : "#4e4e4e") : kind === "science" ? "#413f3f" : "#474545"
-    readonly property bool down: area.pressed || flashed || held
+    readonly property bool down: usable && (area.pressed || flashed || held)
 
     width: 47
     height: 47
     radius: Math.min(width, height) / 2
-    color: down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
+    color: !usable ? "#383737" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
     Behavior on color {
         ColorAnimation { duration: 80 }
     }
@@ -43,9 +47,9 @@ Rectangle {
         anchors.verticalCenterOffset: key.kind === "operator" ? -1.5 : 0
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
-        color: "white"
+        color: key.usable ? "white" : "#7d7c7c"
         font.family: Theme.uiFont
-        font.pixelSize: key.kind === "operator" ? 27 : key.kind === "science" ? 16 : key.label.length > 1 ? 17 : 21
+        font.pixelSize: key.textSize > 0 ? key.textSize : key.kind === "operator" ? 27 : key.kind === "science" ? 16 : key.label.length > 1 ? 17 : 21
         font.weight: key.kind === "operator" ? 400 : 500
         renderType: Text.NativeRendering
     }
@@ -79,6 +83,7 @@ Rectangle {
     MouseArea {
         id: area
         anchors.fill: parent
+        enabled: key.usable
         onClicked: key.pressed()
     }
 }

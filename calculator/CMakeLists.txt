@@ -32,6 +32,8 @@ qt_add_qml_module(ambrosia-calculator
         qml/Key.qml
         qml/MenuBar.qml
         qml/calc.mjs
+        qml/prog.mjs
+        qml/ProgrammerPanel.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)

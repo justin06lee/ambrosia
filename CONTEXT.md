@@ -1171,6 +1171,18 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `/root/ambrosia-calculator/src`, `cmake -S src -B build -G Ninja`,
     `cmake --build build -j2` under `systemd-run --scope -p MemoryMax=3G`.
     `ui.py type` can't type `+`: use `key shift+8` for × and the pointer.
+    Its Programmer view (round 102) has its own arithmetic,
+    `qml/prog.mjs`: Qt's JavaScript engine has no BigInt, so a 64-bit
+    number is `[high, low]` and nothing there may use one (bun would
+    pass a test the window then fails). The window's `sum` is a state
+    of `calc.mjs` or of `prog.mjs` by `mode`; only `setMode` changes
+    the mode, starting a new sum first (an empty one is the only state
+    both can show). Every sum in `prog.test.ts` was typed into a Mac's
+    Calculator: `/tmp/amb-measure/mcalc.py KEY… '?'` presses its
+    Programmer keys in the background and reads the display (button
+    N+2 of group 1 of group 1 of window 1, row by row), so a rule in
+    doubt is asked there, not guessed. The Mac's precedence is its
+    own (AND binds before + and −, the shifts after): `levels`.
   - **Preview** (`preview-app/`, 2026-11-27; `preview/` was taken by the
     mock desktop) follows it, with windows that resize and one process for
     all of them: `Main.qml` is a windowless root that makes a
