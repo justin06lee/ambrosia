@@ -236,3 +236,98 @@ test("attachments written as Cocoa writes them, and read back", () => {
     expect(Rtf.attachments(Rtf.parse("{\\rtf1 a{{\\NeXTGraphic ../x.png \\width20 \\height20\n}\\'ac}b}"))).toEqual([]);
     expect(text(Rtf.parse("{\\rtf1 a{{\\NeXTGraphic ../x.png \\width20 \\height20\n}\\'ac}b}").paragraphs[0])).toBe("a\u00acb");
 });
+
+// Tables. The samples are AppKit's own: the table its Table panel puts in
+// (two rows of three), one with a cell given a border, a fill, an
+// alignment and a width, one with two cells merged, and one made with
+// NSTextTable for what the panel can't be driven to.
+const cells = (model: any) => model.paragraphs.filter((p: any) => p.cell).map((p: any) => [text(p), p.cell.row, p.cell.column]);
+
+test("Cocoa's table: each cell's paragraphs know their place", () => {
+    const model = Rtf.parse(sample("cocoa-table"));
+    expect(text(model.paragraphs[0])).toBe("Before");
+    expect(model.paragraphs[0].cell).toBeUndefined();
+    expect(cells(model)).toEqual([
+        ["One", 0, 0], ["Two words", 0, 1], ["A third cell that is long enough to wrap onto more lines than one", 0, 2],
+        ["Four", 1, 0], ["", 1, 1], ["Six", 1, 2],
+    ]);
+    // The panel's table: a hairline of 75% gray, upright in the middle, widths shared out.
+    expect(model.paragraphs[1].cell).toEqual({ table: 1, row: 0, column: 0, rows: 1, columns: 1, width: 0, border: 1,
+                                               borderColor: "#bfbfbf", fill: "", valign: "middle" });
+    const last = model.paragraphs[model.paragraphs.length - 1];
+    expect(text(last)).toBe("After");
+    expect(last.cell).toBeUndefined();
+});
+
+test("Cocoa's table: a cell's border, fill, alignment and width", () => {
+    const model = Rtf.parse(sample("cocoa-table-styled"));
+    const [one, two, empty] = model.paragraphs.filter((p: any) => p.cell);
+    // A cell of two paragraphs: both say the same cell.
+    expect([text(one), text(two)]).toEqual(["One", "Two words"]);
+    expect(one.cell).toMatchObject({ row: 0, column: 0, border: 3, borderColor: "#fb0007", fill: "#ffff88", valign: "bottom", width: 0 });
+    expect(two.cell).toEqual(one.cell);
+    expect(one.align).toBe("right");
+    expect(empty.cell).toMatchObject({ row: 0, column: 1, width: 100, border: 1, fill: "", valign: "middle" });
+});
+
+test("Cocoa's table: cells merged across and down, no border, the baseline", () => {
+    const merged = Rtf.parse(sample("cocoa-table-merged")).paragraphs.filter((p: any) => p.cell);
+    // The merged cell holds both cells' text; the one it took in is gone.
+    expect(merged.slice(0, 3).map((p: any) => [text(p), p.cell.column, p.cell.columns])).toEqual([["One", 0, 2], ["Two words", 0, 2],
+        ["A third cell that is long enough to wrap onto more lines than one", 2, 1]]);
+    const spans = Rtf.parse(sample("cocoa-table-spans")).paragraphs.filter((p: any) => p.cell);
+    expect(spans.map((p: any) => [text(p), p.cell.row, p.cell.column, p.cell.rows, p.cell.border, p.cell.valign])).toEqual([
+        ["tall", 0, 0, 2, 1, "middle"], ["noborder", 0, 1, 1, 0, "baseline"], ["pct", 1, 1, 1, 1, "top"],
+    ]);
+});
+
+test("a table is written as Cocoa writes one, and reads back the same", () => {
+    for (const name of ["cocoa-table", "cocoa-table-styled", "cocoa-table-merged", "cocoa-table-spans"]) {
+        const model = Rtf.parse(sample(name));
+        const again = Rtf.parse(Rtf.write(model));
+        expect(again.paragraphs.map((p: any) => [text(p), p.align, p.cell])).toEqual(model.paragraphs.map((p: any) => [text(p), p.align, p.cell]));
+    }
+    const out = Rtf.write(Rtf.parse(sample("cocoa-table-merged")));
+    expect(out).toContain("\\itap1\\trowd \\taflags1 \\trgaph108\\trleft-108 \\trbrdrt\\brdrnil \\trbrdrl\\brdrnil \\trbrdrr\\brdrnil \n"
+        + "\\clmgf \\clvertalc \\clshdrawnil \\clbrdrt\\brdrs\\brdrw20\\brdrcf3 \\clbrdrl\\brdrs\\brdrw20\\brdrcf3 \\clbrdrb\\brdrs\\brdrw20\\brdrcf3"
+        + " \\clbrdrr\\brdrs\\brdrw20\\brdrcf3 \\clpadl100 \\clpadr100 \\gaph\\cellx2880\n\\clmrg ");
+    expect(out).toContain("One\\\nTwo words\\cell \n\\pard\\intbl\\itap1\\cell \n");
+    expect(out).toContain("Six\\cell \\lastrow\\row\n\\pard");
+    const spans = Rtf.write(Rtf.parse(sample("cocoa-table-spans")));
+    expect(spans).toContain("\\clvmgf \\clvertalc");
+    expect(spans).toContain("\\clvmrg \\clvertalc");
+    expect(spans).toContain("\\clvertalt\\clvertalbase \\clshdrawnil \\clbrdrt\\brdrnil \\clbrdrl\\brdrnil \\clbrdrb\\brdrnil \\clbrdrr\\brdrnil ");
+    const styled = Rtf.write(Rtf.parse(sample("cocoa-table-styled")));
+    expect(styled).toContain("\\clvertalb \\clcbpat");
+    expect(styled).toContain("\\clwWidth2000\\clftsWidth3 ");
+    expect(styled).toContain("\\brdrw60\\brdrcf");
+});
+
+test("a text that ends with its table has no paragraph after it", () => {
+    const model = Rtf.parse(sample("cocoa-table"));
+    model.paragraphs.pop();
+    const out = Rtf.write(model);
+    expect(out.endsWith("\\lastrow\\row\n}")).toBe(true);
+    const again = Rtf.parse(out);
+    expect(again.paragraphs).toHaveLength(model.paragraphs.length);
+    expect(again.paragraphs[again.paragraphs.length - 1].cell).toMatchObject({ row: 1, column: 2 });
+});
+
+test("Word's table: the cells end where \\cellx says, the row set out after its text too", () => {
+    const edges = "\\clbrdrt\\brdrs\\brdrw10 \\clbrdrl\\brdrs\\brdrw10 \\clbrdrb\\brdrs\\brdrw10 \\clbrdrr\\brdrs\\brdrw10 ";
+    const row = `\\trowd\\trgaph108\\trleft-108 ${edges}\\cellx1892${edges}\\clcbpat2\\cellx4892`;
+    const model = Rtf.parse(`{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}{\\colortbl;\\red255\\green0\\blue0;\\red0\\green255\\blue0;}`
+        + `\\pard\\plain Intro\\par ${row}\\pard\\intbl A\\cell B\\par b\\cell ${row}\\row ${row}\\pard\\intbl C\\cell D\\cell ${row}\\row \\pard after\\par}`);
+    expect(model.paragraphs.map((p: any) => [text(p), p.cell ? [p.cell.row, p.cell.column] : null])).toEqual([
+        ["Intro", null], ["A", [0, 0]], ["B", [0, 1]], ["b", [0, 1]], ["C", [1, 0]], ["D", [1, 1]], ["after", null], ["", null],
+    ]);
+    // 2000 twips from the row's left edge: 100 points, less the padding and the hairline.
+    expect(model.paragraphs[1].cell).toMatchObject({ width: 89.5, border: 0.5, borderColor: "#000000", fill: "", valign: "top" });
+    expect(model.paragraphs[2].cell).toMatchObject({ width: 139.5, fill: "#00ff00" });
+});
+
+test("a table inside a table's cell comes through as text", () => {
+    const model = Rtf.parse("{\\rtf1\\ansi{\\fonttbl\\f0 Arial;}\\trowd\\cellx3000\\cellx6000\\pard\\intbl\\itap2 x\\nestcell y\\nestcell"
+        + "{\\*\\nesttableprops\\trowd\\cellx1000\\cellx2000\\nestrow}{\\nonesttables\\par}\\pard\\intbl outer\\cell second\\cell\\row}");
+    expect(model.paragraphs.map((p: any) => [text(p), p.cell.row, p.cell.column])).toEqual([["x\ty\t", 0, 0], ["outer", 0, 0], ["second", 0, 1]]);
+});

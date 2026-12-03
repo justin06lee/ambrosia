@@ -30,7 +30,9 @@
 //
 // In the document's own coordinates (the TextEdit's, less its padding).
 // Only the lines between `viewTop` and `viewBottom` are looked at. Lines
-// in a table are left to Qt.
+// in a table are left to Qt, unless `cells` says a cell is a text of its
+// own, as in a Mac's TextEdit: its lines are then filled to the edges of
+// the cell's text.
 class SelectionShape : public QObject
 {
     Q_OBJECT
@@ -42,6 +44,7 @@ class SelectionShape : public QObject
     Q_PROPERTY(qreal viewBottom MEMBER m_bottom NOTIFY changed)
     // Counted up by the app whenever the text is laid out anew.
     Q_PROPERTY(int laid MEMBER m_laid NOTIFY changed)
+    Q_PROPERTY(bool cells MEMBER m_cells NOTIFY changed)
     Q_PROPERTY(QVariantList rects READ rects NOTIFY changed)
 
 public:
@@ -55,13 +58,14 @@ public:
             return out;
         const QAbstractTextDocumentLayout *layout = document->documentLayout();
         const qreal across = document->textWidth() > 0 ? document->textWidth() : layout->documentSize().width();
-        const qreal left = document->documentMargin(), right = across - document->documentMargin();
+        const qreal outerLeft = document->documentMargin(), outerRight = across - document->documentMargin();
         // The rectangle being built, whether its last line was selected
         // past its end, and how far below it the next line may begin and
         // still be joined to it.
         QRectF last;
         bool open = false;
         qreal reach = 0;
+        int inCell = -1;
         const auto flush = [&] {
             if (last.isValid())
                 out << last;
@@ -77,11 +81,20 @@ public:
             if (bounds.top() > m_bottom)
                 break;
             const QTextLayout *lines = block.layout();
-            if (!lines || lines->lineCount() == 0 || QTextCursor(block).currentTable()) {
+            const QTextTable *table = QTextCursor(block).currentTable();
+            if (!lines || lines->lineCount() == 0 || (table && !m_cells)) {
                 flush();
                 continue;
             }
             const QPointF origin = lines->position();
+            // In a cell: the edges are its text's, and nothing joins it
+            // to the cell before.
+            const int cell = table ? table->cellAt(block.position()).firstPosition() : -1;
+            if (cell != inCell)
+                flush();
+            inCell = cell;
+            const qreal left = table ? bounds.left() : outerLeft;
+            const qreal right = table ? bounds.left() + lines->lineAt(0).x() + lines->lineAt(0).width() : outerRight;
             const QTextBlockFormat format = block.blockFormat();
             const int first = block.position(), mark = first + block.length() - 1;
             for (int i = 0; i < lines->lineCount(); ++i) {
@@ -133,4 +146,5 @@ private:
     qreal m_top = 0;
     qreal m_bottom = 0;
     int m_laid = 0;
+    bool m_cells = false;
 };

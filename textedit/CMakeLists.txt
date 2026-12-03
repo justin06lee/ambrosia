@@ -48,6 +48,7 @@ qt_add_qml_module(ambrosia-textedit
         src/app.h src/app.cpp
         src/editor.h src/editor.cpp
         src/attachments.h src/attachments.cpp
+        src/tables.h src/tables.cpp
         ../kit/screencolor.h
         ../kit/printing.h ../kit/printing.cpp
         ../kit/spelling.h ../kit/spelling.cpp
@@ -82,6 +83,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/FindBar.qml
         qml/Alert.qml
         qml/LinkSheet.qml
+        qml/TablePanel.qml
         qml/Segments.qml
         qml/PopUp.qml
         qml/SizeField.qml
