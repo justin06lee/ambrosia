@@ -312,11 +312,14 @@ Icons::Icons()
 
 QPixmap Icons::requestPixmap(const QString &id, QSize *size, const QSize &requestedSize)
 {
-    const QSize want = requestedSize.isValid() ? requestedSize : QSize(32, 32);
+    // The size asked is in points: the theme's art for that size (a
+    // document's small one has an edge that shows on a light title bar,
+    // which its large one, made smaller, has not), drawn for the screen.
+    const QSize want = requestedSize.isValid() ? requestedSize : QSize(16, 16);
     QIcon icon = QIcon::fromTheme(id);
     if (icon.isNull())
         icon = QIcon::fromTheme(QStringLiteral("text-x-generic"));
-    const QPixmap pixmap = icon.pixmap(want);
+    const QPixmap pixmap = icon.pixmap(want, qGuiApp->devicePixelRatio());
     if (size)
         *size = pixmap.size();
     return pixmap;

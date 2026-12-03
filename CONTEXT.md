@@ -1474,6 +1474,11 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `FinderWindow.addTab`), which is also how Merge All Windows moves
     them. A preview that must follow a file written to reads the folder
     model's `dataChanged` (`shownRevision`).
+    Qt's PDF image plugin draws a page see-through where nothing is
+    printed: whoever shows one puts white under it (round 84:
+    `Pool::deliver` for thumbnails, a sheet in `QuickLook.qml`; Preview's
+    export fills white). The VM's appearance is switched for a look by
+    writing `appearance` and `dark` in `~/.config/ambrosia/settings.json`.
     TextEdit's Wrap to Page (round 82) paginates the live document:
     `Editor::setPaging` gives `pageSize` a height and the root frame
     top and bottom margins (set with Undo off: Qt keeps a frame's

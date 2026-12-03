@@ -693,7 +693,7 @@ Window {
             y: 8
             width: 16
             height: 16
-            sourceSize: Qt.size(32, 32)
+            sourceSize: Qt.size(16, 16)
             source: win.file !== "" ? "image://icon/" + App.iconName(win.file) : ""
             opacity: win.looksActive ? 1 : 0.5
         }
