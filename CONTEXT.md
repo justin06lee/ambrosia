@@ -1476,7 +1476,16 @@ package repo below), and they carry `shell/` and `session/` as they are.
     model's `dataChanged` (`shownRevision`).
     A menu of the bar's can be an app's own with rows of ours among
     them (round 85): `Popups.openMenu` takes `{ handle, compose }`, and
-    `MenuBar.appWindowMenu` is the one use (a Mac's Window menu).
+    `MenuBar.appWindowMenu` is one use (a Mac's Window menu),
+    `appEditMenu` another (Emoji & Symbols at its foot). A menu can have
+    a field over its rows (round 86): a source with `search`, the typed
+    words in `Popups.query`, read by whoever makes the rows
+    (`MenuBar.helpMenu`: Help finds the rows of every menu by
+    `loadedChildren`). The field holds the keyboard and hands the keys
+    to the Overlay's handler first (`MenuView.keysTo`); the Overlay's
+    own key item gives up focus meanwhile (`fielded`). A title of the
+    bar lights by a `HoverHandler`, never by a MouseArea's
+    `containsMouse` (it sticks after a press without a move).
     Qt's PDF image plugin draws a page see-through where nothing is
     printed: whoever shows one puts white under it (round 84:
     `Pool::deliver` for thumbnails, a sheet in `QuickLook.qml`; Preview's

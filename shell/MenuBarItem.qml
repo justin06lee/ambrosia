@@ -32,7 +32,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: Theme.color.fill.primary
-        opacity: area.containsMouse || item.active ? 1 : 0
+        opacity: hover.hovered || item.active ? 1 : 0
         // Lights at once while a menu is open, so switching titles is crisp.
         Behavior on opacity {
             enabled: !Popups.menuOpen
@@ -65,6 +65,12 @@ Item {
         size: item.iconSize
         opacity: item.iconOpacity
     }
+
+    // The pointer over it, by a handler: a MouseArea also counts itself
+    // hovered from a press, and after one that came without a move (the
+    // pointer at rest on a title whose menu a key closed) it never hears
+    // the pointer leave, and the title stayed lit.
+    HoverHandler { id: hover }
 
     MouseArea {
         id: area

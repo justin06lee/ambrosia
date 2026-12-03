@@ -21,6 +21,9 @@ Singleton {
     property var levels: []
     // The menu bar title or Dock app whose menu is open.
     property string owner: ""
+    // What is typed into the open menu's field, where it has one (Help's:
+    // a level with `search`); the menu's rows are made from it.
+    property string query: ""
 
     // The open confirmation: { title, text, accept, action }.
     property var confirmation: null
@@ -42,11 +45,15 @@ Singleton {
     // What a menu is made of: rows of ours (a list, or a function that
     // builds one as it opens), an app's own menu (its handle), or an
     // app's menu with rows of ours among its own ({ handle, compose }:
-    // `compose` takes the app's rows and gives back the menu's).
+    // `compose` takes the app's rows and gives back the menu's). Said the
+    // long way ({ build } or { handle, compose }) it may have `search`: a
+    // field over its rows, what is typed there in `query`.
     function levelFor(source) {
         if (typeof source === "function") return { build: source };
         if (Array.isArray(source)) return { entries: source };
-        if (source && typeof source.compose === "function") return { handle: source.handle, compose: source.compose };
+        if (source && typeof source.build === "function") return { build: source.build, search: source.search === true };
+        if (source && typeof source.compose === "function")
+            return { handle: source.handle, compose: source.compose, search: source.search === true };
         return { handle: source };
     }
 
@@ -55,6 +62,7 @@ Singleton {
         level.x = x;
         level.y = y;
         searchOpen = false;
+        query = "";
         popups.screen = screen;
         popups.owner = owner;
         levels = [level];

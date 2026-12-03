@@ -25,8 +25,8 @@ PanelWindow {
     // don't get a Window menu of ours.
     readonly property var appEntries: appMenu.item?.entries ?? []
     readonly property bool hasAppMenu: Apps.activeName !== "" && appEntries.length > 0
-    // An app's Help is the last title on a Mac, after Window: where it is the
-    // app's last, it is drawn after ours.
+    // Help is the last title on a Mac, after Window, for every app: an
+    // app's own, where it is its last, gives the rows under our field.
     readonly property var appHelp: hasAppMenu && appEntries[appEntries.length - 1]?.text === "Help" ? appEntries[appEntries.length - 1] : null
     readonly property var appTitles: !hasAppMenu ? [] : appEntries.filter(entry => entry !== appHelp && entry !== lifted.own)
     readonly property bool appHasWindowMenu: appTitles.some(entry => entry.text === "Window")
@@ -195,6 +195,84 @@ PanelWindow {
             }
         }
         return list.concat(bar.windowsEnd());
+    }
+
+    // An app's own Edit menu ends as a Mac's does, with Emoji & Symbols.
+    function appEditMenu(own) {
+        return Array.from(own).filter(item => item).concat([
+            { separator: true },
+            { text: "Emoji & Symbols", shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
+        ]);
+    }
+
+    // Help: a field that finds the rows of the menus, as a Mac's does, over
+    // the app's own Help rows. With something typed the rows are what it
+    // finds, each with the menu it is in beside it; choosing one chooses
+    // the row itself. (A Mac opens that menu and points at the row.)
+    function helpMenu(own) {
+        const words = Popups.query.trim().toLowerCase().split(/\s+/).filter(word => word !== "");
+        if (words.length === 0) return Array.from(own ?? []).filter(item => item);
+        const found = bar.findRows(words);
+        if (found.length === 0) return [{ text: "No Results", enabled: false }];
+        return [{ text: "Menu Items", heading: true, enabled: false }].concat(found);
+    }
+    // Every row of every menu of the bar that does something, ours and the
+    // app's, as { text, path, item }. An app's are read from what it has
+    // sent (`loadedChildren`): a menu it fills only as it opens isn't in.
+    function menuRows() {
+        const all = [];
+        const own = bar.lifted;
+        const walk = (items, path) => {
+            for (const item of items ?? []) {
+                if (!item || item.isSeparator === true || item.separator === true || item.heading === true) continue;
+                if (item === own.about || item === own.settings || item === own.quit) continue;
+                const text = (item.text ?? "").trim();
+                if (text === "") continue;
+                if (item.hasChildren === true) {
+                    if (path.length < 4) walk(item.loadedChildren?.values, path.concat([text]));
+                } else if (typeof item.submenu === "function") {
+                    if (path.length < 4) walk(item.submenu(), path.concat([text]));
+                } else {
+                    all.push({ text: text, path: path, item: item });
+                }
+            }
+        };
+        walk(bar.appNameMenu(), [Apps.activeName || "Files"]);
+        for (const top of bar.appTitles) {
+            if (top.text === "Window") walk(bar.appWindowMenu(top.loadedChildren?.values ?? []), ["Window"]);
+            else walk(top.loadedChildren?.values, [top.text]);
+        }
+        if (goTitle.visible) walk(bar.goMenu(), ["Go"]);
+        if (windowTitle.visible) walk(bar.windowMenu(), ["Window"]);
+        return all;
+    }
+    // The rows every word typed is found in, best first: a name that
+    // starts with it, a word of the name that does, then anywhere in it.
+    function findRows(words) {
+        const found = [];
+        for (const row of bar.menuRows()) {
+            const name = row.text.toLowerCase();
+            const parts = name.split(/[\s/&-]+/);
+            let total = 0;
+            for (const word of words) {
+                const score = name.startsWith(word) ? 3 : parts.some(part => part.startsWith(word)) ? 2 : name.includes(word) ? 1 : 0;
+                if (score === 0) {
+                    total = 0;
+                    break;
+                }
+                total += score;
+            }
+            if (total > 0) found.push({ row: row, score: total, at: found.length });
+        }
+        found.sort((a, b) => (b.score - a.score) || (a.at - b.at));
+        return found.slice(0, 12).map(each => {
+            const item = each.row.item;
+            const entry = { text: each.row.text, shortcut: each.row.path.join(" ▸ "), enabled: item.enabled !== false };
+            // An app's row is chosen as its own menu would choose it.
+            if (typeof item.triggered === "function") entry.triggered = () => item.triggered();
+            else entry.action = item.action;
+            return entry;
+        });
     }
 
     function goMenu() {
@@ -394,12 +472,19 @@ PanelWindow {
                 required property int index
                 owner: "menu:" + index
                 text: modelData.text
-                menu: modelData.text === "Window" ? ({ handle: modelData, compose: bar.appWindowMenu }) : modelData
+                menu: modelData.text === "Window" ? ({ handle: modelData, compose: bar.appWindowMenu })
+                    : modelData.text === "Edit" ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
             }
         }
         MenuBarItem { id: goTitle; owner: "go"; visible: Apps.activeName === ""; text: "Go"; menu: bar.goMenu }
         MenuBarItem { id: windowTitle; owner: "window"; visible: !bar.appHasWindowMenu; text: "Window"; menu: bar.windowMenu }
-        MenuBarItem { id: helpTitle; owner: "menu:help"; visible: bar.appHelp !== null; text: "Help"; menu: bar.appHelp }
+        MenuBarItem {
+            id: helpTitle
+            owner: "menu:help"
+            text: "Help"
+            menu: bar.appHelp ? ({ search: true, handle: bar.appHelp, compose: bar.helpMenu })
+                : ({ search: true, build: () => bar.helpMenu([]) })
+        }
     }
 
     Row {
