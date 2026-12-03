@@ -1484,6 +1484,13 @@ package repo below), and they carry `shell/` and `session/` as they are.
     app (`gdb -p PID -batch -ex bt`), and
     `QT_LOGGING_RULES=qt.quick.dirty.debug=true` names the items that
     ask for a redraw (read from the journal by `_PID`).
+    What is typed in a key's place (round 92's curly quotes and long
+    dash) goes to the TextEdit as a key event of our own making
+    (`kit/typing.h`), because Qt Quick's TextEdit keeps a cursor nothing
+    outside can reach: text put in by another QTextCursor moves that
+    cursor without `cursorPositionChanged`, so after such a change
+    (`Typing::pastePlain`) the place is set twice, a step apart. And an
+    Item's function can't be called `transform`: Item has the property.
     Files' Share (round 89) is KDE's Purpose behind our own menus: a
     `Purpose::Menu` that is never shown lists the plugins that take the
     files and starts the one chosen (`App::shareWays`, `App::share`);

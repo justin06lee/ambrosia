@@ -332,9 +332,46 @@ Window {
         }
     }
 
-    function find() {
+    // Find… leaves the Replace row as it was; Find and Replace… shows it.
+    function find(replacing) {
+        if (replacing === true)
+            findBar.replacing = true;
         finding = true;
         findBar.focusField();
+    }
+    // Use Selection for Find: what ⌘G then looks for, the bar left shut.
+    function useSelection() {
+        if (edit && edit.selectedText !== "")
+            findBar.text = edit.selectedText;
+    }
+    // Check Document Now: the next word no dictionary has, selected.
+    function checkSpelling() {
+        if (!edit)
+            return;
+        const found = spelling.next(edit.selectionEnd);
+        if (found.start === undefined)
+            return;
+        edit.select(found.start, found.start + found.length);
+        reveal();
+    }
+    // Edit ▸ Substitutions, for this window: curly quotes and a long dash
+    // as they are typed (kit/typing.h). A new window starts as Settings
+    // say; the menu's rows then set its own.
+    property bool smartQuotes: Prefs.smartQuotes && (rich || !Prefs.smartRichOnly)
+    property bool smartDashes: Prefs.smartDashes && (rich || !Prefs.smartRichOnly)
+    function smartKey(event) {
+        if (!(smartQuotes || smartDashes) || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+            return false;
+        return typing.typed(edit, event.text, smartQuotes, smartDashes);
+    }
+    // Edit ▸ Transformations and Paste and Match Style.
+    function transform(how) {
+        if (edit)
+            typing.transform(edit, edit.textDocument, how);
+    }
+    function pastePlain() {
+        if (edit)
+            typing.pastePlain(edit, edit.textDocument);
     }
     function show(found) {
         if (found.start === undefined)
@@ -396,6 +433,7 @@ Window {
         viewBottom: flick.contentY + flick.height
         across: win.edit?.width ?? 0
     }
+    Typing { id: typing }
     Editor {
         id: hands
         document: win.edit ? win.edit.textDocument : null
@@ -444,7 +482,12 @@ Window {
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.app.quit); onActivatedAmbiguously: win.act("quit", win.app.quit) }
     Shortcut { sequences: ["Ctrl+T", "Meta+T"]; enabled: win.rich; onActivated: win.act("fonts", win.showFonts); onActivatedAmbiguously: win.act("fonts", win.showFonts) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: win.rich; onActivated: win.act("colors", win.showColors); onActivatedAmbiguously: win.act("colors", win.showColors) }
-    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.act("find", win.find); onActivatedAmbiguously: win.act("find", win.find) }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.act("find", () => win.find(false)); onActivatedAmbiguously: win.act("find", () => win.find(false)) }
+    Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F"]; onActivated: win.act("findReplace", () => win.find(true)); onActivatedAmbiguously: win.act("findReplace", () => win.find(true)) }
+    Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("useSelection", win.useSelection); onActivatedAmbiguously: win.act("useSelection", win.useSelection) }
+    Shortcut { sequences: ["Ctrl+J", "Meta+J"]; onActivated: win.act("jump", win.reveal); onActivatedAmbiguously: win.act("jump", win.reveal) }
+    Shortcut { sequences: ["Ctrl+;", "Meta+;"]; onActivated: win.act("checkSpelling", win.checkSpelling); onActivatedAmbiguously: win.act("checkSpelling", win.checkSpelling) }
+    Shortcut { sequences: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"]; onActivated: win.act("pastePlain", win.pastePlain); onActivatedAmbiguously: win.act("pastePlain", win.pastePlain) }
     Shortcut { sequences: ["Ctrl+G", "Meta+G"]; onActivated: win.act("findNext", () => win.findNext(1)); onActivatedAmbiguously: win.act("findNext", () => win.findNext(1)) }
     Shortcut { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; onActivated: win.act("findPrevious", () => win.findNext(-1)); onActivatedAmbiguously: win.act("findPrevious", () => win.findNext(-1)) }
     Shortcut { sequences: ["Ctrl+B", "Meta+B"]; enabled: win.rich; onActivated: win.act("bold", () => win.format("bold")); onActivatedAmbiguously: win.act("bold", () => win.format("bold")) }
@@ -475,6 +518,8 @@ Window {
                     event.accepted = hands.indentList(1);
                 else if (event.key === Qt.Key_Backtab && bare)
                     event.accepted = hands.indentList(-1);
+                else
+                    event.accepted = win.smartKey(event);
             }
         }
     }
@@ -486,6 +531,7 @@ Window {
             font.pointSize: Prefs.plainSize
             leftPadding: Look.plainInset
             rightPadding: Look.plainInset
+            Keys.onPressed: (event) => event.accepted = win.smartKey(event)
         }
     }
 

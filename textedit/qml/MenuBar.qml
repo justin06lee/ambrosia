@@ -53,16 +53,36 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.cut() }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.copy() }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.edit?.canPaste ?? false; onTriggered: bar.edit.paste() }
+        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: bar.edit?.canPaste ?? false; onTriggered: bar.doc.act("pastePlain", bar.doc.pastePlain) }
         Platform.MenuItem { text: "Delete"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.edit.selectAll() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.doc.act("find", bar.doc.find) }
-        Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; onTriggered: bar.doc.act("findNext", () => bar.doc.findNext(1)) }
-        Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.doc.act("findPrevious", () => bar.doc.findNext(-1)) }
-        Platform.MenuSeparator {}
+        Menu {
+            title: "Find"
+            Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.doc.act("find", () => bar.doc.find(false)) }
+            Platform.MenuItem { text: "Find and Replace…"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.doc.act("findReplace", () => bar.doc.find(true)) }
+            Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; onTriggered: bar.doc.act("findNext", () => bar.doc.findNext(1)) }
+            Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.doc.act("findPrevious", () => bar.doc.findNext(-1)) }
+            Platform.MenuItem { text: "Use Selection for Find"; shortcut: "Ctrl+E"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.act("useSelection", bar.doc.useSelection) }
+            Platform.MenuItem { text: "Jump to Selection"; shortcut: "Ctrl+J"; onTriggered: bar.doc.act("jump", bar.doc.reveal) }
+        }
         Menu {
             title: "Spelling and Grammar"
+            Platform.MenuItem { text: "Check Document Now"; shortcut: "Ctrl+;"; onTriggered: bar.doc.act("checkSpelling", bar.doc.checkSpelling) }
+            Platform.MenuSeparator {}
             Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
+        }
+        // For this window; what a new one starts with is in Settings.
+        Menu {
+            title: "Substitutions"
+            Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: bar.doc.smartQuotes; onTriggered: bar.doc.smartQuotes = !bar.doc.smartQuotes }
+            Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: bar.doc.smartDashes; onTriggered: bar.doc.smartDashes = !bar.doc.smartDashes }
+        }
+        Menu {
+            title: "Transformations"
+            Platform.MenuItem { text: "Make Upper Case"; onTriggered: bar.doc.transform("upper") }
+            Platform.MenuItem { text: "Make Lower Case"; onTriggered: bar.doc.transform("lower") }
+            Platform.MenuItem { text: "Capitalize"; onTriggered: bar.doc.transform("capitalize") }
         }
     }
     Menu {

@@ -28,7 +28,7 @@ Window {
 
     title: "Settings"
     flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinimizeButtonHint
-    readonly property real tall: 435 - bar
+    readonly property real tall: 455 - bar
     width: 439
     height: tall
     minimumWidth: 439
@@ -164,13 +164,13 @@ Window {
         MouseArea { id: pushTap; anchors.fill: parent; onClicked: push.clicked() }
     }
 
-    // The box, 65 to 386 down in the Mac's terms (a row more than first
-    // measured against: spelling's).
+    // The box, 65 to 406 down in the Mac's terms (two rows more than first
+    // measured against: spelling's, and the one about rich text alone).
     Rectangle {
         x: 22
         y: 65 - settings.bar
         width: settings.width - 44
-        height: 321
+        height: 341
         radius: 6
         color: settings.boxFill
         border.width: 1
@@ -245,6 +245,11 @@ Window {
         Heading { mid: 326; text: "Options" }
         Check { mid: 348; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
         Check { mid: 368; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
+        // The second column starts clear of the longest row beside it
+        // (by eye: a Mac's wasn't measured).
+        Check { x: 254; mid: 348; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
+        Check { x: 254; mid: 368; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
+        Check { mid: 388; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
     }
 
     Item {
@@ -285,7 +290,7 @@ Window {
 
     Push {
         x: 21
-        y: 397 - settings.bar
+        y: 417 - settings.bar
         height: 24
         text: "Restore All Defaults"
         onClicked: Prefs.restore()

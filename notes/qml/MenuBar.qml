@@ -85,7 +85,20 @@ Platform.MenuBar {
         }
         Menu {
             title: "Spelling and Grammar"
+            Platform.MenuItem { text: "Check Document Now"; shortcut: "Ctrl+;"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("checkSpelling", bar.notes.checkSpelling) }
+            Platform.MenuSeparator {}
             Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
+        }
+        Menu {
+            title: "Substitutions"
+            Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+            Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+        }
+        Menu {
+            title: "Transformations"
+            Platform.MenuItem { text: "Make Upper Case"; enabled: bar.can; onTriggered: bar.notes.changeCase("upper") }
+            Platform.MenuItem { text: "Make Lower Case"; enabled: bar.can; onTriggered: bar.notes.changeCase("lower") }
+            Platform.MenuItem { text: "Capitalize"; enabled: bar.can; onTriggered: bar.notes.changeCase("capitalize") }
         }
     }
     Menu {
