@@ -126,7 +126,15 @@ Item {
         id: share
         x: (toolbar.compact ? overflow.x - 33 : search.x - Finder.searchGap + 1) - width
         y: Finder.toolbarTop
-        ToolButton { glyph: "share"; enabled_: toolbar.finder.hasSelection }
+        ToolButton {
+            id: shareButton
+            glyph: "share"
+            enabled_: toolbar.finder.hasSelection && toolbar.finder.local
+            onClicked: {
+                const at = shareButton.mapToItem(null, 0, shareButton.height + 6);
+                toolbar.finder.shareMenu(at.x, at.y);
+            }
+        }
         ToolButton { visible: !toolbar.compact; glyph: "tag"; enabled_: toolbar.finder.hasSelection }
         ToolButton { visible: !toolbar.compact; glyph: "more" }
     }

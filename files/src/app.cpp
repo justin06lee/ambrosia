@@ -16,6 +16,8 @@
 #include <KJobUiDelegate>
 #include <KService>
 #include <KWindowShadow>
+#include <Purpose/AlternativesModel>
+#include <Purpose/Menu>
 
 #include <QMessageBox>
 #include <QDir>
@@ -402,6 +404,77 @@ void App::openFile(const QUrl &url)
     }
     auto *job = new KIO::OpenUrlJob(url);
     job->start();
+}
+
+// Purpose's own menu is never shown: it lists what takes the files, and
+// starting one from it brings the plugin's own window where it needs to
+// ask something (which device, which account). The rows are Files' to
+// draw. What isn't sending a file on is left out (a copy to the
+// clipboard, Save As, a code to scan, code review sites), and so is what
+// would publish it to everyone at a click (Imgur, YouTube); the two a Mac
+// has too go by a Mac's names and come first.
+QVariantList App::shareWays(const QList<QUrl> &urls)
+{
+    QVariantList ways;
+    if (urls.isEmpty())
+        return ways;
+    auto *menu = qobject_cast<Purpose::Menu *>(m_share);
+    if (!menu) {
+        menu = new Purpose::Menu;
+        menu->model()->setPluginType(QStringLiteral("Export"));
+        m_share = menu;
+        connect(menu, &Purpose::Menu::finished, this, [](const QJsonObject &, int error, const QString &message) {
+            // 1 is KIO's "the user called it off".
+            if (error != 0 && error != 1)
+                tell({{QStringLiteral("heading"), QStringLiteral("The items couldn’t be shared.")}, {QStringLiteral("detail"), message}});
+        });
+    }
+    QJsonArray list;
+    QString mime;
+    const QMimeDatabase db;
+    for (const QUrl &url : urls) {
+        list.append(url.toString());
+        const QString one = db.mimeTypeForUrl(url).name();
+        mime = mime.isEmpty() || mime == one ? one : QStringLiteral("*/*");
+    }
+    menu->model()->setInputData(QJsonObject{{QStringLiteral("urls"), list}, {QStringLiteral("mimeType"), mime}});
+    menu->reload();
+    static const QStringList left = {
+        QStringLiteral("clipboardplugin"), QStringLiteral("saveasplugin"), QStringLiteral("barcodeplugin"),
+        QStringLiteral("phabricatorplugin"), QStringLiteral("reviewboardplugin"),
+        QStringLiteral("imgurplugin"), QStringLiteral("youtubeplugin"),
+    };
+    for (const QAction *action : menu->actions()) {
+        const QString id = action->property("pluginId").toString();
+        if (id.isEmpty() || left.contains(id))
+            continue;
+        QString name = action->text().remove(u'&');
+        if (id == QLatin1String("emailplugin"))
+            name = QStringLiteral("Mail");
+        else if (id == QLatin1String("bluetoothplugin"))
+            name = QStringLiteral("Bluetooth");
+        const QVariantMap way{{QStringLiteral("name"), name}, {QStringLiteral("id"), id}};
+        if (id == QLatin1String("emailplugin"))
+            ways.prepend(way);
+        else if (id == QLatin1String("bluetoothplugin"))
+            ways.insert(!ways.isEmpty() && ways.constFirst().toMap().value(QStringLiteral("id")) == QLatin1String("emailplugin") ? 1 : 0, way);
+        else
+            ways.append(way);
+    }
+    return ways;
+}
+
+void App::share(const QString &id)
+{
+    auto *menu = qobject_cast<Purpose::Menu *>(m_share);
+    if (!menu)
+        return;
+    for (QAction *action : menu->actions()) {
+        if (action->property("pluginId").toString() == id) {
+            action->trigger();
+            return;
+        }
+    }
 }
 
 QVariantList App::appsFor(const QUrl &url) const

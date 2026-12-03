@@ -789,6 +789,21 @@ Window {
     function createPdf(urls) {
         run(FileOps.createPdf(urls ?? selectedUrls()), { select: true });
     }
+    // Share: the ways the chosen items can be sent on, as a menu (the
+    // toolbar's button, under it) or as the shortcut menu's rows.
+    function shareItems(urls) {
+        const ways = App.shareWays(urls);
+        return ways.length > 0 ? ways.map(way => ({ text: way.name, run: () => App.share(way.id) }))
+            : [{ text: "Nothing to Share With", enabled: false }];
+    }
+    function shareMenu(x, y) {
+        if (!hasSelection || !local)
+            return;
+        shortcuts.urls = [];
+        shortcuts.colorOf = "";
+        shortcuts.items = shareItems(selectedUrls());
+        shortcuts.openAt(x, y);
+    }
     function convertImage(urls) {
         convertCard.ask(urls ?? selectedUrls());
     }
@@ -1088,7 +1103,9 @@ Window {
             { text: one !== "" ? "Quick Look “" + one + "”" : "Quick Look " + selectedCount + " Items", run: () => { if (!lookOpen) toggleLook(); } },
             { separator: true },
             { text: one !== "" ? "Copy “" + one + "”" : "Copy " + selectedCount + " Items", run: () => copySelection() },
-        ].concat(localItems ? [
+        ].concat(localItems && !inTrash ? [
+            { text: "Share", submenu: () => shareItems(selectedUrls()) },
+        ] : [], localItems ? [
             { separator: true },
             { tags: true },
             { text: "Tags…", run: () => { tagEditor.urls = selectedUrls(); tagEditor.openAt(x, y); } },
