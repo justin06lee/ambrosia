@@ -554,6 +554,17 @@ Window {
         across: win.edit?.width ?? 0
     }
     Typing { id: typing }
+    // The selection's shape as a Mac draws it (kit/selection.h): whole
+    // lines to the text's edges, drawn under the TextEdit's own coloring.
+    SelectionShape {
+        id: shape
+        document: win.edit ? win.edit.textDocument : null
+        start: win.edit?.selectionStart ?? 0
+        end: win.edit?.selectionEnd ?? 0
+        viewTop: flick.contentY - holder.y
+        viewBottom: flick.contentY - holder.y + flick.height
+        laid: win.laid
+    }
     Editor {
         id: hands
         document: win.edit ? win.edit.textDocument : null
@@ -669,6 +680,9 @@ Window {
             font.pointSize: Prefs.plainSize
             leftPadding: Look.plainInset
             rightPadding: Look.plainInset
+            onContentSizeChanged: win.laid += 1
+            onWidthChanged: win.laid += 1
+            onTextChanged: win.laid += 1
             Keys.onPressed: (event) => event.accepted = win.smartKey(event)
         }
     }
@@ -772,6 +786,21 @@ Window {
                     }
                 }
 
+                Item {
+                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                    Repeater {
+                        model: shape.rects
+                        Rectangle {
+                            required property rect modelData
+                            x: modelData.x
+                            y: modelData.y
+                            width: modelData.width
+                            height: modelData.height
+                            color: win.looksActive ? Look.selection : Look.selectionInactive
+                        }
+                    }
+                }
                 Loader {
                     id: holder
                     active: false
@@ -810,7 +839,9 @@ Window {
                     readonly property int from: holder.item?.selectionStart ?? 0
                     readonly property int to: holder.item?.selectionEnd ?? 0
                     // (What the text's own drawing colors left of a
-                    // selected one that begins a centered line: covered.)
+                    // selected one that begins a centered line: covered,
+                    // in the page's color, or the selection's when it
+                    // came into this line from the one before.)
                     Repeater {
                         model: attached.all.filter(one => one.gap > 0 && one.at >= attached.from && one.at < attached.to)
                         Rectangle {
@@ -819,7 +850,7 @@ Window {
                             y: modelData.lineY
                             width: modelData.gap
                             height: modelData.lineHeight
-                            color: Look.page
+                            color: attached.from < modelData.at ? (win.looksActive ? Look.selection : Look.selectionInactive) : Look.page
                         }
                     }
                     Repeater {

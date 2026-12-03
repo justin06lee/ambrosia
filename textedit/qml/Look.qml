@@ -86,7 +86,9 @@ QtObject {
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
     // Selected text in the window in front, and behind.
-    readonly property color selection: Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.3)
+    // Opaque, the accent color over the page: the selection is colored
+    // twice over, by the TextEdit and under it (kit/selection.h).
+    readonly property color selection: Qt.tint(page, Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.3))
     readonly property color selectionInactive: dark ? "#464646" : "#d4d4d4"
 
     // The colors the text color well offers: black is the text's own

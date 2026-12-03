@@ -1695,6 +1695,13 @@ package repo below), and they carry `shell/` and `session/` as they are.
     the `.loctable` beside it the words (`plutil -convert json`); a
     menu row of an app kept in the background is disabled, so a panel
     can't be raised by System Events there.
+    A selection's Mac shape (round 112, `kit/selection.h`) is drawn
+    under the TextEdit, not instead of Qt's: Qt Quick draws selected
+    text a second time over its own selection rectangle, so that can't
+    be turned off without the text doubling; the two colorings are the
+    same opaque color and show as one. AppKit's selected text is drawn
+    in `selectedTextColor` (colored text and links lose their color
+    while selected), which is what Qt's `selectedTextColor` does too.
     What is typed in a key's place (round 92's curly quotes and long
     dash) goes to the TextEdit as a key event of our own making
     (`kit/typing.h`), because Qt Quick's TextEdit keeps a cursor nothing

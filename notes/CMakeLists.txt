@@ -46,6 +46,7 @@ qt_add_qml_module(ambrosia-notes
         ../kit/printing.h ../kit/printing.cpp
         ../kit/spelling.h ../kit/spelling.cpp
         ../kit/typing.h
+        ../kit/selection.h
         ../kit/saving.h ../kit/saving.cpp
     QML_FILES
         ../kit/AboutWindow.qml

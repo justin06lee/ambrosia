@@ -239,6 +239,25 @@ Item {
             color: Look.faint
         }
 
+        // The selection's shape as a Mac draws it (kit/selection.h): whole
+        // lines to the text's edges, under the TextEdit's own coloring.
+        Item {
+            x: edit.x + edit.leftPadding + edit.textMargin
+            y: edit.y + edit.topPadding + edit.textMargin
+            visible: pane.hands.cells.range !== true
+            Repeater {
+                model: shape.rects
+                Rectangle {
+                    required property rect modelData
+                    x: modelData.x
+                    y: modelData.y
+                    width: modelData.width
+                    height: modelData.height
+                    color: pane.front ? Look.noteSelection : Look.selectionInactive
+                }
+            }
+        }
+
         TextEdit {
             id: edit
             y: Look.noteTextY
@@ -255,7 +274,7 @@ Item {
             color: Look.noteText
             // (Cells selected are a rectangle of them, drawn below: the
             // TextEdit's own would run from the first to the last.)
-            selectionColor: pane.hands.cells.range === true ? "transparent" : pane.front ? Look.selection : Look.selectionInactive
+            selectionColor: pane.hands.cells.range === true ? "transparent" : pane.front ? Look.noteSelection : Look.selectionInactive
             selectedTextColor: pane.hands.cells.range === true ? "transparent" : Look.noteText
             selectByMouse: true
             persistentSelection: true
@@ -617,6 +636,15 @@ Item {
             return;
         edit.select(found.start, found.start + found.length);
         pane.reveal(true);
+    }
+    SelectionShape {
+        id: shape
+        document: edit.textDocument
+        start: edit.selectionStart
+        end: edit.selectionEnd
+        viewTop: flick.contentY - edit.y
+        viewBottom: flick.contentY - edit.y + flick.height
+        laid: pane.laid
     }
     Spelling {
         id: spelling
