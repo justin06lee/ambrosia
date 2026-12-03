@@ -24,13 +24,18 @@ QtObject {
             }
             // A PDF's window opens where that PDF's last did, as large; a
             // picture's is fitted to the picture each time, where KWin puts it.
-            const made = maker.createObject(null, { files: group, frameName: App.isPdf(group[0]) ? App.frameFor(group[0]) : "" });
+            const made = maker.createObject(null, { files: group, app: main, frameName: App.isPdf(group[0]) ? App.frameFor(group[0]) : "" });
             if (!made) {
                 console.warn("Preview: no window for", group, maker.errorString());
                 continue;
             }
             windows = windows.concat([made]);
-            made.closing.connect(() => main.closed(made));
+            // (A window with changes says no and asks first: its own
+            // handler has run by now.)
+            made.closing.connect((close) => {
+                if (close.accepted)
+                    main.closed(made);
+            });
         }
     }
     function closed(which) {
@@ -40,6 +45,18 @@ QtObject {
             App.keep(which.files);
         windows = windows.filter(w => w !== which);
         which.destroy(200);
+    }
+
+    // Quit: each window with changes asks first, one after another;
+    // Cancel in any of them calls it off.
+    function quit() {
+        const changed = windows.find(w => w.changedOnes().length > 0);
+        if (!changed) {
+            Qt.quit();
+            return;
+        }
+        App.activate(changed);
+        changed.askClose(() => main.quit());
     }
 
     property Connections app: Connections {

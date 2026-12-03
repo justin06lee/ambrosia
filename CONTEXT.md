@@ -1484,6 +1484,13 @@ package repo below), and they carry `shell/` and `session/` as they are.
     app (`gdb -p PID -batch -ex bt`), and
     `QT_LOGGING_RULES=qt.quick.dirty.debug=true` names the items that
     ask for a redraw (read from the journal by `_PID`).
+    Preview's changes to a picture (round 93) live in `Edits`
+    (`preview-app/src/edits.h`) until saved, and every reader of a
+    picture goes through `Edits::read`; an Image shows a changed one by
+    `image://edit/<count>/…`. A binding that must follow `App.revision`
+    has to use the value (`revision >= 0 ? … : …`): a bare read in a
+    statement is dropped by qmlcachegen's compiled bindings (seen: the
+    title's Edited never came until a turn changed something else).
     What is typed in a key's place (round 92's curly quotes and long
     dash) goes to the TextEdit as a key event of our own making
     (`kit/typing.h`), because Qt Quick's TextEdit keeps a cursor nothing

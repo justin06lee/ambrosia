@@ -298,7 +298,7 @@ package_ambrosia-preview() {
   # browser is started). kimageformats and qt6-imageformats: HEIF, AVIF, JPEG
   # XL, WebP, TIFF and the rest beyond what Qt reads alone. libcups: the
   # Print panel's printers and jobs. The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative qt6-svg qt6-webengine qt6-imageformats kimageformats kwindowsystem libcups inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-svg qt6-webengine qt6-imageformats kimageformats kwindowsystem libcups libjpeg-turbo inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-preview"
 }
 

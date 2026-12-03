@@ -20,6 +20,7 @@ qt_add_executable(ambrosia-preview
     src/main.cpp
     src/shadow.cpp src/shadow.h
     src/pages.cpp src/pages.h
+    src/edits.cpp src/edits.h
 )
 target_compile_definitions(ambrosia-preview PRIVATE PREVIEW_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -83,6 +84,9 @@ qt_add_qml_module(ambrosia-preview
         qml/Sidebar.qml
         qml/PdfView.qml
         qml/ImageView.qml
+        qml/SizeCard.qml
+        qml/Alert.qml
+        qml/PushButton.qml
         qml/PageImage.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml

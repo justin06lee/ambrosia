@@ -50,7 +50,8 @@ Scanners, Accessibility and Spotlight (`docs/settings/PLAN.md` says what each
 leaves out). Calculator is a Mac's basic one: round keys, the sum shown as it
 is typed, the keyboard throughout. Preview opens pictures and PDFs: pages
 or pictures down a sidebar, zoom, turning, a PDF's table of contents, its
-text searched, selected and copied. TextEdit writes plain text and rich
+text searched, selected and copied; a picture is cropped to a selection,
+resized, flipped and saved. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
 writes too; it and Notes mark misspelled words as they are typed and
 curl typed quotes. Activity Monitor lists every process on five tabs (CPU, Memory,

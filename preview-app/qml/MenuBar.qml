@@ -36,6 +36,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Open…"; shortcut: "Ctrl+O"; onTriggered: bar.preview.act("open", () => App.chooseFiles()) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.preview.act("close", bar.preview.close) }
+        Platform.MenuItem { text: "Save"; shortcut: "Ctrl+S"; enabled: bar.preview.edited; onTriggered: bar.preview.act("save", bar.preview.save) }
+        Platform.MenuItem { text: "Revert to Saved"; enabled: bar.preview.edited; onTriggered: bar.preview.revert() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.exportAs(false) }
         Platform.MenuItem { text: "Export as PDF…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.exportAs(true) }
@@ -73,8 +75,13 @@ Platform.MenuBar {
     }
     Menu {
         title: "Tools"
+        Platform.MenuItem { text: "Adjust Size…"; enabled: bar.preview.editable; onTriggered: bar.preview.adjustSize() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+L"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("rotateLeft", () => bar.view.rotate(-1)) }
         Platform.MenuItem { text: "Rotate Right"; shortcut: "Ctrl+R"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("rotateRight", () => bar.view.rotate(1)) }
+        Platform.MenuItem { text: "Flip Horizontal"; enabled: bar.preview.editable; onTriggered: bar.view.flip(true) }
+        Platform.MenuItem { text: "Flip Vertical"; enabled: bar.preview.editable; onTriggered: bar.view.flip(false) }
+        Platform.MenuItem { text: "Crop"; shortcut: "Ctrl+K"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("crop", () => bar.view.crop()) }
     }
     Menu {
         title: "Window"

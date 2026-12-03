@@ -86,7 +86,7 @@ Item {
         y: subtitle.visible ? 13 : (Look.toolbar - height) / 2
         width: Math.max(0, tools.x - x - 12)
         elide: Text.ElideMiddle
-        text: toolbar.window.name
+        text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         style: Theme.text.headline
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive

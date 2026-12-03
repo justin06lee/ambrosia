@@ -5,6 +5,7 @@
 #include <QMutex>
 #include <QObject>
 #include <QQuickWindow>
+#include <QRectF>
 #include <QSize>
 #include <QStringList>
 #include <QUrl>
@@ -13,6 +14,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include <atomic>
+#include <functional>
 #include <memory>
 
 class QQmlEngine;
@@ -38,6 +40,9 @@ class App : public QObject
     Q_PROPERTY(QString find READ find CONSTANT)
     Q_PROPERTY(qreal zoom READ zoom CONSTANT)
     Q_PROPERTY(QString sidebar READ sidebar CONSTANT)
+    // Counts every change to a picture here (an edit, a save, a revert):
+    // what shows one reads it again when this moves.
+    Q_PROPERTY(int revision READ revision NOTIFY pictureChanged)
 
 public:
     struct Options {
@@ -60,13 +65,34 @@ public:
     QString find() const { return m_options.find; }
     QString sidebar() const { return m_options.sidebar; }
     qreal zoom() const { return m_options.zoom; }
+    int revision() const { return m_revision; }
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
-    // A picture to the clipboard, turned as it shows.
-    Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns);
+    // A picture to the clipboard, turned as it shows; `part` of it (in
+    // its pixels as shown) when one is selected.
+    Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF());
+    // Tools' changes to a picture (edits.h keeps the changed picture until
+    // it is saved). Each takes the quarter turns the view shows it by and
+    // makes them part of the picture: the view then shows it unturned.
+    // `part` and the sizes are in the picture's pixels as shown. False
+    // when the picture can't be read.
+    Q_INVOKABLE bool crop(const QUrl &file, int quarterTurns, const QRectF &part);
+    Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height);
+    Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
+    // Whether it has changes that Save would write; what an Image shows
+    // it by (read again with `revision`); whether its kind can be changed
+    // at all (not a drawing: an SVG stays lines).
+    Q_INVOKABLE bool edited(const QUrl &file) const;
+    Q_INVOKABLE QUrl shownAs(const QUrl &file) const;
+    // Save: the picture as it stands written over its file, in the file's
+    // own kind (a JPEG that was only turned is turned as it is, by
+    // jpegtran, nothing lost). Says so itself when it can't. Revert: the
+    // changes let go.
+    Q_INVOKABLE bool save(const QUrl &file, int quarterTurns);
+    Q_INVOKABLE void revert(const QUrl &file);
     // Whether the file is a PDF (by what it holds, not its name).
     Q_INVOKABLE bool isPdf(const QUrl &file) const;
     // Pictures as a PDF to print, a page each, as large as the paper
@@ -125,6 +151,7 @@ Q_SIGNALS:
     void openRequested(const QStringList &files);
     void chooseCancelled();
     void exportMeasured(int asked, qint64 bytes);
+    void pictureChanged();
 
 private:
     QQmlEngine *m_engine = nullptr;
@@ -140,5 +167,8 @@ private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    int m_revision = 0;
+    // The changed picture in the store, the view told.
+    bool change(const QUrl &file, int quarterTurns, const std::function<QImage(const QImage &)> &how);
     bool m_choosing = false;
 };
