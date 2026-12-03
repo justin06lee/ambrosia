@@ -112,6 +112,45 @@ Item {
             return;
         flick.contentY = View.clamp(pages.y + plan.tops[page] + (y ?? 0) * zoom, 0, Math.max(0, flick.contentHeight - flick.height));
     }
+    // A jump (a link, the table of contents, Go to Page…) remembers where
+    // it left from: Go ▸ Back returns there, Forward goes again.
+    property var cameFrom: []
+    property var wentTo: []
+    readonly property bool canGoBack: cameFrom.length > 0
+    readonly property bool canGoForward: wentTo.length > 0
+    readonly property bool canUndo: false
+    function jump(page, y) {
+        if (page < 0 || page >= pageCount)
+            return;
+        cameFrom = cameFrom.concat([flick.contentY]);
+        wentTo = [];
+        goToPage(page, y);
+    }
+    function back() {
+        if (!canGoBack)
+            return;
+        const places = cameFrom.slice(), to = places.pop();
+        wentTo = wentTo.concat([flick.contentY]);
+        cameFrom = places;
+        flick.contentY = View.clamp(to, 0, Math.max(0, flick.contentHeight - flick.height));
+    }
+    function forward() {
+        if (!canGoForward)
+            return;
+        const places = wentTo.slice(), to = places.pop();
+        cameFrom = cameFrom.concat([flick.contentY]);
+        wentTo = places;
+        flick.contentY = View.clamp(to, 0, Math.max(0, flick.contentHeight - flick.height));
+    }
+    // A link clicked: to its place in the document, or out to what opens
+    // its address.
+    function follow(link) {
+        if (link.page >= 0)
+            jump(link.page, link.top);
+        else if (link.url.toString() !== "")
+            Qt.openUrlExternally(link.url);
+    }
+    function undo() {}
     // A PDF opens on the page it was left at (Preview's Settings), once
     // its pages are laid out; the page in view is kept as it changes.
     property bool placed: false
@@ -325,17 +364,48 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
-                            cursorShape: Qt.IBeamCursor
+                            hoverEnabled: true
+                            // Over a link the pointer is a hand, and a
+                            // click that didn't drag follows it.
+                            readonly property var links: slot.near ? view.doc.linksOn(slot.index) : []
+                            property var over: null
+                            property var pressedOn: null
+                            property bool dragged: false
+                            cursorShape: over ? Qt.PointingHandCursor : Qt.IBeamCursor
                             property point from
+                            function linkAt(x, y) {
+                                const px = x / view.zoom, py = y / view.zoom;
+                                for (const link of links) {
+                                    if (px >= link.x && py >= link.y && px <= link.x + link.width && py <= link.y + link.height)
+                                        return link;
+                                }
+                                return null;
+                            }
                             onPressed: (mouse) => {
                                 from = Qt.point(mouse.x / view.zoom, mouse.y / view.zoom);
+                                pressedOn = linkAt(mouse.x, mouse.y);
+                                dragged = false;
                                 view.clearSelection();
                                 view.window.takeKeys();
                             }
                             onPositionChanged: (mouse) => {
-                                if (pressed)
-                                    view.select(slot.index, from, Qt.point(mouse.x / view.zoom, mouse.y / view.zoom));
+                                if (pressed) {
+                                    const to = Qt.point(mouse.x / view.zoom, mouse.y / view.zoom);
+                                    if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) > 3 / view.zoom)
+                                        dragged = true;
+                                    if (dragged || !pressedOn)
+                                        view.select(slot.index, from, to);
+                                } else {
+                                    over = linkAt(mouse.x, mouse.y);
+                                }
                             }
+                            onReleased: (mouse) => {
+                                const link = pressedOn;
+                                pressedOn = null;
+                                if (link && !dragged)
+                                    view.follow(link);
+                            }
+                            onExited: over = null
                         }
                     }
                 }

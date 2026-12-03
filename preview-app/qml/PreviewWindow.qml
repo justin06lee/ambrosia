@@ -106,6 +106,7 @@ Window {
         }
         if (view) {
             view.turns = turns;
+            view.forget();
             view.clearSelection();
             Qt.callLater(view.refit);
         }
@@ -117,6 +118,7 @@ Window {
             App.revert(files[i]);
         if (view) {
             view.turns = {};
+            view.forget();
             view.clearSelection();
             Qt.callLater(view.refit);
         }
@@ -151,6 +153,11 @@ Window {
         close();
         if (then)
             then();
+    }
+    // Go ▸ Go to Page…
+    function goTo() {
+        if (showsDocument && view.pageCount > 1)
+            goCard.ask(view.currentPage + 1, view.pageCount, (page) => view.jump(page - 1));
     }
     // Tools ▸ Adjust Size…
     function adjustSize() {
@@ -361,6 +368,10 @@ Window {
     }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.quit); onActivatedAmbiguously: win.act("quit", win.quit) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: win.view?.canUndo ?? false; onActivated: win.act("undo", () => win.view.undo()); onActivatedAmbiguously: win.act("undo", () => win.view.undo()) }
+    Shortcut { sequences: ["Ctrl+Alt+G", "Meta+Alt+G"]; enabled: win.showsDocument; onActivated: win.act("goTo", win.goTo); onActivatedAmbiguously: win.act("goTo", win.goTo) }
+    Shortcut { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; enabled: win.view?.canGoBack ?? false; onActivated: win.act("back", () => win.view.back()); onActivatedAmbiguously: win.act("back", () => win.view.back()) }
+    Shortcut { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; enabled: win.view?.canGoForward ?? false; onActivated: win.act("forward", () => win.view.forward()); onActivatedAmbiguously: win.act("forward", () => win.view.forward()) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.edited; onActivated: win.act("save", win.save); onActivatedAmbiguously: win.act("save", win.save) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
@@ -602,6 +613,11 @@ Window {
         }
         SizeCard {
             id: sizeCard
+            anchors.fill: parent
+            window: win
+        }
+        GoCard {
+            id: goCard
             anchors.fill: parent
             window: win
         }

@@ -77,6 +77,10 @@ public:
     Q_INVOKABLE QVariantMap selectAll(int page) const;
     // Every page's text, one after another.
     Q_INVOKABLE QString allText() const;
+    // A page's links: [{x, y, width, height, page, top, url}], `page` the
+    // page one goes to (-1 for a link out of the document, which has a
+    // `url`) and `top` how far down that page.
+    Q_INVOKABLE QVariantList linksOn(int page) const;
 
 Q_SIGNALS:
     void sourceChanged();
@@ -107,6 +111,7 @@ private:
     QList<Match> m_matches;
     // Where each page's lines of text are, found when first asked for.
     mutable QHash<int, QList<QRectF>> m_lines;
+    mutable QHash<int, QVariantList> m_links;
     QList<int> m_firstOnPage; // the first match's index, per page searched; -1 for none
     int m_searched = 0;
     int m_matchRevision = 0;

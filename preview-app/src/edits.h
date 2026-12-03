@@ -17,6 +17,9 @@ QImage read(const QString &path, QString *why = nullptr);
 bool has(const QString &path);
 void set(const QString &path, const QImage &picture);
 void drop(const QString &path);
+// Undo: the picture as it was before its last change (a few are kept).
+// False when there is none to go back to.
+bool undo(const QString &path);
 // The file itself was written anew (Save).
 void touch(const QString &path);
 // How many times the picture has changed here: 0 until it first does.

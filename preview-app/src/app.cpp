@@ -169,6 +169,15 @@ QUrl App::shownAs(const QUrl &file) const
     return file.isLocalFile() ? Edits::shownAs(file.toLocalFile()) : file;
 }
 
+bool App::undo(const QUrl &file)
+{
+    if (!Edits::undo(file.toLocalFile()))
+        return false;
+    ++m_revision;
+    Q_EMIT pictureChanged();
+    return true;
+}
+
 void App::revert(const QUrl &file)
 {
     Edits::drop(file.toLocalFile());

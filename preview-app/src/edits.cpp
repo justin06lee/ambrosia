@@ -1,6 +1,7 @@
 #include "edits.h"
 
 #include <QHash>
+#include <QList>
 #include <QImageReader>
 #include <QMutex>
 #include <QMutexLocker>
@@ -11,6 +12,9 @@ namespace
 struct Store {
     QMutex lock;
     QHash<QString, QImage> pictures;
+    // What each was before its last changes, newest last; a null one is
+    // the file itself.
+    QHash<QString, QList<QImage>> before;
     QHash<QString, int> revisions;
 };
 Store &store()
@@ -45,6 +49,10 @@ bool Edits::has(const QString &path)
 void Edits::set(const QString &path, const QImage &picture)
 {
     QMutexLocker locker(&store().lock);
+    QList<QImage> &before = store().before[path];
+    before.append(store().pictures.value(path));
+    if (before.size() > 6)
+        before.removeFirst();
     store().pictures.insert(path, picture);
     store().revisions[path] += 1;
 }
@@ -52,8 +60,24 @@ void Edits::set(const QString &path, const QImage &picture)
 void Edits::drop(const QString &path)
 {
     QMutexLocker locker(&store().lock);
+    store().before.remove(path);
     if (store().pictures.remove(path) > 0)
         store().revisions[path] += 1;
+}
+
+bool Edits::undo(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    const auto before = store().before.find(path);
+    if (before == store().before.end() || before->isEmpty())
+        return false;
+    const QImage was = before->takeLast();
+    if (was.isNull())
+        store().pictures.remove(path);
+    else
+        store().pictures.insert(path, was);
+    store().revisions[path] += 1;
+    return true;
 }
 
 void Edits::touch(const QString &path)
