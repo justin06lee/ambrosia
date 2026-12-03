@@ -93,7 +93,7 @@ Window {
         run();
     }
     function takeKeys() {
-        if (alert.visible)
+        if (alert.visible || linkSheet.visible)
             return;
         if (edit)
             edit.forceActiveFocus();
@@ -418,6 +418,40 @@ Window {
         }
     }
 
+    // Edit ▸ Link…: where the selection leads (or, with nothing selected,
+    // the link the cursor is in), asked on the sheet. An address typed
+    // without saying what kind is a web page's, or mail's if it reads as
+    // one. With nothing selected and no link there, the address goes in
+    // as its own text.
+    function addressOf(typed) {
+        const link = typed.trim().replace(/\s+/g, "");
+        if (link === "" || /^[a-z][a-z0-9+.-]*:/i.test(link))
+            return link;
+        return (/^[^\/@]+@[^\/@]+$/.test(link) ? "mailto:" : "https://") + link;
+    }
+    function link() {
+        if (!rich || !edit || alert.visible || linkSheet.visible)
+            return;
+        const here = hands.linkHere();
+        linkSheet.ask(here.link, (typed) => {
+            hands.setLink(here.start, here.end, win.addressOf(typed));
+            if (here.start === here.end)
+                win.redraw();
+        });
+    }
+    function removeLink(at) {
+        const found = hands.linkAt(at);
+        if (found.link !== undefined)
+            hands.setLink(found.start, found.end, "");
+    }
+    // The address under a place in the flickable's contents ("": none).
+    function linkUnder(item, x, y) {
+        if (!rich || !edit)
+            return "";
+        const at = item.mapToItem(edit, x, y);
+        return edit.linkAt(at.x, at.y);
+    }
+
     // Find… leaves the Replace row as it was; Find and Replace… shows it.
     function find(replacing) {
         if (replacing === true)
@@ -574,6 +608,7 @@ Window {
     Shortcut { sequences: ["Ctrl+J", "Meta+J"]; onActivated: win.act("jump", win.reveal); onActivatedAmbiguously: win.act("jump", win.reveal) }
     Shortcut { sequences: ["Ctrl+;", "Meta+;"]; onActivated: win.act("checkSpelling", win.checkSpelling); onActivatedAmbiguously: win.act("checkSpelling", win.checkSpelling) }
     Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.rich; onActivated: win.act("attach", win.attach); onActivatedAmbiguously: win.act("attach", win.attach) }
+    Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.rich; onActivated: win.act("link", win.link); onActivatedAmbiguously: win.act("link", win.link) }
     Shortcut { sequences: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"]; onActivated: win.act("pastePlain", win.pastePlain); onActivatedAmbiguously: win.act("pastePlain", win.pastePlain) }
     Shortcut { sequences: ["Ctrl+G", "Meta+G"]; onActivated: win.act("findNext", () => win.findNext(1)); onActivatedAmbiguously: win.act("findNext", () => win.findNext(1)) }
     Shortcut { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; onActivated: win.act("findPrevious", () => win.findNext(-1)); onActivatedAmbiguously: win.act("findPrevious", () => win.findNext(-1)) }
@@ -815,7 +850,7 @@ Window {
                 // Files dragged in from elsewhere land where they are let go.
                 DropArea {
                     anchors.fill: holder
-                    enabled: win.rich && !alert.visible
+                    enabled: win.rich && !alert.visible && !linkSheet.visible
                     onEntered: (drag) => drag.accepted = drag.hasUrls
                     onDropped: (drop) => {
                         if (!drop.hasUrls || !win.edit)
@@ -847,13 +882,42 @@ Window {
                         }
                     }
                 }
-                // Right-click: the usual three.
+                // Over a link the pointer is a hand and a click opens it,
+                // as in a Mac's TextEdit; anywhere else the click is the
+                // text's own. Right-click: the usual three, under what
+                // there is to do with the link or the word there.
                 MouseArea {
+                    id: pointer
                     anchors.fill: holder
-                    acceptedButtons: Qt.RightButton
-                    cursorShape: Qt.IBeamCursor
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    hoverEnabled: win.rich
+                    property string over: ""
+                    function look(mouse) {
+                        over = win.linkUnder(pointer, mouse.x, mouse.y);
+                    }
+                    cursorShape: over !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
+                    onPositionChanged: (mouse) => look(mouse)
+                    onExited: over = ""
+                    onPressed: (mouse) => {
+                        look(mouse);
+                        // (With Shift or Command held it is a click in the
+                        // text, to select with.)
+                        if (mouse.button === Qt.LeftButton && (over === "" || mouse.modifiers !== Qt.NoModifier))
+                            mouse.accepted = false;
+                    }
                     onClicked: (mouse) => {
+                        if (mouse.button === Qt.LeftButton) {
+                            if (over !== "")
+                                App.openLink(over);
+                            return;
+                        }
                         win.takeKeys();
+                        context.link = "";
+                        if (win.edit && over !== "") {
+                            const at = mapToItem(win.edit, mouse.x, mouse.y);
+                            context.link = over;
+                            context.linkAt = win.edit.positionAt(at.x, at.y);
+                        }
                         // On a word the dictionaries don't have: what it
                         // may have been.
                         context.word = "";
@@ -899,7 +963,12 @@ Window {
                 property int at: 0
                 property int length: 0
                 property var guesses: []
-                items: (word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
+                // The link it was opened on ("" for none), and a place in it.
+                property string link: ""
+                property int linkAt: 0
+                items: (link === "" ? [] : [{ text: "Open Link", value: "openLink" }, { text: "Copy Link", value: "copyLink" },
+                                            { text: "Edit Link…", value: "editLink" }, { text: "Remove Link", value: "removeLink" }, {}])
+                    .concat(word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
                                                                : [{ text: "No Guesses Found", value: "none", enabled: false }])
                         .concat([{}, { text: "Ignore Spelling", value: "ignore" }, { text: "Learn Spelling", value: "learn" }, {}]))
                     .concat([
@@ -914,6 +983,18 @@ Window {
                         spelling.ignore(context.word);
                     else if (what === "learn")
                         spelling.learn(context.word);
+                    else if (what === "openLink")
+                        App.openLink(context.link);
+                    else if (what === "copyLink")
+                        App.copyText(context.link);
+                    else if (what === "removeLink")
+                        win.removeLink(context.linkAt);
+                    else if (what === "editLink") {
+                        const found = hands.linkAt(context.linkAt);
+                        if (found.link !== undefined)
+                            linkSheet.ask(found.link, (typed) => hands.setLink(found.start, found.end, win.addressOf(typed)));
+                        return;
+                    }
                     else if (what === "cut")
                         win.cut();
                     else if (what === "copy")
@@ -998,6 +1079,11 @@ Window {
             window: win
         }
 
+        LinkSheet {
+            id: linkSheet
+            anchors.fill: parent
+            window: win
+        }
         Alert {
             id: alert
             anchors.fill: parent

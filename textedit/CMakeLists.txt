@@ -80,6 +80,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/Ruler.qml
         qml/FindBar.qml
         qml/Alert.qml
+        qml/LinkSheet.qml
         qml/Segments.qml
         qml/PopUp.qml
         qml/SizeField.qml

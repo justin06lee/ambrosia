@@ -58,6 +58,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.edit.selectAll() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.doc.rich; onTriggered: bar.doc.act("attach", bar.doc.attach) }
+        Platform.MenuItem { text: "Link…"; shortcut: "Ctrl+K"; enabled: bar.doc.rich; onTriggered: bar.doc.act("link", bar.doc.link) }
         Platform.MenuSeparator {}
         Menu {
             title: "Find"

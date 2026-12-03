@@ -85,7 +85,7 @@ In every app but a terminal:
 | ⌘0 | Notes, in Notes: the main window, brought forward or opened again when it was closed with notes in windows of their own | Ctrl+0 |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |
-| ⌘K | Add Link…, in Notes: the selection made a link, or the link the insertion point is in changed | Ctrl+K |
+| ⌘K | Add Link…, in Notes: the selection made a link, or the link the insertion point is in changed; Link…, in TextEdit: the same, on a Mac's Link Destination sheet | Ctrl+K |
 | ⇧⌘A | Attach File…, in Notes: pictures chosen and put in the note; Attach Files…, in TextEdit: any files put in a rich document; Show Markup Toolbar, in Preview: the drawing tools under a picture's toolbar | Ctrl+Shift+A |
 | ⌘; | Check Document Now, in TextEdit and Notes: the next misspelled word, selected | Ctrl+; |
 | ⌥⇧⌘V | Paste and Match Style, in TextEdit: the clipboard's words in the look of the text they land in | Ctrl+Alt+Shift+V |

@@ -58,8 +58,9 @@ cropped to a selection, resized, flipped, marked up (shapes, arrows, a
 sketch by hand, words: ⇧⌘A) and saved, and an inspector (⌘I) says what a
 picture or PDF is. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
-writes too, with pictures and other files in the text kept as a Mac
-keeps them (an .rtfd, which Files shows as one document); it and Notes
+writes too, with links (⌘K) and with pictures and other files in the
+text kept as a Mac keeps them (an .rtfd, which Files shows as one
+document); it and Notes
 mark misspelled words as they are typed and
 curl typed quotes. Activity Monitor lists every process on five tabs (CPU, Memory,
 Energy, Disk, Network) over a panel about the whole computer, inspects one

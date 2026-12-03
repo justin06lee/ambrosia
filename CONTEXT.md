@@ -1274,7 +1274,24 @@ package repo below), and they carry `shell/` and `session/` as they are.
     the fragment and marks the clipboard. An .rtfd is a folder to the
     system: Files shows `Format::isPackage` names as files and starts
     TextEdit itself (`App::openFile`), and `xdg-open` of one still
-    opens the folder. Fontconfig lists a family's weights as
+    opens the folder. A link (round 111) is an anchor format dressed by
+    the Editor (`Links` in `editor.cpp`): the link color and an
+    underline in the standard properties, the characters' own color and
+    underline in two of ours beside them, so `model()` gives the file
+    what a Mac's would hold and `recolor` can tell a link's blue from a
+    document color. Qt types in the format of the character before the
+    cursor, link and all: `leaveLink` (on every move of the cursor)
+    chooses the characters' own format at a link's edges, through the
+    same pending format a ⌘B with nothing selected uses, and `settle`
+    takes the link off only what inherited it (a rich paste there keeps
+    its formats). The click on a link is a MouseArea over the text that
+    refuses every other press, so the TextEdit's own selecting is
+    untouched. RTF scopes a field's formatting words to its group:
+    `rtf.mjs`'s writer puts its character state back after one.
+    AppKit's sheets can be measured without opening anyone's app: a
+    small AppKit program (`~/.cache/amb-measure/linkpanel.swift`) shows
+    a text view's panel in a window ordered behind everything and
+    prints its views' frames. Fontconfig lists a family's weights as
     families too ("Inter Black"), which `App::families` drops; an item
     property called `left` or `right` can't be declared (Item's anchor
     lines). In Dark the QTextDocument holds colors as they show

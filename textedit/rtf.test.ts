@@ -96,6 +96,8 @@ test("Word's RTF: its tables and fields are passed over, its text kept", () => {
     expect(model.paragraphs[0].runs[0]).toMatchObject({ family: "Arial", size: 14, bold: true });
     expect(model.paragraphs[1].runs.find((r: any) => r.text === "link")).toMatchObject({ underline: true, color: "#ff0000", family: "Times New Roman" });
     expect(model.paragraphs[1].runs[0]).toMatchObject({ underline: false, color: "" });
+    // The field is a link: its text leads to the address.
+    expect(model.paragraphs[1].runs.map((r: any) => r.link)).toEqual([undefined, "http://example.com", undefined]);
 });
 
 test("font names: PostScript ones come apart into family and style", () => {
@@ -163,6 +165,52 @@ test("Cocoa's attachments (TXT.rtf of an .rtfd): each a run of its own, the mark
     expect(runs[0].attachment).toBeUndefined();
     expect(Rtf.attachments(model)).toEqual(["Attachment.png"]);
     expect(Rtf.plain(model)).toBe("Before  after.\n\nEnd\n");
+});
+
+test("Cocoa's links: a field's address on each run of its text", () => {
+    const model = Rtf.parse(sample("cocoa-links"));
+    expect(model.paragraphs.map(text)).toEqual(["See the site and mail me.", "Plain end", ""]);
+    const runs = model.paragraphs[0].runs;
+    expect(runs.map((r: any) => [r.text, r.link])).toEqual([["See ", undefined], ["the site", "https://example.com/a?b=1&c=2"], [" and ", undefined],
+        ["mail", "mailto:x@example.com"], [" me", "mailto:x@example.com"], [".", undefined]]);
+    // What the field's group changed is over where it ends.
+    expect(runs[2]).toMatchObject({ color: "", underline: false, bold: false });
+    expect(runs[3]).toMatchObject({ bold: true, color: "#0000e9", underline: true });
+    expect("link" in runs[0]).toBe(false);
+    expect(Rtf.parse(Rtf.write(model))).toEqual(model);
+});
+
+test("links written as Cocoa writes them, and read back", () => {
+    const run = (text: string, more = {}) => Object.assign({ text, family: "Helvetica", size: 12, bold: false, italic: false, underline: false,
+        strike: false, color: "", background: "", script: "" }, more);
+    const paragraph = (runs: any[]) => ({ align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], list: null, runs });
+    const site = "https://example.com/a?b=1&c=2";
+    const model = { view: null, paragraphs: [
+        paragraph([run("Go to "), run("the ", { link: site }), run("site", { link: site, bold: true }), run(" now, or "),
+                   run("write", { link: "mailto:x@example.com", color: "#ff0000" }), run("here", { link: "https://example.org/" }), run(".")]),
+        paragraph([run("first", { link: site }), run(" end")]),
+    ] };
+    const rtf = Rtf.write(model);
+    // One field for a link's runs, however they differ; two links side by side are two.
+    expect(rtf).toContain(`Go to {\\field{\\*\\fldinst{HYPERLINK "${site}"}}{\\fldrslt the \\b site}} now, or `);
+    expect(rtf).toContain(`{\\field{\\*\\fldinst{HYPERLINK "mailto:x@example.com"}}{\\fldrslt \\cf2 write}}{\\field{\\*\\fldinst{HYPERLINK "https://example.org/"}}{\\fldrslt here}}.`);
+    expect(Rtf.parse(rtf).paragraphs).toEqual(model.paragraphs);
+    // An address goes in plain ASCII, without what would end its quotes or the group.
+    const odd = Rtf.write({ view: null, paragraphs: [paragraph([run("x", { link: "https://example.com/caf\u00e9 \"a\" {b}\\c?d=%20" })])] });
+    expect(odd).toContain('HYPERLINK "https://example.com/caf%C3%A9%20%22a%22%20%7Bb%7D%5Cc?d=%20"');
+    expect(Rtf.parse(odd).paragraphs[0].runs[0].link).toBe("https://example.com/caf%C3%A9%20%22a%22%20%7Bb%7D%5Cc?d=%20");
+});
+
+test("a field's address", () => {
+    expect(Rtf.linkOf('HYPERLINK "https://example.com/"')).toBe("https://example.com/");
+    expect(Rtf.linkOf('  hyperlink   "https://example.com/" \\o "A tip" \\t "_blank"')).toBe("https://example.com/");
+    expect(Rtf.linkOf("HYPERLINK https://example.com/x")).toBe("https://example.com/x");
+    // A place in the same document, and other fields, lead nowhere.
+    expect(Rtf.linkOf('HYPERLINK \\l "Chapter"')).toBe("");
+    expect(Rtf.linkOf("PAGE")).toBe("");
+    expect(Rtf.linkOf('DATE \\@ "d MMMM"')).toBe("");
+    expect(text(Rtf.parse("{\\rtf1 Page {\\field{\\*\\fldinst PAGE}{\\fldrslt 3}} of 9}").paragraphs[0])).toBe("Page 3 of 9");
+    expect(Rtf.parse("{\\rtf1 Page {\\field{\\*\\fldinst PAGE}{\\fldrslt 3}} of 9}").paragraphs[0].runs).toHaveLength(1);
 });
 
 test("attachments written as Cocoa writes them, and read back", () => {
