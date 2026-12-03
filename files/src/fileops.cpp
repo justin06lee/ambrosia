@@ -634,6 +634,64 @@ int FileOps::rotateLeft(const QList<QUrl> &urls)
     return id;
 }
 
+int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int longest)
+{
+    if (!pictures(urls) || (format != QLatin1String("jpeg") && format != QLatin1String("png")))
+        return -1;
+    const int id = ++m_next;
+    (void)QtConcurrent::run([this, id, urls, format, longest] {
+        QList<QUrl> made;
+        QString why;
+        for (const QUrl &url : urls) {
+            const QFileInfo from(url.toLocalFile());
+            QImageReader reader(from.filePath());
+            reader.setAutoTransform(true);
+            QImage picture = reader.read();
+            if (picture.isNull()) {
+                why = QStringLiteral("“%1”: %2").arg(from.fileName(), reader.errorString());
+                break;
+            }
+            if (longest > 0 && qMax(picture.width(), picture.height()) > longest)
+                picture = picture.scaled(longest, longest, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            // A JPEG has nothing to see through: what was clear is white.
+            if (format == QLatin1String("jpeg") && picture.hasAlphaChannel()) {
+                QImage flat(picture.size(), QImage::Format_RGB32);
+                flat.setDotsPerMeterX(picture.dotsPerMeterX());
+                flat.setDotsPerMeterY(picture.dotsPerMeterY());
+                flat.fill(Qt::white);
+                QPainter painter(&flat);
+                painter.drawImage(0, 0, picture);
+                painter.end();
+                picture = flat;
+            }
+            const QDir dir(from.absolutePath());
+            const QString stem = from.completeBaseName();
+            QString name = stem + u'.' + format;
+            for (int n = 2; dir.exists(name); ++n)
+                name = QStringLiteral("%1 %2.%3").arg(stem).arg(n).arg(format);
+            const QString to = dir.filePath(name);
+            // Under a hidden name until it is whole.
+            const QString making = dir.filePath(u'.' + name + QStringLiteral(".making"));
+            QImageWriter writer(making, format.toLatin1());
+            if (format == QLatin1String("jpeg"))
+                writer.setQuality(85);
+            if (!writer.write(picture) || std::rename(QFile::encodeName(making).constData(), QFile::encodeName(to).constData()) != 0) {
+                why = QStringLiteral("“%1”: %2").arg(name, writer.errorString());
+                QFile::remove(making);
+                break;
+            }
+            made.append(QUrl::fromLocalFile(to));
+        }
+        const bool ok = why.isEmpty();
+        QMetaObject::invokeMethod(this, [this, id, made, ok, why] {
+            if (!ok)
+                alert(made.isEmpty() ? QStringLiteral("The picture couldn’t be converted.") : QStringLiteral("Some pictures couldn’t be converted."), why);
+            Q_EMIT finished(id, made, ok);
+        }, Qt::QueuedConnection);
+    });
+    return id;
+}
+
 int FileOps::createPdf(const QList<QUrl> &urls)
 {
     if (!pictures(urls))
