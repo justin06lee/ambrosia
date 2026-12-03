@@ -44,13 +44,14 @@ Rectangle {
         visible: key.glyph === ""
         anchors.centerIn: parent
         // The signs sit a little low in the font for a circle.
-        anchors.verticalCenterOffset: key.kind === "operator" ? -1.5 : 0
+        anchors.verticalCenterOffset: key.kind === "operator" && key.textSize === 0 ? -1.5 : 0
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
         color: key.usable ? "white" : "#7d7c7c"
         font.family: Theme.uiFont
         font.pixelSize: key.textSize > 0 ? key.textSize : key.kind === "operator" ? 27 : key.kind === "science" ? 16 : key.label.length > 1 ? 17 : 21
-        font.weight: key.kind === "operator" ? 400 : 500
+        // (A word on an operator's key, RPN Mode's "enter", is set as the others' are.)
+        font.weight: key.kind === "operator" && key.textSize === 0 ? 400 : 500
         renderType: Text.NativeRendering
     }
 

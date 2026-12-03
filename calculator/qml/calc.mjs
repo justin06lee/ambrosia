@@ -56,12 +56,12 @@ function valueOf(token) {
 }
 
 // Doubles, held to fifteen figures: 0.1 + 0.2 is 0.3.
-function tidy(x) {
+export function tidy(x) {
     return Number.isFinite(x) ? Number(x.toPrecision(most)) : x;
 }
 
 // x! for whole numbers, the gamma function between them.
-function factorial(x) {
+export function factorial(x) {
     if (x < 0 && Number.isInteger(x))
         return NaN;
     if (Number.isInteger(x)) {
@@ -86,13 +86,13 @@ function factorial(x) {
 }
 
 // The yth root of x: a negative number has its odd roots.
-function rootOf(x, y) {
+export function rootOf(x, y) {
     if (x < 0 && Number.isInteger(y) && Math.abs(y) % 2 === 1)
         return -Math.pow(-x, 1 / y);
     return Math.pow(x, 1 / y);
 }
 
-function applied(name, x, radians) {
+export function applied(name, x, radians) {
     const inward = (angle) => radians ? angle : angle * Math.PI / 180;
     const outward = (angle) => radians ? angle : angle * 180 / Math.PI;
     // In degrees the quarter turns come out exact.
