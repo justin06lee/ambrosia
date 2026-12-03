@@ -245,6 +245,8 @@ void ItemInfo::read(bool recount)
             m_preview = QStringLiteral("text");
             file.seek(0);
             m_text = QString::fromUtf8(file.read(128 * 1024));
+        } else if (readable && Thumbnailer::isDocument(m_name)) {
+            m_preview = QStringLiteral("page");
         }
         if (const KService::Ptr app = KApplicationTrader::preferredService(mime.name())) {
             m_appName = app->name();

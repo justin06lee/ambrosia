@@ -1397,7 +1397,13 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `~/.cache/amb-measure/thumbs-run.sh` (the dev build's
     `--bench-thumbs DIR` with `AMBROSIA_THUMBS_OUT=DIR`, files in
     `DIR/Kinds`) and `sheet.sh OUT H IMG…` to set pictures side by
-    side with ffmpeg.
+    side with ffmpeg. Quick Look shows an office document's page
+    (`ItemInfo::preview` "page"): a Quick Look window whose size changes
+    in the moment it first appears keeps the old size (the compositor's
+    answer to the first size comes after), so the panel waits for the
+    page before it shows (`waiting` counts an Image not asked yet,
+    status Null, too); and `page` is an item's id in that file, which a
+    property of that name would lose to.
   - **Activity Monitor** (`activity-monitor/`, 2026-11-27) is one window
     and an inspector per process, one process (`org.ambrosia.activitymonitor`
     on the bus). The `Sampler` (C++) only reads the kernel and counts;
