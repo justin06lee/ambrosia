@@ -15,29 +15,41 @@ export XDG_CONFIG_DIRS="/etc/xdg/ambrosia:${XDG_CONFIG_DIRS:-/etc/xdg}"
 # the apps' own; made again at every login, so it follows the app's entry as
 # the app is updated, and goes when the app does. A copy that hasn't changed
 # is left alone, so KDE doesn't rebuild its list of apps for nothing.
+# The copy claims no key with Ctrl+Alt in it to be opened by (Konsole's
+# Ctrl+Alt+T): on the session's keyboard that is Option-Command, which is an
+# app's own (Notes' Table), and a Mac opens Terminal by no key.
 data_dirs=${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
 names=${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/xdg
 rm -rf "$names/next"
-mkdir -p "$names/applications" "$names/next"
+# (kglobalaccel reads an app's keys from its entry among the applications
+# and from one of the same name in a folder of its own: both are copied.)
+for kind in applications kglobalaccel; do
+  mkdir -p "$names/$kind" "$names/next/$kind"
+done
 while read -r id name; do
   case $id in '' | '#'*) continue ;; esac
-  for dir in $(printf '%s' "$data_dirs" | tr ':' ' '); do
-    [ -r "$dir/applications/$id.desktop" ] || continue
-    # The name in the entry's own group; an action's name is its own.
-    awk -v name="$name" '
-      /^\[/ { main = ($0 == "[Desktop Entry]") }
-      main && /^Name\[/ { next }
-      main && /^Name=/ { print "Name=" name; next }
-      { print }' "$dir/applications/$id.desktop" > "$names/next/$id.desktop"
-    break
+  for kind in applications kglobalaccel; do
+    for dir in $(printf '%s' "$data_dirs" | tr ':' ' '); do
+      [ -r "$dir/$kind/$id.desktop" ] || continue
+      # The name in the entry's own group; an action's name is its own.
+      awk -v name="$name" '
+        /^\[/ { main = ($0 == "[Desktop Entry]") }
+        main && /^Name\[/ { next }
+        main && /^Name=/ { print "Name=" name; next }
+        main && /^X-KDE-Shortcuts=/ && /Ctrl\+Alt\+/ { next }
+        { print }' "$dir/$kind/$id.desktop" > "$names/next/$kind/$id.desktop"
+      break
+    done
   done
 done < /usr/share/ambrosia/mac-names
-for old in "$names"/applications/*.desktop; do
-  [ -e "$old" ] && [ ! -e "$names/next/${old##*/}" ] && rm -f "$old"
-done
-for new in "$names"/next/*.desktop; do
-  [ -e "$new" ] || continue
-  cmp -s "$new" "$names/applications/${new##*/}" || mv -f "$new" "$names/applications/${new##*/}"
+for kind in applications kglobalaccel; do
+  for old in "$names/$kind"/*.desktop; do
+    [ -e "$old" ] && [ ! -e "$names/next/$kind/${old##*/}" ] && rm -f "$old"
+  done
+  for new in "$names/next/$kind"/*.desktop; do
+    [ -e "$new" ] || continue
+    cmp -s "$new" "$names/$kind/${new##*/}" || mv -f "$new" "$names/$kind/${new##*/}"
+  done
 done
 rm -rf "$names/next"
 export XDG_DATA_DIRS="$names:$data_dirs"

@@ -35,7 +35,8 @@ Platform.MenuBar {
         property string kind
         checkable: true
         checked: bar.notes.currentKind === kind
-        enabled: bar.can
+        // (A table's cell is body text.)
+        enabled: bar.can && !bar.notes.inTable
         onTriggered: bar.notes.act(kind, () => bar.notes.format(kind, false))
     }
 
@@ -132,6 +133,9 @@ Platform.MenuBar {
             enabled: bar.can
             onTriggered: bar.notes.act("quote", () => bar.notes.format("quote", false))
         }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Table"; shortcut: "Ctrl+Alt+T"; enabled: bar.can && !bar.notes.inTable; onTriggered: bar.notes.act("table", () => bar.notes.table("insert")) }
+        Platform.MenuItem { text: "Convert to Text"; enabled: bar.can && bar.notes.inTable; onTriggered: bar.notes.table("text") }
         Platform.MenuSeparator {}
         Menu {
             title: "Font"

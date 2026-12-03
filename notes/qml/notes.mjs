@@ -12,6 +12,12 @@
 // A run that is a link has `link` too (where it goes); a picture is a run
 // of one character (`pictureChar`) with `picture`: its file's name in the
 // store's attachments. A run that is neither has neither key.
+//
+// A table is its cells, one paragraph each (body text, a line break where
+// the cell has more than one line), row by row: each has `table` (which of
+// the note's tables it is in: 1, 2, …), `row` and `column` (from 0). In
+// the file it is a table as Markdown writes one, the first row over the
+// rule.
 
 export const kinds = ["title", "heading", "subheading", "body", "mono", "bullet", "dash", "number", "check"];
 export const deepest = 8;
@@ -361,6 +367,76 @@ function inlineIn(source) {
     return runs;
 }
 
+// A cell as a table's row holds it: every bar in it behind a backslash.
+function cellOut(runs) {
+    const text = inlineOut(runs || []);
+    let out = "";
+    for (let at = 0; at < text.length; ++at) {
+        if (text[at] === "\\" && at + 1 < text.length) {
+            out += text[at] + text[at + 1];
+            ++at;
+        } else {
+            out += text[at] === "|" ? "\\|" : text[at];
+        }
+    }
+    return out;
+}
+
+// A row's cells as they were written, or nothing when the line is no row:
+// between bars, a bar behind a backslash being the cell's own.
+function rowCells(line) {
+    // (Not `.`: a cell's line break is a line's end to it.)
+    if (!/^\|[\s\S]*\|[ \t]*$/.test(line) || /^\|[ \t]*$/.test(line))
+        return null;
+    const cells = [];
+    let cell = "";
+    const inner = line.replace(/[ \t]+$/, "");
+    for (let at = 1; at < inner.length; ++at) {
+        const c = inner[at];
+        if (c === "\\" && at + 1 < inner.length) {
+            cell += inner[at + 1] === "|" ? "|" : c + inner[at + 1];
+            ++at;
+        } else if (c === "|") {
+            cells.push(cell.trim());
+            cell = "";
+        } else {
+            cell += c;
+        }
+    }
+    // (A backslash was the line's last bar's: the line doesn't end a row.)
+    return cell === "" ? cells : null;
+}
+
+function isRule(line) {
+    return /^\|([ \t]*:?-+:?[ \t]*\|)+[ \t]*$/.test(line);
+}
+
+// The lines of the table that begins a run of cells at `at`, and where
+// the run ends.
+function tableOut(paragraphs, at) {
+    const which = paragraphs[at].table;
+    let end = at, rows = 0, columns = 0;
+    for (; end < paragraphs.length && paragraphs[end].table === which; ++end) {
+        rows = Math.max(rows, (paragraphs[end].row || 0) + 1);
+        columns = Math.max(columns, (paragraphs[end].column || 0) + 1);
+    }
+    const grid = [];
+    for (let row = 0; row < rows; ++row)
+        grid.push(new Array(columns).fill(""));
+    for (let k = at; k < end; ++k) {
+        const row = paragraphs[k].row || 0, column = paragraphs[k].column || 0;
+        const text = cellOut(paragraphs[k].runs);
+        grid[row][column] = grid[row][column] === "" ? text : grid[row][column] + "\u2028" + text;
+    }
+    const lines = [];
+    for (let row = 0; row < rows; ++row) {
+        lines.push("| " + grid[row].join(" | ") + " |");
+        if (row === 0)
+            lines.push("|" + " --- |".repeat(columns));
+    }
+    return { lines: lines, end: end };
+}
+
 // Some of a paragraph's text is bold, italic, underlined or struck, or a
 // link, or a picture.
 function marked(para) {
@@ -389,6 +465,14 @@ export function serialize(note) {
     for (let at = 0; at < paragraphs.length; ++at) {
         const para = paragraphs[at];
         const quote = para.quote ? "> " : "";
+        if (para.table > 0) {
+            const made = tableOut(paragraphs, at);
+            for (const line of made.lines)
+                lines.push(line);
+            at = made.end - 1;
+            numbers = [];
+            continue;
+        }
         if (para.kind === "mono" && marked(para)) {
             // Marks mean nothing between fences: a marked one is a line of
             // its own, in the tags Markdown still reads marks inside.
@@ -436,7 +520,8 @@ export function serialize(note) {
             else if (para.kind === "subheading")
                 mark = "### ";
             else
-                text = text.replace(/^([\t ]*)([-+] |[-+]$|#{1,6} |> |>$|```)/, "$1\\$2").replace(/^([\t ]*\d+)([.)] |[.)]$)/, "$1\\$2").replace(/^<code>/, "\\<code>");
+                text = text.replace(/^([\t ]*)([-+] |[-+]$|#{1,6} |> |>$|```)/, "$1\\$2").replace(/^([\t ]*\d+)([.)] |[.)]$)/, "$1\\$2").replace(/^<code>/, "\\<code>")
+                    .replace(/^\|/, "\\|");
         }
         lines.push(quote + "\t".repeat(level) + mark + text);
     }
@@ -527,8 +612,34 @@ export function parse(text, stamp) {
             at = end + 1;
         }
     }
+    let tables = 0;
     for (; at < lines.length; ++at) {
         const line = lines[at];
+        // A row of cells over a rule: a table, to the last row after it.
+        const head = at + 1 < lines.length && isRule(lines[at + 1]) ? rowCells(line) : null;
+        if (head !== null) {
+            const rows = [head];
+            let end = at + 2;
+            for (; end < lines.length; ++end) {
+                const cells = rowCells(lines[end]);
+                if (cells === null)
+                    break;
+                rows.push(cells);
+            }
+            let columns = rowCells(lines[at + 1]).length;
+            for (const cells of rows)
+                columns = Math.max(columns, cells.length);
+            ++tables;
+            for (let row = 0; row < rows.length; ++row) {
+                for (let column = 0; column < columns; ++column) {
+                    const made = paragraph("body", "", { table: tables, row: row, column: column });
+                    made.runs = inlineIn(rows[row][column] || "");
+                    note.paragraphs.push(made);
+                }
+            }
+            at = end - 1;
+            continue;
+        }
         const quoted = line === ">" || line.startsWith("> ");
         const bare = quoted ? line.slice(line === ">" ? 1 : 2) : line;
         const fence = /^(`{3,})[^`]*$/.exec(bare);

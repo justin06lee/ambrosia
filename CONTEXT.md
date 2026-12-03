@@ -1451,7 +1451,30 @@ package repo below), and they carry `shell/` and `session/` as they are.
     the TextEdit's insertion point without a signal: `NotesWindow.paste`
     and `addPictures` call `pane.reveal(true)` themselves, and a note
     just shown stays at its top (`NotePane.fresh`) until a key or a
-    click. Not done: tables, other kinds of attachment.
+    click. Not done: other kinds of attachment.
+    **Tables** (round 108): a table is a `QTextTable` of the note's
+    document, as wide as the note with columns alike
+    (`Editor::tableShape`), every cell one paragraph of body text; in
+    notes.mjs a cell is a paragraph with `table` (1, 2, … in the note),
+    `row`, `column`, and the file holds Markdown's table (first row over
+    the rule; a bar in a cell behind a backslash). Qt draws nothing of
+    it: `Editor.tables` gives each cell's first and last place and
+    `NotePane.gridOf` asks the TextEdit where those are
+    (`positionToRectangle`), as the marks are placed; `Editor.cells` is
+    the cell the cursor is in or the rectangle of cells selected
+    (`chosen()`: a `QTextCursor` from the selection's ends says
+    `selectedTableCells`). Among cells the TextEdit's own selection runs
+    from the first to the last in reading order, so while `cells.range`
+    its `selectionColor` and `selectedTextColor` are transparent (Qt
+    draws selected text a second time over the first: with the
+    highlight hidden it looked bold) and the pane draws the rectangle.
+    Qt keeps a paragraph before a table and one after it, always; a
+    table taken out joins the two, so `removeTable` parts them again.
+    Every deed on a table answers `{ start, end }` and `NotePane.go`
+    moves the TextEdit's selection there; after anything the Editor puts
+    in by its own cursor the caret is drawn stale until
+    `NotePane.redraw` nudges it. Not done: a column's width, moving rows
+    and columns by their handles, a paste of cells over cells.
     **A note in a window of its own** (round 101, `NoteWindow.qml`):
     the main window (`NotesWindow`) stays the one keeper of `rows` and
     the one writer to the Store, shown or closed; a note window has its
@@ -1490,7 +1513,17 @@ package repo below), and they carry `shell/` and `session/` as they are.
     only `Name` changed into `~/.cache/ambrosia/xdg/applications`, first
     in the session's `XDG_DATA_DIRS`, so it follows the app's entry and
     goes when the app does; unchanged copies are left alone (no ksycoca
-    rebuild).
+    rebuild). Since round 108 the copy also drops a launch key with
+    Ctrl+Alt in it (Konsole's Ctrl+Alt+T, which is ⌥⌘T on the session's
+    keyboard and Notes' Table), and a second copy goes to
+    `…/xdg/kglobalaccel`: kglobalaccel (inside KWin) reads an app's keys
+    from `/usr/share/kglobalaccel/<id>.desktop` as well as from the
+    applications' entry, the first of a name in `XDG_DATA_DIRS` winning,
+    and its own `kglobalshortcutsrc` is read without the config cascade
+    (a file in `/etc/xdg/ambrosia` would do nothing). The key is free
+    from the next login. ⌥⌘ with an arrow is passed to apps as
+    Ctrl+Alt+arrow (`packaging/keyd/command-option`); without keyd,
+    Super+Alt+arrows are KWin's own (the window beside this one).
     The frame drops an app's own name from the end of a title
     (`title()` in `decoration/src/decoration.cpp`).
   - **Archive Utility is Files** (round 54, `files/src/expand.cpp`):

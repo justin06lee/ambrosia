@@ -76,6 +76,9 @@ In every app but a terminal:
 | ⌘1 ⌘2 ⌘3 | Continuous Scroll, Single Page, Two Pages, in Preview with a PDF | Ctrl+1, Ctrl+2, Ctrl+3 |
 | ⌘1 ⌘2 ⌘3 | Basic, Scientific, Programmer, in Calculator | Ctrl+1, Ctrl+2, Ctrl+3 |
 | ⌥⌘C | Convert, in Calculator | Ctrl+Alt+C |
+| ⌥⌘T | a table, in Notes (Terminal's stand-in no longer opens by it: `session/startambrosia` drops Konsole's Ctrl+Alt+T from the session's copy of its entries) | Ctrl+Alt+T |
+| ⌥⌘↑ ⌥⌘↓ ⌥⌘← ⌥⌘→ | in a table of Notes: a row over or under the cursor's, a column before or after it. Passed to every app as Ctrl+Alt with the arrow (keyd's ⌥⌘ layer names them; without it they were ⌘'s line ends or ⌥'s words) | Ctrl+Alt+↑ ↓ ← → (with the Linux-first keyboard Super+Alt+arrows are KWin's window switching, so there it is Ctrl+Alt) |
+| Tab, ⇧Tab, Return, ⌥Return | in a table of Notes: the next cell, the one before, the one below (a new row after the last; out of the table from an empty last row), a new line in the cell | the same keys |
 | ⌘R | RPN Mode, in Calculator | Ctrl+R |
 | ⌃⌘S | Show History, in Calculator (as Files' sidebar: keyd's ⌃⌘ layer names it) | Meta+Ctrl+S |
 | ⌘0 | Notes, in Notes: the main window, brought forward or opened again when it was closed with notes in windows of their own | Ctrl+0 |

@@ -3,3 +3,9 @@
 esc = C-M-A-esc
 # ⌥⌘H hides every app but the one in front (the same KWin effect as ⌘H).
 h = C-M-A-S-h
+# ⌥⌘ with an arrow is the app's (Notes: a row over or under, a column before
+# or after in a table), not ⌘'s line ends nor ⌥'s words.
+up = C-A-up
+down = C-A-down
+left = C-A-left
+right = C-A-right

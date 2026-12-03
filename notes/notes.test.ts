@@ -317,3 +317,56 @@ describe("folders", () => {
         expect(e).toMatchObject({ folder: "Work", id: "x", title: "Trip", snippet: "Pack BAGS", pinned: true, plain: "trip\npack bags" });
     });
 });
+
+describe("tables", () => {
+    const cell = (table: number, row: number, column: number, runs: object[] | string) => para("body", runs, { table, row, column });
+    test("a table is its cells in the note and Markdown's table in the file", () => {
+        const text = Notes.serialize(note([
+            para("title", "Prices"),
+            cell(1, 0, 0, "Soup"), cell(1, 0, 1, [run("3", { bold: true })]),
+            cell(1, 1, 0, "Bread"), cell(1, 1, 1, ""),
+            para("body", "after"),
+        ]));
+        expect(body(text)).toBe(["# Prices", "| Soup | **3** |", "| --- | --- |", "| Bread |  |", "after", ""].join("\n"));
+    });
+    test("it reads back the same, and a second table is the note's second", () => {
+        const written = note([
+            para("body", ""),
+            cell(1, 0, 0, "a"), cell(1, 0, 1, "b"), cell(1, 0, 2, "c"),
+            cell(1, 1, 0, [run("link", { link: "https://example.com/a" })]), cell(1, 1, 1, "two lines"), cell(1, 1, 2, ""),
+            para("body", ""),
+            cell(2, 0, 0, "alone"),
+            para("body", ""),
+        ]);
+        expect(there(written).paragraphs).toEqual(written.paragraphs);
+    });
+    test("a bar in a cell stays the cell's, a backslash before one too", () => {
+        const written = note([
+            cell(1, 0, 0, "a | b"), cell(1, 0, 1, "c \\| d"),
+            cell(1, 1, 0, "ends with \\"), cell(1, 1, 1, [run("x|y", { link: "https://example.com/?a|b" })]),
+        ]);
+        expect(body(Notes.serialize(written)).split("\n")[0]).toBe("| a \\| b | c \\\\\\| d |");
+        expect(there(written).paragraphs).toEqual(written.paragraphs);
+    });
+    test("a paragraph that looks like a row is no table", () => {
+        const written = note([para("body", "| a | b |"), para("body", "| --- | --- |"), para("body", "| c | d |")]);
+        expect(body(Notes.serialize(written)).split("\n")[0]).toBe("\\| a | b |");
+        expect(there(written).paragraphs).toEqual(written.paragraphs);
+    });
+    test("a table written by other hands: uneven rows are filled, the rule's colons passed over", () => {
+        const read = Notes.parse(["| a | b |", "|:--|--:|:-:|", "| c |", "| d | e | f | g |", "not a row |"].join("\n"), 0);
+        const cells = read.paragraphs.filter((p: { table?: number }) => p.table === 1);
+        expect(cells.length).toBe(12);
+        expect(cells.map((p: object) => Notes.textOf(p)).join(",")).toBe("a,b,,,c,,,,d,e,f,g");
+        expect(cells[11]).toMatchObject({ row: 2, column: 3, kind: "body" });
+        expect(Notes.textOf(read.paragraphs[12])).toBe("not a row |");
+        // A row with no rule under it is words.
+        expect(Notes.parse("| a | b |\nnext", 0).paragraphs[0].table).toBeUndefined();
+    });
+    test("cells left out of a table are written empty; the list's words come from the cells", () => {
+        const written = note([cell(1, 0, 0, "Name"), cell(1, 1, 1, "late")]);
+        expect(body(Notes.serialize(written))).toBe(["| Name |  |", "| --- | --- |", "|  | late |", ""].join("\n"));
+        expect(Notes.titleOf(written)).toBe("Name");
+        expect(Notes.snippetOf(written)).toBe("late");
+    });
+});

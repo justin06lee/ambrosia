@@ -70,7 +70,9 @@ erases a volume or a whole disk, renames a volume, makes a blank disk image
 (⌘N), opens disk images and encrypted volumes.
 Notes keeps notes in folders: titles and headings, lists and checklists,
 links (⌘K, or a web address as it is typed) and pictures (pasted, dragged
-in or attached), pinned notes, search, find and replace, Recently Deleted;
+in or attached), tables (⌥⌘T; Tab and Return among the cells, rows and
+columns by their handles), pinned notes, search, find and replace,
+Recently Deleted;
 two clicks on a note open it in a window of its own; each note is a
 Markdown file, and one changed by another program shows at once.
 TextEdit, Notes and Preview save and export on a small Save sheet over the

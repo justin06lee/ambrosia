@@ -35,6 +35,7 @@ Window {
     readonly property bool currentQuote: open !== null && hands.quote
     readonly property bool currentChecked: open !== null && hands.checked
     readonly property string currentLink: open !== null ? hands.link : ""
+    readonly property bool inTable: open !== null && hands.inTable
     readonly property double shownDate: open === null ? 0 : Prefs.sortBy === "created" ? open.created : open.modified
     readonly property bool sidebarShown: main.sidebarShown
     readonly property bool mainShown: main.visible
@@ -158,6 +159,7 @@ Window {
     function exportPdf() { deeds.exportPdf(); }
     function printOut() { deeds.printOut(); }
     function addLink() { deeds.addLink(); }
+    function table(what) { deeds.table(what); }
     function removeLink(found) { deeds.removeLink(found); }
     function attach() { deeds.attach(); }
     function addPictures(files) { deeds.addPictures(files); }
@@ -309,8 +311,8 @@ Window {
             y: Look.lightsY
             window: win
         }
-        // The Format group, as in the main window's bar: the Format menu
-        // and Checklist.
+        // The Format group, as in the main window's bar: the Format menu,
+        // Checklist and Table.
         Capsule {
             id: group
             x: Look.lightsX + 3 * Look.lightPitch + 4
@@ -352,6 +354,16 @@ Window {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Checklist"
                 onClicked: win.format("check")
+            }
+            ToolButton {
+                width: Look.groupCell
+                window: win
+                glyph: "table"
+                glyphSize: 23.5
+                usable: win.editable && !win.inTable
+                Accessible.role: Accessible.Button
+                Accessible.name: "Table"
+                onClicked: win.table("insert")
             }
         }
         Capsule {

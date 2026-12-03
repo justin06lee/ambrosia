@@ -9,8 +9,13 @@ import "notes.mjs" as Logic
 // The TextEdit shows the document; the window's Editor (`hands`) keeps it a
 // note and says where the marks go, which are drawn here beside the text:
 // a list's bullets, dashes and numbers, a checklist's rings (a click ticks
-// one) and the bar beside quoted paragraphs. While the window is finding,
-// the Find bar stands over it.
+// one) and the bar beside quoted paragraphs. A table's lines are drawn
+// here too, from where the Editor says its cells are: a rounded box, a
+// hairline between rows and columns, Notes' yellow round the cell being
+// typed in (or the cells selected), and a handle over its column and
+// beside its row, which selects the column or the row and then opens a
+// menu for adding and deleting. While the window is finding, the Find bar
+// stands over it.
 Item {
     id: pane
 
@@ -48,6 +53,78 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Look.noteFill
+    }
+
+    // Where a table's lines are, in the note's scrolled sheet: the left of
+    // each column and the table's right, the top of each row and the
+    // table's foot.
+    function gridOf(table) {
+        const pad = Look.cellPad, cells = table.cells, columns = table.columns, rows = table.rows;
+        const xs = [], ys = [];
+        for (let c = 0; c < columns; ++c)
+            xs.push(Math.round(edit.x + edit.positionToRectangle(cells[2 * c]).x - pad));
+        xs.push(Math.round(edit.x + edit.width - edit.rightPadding));
+        for (let r = 0; r < rows; ++r)
+            ys.push(Math.round(edit.y + edit.positionToRectangle(cells[2 * r * columns]).y - pad));
+        let foot = 0;
+        for (let c = 0; c < columns; ++c) {
+            const at = edit.positionToRectangle(cells[2 * ((rows - 1) * columns + c) + 1]);
+            foot = Math.max(foot, edit.y + at.y + at.height + pad);
+        }
+        ys.push(Math.round(foot));
+        return { xs: xs, ys: ys };
+    }
+    // The selection where a deed of the Editor's says it goes.
+    function go(to) {
+        if (to.start === undefined)
+            return;
+        if (to.start !== to.end)
+            edit.select(to.start, to.end);
+        else if (edit.cursorPosition !== to.start || edit.selectionStart !== edit.selectionEnd)
+            edit.cursorPosition = to.start;
+        else
+            redraw();
+        reveal(true);
+    }
+    // The insertion point drawn where it is. (What the Editor puts in
+    // moves it without the TextEdit hearing: its caret stays where the
+    // text was while it was being put in.)
+    function redraw() {
+        if (edit.selectionStart !== edit.selectionEnd)
+            return;
+        const at = edit.cursorPosition;
+        picking = true;
+        edit.cursorPosition = at > 0 ? at - 1 : at + 1;
+        edit.cursorPosition = at;
+        picking = false;
+    }
+    // The cursor's column or row selected whole, by its handle ("column",
+    // "row"; "" once the selection is another).
+    property string picked: ""
+    property bool picking: false
+    // One of the note's own menus is open (the window's keys are with it:
+    // what is selected among the cells stays drawn).
+    property int menuShown: 0
+    function pick(what) {
+        const at = hands.cells;
+        const table = at.table !== undefined ? hands.tables[at.table] : undefined;
+        if (!table)
+            return;
+        const cells = table.cells, n = table.columns;
+        picking = true;
+        edit.forceActiveFocus();
+        if (what === "column")
+            edit.select(cells[2 * at.column], cells[2 * ((table.rows - 1) * n + at.column + at.columns - 1) + 1]);
+        else
+            edit.select(cells[2 * at.row * n], cells[2 * ((at.row + at.rows - 1) * n + n - 1) + 1]);
+        picked = what;
+        picking = false;
+    }
+    Connections {
+        target: edit
+        function onSelectionStartChanged() { if (!pane.picking) pane.picked = ""; }
+        function onSelectionEndChanged() { if (!pane.picking) pane.picked = ""; }
+        function onCursorPositionChanged() { if (!pane.picking) pane.picked = ""; }
     }
 
     // The character under a point of the text, or -1 where there is none
@@ -176,8 +253,10 @@ Item {
             wrapMode: TextEdit.Wrap
             tabStopDistance: 28
             color: Look.noteText
-            selectionColor: pane.front ? Look.selection : Look.selectionInactive
-            selectedTextColor: Look.noteText
+            // (Cells selected are a rectangle of them, drawn below: the
+            // TextEdit's own would run from the first to the last.)
+            selectionColor: pane.hands.cells.range === true ? "transparent" : pane.front ? Look.selection : Look.selectionInactive
+            selectedTextColor: pane.hands.cells.range === true ? "transparent" : Look.noteText
             selectByMouse: true
             persistentSelection: true
             readOnly: !pane.window.editable
@@ -209,6 +288,14 @@ Item {
                 }
                 const command = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
                 const bare = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+                // ⌥Return: a new line that ends no paragraph (in a cell,
+                // where Return goes to the next row).
+                if (!command && (event.modifiers & Qt.AltModifier) && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    if (!edit.readOnly)
+                        pane.hands.lineBreak();
+                    event.accepted = true;
+                    return;
+                }
                 // The clipboard is the Editor's: paragraphs whole between
                 // notes, text alone from anywhere else.
                 if (command && !(event.modifiers & (Qt.AltModifier | Qt.ShiftModifier))) {
@@ -230,6 +317,14 @@ Item {
                     return;
                 if (event.text !== "")
                     pane.hands.keyed();
+                // Among a table's cells: Tab to the next, ⇧Tab back,
+                // Return down.
+                if (pane.hands.inTable && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab
+                        || ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier)))) {
+                    pane.go(pane.hands.tableKey(event.key === Qt.Key_Tab ? "tab" : event.key === Qt.Key_Backtab ? "backtab" : "return"));
+                    event.accepted = true;
+                    return;
+                }
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier))
                     event.accepted = pane.hands.returnKey();
                 else if (event.key === Qt.Key_Tab)
@@ -263,6 +358,73 @@ Item {
                         Rectangle { width: 2; height: 2; radius: 1; color: Look.dark ? "#ff453a" : "#ff3b30" }
                     }
                 }
+            }
+        }
+
+        // The tables' lines.
+        Repeater {
+            model: pane.hands.tables
+
+            Item {
+                id: grid
+                required property var modelData
+                readonly property var lines: pane.laid >= 0 ? pane.gridOf(modelData) : ({ xs: [0, 0], ys: [0, 0] })
+                x: lines.xs[0]
+                y: lines.ys[0]
+                width: lines.xs[lines.xs.length - 1] - x
+                height: lines.ys[lines.ys.length - 1] - y
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Look.tableRadius
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Look.tableLine
+                }
+                Repeater {
+                    model: Math.max(0, grid.modelData.columns - 1)
+                    Rectangle {
+                        required property int index
+                        x: (grid.lines.xs[index + 1] ?? 0) - grid.x
+                        y: 1
+                        width: 1
+                        height: grid.height - 2
+                        color: Look.tableLine
+                    }
+                }
+                Repeater {
+                    model: Math.max(0, grid.modelData.rows - 1)
+                    Rectangle {
+                        required property int index
+                        x: 1
+                        y: (grid.lines.ys[index + 1] ?? 0) - grid.y
+                        width: grid.width - 2
+                        height: 1
+                        color: Look.tableLine
+                    }
+                }
+            }
+        }
+        // The cell being typed in, or the cells selected: Notes' yellow
+        // round them (and over them, faintly, when they are more than a
+        // cell's text).
+        Item {
+            id: chosenCells
+            readonly property var at: pane.hands.cells
+            readonly property var table: at.table !== undefined && at.table < pane.hands.tables.length ? pane.hands.tables[at.table] : null
+            readonly property var lines: table !== null && pane.laid >= 0 ? pane.gridOf(table) : null
+            readonly property bool shown: lines !== null && at.row + at.rows < lines.ys.length && at.column + at.columns < lines.xs.length
+            visible: shown && (edit.activeFocus || pane.menuShown > 0)
+            x: shown ? lines.xs[at.column] : 0
+            y: shown ? lines.ys[at.row] : 0
+            width: shown ? lines.xs[at.column + at.columns] - x + (at.column + at.columns === table.columns ? 0 : 1) : 0
+            height: shown ? lines.ys[at.row + at.rows] - y + (at.row + at.rows === table.rows ? 0 : 1) : 0
+            Rectangle {
+                anchors.fill: parent
+                radius: 2
+                color: chosenCells.at.range === true ? Look.cellChosen : "transparent"
+                border.width: 2
+                border.color: Look.tint
             }
         }
 
@@ -354,9 +516,92 @@ Item {
                 context.at = found.wrong ? found.start : 0;
                 context.length = found.wrong ? found.length : 0;
                 context.guesses = found.wrong ? found.guesses : [];
+                // In a table: the cell under the pointer takes the cursor,
+                // unless it is one of the cells selected.
+                const place = edit.positionAt(mouse.x, mouse.y);
+                if (pane.window.editable && pane.hands.tables.some(table => place >= table.start && place <= table.end)
+                        && (place < edit.selectionStart || place > edit.selectionEnd))
+                    edit.cursorPosition = place;
+                context.tabled = pane.window.editable && pane.hands.tables.some(table => place >= table.start && place <= table.end);
                 context.open();
             }
         }
+
+        // The handles of the table the cursor is in: one over its column,
+        // one beside its row. A click selects the column or the row; a
+        // click on a chosen one, or a right click, opens its menu.
+        component Handle: Rectangle {
+            id: handle
+            property string what
+            readonly property bool chosen: pane.picked === what
+            readonly property bool across: what === "column"
+            // (With a column chosen the rows' handle is away, and the
+            // other way round.)
+            visible: chosenCells.visible && pane.window.editable && (pane.picked === "" || chosen)
+            radius: 4
+            color: chosen ? Look.tint : Look.handleFill
+            Accessible.role: Accessible.Button
+            Accessible.name: across ? "Column selection handle" : "Row selection handle"
+            Row {
+                anchors.centerIn: parent
+                spacing: 2.5
+                rotation: handle.across ? 0 : 90
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 2.5
+                        height: 2.5
+                        radius: 1.25
+                        color: handle.chosen ? Look.handleDotsChosen : Look.handleDots
+                    }
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -2
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: Qt.ArrowCursor
+                onClicked: (mouse) => {
+                    const open = handle.chosen || mouse.button === Qt.RightButton;
+                    if (!handle.chosen)
+                        pane.pick(handle.what);
+                    if (open)
+                        (handle.across ? columnMenu : rowMenu).open();
+                }
+            }
+        }
+        Handle {
+            what: "column"
+            x: chosenCells.x
+            y: chosenCells.shown ? chosenCells.lines.ys[0] - Look.handleGap - Look.handle : 0
+            width: chosenCells.width
+            height: Look.handle
+        }
+        Handle {
+            what: "row"
+            x: chosenCells.shown ? chosenCells.lines.xs[0] - Look.handleGap - Look.handle : 0
+            y: chosenCells.y
+            width: Look.handle
+            height: chosenCells.height
+        }
+    }
+    Platform.Menu {
+        id: columnMenu
+        readonly property int count: pane.hands.cells.columns ?? 1
+        onAboutToShow: pane.menuShown += 1
+        onAboutToHide: pane.menuShown = Math.max(0, pane.menuShown - 1)
+        Platform.MenuItem { text: "Add Column Before"; onTriggered: pane.window.table("columnBefore") }
+        Platform.MenuItem { text: "Add Column After"; onTriggered: pane.window.table("columnAfter") }
+        Platform.MenuItem { text: columnMenu.count > 1 ? "Delete " + columnMenu.count + " Columns" : "Delete Column"; onTriggered: pane.window.table("deleteColumns") }
+    }
+    Platform.Menu {
+        id: rowMenu
+        readonly property int count: pane.hands.cells.rows ?? 1
+        onAboutToShow: pane.menuShown += 1
+        onAboutToHide: pane.menuShown = Math.max(0, pane.menuShown - 1)
+        Platform.MenuItem { text: "Add Row Above"; onTriggered: pane.window.table("rowAbove") }
+        Platform.MenuItem { text: "Add Row Below"; onTriggered: pane.window.table("rowBelow") }
+        Platform.MenuItem { text: rowMenu.count > 1 ? "Delete " + rowMenu.count + " Rows" : "Delete Row"; onTriggered: pane.window.table("deleteRows") }
     }
     Typing { id: typing }
     // Edit ▸ Transformations. (Not `transform`: an Item has a property
@@ -405,6 +650,8 @@ Item {
 
     Platform.Menu {
         id: context
+        onAboutToShow: pane.menuShown += 1
+        onAboutToHide: pane.menuShown = Math.max(0, pane.menuShown - 1)
         // The misspelled word it was opened on ("" for none), where, and
         // what it may have been (five at most).
         property string word: ""
@@ -416,6 +663,8 @@ Item {
         property var link: ({})
         property string picture: ""
         readonly property bool linked: link.link !== undefined
+        // It was opened in a table (of a note that can be changed).
+        property bool tabled: false
         component Guess: Platform.MenuItem {
             property int nth
             visible: context.word !== "" && nth < context.guesses.length
@@ -447,6 +696,15 @@ Item {
         Platform.MenuItem { text: "Open Attachment"; visible: context.picture !== ""; onTriggered: pane.openPicture(context.picture) }
         Platform.MenuItem { text: "Save Attachment…"; visible: context.picture !== ""; onTriggered: pane.savePicture(context.picture) }
         Platform.MenuSeparator { visible: context.picture !== "" }
+        // In a table: its rows and columns.
+        Platform.MenuItem { text: "Add Row Above"; visible: context.tabled; onTriggered: pane.window.table("rowAbove") }
+        Platform.MenuItem { text: "Add Row Below"; visible: context.tabled; onTriggered: pane.window.table("rowBelow") }
+        Platform.MenuItem { text: "Add Column Before"; visible: context.tabled; onTriggered: pane.window.table("columnBefore") }
+        Platform.MenuItem { text: "Add Column After"; visible: context.tabled; onTriggered: pane.window.table("columnAfter") }
+        Platform.MenuItem { text: rowMenu.count > 1 ? "Delete " + rowMenu.count + " Rows" : "Delete Row"; visible: context.tabled; onTriggered: pane.window.table("deleteRows") }
+        Platform.MenuItem { text: columnMenu.count > 1 ? "Delete " + columnMenu.count + " Columns" : "Delete Column"; visible: context.tabled; onTriggered: pane.window.table("deleteColumns") }
+        Platform.MenuItem { text: "Convert Table To Text"; visible: context.tabled; onTriggered: pane.window.table("text") }
+        Platform.MenuSeparator { visible: context.tabled }
         Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
         Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
         Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.window.paste() }

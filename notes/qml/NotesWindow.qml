@@ -75,6 +75,7 @@ Window {
     readonly property bool currentQuote: open !== null && hands.quote
     readonly property bool currentChecked: open !== null && hands.checked
     readonly property string currentLink: open !== null ? hands.link : ""
+    readonly property bool inTable: open !== null && hands.inTable
     // The date over the note: when it was changed, or made if the list is
     // in that order.
     readonly property double shownDate: open === null ? 0 : Prefs.sortBy === "created" ? open.created : open.modified
@@ -657,6 +658,7 @@ Window {
     function exportPdf() { deeds.exportPdf(); }
     function printOut() { deeds.printOut(); }
     function addLink() { deeds.addLink(); }
+    function table(what) { deeds.table(what); }
     function removeLink(found) { deeds.removeLink(found); }
     function attach() { deeds.attach(); }
     function addPictures(files) { deeds.addPictures(files); }

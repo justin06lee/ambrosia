@@ -20,6 +20,9 @@
 #include <functional>
 
 class QTextDocument;
+class QTextTable;
+class QTextTableCell;
+class QTextTableFormat;
 
 // What a stretch of text was given by hand: its marks, and where it leads
 // if it is a link.
@@ -48,6 +51,14 @@ struct Marks {
 // (A text object of our own kind, which this sizes and draws: Qt's own
 // pictures can't be told how wide an inset paragraph is, nor be drawn at
 // the screen's dots without their size written in the document.)
+//
+// A table is a table of the document's (a QTextTable as wide as the note,
+// its columns alike), every cell one paragraph of body text; its lines and
+// handles are not in the document: `tables` says where its cells are and
+// the window draws them, as it does the marks. What is done to one (rows
+// and columns added and taken away, Tab and Return among the cells) says
+// where the selection goes after, as { start, end }: the TextEdit's own
+// insertion point is the window's to move.
 class Editor : public QObject, public QTextObjectInterface
 {
     Q_OBJECT
@@ -80,6 +91,14 @@ class Editor : public QObject, public QTextObjectInterface
     // paragraph { kind, level, checked, number, quote, start, last, x }
     // (its first and last places in the document; where its text begins).
     Q_PROPERTY(QVariantList markers READ markers NOTIFY markersChanged)
+    // The note's tables, in order: { start, end, rows, columns, cells },
+    // `cells` the first and last place of each cell, row by row.
+    Q_PROPERTY(QVariantList tables READ tables NOTIFY tablesChanged)
+    // The cells the cursor or the selection is in: { table (which of
+    // `tables`), row, column, rows, columns, range (more than one cell's
+    // text) }; nothing outside a table.
+    Q_PROPERTY(QVariantMap cells READ cells NOTIFY formatChanged)
+    Q_PROPERTY(bool inTable READ inTable NOTIFY formatChanged)
 
 public:
     explicit Editor(QObject *parent = nullptr);
@@ -112,6 +131,9 @@ public:
     bool checked() const;
     QString link() const;
     QVariantList markers() const { return m_markers; }
+    QVariantList tables() const { return m_tables; }
+    QVariantMap cells() const;
+    bool inTable() const;
 
     // The note as notes.mjs's paragraphs, and from them (which empties the
     // undo history; `edited` is not told).
@@ -142,6 +164,27 @@ public:
     // address typed becomes a link; what is typed after a link's end is
     // not the link's), which what Undo brings back is not.
     Q_INVOKABLE void keyed() { m_keyed = true; }
+
+    // A table of two rows and two columns where the cursor is (an empty
+    // paragraph gives it its place). Nothing in a table: none goes in one.
+    Q_INVOKABLE QVariantMap insertTable();
+    // "tab", "backtab", "return" in a cell: the next cell, the one before,
+    // the one below, their text selected. Tab after the last cell and
+    // Return in the last row make a row; Return in a last row with
+    // nothing in it takes the row away and leaves the table. Nothing
+    // outside a table: the key is someone else's.
+    Q_INVOKABLE QVariantMap tableKey(const QString &key);
+    // A row over or under the selection's cells, a column before or after
+    // them; their rows or columns taken away (all of them: the table).
+    Q_INVOKABLE QVariantMap addRow(bool below);
+    Q_INVOKABLE QVariantMap addColumn(bool after);
+    Q_INVOKABLE QVariantMap deleteRows();
+    Q_INVOKABLE QVariantMap deleteColumns();
+    // The table the cursor is in as paragraphs: a row a paragraph, a tab
+    // between its cells.
+    Q_INVOKABLE QVariantMap tableToText();
+    // A line's end that ends no paragraph (a cell's second line).
+    Q_INVOKABLE void lineBreak();
 
     // The link a character is part of: { start, end, link, text }, or
     // nothing. `at` is the character's place, not a cursor's.
@@ -187,6 +230,7 @@ Q_SIGNALS:
     void attachmentsChanged();
     void formatChanged();
     void markersChanged();
+    void tablesChanged();
     // The note was changed by hand (not by setParagraphs).
     void edited();
 
@@ -205,6 +249,21 @@ private:
     void moved();
     void remark();
     QVariantList taken(int from, int to) const;
+    QVariantList runsOf(const QTextBlock &block, int from, int to) const;
+    QVariantMap cellOf(const QTextTableCell &cell, int from, int to) const;
+    void runsIn(QTextCursor &cursor, int kind, const QVariantList &runs);
+    QTextTable *tableAt(int position) const;
+    // The selection's cells: none (`table` null) outside a table.
+    struct Chosen {
+        QTextTable *table = nullptr;
+        int row = 0, column = 0, rows = 0, columns = 0;
+        bool range = false;
+    };
+    Chosen chosen() const;
+    QTextTableFormat tableShape(int columns) const;
+    void dressCells(QTextTable *table, int row, int column, int rows, int columns);
+    QVariantMap cellRange(QTextTable *table, int row, int column) const;
+    int removeTable(QTextTable *table);
     void put(QTextCursor &cursor, const QVariantList &paragraphs);
     void putText(QTextCursor &cursor, const QString &text);
     void linkTyped(QTextCursor &cursor, int typedAt);
@@ -244,6 +303,7 @@ private:
     bool m_keyed = false;
     bool m_loading = false;
     QVariantList m_markers;
+    QVariantList m_tables;
     QTimer m_changed;
     QTimer m_told;
 };

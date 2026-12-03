@@ -134,6 +134,18 @@ QtObject {
     readonly property color ring: dark ? "#7c7c7c" : "#a8a8a8"
     readonly property color quoteBar: dark ? "#6e6e6e" : "#b8b8b8"
 
+    // A table (ours: a Mac's Notes can't be opened to measure). The room
+    // round a cell's text is the Editor's (cellPad in editor.cpp).
+    readonly property int cellPad: 7
+    readonly property int tableRadius: 5
+    readonly property color tableLine: dark ? "#4a4a4a" : "#d2d2d2"
+    readonly property color cellChosen: dark ? "#33ffd60a" : "#40ffd60a"
+    readonly property int handle: 12
+    readonly property int handleGap: 3
+    readonly property color handleFill: dark ? "#464646" : "#dcdcdc"
+    readonly property color handleDots: dark ? "#a6a6a6" : "#7e7e7e"
+    readonly property color handleDotsChosen: dark ? "#1c1c1c" : "#ffffff"
+
     readonly property color menuFill: dark ? "#2d2c2b" : "#f6f6f6"
     readonly property color menuRim: dark ? "#33ffffff" : "#26000000"
     readonly property color menuLit: dark ? "#1affffff" : "#12000000"
