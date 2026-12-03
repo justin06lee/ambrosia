@@ -12,7 +12,12 @@ import Ambrosia
 // Save 79 by 26, 8 apart, 19 from the right and from the foot. With
 // nothing of the app's own the buttons come 19 under Where (145 tall); an
 // app's pop-ups (a file format) stand between two rules, the first 18
-// under Where, the buttons 21 under the second. A Mac's has a Tags field
+// under Where, the buttons 21 under the second. What an app puts there
+// beside a pop-up (a slider, a checkbox, a number, a line of words) is laid
+// out as ImageKit's export options are (measured the same way, 2026-12-03):
+// the names end at one line and what they name starts 6 after it, the lot
+// in the middle; a slider's track 180 by 6 with a white knob 20 by 15, its
+// ends named in 11 under it, 31 in all. A Mac's has a Tags field
 // between the two rows, which nothing here is behind; its arrow button
 // opens the sheet out into the whole browser, which here is Files' own
 // panel (Saving.browse): what is chosen there is the answer.
@@ -49,7 +54,21 @@ Window {
     property var places: []
     // Each row's choice, by its key.
     property var values: ({})
-    readonly property var rows: job?.rows ?? []
+    // The rows that show for the choices made: a row may ask (`shown`).
+    readonly property var rows: (job?.rows ?? []).filter(row => !row.shown || row.shown(values))
+    function rowHeight(row) {
+        return ({ slider: 31, check: 18, words: 16 }[row.kind]) ?? 26;
+    }
+    // Where each row starts under the first rule, and where they end.
+    readonly property var rowTops: {
+        const tops = [];
+        let y = 13;
+        for (const row of rows) {
+            tops.push(y);
+            y += rowHeight(row) + 6;
+        }
+        return tops;
+    }
     // Asking about a name already taken: the path, or "".
     property string taken: ""
     property bool takenFolder: false
@@ -75,14 +94,29 @@ Window {
         folder = wanted !== "" && Places.isFolder(wanted) ? wanted
                : kept.folder !== "" && Places.isFolder(kept.folder) ? kept.folder : Places.documents();
         const chosen = {};
-        for (const row of rows)
+        for (const row of job.rows ?? [])
             chosen[row.key] = row.current;
         values = chosen;
+        if (job.changed)
+            job.changed(values, panel.set);
         input.text = job.name ?? "Untitled";
         input.forceActiveFocus();
         input.selectAll();
     }
     function choose(key, value) {
+        if (values[key] === value)
+            return;
+        const chosen = Object.assign({}, values);
+        chosen[key] = value;
+        values = chosen;
+        if (job.changed)
+            job.changed(values, panel.set);
+    }
+    // What the job itself says of a row (a size it worked out): no word
+    // back to it, and none once the panel has gone.
+    function set(key, value) {
+        if (!panel.visible || done || values[key] === value)
+            return;
         const chosen = Object.assign({}, values);
         chosen[key] = value;
         values = chosen;
@@ -137,7 +171,8 @@ Window {
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     readonly property int formTop: 99
-    readonly property int rowsHeight: rows.length === 0 ? 0 : 13 + rows.length * 32 - 6 + 12
+    readonly property int rowsHeight: rows.length === 0 ? 0
+        : rowTops[rows.length - 1] + rowHeight(rows[rows.length - 1]) + 12
     readonly property int tall: taken !== "" ? Math.max(145, Math.ceil(19 + alert.height + 19 + 26 + 19))
                               : rows.length === 0 ? 145 : formTop + 1 + rowsHeight + 1 + 21 + 26 + 19
     readonly property int wide: 370
@@ -320,31 +355,183 @@ Window {
                 MouseArea { id: more; anchors.fill: parent; onClicked: panel.browse() }
             }
 
-            // The app's own: pop-ups between two rules, their names and
-            // themselves together in the middle.
+            // The app's own, between two rules: the names end at one
+            // line, what they name starts 6 after it, the lot in the middle.
             Rectangle { visible: panel.rows.length > 0; y: panel.formTop; width: parent.width; height: 1; color: panel.rule }
-            Repeater {
+            Item {
                 id: own
-                model: panel.rows.length
-                Item {
-                    id: line
-                    required property int index
-                    readonly property var row: panel.rows[index]
-                    readonly property real across: name.implicitWidth + 6 + choice.width
-                    x: Math.round((form.width - across) / 2)
-                    y: panel.formTop + 1 + 13 + index * 32
-                    width: across
-                    height: 26
-                    Words { id: name; anchors.verticalCenter: parent.verticalCenter; text: line.row.label }
-                    PrefPopup {
-                        id: choice
-                        x: name.implicitWidth + 6
-                        height: 26
-                        width: Math.max(150, Math.min(250, implicitWidth + 16))
-                        activeFocusOnTab: false
-                        items: line.row.items
-                        current: panel.values[line.row.key]
-                        onChosen: (value) => panel.choose(line.row.key, value)
+                // The widest name and the widest thing named, of the rows
+                // that show (a line of words is as wide as it comes, and
+                // counts only when it is all there is).
+                readonly property real names: {
+                    let widest = 0;
+                    for (let i = 0; i < lines.count; i++)
+                        widest = Math.max(widest, lines.itemAt(i)?.nameWidth ?? 0);
+                    return Math.ceil(widest);
+                }
+                readonly property real things: {
+                    let widest = 0, words = 0;
+                    for (let i = 0; i < lines.count; i++) {
+                        const line = lines.itemAt(i);
+                        if (!line)
+                            continue;
+                        if (line.kind === "words")
+                            words = Math.max(words, line.thingWidth);
+                        else
+                            widest = Math.max(widest, line.thingWidth);
+                    }
+                    return Math.ceil(widest > 0 ? widest : words);
+                }
+                x: Math.round((form.width - (names + 6 + things)) / 2)
+                y: panel.formTop + 1
+                width: names + 6 + things
+                height: panel.rowsHeight
+                Repeater {
+                    id: lines
+                    model: panel.rows.length
+                    Item {
+                        id: line
+                        required property int index
+                        readonly property var row: panel.rows[index] ?? ({})
+                        readonly property string kind: row.kind ?? "popup"
+                        readonly property real nameWidth: name.implicitWidth
+                        readonly property real thingWidth: kind === "slider" ? 184
+                            : kind === "check" ? check.implicitWidth
+                            : kind === "words" ? words.implicitWidth
+                            : kind === "field" ? 50 + 6 + unit.implicitWidth
+                            : choice.natural
+                        y: panel.rowTops[index] ?? 0
+                        width: own.width
+                        height: panel.rowHeight(row)
+                        // A slider's name stands by its track, not by the
+                        // words under it.
+                        Words {
+                            id: name
+                            x: own.names - implicitWidth
+                            y: line.kind === "slider" ? 0 : Math.round((line.height - height) / 2)
+                            text: line.row.label ?? ""
+                        }
+                        PrefPopup {
+                            id: choice
+                            visible: line.kind === "popup"
+                            x: own.names + 6
+                            height: 26
+                            // Every pop-up as wide as the widest thing.
+                            readonly property real natural: Math.max(150, Math.min(250, implicitWidth + 16))
+                            width: Math.max(natural, own.things)
+                            activeFocusOnTab: false
+                            items: line.row.items ?? []
+                            current: panel.values[line.row.key]
+                            onChosen: (value) => panel.choose(line.row.key, value)
+                        }
+                        // The slider: 0 to 1, told as it moves.
+                        Item {
+                            id: slide
+                            visible: line.kind === "slider"
+                            x: own.names + 6
+                            width: 184
+                            height: 31
+                            readonly property real at: Math.max(0, Math.min(1, Number(panel.values[line.row.key] ?? 0)))
+                            Accessible.role: Accessible.Slider
+                            Accessible.name: (line.row.label ?? "").replace(/:$/, "")
+                            Rectangle {
+                                id: track
+                                x: 2
+                                y: 5
+                                width: 180
+                                height: 6
+                                radius: 3
+                                color: panel.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.1)
+                                Rectangle {
+                                    width: Math.max(height, knob.x + knob.width / 2)
+                                    height: parent.height
+                                    radius: 3
+                                    color: panel.active ? Theme.accent.bg : panel.dark ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(0, 0, 0, 0.25)
+                                }
+                                Rectangle {
+                                    id: knob
+                                    x: Math.round(slide.at * (track.width - width))
+                                    y: Math.round((track.height - height) / 2)
+                                    width: 20
+                                    height: 15
+                                    radius: 7.5
+                                    color: "#ffffff"
+                                    border.width: panel.dark ? 0 : 0.5
+                                    border.color: Qt.rgba(0, 0, 0, 0.2)
+                                }
+                            }
+                            MouseArea {
+                                x: 0
+                                y: -3
+                                width: parent.width
+                                height: 22
+                                preventStealing: true
+                                function put(mouse) {
+                                    const at = (mouse.x - 2 - knob.width / 2) / (track.width - knob.width);
+                                    panel.choose(line.row.key, Math.round(Math.max(0, Math.min(1, at)) * 100) / 100);
+                                }
+                                onPressed: (mouse) => put(mouse)
+                                onPositionChanged: (mouse) => put(mouse)
+                            }
+                            Words { x: 0; y: 17; font.pixelSize: 11; text: line.row.least ?? "" }
+                            Words { x: parent.width - implicitWidth; y: 17; font.pixelSize: 11; text: line.row.most ?? "" }
+                        }
+                        PrefCheck {
+                            id: check
+                            visible: line.kind === "check"
+                            x: own.names + 6
+                            y: 1
+                            activeFocusOnTab: false
+                            text: line.row.text ?? ""
+                            checked: panel.values[line.row.key] === true
+                            onToggled: panel.choose(line.row.key, !checked)
+                        }
+                        Words {
+                            id: words
+                            visible: line.kind === "words"
+                            x: own.names + 6
+                            y: Math.round((line.height - height) / 2)
+                            text: panel.values[line.row.key] ?? ""
+                        }
+                        // A number, and what it counts.
+                        Rectangle {
+                            visible: line.kind === "field"
+                            x: own.names + 6
+                            width: 50
+                            height: 26
+                            radius: 6
+                            color: panel.field
+                            border.width: number.activeFocus && panel.active ? 2.5 : 0.5
+                            border.color: number.activeFocus && panel.active ? Theme.accent.bg : panel.fieldRim
+                            TextInput {
+                                id: number
+                                x: 7
+                                width: parent.width - 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                clip: true
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                color: panel.ink
+                                selectionColor: Theme.accent.highlight
+                                selectedTextColor: panel.ink
+                                renderType: Text.NativeRendering
+                                selectByMouse: true
+                                validator: IntValidator {
+                                    bottom: typeof line.row.least === "number" ? line.row.least : 1
+                                    top: typeof line.row.most === "number" ? line.row.most : 9999
+                                }
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: (line.row.label ?? "").replace(/:$/, "")
+                                Component.onCompleted: text = String(panel.values[line.row.key] ?? "")
+                                onTextEdited: {
+                                    if (acceptableInput)
+                                        panel.choose(line.row.key, parseInt(text));
+                                }
+                                Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+                                Keys.onPressed: (event) => panel.typed(event)
+                            }
+                            Words { id: unit; x: 56; anchors.verticalCenter: parent.verticalCenter; text: line.row.unit ?? "" }
+                        }
                     }
                 }
             }

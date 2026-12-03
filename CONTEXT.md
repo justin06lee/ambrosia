@@ -1403,7 +1403,9 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `Printing.show(job, window)` (round 64) and `Saving.show(job, window)`
     (round 67, `kit/SavePanel.qml`: a Mac's small Save sheet; `Places` in
     `kit/saving.cpp` is its C++, and hands "any other folder" to Files'
-    panel through `QFileDialog`): each a frameless `Qt.Dialog` with the
+    panel through `QFileDialog`; since round 83 its rows have a `kind`:
+    pop-up, `slider`, `check`, `field`, `words`, with `shown(values)` and
+    the job's `changed(values, set)`): each a frameless `Qt.Dialog` with the
     window as `transientParent`, `WindowModal`, which KWin centers over
     it; an app that uses one lists its `.qml`, `.h` and `.cpp` in its
     `CMakeLists.txt` and has a `shadow.h` of its own. An alert with no
@@ -1475,7 +1477,10 @@ package repo below), and they carry `shell/` and `session/` as they are.
     TextEdit's Wrap to Page (round 82) paginates the live document:
     `Editor::setPaging` gives `pageSize` a height and the root frame
     top and bottom margins (set with Undo off: Qt keeps a frame's
-    format as an edit); `page()` re-applies after text is set anew.
+    format as an edit); `page()` re-applies after text is set anew, and
+    whenever it turns the page it emits the document's `contentsChange`
+    over the whole text: a page size lays out again without telling the
+    TextEdit, which would go on drawing each block where it was.
     Anything that clones the document for another layout (printing)
     must take those margins off its copy.
     A named window closing while full screen leaves full screen first

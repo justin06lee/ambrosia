@@ -9,8 +9,16 @@ import QtQuick
 //   extension  ".rtf": added to what is typed unless it ends so already;
 //              or a function of the rows' values, for a format pop-up
 //   folder     where it opens ("": where this app last saved, or Documents)
-//   rows       pop-ups under a rule, as a Mac app's own part of its panel:
-//              [{ key, label, items: [{ text, value }], current }]
+//   rows       the app's own part of the panel, between two rules: pop-ups
+//              [{ key, label, items: [{ text, value }], current }], and by
+//              `kind` a "slider" (0 to 1, its ends named `least` and
+//              `most`), a "check" (its `text`), a "field" (a whole number
+//              from `least` to `most`, then its `unit`) or "words" (the
+//              value itself, set by the job). `shown: (values) => bool`
+//              keeps a row for some choices only.
+//   changed    (values, set) => …: a choice was made (and once at the
+//              start); set(key, value) puts a value in a row, as the size
+//              a file will have
 //   filter     the kind as the full panel names it ("PDF (*.pdf)")
 //   save       (path, values) => …: where to write, and each row's choice
 //   cancel     () => …: nothing was chosen
