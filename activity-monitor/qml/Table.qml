@@ -95,6 +95,23 @@ Item {
         }
     }
 
+    // A right-click on the headings: the tab's columns, each checked
+    // while it shows (View ▸ Columns, where a Mac has it at hand).
+    PopupMenu {
+        id: columnsMenu
+        items: table.tab.columns.map(column => ({ text: column.title, value: column.key,
+                                                   checked: !table.window.hiddenColumns.includes(table.window.tabKey + "/" + column.key) }))
+        onChosen: (value) => table.window.toggleColumn(value)
+        onClosed: table.window.takeKeys()
+    }
+    MouseArea {
+        z: 1
+        width: parent.width
+        height: Look.header
+        acceptedButtons: Qt.RightButton
+        onClicked: (mouse) => columnsMenu.openAt(table, Math.min(mouse.x, table.width - columnsMenu.width - 6), mouse.y + 4)
+    }
+
     Item {
         width: parent.width
         height: Look.header
