@@ -57,8 +57,10 @@ double pressure()
 QStringList files(const QString &dir)
 {
     QStringList out;
-    for (const QString &name : QDir(dir).entryList(QDir::Files, QDir::Name))
-        out << dir + QLatin1Char('/') + name;
+    // (And documents that are folders.)
+    for (const QString &name : QDir(dir).entryList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
+        if (name.endsWith(QLatin1String(".rtfd")) || !QFileInfo(dir + QLatin1Char('/') + name).isDir())
+            out << dir + QLatin1Char('/') + name;
     return out;
 }
 

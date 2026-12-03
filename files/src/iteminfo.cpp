@@ -209,6 +209,8 @@ void ItemInfo::read(bool recount)
             m_appName = app->name();
             m_appIcon = app->icon();
         }
+        if (m_package && Thumbnailer::isDocument(m_name))
+            m_preview = QStringLiteral("page");
     } else {
         m_bytes = qint64(sx.stx_size);
         m_disk = qint64(sx.stx_blocks) * 512;
@@ -241,12 +243,13 @@ void ItemInfo::read(bool recount)
             for (const Metadata::Row &row : Metadata::read(file, m_name, m_pictureSize))
                 m_details.append(QVariantMap{{QStringLiteral("label"), row.label}, {QStringLiteral("value"), row.value},
                                              {QStringLiteral("more"), row.more}});
+        } else if (readable && Thumbnailer::isDocument(m_name)) {
+            // (Before text: rich text is text of a kind, shown as its page.)
+            m_preview = QStringLiteral("page");
         } else if (readable && m_entryName.isEmpty() && mime.inherits(QStringLiteral("text/plain"))) {
             m_preview = QStringLiteral("text");
             file.seek(0);
             m_text = QString::fromUtf8(file.read(128 * 1024));
-        } else if (readable && Thumbnailer::isDocument(m_name)) {
-            m_preview = QStringLiteral("page");
         }
         if (const KService::Ptr app = KApplicationTrader::preferredService(mime.name())) {
             m_appName = app->name();
