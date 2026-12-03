@@ -182,14 +182,15 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
                 {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.") : source.errorString()}};
     const QByteArray data = source.readAll();
     QVariantMap out{{QStringLiteral("ok"), true}, {QStringLiteral("package"), package}};
-    // A zip: a Word document's parts for docx.mjs, or nothing of ours.
+    // A zip: a Word document's parts for docx.mjs, an OpenDocument
+    // text's for odt.mjs, or nothing of ours.
     if (!package && Docx::isZip(data)) {
         QVariantMap parts;
-        QString media;
-        if (!Docx::read(data, &parts, &media))
+        QString media, kind;
+        if (!Docx::read(data, &parts, &media, &kind))
             return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
         out[QStringLiteral("rtf")] = false;
-        out[QStringLiteral("docx")] = true;
+        out[kind] = true;
         out[QStringLiteral("parts")] = parts;
         out[QStringLiteral("media")] = media.isEmpty() ? QString() : QUrl::fromLocalFile(media).toString();
         return out;

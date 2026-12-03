@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# An .odt as LibreOffice writes one (hand-made: the shapes its own files
+# have), for odt.test.ts: make-office.py FOLDER [FILE.odt] writes the
+# parts into FOLDER (samples/odt/office is that) and, asked, the zip.
+import os, sys, zipfile, struct, zlib
+out = sys.argv[1]
+NS = ' '.join('xmlns:%s="%s"' % pair for pair in [
+    ('office', 'urn:oasis:names:tc:opendocument:xmlns:office:1.0'), ('style', 'urn:oasis:names:tc:opendocument:xmlns:style:1.0'),
+    ('text', 'urn:oasis:names:tc:opendocument:xmlns:text:1.0'), ('table', 'urn:oasis:names:tc:opendocument:xmlns:table:1.0'),
+    ('draw', 'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0'), ('fo', 'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0'),
+    ('xlink', 'http://www.w3.org/1999/xlink'), ('dc', 'http://purl.org/dc/elements/1.1/'),
+    ('meta', 'urn:oasis:names:tc:opendocument:xmlns:meta:1.0'), ('svg', 'urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0'),
+    ('config', 'urn:oasis:names:tc:opendocument:xmlns:config:1.0'), ('officeooo', 'http://openoffice.org/2009/office'),
+    ('loext', 'urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0')])
+H = '<?xml version="1.0" encoding="UTF-8"?>\n'
+def png(w, h, rgb):
+    raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
+    def chunk(t, d):
+        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+FONTS = '''<office:font-face-decls><style:font-face style:name="Liberation Mono" svg:font-family="&apos;Liberation Mono&apos;" style:font-family-generic="modern" style:font-pitch="fixed"/><style:font-face style:name="Liberation Sans" svg:font-family="&apos;Liberation Sans&apos;" style:font-family-generic="swiss" style:font-pitch="variable"/><style:font-face style:name="Liberation Serif" svg:font-family="&apos;Liberation Serif&apos;" style:font-family-generic="roman" style:font-pitch="variable"/></office:font-face-decls>'''
+def label(level, left):
+    return '<style:list-level-properties text:list-level-position-and-space-mode="label-alignment"><style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="%sin" fo:text-indent="-0.25in" fo:margin-left="%sin"/></style:list-level-properties>' % (left, left)
+parts = {}
+parts['mimetype'] = 'application/vnd.oasis.opendocument.text'
+parts['META-INF/manifest.xml'] = H + '''<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3" xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0">
+ <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/>
+ <manifest:file-entry manifest:full-path="Pictures/10000001000000600000004031C4A7B2.png" manifest:media-type="image/png"/>
+ <manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>
+ <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
+ <manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>
+ <manifest:file-entry manifest:full-path="settings.xml" manifest:media-type="text/xml"/>
+</manifest:manifest>'''
+parts['meta.xml'] = H + '<office:document-meta %s office:version="1.3"><office:meta><meta:generator>LibreOffice/24.8.2.1$Linux_X86_64 LibreOffice_project/480</meta:generator><dc:title>Sample</dc:title></office:meta></office:document-meta>' % NS
+parts['settings.xml'] = H + '<office:document-settings %s office:version="1.3"><office:settings><config:config-item-set config:name="ooo:configuration-settings"><config:config-item config:name="TabsRelativeToIndent" config:type="boolean">true</config:config-item><config:config-item config:name="AddParaTableSpacing" config:type="boolean">true</config:config-item></config:config-item-set></office:settings></office:document-settings>' % NS
+parts['styles.xml'] = H + '<office:document-styles %s office:version="1.3">' % NS + FONTS + '''<office:styles>
+<style:default-style style:family="graphic"><style:graphic-properties svg:stroke-color="#3465a4" draw:fill-color="#729fcf"/><style:paragraph-properties style:text-autospace="ideograph-alpha" style:writing-mode="lr-tb"/><style:text-properties style:use-window-font-color="true" style:font-name="Liberation Serif" fo:font-size="12pt"/></style:default-style>
+<style:default-style style:family="paragraph"><style:paragraph-properties fo:orphans="2" fo:widows="2" style:tab-stop-distance="0.4925in" style:writing-mode="page"/><style:text-properties style:use-window-font-color="true" loext:opacity="0%" style:font-name="Liberation Serif" fo:font-size="12pt" fo:language="en" fo:country="US" style:font-name-asian="Noto Serif CJK SC" style:font-size-asian="10.5pt"/></style:default-style>
+<style:default-style style:family="table"><style:table-properties table:border-model="collapsing"/></style:default-style>
+<style:default-style style:family="table-row"><style:table-row-properties fo:keep-together="auto"/></style:default-style>
+<style:style style:name="Standard" style:family="paragraph" style:class="text"/>
+<style:style style:name="Heading" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Text_20_body" style:class="text"><style:paragraph-properties fo:margin-top="0.1665in" fo:margin-bottom="0.0835in" fo:keep-with-next="always"/><style:text-properties style:font-name="Liberation Sans" fo:font-family="&apos;Liberation Sans&apos;" fo:font-size="14pt"/></style:style>
+<style:style style:name="Text_20_body" style:display-name="Text body" style:family="paragraph" style:parent-style-name="Standard" style:class="text"><style:paragraph-properties fo:margin-top="0in" fo:margin-bottom="0.0972in" fo:line-height="115%"/></style:style>
+<style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Text_20_body" style:default-outline-level="1" style:class="text"><style:paragraph-properties fo:margin-top="0.1665in" fo:margin-bottom="0.0835in"/><style:text-properties fo:font-size="130%" fo:font-weight="bold"/></style:style>
+<style:style style:name="Heading_20_2" style:display-name="Heading 2" style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Text_20_body" style:default-outline-level="2" style:class="text"><style:paragraph-properties fo:margin-top="0.139in" fo:margin-bottom="0.0835in"/><style:text-properties fo:font-size="115%" fo:font-weight="bold"/></style:style>
+<style:style style:name="Quotations" style:family="paragraph" style:parent-style-name="Standard" style:class="html"><style:paragraph-properties fo:margin-left="0.3937in" fo:margin-right="0.3937in" fo:margin-top="0in" fo:margin-bottom="0.1965in" fo:text-indent="0in" style:auto-text-indent="false"/></style:style>
+<style:style style:name="Table_20_Contents" style:display-name="Table Contents" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:paragraph-properties text:number-lines="false" text:line-number="0"/></style:style>
+<style:style style:name="Table_20_Heading" style:display-name="Table Heading" style:family="paragraph" style:parent-style-name="Table_20_Contents" style:class="extra"><style:paragraph-properties fo:text-align="center" style:justify-single-word="false"/><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="Footnote" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"><style:paragraph-properties fo:margin-left="0.2354in" fo:margin-right="0in" fo:text-indent="-0.2354in"/><style:text-properties fo:font-size="10pt"/></style:style>
+<style:style style:name="Internet_20_link" style:display-name="Internet link" style:family="text"><style:text-properties fo:color="#000080" style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>
+<style:style style:name="Strong_20_Emphasis" style:display-name="Strong Emphasis" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="Emphasis" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>
+<style:style style:name="Loud" style:family="text" style:parent-style-name="Strong_20_Emphasis"><style:text-properties fo:color="#c9211e" fo:font-size="150%"/></style:style>
+<style:style style:name="Source_20_Text" style:display-name="Source Text" style:family="text"><style:text-properties style:font-name="Liberation Mono" fo:font-family="&apos;Liberation Mono&apos;"/></style:style>
+<text:outline-style style:name="Outline"><text:outline-level-style text:level="1" style:num-format="">''' + label(1, '0') + '''</text:outline-level-style></text:outline-style>
+<text:list-style style:name="Numbering_20_123" style:display-name="Numbering 123"><text:list-level-style-number text:level="1" style:num-suffix="." style:num-format="1">''' + label(1, '0.5') + '''</text:list-level-style-number><text:list-level-style-number text:level="2" style:num-suffix=")" style:num-format="a">''' + label(2, '0.75') + '''</text:list-level-style-number></text:list-style>
+<text:notes-configuration text:note-class="footnote" style:num-format="1" text:start-numbering-at="document"/>
+</office:styles><office:automatic-styles><style:page-layout style:name="Mpm1"><style:page-layout-properties fo:page-width="8.5in" fo:page-height="11in" style:print-orientation="portrait" fo:margin-top="0.7874in" fo:margin-bottom="0.7874in" fo:margin-left="0.7874in" fo:margin-right="0.7874in"/></style:page-layout></office:automatic-styles>
+<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="Mpm1"><style:header><text:p text:style-name="Standard">A header, not the text</text:p></style:header></style:master-page></office:master-styles></office:document-styles>'''
+B = '0.5pt solid #000000'
+parts['content.xml'] = H + '<office:document-content %s office:version="1.3">' % NS + FONTS + '''<office:automatic-styles>
+<style:style style:name="Tabelle1" style:family="table"><style:table-properties style:width="6in" table:align="margins"/></style:style>
+<style:style style:name="Tabelle1.A" style:family="table-column"><style:table-column-properties style:column-width="2in" style:rel-column-width="21845*"/></style:style>
+<style:style style:name="Tabelle1.A1" style:family="table-cell"><style:table-cell-properties fo:background-color="#ffff00" fo:padding="0.0382in" fo:border-left="%(B)s" fo:border-right="none" fo:border-top="%(B)s" fo:border-bottom="%(B)s"/></style:style>
+<style:style style:name="Tabelle1.C1" style:family="table-cell"><style:table-cell-properties style:vertical-align="middle" fo:padding="0.0382in" fo:border="%(B)s"/></style:style>
+<style:style style:name="Tabelle1.A2" style:family="table-cell"><style:table-cell-properties fo:padding="0.0382in" fo:border-left="%(B)s" fo:border-right="none" fo:border-top="none" fo:border-bottom="%(B)s"/></style:style>
+<style:style style:name="Tabelle1.C2" style:family="table-cell"><style:table-cell-properties style:vertical-align="bottom" fo:padding="0.0382in" fo:border-left="%(B)s" fo:border-right="%(B)s" fo:border-top="none" fo:border-bottom="%(B)s"/></style:style>
+<style:style style:name="Tabelle2" style:family="table"><style:table-properties style:width="4in" table:align="left"/></style:style>
+<style:style style:name="Tabelle2.A" style:family="table-column"><style:table-column-properties style:column-width="2in"/></style:style>
+<style:style style:name="Tabelle2.A1" style:family="table-cell"><style:table-cell-properties fo:padding="0.0382in" fo:border-left="none" fo:border-right="none" fo:border-top="1pt solid #000000" fo:border-bottom="0.5pt solid #000000"/></style:style>
+<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Text_20_body"><style:paragraph-properties fo:text-align="center" style:justify-single-word="false"/></style:style>
+<style:style style:name="P2" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-left="0.5in" fo:margin-right="0in" fo:text-indent="0in" style:auto-text-indent="false"><style:tab-stops><style:tab-stop style:position="1in"/><style:tab-stop style:position="2.5in" style:type="right"/></style:tab-stops></style:paragraph-properties></style:style>
+<style:style style:name="P3" style:family="paragraph" style:parent-style-name="Text_20_body" style:list-style-name="L1"><style:text-properties officeooo:rsid="0009556e" officeooo:paragraph-rsid="0009556e"/></style:style>
+<style:style style:name="P4" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.25in" fo:margin-bottom="0in" fo:text-align="end" fo:line-height="0.2in"/><style:text-properties style:font-name="Liberation Mono" fo:font-size="9pt"/></style:style>
+<style:style style:name="T1" style:family="text"><style:text-properties fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold"/></style:style>
+<style:style style:name="T2" style:family="text"><style:text-properties fo:color="#c9211e" loext:opacity="100%%" fo:font-style="italic"/></style:style>
+<style:style style:name="T3" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>
+<style:style style:name="T4" style:family="text"><style:text-properties style:text-line-through-style="solid" style:text-line-through-type="single"/></style:style>
+<style:style style:name="T5" style:family="text"><style:text-properties style:text-position="super 58%%"/></style:style>
+<style:style style:name="T6" style:family="text"><style:text-properties style:text-position="-33%% 58%%" fo:background-color="#ffff00" loext:char-shading-value="0"/></style:style>
+<style:style style:name="T7" style:family="text"><style:text-properties text:display="none"/></style:style>
+<style:style style:name="T8" style:family="text"><style:text-properties fo:font-weight="normal" style:text-underline-style="none" fo:background-color="transparent"/></style:style>
+<style:style style:name="fr1" style:family="graphic" style:parent-style-name="Graphics"><style:graphic-properties style:vertical-pos="top" style:vertical-rel="baseline" style:horizontal-pos="center" style:horizontal-rel="paragraph"/></style:style>
+<text:list-style style:name="L1"><text:list-level-style-bullet text:level="1" text:style-name="Bullet_20_Symbols" text:bullet-char="•">''' % {'B': B} + label(1, '0.5') + '''</text:list-level-style-bullet><text:list-level-style-bullet text:level="2" text:style-name="Bullet_20_Symbols" text:bullet-char="◦">''' + label(2, '0.75') + '''</text:list-level-style-bullet><text:list-level-style-bullet text:level="3" text:style-name="Bullet_20_Symbols" text:bullet-char="▪">''' + label(3, '1') + '''</text:list-level-style-bullet></text:list-style>
+<text:list-style style:name="L2"><text:list-level-style-number text:level="1" style:num-suffix="." style:num-format="1" text:start-value="4">''' + label(1, '0.5') + '''</text:list-level-style-number><text:list-level-style-number text:level="2" style:num-suffix="." style:num-format="i">''' + label(2, '0.75') + '''</text:list-level-style-number><text:list-level-style-number text:level="3" style:num-format="">''' + label(3, '1') + '''</text:list-level-style-number></text:list-style>
+</office:automatic-styles><office:body><office:text text:use-soft-page-breaks="true"><text:tracked-changes><text:changed-region xml:id="ct1" text:id="ct1"><text:deletion><office:change-info><dc:creator>Someone</dc:creator><dc:date>2026-01-01T00:00:00</dc:date></office:change-info><text:p text:style-name="Standard">words taken out</text:p></text:deletion></text:changed-region></text:tracked-changes><text:sequence-decls><text:sequence-decl text:display-outline-level="0" text:name="Illustration"/><text:sequence-decl text:display-outline-level="0" text:name="Table"/></text:sequence-decls>
+<text:h text:style-name="Heading_20_1" text:outline-level="1"><text:bookmark-start text:name="place"/>The Title<text:bookmark-end text:name="place"/></text:h>
+<text:p text:style-name="Text_20_body">Plain <text:span text:style-name="T1">bold</text:span> <text:span text:style-name="T2">red italic</text:span> <text:span text:style-name="T3">under</text:span> <text:span text:style-name="T4">struck</text:span> x<text:span text:style-name="T5">2</text:span> H<text:span text:style-name="T6">2</text:span>O<text:span text:style-name="T7">unseen</text:span> <text:span text:style-name="Strong_20_Emphasis">strong <text:span text:style-name="Emphasis">and stressed <text:span text:style-name="T8">but not here</text:span></text:span></text:span> <text:span text:style-name="Loud">loud</text:span> <text:span text:style-name="Source_20_Text">code</text:span></text:p>
+<text:p text:style-name="P1">Centered, a <text:a xlink:type="simple" xlink:href="https://example.com/a%20b?q=1&amp;r=2" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link">link <text:span text:style-name="T1">in bold</text:span></text:a> and one <text:a xlink:type="simple" xlink:href="#place">to a place</text:a>, a note<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body><text:p text:style-name="Footnote">The note&apos;s words.</text:p></text:note-body></text:note>.</text:p>
+<text:p text:style-name="P2">Tabs<text:tab/>one<text:tab/>two<text:line-break/>next line,<text:s text:c="3"/>three spaces<text:s/></text:p>
+<text:p text:style-name="Standard">
+    Spread   over
+    lines, <text:span text:style-name="T1"> as some</text:span>
+    write them.
+</text:p>
+<text:p text:style-name="Standard"/>
+<text:h text:style-name="Heading_20_2" text:outline-level="2">Lists</text:h>
+<text:list xml:id="list1" text:style-name="L1"><text:list-item><text:p text:style-name="P3">One</text:p></text:list-item><text:list-item><text:p text:style-name="P3">Two</text:p><text:p text:style-name="P3">More of two</text:p><text:list><text:list-item><text:p text:style-name="P3">Nested</text:p><text:list><text:list-item><text:p text:style-name="P3">Deeper</text:p></text:list-item></text:list></text:list-item></text:list></text:list-item></text:list>
+<text:list xml:id="list2" text:style-name="L2"><text:list-header><text:p text:style-name="Standard">A heading in the list</text:p></text:list-header><text:list-item><text:p text:style-name="Standard">Fourth</text:p></text:list-item><text:list-item><text:p text:style-name="Standard">Fifth</text:p><text:list><text:list-item><text:p text:style-name="Standard">Roman</text:p><text:list><text:list-item><text:p text:style-name="Standard">No marker</text:p></text:list-item></text:list></text:list-item></text:list></text:list-item></text:list>
+<text:p text:style-name="Standard">Between</text:p>
+<text:list xml:id="list3" text:continue-list="list2" text:style-name="L2"><text:list-item><text:p text:style-name="Standard">Sixth</text:p></text:list-item></text:list>
+<text:list xml:id="list4" text:style-name="Numbering_20_123"><text:list-item text:start-value="9"><text:p text:style-name="Standard">Ninth</text:p></text:list-item><text:list-item><text:p text:style-name="Standard">Tenth</text:p></text:list-item></text:list>
+<table:table table:name="Tabelle1" table:style-name="Tabelle1"><table:table-column table:style-name="Tabelle1.A" table:number-columns-repeated="3"/><table:table-header-rows><table:table-row><table:table-cell table:style-name="Tabelle1.A1" table:number-rows-spanned="2" office:value-type="string"><text:p text:style-name="Table_20_Heading">Tall</text:p></table:table-cell><table:table-cell table:style-name="Tabelle1.A1" office:value-type="string"><text:p text:style-name="Table_20_Heading">Head</text:p></table:table-cell><table:table-cell table:style-name="Tabelle1.C1" office:value-type="string"><text:p text:style-name="Table_20_Heading">Last</text:p><text:p text:style-name="Table_20_Contents">Second line</text:p></table:table-cell></table:table-row></table:table-header-rows><table:table-row><table:covered-table-cell table:style-name="Tabelle1.A2"/><table:table-cell table:style-name="Tabelle1.C2" table:number-columns-spanned="2" office:value-type="string"><text:p text:style-name="Table_20_Contents">Wide</text:p><table:table table:name="Tabelle3" table:is-sub-table="true"><table:table-column table:number-columns-repeated="2"/><table:table-row><table:table-cell office:value-type="string"><text:p text:style-name="Table_20_Contents">in</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p text:style-name="Table_20_Contents">side</text:p></table:table-cell></table:table-row></table:table></table:table-cell><table:covered-table-cell/></table:table-row><table:table-row><table:table-cell table:style-name="Tabelle1.A2" office:value-type="string"><text:p text:style-name="Table_20_Contents">A3</text:p></table:table-cell><table:table-cell table:style-name="Tabelle1.A2" office:value-type="string"><text:list text:style-name="L1"><text:list-item><text:p text:style-name="Table_20_Contents">In a cell</text:p></text:list-item></text:list></table:table-cell><table:table-cell table:style-name="Tabelle1.C2" office:value-type="string"><text:p text:style-name="Table_20_Contents"/></table:table-cell></table:table-row></table:table>
+<text:p text:style-name="Standard">After the table</text:p>
+<table:table table:name="Tabelle2" table:style-name="Tabelle2"><table:table-column table:style-name="Tabelle2.A" table:number-columns-repeated="2"/><table:table-row><table:table-cell table:style-name="Tabelle2.A1" office:value-type="string"><text:p text:style-name="Table_20_Contents">Ruled</text:p></table:table-cell><table:table-cell table:style-name="Tabelle2.A1" office:value-type="string"><text:p text:style-name="Table_20_Contents">only</text:p></table:table-cell></table:table-row></table:table>
+<text:p text:style-name="P4">A picture <draw:frame draw:style-name="fr1" draw:name="Image1" text:anchor-type="as-char" svg:width="1in" svg:height="0.6665in" draw:z-index="0"><draw:image xlink:href="Pictures/10000001000000600000004031C4A7B2.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad" draw:mime-type="image/png"/></draw:frame> in a line<text:soft-page-break/>, page <text:page-number text:select-page="current">3</text:page-number></text:p>
+<text:p text:style-name="Standard">Boxed:<draw:frame draw:style-name="fr2" draw:name="Frame1" text:anchor-type="paragraph" svg:width="2in" draw:z-index="1"><draw:text-box fo:min-height="0.5in"><text:p text:style-name="Standard"><draw:frame draw:name="Object1" text:anchor-type="as-char" svg:width="1in" svg:height="1in"><draw:object xlink:href="./Object 1" xlink:type="simple"/><draw:image xlink:href="./ObjectReplacements/Object 1" xlink:type="simple"/></draw:frame>Figure <text:sequence text:ref-name="refFigure0" text:name="Figure" text:formula="ooow:Figure+1" style:num-format="1">1</text:sequence>: a caption</text:p></draw:text-box></draw:frame></text:p>
+<text:section text:style-name="Sect1" text:name="Section1"><text:p text:style-name="Quotations">Quoted, in a section</text:p></text:section>
+<text:table-of-content text:style-name="Sect1" text:protected="true" text:name="Table of Contents1"><text:table-of-content-source text:outline-level="10"><text:index-title-template text:style-name="Contents_20_Heading">Not the contents</text:index-title-template></text:table-of-content-source><text:index-body><text:index-title text:style-name="Sect1" text:name="Table of Contents1_Head"><text:p text:style-name="Standard">Contents</text:p></text:index-title><text:p text:style-name="Standard"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc1">The Title<text:tab/>1</text:a></text:p></text:index-body></text:table-of-content>
+</office:text></office:body></office:document-content>'''
+picture = png(96, 64, (40, 120, 200))
+for name, text in parts.items():
+    path = os.path.join(out, name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf-8').write(text)
+os.makedirs(os.path.join(out, 'Pictures'), exist_ok=True)
+open(os.path.join(out, 'Pictures/10000001000000600000004031C4A7B2.png'), 'wb').write(picture)
+if len(sys.argv) > 2:
+    with zipfile.ZipFile(sys.argv[2], 'w') as z:
+        z.writestr(zipfile.ZipInfo('mimetype'), parts['mimetype'], zipfile.ZIP_STORED)
+        for name, text in parts.items():
+            if name != 'mimetype':
+                z.writestr(name, text, zipfile.ZIP_DEFLATED)
+        z.writestr('Pictures/10000001000000600000004031C4A7B2.png', picture, zipfile.ZIP_DEFLATED)

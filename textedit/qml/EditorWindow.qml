@@ -6,12 +6,14 @@ import Ambrosia
 import TextEditor
 import "rtf.mjs" as Rtf
 import "docx.mjs" as Docx
+import "odt.mjs" as Odt
 
 // A TextEdit window, measured from macOS 27's (Look.qml): the title bar
 // with the lights, the document's icon and name; for rich text the format
 // bar and the ruler under it; then the text. Plain text is a .txt in the
 // fixed-width font, rich text an .rtf (rtf.mjs reads and writes it), a
-// Word document (.docx: docx.mjs, through the same model), or an
+// Word document or an OpenDocument text (.docx, .odt: docx.mjs and
+// odt.mjs, through the same model), or an
 // .rtfd once it holds pictures or other files: a folder of its text and
 // them, as a Mac's TextEdit keeps one (src/editor.h).
 // Frameless: it draws its own corners and lights (KWin draws the shadow;
@@ -32,7 +34,8 @@ Window {
     property string frameName: ""
     property bool rich: true
     // What a rich document is saved as when it isn't RTF: "docx" for one
-    // opened from a Word document (or duplicated from one).
+    // opened from a Word document (or duplicated from one), "odt" for an
+    // OpenDocument text.
     property string format: ""
     // In a format that doesn't keep all the file had (a Word document's
     // headers, notes, styles' names…): the first change asks whether to
@@ -207,13 +210,13 @@ Window {
             }
             return model;
         };
-        if (got.docx) {
-            const model = Docx.parse(got.parts);
+        if (got.docx || got.odt) {
+            const model = got.odt ? Odt.parse(got.parts) : Docx.parse(got.parts);
             if (!model)
                 return "The file isn’t in a format that TextEdit can open.";
             rich = true;
             content = { model: taken(model), package: got.media };
-            format = "docx";
+            format = got.odt ? "odt" : "docx";
             lossy = true;
             sizeAsNew();
         } else if (got.rtf && !Prefs.rtfAsCode) {
@@ -271,11 +274,13 @@ Window {
             const own = holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" };
             Saving.show({
                 name: name,
-                extension: rich ? (values) => values.format === "docx" ? ".docx" : holds ? ".rtfd" : ".rtf" : Prefs.addTxt ? ".txt" : "",
+                extension: rich ? (values) => values.format === "docx" ? ".docx" : values.format === "odt" ? ".odt" : holds ? ".rtfd" : ".rtf"
+                                : Prefs.addTxt ? ".txt" : "",
                 package: holds,
                 filter: rich ? (holds ? "Rich Text Document with Attachments (*.rtfd)" : "Rich Text Document (*.rtf)") : "Plain Text (*.txt)",
-                rows: rich ? [{ key: "format", label: "File Format:", current: format === "docx" && !files ? "docx" : own.value,
-                                items: files ? [own] : [own, { text: "Word 2007 (.docx) Document", value: "docx" }] }]
+                rows: rich ? [{ key: "format", label: "File Format:", current: format !== "" && !files ? format : own.value,
+                                items: files ? [own] : [own, { text: "OpenDocument Text (.odt) Document", value: "odt" },
+                                                        { text: "Word 2007 (.docx) Document", value: "docx" }] }]
                            : [{ key: "encoding", label: "Plain Text Encoding:", current: Prefs.saveEncoding, items: [
                                  { text: "Automatic", value: "auto" }, {},
                                  { text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }] }],
@@ -309,16 +314,19 @@ Window {
         if (write(file) && then)
             then();
     }
-    // Whether a place is a Word document's: by its name, or because it is
-    // this document's own file and that is one.
+    // Whether a place is a Word document's or an OpenDocument text's,
+    // and which ("docx", "odt"; "" for neither): by its name, or because
+    // it is this document's own file and that is one.
     function isWord(target) {
-        return target !== "" && (/\.docx$/i.test(target) || (target === file && format === "docx"));
+        if (target === "")
+            return "";
+        return /\.docx$/i.test(target) ? "docx" : /\.odt$/i.test(target) ? "odt" : target === file ? format : "";
     }
     function write(target, encoding) {
         let failure;
-        const word = rich && isWord(target);
-        if (word) {
-            failure = hands.writeDocx(target, Docx.write(hands.model()));
+        const word = rich ? isWord(target) : "";
+        if (word !== "") {
+            failure = hands.writeDocx(target, word === "odt" ? Odt.write(hands.model()) : Docx.write(hands.model()));
         } else if (rich) {
             const model = hands.model();
             model.view = { width: win.width - Look.viewAside, height: win.height - Look.viewAbove };
@@ -332,7 +340,7 @@ Window {
             return false;
         }
         file = target;
-        format = word ? "docx" : "";
+        format = word;
         // (Saved from here, it holds what this window shows and no more.)
         lossy = false;
         hands.modified = false;

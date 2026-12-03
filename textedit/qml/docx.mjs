@@ -16,12 +16,14 @@
 // named as in the zip's media folder.
 //
 // What a Word document holds that the model doesn't is left out: headers
-// and footers, footnotes, comments, text boxes and shapes, columns, a
+// and footers, comments, shapes, columns, a
 // style's name (only its look is kept), lines on some of a cell's edges
 // only (a cell has one border, all round it), a table style's banding,
 // exact line heights, tab stops that aren't left ones, small capitals, a
 // picture's size where it isn't the file's own. What a text box or a
-// shape says comes after the paragraph it is anchored to. A table inside a cell comes as a line for each of
+// shape says comes after the paragraph it is anchored to; a footnote's or
+// an endnote's mark stays where it is, raised, and the notes come at the
+// document's end, each after its mark. A table inside a cell comes as a line for each of
 // its rows, tabs between the cells. Text marked as deleted is left out,
 // text marked as inserted kept; hidden text is left out.
 //
@@ -30,23 +32,11 @@
 // links real links, tables real tables, pictures drawn in line. Any other
 // attachment is left out: a .docx has no place for a file beside the text.
 
+import { xml as tree, child, children, find, escaped, closeUp } from "./xml.mjs";
+
 const attachmentChar = "\ufffc";
 
 // ---------------------------------------------------------------- XML
-
-const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
-
-function unescaped(text) {
-    if (text.indexOf("&") < 0)
-        return text;
-    return text.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (whole, name) => {
-        if (name[0] === "#") {
-            const code = name[1] === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-            return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
-        }
-        return entities[name] ?? whole;
-    });
-}
 
 // The prefixes this file knows the parts' namespaces by, whatever a
 // document calls them itself (most say "w:", a few "ns0:" or nothing; a
@@ -67,123 +57,11 @@ const namespaces = {
     "http://schemas.openxmlformats.org/package/2006/relationships": "",
 };
 
-/** An XML text as a tree: each element { n: its name ("w:p"), a: its
- *  attributes, c: the elements in it, t: the text in it }. Names are as
- *  written, but for those of the namespaces above, which come under the
- *  prefixes there. The tree's root is an element without a name around
- *  the document's own. Comments, instructions and the document type are
- *  passed over. */
+/** A part's XML as a tree (xml.mjs), names under the prefixes above. */
 export function xml(source) {
-    const root = { n: "", a: {}, c: [], t: "" };
-    const open = [root];
-    // What each prefix in use stands for where the reading is ("" for
-    // names without one), for those that aren't ours already.
-    const scopes = [{}];
-    const named = (name, scope, attribute) => {
-        const colon = name.indexOf(":");
-        if (colon < 0 && attribute)
-            return name;
-        const to = scope[colon < 0 ? "" : name.slice(0, colon)];
-        if (to === undefined)
-            return name;
-        const local = name.slice(colon + 1);
-        return to === "" ? local : to + ":" + local;
-    };
-    const attribute = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-    const length = source.length;
-    let at = 0;
-    while (at < length) {
-        const lt = source.indexOf("<", at);
-        const top = open[open.length - 1];
-        if (lt < 0)
-            break;
-        if (lt > at)
-            top.t += unescaped(source.slice(at, lt));
-        const next = source.charCodeAt(lt + 1);
-        if (next === 33) { // !
-            if (source.startsWith("<!--", lt)) {
-                const end = source.indexOf("-->", lt + 4);
-                at = end < 0 ? length : end + 3;
-            } else if (source.startsWith("<![CDATA[", lt)) {
-                const end = source.indexOf("]]>", lt + 9);
-                top.t += source.slice(lt + 9, end < 0 ? length : end);
-                at = end < 0 ? length : end + 3;
-            } else {
-                const end = source.indexOf(">", lt);
-                at = end < 0 ? length : end + 1;
-            }
-            continue;
-        }
-        if (next === 63) { // ?
-            const end = source.indexOf("?>", lt);
-            at = end < 0 ? length : end + 2;
-            continue;
-        }
-        // (A ">" inside an attribute's quotes is not the tag's end.)
-        let gt = source.indexOf(">", lt);
-        while (gt >= 0 && source.slice(lt, gt).split("\"").length % 2 === 0)
-            gt = source.indexOf(">", gt + 1);
-        if (gt < 0)
-            break;
-        at = gt + 1;
-        if (next === 47) { // /
-            if (open.length > 1) {
-                open.pop();
-                scopes.pop();
-            }
-            continue;
-        }
-        const closed = source.charCodeAt(gt - 1) === 47;
-        const inner = source.slice(lt + 1, closed ? gt - 1 : gt);
-        const space = inner.search(/\s/);
-        const node = { n: space < 0 ? inner : inner.slice(0, space), a: {}, c: [], t: "" };
-        let scope = scopes[scopes.length - 1];
-        if (space >= 0) {
-            attribute.lastIndex = 0;
-            for (let found = attribute.exec(inner); found; found = attribute.exec(inner))
-                node.a[found[1]] = unescaped(found[2] ?? found[3]);
-            // A namespace named here, for this element and those in it.
-            if (inner.indexOf("xmlns") >= 0) {
-                let fresh = null;
-                for (const key in node.a) {
-                    if (key !== "xmlns" && !key.startsWith("xmlns:"))
-                        continue;
-                    const prefix = key.slice(6), to = namespaces[node.a[key]];
-                    if ((to === undefined || to === prefix) && scope[prefix] === undefined)
-                        continue;
-                    fresh = fresh ?? Object.assign({}, scope);
-                    if (to === undefined || to === prefix)
-                        delete fresh[prefix];
-                    else
-                        fresh[prefix] = to;
-                }
-                scope = fresh ?? scope;
-            }
-        }
-        // (Nothing to rename in nearly every document: its names are ours.)
-        let any = false;
-        for (const key in scope) {
-            any = true;
-            break;
-        }
-        if (any) {
-            node.n = named(node.n, scope, false);
-            const renamed = {};
-            for (const key in node.a)
-                renamed[key.startsWith("xmlns") ? key : named(key, scope, true)] = node.a[key];
-            node.a = renamed;
-        }
-        top.c.push(node);
-        if (!closed) {
-            open.push(node);
-            scopes.push(scope);
-        }
-    }
-    return root;
+    return tree(source, namespaces, false);
 }
 
-const child = (node, name) => node ? node.c.find(c => c.n === name) : undefined;
-const children = (node, name) => node ? node.c.filter(c => c.n === name) : [];
 const val = (node, name) => child(node, name)?.a["w:val"];
 // A property that is there says yes unless it says no (<w:b w:val="0"/>).
 const isOn = (node) => !["0", "false", "off"].includes(node.a["w:val"] ?? "1");
@@ -201,17 +79,6 @@ function wrapped(node, name) {
         }
     }
     return out;
-}
-
-function find(node, name) {
-    for (const c of node.c) {
-        if (c.n === name)
-            return c;
-        const deeper = find(c, name);
-        if (deeper)
-            return deeper;
-    }
-    return undefined;
 }
 
 // ------------------------------------------------------------ reading
@@ -363,6 +230,7 @@ function paraProps(pPr) {
         const a = c.a;
         switch (c.n) {
         case "w:pStyle": out.style = a["w:val"]; break;
+        case "w:contextualSpacing": out.tight = isOn(c); break;
         case "w:jc":
             if (alignments[a["w:val"]])
                 out.align = alignments[a["w:val"]];
@@ -458,14 +326,21 @@ export function parse(parts) {
     const body = child(child(xml(parts[main]), "w:document"), "w:body");
     if (!body)
         return null;
-    const rels = relations(parts, main);
+    // (The links and pictures of the part being read: the text's own,
+    // or a note's.)
+    let rels = relations(parts, main);
     const folder = main.slice(0, main.lastIndexOf("/") + 1);
-    const linked = (kind, usual) => {
+    // Where a part of a kind is: the one the text names, or its usual place.
+    const pathOf = (kind, usual) => {
         for (const id in rels) {
             if (rels[id].type.endsWith("/" + kind) && !rels[id].external && parts[rels[id].target] !== undefined)
-                return xml(parts[rels[id].target]);
+                return rels[id].target;
         }
-        return parts[folder + usual] !== undefined ? xml(parts[folder + usual]) : null;
+        return folder + usual;
+    };
+    const linked = (kind, usual) => {
+        const path = pathOf(kind, usual);
+        return parts[path] !== undefined ? xml(parts[path]) : null;
     };
 
     // The theme's two fonts, which styles name as "major" and "minor".
@@ -588,6 +463,27 @@ export function parse(parts) {
     // in runs of its own, then what it shows, between marks.
     const fields = [];
     let tables = 0;
+    // The footnotes and endnotes, by their numbers in their parts; those
+    // met in the text, in turn: after everything else.
+    const noted = { foot: {}, end: {} }, notes = [];
+    let feet = 0, ends = 0;
+    for (const [kind, part, usual, name] of [["foot", "footnotes", "footnotes.xml", "w:footnote"], ["end", "endnotes", "endnotes.xml", "w:endnote"]]) {
+        const own = relations(parts, pathOf(part, usual));
+        for (const node of children(child(linked(part, usual), name + "s"), name)) {
+            if ((node.a["w:type"] ?? "normal") === "normal")
+                noted[kind][node.a["w:id"] ?? ""] = { node, rels: own };
+        }
+    }
+    const roman = (number) => {
+        let out = "";
+        for (const [value, letters] of [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]) {
+            while (number >= value) {
+                out += letters;
+                number -= value;
+            }
+        }
+        return out;
+    };
 
     function readParagraph(p, tableStyle, into) {
         const pPr = child(p, "w:pPr");
@@ -606,9 +502,11 @@ export function parse(parts) {
             }
         }
         // (A list sets its items' indents itself, as rtf.mjs has it.)
+        // (`style` and `tight` for closeUp, which takes them off again.)
         const fresh = () => ({ align: para.align, left: list ? 0 : para.left, first: list ? 0 : para.first, right: para.right,
                                before: para.before, after: para.after, spacing: para.spacing, tabs: list ? [] : para.tabs.slice(),
-                               list: list ? Object.assign({}, list) : null, runs: [] });
+                               list: list ? Object.assign({}, list) : null, runs: [],
+                               style: direct.style ?? styles.usual.paragraph ?? "", tight: para.tight === true });
         let now = fresh(), made = 0;
         // What a text box or a shape anchored here says: after it.
         const later = [];
@@ -728,6 +626,30 @@ export function parse(parts) {
                         picture(c);
                         boxes(c);
                         break;
+                    case "w:footnoteReference": case "w:endnoteReference": {
+                        const foot = c.n === "w:footnoteReference";
+                        const note = noted[foot ? "foot" : "end"][c.a["w:id"] ?? ""];
+                        if (!note || fields.some(f => !f.result))
+                            break;
+                        // (Word numbers footnotes 1, 2, 3 and endnotes i, ii, iii.)
+                        const mark = foot ? String(++feet) : roman(++ends);
+                        say(mark, { script: "super" });
+                        const held = [], outer = rels;
+                        rels = note.rels;
+                        blocks(note.node, tableStyle, held, true);
+                        rels = outer;
+                        if (held.length > 0) {
+                            const first = held[0].runs[0];
+                            if (first.attachment || first.link || first.script !== "")
+                                held[0].runs.unshift(Object.assign({}, shaped(first), { text: " ", script: "" }));
+                            else
+                                first.text = " " + first.text.replace(/^\s+/, "");
+                            held[0].runs.unshift(Object.assign({}, shaped(first), { text: mark, script: "super" }));
+                        }
+                        for (const paragraph of held)
+                            notes.push(paragraph);
+                        break;
+                    }
                     case "mc:AlternateContent": content((child(c, "mc:Choice") ?? child(c, "mc:Fallback") ?? { c: [] }).c); break;
                     }
                 }
@@ -900,9 +822,11 @@ export function parse(parts) {
         }
     }
     blocks(body, undefined, paragraphs, false);
+    for (const paragraph of notes)
+        paragraphs.push(paragraph);
     if (paragraphs.length === 0)
         paragraphs.push(Object.assign({}, paraDefaults, { tabs: [], list: null, runs: [Object.assign({ text: "" }, shaped(inherited(styles.usual.paragraph, undefined).run))] }));
-    return { view: null, paragraphs };
+    return { view: null, paragraphs: closeUp(paragraphs) };
 }
 
 // ------------------------------------------------------------ writing
@@ -923,18 +847,6 @@ export function isPicture(name) {
  *  picture. */
 export function holdsFiles(model) {
     return model.paragraphs.some(paragraph => paragraph.runs.some(run => run.attachment && !isPicture(run.attachment)));
-}
-
-function escaped(text) {
-    let out = "";
-    for (const ch of text) {
-        const code = ch.codePointAt(0);
-        // (What XML has no way to say is left out.)
-        if ((code < 0x20 && code !== 9 && code !== 10 && code !== 13) || code === 0xfffe || code === 0xffff)
-            continue;
-        out += ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === "\"" ? "&quot;" : ch;
-    }
-    return out;
 }
 
 const twips = (value) => Math.round((value || 0) * 20);

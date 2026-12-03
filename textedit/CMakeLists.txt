@@ -100,6 +100,8 @@ qt_add_qml_module(ambrosia-textedit
         qml/glyphs.js
         qml/rtf.mjs
         qml/docx.mjs
+        qml/odt.mjs
+        qml/xml.mjs
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
