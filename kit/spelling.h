@@ -73,6 +73,10 @@ public:
     // The word at a place in the text: { word, start, length, wrong,
     // guesses } (`word` empty where there is none).
     Q_INVOKABLE QVariantMap wordAt(int position);
+    // Check Document Now: the first wrong word that starts at or after a
+    // place, going round to the top: { start, length }, or nothing.
+    // Whether or not words are marked as typed.
+    Q_INVOKABLE QVariantMap next(int from);
     // Puts another word in its place (one step for Undo).
     Q_INVOKABLE void replace(int start, int length, const QString &with);
     // Ignore Spelling (until the app quits) and Learn Spelling (kept).

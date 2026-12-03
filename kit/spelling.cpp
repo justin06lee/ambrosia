@@ -181,7 +181,8 @@ bool Spelling::wrong(const QString &word)
         return *known;
     QString asked = word;
     asked.replace(u'’', u'\'');
-    const bool is = m_speller->isMisspelled(asked);
+    // hunspell's English has OK and okay alone; a Mac passes "ok" too.
+    const bool is = asked.compare(u"ok"_s, Qt::CaseInsensitive) != 0 && m_speller->isMisspelled(asked);
     m_known.insert(word, is);
     return is;
 }
@@ -300,6 +301,29 @@ QVariantMap Spelling::wordAt(int position)
         }
     });
     return found;
+}
+
+QVariantMap Spelling::next(int from)
+{
+    if (!m_document || !m_speller->isValid())
+        return {};
+    Range first{-1, 0}, after{-1, 0};
+    for (QTextBlock block = m_document->begin(); block.isValid() && after.start < 0; block = block.next()) {
+        const QString text = block.text();
+        const int at = block.position();
+        words(text, [&](int start, int length) {
+            if (after.start >= 0 || !wrong(text.mid(start, length)))
+                return;
+            if (first.start < 0)
+                first = {at + start, length};
+            if (at + start >= from)
+                after = {at + start, length};
+        });
+    }
+    const Range found = after.start >= 0 ? after : first;
+    if (found.start < 0)
+        return {};
+    return {{u"start"_s, found.start}, {u"length"_s, found.length}};
 }
 
 void Spelling::replace(int start, int length, const QString &with)

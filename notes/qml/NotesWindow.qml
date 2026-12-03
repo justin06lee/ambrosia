@@ -548,6 +548,14 @@ Window {
     function jump() {
         pane.reveal(true);
     }
+    function checkSpelling() {
+        if (open !== null)
+            pane.checkSpelling();
+    }
+    function changeCase(how) {
+        if (open !== null)
+            pane.changeCase(how);
+    }
     function exportPdf() {
         if (open === null)
             return;
@@ -764,6 +772,7 @@ Window {
     Key { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; name: "findPrevious"; run: () => win.findNext(-1) }
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "findSelection"; run: win.findSelection }
     Key { sequences: ["Ctrl+J", "Meta+J"]; name: "jump"; run: win.jump }
+    Key { sequences: ["Ctrl+;", "Meta+;"]; name: "checkSpelling"; run: win.checkSpelling }
     Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "title"; run: () => win.format("title", false) }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "heading"; run: () => win.format("heading", false) }
     Key { sequences: ["Ctrl+Shift+J", "Meta+Shift+J"]; name: "subheading"; run: () => win.format("subheading", false) }

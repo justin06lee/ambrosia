@@ -72,6 +72,8 @@ In every app but a terminal:
 | ⌘[ ⌘] | back, forward | Alt+←, Alt+→ |
 | ⌥← ⌥→ | by word (with ⇧, select) | Ctrl+←, Ctrl+→ |
 | ⌥⌫ ⌥⌦ | delete the word before, after | Ctrl+Backspace, Ctrl+Delete |
+| ⌘; | Check Document Now, in TextEdit and Notes: the next misspelled word, selected | Ctrl+; |
+| ⌥⇧⌘V | Paste and Match Style, in TextEdit: the clipboard's words in the look of the text they land in | Ctrl+Alt+Shift+V |
 | ⌘P | Print…, in TextEdit, Notes and Preview: the Print panel over the window (in a KDE app, its own print dialog) | Ctrl+P |
 | ⌘, | the app's settings, where it has them on Ctrl+, : Files', TextEdit's and Preview's own Settings windows, and every KDE app's in this session (its kdeglobals moves KDE's "Configure…" there from Ctrl+Shift+,) | Ctrl+, |
 

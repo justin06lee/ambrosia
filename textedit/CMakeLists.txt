@@ -50,6 +50,7 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/screencolor.h
         ../kit/printing.h ../kit/printing.cpp
         ../kit/spelling.h ../kit/spelling.cpp
+        ../kit/typing.h
         ../kit/saving.h ../kit/saving.cpp
     QML_FILES
         ../kit/AboutWindow.qml

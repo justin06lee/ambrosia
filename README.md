@@ -52,7 +52,8 @@ is typed, the keyboard throughout. Preview opens pictures and PDFs: pages
 or pictures down a sidebar, zoom, turning, a PDF's table of contents, its
 text searched, selected and copied. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
-writes too. Activity Monitor lists every process on five tabs (CPU, Memory,
+writes too; it and Notes mark misspelled words as they are typed and
+curl typed quotes. Activity Monitor lists every process on five tabs (CPU, Memory,
 Energy, Disk, Network) over a panel about the whole computer, inspects one
 and quits one. Font Book shows the computer's typefaces as cards, samples
 or a list, a typeface's styles and every character it draws, what its

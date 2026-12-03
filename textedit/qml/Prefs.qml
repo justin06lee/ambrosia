@@ -8,7 +8,7 @@ import TextEditor
 // kept in ~/.config/ambrosia/textedit.conf and read live by every window:
 // a new document's format, window size and fonts, whether the ruler
 // shows, and how files are opened and saved. Only what our TextEdit does
-// is here (no spelling, smart quotes, properties or HTML).
+// is here (no grammar, links, properties or HTML).
 QtObject {
     id: prefs
 
@@ -23,6 +23,12 @@ QtObject {
     property alias ruler: saved.ruler
     // A red line under a word no dictionary has, as it is typed.
     property alias spelling: saved.spelling
+    // Curly quotes and a long dash for two hyphens as they are typed
+    // (Edit ▸ Substitutions), in rich text alone unless `smartRichOnly`
+    // is off: a Mac's three boxes.
+    property alias smartQuotes: saved.smartQuotes
+    property alias smartDashes: saved.smartDashes
+    property alias smartRichOnly: saved.smartRichOnly
     // A new document's window shows it in pages (Format ▸ Wrap to Page).
     property alias wrapToPage: saved.wrapToPage
     property alias rtfAsCode: saved.rtfAsCode
@@ -43,6 +49,9 @@ QtObject {
         richSize = 12;
         ruler = true;
         spelling = true;
+        smartQuotes = true;
+        smartDashes = true;
+        smartRichOnly = true;
         wrapToPage = false;
         rtfAsCode = false;
         addTxt = true;
@@ -75,6 +84,9 @@ QtObject {
         property real richSize: 12
         property bool ruler: true
         property bool spelling: true
+        property bool smartQuotes: true
+        property bool smartDashes: true
+        property bool smartRichOnly: true
         property bool wrapToPage: false
         property bool rtfAsCode: false
         property bool addTxt: true
