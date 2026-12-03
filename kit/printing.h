@@ -43,8 +43,10 @@ public:
 
     // Reads the printers again; `changed` when they are in.
     Q_INVOKABLE void look();
-    // The papers a printer takes, of those we name, and the one it uses
-    // unless told: `told` when known.
+    // The papers a printer takes, of those we name, the one it uses
+    // unless told, and what else it can do ({ duplex, color: it prints
+    // both in color and without, colorOn: in color unless told }): `told`
+    // when known.
     Q_INVOKABLE void ask(const QString &printer);
     // The papers we name: [{ key, name, note, width, height }], the size
     // in points. `key` is the name CUPS knows it by.
@@ -62,7 +64,10 @@ public:
 
     // Sends a PDF. `options`: copies, from and to (pages, from 1; both or
     // neither), paper (a key), landscape and fit (for a PDF whose pages
-    // aren't made for the paper). `sent` says how it went.
+    // aren't made for the paper), sides (IPP's word: one-sided,
+    // two-sided-long-edge, two-sided-short-edge) and color (true or
+    // false), the last two only for a printer that has the choice. `sent`
+    // says how it went.
     Q_INVOKABLE void send(const QString &printer, const QUrl &file, const QString &title, const QVariantMap &options);
     // Opens a PDF in Preview, under a name.
     Q_INVOKABLE void preview(const QUrl &file, const QString &title);
@@ -73,7 +78,7 @@ public:
 
 Q_SIGNALS:
     void changed();
-    void told(const QString &printer, const QVariantList &papers, const QString &usual);
+    void told(const QString &printer, const QVariantList &papers, const QString &usual, const QVariantMap &can);
     void sent(bool ok, const QString &why);
 
 private:

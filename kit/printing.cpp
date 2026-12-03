@@ -226,9 +226,21 @@ void Cups::ask(const QString &printer)
     QThread *thread = QThread::create([self, printer, fallback] {
         QVariantList takes;
         QString unlessTold;
+        QVariantMap can{{u"duplex"_s, false}, {u"color"_s, false}, {u"colorOn"_s, true}};
         {
             const Reached reached(printer, 5000);
             if (reached.info) {
+                const auto supports = [&reached](const char *option, const char *value) {
+                    return cupsCheckDestSupported(reached.http, reached.dest, reached.info, option, value) != 0;
+                };
+                can[u"duplex"_s] = supports(CUPS_SIDES, CUPS_SIDES_TWO_SIDED_PORTRAIT);
+                // A choice only where it prints both ways.
+                can[u"color"_s] = supports(CUPS_PRINT_COLOR_MODE, CUPS_PRINT_COLOR_MODE_COLOR)
+                    && supports(CUPS_PRINT_COLOR_MODE, CUPS_PRINT_COLOR_MODE_MONOCHROME);
+                if (ipp_attribute_t *mode = cupsFindDestDefault(reached.http, reached.dest, reached.info, CUPS_PRINT_COLOR_MODE)) {
+                    const char *said = ippGetString(mode, 0, nullptr);
+                    can[u"colorOn"_s] = !said || qstrcmp(said, CUPS_PRINT_COLOR_MODE_MONOCHROME) != 0;
+                }
                 QStringList keys;
                 const int count = cupsGetDestMediaCount(reached.http, reached.dest, reached.info, CUPS_MEDIA_FLAGS_DEFAULT);
                 cups_size_t size;
@@ -258,9 +270,9 @@ void Cups::ask(const QString &printer)
             });
             unlessTold = has ? fallback : takes.constFirst().toMap().value(u"key"_s).toString();
         }
-        QMetaObject::invokeMethod(qApp, [self, printer, takes, unlessTold] {
+        QMetaObject::invokeMethod(qApp, [self, printer, takes, unlessTold, can] {
             if (self)
-                Q_EMIT self->told(printer, takes, unlessTold);
+                Q_EMIT self->told(printer, takes, unlessTold, can);
         }, Qt::QueuedConnection);
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
@@ -342,6 +354,12 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
             count = cupsAddOption(CUPS_ORIENTATION, CUPS_ORIENTATION_LANDSCAPE, count, &list);
         if (options.value(u"fit"_s).toBool())
             count = cupsAddOption("fit-to-page", "true", count, &list);
+        const QByteArray sides = options.value(u"sides"_s).toString().toUtf8();
+        if (sides == CUPS_SIDES_ONE_SIDED || sides == CUPS_SIDES_TWO_SIDED_PORTRAIT || sides == CUPS_SIDES_TWO_SIDED_LANDSCAPE)
+            count = cupsAddOption(CUPS_SIDES, sides.constData(), count, &list);
+        if (options.contains(u"color"_s))
+            count = cupsAddOption(CUPS_PRINT_COLOR_MODE,
+                options.value(u"color"_s).toBool() ? CUPS_PRINT_COLOR_MODE_COLOR : CUPS_PRINT_COLOR_MODE_MONOCHROME, count, &list);
 
         const QByteArray name = title.toUtf8();
         bool ok = false;
