@@ -1,0 +1,53 @@
+import { expect, test } from "bun:test";
+// @ts-ignore: plain JavaScript, shared with the QML window.
+import * as History from "./qml/history.mjs";
+// @ts-ignore
+import * as Calc from "./qml/calc.mjs";
+
+const at = (year: number, month: number, day: number, hour = 12) => new Date(year, month - 1, day, hour).getTime();
+const now = at(2026, 12, 3, 20);
+const sum = (asked: string, shown: string, value: number, when: number) => ({ asked, shown, value, at: when });
+
+test("the newest stands first, and no more are kept than asked", () => {
+  let list: any[] = [];
+  list = History.added(list, sum("2+3", "5", 5, now));
+  list = History.added(list, sum("7×6", "42", 42, now));
+  expect(list.map(entry => entry.asked)).toEqual(["7×6", "2+3"]);
+  expect(History.added(list, sum("1+1", "2", 2, now), 2).map((entry: any) => entry.asked)).toEqual(["1+1", "7×6"]);
+  expect(History.removed(list, 0).map((entry: any) => entry.asked)).toEqual(["2+3"]);
+  expect(History.removed(list, 5)).toEqual(list);
+});
+
+test("headings by how long ago", () => {
+  expect(History.heading(at(2026, 12, 3, 0), now)).toBe("Today");
+  expect(History.heading(at(2026, 12, 2, 23), now)).toBe("Yesterday");
+  expect(History.heading(at(2026, 11, 28), now)).toBe("Previous 7 Days");
+  expect(History.heading(at(2026, 11, 10), now)).toBe("Previous 30 Days");
+  expect(History.heading(at(2026, 9, 1), now)).toBe("September");
+  expect(History.heading(at(2025, 9, 1), now)).toBe("2025");
+});
+
+test("rows: each heading once, over its sums", () => {
+  const list = [sum("7×6", "42", 42, now), sum("2+3", "5", 5, at(2026, 12, 3, 9)), sum("1+1", "2", 2, at(2026, 12, 2))];
+  const rows = History.rows(list, now);
+  expect(rows.map((row: any) => row.heading ?? row.entry.asked)).toEqual(["Today", "7×6", "2+3", "Yesterday", "1+1"]);
+  expect(rows[2].index).toBe(1);
+  expect(History.rows([], now)).toEqual([]);
+});
+
+test("a sum chosen is shown again and can be carried on", () => {
+  const state = History.restored(sum("7×6", "42", 42, now), { memory: 3, radians: true });
+  expect(Calc.display(state)).toEqual({ main: "42", top: "7×6" });
+  expect(state.memory).toBe(3);
+  expect(Calc.display(Calc.press(Calc.press(state, "+"), "1")).main).toBe("42+1");
+  expect(Calc.display(Calc.press(state, "9")).main).toBe("9");
+  expect(Calc.clearLabel(state)).toBe("AC");
+});
+
+test("kept as text and read back; anything else is no history", () => {
+  const list = [sum("7×6", "42", 42, now)];
+  expect(History.read(History.written(list))).toEqual(list);
+  expect(History.read("")).toEqual([]);
+  expect(History.read("{}")).toEqual([]);
+  expect(History.read('[{"asked":1},null,{"asked":"1","shown":"1","value":1,"at":5}]')).toEqual([{ asked: "1", shown: "1", value: 1, at: 5 }]);
+});

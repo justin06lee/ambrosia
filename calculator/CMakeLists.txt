@@ -34,6 +34,9 @@ qt_add_qml_module(ambrosia-calculator
         qml/calc.mjs
         qml/prog.mjs
         qml/ProgrammerPanel.qml
+        qml/history.mjs
+        qml/HistorySidebar.qml
+        qml/RoundButton.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)

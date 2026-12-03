@@ -37,6 +37,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; onTriggered: bar.calculator.act("paste", bar.calculator.paste) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Clear"; onTriggered: bar.calculator.press("ac") }
+        // The sum chosen in the history (asked first).
+        Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
@@ -45,6 +47,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Basic"; shortcut: "Ctrl+1"; checkable: true; checked: bar.calculator.mode === "basic"; onTriggered: bar.calculator.act("basic", () => bar.calculator.setMode("basic")) }
         Platform.MenuItem { text: "Scientific"; shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.setMode("scientific")) }
         Platform.MenuItem { text: "Programmer"; shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.historyShown = !bar.calculator.historyShown }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
