@@ -180,6 +180,27 @@ Item {
             }
         }
 
+        // A Mac's red dots under each word the dictionaries don't have
+        // (kit/spelling.h: where each lies, on its line's baseline).
+        Item {
+            x: edit.x + edit.leftPadding + edit.textMargin
+            y: edit.y + edit.topPadding + edit.textMargin
+            Repeater {
+                model: spelling.marks
+                Row {
+                    id: dots
+                    required property var modelData
+                    x: modelData.x
+                    y: modelData.y + 1.5
+                    spacing: 1.5
+                    Repeater {
+                        model: Math.max(1, Math.round((dots.modelData.width + 1.5) / 3.5))
+                        Rectangle { width: 2; height: 2; radius: 1; color: Look.dark ? "#ff453a" : "#ff3b30" }
+                    }
+                }
+            }
+        }
+
         // The marks beside the text.
         Repeater {
             model: pane.hands.markers
@@ -253,11 +274,27 @@ Item {
             height: edit.height
             acceptedButtons: Qt.RightButton
             cursorShape: Qt.IBeamCursor
-            onClicked: {
+            onClicked: (mouse) => {
                 edit.forceActiveFocus();
+                // On a word the dictionaries don't have: what it may have
+                // been.
+                const found = Prefs.spelling && pane.window.editable ? spelling.wordAt(edit.positionAt(mouse.x, mouse.y)) : { wrong: false };
+                context.word = found.wrong ? found.word : "";
+                context.at = found.wrong ? found.start : 0;
+                context.length = found.wrong ? found.length : 0;
+                context.guesses = found.wrong ? found.guesses : [];
                 context.open();
             }
         }
+    }
+    Spelling {
+        id: spelling
+        document: edit.textDocument
+        cursorPosition: edit.cursorPosition
+        active: Prefs.spelling && pane.window.open !== null
+        viewTop: flick.contentY - edit.y
+        viewBottom: flick.contentY - edit.y + flick.height
+        across: edit.width
     }
 
     // The insertion point: Notes' yellow, two wide.
@@ -282,6 +319,28 @@ Item {
 
     Platform.Menu {
         id: context
+        // The misspelled word it was opened on ("" for none), where, and
+        // what it may have been (five at most).
+        property string word: ""
+        property int at: 0
+        property int length: 0
+        property var guesses: []
+        component Guess: Platform.MenuItem {
+            property int nth
+            visible: context.word !== "" && nth < context.guesses.length
+            text: context.guesses[nth] ?? ""
+            onTriggered: spelling.replace(context.at, context.length, text)
+        }
+        Guess { nth: 0 }
+        Guess { nth: 1 }
+        Guess { nth: 2 }
+        Guess { nth: 3 }
+        Guess { nth: 4 }
+        Platform.MenuItem { text: "No Guesses Found"; enabled: false; visible: context.word !== "" && context.guesses.length === 0 }
+        Platform.MenuSeparator { visible: context.word !== "" }
+        Platform.MenuItem { text: "Ignore Spelling"; visible: context.word !== ""; onTriggered: spelling.ignore(context.word) }
+        Platform.MenuItem { text: "Learn Spelling"; visible: context.word !== ""; onTriggered: spelling.learn(context.word) }
+        Platform.MenuSeparator { visible: context.word !== "" }
         Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
         Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
         Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.hands.paste() }

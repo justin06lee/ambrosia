@@ -59,6 +59,11 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.doc.act("find", bar.doc.find) }
         Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; onTriggered: bar.doc.act("findNext", () => bar.doc.findNext(1)) }
         Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.doc.act("findPrevious", () => bar.doc.findNext(-1)) }
+        Platform.MenuSeparator {}
+        Menu {
+            title: "Spelling and Grammar"
+            Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
+        }
     }
     Menu {
         title: "Format"

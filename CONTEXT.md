@@ -1474,6 +1474,16 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `FinderWindow.addTab`), which is also how Merge All Windows moves
     them. A preview that must follow a file written to reads the folder
     model's `dataChanged` (`shownRevision`).
+    Spelling (round 91) is the kit's too: `Spelling` (`kit/spelling.h`)
+    judges words by Sonnet and says where the wrong ones lie; the window
+    draws the dots itself, over the text. Not a QSyntaxHighlighter: Qt
+    Quick's rich-text path drops a highlighter's underline wherever the
+    run has an underline property of its own (ours all do), and never
+    listen to the document layout's `update` signal to place marks (it
+    comes with every frame). gdb is in the test VM for sampling a busy
+    app (`gdb -p PID -batch -ex bt`), and
+    `QT_LOGGING_RULES=qt.quick.dirty.debug=true` names the items that
+    ask for a redraw (read from the journal by `_PID`).
     Files' Share (round 89) is KDE's Purpose behind our own menus: a
     `Purpose::Menu` that is never shown lists the plugins that take the
     files and starts the one chosen (`App::shareWays`, `App::share`);
