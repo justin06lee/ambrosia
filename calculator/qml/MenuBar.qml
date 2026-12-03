@@ -40,6 +40,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Clear"; onTriggered: bar.calculator.press("ac") }
         // The sum chosen in the history (asked first).
         Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
+        // Every sum of the history.
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.calculator.sidebar && bar.calculator.history.length > 0; onTriggered: bar.calculator.act("all", bar.calculator.chooseAll) }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1

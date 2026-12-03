@@ -51,3 +51,33 @@ test("kept as text and read back; anything else is no history", () => {
   expect(History.read("{}")).toEqual([]);
   expect(History.read('[{"asked":1},null,{"asked":"1","shown":"1","value":1,"at":5}]')).toEqual([{ asked: "1", shown: "1", value: 1, at: 5 }]);
 });
+
+test("several chosen: a click alone, with Command in or out, with Shift a run from the anchor", () => {
+  let chosen = History.picked(History.none, 2, "");
+  expect(chosen).toEqual({ chosen: [2], anchor: 2, lead: 2 });
+  chosen = History.picked(chosen, 4, "toggle");
+  expect(chosen.chosen).toEqual([2, 4]);
+  chosen = History.picked(chosen, 2, "toggle");
+  expect(chosen).toEqual({ chosen: [4], anchor: 2, lead: 2 });
+  chosen = History.picked(History.picked(History.none, 3, ""), 1, "range");
+  expect(chosen).toEqual({ chosen: [1, 2, 3], anchor: 3, lead: 1 });
+  expect(History.picked(History.none, 5, "range").chosen).toEqual([5]);
+});
+
+test("the arrows: to the next, kept within the list, and with Shift a run", () => {
+  const one = History.picked(History.none, 1, "");
+  expect(History.stepped(one, 1, false, 3)).toEqual({ chosen: [2], anchor: 2, lead: 2 });
+  expect(History.stepped(History.stepped(one, 1, false, 3), 1, false, 3).chosen).toEqual([2]);
+  expect(History.stepped(one, -1, true, 3)).toEqual({ chosen: [0, 1], anchor: 1, lead: 0 });
+  expect(History.stepped(History.stepped(one, -1, true, 3), 1, true, 3).chosen).toEqual([1]);
+  expect(History.stepped(History.none, 1, false, 3)).toEqual(History.none);
+});
+
+test("deleting several, and what the sheet asks (a Mac's words)", () => {
+  const list = [sum("a", "1", 1, now), sum("b", "2", 2, now), sum("c", "3", 3, now)];
+  expect(History.without(list, [0, 2]).map((entry: any) => entry.asked)).toEqual(["b"]);
+  expect(History.deleteWords(1, 3)).toEqual({ title: "Are you sure you want to delete this calculation?", button: "Delete" });
+  expect(History.deleteWords(2, 3)).toEqual({ title: "Are you sure you want to delete 2 calculations?", button: "Delete" });
+  expect(History.deleteWords(3, 3)).toEqual({ title: "Are you sure you want to delete all calculations?", button: "Clear History" });
+  expect(History.deleteWords(1, 1).button).toBe("Delete");
+});
