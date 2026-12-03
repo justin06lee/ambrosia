@@ -137,23 +137,25 @@ Window {
         second = false;
         chosenEntry = -1;
         deleting = false;
-        sum = to === "programmer" ? Prog.start(base) : fresh();
+        sum = to === "programmer" ? Prog.start(base) : fresh(reverse);
         mode = to;
     }
-    // A new sum for the Basic and Scientific views, of the kind RPN Mode
-    // asks for, with the memory and the angle's unit as they were.
-    function fresh() {
-        return Object.assign(reverse ? Rpn.start() : Calc.start(), programmer ? {} : { memory: sum.memory ?? 0, radians: sum.radians ?? false });
+    // A new sum for the Basic and Scientific views, on a stack or not,
+    // with the memory and the angle's unit as they were.
+    function fresh(stacked) {
+        return Object.assign(stacked ? Rpn.start() : Calc.start(), programmer ? {} : { memory: sum.memory ?? 0, radians: sum.radians ?? false });
     }
+    // RPN Mode on or off: the new sum first, as setMode (an empty one of
+    // either kind is one the other can show).
     function setReverse(on) {
         if (on === reverse)
             return;
         second = false;
         chosenEntry = -1;
         deleting = false;
-        reverse = on;
         if (!programmer)
-            sum = fresh();
+            sum = fresh(on);
+        reverse = on;
     }
     // A sum in the sidebar chosen: shown again, to be carried on from.
     function chooseEntry(index) {

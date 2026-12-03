@@ -22,8 +22,10 @@ const unary = ["sq", "cube", "inv", "fact", "sqrt", "cbrt", "ln", "log10", "log2
                "sin", "cos", "tan", "sinh", "cosh", "tanh", "asin", "acos", "atan", "asinh", "acosh", "atanh"];
 const binary = ["+", "−", "×", "÷", "^", "ypow", "root", "logy"];
 
+// (With calc.mjs's empty sum in it too: while the window changes from
+// one arithmetic to the other, either may be asked to show the new sum.)
 export function start() {
-    return { rows: [], fresh: false, cleared: false, memory: 0, radians: false };
+    return { rows: [], fresh: false, cleared: false, memory: 0, radians: false, tokens: [], result: null, asked: "" };
 }
 
 function typing(row) {
@@ -73,7 +75,8 @@ function worked(op, y, x, radians) {
 // grouped }, as calc.mjs's display).
 export function rows(state, look) {
     const places = look?.places ?? 8;
-    const said = state.rows.length === 0 ? ["0"] : state.rows.map((row) => {
+    const list = state.rows ?? [];
+    const said = list.length === 0 ? ["0"] : list.map((row) => {
         if (typing(row))
             return expression([{ digits: row.digits, neg: row.neg, pct: false, exp: row.exp }], places);
         if (!Number.isFinite(row.value))
@@ -85,7 +88,7 @@ export function rows(state, look) {
 
 // C while the last row is something it would take away, AC otherwise.
 export function clearLabel(state) {
-    return state.rows.length > 0 && !state.cleared ? "C" : "AC";
+    return (state.rows ?? []).length > 0 && !state.cleared ? "C" : "AC";
 }
 
 // What Copy takes: the last row.

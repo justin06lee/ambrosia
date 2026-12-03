@@ -120,3 +120,11 @@ test("the memory, copy and paste, and how numbers are written", () => {
   expect(Rpn.rows(typed("2[enter]3÷"), { places: 2, grouped: true })).toEqual(["0.67"]);
   expect(Rpn.rows(typed("1234567[enter]"), { places: 8, grouped: false })).toEqual(["1234567", "1234567"]);
 });
+
+test("an empty stack is a sum calc.mjs can show too, and an empty sum of its a stack", async () => {
+  // @ts-ignore
+  const Calc = await import("./qml/calc.mjs");
+  expect(Calc.display(Rpn.start())).toEqual({ main: "0", top: "" });
+  expect(Rpn.rows(Calc.start())).toEqual(["0"]);
+  expect(Rpn.clearLabel(Calc.start())).toBe("AC");
+});
