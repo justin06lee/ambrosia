@@ -1575,6 +1575,13 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `Printing.qml` (a singleton), `PrefRadio.qml`, `../kit/printing.h`
     and `printing.cpp` to its module, `Pdf` to its Qt components and
     `pkg_check_modules(CUPS … cups)` (TextEdit, Notes, Preview).
+    The panel's rows for both sides and color (round 87) show only for
+    a printer CUPS says has the choice (`Cups::ask` → `told`'s `can`),
+    and the window grows a row for each; a test queue with both in the
+    VM: `lpadmin -p Duplexer -E -v ipp://localhost:9/none -m
+    drv:///sample.drv/generic.ppd -o Option1=True` (jobs wait there:
+    read one with `ipptool -tv ipp://localhost/jobs/N
+    get-job-attributes.test`, then `cancel -a Duplexer`).
     `QTextDocument::print` numbers the pages unless the document has a
     page size of its own: both editors set one (the paper less an inch
     all round, in the screen's dots) before printing. A test printer in

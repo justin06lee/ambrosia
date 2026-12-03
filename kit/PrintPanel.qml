@@ -13,9 +13,14 @@ import Ambrosia
 // print, each 190 wide on white, 10 apart, with which page it is on a pale
 // capsule near its foot. Right of them a box with the printer, a box with
 // the copies, the pages, the paper and which way up, and along the foot
-// PDF, Cancel and Print, 24 tall. A Mac's has more that nothing here is
-// behind yet, and so are left out: presets, the pages chosen one by one,
-// scaling, and the sections for layout and paper handling.
+// PDF, Cancel and Print, 24 tall. A printer that has the choice gets a
+// Mac's two rows more between the pages and the paper, the panel taller
+// by a row (44.5) for each: Print in Color, a switch, and Double-sided,
+// Off, On or On (Short Edge). Those two were not there to measure (the
+// Mac had no such printer): they are set as the rows around them. A Mac's
+// has more that nothing here is behind yet, and so are left out: presets,
+// the pages chosen one by one, scaling, and the sections for layout and
+// paper handling.
 //
 // `job` is what prints: { title, make(file, size), file, save() }. `make`
 // writes the PDF for a paper (the size in points, turned when it lies on
@@ -55,6 +60,7 @@ Window {
         category: "panel"
         property string printer: ""
         property string paper: ""
+        property string sides: "one-sided"
     }
 
     // The printers, and the one chosen ("" while there is none).
@@ -71,6 +77,13 @@ Window {
     property bool every: true
     property int fromPage: 1
     property int toPage: 1
+    // What the printer can do besides ({ duplex, color }, Cups.ask), and
+    // what is chosen of it.
+    property var can: ({ duplex: false, color: false })
+    property bool colored: true
+    property string sides: "one-sided"
+    readonly property real row: 44.5
+    readonly property real grown: ((can.color ? 1 : 0) + (can.duplex ? 1 : 0)) * row
 
     // The PDF, and its pages as Cups knows them.
     property url file
@@ -83,6 +96,7 @@ Window {
     function choosePrinter(name) {
         printer = name;
         kept.printer = name;
+        can = { duplex: false, color: false };
         if (name !== "")
             Cups.ask(name);
     }
@@ -134,6 +148,10 @@ Window {
         trouble = "";
         sending = true;
         const options = { copies: copies, paper: paper };
+        if (can.color)
+            options.color = colored;
+        if (can.duplex)
+            options.sides = sides;
         if (!every) {
             options.from = fromPage;
             options.to = toPage;
@@ -164,9 +182,12 @@ Window {
             if (panel.printer !== "")
                 Cups.ask(panel.printer);
         }
-        function onTold(printer, papers, usual) {
+        function onTold(printer, papers, usual, can) {
             if (printer !== panel.printer)
                 return;
+            panel.can = { duplex: can.duplex === true, color: can.color === true };
+            panel.colored = can.colorOn !== false;
+            panel.sides = can.duplex === true ? kept.sides : "one-sided";
             panel.papers = Array.from(papers);
             if (!panel.papers.some(each => each.key === panel.paper)) {
                 panel.paper = panel.papers.some(each => each.key === kept.paper) ? kept.paper : usual;
@@ -186,11 +207,11 @@ Window {
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     width: 780
-    height: 373
+    height: 373 + grown
     minimumWidth: 780
     maximumWidth: 780
-    minimumHeight: 373
-    maximumHeight: 373
+    minimumHeight: 373 + grown
+    maximumHeight: 373 + grown
     color: "transparent"
 
     // A printer added while the panel is up (in Settings, say) is there
@@ -605,7 +626,7 @@ Window {
                 x: 267
                 y: 80
                 width: 493
-                height: 226
+                height: 226 + panel.grown
                 radius: 12
                 color: panel.box
                 border.width: 1
@@ -690,6 +711,71 @@ Window {
                 }
                 Rectangle { x: 12; y: 136.5; width: parent.width - 24; height: 1; color: panel.rule }
 
+                // What only some printers have a choice in.
+                Item {
+                    visible: panel.can.color
+                    y: 136.5
+                    width: parent.width
+                    height: panel.row
+                    Words { x: 12; y: 22.5 - height / 2; text: "Print in Color" }
+                    // A switch as Settings' (36 by 16, the knob 20 by 12).
+                    Rectangle {
+                        x: parent.width - 12 - width
+                        y: 14.5
+                        width: 36
+                        height: 16
+                        radius: 8
+                        color: !panel.colored ? (panel.dark ? "#414140" : "#dddddd") : panel.active ? Theme.accent.bg : (panel.dark ? "#4c4c4a" : "#c4c4c4")
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.name: "Print in Color"
+                        Accessible.checkable: true
+                        Accessible.checked: panel.colored
+                        Keys.onSpacePressed: panel.colored = !panel.colored
+                        Rectangle {
+                            x: panel.colored ? parent.width - width - 2 : 2
+                            y: 2
+                            width: 20
+                            height: 12
+                            radius: 6
+                            color: panel.dark ? "#e6e6e6" : "#ffffff"
+                            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: panel.colored = !panel.colored }
+                    }
+                    Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
+                }
+                Item {
+                    visible: panel.can.duplex
+                    y: 136.5 + (panel.can.color ? panel.row : 0)
+                    width: parent.width
+                    height: panel.row
+                    Words { x: 12; y: 22.5 - height / 2; text: "Double-sided" }
+                    Chooser {
+                        x: parent.width - 16.5 - width
+                        y: 9.5
+                        name: "Double-sided"
+                        readonly property var ways: [
+                            { text: "Off", value: "one-sided" },
+                            { text: "On", value: "two-sided-long-edge" },
+                            { text: "On (Short Edge)", value: "two-sided-short-edge" },
+                        ]
+                        text: ways.find(each => each.value === panel.sides)?.text ?? "Off"
+                        current: panel.sides
+                        items: ways
+                        onChosen: (value) => {
+                            panel.sides = value;
+                            kept.sides = value;
+                        }
+                    }
+                    Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
+                }
+
+                Item {
+                x: 0
+                y: panel.grown
+                width: parent.width
+                height: 1
                 Words { x: 12; y: 159 - height / 2; text: "Paper Size" }
                 Chooser {
                     x: parent.width - 16.5 - width
@@ -726,6 +812,7 @@ Window {
                         Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
                     }
                 }
+                }
             }
 
             // PDF: the app's own Export as PDF, and under the chevron
@@ -734,7 +821,7 @@ Window {
                 id: pdf
                 visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined)
                 x: 267
-                y: 330
+                y: 330 + panel.grown
                 width: 68
                 height: 24
                 radius: 6
@@ -789,7 +876,7 @@ Window {
             Words {
                 x: 347
                 width: 250
-                y: 342 - height / 2
+                y: 342 + panel.grown - height / 2
                 visible: text !== ""
                 text: panel.sending ? "Sending to the printer…" : panel.trouble
                 font.pixelSize: 11
@@ -800,13 +887,13 @@ Window {
             }
             Push {
                 x: 608
-                y: 330
+                y: 330 + panel.grown
                 text: "Cancel"
                 onPressed: panel.close()
             }
             Push {
                 x: 690
-                y: 330
+                y: 330 + panel.grown
                 text: "Print"
                 primary: true
                 enabled: panel.able
