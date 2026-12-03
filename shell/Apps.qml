@@ -228,6 +228,43 @@ Singleton {
         ];
     }
 
+    // How a Mac's Window menu ends: Bring All to Front, then the app's
+    // windows by name (a window's title without the app's), the one in
+    // front checked, one in the Dock with a diamond; choosing one brings
+    // it forward.
+    function windowEntries() {
+        const row = activeRow;
+        const windows = row < 0 ? [] : windowsOf(row);
+        if (windows.length === 0) return [];
+        const app = activeName;
+        // The app's name at a title's end is left out, as the bar calls it
+        // or as the app calls itself (Terminal's windows end in Konsole).
+        const quoted = [app, activeId.split(".").pop()].filter(name => name !== "")
+            .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        const tail = quoted.length === 0 ? null : new RegExp("\\s+[—–-]\\s+(" + quoted.join("|") + ")(\\s*<\\d+>)?$", "i");
+        const shown = windows.filter(window => !get(window, TaskManager.AbstractTasksModel.IsMinimized));
+        // The window in front stays the one in front.
+        const front = windows.find(window => get(window, TaskManager.AbstractTasksModel.IsActive) === true);
+        const rows = [
+            { text: "Bring All to Front", enabled: shown.length > 0, action: () => {
+                apps.raise(shown);
+                if (front) tasksModel.requestActivate(front);
+            } },
+            { separator: true },
+        ];
+        for (const window of windows) {
+            const title = String(get(window, Qt.DisplayRole) ?? "");
+            const name = (tail ? title.replace(tail, "") : title).trim();
+            rows.push({
+                text: name !== "" ? name : app,
+                checked: get(window, TaskManager.AbstractTasksModel.IsActive) === true,
+                mark: get(window, TaskManager.AbstractTasksModel.IsMinimized) === true ? "◆" : "",
+                action: () => tasksModel.requestActivate(window),
+            });
+        }
+        return rows;
+    }
+
     // The desktop entry for an app id as the task model gives it: running
     // apps' ids are bare (org.kde.dolphin), pinned ones end in .desktop.
     function entryFor(appId, name) {

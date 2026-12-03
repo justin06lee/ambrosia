@@ -154,6 +154,10 @@ Platform.MenuBar {
         Platform.MenuItem { text: Prefs.statusBar ? "Hide Status Bar" : "Show Status Bar"; shortcut: "Ctrl+/"; onTriggered: bar.finder.act("statusBar", () => Prefs.statusBar = !Prefs.statusBar) }
         Platform.MenuItem { text: bar.finder.tabBarShown ? "Hide Tab Bar" : "Show Tab Bar"; shortcut: "Ctrl+Shift+T"; enabled: bar.finder.tabs.length < 2; onTriggered: bar.finder.act("tabBar", () => bar.finder.tabBarAlways = !bar.finder.tabBarAlways) }
         Platform.MenuItem { text: bar.finder.model.showHidden ? "Hide Hidden Files" : "Show Hidden Files"; shortcut: "Ctrl+Shift+."; onTriggered: bar.finder.act("hidden", () => bar.finder.model.showHidden = !bar.finder.model.showHidden) }
+        Platform.MenuSeparator {}
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem { text: bar.finder.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.finder.visibility === Window.FullScreen ? bar.finder.showNormal() : bar.finder.showFullScreen() }
     }
     Platform.Menu {
         onAboutToShow: bar.finder.menusOpen += 1
@@ -178,8 +182,6 @@ Platform.MenuBar {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.finder.act("minimize", bar.finder.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.finder.visibility === Window.Maximized ? bar.finder.showNormal() : bar.finder.showMaximized() }
-        // Full screen and back, as the green light and ⌃⌘F (the session's key).
-        Platform.MenuItem { text: bar.finder.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.finder.visibility === Window.FullScreen ? bar.finder.showNormal() : bar.finder.showFullScreen() }
         Platform.MenuSeparator {}
         // Named as a Mac's (⌃⇧⇥ and ⌃⇥: the bar shows an app's Meta as ⌃);
         // the keys themselves, and ⇧⌘[ and ⇧⌘], are FinderWindow's.

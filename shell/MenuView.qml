@@ -9,13 +9,17 @@ import Ambrosia
 // set inside a row doesn't come through the repeater as one)
 // or as `handle`, an app's own menu (QsMenuHandle), whose entries carry
 // text, enabled, isSeparator, checkState, hasChildren, shortcut (our
-// Quickshell build's DBusMenuItem) and triggered().
+// Quickshell build's DBusMenuItem) and triggered(). With `compose` beside a
+// handle the rows are what it makes of the app's own (rows of ours among
+// them, as a Mac's Window menu has the system's and the app's). A row of
+// ours may carry `mark`, a sign where the check mark goes.
 Item {
     id: menu
 
     property int depth: 0
     property var entries: []
     property QsMenuHandle handle: null
+    property var compose: null
     // Rows of an app's menu that are not drawn here: the menu bar has them
     // in its app menu ({ about, settings, quit }, MenuBar.lifted).
     property var lifted: ({})
@@ -112,7 +116,7 @@ Item {
 
         Repeater {
             id: repeater
-            model: menu.handle ? opener.children : menu.entries
+            model: !menu.handle ? menu.entries : menu.compose ? menu.compose(opener.children.values) : opener.children
             onItemAdded: rows.measure()
             onItemRemoved: rows.measure()
 
@@ -190,7 +194,7 @@ Item {
         }
         // From the keyboard, the submenu starts with its first row selected.
         function openSubmenu(fromKeyboard) {
-            Popups.openSubmenu(menu.depth, menu.handle ? modelData : modelData.submenu,
+            Popups.openSubmenu(menu.depth, typeof modelData.submenu === "function" ? modelData.submenu : modelData,
                 menu.x + menu.width - menu.padding, menu.y + y, fromKeyboard === true);
         }
 
@@ -217,6 +221,17 @@ Item {
             size: 14
             x: 7
             anchors.verticalCenter: parent.verticalCenter
+            color: label.color
+        }
+
+        // A sign of a row's own in the check mark's place (a window in
+        // the Dock has a diamond).
+        Label {
+            visible: !row.checked && !row.separator && (row.modelData.mark ?? "") !== ""
+            x: 7 + (14 - width) / 2
+            anchors.verticalCenter: parent.verticalCenter
+            text: row.modelData.mark ?? ""
+            font.pixelSize: 9
             color: label.color
         }
 

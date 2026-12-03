@@ -61,6 +61,10 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Zoom to Fit"; shortcut: "Ctrl+9"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomToFit", () => bar.view.zoomToFit()) }
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomIn", () => bar.view.zoomIn()) }
         Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomOut", () => bar.view.zoomOut()) }
+        Platform.MenuSeparator {}
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem { text: bar.preview.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.preview.visibility === Window.FullScreen ? bar.preview.showNormal() : bar.preview.showFullScreen() }
     }
     Menu {
         title: "Go"
@@ -76,7 +80,5 @@ Platform.MenuBar {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.preview.act("minimize", bar.preview.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.preview.toggleZoom() }
-        // Full screen and back, as the green light and ⌃⌘F (the session's key).
-        Platform.MenuItem { text: bar.preview.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.preview.visibility === Window.FullScreen ? bar.preview.showNormal() : bar.preview.showFullScreen() }
     }
 }

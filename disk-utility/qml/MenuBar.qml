@@ -66,12 +66,14 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Show All Devices"; shortcut: "Ctrl+2"; checkable: true; checked: bar.disks.everything; onTriggered: bar.disks.act("devices", () => bar.disks.everything = true) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.disks.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; onTriggered: bar.disks.sidebarShown = !bar.disks.sidebarShown }
+        Platform.MenuSeparator {}
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem { text: bar.disks.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.disks.visibility === Window.FullScreen ? bar.disks.showNormal() : bar.disks.showFullScreen() }
     }
     Menu {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.disks.act("minimize", bar.disks.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.disks.toggleZoom() }
-        // Full screen and back, as the green light and ⌃⌘F (the session's key).
-        Platform.MenuItem { text: bar.disks.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.disks.visibility === Window.FullScreen ? bar.disks.showNormal() : bar.disks.showFullScreen() }
     }
 }

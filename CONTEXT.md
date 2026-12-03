@@ -1474,6 +1474,9 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `FinderWindow.addTab`), which is also how Merge All Windows moves
     them. A preview that must follow a file written to reads the folder
     model's `dataChanged` (`shownRevision`).
+    A menu of the bar's can be an app's own with rows of ours among
+    them (round 85): `Popups.openMenu` takes `{ handle, compose }`, and
+    `MenuBar.appWindowMenu` is the one use (a Mac's Window menu).
     Qt's PDF image plugin draws a page see-through where nothing is
     printed: whoever shows one puts white under it (round 84:
     `Pool::deliver` for thumbnails, a sheet in `QuickLook.qml`; Preview's

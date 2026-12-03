@@ -167,7 +167,34 @@ PanelWindow {
             { text: Apps.activeFullScreen ? "Exit Full Screen" : "Enter Full Screen", shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
             { separator: true },
             { text: "Close Window", enabled: any, action: () => Apps.closeWindow(window) },
-        ];
+        ].concat(bar.windowsEnd());
+    }
+    // The end of any Window menu: a rule, then Apps.windowEntries.
+    function windowsEnd() {
+        const rows = Apps.windowEntries();
+        return rows.length > 0 ? [{ separator: true }].concat(rows) : [];
+    }
+    // An app's own Window menu with what a Mac's has around the app's
+    // rows: Center after its Zoom and Move & Resize under them, and its
+    // windows at the end.
+    function appWindowMenu(own) {
+        const window = Apps.focusedWindow();
+        const any = window.row >= 0;
+        const list = [];
+        let placed = false;
+        for (const item of own) {
+            if (!item) continue;
+            list.push(item);
+            if (!placed && !item.isSeparator && (item.text ?? "").trim() === "Zoom") {
+                placed = true;
+                list.push(
+                    { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Window Move Center") },
+                    { separator: true },
+                    { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
+                    { separator: true });
+            }
+        }
+        return list.concat(bar.windowsEnd());
     }
 
     function goMenu() {
@@ -367,7 +394,7 @@ PanelWindow {
                 required property int index
                 owner: "menu:" + index
                 text: modelData.text
-                menu: modelData
+                menu: modelData.text === "Window" ? ({ handle: modelData, compose: bar.appWindowMenu }) : modelData
             }
         }
         MenuBarItem { id: goTitle; owner: "go"; visible: Apps.activeName === ""; text: "Go"; menu: bar.goMenu }
