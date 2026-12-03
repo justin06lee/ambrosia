@@ -108,7 +108,24 @@ Singleton {
         Quickshell.execDetached(["spectacle", "--region"]);
     }
 
+    // What was last asked for, for the words when it doesn't happen.
+    property string leavingBy: "logout"
+    // A log out that an app held up (a document it asks about, left
+    // unanswered) is called off (NotificationStore), and this says so in
+    // a Mac's words: which app, and what to do.
+    function timedOut(apps) {
+        const what = leavingBy === "logoutAndReboot" ? ["Restart", "restarting", "restarting"]
+            : leavingBy === "logoutAndShutdown" ? ["Shut down", "shutting down", "shutting down"]
+            : ["Logout", "logging out", "logging out"];
+        const app = apps.length > 0 ? `the application “${apps[0]}”` : "an application";
+        Popups.confirm(Quickshell.screens[0], {
+            title: `${what[0]} has timed out because ${app} failed to quit.`,
+            text: `To continue ${what[1]}, quit ${app}, and try ${what[2]} again.`,
+            accept: "OK", alone: true, action: () => {} });
+    }
+
     function shutdownCall(method) {
+        leavingBy = method;
         Quickshell.execDetached(["sh", "-c",
             'kwriteconfig6 --file ksmserverrc --group General --key loginMode "$1";'
             + ' exec dbus-send --session --type=method_call --dest=org.kde.Shutdown /Shutdown "org.kde.Shutdown.$2"',

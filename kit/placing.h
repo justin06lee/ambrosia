@@ -27,16 +27,39 @@
 // interface, so it is used only by the Qt this was built with (same
 // major.minor), and anywhere else, or built without Qt's private
 // headers, this does nothing.
+//
+// A named window that closes while it is full screen leaves full screen
+// first: KWin keeps the size a window has as it goes, and one kept at
+// the screen's size came back as large as the screen for good, its own
+// size forgotten. When it is the session's end that closes it (and
+// windows are to be reopened), its name is kept
+// (~/.local/state/ambrosia/<app id>-full) and the window of that name
+// goes full screen again as it opens at the next start, as a Mac's
+// does: in its old place first, so that is where it returns to.
 #pragma once
 
+#include <QDir>
 #include <QEvent>
+#include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QHash>
+#include <QLibrary>
 #include <QLibraryInfo>
 #include <QPlatformSurfaceEvent>
 #include <QPointer>
+#include <QQuickWindow>
+#include <QStandardPaths>
+#include <QStringList>
 #include <QVersionNumber>
 #include <QWindow>
+
+// Whether the session is ending is asked over D-Bus (resume.h): only in
+// an app that links Qt's D-Bus module.
+#if __has_include(<QDBusConnection>)
+#include "resume.h"
+#define KIT_PLACING_RESUMES 1
+#endif
 
 #include <cstring>
 #include <vector>
@@ -100,7 +123,18 @@ private:
 class KitPlacer : public QObject
 {
 public:
-    using QObject::QObject;
+    explicit KitPlacer(QObject *parent = nullptr)
+        : QObject(parent)
+    {
+        // The windows that were full screen when the last session ended:
+        // taken (read and removed), each to be used once.
+        QFile file(fullPath());
+        if (file.open(QIODevice::ReadOnly)) {
+            m_full = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            file.close();
+            file.remove();
+        }
+    }
 
     // The name a window would be given now: `wanted`, or the lowest
     // "wanted-N" no open window holds.
@@ -115,13 +149,21 @@ public:
 protected:
     bool eventFilter(QObject *object, QEvent *event) override
     {
-        if (event->type() != QEvent::PlatformSurface || !object->isWindowType())
+        if (!object->isWindowType())
             return false;
         auto *window = static_cast<QWindow *>(object);
-        if (static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated)
+        // Full screen again, asked as the window is shown: Qt Quick sets a
+        // window's state itself just before, over anything set earlier.
+        if (event->type() == QEvent::Show && m_toFull.removeAll(window) > 0)
+            window->setWindowStates(window->windowStates() | Qt::WindowFullScreen);
+        if (event->type() != QEvent::PlatformSurface)
+            return false;
+        if (static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated) {
             name(window);
-        else
+        } else {
             m_names.remove(window);
+            m_toFull.removeAll(window);
+        }
         return false;
     }
 
@@ -148,8 +190,67 @@ private:
         m_names.insert(window, name);
         native->setSessionRestoreId(name);
         window->setProperty("framedAs", name);
+        // KWin puts it where it was, then makes it full screen from there.
+        if (m_full.removeAll(name) > 0)
+            m_toFull.append(window);
+        // Told of its closing after the window's own handlers have said
+        // whether it may (they were connected first): by the time Qt
+        // says a surface is going, the window is hidden and it is too
+        // late to ask anything for it.
+        auto *quick = qobject_cast<QQuickWindow *>(window);
+        if (quick && !window->property("kitPlacingWatched").toBool()) {
+            window->setProperty("kitPlacingWatched", true);
+            connect(quick, &QQuickWindow::closing, this, [this, window](QQuickCloseEvent *close) {
+                // The event is Qt Quick's own class, a QObject with an
+                // `accepted` property; its header is private.
+                if (close && reinterpret_cast<QObject *>(close)->property("accepted").toBool())
+                    leaveFull(window);
+            });
+        }
 #endif
     }
+
+    static QString fullPath()
+    {
+        const QString id = qGuiApp ? qGuiApp->sessionId() : QString();
+        if (id.isEmpty())
+            return QString();
+        return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/") + id
+            + QStringLiteral("-full");
+    }
+
+    // A named window closing while full screen: out of full screen first,
+    // said to the compositor at once, since the app may be on its way out
+    // too.
+    void leaveFull(QWindow *window)
+    {
+        const QString name = m_names.value(window);
+        if (name.isEmpty() || !(window->windowStates() & Qt::WindowFullScreen))
+            return;
+#ifdef KIT_PLACING_RESUMES
+        if (kitKeeping()) {
+            const QString path = fullPath();
+            QDir().mkpath(QFileInfo(path).path());
+            QFile file(path);
+            if (file.open(QIODevice::WriteOnly | QIODevice::Append))
+                file.write(name.toUtf8() + '\n');
+        }
+#endif
+        window->setWindowStates(window->windowStates() & ~Qt::WindowFullScreen);
+#if defined(Q_OS_LINUX) && QT_CONFIG(wayland)
+        if (auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>()) {
+            // libwayland's own, found in the process (Qt's platform plugin
+            // loaded it): nothing is linked for one call.
+            using Flush = int (*)(struct wl_display *);
+            static const Flush flush = reinterpret_cast<Flush>(QLibrary::resolve(QStringLiteral("wayland-client"), 0, "wl_display_flush"));
+            if (flush && wayland->display())
+                flush(wayland->display());
+        }
+#endif
+    }
+
+    QStringList m_full;
+    QList<QWindow *> m_toFull;
 
     QHash<QWindow *, QString> m_names;
 };

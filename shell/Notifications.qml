@@ -28,7 +28,20 @@ Scope {
             readonly property bool away: (Popups.kind === "controlCenter" || Popups.kind === "notificationCenter") && Popups.screen === screen
 
             screen: modelData
-            visible: NotificationStore.banners.count > 0 || leaving.running
+            // Up while the last banner slides away, then gone: a Transition
+            // of a view never says it is running, and one that was read
+            // here kept an empty window on the screen for good.
+            visible: NotificationStore.banners.count > 0 || lingering.running
+            Timer {
+                id: lingering
+                interval: Theme.exit.smooth.duration + 60
+            }
+            Connections {
+                target: NotificationStore.banners
+                function onCountChanged() {
+                    if (NotificationStore.banners.count === 0) lingering.restart();
+                }
+            }
             anchors { top: true; right: true }
             // Room for the shadow on the left and below; the right edge is the screen's.
             margins.top: Theme.space.s2
@@ -75,7 +88,6 @@ Scope {
                     NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fade.base }
                 }
                 remove: Transition {
-                    id: leaving
                     NumberAnimation { property: "x"; to: banners.offscreen; duration: Theme.exit.smooth.duration; easing.type: Easing.OutQuart }
                     NumberAnimation { property: "opacity"; to: 0; duration: Theme.fade.fast }
                 }

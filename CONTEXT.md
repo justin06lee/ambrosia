@@ -1462,7 +1462,17 @@ package repo below), and they carry `shell/` and `session/` as they are.
     reopening) before keeping a window. KWin forces a log out two
     minutes after apps fail to close (`sm.cpp`, no setting); the shell
     dismisses KWin's notification about it at 100 s
-    (`NotificationStore.callOff`), which cancels the log out instead.
+    (`NotificationStore.callOff`), which cancels the log out instead,
+    and says so on a card with OK alone (`Session.timedOut`, round 79).
+    A named window closing while full screen leaves full screen first
+    (round 79, `KitPlacer::leaveFull`, from the Quick window's `closing`
+    once accepted: Qt hides a window before it says its surface is
+    going, so nothing later is in time), or KWin keeps the screen's size
+    as the window's; at the session's end its name is kept
+    (`<app id>-full` beside the windows' files) and the window is made
+    full screen at its `Show` event at the next start. A view's
+    Transition never reports `running` usefully: don't bind a window's
+    `visible` to it (the banners' window stayed mapped).
     To click a notification's button by `ui.py` in the VM, move onto it
     and wait half a second first: a press straight after a jump is lost.
     To move a window in the VM for a test: a KWin script setting

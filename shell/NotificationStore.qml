@@ -121,7 +121,14 @@ Singleton {
     property int waitingNid: -1
     readonly property Timer callOff: Timer {
         interval: 100 * 1000
-        onTriggered: store.live(store.waitingNid)?.dismiss()
+        onTriggered: {
+            const waiting = store.live(store.waitingNid);
+            if (!waiting) return;
+            // KWin lists them a line each, after a bullet.
+            const apps = waiting.body.split("\n").filter(line => line.startsWith("• ")).map(line => line.slice(2).trim());
+            waiting.dismiss();
+            Session.timedOut(apps);
+        }
     }
 
     function heard(notification) {

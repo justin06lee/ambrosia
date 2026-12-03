@@ -19,7 +19,8 @@ Item {
     // of[property] is the boolean it shows and sets, live (a Mac's
     // "Reopen windows when logging back in"); `countdown`,
     // { seconds, text(left) }: the words count the seconds down and the
-    // button presses itself when they run out, as a Mac's Log Out does.
+    // button presses itself when they run out, as a Mac's Log Out does;
+    // `alone`, something said, not asked: its one button, no Cancel.
     property var confirmation: null
     readonly property bool checkOn: confirmation?.check ? !!confirmation.check.of[confirmation.check.property] : false
     property int secondsLeft: 0
@@ -206,12 +207,13 @@ Item {
             topPadding: Theme.space.s1
 
             PushButton {
+                visible: !dialog.confirmation?.alone
                 width: (parent.width - parent.spacing) / 2
                 text: "Cancel"
                 onClicked: Popups.close()
             }
             PushButton {
-                width: (parent.width - parent.spacing) / 2
+                width: dialog.confirmation?.alone ? parent.width : (parent.width - parent.spacing) / 2
                 text: dialog.confirmation?.accept ?? "OK"
                 primary: true
                 opacity: dialog.waiting ? 0.5 : 1
