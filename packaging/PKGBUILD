@@ -351,8 +351,9 @@ package_ambrosia-notes() {
   # ambrosia-theme: the Ambrosia QML Theme module and the org.ambrosia.notes
   # icon. The notes are files under ~/.local/share/ambrosia/notes; nothing
   # else is needed to read or write them. libcups and qt6-webengine: the
-  # Print panel, as TextEdit. The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font sonnet hunspell hunspell-en_us)
+  # Print panel, as TextEdit. xdg-utils: xdg-open, which opens a note's
+  # picture in the program that is its kind's. The QML is in the binary.
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font sonnet hunspell hunspell-en_us xdg-utils)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-notes"
 }
 

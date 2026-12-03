@@ -1352,8 +1352,33 @@ package repo below), and they carry `shell/` and `session/` as they are.
     (`FindBar.qml`, in `NotePane`) is TextEdit's in Notes' colors. A
     note is dragged from its row by the row's MouseArea (the list never
     moves under a held pointer); the window holds what is dragged and
-    asks the sidebar which folder is under it. Not done: tables,
-    pictures, links.
+    asks the sidebar which folder is under it. Links and pictures
+    (round 99): a link is the character format's anchor, drawn in
+    `linkColor` and underlined by `Editor::dress`; "underlined by
+    choice" is therefore a property of its own, as bold is. A picture is
+    one U+FFFC whose format has the object type `PictureObject` and the
+    file's name: a text object of our own, registered on the document's
+    layout in `setDocument`, because Qt's image format can only be as
+    wide as the page (not an inset paragraph) and is drawn at the
+    screen's dots only with its size written into the document, which a
+    resize would then have to rewrite (an Undo step each time). Every
+    walk over fragments skips `isPicture` ones; text typed after one
+    inherits the leftover property and `tidy` dresses it. Pictures live
+    in one directory for the whole store, `.attachments`, named by
+    their SHA-1: a note is moved, copied or deleted without touching
+    them, and `Store::prune` clears the unused at launch (older than a
+    day, for Undo's sake). `settle`'s two typing rules (an address left
+    becomes a link; typing after a link's end is plain) run only after
+    `keyed()`, so Undo and Redo bring text back as it was. Don't name a
+    QML property `onSomething`: it reads as a signal handler and is
+    never set (`context.linked`). `Qt.openUrlExternally` on a file asks
+    the portal, which raises "Choose Application" each time: pictures
+    open by `App.openFile` (xdg-open). What the Editor inserts moves
+    the TextEdit's insertion point without a signal: `NotesWindow.paste`
+    and `addPictures` call `pane.reveal(true)` themselves, and a note
+    just shown stays at its top (`NotePane.fresh`) until a key or a
+    click. Not done: tables, a note in a window of its own, other
+    kinds of attachment.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

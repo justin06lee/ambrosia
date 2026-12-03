@@ -4,9 +4,12 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QFileDialog>
 #include <QGuiApplication>
+#include <QImageReader>
 #include <QLocale>
 #include <QPalette>
+#include <QProcess>
 #include <QQmlEngine>
 #include <QStandardPaths>
 #include <QStyleHints>
@@ -26,6 +29,46 @@ App::App(const Options &options)
 App *App::create(QQmlEngine *, QJSEngine *)
 {
     return s_instance;
+}
+
+void App::openFile(const QString &path)
+{
+    if (!path.isEmpty() && !QProcess::startDetached(QStringLiteral("xdg-open"), {path}))
+        qWarning("Notes: couldn’t open %s", qPrintable(path));
+}
+
+void App::choosePictures()
+{
+    if (m_choosing)
+        return;
+    m_choosing = true;
+    QStringList patterns;
+    const QList<QByteArray> formats = QImageReader::supportedImageFormats();
+    for (const QByteArray &format : formats) {
+        if (format != "pdf")
+            patterns << QStringLiteral("*.") + QString::fromLatin1(format);
+    }
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Attach"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Attach"));
+    dialog->setNameFilter(QStringLiteral("Pictures (%1)").arg(patterns.join(QLatin1Char(' '))));
+    const QStringList pictures = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
+    if (!pictures.isEmpty())
+        dialog->setDirectory(pictures.first());
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        m_choosing = false;
+        QStringList chosen;
+        if (result == QDialog::Accepted) {
+            const QList<QUrl> urls = dialog->selectedUrls();
+            for (const QUrl &url : urls)
+                chosen << url.toString();
+        }
+        if (!chosen.isEmpty())
+            Q_EMIT picturesChosen(chosen);
+    });
+    dialog->open();
 }
 
 bool App::dark() const

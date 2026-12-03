@@ -198,6 +198,20 @@ bool Store::renameFolder(const QString &from, const QString &to)
     return QDir().rename(source, target);
 }
 
+int Store::prune(const QStringList &used)
+{
+    int gone = 0;
+    const QDateTime old = QDateTime::currentDateTime().addDays(-1);
+    const QFileInfoList files = QDir(attachments()).entryInfoList(QDir::Files | QDir::Hidden);
+    for (const QFileInfo &info : files) {
+        if (used.contains(info.fileName()) || info.lastModified() > old)
+            continue;
+        if (QFile::remove(info.absoluteFilePath()))
+            ++gone;
+    }
+    return gone;
+}
+
 bool Store::removeFolder(const QString &name)
 {
     const QString path = dir(name);

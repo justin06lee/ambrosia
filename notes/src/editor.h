@@ -1,11 +1,15 @@
 #pragma once
 
+#include <QColor>
+#include <QHash>
+#include <QImage>
 #include <QObject>
 #include <QPointer>
 #include <QQuickTextDocument>
 #include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
+#include <QTextObjectInterface>
 #include <QTimer>
 #include <QSizeF>
 #include <QUrl>
@@ -16,6 +20,13 @@
 #include <functional>
 
 class QTextDocument;
+
+// What a stretch of text was given by hand: its marks, and where it leads
+// if it is a link.
+struct Marks {
+    bool bold = false, italic = false, underline = false, strike = false;
+    QString link;
+};
 
 // The window's hands on a note's text: the QML TextEdit shows and edits
 // the document, this keeps it a note. Every paragraph is of one kind (a
@@ -29,9 +40,18 @@ class QTextDocument;
 // the document into notes.mjs's paragraphs and back, copies and pastes
 // them whole, and prints a note to a PDF. Sizes are in the window's
 // pixels.
-class Editor : public QObject
+//
+// Some of the text may be a link (colored and underlined; `linkAt`,
+// `setLink`), and a picture stands in the text as one character: its file
+// is kept in `attachments` under a name made from what is in it, and it is
+// shown as wide as it is or as its paragraph's text, whichever is less.
+// (A text object of our own kind, which this sizes and draws: Qt's own
+// pictures can't be told how wide an inset paragraph is, nor be drawn at
+// the screen's dots without their size written in the document.)
+class Editor : public QObject, public QTextObjectInterface
 {
     Q_OBJECT
+    Q_INTERFACES(QTextObjectInterface)
     QML_ELEMENT
     Q_PROPERTY(QQuickTextDocument *document READ document WRITE setDocument NOTIFY documentChanged)
     // Where the TextEdit's cursor and selection are (bound from it).
@@ -40,6 +60,10 @@ class Editor : public QObject
     Q_PROPERTY(int selectionEnd READ selectionEnd WRITE setSelectionEnd NOTIFY selectionChanged)
     // The family monostyled text is set in.
     Q_PROPERTY(QString monoFamily READ monoFamily WRITE setMonoFamily NOTIFY monoFamilyChanged)
+    // A link's color.
+    Q_PROPERTY(QColor linkColor READ linkColor WRITE setLinkColor NOTIFY linkColorChanged)
+    // The directory pictures are kept in.
+    Q_PROPERTY(QString attachments READ attachments WRITE setAttachments NOTIFY attachmentsChanged)
     // At the cursor, or where the selection begins: the characters' marks,
     // the paragraph's kind (notes.mjs's names), whether it is quoted and,
     // a checklist's item, checked.
@@ -50,6 +74,8 @@ class Editor : public QObject
     Q_PROPERTY(QString kind READ kind NOTIFY formatChanged)
     Q_PROPERTY(bool quote READ quote NOTIFY formatChanged)
     Q_PROPERTY(bool checked READ checked NOTIFY formatChanged)
+    // Where the link at the cursor leads ("" when it is in none).
+    Q_PROPERTY(QString link READ link NOTIFY formatChanged)
     // What is drawn beside the text: for each list item and quoted
     // paragraph { kind, level, checked, number, quote, start, last, x }
     // (its first and last places in the document; where its text begins).
@@ -68,6 +94,14 @@ public:
     void setSelectionEnd(int position);
     QString monoFamily() const { return m_mono; }
     void setMonoFamily(const QString &family);
+    QColor linkColor() const { return m_linkColor; }
+    void setLinkColor(const QColor &color);
+    QString attachments() const { return m_attachments; }
+    void setAttachments(const QString &directory);
+
+    // A picture's size in the text, and the picture drawn.
+    QSizeF intrinsicSize(QTextDocument *document, int position, const QTextFormat &format) override;
+    void drawObject(QPainter *painter, const QRectF &rect, QTextDocument *document, int position, const QTextFormat &format) override;
 
     bool bold() const;
     bool italic() const;
@@ -76,6 +110,7 @@ public:
     QString kind() const;
     bool quote() const;
     bool checked() const;
+    QString link() const;
     QVariantList markers() const { return m_markers; }
 
     // The note as notes.mjs's paragraphs, and from them (which empties the
@@ -103,9 +138,31 @@ public:
     // item's start takes its mark away.
     Q_INVOKABLE bool returnKey();
     Q_INVOKABLE bool backspaceKey();
+    // A key is about to put text in: what follows is typing (a web
+    // address typed becomes a link; what is typed after a link's end is
+    // not the link's), which what Undo brings back is not.
+    Q_INVOKABLE void keyed() { m_keyed = true; }
 
-    // The clipboard: paragraphs whole between notes, text to and from
-    // anything else.
+    // The link a character is part of: { start, end, link, text }, or
+    // nothing. `at` is the character's place, not a cursor's.
+    Q_INVOKABLE QVariantMap linkAt(int at) const;
+    // The text between two places leads to `link` (none: it is a link no
+    // more) and, when `name` is given and isn't what stands there, reads
+    // `name`. With nothing between them, the name (or the link itself) is
+    // put there.
+    Q_INVOKABLE void setLink(int start, int end, const QString &link, const QString &name);
+    // Pictures put in where the cursor is, from files (paths or file:
+    // addresses). How many of them were pictures.
+    Q_INVOKABLE int insertPictures(const QStringList &files);
+    // The file of the picture a character is ("" when it is none); one
+    // written out as a file elsewhere; words put on the clipboard.
+    Q_INVOKABLE QString pictureAt(int at) const;
+    Q_INVOKABLE bool savePicture(const QString &file, const QUrl &to) const;
+    Q_INVOKABLE void copyText(const QString &text) const;
+
+    // The clipboard: paragraphs whole between notes; a picture, or picture
+    // files, from anywhere; text to and from anything else, what is a web
+    // address in it made a link.
     Q_INVOKABLE void copy();
     Q_INVOKABLE void cut();
     Q_INVOKABLE void paste();
@@ -126,15 +183,14 @@ Q_SIGNALS:
     void documentChanged();
     void selectionChanged();
     void monoFamilyChanged();
+    void linkColorChanged();
+    void attachmentsChanged();
     void formatChanged();
     void markersChanged();
     // The note was changed by hand (not by setParagraphs).
     void edited();
 
 private:
-    struct Marks {
-        bool bold = false, italic = false, underline = false, strike = false;
-    };
     QTextDocument *text_() const;
     QTextCharFormat charFormat() const;
     QTextBlock block_() const;
@@ -150,10 +206,26 @@ private:
     void remark();
     QVariantList taken(int from, int to) const;
     void put(QTextCursor &cursor, const QVariantList &paragraphs);
+    void putText(QTextCursor &cursor, const QString &text);
+    void linkTyped(QTextCursor &cursor, int typedAt);
+    QString fileOf(const QString &name) const;
+    QString adopt(const QString &path);
+    QString adopt(const QImage &image);
+    QString keep(const QByteArray &bytes, const QString &suffix);
+    QSize naturalOf(const QString &name);
+    QImage master(const QString &name);
+    QTextCharFormat picture(int kind, const QString &name) const;
 
     QPointer<QQuickTextDocument> m_document;
     QPointer<QTextDocument> m_connected;
     QString m_mono = QStringLiteral("monospace");
+    QColor m_linkColor = QColor(0xff, 0xd6, 0x0a);
+    QString m_attachments;
+    // A picture as large as it is ever shown; how large its file says it
+    // is; the one last drawn, at the size it was drawn.
+    QHash<QString, QImage> m_masters;
+    QHash<QString, QSize> m_natural;
+    QHash<QString, QImage> m_drawn;
     int m_cursor = 0;
     int m_start = 0;
     int m_end = 0;
@@ -169,6 +241,7 @@ private:
     int m_touchedTo = -1;
     int m_added = 0;
     bool m_settling = false;
+    bool m_keyed = false;
     bool m_loading = false;
     QVariantList m_markers;
     QTimer m_changed;

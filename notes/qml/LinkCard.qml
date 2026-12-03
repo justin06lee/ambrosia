@@ -1,0 +1,151 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Notes
+import "notes.mjs" as Logic
+
+// Edit ▸ Add Link…: the window dims and a card asks where the link goes
+// and what it reads (a Mac's words: Link To, Name; its is a popover at the
+// selection, this is the card our other questions are). Return adds it,
+// Escape doesn't; a link already there can be taken away.
+Rectangle {
+    id: sheet
+
+    required property var window
+    property bool editing: false
+    property var then: null
+    readonly property string address: Logic.addressOf(where.text)
+
+    // `then` is told { link, name }, or { remove: true }.
+    function ask(link, name, then) {
+        editing = link !== "";
+        where.text = link;
+        named.text = name;
+        sheet.then = then;
+        visible = true;
+        where.forceActiveFocus();
+        where.selectAll();
+    }
+    function done(answer) {
+        if (answer && !answer.remove && address === "")
+            return;
+        const then = sheet.then;
+        sheet.then = null;
+        visible = false;
+        window.takeKeys();
+        if (answer && then)
+            then(answer);
+    }
+
+    visible: false
+    radius: window.corner
+    color: Theme.dark ? "#66000000" : "#33000000"
+    // Nothing under the card takes a click while it asks.
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+
+    component Field: Rectangle {
+        id: field
+        property alias text: entry.text
+        property string hint
+        property string name
+        function selectAll() { entry.selectAll(); }
+        function take() { entry.forceActiveFocus(); }
+        activeFocusOnTab: false
+        onActiveFocusChanged: if (activeFocus) entry.forceActiveFocus()
+        height: 22
+        radius: 5
+        color: Theme.dark ? "#1a1919" : "#ffffff"
+        border.width: entry.activeFocus ? 3 : 0.5
+        border.color: entry.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#3a3937" : "#c8c8c8")
+        Accessible.role: Accessible.EditableText
+        Accessible.name: name
+        Label {
+            visible: entry.text === ""
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: field.hint
+            color: Theme.color.label.tertiary
+        }
+        TextInput {
+            id: entry
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            verticalAlignment: TextInput.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: Theme.color.label.primary
+            selectionColor: Theme.accent.highlight
+            selectedTextColor: Theme.color.label.primary
+            selectByMouse: true
+            clip: true
+            activeFocusOnTab: true
+            Keys.onReturnPressed: sheet.done({ link: sheet.address, name: named.text.trim() })
+            Keys.onEnterPressed: sheet.done({ link: sheet.address, name: named.text.trim() })
+            Keys.onEscapePressed: sheet.done(null)
+        }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 360
+        height: column.height + 36
+        radius: 20
+        color: Theme.dark ? "#2e2e2b" : "#f6f6f6"
+        border.width: 0.5
+        border.color: Theme.dark ? "#33ffffff" : "#26000000"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: 0.3
+            shadowBlur: 1
+            shadowVerticalOffset: 8
+            blurMax: 48
+        }
+
+        Column {
+            id: column
+            x: 18
+            y: 18
+            width: parent.width - 36
+            spacing: 10
+
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: sheet.editing ? "Edit Link" : "Add Link"
+                style: Theme.text.headline
+            }
+            Item { width: 1; height: 1 }
+            Row {
+                spacing: 8
+                Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Link To:" }
+                Field { id: where; width: column.width - 66; hint: "Enter a URL"; name: "Link To"; KeyNavigation.tab: named; KeyNavigation.backtab: named }
+            }
+            Row {
+                spacing: 8
+                Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Name:" }
+                Field { id: named; width: column.width - 66; hint: "Optional"; name: "Name"; KeyNavigation.tab: where; KeyNavigation.backtab: where }
+            }
+            Item { width: 1; height: 2 }
+            Item {
+                width: parent.width
+                height: 28
+                PushButton {
+                    visible: sheet.editing
+                    height: 28
+                    text: "Remove Link"
+                    onClicked: sheet.done({ remove: true })
+                }
+                Row {
+                    anchors.right: parent.right
+                    spacing: 8
+                    PushButton { width: 76; height: 28; text: "Cancel"; onClicked: sheet.done(null) }
+                    PushButton { width: 76; height: 28; text: "Done"; primary: true; enabled: sheet.address !== ""; onClicked: sheet.done({ link: sheet.address, name: named.text.trim() }) }
+                }
+            }
+        }
+    }
+}

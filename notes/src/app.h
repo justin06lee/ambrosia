@@ -53,6 +53,13 @@ public:
     // leaves.
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
+    // Edit ▸ Attach File…: the Open panel for pictures; `picturesChosen`
+    // says which.
+    Q_INVOKABLE void choosePictures();
+    // A file opened in the program that is its kind's (a picture's:
+    // Preview). Not by Qt's own way, which asks the desktop's portal,
+    // which asks which program each time.
+    Q_INVOKABLE void openFile(const QString &path);
 
 public Q_SLOTS:
     // A second launch: bring the window forward.
@@ -61,9 +68,11 @@ public Q_SLOTS:
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
+    void picturesChosen(const QStringList &files);
 
 private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    bool m_choosing = false;
 };

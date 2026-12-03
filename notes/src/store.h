@@ -25,12 +25,17 @@ class Store : public QObject
     QML_ELEMENT
     QML_SINGLETON
     Q_PROPERTY(QString root READ root CONSTANT)
+    // Where the notes' pictures are kept: one directory for them all
+    // (".attachments", which is no folder), each file named for what is in
+    // it, so a note is moved without moving them.
+    Q_PROPERTY(QString attachments READ attachments CONSTANT)
 
 public:
     explicit Store(const QString &root);
     static Store *create(QQmlEngine *, QJSEngine *);
 
     QString root() const { return m_root; }
+    QString attachments() const { return m_root + QStringLiteral("/.attachments"); }
 
     // The folders' names (".deleted" among them when it is there).
     Q_INVOKABLE QStringList folders() const;
@@ -50,6 +55,9 @@ public:
     Q_INVOKABLE bool renameFolder(const QString &from, const QString &to);
     // Only one with no notes left in it.
     Q_INVOKABLE bool removeFolder(const QString &name);
+    // The pictures no note shows any more are removed (those put there
+    // more than a day ago: an Undo may yet want a newer one back).
+    Q_INVOKABLE int prune(const QStringList &used);
 
 Q_SIGNALS:
     void changed();

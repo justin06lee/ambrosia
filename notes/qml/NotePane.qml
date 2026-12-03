@@ -24,14 +24,19 @@ Item {
     // Counts up whenever the text is laid out anew: the marks follow.
     property int laid: 0
 
+    // A note just shown stays at its top, wherever its insertion point is
+    // (after its last word, far down a long one), until a key or a click.
+    property bool fresh: false
     function toTop() {
         flick.contentY = 0;
+        fresh = true;
     }
     // Keeps the insertion point in sight (while the note has the keys; or
     // `always`, for what the Find bar found).
     function reveal(always) {
-        if (!edit.activeFocus && always !== true)
+        if ((!edit.activeFocus || fresh) && always !== true)
             return;
+        fresh = false;
         const at = edit.cursorRectangle;
         const top = edit.y + at.y, bottom = top + at.height;
         if (top < flick.contentY + 4)
@@ -43,6 +48,48 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Look.noteFill
+    }
+
+    // The character under a point of the text, or -1 where there is none
+    // (positionAt gives the nearest place for an insertion point: the
+    // character is before or after it).
+    function charAt(x, y) {
+        const place = edit.positionAt(x, y);
+        const at = edit.positionToRectangle(place);
+        if (y < at.y || y > at.y + at.height)
+            return -1;
+        return x < at.x ? place - 1 : place;
+    }
+    function openPicture(file) {
+        if (file !== "")
+            App.openFile(file);
+    }
+    function savePicture(file) {
+        if (file === "")
+            return;
+        const dot = file.lastIndexOf(".");
+        Saving.show({
+            name: "Attachment",
+            extension: file.slice(dot),
+            filter: "Pictures (*" + file.slice(dot) + ")",
+            save: (path) => pane.hands.savePicture(file, Places.url(path)),
+        }, pane.window);
+    }
+
+    // Pictures dragged in from elsewhere land where they are let go.
+    DropArea {
+        anchors.fill: flick
+        enabled: pane.window.editable
+        onEntered: (drag) => drag.accepted = drag.hasUrls
+        onDropped: (drop) => {
+            if (!drop.hasUrls)
+                return;
+            const at = edit.mapFromItem(pane, drop.x + flick.x, drop.y + flick.y);
+            edit.cursorPosition = edit.positionAt(at.x, at.y);
+            edit.forceActiveFocus();
+            pane.window.addPictures(drop.urls.map(url => url.toString()));
+            drop.accept();
+        }
     }
 
     // What was found, chosen and brought in sight. False: it isn't there.
@@ -136,12 +183,24 @@ Item {
             readOnly: !pane.window.editable
             cursorDelegate: caret
             Accessible.name: "Note"
+            onLinkActivated: (link) => Qt.openUrlExternally(link)
+            // (Asked for, so that hoveredLink is kept: the pointer is a
+            // hand over a link.)
+            onLinkHovered: (link) => {}
             onCursorRectangleChanged: pane.reveal()
             onContentSizeChanged: pane.laid += 1
             onWidthChanged: pane.laid += 1
             onTextChanged: pane.laid += 1
 
+            // Two clicks on a picture open it (in Preview).
+            TapHandler {
+                acceptedButtons: Qt.LeftButton
+                onPressedChanged: if (pressed) pane.fresh = false
+                onDoubleTapped: (point) => pane.openPicture(pane.hands.pictureAt(pane.charAt(point.position.x, point.position.y)))
+            }
+
             Keys.onPressed: (event) => {
+                pane.fresh = false;
                 // Escape puts the Find bar away from here too.
                 if (event.key === Qt.Key_Escape && pane.window.finding) {
                     pane.window.endFind();
@@ -162,13 +221,15 @@ Item {
                         event.accepted = true;
                     } else if (event.key === Qt.Key_V) {
                         if (!edit.readOnly)
-                            pane.hands.paste();
+                            pane.window.paste();
                         event.accepted = true;
                     }
                     return;
                 }
                 if (edit.readOnly || !bare)
                     return;
+                if (event.text !== "")
+                    pane.hands.keyed();
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier))
                     event.accepted = pane.hands.returnKey();
                 else if (event.key === Qt.Key_Tab)
@@ -277,9 +338,15 @@ Item {
             width: edit.width
             height: edit.height
             acceptedButtons: Qt.RightButton
-            cursorShape: Qt.IBeamCursor
+            cursorShape: edit.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
             onClicked: (mouse) => {
                 edit.forceActiveFocus();
+                // On a link, or a picture: what can be done with it.
+                const under = pane.charAt(mouse.x, mouse.y);
+                context.link = under >= 0 ? pane.hands.linkAt(under) : ({});
+                context.picture = under >= 0 ? pane.hands.pictureAt(under) : "";
+                if (context.picture !== "")
+                    edit.select(under, under + 1);
                 // On a word the dictionaries don't have: what it may have
                 // been.
                 const found = Prefs.spelling && pane.window.editable ? spelling.wordAt(edit.positionAt(mouse.x, mouse.y)) : { wrong: false };
@@ -344,6 +411,11 @@ Item {
         property int at: 0
         property int length: 0
         property var guesses: []
+        // The link it was opened on ({ start, end, link, text }, or
+        // nothing), and the picture's file ("" for none).
+        property var link: ({})
+        property string picture: ""
+        readonly property bool linked: link.link !== undefined
         component Guess: Platform.MenuItem {
             property int nth
             visible: context.word !== "" && nth < context.guesses.length
@@ -360,8 +432,23 @@ Item {
         Platform.MenuItem { text: "Ignore Spelling"; visible: context.word !== ""; onTriggered: spelling.ignore(context.word) }
         Platform.MenuItem { text: "Learn Spelling"; visible: context.word !== ""; onTriggered: spelling.learn(context.word) }
         Platform.MenuSeparator { visible: context.word !== "" }
+        Platform.MenuItem { text: "Open Link"; visible: context.linked; onTriggered: Qt.openUrlExternally(context.link.link) }
+        Platform.MenuItem { text: "Copy Link"; visible: context.linked; onTriggered: pane.hands.copyText(context.link.link) }
+        Platform.MenuItem {
+            text: "Edit Link…"
+            visible: context.linked && pane.window.editable
+            onTriggered: {
+                edit.cursorPosition = context.link.start;
+                pane.window.addLink();
+            }
+        }
+        Platform.MenuItem { text: "Remove Link"; visible: context.linked && pane.window.editable; onTriggered: pane.window.removeLink(context.link) }
+        Platform.MenuSeparator { visible: context.linked }
+        Platform.MenuItem { text: "Open Attachment"; visible: context.picture !== ""; onTriggered: pane.openPicture(context.picture) }
+        Platform.MenuItem { text: "Save Attachment…"; visible: context.picture !== ""; onTriggered: pane.savePicture(context.picture) }
+        Platform.MenuSeparator { visible: context.picture !== "" }
         Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
         Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.hands.paste() }
+        Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.window.paste() }
     }
 }

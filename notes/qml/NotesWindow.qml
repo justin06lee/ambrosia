@@ -71,6 +71,7 @@ Window {
     readonly property string currentKind: open !== null ? hands.kind : ""
     readonly property bool currentQuote: open !== null && hands.quote
     readonly property bool currentChecked: open !== null && hands.checked
+    readonly property string currentLink: open !== null ? hands.link : ""
     // The date over the note: when it was changed, or made if the list is
     // in that order.
     readonly property double shownDate: open === null ? 0 : Prefs.sortBy === "created" ? open.created : open.modified
@@ -136,6 +137,12 @@ Window {
         }
         folderNames = Array.from(Store.folders());
         rows = made;
+        // Pictures no note shows any more go.
+        const used = [];
+        for (const row of made)
+            for (const name of row.pictures)
+                used.push(name);
+        Store.prune(used);
         settle();
     }
     // What is kept, looked at again (the Store says its directories
@@ -579,6 +586,53 @@ Window {
             save: () => win.exportPdf(),
         }, win);
     }
+    // Edit ▸ Add Link…: the selection made a link, the link the cursor is
+    // in changed or taken away, or a new one put in where the cursor is.
+    function addLink() {
+        if (!editable || linkCard.visible || alert.visible)
+            return;
+        formatShown = false;
+        let start = pane.edit.selectionStart, end = pane.edit.selectionEnd, link = "", name = pane.edit.selectedText;
+        let found = hands.linkAt(start);
+        if (found.link === undefined && start === end && start > 0)
+            found = hands.linkAt(start - 1);
+        if (found.link !== undefined && (start === end || (start >= found.start && end <= found.end))) {
+            start = found.start;
+            end = found.end;
+            link = found.link;
+            name = found.text;
+        }
+        // (More than a line's worth keeps its words; an address chosen is
+        // where its link goes.)
+        if (name.includes("\u2029") || name.includes("\u2028") || name.includes(Logic.pictureChar))
+            name = "";
+        if (link === "" && Logic.addressOf(name) !== "" && /^(https?:\/\/|www\.)/i.test(name.trim()))
+            link = Logic.addressOf(name);
+        linkCard.ask(link, name, (answer) => {
+            if (answer.remove)
+                hands.setLink(start, end, "", "");
+            else
+                hands.setLink(start, end, answer.link, answer.name);
+        });
+    }
+    function removeLink(found) {
+        if (editable && found.link !== undefined)
+            hands.setLink(found.start, found.end, "", "");
+    }
+    // Edit ▸ Attach File…: pictures chosen, put in where the cursor is.
+    function attach() {
+        if (editable)
+            App.choosePictures();
+    }
+    function addPictures(files) {
+        if (!editable)
+            return;
+        if (hands.insertPictures(files) > 0) {
+            Qt.callLater(pane.reveal, true);
+            return;
+        }
+        alert.ask("Your Attachment Wasn’t Added", "Notes keeps pictures in a note; this file isn’t one.", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+    }
     function showSettings() {
         Preferences.show("Notes", "SettingsWindow");
     }
@@ -609,7 +663,13 @@ Window {
         else if (what === "cut" && editable)
             hands.cut();
         else if (what === "paste" && editable)
-            hands.paste();
+            paste();
+    }
+    // (What the Editor puts in moves the insertion point without the
+    // TextEdit saying so: it is brought in sight by hand.)
+    function paste() {
+        hands.paste();
+        Qt.callLater(pane.reveal, true);
     }
 
     // A key that is also a menu item's shortcut is handed to one of the two
@@ -623,7 +683,7 @@ Window {
         run();
     }
     function takeKeys() {
-        if (alert.visible)
+        if (alert.visible || linkCard.visible)
             return;
         if (open !== null)
             focusNote();
@@ -687,6 +747,8 @@ Window {
         id: hands
         document: pane.edit.textDocument
         monoFamily: Theme.monoFont
+        linkColor: Look.tint
+        attachments: Store.attachments
         cursorPosition: pane.edit.cursorPosition
         selectionStart: pane.edit.selectionStart
         selectionEnd: pane.edit.selectionEnd
@@ -715,6 +777,12 @@ Window {
         target: Store
         function onChanged() {
             win.sync();
+        }
+    }
+    Connections {
+        target: App
+        function onPicturesChosen(files) {
+            win.addPictures(files);
         }
     }
     // What is kept from one launch to the next.
@@ -773,6 +841,8 @@ Window {
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "findSelection"; run: win.findSelection }
     Key { sequences: ["Ctrl+J", "Meta+J"]; name: "jump"; run: win.jump }
     Key { sequences: ["Ctrl+;", "Meta+;"]; name: "checkSpelling"; run: win.checkSpelling }
+    Key { sequences: ["Ctrl+K", "Meta+K"]; name: "link"; run: win.addLink }
+    Key { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; name: "attach"; run: win.attach }
     Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "title"; run: () => win.format("title", false) }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "heading"; run: () => win.format("heading", false) }
     Key { sequences: ["Ctrl+Shift+J", "Meta+Shift+J"]; name: "subheading"; run: () => win.format("subheading", false) }
@@ -935,6 +1005,11 @@ Window {
             }
         }
 
+        LinkCard {
+            id: linkCard
+            anchors.fill: parent
+            window: win
+        }
         Alert {
             id: alert
             anchors.fill: parent

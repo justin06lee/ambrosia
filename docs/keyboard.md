@@ -77,6 +77,8 @@ In every app but a terminal:
 | ⌘1 ⌘2 | Basic, Scientific, in Calculator | Ctrl+1, Ctrl+2 |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |
+| ⌘K | Add Link…, in Notes: the selection made a link, or the link the insertion point is in changed | Ctrl+K |
+| ⇧⌘A | Attach File…, in Notes: pictures chosen and put in the note | Ctrl+Shift+A |
 | ⌘; | Check Document Now, in TextEdit and Notes: the next misspelled word, selected | Ctrl+; |
 | ⌥⇧⌘V | Paste and Match Style, in TextEdit: the clipboard's words in the look of the text they land in | Ctrl+Alt+Shift+V |
 | ⌘P | Print…, in TextEdit, Notes and Preview: the Print panel over the window (in a KDE app, its own print dialog) | Ctrl+P |

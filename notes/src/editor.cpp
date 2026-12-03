@@ -1,15 +1,25 @@
 #include "editor.h"
 
+#include <QAbstractTextDocumentLayout>
+#include <QBuffer>
 #include <QClipboard>
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QGuiApplication>
+#include <QImageReader>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QMimeData>
 #include <QPageLayout>
 #include <QPageSize>
+#include <QPainter>
 #include <QPdfWriter>
+#include <QRegularExpression>
+#include <QSaveFile>
 #include <QScreen>
 #include <QTextCursor>
 #include <QTextDocument>
@@ -21,14 +31,20 @@ namespace
 {
 // What a paragraph's format holds beyond Qt's own: its kind, a list item's
 // level, a checklist item's mark, whether it is quoted. And a character's:
-// bold by choice (a heading's weight is its kind's, not this).
+// bold by choice (a heading's weight is its kind's, not this), underlined
+// by choice (a link is underlined whatever was chosen).
 enum Property {
     KindProperty = QTextFormat::UserProperty + 1,
     LevelProperty,
     CheckedProperty,
     QuoteProperty,
     BoldProperty,
+    UnderlineProperty,
+    // A picture's character: its file's name among the attachments.
+    PictureProperty,
 };
+// The kind of text object a picture is.
+const int PictureObject = QTextFormat::UserObject + 1;
 enum Kind { Body, Title, Heading, Subheading, Mono, Bullet, Dash, Number, Check };
 const char *const kindNames[] = {"body", "title", "heading", "subheading", "mono", "bullet", "dash", "number", "check"};
 const int kindCount = 9;
@@ -37,6 +53,12 @@ const int deepest = 8;
 // level in, and a quoted paragraph's after its bar.
 const qreal listInset = 23, checkInset = 28, levelInset = 30, quoteInset = 14;
 const QString ourMime = QStringLiteral("application/x-ambrosia-notes");
+// What stands in the text where a picture is.
+const QChar pictureChar(0xfffc);
+// A picture is never kept larger than this across or down, nor read from
+// a file larger than this.
+const int largestSide = 2400;
+const qint64 largestFile = 64 * 1024 * 1024;
 
 int kindNamed(const QString &name)
 {
@@ -77,15 +99,67 @@ int levelOf(const QTextBlockFormat &format)
     return qBound(0, format.intProperty(LevelProperty), deepest);
 }
 
-QVariantMap runOf(const QString &text, bool bold, bool italic, bool underline, bool strike)
+QVariantMap runOf(const QString &text, const Marks &marks)
 {
-    return {
+    QVariantMap run{
         {QStringLiteral("text"), text},
-        {QStringLiteral("bold"), bold},
-        {QStringLiteral("italic"), italic},
-        {QStringLiteral("underline"), underline},
-        {QStringLiteral("strike"), strike},
+        {QStringLiteral("bold"), marks.bold},
+        {QStringLiteral("italic"), marks.italic},
+        {QStringLiteral("underline"), marks.underline},
+        {QStringLiteral("strike"), marks.strike},
     };
+    if (!marks.link.isEmpty())
+        run.insert(QStringLiteral("link"), marks.link);
+    return run;
+}
+
+Marks marksOf(const QVariantMap &run)
+{
+    return {run.value(QStringLiteral("bold")).toBool(), run.value(QStringLiteral("italic")).toBool(), run.value(QStringLiteral("underline")).toBool(),
+            run.value(QStringLiteral("strike")).toBool(), run.value(QStringLiteral("link")).toString()};
+}
+
+Marks marksIn(const QTextCharFormat &format)
+{
+    Marks marks;
+    marks.bold = format.boolProperty(BoldProperty);
+    marks.italic = format.fontItalic();
+    marks.underline = format.hasProperty(UnderlineProperty) ? format.boolProperty(UnderlineProperty) : format.fontUnderline();
+    marks.strike = format.fontStrikeOut();
+    if (format.isAnchor())
+        marks.link = format.anchorHref();
+    return marks;
+}
+
+// A web address, whole: what is typed and then left becomes a link.
+bool isAddress(const QString &word)
+{
+    static const QRegularExpression address(QStringLiteral(R"(^(?:https?://[^\s<>/][^\s<>]*|www\.[^\s<>.]+\.[^\s<>]+)$)"), QRegularExpression::CaseInsensitiveOption);
+    return address.match(word).hasMatch();
+}
+
+// How much of a word is the address: less what closes a sentence after it.
+int addressLength(const QString &word)
+{
+    int length = word.size();
+    while (length > 0) {
+        const QChar last = word.at(length - 1);
+        if (QStringLiteral(".,;:!?*_~'\"").contains(last) || (last == QLatin1Char(')') && !word.left(length).contains(QLatin1Char('('))))
+            --length;
+        else
+            break;
+    }
+    return length;
+}
+
+bool isPicture(const QTextFormat &format)
+{
+    return format.objectType() == PictureObject;
+}
+
+QString pictureName(const QTextFormat &format)
+{
+    return isPicture(format) ? format.stringProperty(PictureProperty) : QString();
 }
 
 QString textOf(const QVariantMap &paragraph)
@@ -125,8 +199,11 @@ void Editor::setDocument(QQuickTextDocument *document)
     m_document = document;
     m_connected = text_();
     m_pendingAt = -1;
-    if (m_connected)
+    if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
+        // Pictures in it are ours to size and draw.
+        m_connected->documentLayout()->registerHandler(PictureObject, this);
+    }
     Q_EMIT documentChanged();
     remark();
     m_changed.start();
@@ -138,6 +215,53 @@ void Editor::setMonoFamily(const QString &family)
         return;
     m_mono = family;
     Q_EMIT monoFamilyChanged();
+}
+
+void Editor::setLinkColor(const QColor &color)
+{
+    if (m_linkColor == color || !color.isValid())
+        return;
+    m_linkColor = color;
+    Q_EMIT linkColorChanged();
+    // The links there are take it (which Undo is not to know of).
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            const Marks marks = marksIn(fragment.charFormat());
+            if (!marks.link.isEmpty() && !isPicture(fragment.charFormat()))
+                pieces.append({fragment.position(), fragment.position() + fragment.length(), dress(kindOf(block.blockFormat()), marks)});
+        }
+    }
+    if (pieces.isEmpty())
+        return;
+    m_loading = true;
+    const bool modified = document->isModified();
+    document->setUndoRedoEnabled(false);
+    QTextCursor cursor(document);
+    for (const Piece &piece : std::as_const(pieces)) {
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
+    }
+    document->setUndoRedoEnabled(true);
+    document->setModified(modified);
+    m_loading = false;
+}
+
+void Editor::setAttachments(const QString &directory)
+{
+    if (m_attachments == directory)
+        return;
+    m_attachments = directory;
+    Q_EMIT attachmentsChanged();
 }
 
 void Editor::moved()
@@ -172,8 +296,8 @@ void Editor::setSelectionEnd(int position)
     moved();
 }
 
-// A kind's characters: its size and weight, the marks chosen for them, and
-// for monostyled text its family.
+// A kind's characters: its size and weight, the marks chosen for them, a
+// link's color and line, and for monostyled text its family.
 QTextCharFormat Editor::dress(int kind, const Marks &marks) const
 {
     QTextCharFormat format;
@@ -181,11 +305,17 @@ QTextCharFormat Editor::dress(int kind, const Marks &marks) const
     format.setFontWeight(headed(kind) || marks.bold ? QFont::Bold : QFont::Normal);
     format.setProperty(BoldProperty, marks.bold);
     format.setFontItalic(marks.italic);
-    format.setFontUnderline(marks.underline);
+    format.setFontUnderline(marks.underline || !marks.link.isEmpty());
+    format.setProperty(UnderlineProperty, marks.underline);
     format.setFontStrikeOut(marks.strike);
     if (kind == Mono) {
         format.setFontFamilies({m_mono});
         format.setFontFixedPitch(true);
+    }
+    if (!marks.link.isEmpty()) {
+        format.setAnchor(true);
+        format.setAnchorHref(marks.link);
+        format.setForeground(m_linkColor);
     }
     return format;
 }
@@ -207,17 +337,6 @@ QTextBlockFormat Editor::shape(int kind, int level, bool checked, bool quote) co
     // A line more between lines than the type's own, as Notes sets them.
     format.setLineHeight(1, QTextBlockFormat::LineDistanceHeight);
     return format;
-}
-
-namespace
-{
-struct Read {
-    bool bold, italic, underline, strike;
-};
-Read marksIn(const QTextCharFormat &format)
-{
-    return {format.boolProperty(BoldProperty), format.fontItalic(), format.fontUnderline(), format.fontStrikeOut()};
-}
 }
 
 QTextCharFormat Editor::charFormat() const
@@ -243,11 +362,21 @@ QTextBlock Editor::block_() const
 
 bool Editor::bold() const { return charFormat().boolProperty(BoldProperty); }
 bool Editor::italic() const { return charFormat().fontItalic(); }
-bool Editor::underline() const { return charFormat().fontUnderline(); }
+bool Editor::underline() const { return marksIn(charFormat()).underline; }
 bool Editor::strike() const { return charFormat().fontStrikeOut(); }
 QString Editor::kind() const { return nameOf(kindOf(block_().blockFormat())); }
 bool Editor::quote() const { return block_().blockFormat().boolProperty(QuoteProperty); }
 bool Editor::checked() const { return block_().blockFormat().boolProperty(CheckedProperty); }
+
+QString Editor::link() const
+{
+    const int at = m_start != m_end ? m_start : m_cursor;
+    QVariantMap found = linkAt(at);
+    // (An insertion point after a link's last letter is still at it.)
+    if (found.isEmpty() && m_start == m_end && at > 0)
+        found = linkAt(at - 1);
+    return found.value(QStringLiteral("link")).toString();
+}
 
 void Editor::contentsChanged(int position, int removed, int added)
 {
@@ -294,8 +423,10 @@ bool Editor::tidy(const QTextBlock &block)
     QList<Piece> pieces;
     for (auto it = block.begin(); !it.atEnd(); ++it) {
         const QTextFragment fragment = it.fragment();
-        const Read read = marksIn(fragment.charFormat());
-        const QTextCharFormat format = dress(kind, {read.bold, read.italic, read.underline, read.strike});
+        // (A picture is as it was put in.)
+        if (isPicture(fragment.charFormat()))
+            continue;
+        const QTextCharFormat format = dress(kind, marksIn(fragment.charFormat()));
         if (fragment.charFormat() != format)
             pieces.append({fragment.position(), fragment.position() + fragment.length(), format});
     }
@@ -306,8 +437,11 @@ bool Editor::tidy(const QTextBlock &block)
         cursor.setCharFormat(piece.format);
         changed = true;
     }
-    const Read own = marksIn(block.charFormat());
-    const QTextCharFormat format = dress(kind, {own.bold, own.italic, own.underline, own.strike});
+    // (What a paragraph begins with is no link: Return after one makes a
+    // paragraph of plain text.)
+    Marks own = marksIn(block.charFormat());
+    own.link.clear();
+    const QTextCharFormat format = dress(kind, own);
     if (block.charFormat() != format) {
         QTextCursor(block).setBlockCharFormat(format);
         changed = true;
@@ -324,8 +458,10 @@ void Editor::settle()
     m_settling = false;
     QTextDocument *document = text_();
     const int from = m_touchedFrom, to = m_touchedTo, typedAt = m_typedAt, added = m_added;
+    const bool keyed = m_keyed;
     m_touchedFrom = m_touchedTo = m_typedAt = -1;
     m_added = 0;
+    m_keyed = false;
     if (!document || from < 0)
         return;
     m_loading = true;
@@ -339,7 +475,46 @@ void Editor::settle()
         const QString text = at.text();
         list = text == QLatin1String("* ") ? Bullet : text == QLatin1String("- ") ? Dash : text == QLatin1String("1. ") ? Number : -1;
     }
-    bool untidy = typed || list >= 0;
+    // What is typed after a link's last letter is not the link's. (Typed:
+    // what Undo brings back is as it was.)
+    const auto hrefAt = [document](int place) {
+        QTextCursor look(document);
+        look.setPosition(place + 1);
+        const QTextCharFormat format = look.charFormat();
+        return format.isAnchor() && !isPicture(format) ? format.anchorHref() : QString();
+    };
+    bool beyond = false;
+    if (keyed && added > 0 && from > 0 && to == from + added && to <= last && document->findBlock(from) == document->findBlock(to - 1)
+        && document->findBlock(from - 1) == document->findBlock(from)) {
+        const QString before = hrefAt(from - 1);
+        beyond = !before.isEmpty() && (typed ? m_typed.anchorHref() == before : true);
+        for (int place = from; place < to && beyond && !typed; ++place)
+            beyond = hrefAt(place) == before;
+        beyond = beyond && (to >= last || document->characterAt(to) == QChar::ParagraphSeparator || hrefAt(to) != before);
+    }
+    // A web address typed and then left (a space, or Return) is a link.
+    int wordFrom = -1, wordTo = -1;
+    if (keyed && added == 1 && m_start == m_end && m_cursor > 0 && m_cursor <= last) {
+        const QChar left = document->characterAt(m_cursor - 1);
+        if (left.isSpace() || left == QChar::ParagraphSeparator) {
+            const QTextBlock before = document->findBlock(m_cursor - 1);
+            const QString text = before.text();
+            int end = m_cursor - 1 - before.position(), start = end;
+            while (start > 0 && !text.at(start - 1).isSpace())
+                --start;
+            end = start + addressLength(text.mid(start, end - start));
+            if (end > start && kindOf(before.blockFormat()) != Mono && isAddress(text.mid(start, end - start))) {
+                bool free = true;
+                for (int place = start; place < end && free; ++place)
+                    free = hrefAt(before.position() + place).isEmpty() && text.at(place) != pictureChar;
+                if (free) {
+                    wordFrom = before.position() + start;
+                    wordTo = before.position() + end;
+                }
+            }
+        }
+    }
+    bool untidy = typed || list >= 0 || beyond || wordFrom >= 0;
     QList<QTextBlock> blocks;
     for (QTextBlock block = document->findBlock(qBound(0, from, last)); block.isValid() && block.position() <= to; block = block.next())
         blocks.append(block);
@@ -353,14 +528,15 @@ void Editor::settle()
                 untidy = true;
                 break;
             }
-            const Read own = marksIn(block.charFormat());
-            if (block.charFormat() != dress(kind, {own.bold, own.italic, own.underline, own.strike})) {
+            Marks own = marksIn(block.charFormat());
+            own.link.clear();
+            if (block.charFormat() != dress(kind, own)) {
                 untidy = true;
                 break;
             }
             for (auto it = block.begin(); !it.atEnd() && !untidy; ++it) {
-                const Read read = marksIn(it.fragment().charFormat());
-                untidy = it.fragment().charFormat() != dress(kind, {read.bold, read.italic, read.underline, read.strike});
+                const QTextCharFormat have = it.fragment().charFormat();
+                untidy = !isPicture(have) && have != dress(kind, marksIn(have));
             }
             if (untidy)
                 break;
@@ -376,6 +552,35 @@ void Editor::settle()
         }
         for (const QTextBlock &block : std::as_const(blocks))
             tidy(block);
+        const auto relink = [this, document](int start, int end, const QString &link) {
+            struct Piece {
+                int from, to;
+                QTextCharFormat format;
+            };
+            QList<Piece> pieces;
+            const QTextBlock block = document->findBlock(start);
+            for (auto it = block.begin(); !it.atEnd(); ++it) {
+                const QTextFragment fragment = it.fragment();
+                const int a = qMax(fragment.position(), start), b = qMin(fragment.position() + fragment.length(), end);
+                if (a >= b || isPicture(fragment.charFormat()))
+                    continue;
+                Marks marks = marksIn(fragment.charFormat());
+                marks.link = link;
+                pieces.append({a, b, dress(kindOf(block.blockFormat()), marks)});
+            }
+            QTextCursor change(document);
+            for (const Piece &piece : std::as_const(pieces)) {
+                change.setPosition(piece.from);
+                change.setPosition(piece.to, QTextCursor::KeepAnchor);
+                change.setCharFormat(piece.format);
+            }
+        };
+        if (beyond)
+            relink(from, to, QString());
+        if (wordFrom >= 0) {
+            const QString word = document->findBlock(wordFrom).text().mid(wordFrom - document->findBlock(wordFrom).position(), wordTo - wordFrom);
+            relink(wordFrom, wordTo, word.startsWith(QLatin1String("www."), Qt::CaseInsensitive) ? QStringLiteral("https://") + word : word);
+        }
         if (list >= 0) {
             const bool quoted = at.blockFormat().boolProperty(QuoteProperty);
             cursor.setPosition(at.position());
@@ -441,8 +646,7 @@ void Editor::changeChars(const std::function<void(Marks &)> &change)
     if (m_start == m_end) {
         const QTextBlock block = document->findBlock(m_cursor);
         const int kind = kindOf(block.blockFormat());
-        const Read read = marksIn(charFormat());
-        Marks marks{read.bold, read.italic, read.underline, read.strike};
+        Marks marks = marksIn(charFormat());
         change(marks);
         m_pending = dress(kind, marks);
         m_pendingAt = m_cursor;
@@ -465,18 +669,17 @@ void Editor::changeChars(const std::function<void(Marks &)> &change)
     for (QTextBlock block = document->findBlock(m_start); block.isValid() && block.position() < m_end; block = block.next()) {
         const int kind = kindOf(block.blockFormat());
         if (block.length() <= 1) {
-            const Read read = marksIn(block.charFormat());
-            Marks marks{read.bold, read.italic, read.underline, read.strike};
+            Marks marks = marksIn(block.charFormat());
+            marks.link.clear();
             change(marks);
             bare.append({block, dress(kind, marks)});
         }
         for (auto it = block.begin(); !it.atEnd(); ++it) {
             const QTextFragment fragment = it.fragment();
             const int from = qMax(fragment.position(), m_start), to = qMin(fragment.position() + fragment.length(), m_end);
-            if (from >= to)
+            if (from >= to || isPicture(fragment.charFormat()))
                 continue;
-            const Read read = marksIn(fragment.charFormat());
-            Marks marks{read.bold, read.italic, read.underline, read.strike};
+            Marks marks = marksIn(fragment.charFormat());
             change(marks);
             pieces.append({from, to, dress(kind, marks)});
         }
@@ -509,8 +712,9 @@ void Editor::redress(const QTextBlock &block, int kind)
     QList<Piece> pieces;
     for (auto it = block.begin(); !it.atEnd(); ++it) {
         const QTextFragment fragment = it.fragment();
-        const Read read = marksIn(fragment.charFormat());
-        pieces.append({fragment.position(), fragment.position() + fragment.length(), dress(kind, {read.bold, read.italic, read.underline, read.strike})});
+        if (isPicture(fragment.charFormat()))
+            continue;
+        pieces.append({fragment.position(), fragment.position() + fragment.length(), dress(kind, marksIn(fragment.charFormat()))});
     }
     QTextCursor cursor(block);
     for (const Piece &piece : std::as_const(pieces)) {
@@ -518,8 +722,9 @@ void Editor::redress(const QTextBlock &block, int kind)
         cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
         cursor.setCharFormat(piece.format);
     }
-    const Read own = marksIn(block.charFormat());
-    QTextCursor(block).setBlockCharFormat(dress(kind, {own.bold, own.italic, own.underline, own.strike}));
+    Marks own = marksIn(block.charFormat());
+    own.link.clear();
+    QTextCursor(block).setBlockCharFormat(dress(kind, own));
 }
 
 void Editor::changeBlocks(const std::function<void(int &, int &, bool &, bool &)> &change)
@@ -700,18 +905,28 @@ QVariantList Editor::taken(int from, int to) const
             const int start = qMax(fragment.position(), from), end = qMin(fragment.position() + fragment.length(), to);
             if (start >= end)
                 continue;
-            const Read read = marksIn(fragment.charFormat());
+            if (isPicture(fragment.charFormat())) {
+                // One run for each picture, though like ones side by side
+                // are one fragment.
+                QVariantMap run = runOf(QString(pictureChar), {});
+                run.insert(QStringLiteral("picture"), pictureName(fragment.charFormat()));
+                for (int n = start; n < end; ++n)
+                    runs.append(run);
+                continue;
+            }
+            const Marks read = marksIn(fragment.charFormat());
             const QString text = fragment.text().mid(start - fragment.position(), end - start);
             if (!runs.isEmpty()) {
                 QVariantMap before = runs.last().toMap();
-                if (before.value(QStringLiteral("bold")).toBool() == read.bold && before.value(QStringLiteral("italic")).toBool() == read.italic
-                    && before.value(QStringLiteral("underline")).toBool() == read.underline && before.value(QStringLiteral("strike")).toBool() == read.strike) {
+                const Marks last = marksOf(before);
+                if (!before.contains(QStringLiteral("picture")) && last.bold == read.bold && last.italic == read.italic && last.underline == read.underline
+                    && last.strike == read.strike && last.link == read.link) {
                     before.insert(QStringLiteral("text"), before.value(QStringLiteral("text")).toString() + text);
                     runs.last() = before;
                     continue;
                 }
             }
-            runs.append(runOf(text, read.bold, read.italic, read.underline, read.strike));
+            runs.append(runOf(text, read));
         }
         list.append(QVariantMap{
             {QStringLiteral("kind"), nameOf(kindOf(format))},
@@ -755,11 +970,44 @@ void Editor::put(QTextCursor &cursor, const QVariantList &paragraphs)
         const QVariantList runs = paragraph.value(QStringLiteral("runs")).toList();
         for (const QVariant &each : runs) {
             const QVariantMap run = each.toMap();
-            cursor.insertText(run.value(QStringLiteral("text")).toString(),
-                              dress(kind, {run.value(QStringLiteral("bold")).toBool(), run.value(QStringLiteral("italic")).toBool(),
-                                           run.value(QStringLiteral("underline")).toBool(), run.value(QStringLiteral("strike")).toBool()}));
+            const QString name = run.value(QStringLiteral("picture")).toString();
+            if (!name.isEmpty() && !name.contains(QLatin1Char('/')))
+                cursor.insertText(QString(pictureChar), picture(kind, name));
+            else
+                cursor.insertText(run.value(QStringLiteral("text")).toString().remove(pictureChar), dress(kind, marksOf(run)));
         }
     }
+}
+
+// Text from elsewhere put in at a cursor, what is a web address in it a
+// link (not in monostyled text, which is as it was written).
+void Editor::putText(QTextCursor &cursor, const QString &text)
+{
+    static const QRegularExpression address(QStringLiteral(R"(https?://[^\s<>/][^\s<>]*)"), QRegularExpression::CaseInsensitiveOption);
+    const int kind = kindOf(cursor.blockFormat());
+    Marks marks = marksIn(cursor.charFormat());
+    marks.link.clear();
+    const QString clean = QString(text).remove(pictureChar);
+    if (kind == Mono) {
+        cursor.insertText(clean, dress(kind, marks));
+        return;
+    }
+    int from = 0;
+    for (auto it = address.globalMatch(clean); it.hasNext();) {
+        const QRegularExpressionMatch match = it.next();
+        const int length = addressLength(match.captured());
+        const QString url = match.captured().left(length);
+        if (!isAddress(url))
+            continue;
+        if (match.capturedStart() > from)
+            cursor.insertText(clean.mid(from, match.capturedStart() - from), dress(kind, marks));
+        Marks linked = marks;
+        linked.link = url;
+        cursor.insertText(url, dress(kind, linked));
+        from = match.capturedStart() + length;
+    }
+    if (from < clean.size())
+        cursor.insertText(clean.mid(from), dress(kind, marks));
 }
 
 void Editor::setParagraphs(const QVariantList &paragraphs)
@@ -822,7 +1070,16 @@ void Editor::copy()
         lines.append(QString(level, QLatin1Char('\t')) + (list.size() > 1 ? mark : QString()) + textOf(paragraph).replace(QChar::LineSeparator, QLatin1Char('\n')));
     }
     auto *data = new QMimeData;
-    data->setText(lines.join(QLatin1Char('\n')));
+    const QString text = lines.join(QLatin1Char('\n')).remove(pictureChar);
+    if (!text.isEmpty())
+        data->setText(text);
+    // A picture by itself is a picture to other programs too.
+    if (m_end - m_start == 1) {
+        const QString file = pictureAt(m_start);
+        const QImage image = file.isEmpty() ? QImage() : QImage(file);
+        if (!image.isNull())
+            data->setImageData(image);
+    }
     data->setData(ourMime, QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Compact));
     QGuiApplication::clipboard()->setMimeData(data);
 }
@@ -848,18 +1105,311 @@ void Editor::paste()
     QVariantList ours;
     if (data->hasFormat(ourMime))
         ours = QJsonDocument::fromJson(data->data(ourMime)).array().toVariantList();
-    if (ours.isEmpty() && !data->hasText())
+    // Picture files copied in a file manager; a picture itself (not the
+    // one some programs send along with text that says the same).
+    QStringList names;
+    if (ours.isEmpty() && data->hasUrls()) {
+        const QList<QUrl> urls = data->urls();
+        for (const QUrl &url : urls) {
+            const QString name = url.isLocalFile() ? adopt(url.toLocalFile()) : QString();
+            if (name.isEmpty()) {
+                names.clear();
+                break;
+            }
+            names << name;
+        }
+    }
+    if (ours.isEmpty() && names.isEmpty() && data->hasImage()
+        && (!data->hasText() || !data->hasHtml() || data->html().contains(QLatin1String("<img"), Qt::CaseInsensitive))) {
+        const QString name = adopt(qvariant_cast<QImage>(data->imageData()));
+        if (!name.isEmpty())
+            names << name;
+    }
+    if (ours.isEmpty() && names.isEmpty() && !data->hasText())
         return;
     QTextCursor cursor(document);
     cursor.setPosition(m_start);
     cursor.setPosition(m_end, QTextCursor::KeepAnchor);
     cursor.beginEditBlock();
     cursor.removeSelectedText();
-    if (!ours.isEmpty())
+    if (!ours.isEmpty()) {
         put(cursor, ours);
-    else
-        cursor.insertText(data->text());
+    } else if (!names.isEmpty()) {
+        const int kind = kindOf(cursor.blockFormat());
+        for (const QString &name : std::as_const(names))
+            cursor.insertText(QString(pictureChar), picture(kind, name));
+    } else {
+        putText(cursor, data->text());
+    }
     cursor.endEditBlock();
+}
+
+QVariantMap Editor::linkAt(int at) const
+{
+    const QTextDocument *document = text_();
+    if (!document || at < 0 || at >= document->characterCount())
+        return {};
+    const QTextBlock block = document->findBlock(at);
+    QString link, text;
+    int start = -1, end = -1;
+    bool has = false;
+    for (auto it = block.begin(); !it.atEnd(); ++it) {
+        const QTextFragment fragment = it.fragment();
+        const QTextCharFormat format = fragment.charFormat();
+        const QString href = format.isAnchor() && !isPicture(format) ? format.anchorHref() : QString();
+        if (href.isEmpty() || href != link || fragment.position() != end) {
+            if (has)
+                break;
+            link = href;
+            start = fragment.position();
+            text.clear();
+        }
+        end = fragment.position() + fragment.length();
+        text += fragment.text();
+        has = has || (!href.isEmpty() && at >= fragment.position() && at < end);
+    }
+    if (!has)
+        return {};
+    return {{QStringLiteral("start"), start}, {QStringLiteral("end"), end}, {QStringLiteral("link"), link}, {QStringLiteral("text"), text}};
+}
+
+void Editor::setLink(int start, int end, const QString &link, const QString &name)
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    const int last = document->characterCount() - 1;
+    start = qBound(0, start, last);
+    end = qBound(start, end, last);
+    QTextCursor cursor(document);
+    cursor.setPosition(start);
+    cursor.setPosition(end, QTextCursor::KeepAnchor);
+    const QString have = cursor.selectedText();
+    const int kind = kindOf(document->findBlock(start).blockFormat());
+    if (start == end || (!name.isEmpty() && name != have && !have.contains(QChar::ParagraphSeparator) && !have.contains(pictureChar))) {
+        // Other words, or new ones: in the marks of what was there.
+        const QString words = name.isEmpty() ? link : name;
+        if (words.isEmpty())
+            return;
+        QTextCursor look(document);
+        look.setPosition(start < end ? start + 1 : start);
+        Marks marks = marksIn(look.charFormat());
+        marks.link = link;
+        cursor.insertText(words, dress(kind, marks));
+        return;
+    }
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
+    for (QTextBlock block = document->findBlock(start); block.isValid() && block.position() < end; block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            const int a = qMax(fragment.position(), start), b = qMin(fragment.position() + fragment.length(), end);
+            if (a >= b || isPicture(fragment.charFormat()))
+                continue;
+            Marks marks = marksIn(fragment.charFormat());
+            marks.link = link;
+            pieces.append({a, b, dress(kindOf(block.blockFormat()), marks)});
+        }
+    }
+    cursor.beginEditBlock();
+    for (const Piece &piece : std::as_const(pieces)) {
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
+    }
+    cursor.endEditBlock();
+    m_changed.start();
+}
+
+// ---------------------------------------------------------------------------
+// Pictures.
+
+QString Editor::fileOf(const QString &name) const
+{
+    return m_attachments + QLatin1Char('/') + name;
+}
+
+// What a picture is made of, kept under a name made from it: the same
+// picture put in twice is one file.
+QString Editor::keep(const QByteArray &bytes, const QString &suffix)
+{
+    if (m_attachments.isEmpty() || bytes.isEmpty() || suffix.isEmpty() || !QDir().mkpath(m_attachments))
+        return {};
+    const QString name = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha1).toHex().left(20)) + QLatin1Char('.') + suffix;
+    const QString path = fileOf(name);
+    if (!QFile::exists(path)) {
+        QSaveFile file(path);
+        if (!file.open(QIODevice::WriteOnly))
+            return {};
+        file.write(bytes);
+        if (!file.commit())
+            return {};
+    }
+    return name;
+}
+
+// A file taken in if it is a picture: its name among the attachments, or
+// nothing. (A PDF's first page is no picture.)
+QString Editor::adopt(const QString &path)
+{
+    const QFileInfo info(path);
+    if (!info.isFile() || info.size() > largestFile || m_attachments.isEmpty())
+        return {};
+    if (info.absolutePath() == QFileInfo(m_attachments).absoluteFilePath())
+        return info.fileName();
+    QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
+    const QString format = QString::fromLatin1(reader.format()).toLower();
+    if (!reader.canRead() || format.isEmpty() || format == QLatin1String("pdf"))
+        return {};
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    return keep(file.readAll(), format == QLatin1String("jpeg") ? QStringLiteral("jpg") : format);
+}
+
+QString Editor::adopt(const QImage &image)
+{
+    if (image.isNull())
+        return {};
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    if (!image.save(&buffer, "PNG"))
+        return {};
+    return keep(bytes, QStringLiteral("png"));
+}
+
+// How large a picture's file says it is, the right way up.
+QSize Editor::naturalOf(const QString &name)
+{
+    const auto known = m_natural.constFind(name);
+    if (known != m_natural.constEnd())
+        return *known;
+    QImageReader reader(fileOf(name));
+    reader.setDecideFormatFromContent(true);
+    QSize size = reader.size();
+    if (reader.transformation() & QImageIOHandler::TransformationRotate90)
+        size.transpose();
+    // (One that can't be read gets a gray card this large.)
+    if (!size.isValid() || size.isEmpty())
+        size = QSize(240, 160);
+    m_natural.insert(name, size);
+    return size;
+}
+
+QImage Editor::master(const QString &name)
+{
+    const auto known = m_masters.constFind(name);
+    if (known != m_masters.constEnd())
+        return *known;
+    QImageReader reader(fileOf(name));
+    reader.setDecideFormatFromContent(true);
+    reader.setAutoTransform(true);
+    const QSize size = reader.size();
+    if (size.isValid() && (size.width() > largestSide || size.height() > largestSide))
+        reader.setScaledSize(size.scaled(largestSide, largestSide, Qt::KeepAspectRatio));
+    QImage image = reader.read();
+    if (image.isNull()) {
+        image = QImage(naturalOf(name), QImage::Format_ARGB32_Premultiplied);
+        image.fill(QColor(128, 128, 128, 70));
+    }
+    if (m_masters.size() >= 16)
+        m_masters.clear();
+    m_masters.insert(name, image);
+    return image;
+}
+
+// A picture's character: a text object of our kind that says which file.
+QTextCharFormat Editor::picture(int kind, const QString &name) const
+{
+    QTextCharFormat format = dress(kind, {});
+    format.setObjectType(PictureObject);
+    format.setProperty(PictureProperty, name);
+    return format;
+}
+
+// As wide as the picture is, and never wider than its paragraph's text.
+QSizeF Editor::intrinsicSize(QTextDocument *document, int position, const QTextFormat &format)
+{
+    const QSize natural = naturalOf(pictureName(format));
+    const QTextBlockFormat block = document->findBlock(position).blockFormat();
+    const qreal room = document->pageSize().width() - 2 * document->documentMargin() - block.leftMargin() - block.rightMargin();
+    const qreal wide = room > 1 ? qMin<qreal>(natural.width(), room) : natural.width();
+    return QSizeF(wide, qMax<qreal>(1, wide * natural.height() / qMax(1, natural.width())));
+}
+
+// Drawn at the screen's dots: made smaller once, well, and kept until it
+// is wanted at another size.
+void Editor::drawObject(QPainter *painter, const QRectF &rect, QTextDocument *, int, const QTextFormat &format)
+{
+    const QString name = pictureName(format);
+    const qreal ratio = painter->device() ? painter->device()->devicePixelRatioF() : 1;
+    const QImage full = master(name);
+    const QSize wanted(qBound(1, qRound(rect.width() * ratio), qMax(1, full.width())), qBound(1, qRound(rect.height() * ratio), qMax(1, full.height())));
+    QImage drawn = m_drawn.value(name);
+    if (drawn.size() != wanted) {
+        drawn = full.size() == wanted ? full : full.scaled(wanted, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        if (m_drawn.size() >= 32)
+            m_drawn.clear();
+        m_drawn.insert(name, drawn);
+    }
+    painter->setRenderHint(QPainter::SmoothPixmapTransform);
+    painter->drawImage(rect, drawn);
+}
+
+int Editor::insertPictures(const QStringList &files)
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return 0;
+    QStringList names;
+    for (const QString &file : files) {
+        const QString name = adopt(file.startsWith(QLatin1String("file:")) ? QUrl(file).toLocalFile() : file);
+        if (!name.isEmpty())
+            names << name;
+    }
+    if (names.isEmpty())
+        return 0;
+    QTextCursor cursor(document);
+    cursor.setPosition(m_start);
+    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    cursor.beginEditBlock();
+    cursor.removeSelectedText();
+    const int kind = kindOf(cursor.blockFormat());
+    for (const QString &name : std::as_const(names))
+        cursor.insertText(QString(pictureChar), picture(kind, name));
+    cursor.endEditBlock();
+    return names.size();
+}
+
+bool Editor::savePicture(const QString &file, const QUrl &to) const
+{
+    const QString target = to.toLocalFile();
+    if (file.isEmpty() || target.isEmpty() || !QFile::exists(file))
+        return false;
+    if (QFile::exists(target) && !QFile::remove(target))
+        return false;
+    return QFile::copy(file, target);
+}
+
+void Editor::copyText(const QString &text) const
+{
+    QGuiApplication::clipboard()->setText(text);
+}
+
+QString Editor::pictureAt(int at) const
+{
+    const QTextDocument *document = text_();
+    if (!document || at < 0 || at >= document->characterCount() - 1)
+        return {};
+    QTextCursor look(const_cast<QTextDocument *>(document));
+    look.setPosition(at + 1);
+    const QString name = pictureName(look.charFormat());
+    return name.isEmpty() ? QString() : fileOf(name);
 }
 
 QVariantMap Editor::find(const QString &what, int from, bool backward) const
@@ -933,6 +1483,12 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
     writer.setPageMargins(QMarginsF(72, 72, 72, 72), QPageLayout::Point);
     // On paper the marks are text: a copy with each written before its
     // item, in points for the window's pixels.
+    // Laid out for the page here, in the screen's dots (print() turns them
+    // into the paper's): left to lay it out itself, print() numbers the
+    // pages, and a Mac's are bare.
+    const QScreen *screen = QGuiApplication::primaryScreen();
+    const qreal dots = screen ? qRound(screen->logicalDotsPerInchX()) : 96;
+    const QSizeF page = writer.pageLayout().paintRect(QPageLayout::Point).size() * dots / 72;
     QTextDocument paper;
     QFont font = document->defaultFont();
     font.setPointSizeF(sizeOf(Body));
@@ -960,16 +1516,22 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
         }
         QTextBlockFormat block;
         block.setLeftMargin((quoted ? 2 * quoteInset : 0) + (isList(kind) ? 8 + level * levelInset : 0));
-        const auto dressed = [&](bool bold, bool italic, bool underline, bool strike) {
+        const auto dressed = [&](const Marks &marks) {
             QTextCharFormat format;
             format.setFontPointSize(sizeOf(kind));
-            format.setFontWeight(headed(kind) || bold ? QFont::Bold : QFont::Normal);
-            format.setFontItalic(italic || quoted);
-            format.setFontUnderline(underline);
-            format.setFontStrikeOut(strike);
+            format.setFontWeight(headed(kind) || marks.bold ? QFont::Bold : QFont::Normal);
+            format.setFontItalic(marks.italic || quoted);
+            format.setFontUnderline(marks.underline || !marks.link.isEmpty());
+            format.setFontStrikeOut(marks.strike);
             if (kind == Mono) {
                 format.setFontFamilies({m_mono});
                 format.setFontFixedPitch(true);
+            }
+            if (!marks.link.isEmpty()) {
+                // (On paper, the color links have in the light.)
+                format.setAnchor(true);
+                format.setAnchorHref(marks.link);
+                format.setForeground(QColor(0xb5, 0x89, 0x00));
             }
             return format;
         };
@@ -979,21 +1541,31 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
             cursor.insertBlock(block);
         first = false;
         if (!mark.isEmpty())
-            cursor.insertText(mark, dressed(false, false, false, false));
+            cursor.insertText(mark, dressed({}));
         const QVariantList runs = paragraph.value(QStringLiteral("runs")).toList();
         for (const QVariant &each : runs) {
             const QVariantMap run = each.toMap();
-            cursor.insertText(run.value(QStringLiteral("text")).toString(),
-                              dressed(run.value(QStringLiteral("bold")).toBool(), run.value(QStringLiteral("italic")).toBool(),
-                                      run.value(QStringLiteral("underline")).toBool(), run.value(QStringLiteral("strike")).toBool()));
+            const QString name = run.value(QStringLiteral("picture")).toString();
+            if (name.isEmpty()) {
+                cursor.insertText(run.value(QStringLiteral("text")).toString(), dressed(marksOf(run)));
+                continue;
+            }
+            auto *self = const_cast<Editor *>(this);
+            const QSize natural = self->naturalOf(name);
+            // A picture: a point for each of its pixels, no wider than
+            // the page and no taller (it is never cut in two).
+            const qreal tall = page.height() - 2 * paper.documentMargin() - 2 * sizeOf(Body) * dots / 72.0;
+            qreal wide = qMin(natural.width() * dots / 72.0, page.width() - block.leftMargin() - 2 * paper.documentMargin());
+            wide = qMin(wide, tall * natural.width() / qMax(1, natural.height()));
+            QTextImageFormat image;
+            image.setName(QStringLiteral("picture:") + name);
+            image.setWidth(wide);
+            image.setHeight(wide * natural.height() / qMax(1, natural.width()));
+            paper.addResource(QTextDocument::ImageResource, QUrl(image.name()), self->master(name));
+            cursor.insertImage(image);
         }
     }
-    // Laid out for the page here, in the screen's dots (print() turns them
-    // into the paper's): left to lay it out itself, print() numbers the
-    // pages, and a Mac's are bare.
-    const QScreen *screen = QGuiApplication::primaryScreen();
-    const qreal dots = screen ? qRound(screen->logicalDotsPerInchX()) : 96;
-    paper.setPageSize(writer.pageLayout().paintRect(QPageLayout::Point).size() * dots / 72);
+    paper.setPageSize(page);
     paper.print(&writer);
     return true;
 }

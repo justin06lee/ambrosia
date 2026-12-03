@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import QtQuick.Effects
 import Qt.labs.platform as Platform
 import Ambrosia
 import Notes
@@ -198,10 +199,44 @@ Item {
                     radius: 8
                     color: !list.front ? Look.chosenNoteInactive : list.keyed ? Look.chosenNote : Look.chosenNoteQuiet
                 }
+                // A note with pictures shows its first, small, at the
+                // row's end.
+                Item {
+                    id: thumb
+                    readonly property string name: cell.modelData.heading ? "" : (cell.modelData.row.pictures?.[0] ?? "")
+                    visible: name !== ""
+                    x: parent.width - Look.listInset - 10 - width
+                    y: (parent.height - height) / 2
+                    width: 40
+                    height: 40
+                    Image {
+                        id: thumbPicture
+                        anchors.fill: parent
+                        visible: false
+                        source: thumb.name !== "" ? Places.url(Store.attachments + "/" + thumb.name) : ""
+                        sourceSize: Qt.size(120, 120)
+                        fillMode: Image.PreserveAspectCrop
+                        autoTransform: true
+                        asynchronous: true
+                    }
+                    Rectangle {
+                        id: thumbShape
+                        anchors.fill: parent
+                        radius: 5
+                        visible: false
+                        layer.enabled: true
+                    }
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: thumbPicture
+                        maskEnabled: true
+                        maskSource: thumbShape
+                    }
+                }
                 Label {
                     x: Look.listTextX
                     y: Look.listNameBase - baselineOffset
-                    width: parent.width - x - Look.listInset - 12
+                    width: parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0)
                     elide: Text.ElideRight
                     text: cell.modelData.heading ? "" : cell.modelData.row.title
                     font.pixelSize: 13
@@ -219,7 +254,7 @@ Item {
                 Label {
                     x: date.x + date.width + 8
                     y: Look.listLineBase - baselineOffset
-                    width: parent.width - x - Look.listInset - 12
+                    width: parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0)
                     elide: Text.ElideRight
                     text: cell.modelData.heading ? "" : cell.modelData.row.snippet
                     style: Theme.text.callout
