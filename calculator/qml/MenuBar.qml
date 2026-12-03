@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml
 import Qt.labs.platform as Platform
 import Calculator
 
@@ -48,7 +49,26 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Scientific"; shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.setMode("scientific")) }
         Platform.MenuItem { text: "Programmer"; shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.historyShown = !bar.calculator.historyShown }
+        // How numbers are written, in the Basic and Scientific views.
+        Platform.MenuItem { text: bar.calculator.grouped ? "Hide Thousands Separator" : "Show Thousands Separator"; onTriggered: bar.calculator.grouped = !bar.calculator.grouped }
+        Platform.Menu {
+            id: placesMenu
+            title: "Decimal Places"
+            Instantiator {
+                model: 16
+                delegate: Platform.MenuItem {
+                    required property int index
+                    text: String(index)
+                    checkable: true
+                    checked: bar.calculator.places === index
+                    onTriggered: bar.calculator.places = index
+                }
+                onObjectAdded: (index, object) => placesMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => placesMenu.removeItem(object)
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; shortcut: "Meta+Ctrl+S"; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("history", () => bar.calculator.historyShown = !bar.calculator.historyShown) }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1

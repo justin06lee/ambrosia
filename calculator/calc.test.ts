@@ -19,7 +19,7 @@ test("× and ÷ come before + and −", () => {
 
 test("decimals are held to fifteen figures", () => {
   expect(main(".1+.2=")).toBe("0.3");
-  expect(main("1÷3=")).toBe("0.333333333333333");
+  expect(main("1÷3=")).toBe("0.33333333");
   expect(main("0.1×3=")).toBe("0.3");
 });
 
@@ -76,9 +76,9 @@ test("what can't be", () => {
 });
 
 test("the very large and the very small", () => {
-  expect(main("9999999999×9999999999=")).toBe("9.999999998e19");
+  expect(main("9999999999×9999999999=")).toBe("1e20");
   expect(main("1÷9999999999=")).toBe("1e−10");
-  expect(main("1÷8000000=")).toBe("0.000000125");
+  expect(main("1÷8000000=")).toBe("0.00000013");
   expect(Calc.format(1.5e-12)).toBe("1.5e−12");
   expect(Calc.format(-1234567.25)).toBe("−1,234,567.25");
 });
@@ -150,7 +150,7 @@ test("powers, roots and what follows a number", () => {
   expect(sci("8[neg][root]3=")).toBe("−2");
   expect(sci("[sqrt]16=")).toBe("4");
   expect(sci("[cbrt]27=")).toBe("3");
-  expect(sci("[exp]1=")).toBe("2.71828182845905");
+  expect(sci("[exp]1=")).toBe("2.71828183");
   expect(sci("[pow10]3=")).toBe("1,000");
   expect(sci("[pow2]8=")).toBe("256");
   expect(sci("3[ypow]2=")).toBe("8");
@@ -164,8 +164,8 @@ test("logarithms and constants", () => {
   expect(sci("[ln][e]=")).toBe("1");
   expect(sci("[log10]1000=")).toBe("3");
   expect(sci("[log2]8=")).toBe("3");
-  expect(sci("[pi]=")).toBe("3.14159265358979");
-  expect(sci("2[pi]=")).toBe("6.28318530717959");
+  expect(sci("[pi]=")).toBe("3.14159265");
+  expect(sci("2[pi]=")).toBe("6.28318531");
   expect(sci("[ln]0=")).toBe("Not a number");
 });
 
@@ -233,4 +233,37 @@ test("the clear key is C while a sum is being typed: it takes the number, and is
   expect(Calc.display(typed("12+3=[ac]")).main).toBe("0");
   expect(Calc.clearLabel(typed("7", typed("12+[ac]")))).toBe("C");
   expect(Calc.display(typed("5[ac]")).main).toBe("0");
+});
+
+test("a result has as many places as Decimal Places says, eight unless told (a Mac's answers)", () => {
+  expect(Calc.format(2 / 3)).toBe("0.66666667");
+  expect(Calc.format(2 / 3, 2)).toBe("0.67");
+  expect(Calc.format(1 / 2, 2)).toBe("0.5");
+  expect(Calc.format(1.23456, 2)).toBe("1.23");
+  expect(Calc.format(2 / 3, 15)).toBe("0.666666666666667");
+  expect(Calc.format(1 / 3000, 15)).toBe("0.000333333333333");
+  expect(Calc.format(1 / 3e9, 15)).toBe("0.000000000333333");
+  expect(Calc.format(2 / 3, 0)).toBe("1");
+  expect(Calc.format(1 / 3000)).toBe("0.00033333");
+  expect(Calc.format(1234.5 * 2.2046226218487757)).toBe("2,721.60662667");
+  // What would be rounded away is written with a power of ten.
+  expect(Calc.format(1 / 3000, 2)).toBe("3.33e−4");
+  expect(Calc.format(1 / 3, 0)).toBe("3e−1");
+  expect(Calc.format(1 / 3e9)).toBe("3.33333333e−10");
+  // Never more than fifteen figures in all, and a half goes up.
+  expect(Calc.format(1234567.123456789, 15)).toBe("1,234,567.12345679");
+  expect(Calc.format(0.000000125)).toBe("0.00000013");
+  // Typed numbers stay as typed; Copy takes every figure.
+  expect(Calc.display(typed("1.23456"), { places: 2, grouped: true }).main).toBe("1.23456");
+  expect(Calc.display(typed("1.23456+0="), { places: 2, grouped: true }).main).toBe("1.23");
+  expect(Calc.copied(typed("2÷3="))).toBe("0.666666666666667");
+  // A result carried on is written to the same places.
+  expect(Calc.display(typed("2÷3=×3"), { places: 3, grouped: true }).main).toBe("0.667×3");
+});
+
+test("Hide Thousands Separator runs the thousands together, in the sum and in the result", () => {
+  const sum = typed("1234567×1000=");
+  expect(Calc.display(sum)).toEqual({ main: "1,234,567,000", top: "1,234,567×1,000" });
+  expect(Calc.display(sum, { places: 8, grouped: false })).toEqual({ main: "1234567000", top: "1234567×1000" });
+  expect(Calc.display(typed("12345"), { places: 8, grouped: false }).main).toBe("12345");
 });

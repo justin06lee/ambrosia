@@ -214,30 +214,52 @@ function grouped(whole) {
     return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-// A result as the display shows it: thousands apart, at most fifteen
-// figures, powers of ten for what is too large or too small to write out.
-export function format(x) {
+// A result as the display shows it: thousands apart, no more than `places`
+// figures after the point (View ▸ Decimal Places; a Mac's has eight unless
+// told otherwise) and fifteen in all, what follows rounded and the noughts
+// at the end left off; powers of ten for what is too large to write out, or
+// so small that it would be rounded away (1 ÷ 3,000 to two places is
+// 3.33e−4), as a Mac's was seen to.
+export function format(x, places = 8) {
     if (!Number.isFinite(x))
         return "Not a number";
     x = tidy(x);
     if (x === 0)
         return "0";
-    const a = Math.abs(x), minus = x < 0 ? "−" : "";
-    if (a >= 1e16 || a < 1e-9)
-        return minus + Number(a.toPrecision(10)).toExponential().replace("e+", "e").replace("e-", "e−");
-    let s = a.toString();
-    if (s.includes("e"))
-        s = a.toFixed(20).replace(/0+$/, "");
+    // (The least bit more than it is: a half is rounded up, as in tens,
+    // though the double nearest 0.125 may lie under it.)
+    const a = Math.abs(x) * (1 + Number.EPSILON), minus = x < 0 ? "−" : "";
+    const powered = () => {
+        const parts = a.toExponential(Math.min(places, most - 1)).split("e");
+        const figures = parts[0].includes(".") ? parts[0].replace(/\.?0+$/, "") : parts[0];
+        return minus + figures + "e" + parts[1].replace("+", "").replace("-", "−");
+    };
+    if (a >= 1e16)
+        return powered();
+    // No figure past the fifteenth: a double has nothing true there.
+    const whole = a >= 1 ? Math.floor(Math.log10(a)) + 1 : 0;
+    let s = a.toFixed(Math.max(0, Math.min(places, most - whole)));
+    if (s.includes("."))
+        s = s.replace(/\.?0+$/, "");
+    if (!/[1-9]/.test(s))
+        return powered();
     const dot = s.indexOf(".");
     return minus + (dot < 0 ? grouped(s) : grouped(s.slice(0, dot)) + s.slice(dot));
 }
 
-// The same for the clipboard: nothing a spreadsheet wouldn't read.
+// The same for the clipboard: every figure, and nothing a spreadsheet
+// wouldn't read.
 export function plain(x) {
-    return format(x).replace(/,/g, "").replace(/−/g, "-");
+    return format(x, most).replace(/,/g, "").replace(/−/g, "-");
 }
 
-function shown(token) {
+// A line of the display with the thousands run together (View ▸ Hide
+// Thousands Separator).
+export function ungrouped(text) {
+    return text.replace(/,/g, "");
+}
+
+function shown(token, places) {
     if (token.op !== undefined)
         return infix[token.op] ?? token.op;
     if (token.open !== undefined)
@@ -247,23 +269,27 @@ function shown(token) {
     if (token.post !== undefined)
         return posts[token.post] ?? "";
     if (token.fixed !== undefined)
-        return (token.name ?? format(token.fixed)) + (token.pct ? "%" : "");
+        return (token.name ?? format(token.fixed, places)) + (token.pct ? "%" : "");
     const dot = token.digits.indexOf(".");
     const whole = dot < 0 ? token.digits : token.digits.slice(0, dot);
     return (token.neg ? "−" : "") + grouped(whole === "" ? "0" : whole) + (dot < 0 ? "" : token.digits.slice(dot))
         + (token.exp !== undefined ? "E" + token.exp.replace("-", "−") : "") + (token.pct ? "%" : "");
 }
 
-export function expression(tokens) {
-    return tokens.map(shown).join("");
+export function expression(tokens, places = 8) {
+    return tokens.map((token) => shown(token, places)).join("");
 }
 
 // What the display says: the sum as typed; once = is pressed the result,
-// under the sum that gave it.
-export function display(state) {
-    if (state.result !== null)
-        return { main: format(state.result), top: state.asked };
-    return { main: state.tokens.length === 0 ? "0" : expression(state.tokens), top: "" };
+// under the sum that gave it. `look` is how numbers are to be written:
+// { places, grouped } (View ▸ Decimal Places and Hide Thousands
+// Separator); eight places and the thousands apart unless told.
+export function display(state, look) {
+    const places = look?.places ?? 8;
+    const said = state.result !== null
+        ? { main: format(state.result, places), top: state.tokens.length > 0 ? expression(state.tokens, places) : state.asked }
+        : { main: state.tokens.length === 0 ? "0" : expression(state.tokens, places), top: "" };
+    return look?.grouped === false ? { main: ungrouped(said.main), top: ungrouped(said.top) } : said;
 }
 
 // What Copy takes: the result, or the number being typed.

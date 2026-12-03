@@ -55,6 +55,12 @@ Window {
     readonly property bool sidebar: historyShown && !programmer
     readonly property int side: sidebar ? 220 : 0
     readonly property int across: wide + side
+    // How numbers are written (View ▸ Decimal Places and Hide Thousands
+    // Separator): figures after the point at most, eight unless told as
+    // a Mac's; whether the thousands stand apart. Kept.
+    property int places: 8
+    property bool grouped: true
+    readonly property var look: ({ places: places, grouped: grouped })
     // The sheet that asks before a sum is deleted is up.
     property bool deleting: false
     // Now, for the sidebar's headings: looked at again each minute.
@@ -76,6 +82,8 @@ Window {
         property alias historyShown: win.historyShown
         // history.mjs's `written`.
         property string history: ""
+        property alias places: win.places
+        property alias grouped: win.grouped
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
@@ -166,7 +174,7 @@ Window {
     // What has been typed (calc.mjs, or prog.mjs in the Programmer view),
     // and what the display says of it.
     property var sum: Calc.start()
-    readonly property var shown: programmer ? Prog.display(sum) : Calc.display(sum)
+    readonly property var shown: programmer ? Prog.display(sum) : Calc.display(sum, look)
     // C while there is a number to take away, AC otherwise.
     readonly property string clearLabel: programmer ? Prog.clearLabel(sum) : Calc.clearLabel(sum)
     readonly property var bitList: programmer ? Prog.bits(sum) : []
@@ -197,7 +205,9 @@ Window {
         // A sum worked out is kept, and chosen in the sidebar; anything
         // typed after leaves none chosen.
         if (key === "=" && sum.result !== null && Number.isFinite(sum.result)) {
-            const said = Calc.display(sum);
+            // (As written with the thousands apart: the sidebar runs
+            // them together itself when told to.)
+            const said = Calc.display(sum, { places: places, grouped: true });
             history = History.added(history, { asked: said.top, shown: said.main, value: sum.result, at: Date.now() });
             chosenEntry = 0;
             kept.history = History.written(history);
@@ -328,6 +338,7 @@ Window {
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.setMode("scientific")); onActivatedAmbiguously: win.act("scientific", () => win.setMode("scientific")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("programmer", () => win.setMode("programmer")); onActivatedAmbiguously: win.act("programmer", () => win.setMode("programmer")) }
+    Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
 
     Loader {

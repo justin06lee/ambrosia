@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Ambrosia
 import "history.mjs" as History
+import "calc.mjs" as Calc
 
 // The sums worked out, down the window's left (View ▸ Show History),
 // measured from macOS 27's Calculator (2026-12-03): 220 wide on a ground a
@@ -9,7 +10,9 @@ import "history.mjs" as History
 // hairline 10.5 over the first sum), each sum 64 tall, what was asked small
 // and gray over what it came to, the chosen one on a rounded fill 10 in
 // from each side. A click on one shows it again in the display, to be
-// carried on from. With none, a clock and "No History".
+// carried on from. What a sum came to is written to three places here,
+// whatever Decimal Places says (a Mac's: 2 ÷ 3 is 0.667 in the list).
+// With none, a clock and "No History".
 Rectangle {
     id: sidebar
 
@@ -74,7 +77,7 @@ Rectangle {
                 width: parent.width - 32
                 y: 29 - baselineOffset
                 elide: Text.ElideLeft
-                text: row.modelData.entry?.asked ?? ""
+                text: row.heading ? "" : sidebar.window.grouped ? row.modelData.entry.asked : Calc.ungrouped(row.modelData.entry.asked)
                 color: "#9e9d9d"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -86,7 +89,7 @@ Rectangle {
                 width: parent.width - 32
                 y: 44 - baselineOffset
                 elide: Text.ElideRight
-                text: row.modelData.entry?.shown ?? ""
+                text: row.heading ? "" : sidebar.window.grouped ? Calc.format(row.modelData.entry.value, 3) : Calc.ungrouped(Calc.format(row.modelData.entry.value, 3))
                 color: "#e9e9e9"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
