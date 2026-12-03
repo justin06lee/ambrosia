@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "app.h"
 
@@ -15,6 +16,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     takeFirstShortcutId(&app);
     kitPlacing(&app);
+    kitAwaitMenuBar();
     QApplication::setApplicationName(QStringLiteral("ambrosia-calculator"));
     QApplication::setApplicationDisplayName(QStringLiteral("Calculator"));
     QApplication::setApplicationVersion(QStringLiteral(CALCULATOR_VERSION));

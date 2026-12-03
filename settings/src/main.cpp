@@ -1,4 +1,5 @@
 #include "../../kit/firstshortcut.h"
+#include "../../kit/menubar.h"
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
 #include "app.h"
@@ -40,6 +41,7 @@ int main(int argc, char *argv[])
     takeFirstShortcutId(&app);
     kitScrolling(&app);
     kitPlacing(&app);
+    kitAwaitMenuBar();
     QApplication::setApplicationName(QStringLiteral("ambrosia-settings"));
     QApplication::setApplicationDisplayName(QStringLiteral("System Settings"));
     QApplication::setApplicationVersion(QStringLiteral(SETTINGS_VERSION));
