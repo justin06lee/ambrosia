@@ -3,6 +3,7 @@
 #include "../../kit/resume.h"
 #include "../../kit/alert.h"
 #include "edits.h"
+#include "info.h"
 #include "shadow.h"
 
 #include <KWindowShadow>
@@ -504,6 +505,16 @@ QSize App::imageSize(const QUrl &file) const
     if (reader.transformation() & QImageIOHandler::TransformationRotate90)
         size.transpose();
     return size;
+}
+
+QVariantList App::info(const QUrl &file) const
+{
+    return Info::picture(file.toLocalFile());
+}
+
+QVariantList App::moreInfo(const QUrl &file) const
+{
+    return Info::pictureMore(file.toLocalFile());
 }
 
 QString App::name(const QUrl &file) const

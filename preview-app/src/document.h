@@ -81,6 +81,10 @@ public:
     // page one goes to (-1 for a link out of the document, which has a
     // `url`) and `top` how far down that page.
     Q_INVOKABLE QVariantList linksOn(int page) const;
+    // The inspector's General Info (info.h's rows): the file, then the
+    // PDF's version, how many pages and the size of page `page`, then
+    // what it says of itself.
+    Q_INVOKABLE QVariantList info(int page) const;
 
 Q_SIGNALS:
     void sourceChanged();

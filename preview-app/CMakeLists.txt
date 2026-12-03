@@ -14,6 +14,8 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControl
 find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
+# What a camera wrote in a JPEG, for the inspector's More Info (LGPL).
+pkg_check_modules(EXIF IMPORTED_TARGET libexif)
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-preview
@@ -21,6 +23,7 @@ qt_add_executable(ambrosia-preview
     src/shadow.cpp src/shadow.h
     src/pages.cpp src/pages.h
     src/edits.cpp src/edits.h
+    src/info.cpp src/info.h
 )
 target_compile_definitions(ambrosia-preview PRIVATE PREVIEW_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -86,6 +89,7 @@ qt_add_qml_module(ambrosia-preview
         qml/ImageView.qml
         qml/SizeCard.qml
         qml/GoCard.qml
+        qml/InspectorWindow.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/PageImage.qml
@@ -101,6 +105,10 @@ target_include_directories(ambrosia-preview PRIVATE src ../kit)
 target_link_libraries(ambrosia-preview PRIVATE
     Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem PkgConfig::CUPS
 )
+if(TARGET PkgConfig::EXIF)
+    target_link_libraries(ambrosia-preview PRIVATE PkgConfig::EXIF)
+    target_compile_definitions(ambrosia-preview PRIVATE PREVIEW_EXIF)
+endif()
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.
 find_package(Qt6 QUIET COMPONENTS GuiPrivate)

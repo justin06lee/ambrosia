@@ -55,7 +55,9 @@ Window {
     // the app (MenuBar.qml). Yes or no, not a count: a missed word from
     // the bar must not leave the window lit for good.
     property bool shellOpen: false
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    // (Its inspector having the keys leaves it the window in front, as a
+    // Mac's stays the main window under a panel.)
+    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active || (inspector.item?.active ?? false)
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
     onActiveChanged: if (active) menusOpen = 0
@@ -153,6 +155,23 @@ Window {
         close();
         if (then)
             then();
+    }
+    // Tools ▸ Show Inspector (⌘I): the panel that says what the document
+    // is (InspectorWindow.qml), over this window and gone with it.
+    property bool inspecting: false
+    function inspect() {
+        if (showsDocument || inspecting)
+            inspecting = !inspecting;
+    }
+    Loader {
+        id: inspector
+        active: win.inspecting && win.visible
+        sourceComponent: InspectorWindow {
+            window: win
+            transientParent: win
+            visible: true
+            onClosing: Qt.callLater(() => win.inspecting = false)
+        }
     }
     // Go ▸ Go to Page…
     function goTo() {
@@ -373,6 +392,7 @@ Window {
     Shortcut { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; enabled: win.view?.canGoBack ?? false; onActivated: win.act("back", () => win.view.back()); onActivatedAmbiguously: win.act("back", () => win.view.back()) }
     Shortcut { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; enabled: win.view?.canGoForward ?? false; onActivated: win.act("forward", () => win.view.forward()); onActivatedAmbiguously: win.act("forward", () => win.view.forward()) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.edited; onActivated: win.act("save", win.save); onActivatedAmbiguously: win.act("save", win.save) }
+    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspect); onActivatedAmbiguously: win.act("inspect", win.inspect) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }

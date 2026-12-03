@@ -73,6 +73,7 @@ In every app but a terminal:
 | ⌥← ⌥→ | by word (with ⇧, select) | Ctrl+←, Ctrl+→ |
 | ⌥⌫ ⌥⌦ | delete the word before, after | Ctrl+Backspace, Ctrl+Delete |
 | ⌥⌘G | Go to Page…, in Preview | Ctrl+Alt+G |
+| ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |
 | ⌘; | Check Document Now, in TextEdit and Notes: the next misspelled word, selected | Ctrl+; |
 | ⌥⇧⌘V | Paste and Match Style, in TextEdit: the clipboard's words in the look of the text they land in | Ctrl+Alt+Shift+V |

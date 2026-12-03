@@ -1491,6 +1491,19 @@ package repo below), and they carry `shell/` and `session/` as they are.
     has to use the value (`revision >= 0 ? … : …`): a bare read in a
     statement is dropped by qmlcachegen's compiled bindings (seen: the
     title's Edited never came until a turn changed something else).
+    Preview's inspector (round 96, `InspectorWindow.qml`) is a child
+    window of its document's (`transientParent`), named `inspector` for
+    its place: a window whose height the QML decides and KWin also
+    keeps has to fit itself again after KWin's first word
+    (`onHeightChanged`), and has to move `minimumHeight` and
+    `maximumHeight` out of the way before a new `height` (Qt's Wayland
+    window holds a height to them, silently). A Mac app's panel can be
+    measured without opening it: `strings -n 3` on its `.nib` under
+    `/System/Applications/<App>.app/Contents/Resources/Base.lproj` gives
+    each label and frame (`{{x, y}, {w, h}}`, from the bottom left), and
+    the `.loctable` beside it the words (`plutil -convert json`); a
+    menu row of an app kept in the background is disabled, so a panel
+    can't be raised by System Events there.
     What is typed in a key's place (round 92's curly quotes and long
     dash) goes to the TextEdit as a key event of our own making
     (`kit/typing.h`), because Qt Quick's TextEdit keeps a cursor nothing
