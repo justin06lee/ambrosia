@@ -332,6 +332,9 @@ QVariantList Editor::attachmentsIn(int start, int end) const
                 continue;
             const int from = qMax(fragment.position(), start), to = qMin(fragment.position() + fragment.length(), end);
             const QTextLayout *layout = block.layout();
+            // (Where the document has the block: inside a table its own
+            // layout only knows its place in the cell.)
+            const QPointF origin = document->documentLayout()->blockBoundingRect(block).topLeft();
             for (int at = from; at < to; ++at) {
                 const QSizeF size = const_cast<Editor *>(this)->intrinsicSize(document, at, format);
                 // It stands on its line's baseline.
@@ -340,12 +343,12 @@ QVariantList Editor::attachmentsIn(int start, int end) const
                 if (!line.isValid())
                     continue;
                 const Attachments::Kept *kept = Attachments::kept(Attachments::idOf(format));
-                const qreal x = layout->position().x() + line.cursorToX(offset);
+                const qreal x = origin.x() + line.cursorToX(offset);
                 QVariantMap one{{QStringLiteral("at"), at}, {QStringLiteral("id"), Attachments::idOf(format)},
                                 // As wide as it is when nothing of it is cut off.
                                 {QStringLiteral("whole"), kept && kept->picture ? kept->points.width() * m_scale : size.width()},
                                 {QStringLiteral("x"), x},
-                                {QStringLiteral("y"), layout->position().y() + line.y() + line.ascent() - size.height()},
+                                {QStringLiteral("y"), origin.y() + line.y() + line.ascent() - size.height()},
                                 {QStringLiteral("width"), size.width()}, {QStringLiteral("height"), size.height()},
                                 {QStringLiteral("gap"), 0}};
                 // The first thing on a line that doesn't begin at its left
@@ -353,10 +356,10 @@ QVariantList Editor::attachmentsIn(int start, int end) const
                 // takes it to be at the line's left, and colors from there
                 // when it is selected. How far left of it that is, and the
                 // line's top and height: the window covers it.
-                const qreal left = layout->position().x() + line.position().x();
+                const qreal left = origin.x() + line.position().x();
                 if (offset == line.textStart() && x - left > 0.5) {
                     one[QStringLiteral("gap")] = x - left;
-                    one[QStringLiteral("lineY")] = layout->position().y() + line.y();
+                    one[QStringLiteral("lineY")] = origin.y() + line.y();
                     one[QStringLiteral("lineHeight")] = line.height();
                 }
                 found << one;

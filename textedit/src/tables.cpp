@@ -116,7 +116,7 @@ void shape(QTextTable *table, qreal room)
     format.setRightMargin(edge);
     format.setTopMargin(edge);
     if (!format.hasProperty(QTextFormat::FrameBottomMargin))
-        format.setBottomMargin(edge);
+        format.setBottomMargin(0);
     QList<QTextLength> lengths;
     const qreal inside = qMax(1.0, room - 2 * edge);
     if (free == 0) {
@@ -212,6 +212,10 @@ QList<Box> lay(QTextDocument *document, bool *moved)
                     tops[r] = tops.at(r) < 0 ? one.top - one.over : qMin(tops.at(r), one.top - one.over);
             }
         }
+        // (The table ends where its last row does: Qt's own figure for
+        // the whole of it is a point more.)
+        if (heights.at(rows - 1) >= 0 && tops.at(rows - 1) >= 0)
+            tops[rows] = tops.at(rows - 1) + heights.at(rows - 1);
         for (int r = rows - 1; r >= 0; --r) {
             if (tops.at(r) < 0)
                 tops[r] = tops.at(r + 1);
@@ -279,7 +283,7 @@ QList<Box> lay(QTextDocument *document, bool *moved)
         // there.
         const QTextBlock under = document->findBlock(table->lastPosition() + 1);
         if (under.isValid() && under.length() <= 1 && !isHelper(under) && under.layout()) {
-            const QPointF place(outerLeft, gridBottom + edge);
+            const QPointF place(outerLeft, outerTop + whole.height() - format.bottomMargin());
             if ((under.layout()->position() - place).manhattanLength() > 0.01) {
                 under.layout()->setPosition(place);
                 Q_EMIT layout->updateBlock(under);
@@ -315,7 +319,9 @@ void Editor::layTables()
         };
     }
     m_laying = false;
-    if (cells != m_tableCells) {
+    // (Text that was moved is somewhere else for whoever draws by it: the
+    // selection's shape, the dots under a word.)
+    if (cells != m_tableCells || moved) {
         m_tableCells = cells;
         // (Said a moment later: this is often in the middle of a layout.)
         QMetaObject::invokeMethod(this, &Editor::tablesChanged, Qt::QueuedConnection);
@@ -359,7 +365,7 @@ bool Editor::tidyTables(const std::function<void()> &before)
             }
         }
         const QTextBlock under = document->findBlock(table->lastPosition() + 1);
-        qreal below = edge;
+        qreal below = 0;
         if (under.isValid()) {
             const bool empty = under.length() <= 1;
             if (!empty && under.blockFormat().boolProperty(Helper)) {
@@ -376,7 +382,7 @@ bool Editor::tidyTables(const std::function<void()> &before)
                         font = document->defaultFont();
                     line = QFontMetricsF(font).lineSpacing();
                 }
-                below = edge + line;
+                below = line;
             }
         }
         QTextTableFormat format = table->format();
@@ -622,7 +628,24 @@ QVariantMap Editor::mergeCells()
         return {};
     QTextCursor cursor(document);
     cursor.beginEditBlock();
+    // The other cells' text goes into the first as paragraphs of its own,
+    // as a Mac's does (Qt would run it on in the first one's last).
+    QList<QTextDocumentFragment> texts;
+    const QList<QTextTableCell> cells = cellsOf(found.table, found.row, found.column, found.rows, found.columns);
+    for (int i = 1; i < cells.size(); ++i) {
+        QTextCursor in = cells.at(i).firstCursorPosition();
+        in.setPosition(cells.at(i).lastPosition(), QTextCursor::KeepAnchor);
+        if (!in.hasSelection())
+            continue;
+        texts.append(in.selection());
+        in.removeSelectedText();
+    }
     found.table->mergeCells(found.row, found.column, found.rows, found.columns);
+    QTextCursor in = found.table->cellAt(found.row, found.column).lastCursorPosition();
+    for (const QTextDocumentFragment &text : std::as_const(texts)) {
+        in.insertBlock();
+        in.insertFragment(text);
+    }
     shape(found.table, room(document));
     cursor.endEditBlock();
     m_changed.start();

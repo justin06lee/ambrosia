@@ -59,6 +59,42 @@ public:
         const QAbstractTextDocumentLayout *layout = document->documentLayout();
         const qreal across = document->textWidth() > 0 ? document->textWidth() : layout->documentSize().width();
         const qreal outerLeft = document->documentMargin(), outerRight = across - document->documentMargin();
+        // Cells selected together (a selection from one cell into
+        // another is those cells and the ones between, whole: Qt's own
+        // start and end only reach the second one's first place): every
+        // line of each, from edge to edge of its text.
+        if (m_cells) {
+            QTextCursor chosen(m_document->textDocument());
+            chosen.setPosition(m_start);
+            chosen.setPosition(m_end, QTextCursor::KeepAnchor);
+            if (chosen.hasComplexSelection()) {
+                int row = 0, rows = 0, column = 0, columns = 0;
+                chosen.selectedTableCells(&row, &rows, &column, &columns);
+                const QTextTable *table = chosen.currentTable();
+                QList<int> seen;
+                for (int r = row; table && r < row + rows; ++r) {
+                    for (int c = column; c < column + columns; ++c) {
+                        const QTextTableCell cell = table->cellAt(r, c);
+                        if (!cell.isValid() || seen.contains(cell.firstPosition()))
+                            continue;
+                        seen.append(cell.firstPosition());
+                        QRectF whole;
+                        for (QTextBlock block = document->findBlock(cell.firstPosition()); block.isValid() && block.position() <= cell.lastPosition(); block = block.next()) {
+                            const QTextLayout *lines = block.layout();
+                            if (!lines || lines->lineCount() == 0)
+                                continue;
+                            const QRectF bounds = layout->blockBoundingRect(block);
+                            const QTextLine opening = lines->lineAt(0), closing = lines->lineAt(lines->lineCount() - 1);
+                            const QRectF rect(bounds.left(), bounds.top() + opening.y(), opening.x() + opening.width(), closing.y() + closing.height() - opening.y());
+                            whole = whole.isValid() ? whole.united(rect) : rect;
+                        }
+                        if (whole.isValid() && whole.bottom() >= m_top && whole.top() <= m_bottom)
+                            out << whole;
+                    }
+                }
+                return out;
+            }
+        }
         // The rectangle being built, whether its last line was selected
         // past its end, and how far below it the next line may begin and
         // still be joined to it.
@@ -86,7 +122,9 @@ public:
                 flush();
                 continue;
             }
-            const QPointF origin = lines->position();
+            // (A block's own place is its cell's inside a table: the
+            // document's layout knows where that is.)
+            const QPointF origin = bounds.topLeft();
             // In a cell: the edges are its text's, and nothing joins it
             // to the cell before.
             const int cell = table ? table->cellAt(block.position()).firstPosition() : -1;
