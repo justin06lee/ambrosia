@@ -46,6 +46,8 @@ Platform.MenuBar {
     }
     Menu {
         title: "Edit"
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.view?.canUndo ?? false; onTriggered: bar.preview.act("undo", () => bar.view.undo()) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.view?.hasSelection ?? false; onTriggered: bar.preview.act("copy", bar.preview.copy) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.view?.canSelectAll ?? false; onTriggered: bar.preview.act("selectAll", bar.preview.selectAll) }
         Platform.MenuSeparator {}
@@ -72,6 +74,10 @@ Platform.MenuBar {
         title: "Go"
         Platform.MenuItem { text: "Previous Item"; shortcut: "Alt+Up"; enabled: (bar.view?.currentPage ?? 0) > 0; onTriggered: bar.preview.act("previous", () => bar.view.goToPage(bar.view.currentPage - 1)) }
         Platform.MenuItem { text: "Next Item"; shortcut: "Alt+Down"; enabled: (bar.view?.currentPage ?? 0) < (bar.view?.pageCount ?? 0) - 1; onTriggered: bar.preview.act("next", () => bar.view.goToPage(bar.view.currentPage + 1)) }
+        Platform.MenuItem { text: "Go to Page…"; shortcut: "Ctrl+Alt+G"; enabled: bar.preview.showsDocument && (bar.view?.pageCount ?? 0) > 1; onTriggered: bar.preview.act("goTo", bar.preview.goTo) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Back"; shortcut: "Ctrl+["; enabled: bar.view?.canGoBack ?? false; onTriggered: bar.preview.act("back", () => bar.view.back()) }
+        Platform.MenuItem { text: "Forward"; shortcut: "Ctrl+]"; enabled: bar.view?.canGoForward ?? false; onTriggered: bar.preview.act("forward", () => bar.view.forward()) }
     }
     Menu {
         title: "Tools"

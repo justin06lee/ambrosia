@@ -93,6 +93,8 @@ public:
     // changes let go.
     Q_INVOKABLE bool save(const QUrl &file, int quarterTurns);
     Q_INVOKABLE void revert(const QUrl &file);
+    // Undo: the picture as it was before its last change.
+    Q_INVOKABLE bool undo(const QUrl &file);
     // Whether the file is a PDF (by what it holds, not its name).
     Q_INVOKABLE bool isPdf(const QUrl &file) const;
     // Pictures as a PDF to print, a page each, as large as the paper

@@ -5,6 +5,7 @@
 #include <QPdfBookmarkModel>
 #include <QPdfDocument>
 #include <QPdfLink>
+#include <QPdfLinkModel>
 #include <QPdfSearchModel>
 #include <QPdfSelection>
 #include <QPolygonF>
@@ -61,6 +62,7 @@ void Document::load()
     m_pageSizes.clear();
     m_outline.clear();
     m_lines.clear();
+    m_links.clear();
     m_locked = false;
     m_failed = false;
     setFind(QString());
@@ -233,6 +235,38 @@ QVariantMap Document::select(int page, QPointF from, QPointF to) const
     // PDFium selects between two letters: a drag that begins or ends off
     // the text takes the nearest line's, as a Mac's does.
     return packed(m_document->getSelection(page, onText(page, from), onText(page, to)));
+}
+
+QVariantList Document::linksOn(int page) const
+{
+    if (page < 0 || page >= pageCount())
+        return {};
+    const auto known = m_links.constFind(page);
+    if (known != m_links.constEnd())
+        return *known;
+    QVariantList links;
+    QPdfLinkModel model;
+    model.setDocument(m_document.get());
+    model.setPage(page);
+    for (int row = 0; row < model.rowCount({}); ++row) {
+        const QModelIndex index = model.index(row, 0);
+        const QRectF where = model.data(index, int(QPdfLinkModel::Role::Rectangle)).toRectF();
+        const QUrl url = model.data(index, int(QPdfLinkModel::Role::Url)).toUrl();
+        const int to = url.isEmpty() ? model.data(index, int(QPdfLinkModel::Role::Page)).toInt() : -1;
+        if (where.isEmpty() || (to < 0 && url.isEmpty()))
+            continue;
+        links.append(QVariantMap{
+            {QStringLiteral("x"), where.x()},
+            {QStringLiteral("y"), where.y()},
+            {QStringLiteral("width"), where.width()},
+            {QStringLiteral("height"), where.height()},
+            {QStringLiteral("page"), to},
+            {QStringLiteral("top"), model.data(index, int(QPdfLinkModel::Role::Location)).toPointF().y()},
+            {QStringLiteral("url"), url},
+        });
+    }
+    m_links.insert(page, links);
+    return links;
 }
 
 QVariantMap Document::selectAll(int page) const

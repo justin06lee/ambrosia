@@ -106,35 +106,71 @@ Item {
         fitting = "window";
         refit();
     }
-    function rotate(direction) {
+    // What ⌘Z takes back, by picture, newest last: a turn or a change,
+    // each with the quarter turns the picture showed by before it.
+    property var steps: ({})
+    readonly property bool canUndo: (steps[index] ?? []).length > 0
+    readonly property bool canGoBack: false
+    readonly property bool canGoForward: false
+    function remember(kind, was) {
+        const next = Object.assign({}, steps);
+        next[index] = (steps[index] ?? []).concat([{ kind: kind, turns: was }]);
+        steps = next;
+    }
+    function setTurns(at, to) {
         const next = Object.assign({}, turns);
-        next[index] = (quarter + direction + 4) % 4;
+        next[at] = to;
         turns = next;
+    }
+    function undo() {
+        const mine = (steps[index] ?? []).slice(), last = mine.pop();
+        if (!last)
+            return;
+        if (last.kind === "change")
+            App.undo(source);
+        setTurns(index, last.turns);
+        const next = Object.assign({}, steps);
+        next[index] = mine;
+        steps = next;
+        clearSelection();
+        Qt.callLater(refit);
+    }
+    // After Save or Revert there is nothing to take back.
+    function forget() {
+        steps = ({});
+    }
+    function rotate(direction) {
+        remember("turn", quarter);
+        setTurns(index, (quarter + direction + 4) % 4);
         clearSelection();
         refit();
     }
     // A change made the turn part of the picture: it shows unturned.
-    function changed(did) {
+    function changed(did, was) {
         if (!did)
             return;
-        const next = Object.assign({}, turns);
-        next[index] = 0;
-        turns = next;
+        remember("change", was);
+        setTurns(index, 0);
         clearSelection();
         Qt.callLater(refit);
     }
     function crop() {
         if (editable && selected)
-            changed(App.crop(source, quarter, selection));
+            changed(App.crop(source, quarter, selection), quarter);
     }
     function flip(sideways) {
         if (editable)
-            changed(App.flip(source, quarter, sideways));
+            changed(App.flip(source, quarter, sideways), quarter);
     }
     function resize(width, height) {
         if (editable)
-            changed(App.resize(source, quarter, width, height));
+            changed(App.resize(source, quarter, width, height), quarter);
     }
+    function jump(page) {
+        goToPage(page);
+    }
+    function back() {}
+    function forward() {}
     function goToPage(page) {
         if (page >= 0 && page < files.length)
             window.index = page;

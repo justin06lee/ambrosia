@@ -152,7 +152,7 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
-                    sidebar.view.goToPage(entry.modelData.page, entry.modelData.y);
+                    sidebar.view.jump(entry.modelData.page, entry.modelData.y);
                     sidebar.window.takeKeys();
                 }
             }
