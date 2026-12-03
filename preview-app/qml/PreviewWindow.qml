@@ -44,7 +44,10 @@ Window {
 
     readonly property string name: App.name(files[pdf ? 0 : index] ?? "")
     readonly property string subtitle: pdf
-        ? (document.pageCount > 1 ? "Page " + ((view?.currentPage ?? 0) + 1) + " of " + document.pageCount : document.pageCount === 1 ? "1 page" : "")
+        ? (document.pageCount > 1 ? ((view?.across ?? 1) > 1 && view.shownPages[1] > view.shownPages[0]
+                                         ? "Pages " + (view.shownPages[0] + 1) + "–" + (view.shownPages[1] + 1)
+                                         : "Page " + ((view?.currentPage ?? 0) + 1)) + " of " + document.pageCount
+           : document.pageCount === 1 ? "1 page" : "")
         : files.length > 1 ? files.length + " documents, " + files.length + " total pages" : ""
 
     // A window keeps its active look while one of its menus is open, as on
@@ -403,6 +406,9 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+1", "Meta+Alt+1"]; enabled: win.showsDocument; onActivated: win.act("sidebarNone", () => win.sidebarMode = "none"); onActivatedAmbiguously: win.act("sidebarNone", () => win.sidebarMode = "none") }
     Shortcut { sequences: ["Ctrl+Alt+2", "Meta+Alt+2"]; enabled: win.showsDocument; onActivated: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails"); onActivatedAmbiguously: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails") }
     Shortcut { sequences: ["Ctrl+Alt+3", "Meta+Alt+3"]; enabled: win.hasOutline; onActivated: win.act("sidebarOutline", () => win.sidebarMode = "outline"); onActivatedAmbiguously: win.act("sidebarOutline", () => win.sidebarMode = "outline") }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; enabled: win.canFind; onActivated: win.act("continuous", () => win.view.setMode("continuous")); onActivatedAmbiguously: win.act("continuous", () => win.view.setMode("continuous")) }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; enabled: win.canFind; onActivated: win.act("single", () => win.view.setMode("single")); onActivatedAmbiguously: win.act("single", () => win.view.setMode("single")) }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; enabled: win.canFind; onActivated: win.act("two", () => win.view.setMode("two")); onActivatedAmbiguously: win.act("two", () => win.view.setMode("two")) }
     Shortcut { sequences: ["Ctrl+0", "Meta+0"]; enabled: win.showsDocument; onActivated: win.act("actualSize", () => win.view.actualSize()); onActivatedAmbiguously: win.act("actualSize", () => win.view.actualSize()) }
     Shortcut { sequences: ["Ctrl+9", "Meta+9"]; enabled: win.showsDocument; onActivated: win.act("zoomToFit", () => win.view.zoomToFit()); onActivatedAmbiguously: win.act("zoomToFit", () => win.view.zoomToFit()) }
     Shortcut { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; enabled: win.showsDocument; onActivated: win.act("zoomIn", () => win.view.zoomIn()); onActivatedAmbiguously: win.act("zoomIn", () => win.view.zoomIn()) }

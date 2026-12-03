@@ -33,18 +33,64 @@ export function turned(size, turns) {
     return turns % 2 !== 0 ? { width: size.height, height: size.width } : { width: size.width, height: size.height };
 }
 
-// Pages one under another, `gap` apart: each one's top, the widest, and the
-// whole height. `sizes` are in points, `turns` quarter turns by page.
-export function layout(sizes, turns, zoom, gap) {
-    const tops = [];
+// Pages one under another, `gap` apart: each one's top and left, the
+// widest row, and the whole height. `sizes` are in points, `turns`
+// quarter turns by page. `across` 2 lays them two to a row (a last one
+// alone keeps the left place), each centered on its row's height. `only`
+// a row lays that row alone, as Single Page and Two Pages show one at a
+// time: the others' tops are 0 and they aren't counted.
+export function layout(sizes, turns, zoom, gap, across = 1, only = -1) {
+    const tops = [], lefts = [], rows = [];
     let y = 0, width = 0;
-    for (let i = 0; i < sizes.length; ++i) {
-        const size = turned(sizes[i], turns[i] ?? 0);
-        tops.push(y);
-        y += Math.round(size.height * zoom) + gap;
-        width = Math.max(width, Math.round(size.width * zoom));
+    for (let first = 0; first < sizes.length; first += across) {
+        const laid = only < 0 || only === first / across;
+        const row = { first: first, widths: [], heights: [], tall: 0, wide: 0 };
+        for (let i = first; i < Math.min(sizes.length, first + across); ++i) {
+            const size = turned(sizes[i], turns[i] ?? 0);
+            row.widths.push(Math.round(size.width * zoom));
+            row.heights.push(Math.round(size.height * zoom));
+        }
+        row.tall = Math.max(...row.heights);
+        // A row one short is as wide as if its page had a twin.
+        row.wide = row.widths.reduce((sum, w) => sum + w, 0) + (across - row.widths.length) * row.widths[0] + (across - 1) * gap;
+        row.y = laid ? y : 0;
+        row.laid = laid;
+        rows.push(row);
+        if (laid) {
+            y += row.tall + gap;
+            width = Math.max(width, row.wide);
+        }
     }
-    return { tops: tops, width: width, height: Math.max(0, y - gap) };
+    for (const row of rows) {
+        let x = Math.round((Math.max(width, row.wide) - row.wide) / 2);
+        for (let i = 0; i < row.widths.length; ++i) {
+            tops.push(row.y + Math.round((row.tall - row.heights[i]) / 2));
+            lefts.push(x);
+            x += row.widths[i] + gap;
+        }
+    }
+    return { tops: tops, lefts: lefts, width: width, height: Math.max(0, y - gap) };
+}
+
+// How many rows `count` pages make, `across` to a row.
+export function rowCount(count, across) {
+    return Math.ceil(count / across);
+}
+
+// What fits a row whole: the widest any row is and the tallest, in points
+// (`gap` is in pixels at any zoom: it is left out here and taken off the
+// view by whoever fits).
+export function rowSize(sizes, turns, across, first) {
+    let wide = 0, tall = 0, count = 0, firstWidth = 0;
+    for (let i = first; i < Math.min(sizes.length, first + across); ++i) {
+        const size = turned(sizes[i], turns[i] ?? 0);
+        if (count === 0)
+            firstWidth = size.width;
+        wide += size.width;
+        tall = Math.max(tall, size.height);
+        ++count;
+    }
+    return { width: wide + (count > 0 ? (across - count) * firstWidth : 0), height: tall };
 }
 
 // The page at a height: the last whose top is at or above it.
