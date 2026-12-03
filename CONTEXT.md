@@ -1474,6 +1474,10 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `FinderWindow.addTab`), which is also how Merge All Windows moves
     them. A preview that must follow a file written to reads the folder
     model's `dataChanged` (`shownRevision`).
+    Files' Share (round 89) is KDE's Purpose behind our own menus: a
+    `Purpose::Menu` that is never shown lists the plugins that take the
+    files and starts the one chosen (`App::shareWays`, `App::share`);
+    which plugins are left out, and why, is the list in `app.cpp`.
     A menu of the bar's can be an app's own with rows of ours among
     them (round 85): `Popups.openMenu` takes `{ handle, compose }`, and
     `MenuBar.appWindowMenu` is one use (a Mac's Window menu),

@@ -97,6 +97,12 @@ public:
     Q_INVOKABLE QVariantList appsFor(const QUrl &url) const;
     // Opens them in that app; with no id, KDE's window for choosing one.
     Q_INVOKABLE void openWith(const QList<QUrl> &urls, const QString &id);
+    // Share: the ways these files can be sent on from here (KDE's Purpose
+    // plugins that take them: mail, Bluetooth, a paired phone and the
+    // like), each a map of name and id; `share` sends them that way, the
+    // plugin asking what it needs to in a window of its own.
+    Q_INVOKABLE QVariantList shareWays(const QList<QUrl> &urls);
+    Q_INVOKABLE void share(const QString &id);
     // Get Info (⌘I): the item's Info window, brought forward if it's open.
     Q_INVOKABLE void openInfo(const QUrl &url);
     // An Open or Save panel (Portal): a Finder window with `panel` set, not
@@ -143,6 +149,7 @@ Q_SIGNALS:
 private:
     QQmlEngine *m_engine;
     Options m_options;
+    QObject *m_share = nullptr; // Purpose's menu, made at the first Share
     bool m_first = true;
     QQuickWindow *makeWindow(const QUrl &url, const QString &select, const QVariantMap &more);
     QJsonObject keptOf(QQuickWindow *window) const;

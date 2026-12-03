@@ -26,7 +26,7 @@ pkgdesc="A Linux desktop that looks and moves as one thing"
 arch=(x86_64)
 url="https://github.com/justin06lee/ambrosia"
 license=(LicenseRef-TBD)
-makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive freetype2
+makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive freetype2 purpose
              kdecoration kcoreaddons pulseaudio-qt networkmanager-qt bluez-qt libkscreen wayland wayland-protocols
              kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine)
 options=(!debug)
@@ -266,7 +266,7 @@ package_ambrosia-files() {
   # opening an archive expands it (Archive Utility is Files; expand.cpp).
   # libjpeg-turbo: its jpegtran turns a JPEG without decoding it (Quick
   # Actions' Rotate Left).
-  depends=(ambrosia-theme ambrosia-glass qt6-base qt6-declarative qt6-svg kio kio-extras kservice solid kwindowsystem inter-font ffmpeg taglib karchive libarchive freetype2 libjpeg-turbo)
+  depends=(ambrosia-theme ambrosia-glass qt6-base qt6-declarative qt6-svg kio kio-extras kservice solid kwindowsystem inter-font ffmpeg taglib karchive libarchive freetype2 libjpeg-turbo purpose)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-files"
 }
 
