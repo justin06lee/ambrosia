@@ -89,6 +89,8 @@ qt_add_qml_module(ambrosia-preview
         qml/ImageView.qml
         qml/SizeCard.qml
         qml/GoCard.qml
+        qml/MarkupBar.qml
+        qml/MarkupLayer.qml
         qml/InspectorWindow.qml
         qml/Alert.qml
         qml/PushButton.qml
@@ -98,6 +100,7 @@ qt_add_qml_module(ambrosia-preview
         qml/Label.qml
         qml/glyphs.js
         qml/view.mjs
+        qml/markup.mjs
 )
 
 target_include_directories(ambrosia-preview PRIVATE src ../kit)

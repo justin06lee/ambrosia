@@ -5,9 +5,10 @@ import Preview
 // The toolbar, 52 tall, as Preview's: the lights, the sidebar's pop-down
 // (at the sidebar's edge while it shows), the file's name with what page is
 // in view under it, and from the right the search (a PDF's; a round button
-// until there is room or it is used), Rotate Left, and Zoom Out, Actual
-// Size and Zoom In in one capsule. What a Mac's has and this doesn't yet
-// (highlighting, Markup, the inspector, Share) is left out, not drawn dead.
+// until there is room or it is used) or a picture's Markup, Rotate Left,
+// and Zoom Out, Actual Size and Zoom In in one capsule. What a Mac's has
+// and this doesn't yet (highlighting, the inspector's button, Share) is
+// left out, not drawn dead.
 Item {
     id: toolbar
 
@@ -20,7 +21,7 @@ Item {
     // The search field is whole when the title keeps 150 beside it, or
     // while it is being used.
     readonly property real titleLeft: window.sidebarShown ? side + Look.titleAfterSidebar : Look.titleX
-    readonly property real toolsNarrow: Look.zoomWidth + Look.control + (window.pdf ? Look.control + Look.gap : 0) + 2 * Look.gap
+    readonly property real toolsNarrow: Look.zoomWidth + 2 * Look.control + 3 * Look.gap
     readonly property bool roomy: width - titleLeft - toolsNarrow - (Look.searchWidth - Look.control) >= 150
     readonly property bool searchWide: roomy || field.editing || field.text !== ""
 
@@ -146,6 +147,27 @@ Item {
                 glyph: "rotateLeft"
                 usable: toolbar.ready
                 onClicked: toolbar.view.rotate(-1)
+            }
+        }
+        // Markup: the bar of drawing tools, shown and put away (a
+        // picture's; a PDF's window has the search here instead).
+        Capsule {
+            visible: !toolbar.window.pdf
+            width: Look.control
+            ToolButton {
+                window: toolbar.window
+                glyph: "markup"
+                usable: toolbar.ready && toolbar.window.canMarkup
+                onClicked: toolbar.window.toggleMarkup()
+                Rectangle {
+                    z: -1
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: height / 2
+                    color: Look.pressed
+                    visible: toolbar.window.markupUp
+                }
             }
         }
         SearchField {

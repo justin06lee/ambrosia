@@ -67,6 +67,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Single Page"; shortcut: "Ctrl+2"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "single"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("single", () => bar.view.setMode("single")) }
         Platform.MenuItem { text: "Two Pages"; shortcut: "Ctrl+3"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "two"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("two", () => bar.view.setMode("two")) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.preview.markupUp ? "Hide Markup Toolbar" : "Show Markup Toolbar"; shortcut: "Ctrl+Shift+A"; enabled: bar.preview.canMarkup || bar.preview.markupShown; onTriggered: bar.preview.act("markup", bar.preview.toggleMarkup) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Actual Size"; shortcut: "Ctrl+0"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("actualSize", () => bar.view.actualSize()) }
         Platform.MenuItem { text: "Zoom to Fit"; shortcut: "Ctrl+9"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomToFit", () => bar.view.zoomToFit()) }
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomIn", () => bar.view.zoomIn()) }
@@ -90,6 +92,18 @@ Platform.MenuBar {
         Platform.MenuItem { text: bar.preview.inspecting ? "Hide Inspector" : "Show Inspector"; shortcut: "Ctrl+I"; enabled: bar.preview.showsDocument || bar.preview.inspecting; onTriggered: bar.preview.act("inspect", bar.preview.inspect) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Adjust Size…"; enabled: bar.preview.editable; onTriggered: bar.preview.adjustSize() }
+        Platform.MenuSeparator {}
+        // A shape or words put on the picture (the Markup toolbar's own
+        // shapes, by name). No keys: a Mac's ⌃⌘R and ⌃⌘A are the desktop's
+        // here (Spectacle's Record Window, KWin's window wanting attention).
+        Menu {
+            title: "Annotate"
+            Platform.MenuItem { text: "Rectangle"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("rect") }
+            Platform.MenuItem { text: "Oval"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("oval") }
+            Platform.MenuItem { text: "Line"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("line") }
+            Platform.MenuItem { text: "Arrow"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("arrow") }
+            Platform.MenuItem { text: "Text"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("text") }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+L"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("rotateLeft", () => bar.view.rotate(-1)) }
         Platform.MenuItem { text: "Rotate Right"; shortcut: "Ctrl+R"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("rotateRight", () => bar.view.rotate(1)) }

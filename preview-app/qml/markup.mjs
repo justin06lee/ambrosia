@@ -1,0 +1,281 @@
+// Markup's arithmetic: the marks drawn over a picture (a line, an arrow, a
+// rectangle, a rounded one, an oval, a sketch by hand, words), what a
+// press lands on, and what a drag makes of one. The window keeps the
+// marks and draws them from `outline` and `head`; the C++ App draws the
+// same shapes into the picture when it is saved (app.cpp `draw`: change
+// the one, change the other). Shared with bun (preview-app/markup.test.ts),
+// so it keeps to what QML's JavaScript runs.
+//
+// A mark is { kind, color, width } and: for "line" and "arrow" x1, y1, x2,
+// y2; for "rect", "round" and "oval" x, y, w, h and `fill` ("" for none);
+// for "sketch" `points`, x and y in turn; for "text" x, y, w, h, `text`
+// and `size`. All in the picture's pixels.
+
+export const kinds = ["line", "arrow", "rect", "round", "oval", "sketch", "text"];
+
+export function isLine(mark) {
+    return mark.kind === "line" || mark.kind === "arrow";
+}
+export function isBox(mark) {
+    return mark.kind === "rect" || mark.kind === "round" || mark.kind === "oval";
+}
+
+function copy(mark, more) {
+    const made = {};
+    for (const key of Object.keys(mark))
+        made[key] = mark[key];
+    for (const key of Object.keys(more || {}))
+        made[key] = more[key];
+    return made;
+}
+
+// The box a mark lies in (a line's and a sketch's: around their points).
+export function bounds(mark) {
+    if (isLine(mark)) {
+        const x = Math.min(mark.x1, mark.x2), y = Math.min(mark.y1, mark.y2);
+        return { x: x, y: y, w: Math.abs(mark.x2 - mark.x1), h: Math.abs(mark.y2 - mark.y1) };
+    }
+    if (mark.kind === "sketch") {
+        const p = mark.points || [];
+        if (p.length < 2)
+            return { x: 0, y: 0, w: 0, h: 0 };
+        let x1 = p[0], y1 = p[1], x2 = p[0], y2 = p[1];
+        for (let at = 2; at + 1 < p.length; at += 2) {
+            x1 = Math.min(x1, p[at]);
+            x2 = Math.max(x2, p[at]);
+            y1 = Math.min(y1, p[at + 1]);
+            y2 = Math.max(y2, p[at + 1]);
+        }
+        return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    }
+    return { x: mark.x, y: mark.y, w: mark.w, h: mark.h };
+}
+
+// A new mark in the middle of what is seen: `span` is how much of the
+// picture it takes across, `style` its { color, width, fill, size }.
+export function made(kind, cx, cy, span, style) {
+    const mark = { kind: kind, color: style.color, width: style.width };
+    if (kind === "line" || kind === "arrow") {
+        mark.x1 = Math.round(cx - span / 2);
+        mark.y1 = Math.round(cy);
+        mark.x2 = Math.round(cx + span / 2);
+        mark.y2 = Math.round(cy);
+    } else if (kind === "text") {
+        mark.x = Math.round(cx - span / 2);
+        mark.y = Math.round(cy - style.size * 0.6);
+        mark.w = Math.round(span);
+        mark.h = Math.round(style.size * 1.25);
+        mark.text = "Text";
+        mark.size = style.size;
+    } else {
+        const tall = span * 2 / 3;
+        mark.x = Math.round(cx - span / 2);
+        mark.y = Math.round(cy - tall / 2);
+        mark.w = Math.round(span);
+        mark.h = Math.round(tall);
+        mark.fill = style.fill || "";
+    }
+    return mark;
+}
+
+// A rounded rectangle's corner.
+export function radius(mark) {
+    return mark.kind === "round" ? Math.min(mark.w, mark.h) * 0.2 : 0;
+}
+
+// An arrow's head: its point at the line's end, as long as four of the
+// line's widths and six more, half as wide each side. { tip, left, right,
+// base } (base: where the line itself stops, inside the head).
+export function head(mark) {
+    const dx = mark.x2 - mark.x1, dy = mark.y2 - mark.y1;
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length, uy = dy / length;
+    const long = Math.min(mark.width * 4 + 6, Math.max(length, 1)), half = long * 0.45;
+    const bx = mark.x2 - ux * long, by = mark.y2 - uy * long;
+    return {
+        tip: [mark.x2, mark.y2],
+        left: [bx - uy * half, by + ux * half],
+        right: [bx + uy * half, by - ux * half],
+        base: [mark.x2 - ux * long * 0.8, mark.y2 - uy * long * 0.8],
+    };
+}
+
+function n(value) {
+    return Math.round(value * 100) / 100;
+}
+
+// What is stroked, as an SVG path: a line (an arrow's as far as its
+// head), a box, an oval, or a sketch drawn through its points' midpoints.
+export function outline(mark) {
+    if (mark.kind === "line")
+        return "M" + n(mark.x1) + " " + n(mark.y1) + "L" + n(mark.x2) + " " + n(mark.y2);
+    if (mark.kind === "arrow") {
+        const base = head(mark).base;
+        return "M" + n(mark.x1) + " " + n(mark.y1) + "L" + n(base[0]) + " " + n(base[1]);
+    }
+    if (mark.kind === "rect")
+        return "M" + n(mark.x) + " " + n(mark.y) + "h" + n(mark.w) + "v" + n(mark.h) + "h" + n(-mark.w) + "z";
+    if (mark.kind === "round") {
+        const r = n(radius(mark)), w = n(mark.w - 2 * r), h = n(mark.h - 2 * r);
+        return "M" + n(mark.x + r) + " " + n(mark.y) + "h" + w + "a" + r + " " + r + " 0 0 1 " + r + " " + r + "v" + h
+            + "a" + r + " " + r + " 0 0 1 " + (-r) + " " + r + "h" + (-w) + "a" + r + " " + r + " 0 0 1 " + (-r) + " " + (-r)
+            + "v" + (-h) + "a" + r + " " + r + " 0 0 1 " + r + " " + (-r) + "z";
+    }
+    if (mark.kind === "oval") {
+        const rx = n(mark.w / 2), ry = n(mark.h / 2);
+        return "M" + n(mark.x) + " " + n(mark.y + mark.h / 2) + "a" + rx + " " + ry + " 0 1 0 " + n(mark.w) + " 0"
+            + "a" + rx + " " + ry + " 0 1 0 " + n(-mark.w) + " 0z";
+    }
+    if (mark.kind === "sketch") {
+        const p = mark.points || [];
+        if (p.length < 2)
+            return "";
+        let path = "M" + n(p[0]) + " " + n(p[1]);
+        if (p.length === 2)
+            return path + "l0.01 0";
+        for (let at = 2; at + 3 < p.length; at += 2)
+            path += "Q" + n(p[at]) + " " + n(p[at + 1]) + " " + n((p[at] + p[at + 2]) / 2) + " " + n((p[at + 1] + p[at + 3]) / 2);
+        return path + "L" + n(p[p.length - 2]) + " " + n(p[p.length - 1]);
+    }
+    return "";
+}
+
+// An arrow's head, filled.
+export function headPath(mark) {
+    if (mark.kind !== "arrow")
+        return "";
+    const h = head(mark);
+    return "M" + n(h.tip[0]) + " " + n(h.tip[1]) + "L" + n(h.left[0]) + " " + n(h.left[1]) + "L" + n(h.right[0]) + " " + n(h.right[1]) + "z";
+}
+
+function fromSegment(x, y, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, square = dx * dx + dy * dy;
+    const t = square > 0 ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / square)) : 0;
+    return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+}
+
+// Whether a point is on a mark, `slack` to spare: on a line, on a box's or
+// an oval's edge (anywhere in it when it is filled), in words' box.
+export function on(mark, x, y, slack) {
+    const reach = (mark.width || 0) / 2 + slack;
+    if (isLine(mark))
+        return fromSegment(x, y, mark.x1, mark.y1, mark.x2, mark.y2) <= Math.max(reach, mark.kind === "arrow" ? slack + 2 * (mark.width || 1) : 0);
+    if (mark.kind === "sketch") {
+        const p = mark.points || [];
+        if (p.length === 2)
+            return Math.hypot(x - p[0], y - p[1]) <= reach;
+        for (let at = 0; at + 3 < p.length; at += 2) {
+            if (fromSegment(x, y, p[at], p[at + 1], p[at + 2], p[at + 3]) <= reach)
+                return true;
+        }
+        return false;
+    }
+    const inside = x >= mark.x - reach && y >= mark.y - reach && x <= mark.x + mark.w + reach && y <= mark.y + mark.h + reach;
+    if (mark.kind === "text")
+        return inside;
+    if (mark.kind === "oval") {
+        const a = mark.w / 2, b = mark.h / 2;
+        if (a <= 0 || b <= 0)
+            return inside;
+        const r = Math.hypot((x - mark.x - a) / a, (y - mark.y - b) / b);
+        return mark.fill ? r <= 1 + reach / Math.min(a, b) : Math.abs(r - 1) * Math.min(a, b) <= reach;
+    }
+    if (!inside)
+        return false;
+    if (mark.fill)
+        return true;
+    return !(x > mark.x + reach && y > mark.y + reach && x < mark.x + mark.w - reach && y < mark.y + mark.h - reach);
+}
+
+// The topmost mark at a point (the last drawn), or -1.
+export function hit(marks, x, y, slack) {
+    for (let at = marks.length - 1; at >= 0; --at) {
+        if (on(marks[at], x, y, slack))
+            return at;
+    }
+    return -1;
+}
+
+// The handles a chosen mark is reshaped by: a line's two ends; words' two
+// sides; anything else's corners and sides.
+export function handles(mark) {
+    if (isLine(mark))
+        return [{ name: "a", x: mark.x1, y: mark.y1 }, { name: "b", x: mark.x2, y: mark.y2 }];
+    const box = bounds(mark);
+    if (mark.kind === "text")
+        return [{ name: "w", x: box.x, y: box.y + box.h / 2 }, { name: "e", x: box.x + box.w, y: box.y + box.h / 2 }];
+    const made = [];
+    for (const [name, fx, fy] of [["nw", 0, 0], ["n", 0.5, 0], ["ne", 1, 0], ["e", 1, 0.5], ["se", 1, 1], ["s", 0.5, 1], ["sw", 0, 1], ["w", 0, 0.5]])
+        made.push({ name: name, x: box.x + fx * box.w, y: box.y + fy * box.h });
+    return made;
+}
+
+export function moved(mark, dx, dy) {
+    if (isLine(mark))
+        return copy(mark, { x1: mark.x1 + dx, y1: mark.y1 + dy, x2: mark.x2 + dx, y2: mark.y2 + dy });
+    if (mark.kind === "sketch") {
+        const points = (mark.points || []).slice();
+        for (let at = 0; at + 1 < points.length; at += 2) {
+            points[at] += dx;
+            points[at + 1] += dy;
+        }
+        return copy(mark, { points: points });
+    }
+    return copy(mark, { x: mark.x + dx, y: mark.y + dy });
+}
+
+// A mark with one of its handles taken to a point. A side never passes
+// the one across from it.
+export function resized(mark, name, x, y) {
+    if (isLine(mark))
+        return name === "a" ? copy(mark, { x1: x, y1: y }) : copy(mark, { x2: x, y2: y });
+    const box = bounds(mark);
+    const least = mark.kind === "text" ? Math.max(8, (mark.size || 12)) : 1;
+    let x1 = box.x, y1 = box.y, x2 = box.x + box.w, y2 = box.y + box.h;
+    if (name.includes("w")) x1 = Math.min(x, x2 - least);
+    if (name.includes("e")) x2 = Math.max(x, x1 + least);
+    if (mark.kind !== "text") {
+        if (name.includes("n")) y1 = Math.min(y, y2 - least);
+        if (name.includes("s")) y2 = Math.max(y, y1 + least);
+    }
+    if (mark.kind === "sketch") {
+        const sx = box.w > 0 ? (x2 - x1) / box.w : 1, sy = box.h > 0 ? (y2 - y1) / box.h : 1;
+        const points = (mark.points || []).slice();
+        for (let at = 0; at + 1 < points.length; at += 2) {
+            points[at] = x1 + (points[at] - box.x) * sx;
+            points[at + 1] = y1 + (points[at + 1] - box.y) * sy;
+        }
+        return copy(mark, { points: points });
+    }
+    return copy(mark, { x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
+}
+
+// A sketch's points thinned: none nearer than `least` to the one kept
+// before it, the last always kept.
+export function thinned(points, least) {
+    if (points.length <= 4)
+        return points.slice();
+    const kept = [points[0], points[1]];
+    for (let at = 2; at + 1 < points.length; at += 2) {
+        const last = at + 2 >= points.length;
+        if (last || Math.hypot(points[at] - kept[kept.length - 2], points[at + 1] - kept[kept.length - 1]) >= least) {
+            kept.push(points[at]);
+            kept.push(points[at + 1]);
+        }
+    }
+    return kept;
+}
+
+// A mark with one of its looks changed: a line's width, the color, a
+// box's fill, words' size (only what the kind has).
+export function styled(mark, key, value) {
+    if (key === "fill" && !isBox(mark))
+        return mark;
+    if (key === "size" && mark.kind !== "text")
+        return mark;
+    if (key === "width" && mark.kind === "text")
+        return mark;
+    const more = {};
+    more[key] = value;
+    return copy(mark, more);
+}

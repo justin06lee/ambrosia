@@ -40,6 +40,22 @@ Window {
     // flipped or turned): the title says Edited.
     readonly property bool edited: !pdf && (view?.edited ?? false)
     readonly property bool editable: !pdf && (view?.editable ?? false)
+    // View ▸ Show Markup Toolbar: the bar of drawing tools under the
+    // toolbar (a picture's; a PDF is never written here).
+    property bool markupShown: false
+    readonly property bool canMarkup: editable
+    readonly property bool markupUp: markupShown && canMarkup
+    function toggleMarkup() {
+        if (!canMarkup && !markupShown)
+            return;
+        markupShown = !markupShown;
+        if (!markupShown && view)
+            view.tool = "";
+    }
+    function annotate(kind) {
+        if (canMarkup)
+            view.addMark(kind);
+    }
     property bool closingForSure: false
 
     readonly property string name: App.name(files[pdf ? 0 : index] ?? "")
@@ -93,7 +109,7 @@ Window {
             return [];
         const ones = [];
         for (let i = 0; i < files.length; ++i) {
-            if (App.edited(files[i]) || (view.turns[i] ?? 0) !== 0)
+            if (App.edited(files[i]) || (view.turns[i] ?? 0) !== 0 || (view.marksBy[i] ?? []).length > 0)
                 ones.push(i);
         }
         return ones;
@@ -102,6 +118,8 @@ Window {
     // says so itself when one can't be). True when all were.
     function save() {
         let all = true;
+        // (Markup's marks become part of their pictures first.)
+        view?.burnAll();
         const turns = Object.assign({}, view?.turns ?? {});
         for (const i of changedOnes()) {
             if (App.save(files[i], turns[i] ?? 0))
@@ -122,6 +140,7 @@ Window {
         for (const i of changedOnes())
             App.revert(files[i]);
         if (view) {
+            view.dropMarks();
             view.turns = {};
             view.forget();
             view.clearSelection();
@@ -211,6 +230,11 @@ Window {
     function keyPressed(event) {
         if (!view || !showsDocument || (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)))
             return;
+        // A chosen mark's keys are Markup's.
+        if (!pdf && view.markKey(event)) {
+            event.accepted = true;
+            return;
+        }
         switch (event.key) {
         case Qt.Key_Up: view.arrow(0, -1); break;
         case Qt.Key_Down: view.arrow(0, 1); break;
@@ -318,10 +342,12 @@ Window {
         if (!showsDocument)
             return;
         const title = name.replace(/\.[^.]+$/, "");
-        if (pdf)
+        if (pdf) {
             Printing.show({ title: title, file: files[0] }, win);
-        else
+        } else {
+            view.burnAll();
             Printing.show({ title: title, pdf: false, make: (file, size) => App.picturesPdf(files, file, size) }, win);
+        }
     }
     // File > Export…: the Save sheet with the kinds it can be written as
     // and each kind's own choices, as a Mac's: a JPEG's quality, whether a
@@ -348,6 +374,8 @@ Window {
         if (!showsDocument)
             return;
         const fromPdf = pdf;
+        if (!pdf)
+            view.burn(index);
         const source = files[pdf ? 0 : index];
         const page = pdf ? (view?.currentPage ?? 0) : 0;
         const turns = pdf ? 0 : (view?.quarter ?? 0);
@@ -396,6 +424,7 @@ Window {
     Shortcut { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; enabled: win.view?.canGoForward ?? false; onActivated: win.act("forward", () => win.view.forward()); onActivatedAmbiguously: win.act("forward", () => win.view.forward()) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.edited; onActivated: win.act("save", win.save); onActivatedAmbiguously: win.act("save", win.save) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspect); onActivatedAmbiguously: win.act("inspect", win.inspect) }
+    Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.canMarkup || win.markupShown; onActivated: win.act("markup", win.toggleMarkup); onActivatedAmbiguously: win.act("markup", win.toggleMarkup) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
@@ -448,9 +477,18 @@ Window {
             Loader {
                 id: viewLoader
                 x: win.side
+                y: win.markupUp ? Look.markupBar : 0
                 width: parent.width - x
-                height: parent.height
+                height: parent.height - y
                 sourceComponent: win.pdf ? pdfView : imageView
+            }
+            // The Markup toolbar, over the picture and beside the sidebar.
+            MarkupBar {
+                visible: win.markupUp
+                x: win.side
+                y: 1
+                width: parent.width - x
+                window: win
             }
             Component { id: pdfView; PdfView { window: win; doc: document; visible: win.showsDocument } }
             Component { id: imageView; ImageView { window: win } }
