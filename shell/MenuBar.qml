@@ -161,6 +161,7 @@ PanelWindow {
         return [
             { text: "Minimize", shortcut: "⌘M", enabled: any, action: () => Apps.minimizeWindow(window) },
             { text: "Zoom", enabled: any, action: () => Apps.zoomWindow(window) },
+            { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
             { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Window Move Center") },
             { separator: true },
             { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
@@ -175,8 +176,8 @@ PanelWindow {
         return rows.length > 0 ? [{ separator: true }].concat(rows) : [];
     }
     // An app's own Window menu with what a Mac's has around the app's
-    // rows: Center after its Zoom and Move & Resize under them, and its
-    // windows at the end.
+    // rows: Fill and Center after its Zoom and Move & Resize under them,
+    // and its windows at the end.
     function appWindowMenu(own) {
         const window = Apps.focusedWindow();
         const any = window.row >= 0;
@@ -188,6 +189,7 @@ PanelWindow {
             if (!placed && !item.isSeparator && (item.text ?? "").trim() === "Zoom") {
                 placed = true;
                 list.push(
+                    { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
                     { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Window Move Center") },
                     { separator: true },
                     { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
