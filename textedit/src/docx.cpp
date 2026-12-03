@@ -23,9 +23,18 @@ const qint64 WholeLimit = 1024ll * 1024 * 1024;
 struct Reading {
     QVariantMap *parts;
     QString folder;
+    // An OpenDocument text: its pictures are wherever it put them.
+    bool open = false;
     qint64 taken = 0;
     bool media = false;
 };
+
+bool isPicture(const QString &name)
+{
+    static const QStringList kinds{QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("gif"),
+                                   QStringLiteral("tif"), QStringLiteral("tiff"), QStringLiteral("bmp")};
+    return kinds.contains(QFileInfo(name).suffix().toLower());
+}
 
 QString textOf(const QByteArray &data)
 {
@@ -43,7 +52,8 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
         if (entry->isDirectory()) {
             // (What the document was made from and its own properties
             // say nothing of its text.)
-            if (under.isEmpty() && (name == QLatin1String("customXml") || name == QLatin1String("docProps")))
+            // (Nor does the small picture an .odt keeps of its first page.)
+            if (under.isEmpty() && (name == QLatin1String("customXml") || name == QLatin1String("docProps") || name == QLatin1String("Thumbnails")))
                 continue;
             walk(static_cast<const KArchiveDirectory *>(entry), under + name + QLatin1Char('/'), reading);
             continue;
@@ -54,7 +64,7 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
         if (name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".rels"), Qt::CaseInsensitive)) {
             reading.taken += file->size();
             reading.parts->insert(under + name, textOf(file->data()));
-        } else if (under.endsWith(QLatin1String("media/")) && !reading.folder.isEmpty()) {
+        } else if ((reading.open ? isPicture(name) : under.endsWith(QLatin1String("media/"))) && !reading.folder.isEmpty()) {
             // By its name alone: nothing in a zip says where on the disk
             // a file of it goes.
             const QString plain = QFileInfo(name).fileName();
@@ -74,20 +84,30 @@ bool Docx::isZip(const QByteArray &data)
     return data.startsWith("PK\x03\x04");
 }
 
-bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media)
+bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media, QString *kind)
 {
     QBuffer buffer;
     buffer.setData(data);
     KZip zip(&buffer);
     if (!zip.open(QIODevice::ReadOnly) || !zip.directory())
         return false;
-    if (!zip.directory()->entry(QStringLiteral("[Content_Types].xml")))
+    const bool word = zip.directory()->entry(QStringLiteral("[Content_Types].xml"));
+    bool open = false;
+    if (!word) {
+        const KArchiveEntry *type = zip.directory()->entry(QStringLiteral("mimetype"));
+        const KArchiveEntry *text = zip.directory()->entry(QStringLiteral("content.xml"));
+        if (!text || !text->isFile() || !type || !type->isFile() || static_cast<const KArchiveFile *>(type)->size() > 1024)
+            return false;
+        open = static_cast<const KArchiveFile *>(type)->data().trimmed().startsWith("application/vnd.oasis.opendocument.text");
+    }
+    if (!word && !open)
         return false;
+    *kind = word ? QStringLiteral("docx") : QStringLiteral("odt");
     // The pictures of each document read, for as long as the program
     // runs (the Editor takes their bytes in as it sets the text).
     static QTemporaryDir kept;
     static int count = 0;
-    Reading reading{parts, {}};
+    Reading reading{parts, {}, open};
     if (kept.isValid()) {
         const QString folder = kept.filePath(QString::number(++count));
         if (QDir().mkpath(folder))
@@ -108,13 +128,23 @@ QString Docx::write(const QString &target, const QVariantMap &parts, const QList
         KZip zip(&buffer);
         if (!zip.open(QIODevice::WriteOnly))
             return zip.errorString();
-        zip.setCompression(KZip::DeflateCompression);
         const QDateTime now = QDateTime::currentDateTime();
         bool fine = true;
+        // An .odt says what it is in its first entry, kept as it is and
+        // with nothing more in its header.
+        const QString type = QStringLiteral("mimetype");
+        if (parts.contains(type)) {
+            zip.setExtraField(KZip::NoExtraField);
+            zip.setCompression(KZip::NoCompression);
+            fine = zip.writeFile(type, parts.value(type).toString().toUtf8(), 0100644, QString(), QString(), now, now, now);
+        }
+        zip.setCompression(KZip::DeflateCompression);
         // (The list of the parts' kinds first, as Word writes it:
         // QVariantMap's order has it so.)
-        for (auto it = parts.constBegin(); it != parts.constEnd() && fine; ++it)
-            fine = zip.writeFile(it.key(), it.value().toString().toUtf8(), 0100644, QString(), QString(), now, now, now);
+        for (auto it = parts.constBegin(); it != parts.constEnd() && fine; ++it) {
+            if (it.key() != type)
+                fine = zip.writeFile(it.key(), it.value().toString().toUtf8(), 0100644, QString(), QString(), now, now, now);
+        }
         for (const auto &file : files) {
             if (!fine)
                 break;

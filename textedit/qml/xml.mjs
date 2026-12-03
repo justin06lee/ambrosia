@@ -1,0 +1,193 @@
+// XML, read: the tree docx.mjs and odt.mjs take their documents' parts
+// as. (Kept to the JavaScript QML's engine runs, as rtf.mjs is.)
+
+const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
+
+function unescaped(text) {
+    if (text.indexOf("&") < 0)
+        return text;
+    return text.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (whole, name) => {
+        if (name[0] === "#") {
+            const code = name[1] === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+            return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+        }
+        return entities[name] ?? whole;
+    });
+}
+
+/** An XML text as a tree: each element { n: its name ("w:p"), a: its
+ *  attributes, c: the elements in it, t: the text in it }. Names are as
+ *  written, but for those of the namespaces given ({ address: prefix }),
+ *  which come under the prefixes there whatever the text calls them. The
+ *  tree's root is an element without a name around the document's own.
+ *  Comments, instructions and the document type are passed over.
+ *  `mixed`: text is kept where it stands among the elements instead, as
+ *  an element of its own named "#" (its `t` the text), for a format whose
+ *  paragraphs are words and elements in turn. */
+export function xml(source, namespaces, mixed) {
+    namespaces = namespaces ?? {};
+    const root = { n: "", a: {}, c: [], t: "" };
+    const open = [root];
+    // What each prefix in use stands for where the reading is ("" for
+    // names without one), for those that aren't ours already.
+    const scopes = [{}];
+    const named = (name, scope, attribute) => {
+        const colon = name.indexOf(":");
+        if (colon < 0 && attribute)
+            return name;
+        const to = scope[colon < 0 ? "" : name.slice(0, colon)];
+        if (to === undefined)
+            return name;
+        const local = name.slice(colon + 1);
+        return to === "" ? local : to + ":" + local;
+    };
+    const attribute = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    const length = source.length;
+    let at = 0;
+    while (at < length) {
+        const lt = source.indexOf("<", at);
+        const top = open[open.length - 1];
+        if (lt < 0)
+            break;
+        if (lt > at) {
+            if (mixed)
+                top.c.push({ n: "#", a: {}, c: [], t: unescaped(source.slice(at, lt)) });
+            else
+                top.t += unescaped(source.slice(at, lt));
+        }
+        const next = source.charCodeAt(lt + 1);
+        if (next === 33) { // !
+            if (source.startsWith("<!--", lt)) {
+                const end = source.indexOf("-->", lt + 4);
+                at = end < 0 ? length : end + 3;
+            } else if (source.startsWith("<![CDATA[", lt)) {
+                const end = source.indexOf("]]>", lt + 9);
+                if (mixed)
+                    top.c.push({ n: "#", a: {}, c: [], t: source.slice(lt + 9, end < 0 ? length : end) });
+                else
+                    top.t += source.slice(lt + 9, end < 0 ? length : end);
+                at = end < 0 ? length : end + 3;
+            } else {
+                const end = source.indexOf(">", lt);
+                at = end < 0 ? length : end + 1;
+            }
+            continue;
+        }
+        if (next === 63) { // ?
+            const end = source.indexOf("?>", lt);
+            at = end < 0 ? length : end + 2;
+            continue;
+        }
+        // (A ">" inside an attribute's quotes is not the tag's end.)
+        let gt = source.indexOf(">", lt);
+        while (gt >= 0 && source.slice(lt, gt).split("\"").length % 2 === 0)
+            gt = source.indexOf(">", gt + 1);
+        if (gt < 0)
+            break;
+        at = gt + 1;
+        if (next === 47) { // /
+            if (open.length > 1) {
+                open.pop();
+                scopes.pop();
+            }
+            continue;
+        }
+        const closed = source.charCodeAt(gt - 1) === 47;
+        const inner = source.slice(lt + 1, closed ? gt - 1 : gt);
+        const space = inner.search(/\s/);
+        const node = { n: space < 0 ? inner : inner.slice(0, space), a: {}, c: [], t: "" };
+        let scope = scopes[scopes.length - 1];
+        if (space >= 0) {
+            attribute.lastIndex = 0;
+            for (let found = attribute.exec(inner); found; found = attribute.exec(inner))
+                node.a[found[1]] = unescaped(found[2] ?? found[3]);
+            // A namespace named here, for this element and those in it.
+            if (inner.indexOf("xmlns") >= 0) {
+                let fresh = null;
+                for (const key in node.a) {
+                    if (key !== "xmlns" && !key.startsWith("xmlns:"))
+                        continue;
+                    const prefix = key.slice(6), to = namespaces[node.a[key]];
+                    if ((to === undefined || to === prefix) && scope[prefix] === undefined)
+                        continue;
+                    fresh = fresh ?? Object.assign({}, scope);
+                    if (to === undefined || to === prefix)
+                        delete fresh[prefix];
+                    else
+                        fresh[prefix] = to;
+                }
+                scope = fresh ?? scope;
+            }
+        }
+        // (Nothing to rename in nearly every document: its names are ours.)
+        let any = false;
+        for (const key in scope) {
+            any = true;
+            break;
+        }
+        if (any) {
+            node.n = named(node.n, scope, false);
+            const renamed = {};
+            for (const key in node.a)
+                renamed[key.startsWith("xmlns") ? key : named(key, scope, true)] = node.a[key];
+            node.a = renamed;
+        }
+        top.c.push(node);
+        if (!closed) {
+            open.push(node);
+            scopes.push(scope);
+        }
+    }
+    return root;
+}
+
+/** The first element of a name in an element, and all of them. */
+export const child = (node, name) => node ? node.c.find(c => c.n === name) : undefined;
+export const children = (node, name) => node ? node.c.filter(c => c.n === name) : [];
+
+/** The first element of a name anywhere inside an element. */
+export function find(node, name) {
+    for (const c of node.c) {
+        if (c.n === name)
+            return c;
+        const deeper = find(c, name);
+        if (deeper)
+            return deeper;
+    }
+    return undefined;
+}
+
+/** Paragraphs of one style, one after another, whose style says to
+ *  leave out the space between them (Word's list paragraphs do): the
+ *  space after the one and before the other goes. A reader puts `style`
+ *  (the style's name) and `tight` (whether it says so) on its paragraphs
+ *  for this; they are taken off again here. */
+export function closeUp(paragraphs) {
+    const place = (paragraph) => paragraph.cell ? paragraph.cell.table + "/" + paragraph.cell.row + "/" + paragraph.cell.column : "";
+    for (let i = 0; i + 1 < paragraphs.length; ++i) {
+        const one = paragraphs[i], next = paragraphs[i + 1];
+        if (one.style === undefined || one.style !== next.style || place(one) !== place(next))
+            continue;
+        if (one.tight)
+            one.after = 0;
+        if (next.tight)
+            next.before = 0;
+    }
+    for (const paragraph of paragraphs) {
+        delete paragraph.style;
+        delete paragraph.tight;
+    }
+    return paragraphs;
+}
+
+/** Text as an XML file holds it (what XML has no way to say is left out). */
+export function escaped(text) {
+    let out = "";
+    for (const ch of text) {
+        const code = ch.codePointAt(0);
+        if ((code < 0x20 && code !== 9 && code !== 10 && code !== 13) || code === 0xfffe || code === 0xffff)
+            continue;
+        out += ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === "\"" ? "&quot;" : ch;
+    }
+    return out;
+}

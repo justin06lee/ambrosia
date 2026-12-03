@@ -58,9 +58,9 @@ cropped to a selection, resized, flipped, marked up (shapes, arrows, a
 sketch by hand, words: ⇧⌘A) and saved, and an inspector (⌘I) says what a
 picture or PDF is. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
-writes too and in Word's .docx (opened with its styles, lists, links,
-tables and pictures; the first change asks before it is modified in
-place, as on a Mac), with links (⌘K), tables (Format ▸ Table… and a Mac's Table
+writes too, in Word's .docx and in LibreOffice's .odt (opened with their
+styles, lists, links, tables, pictures and notes; the first change asks
+before one is modified in place, as on a Mac), with links (⌘K), tables (Format ▸ Table… and a Mac's Table
 panel: rows and columns, merged cells, borders, fills) and with pictures
 and other files in the
 text kept as a Mac keeps them (an .rtfd, which Files shows as one
@@ -245,8 +245,9 @@ preview-app/   Preview (ambrosia-preview), for pictures and PDFs: the window in 
                which view.test.ts runs under bun (preview/ is the older mock desktop, not this)
 textedit/      TextEdit (ambrosia-textedit), plain and rich text: the window in QML, the document through
                src/editor.cpp, RTF read and written by qml/rtf.mjs, which rtf.test.ts runs under bun on
-               Cocoa's own samples (samples/), Word's .docx by qml/docx.mjs (docx.test.ts on samples/docx/;
-               the zip itself is src/docx.cpp's); the files a document holds (.rtfd) in src/attachments.cpp,
+               Cocoa's own samples (samples/), Word's .docx by qml/docx.mjs (docx.test.ts on samples/docx/)
+               and OpenDocument's .odt by qml/odt.mjs (odt.test.ts on samples/odt/), both over qml/xml.mjs
+               (the zips themselves are src/docx.cpp's); the files a document holds (.rtfd) in src/attachments.cpp,
                its tables in src/tables.cpp
 kit/           what our apps share, compiled into each: the About panel, the Settings window and its
                controls (Files' Settings is files/qml/SettingsWindow.qml over src/prefs.cpp), the

@@ -1356,6 +1356,28 @@ package repo below), and they carry `shell/` and `session/` as they are.
     the escapes back, and tests pass under bun either way, so run it;
     `tidyTables` inside the edit block that made the tables finds none
     (Qt lists a new table among the frames only once the block ends).
+    OpenDocument texts (.odt, round 116) go the same way through
+    `qml/odt.mjs`; the XML reader both use is `qml/xml.mjs` (one .mjs
+    importing another works in QML's engine, compiled in too: write the
+    path as `"./xml.mjs"`, which bun wants). An .odt's paragraphs are
+    words and elements in turn, so its content is read `mixed` (text as
+    elements named "#"); a docx part never is. `src/docx.cpp` tells the
+    two zips apart (`[Content_Types].xml`, or a `mimetype` entry) and
+    writes an .odt's `mimetype` first, stored, with no extra field
+    (`KZip::setExtraField(KZip::NoExtraField)`), which is what `file`
+    and every other program look for. Oracles: `textutil -convert txt`
+    for words, OASIS's RELAX NG schema for what we write
+    (`~/.cache/amb-measure/odt-validate.sh DIR`, the schema fetched to
+    `~/.cache/amb-measure/odf/`), and LibreOffice itself in the test VM
+    when it matters (`pacman -S libreoffice-fresh`, then as mina from a
+    folder mina can read: `soffice --headless --convert-to png|odt
+    --outdir DIR FILE`; remove it again, it takes the office types'
+    defaults). LibreOffice gives a line between two cells to one of
+    them, so a cell's border is read from its neighbors too; it writes a
+    font it couldn't name as a declared face without a family (not a
+    font: fall through to the default). Readers put `style` and `tight`
+    on paragraphs for `closeUp` (space left out between paragraphs of
+    one style); they are gone from the model handed on.
   - **Activity Monitor** (`activity-monitor/`, 2026-11-27) is one window
     and an inspector per process, one process (`org.ambrosia.activitymonitor`
     on the bus). The `Sampler` (C++) only reads the kernel and counts;

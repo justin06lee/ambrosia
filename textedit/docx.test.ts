@@ -233,6 +233,36 @@ test("a table's lines: a cell's border is all round it or not there", () => {
     ]);
 });
 
+test("paragraphs of one style that leave out the space between them (Word's list paragraphs)", () => {
+    const model = Docx.parse(sample("word"));
+    const by = (words: string) => model.paragraphs.find((p: any) => text(p).startsWith(words));
+    expect([by("Bullet one").after, by("Bullet two").after, by("Nested").after, by("Number one").after]).toEqual([0, 0, 0, 0]);
+    // The last of them keeps its space before what follows in another style.
+    expect([by("Number two").after, by("Between the lists").after, by("Again one").after, by("Again two").after]).toEqual([8, 8, 0, 8]);
+    for (const paragraph of model.paragraphs) {
+        expect("style" in paragraph).toBe(false);
+        expect("tight" in paragraph).toBe(false);
+    }
+});
+
+test("footnotes and endnotes: the mark raised where it stands, the notes at the document's end", () => {
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const note = (kind: string, id: number, words: string, type?: string) => `<w:${kind} w:id="${id}"${type ? ` w:type="${type}"` : ""}><w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:${kind}Ref/></w:r><w:r><w:t xml:space="preserve"> ${words}</w:t></w:r></w:p></w:${kind}>`;
+    const model = Docx.parse({
+        "word/document.xml": `<w:document ${W}><w:body><w:p><w:r><w:t>One</w:t></w:r><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="2"/></w:r><w:r><w:t xml:space="preserve"> and the end</w:t></w:r><w:r><w:endnoteReference w:id="1"/></w:r><w:r><w:t>.</w:t></w:r></w:p>`
+            + `<w:p><w:r><w:t>Two</w:t></w:r><w:r><w:footnoteReference w:id="3"/></w:r></w:p></w:body></w:document>`,
+        "word/footnotes.xml": `<w:footnotes ${W}>${note("footnote", 0, "", "separator")}${note("footnote", 2, "The first note.")}`
+            + `<w:footnote w:id="3"><w:p><w:r><w:footnoteRef/></w:r><w:hyperlink r:id="rId1"><w:r><w:t>a link</w:t></w:r></w:hyperlink></w:p><w:p><w:r><w:t>More of it.</w:t></w:r></w:p></w:footnote></w:footnotes>`,
+        "word/_rels/footnotes.xml.rels": `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/note" TargetMode="External"/></Relationships>`,
+        "word/endnotes.xml": `<w:endnotes ${W}>${note("endnote", 1, "At the end.")}</w:endnotes>`,
+    });
+    expect(model.paragraphs.map(text)).toEqual(["One1 and the endi.", "Two2", "1 The first note.", "i At the end.", "2 a link", "More of it."]);
+    expect(model.paragraphs[0].runs.map((run: any) => [run.text, run.script])).toEqual([["One", ""], ["1", "super"], [" and the end", ""], ["i", "super"], [".", ""]]);
+    expect(model.paragraphs[2].runs.map((run: any) => [run.text, run.script])).toEqual([["1", "super"], [" The first note.", ""]]);
+    // A note's links are its own part's.
+    expect(model.paragraphs[4].runs.map((run: any) => [run.text, run.link ?? ""])).toEqual([["2", ""], [" ", ""], ["a link", "https://example.com/note"]]);
+});
+
 test("Cocoa's own .docx: every run says its look", () => {
     const model = Docx.parse(sample("cocoa-links"));
     expect(model.paragraphs.map(text)).toEqual(["See the site and mail me.", "Plain end"]);
