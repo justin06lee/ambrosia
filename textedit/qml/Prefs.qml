@@ -21,6 +21,8 @@ QtObject {
     property alias richFamily: saved.richFamily
     property alias richSize: saved.richSize
     property alias ruler: saved.ruler
+    // A red line under a word no dictionary has, as it is typed.
+    property alias spelling: saved.spelling
     // A new document's window shows it in pages (Format ▸ Wrap to Page).
     property alias wrapToPage: saved.wrapToPage
     property alias rtfAsCode: saved.rtfAsCode
@@ -40,6 +42,7 @@ QtObject {
         richFamily = "Helvetica";
         richSize = 12;
         ruler = true;
+        spelling = true;
         wrapToPage = false;
         rtfAsCode = false;
         addTxt = true;
@@ -71,6 +74,7 @@ QtObject {
         property string richFamily: "Helvetica"
         property real richSize: 12
         property bool ruler: true
+        property bool spelling: true
         property bool wrapToPage: false
         property bool rtfAsCode: false
         property bool addTxt: true

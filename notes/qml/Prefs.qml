@@ -12,6 +12,8 @@ QtObject {
     property alias grouped: saved.grouped
     // "title", "heading", "subheading" or "body".
     property alias firstLine: saved.firstLine
+    // Red dots under a word no dictionary has, as it is typed.
+    property alias spelling: saved.spelling
 
     property Settings saved: Settings {
         id: saved
@@ -20,5 +22,6 @@ QtObject {
         property string sortBy: "edited"
         property bool grouped: true
         property string firstLine: "title"
+        property bool spelling: true
     }
 }

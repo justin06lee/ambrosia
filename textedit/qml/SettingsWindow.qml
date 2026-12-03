@@ -28,7 +28,7 @@ Window {
 
     title: "Settings"
     flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinimizeButtonHint
-    readonly property real tall: 415 - bar
+    readonly property real tall: 435 - bar
     width: 439
     height: tall
     minimumWidth: 439
@@ -164,12 +164,13 @@ Window {
         MouseArea { id: pushTap; anchors.fill: parent; onClicked: push.clicked() }
     }
 
-    // The box, 65 to 366 down in the Mac's terms.
+    // The box, 65 to 386 down in the Mac's terms (a row more than first
+    // measured against: spelling's).
     Rectangle {
         x: 22
         y: 65 - settings.bar
         width: settings.width - 44
-        height: 301
+        height: 321
         radius: 6
         color: settings.boxFill
         border.width: 1
@@ -242,7 +243,8 @@ Window {
         Line { x: plainChange.x + plainChange.width + 11; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
         Heading { mid: 326; text: "Options" }
-        Check { mid: 348; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
+        Check { mid: 348; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
+        Check { mid: 368; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
     }
 
     Item {
@@ -283,7 +285,7 @@ Window {
 
     Push {
         x: 21
-        y: 377 - settings.bar
+        y: 397 - settings.bar
         height: 24
         text: "Restore All Defaults"
         onClicked: Prefs.restore()

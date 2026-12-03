@@ -10,6 +10,7 @@ endif()
 # Pdf: the Print panel's pages (on Arch it comes with qt6-webengine).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Pdf)
 find_package(KF6WindowSystem REQUIRED)
+find_package(KF6Sonnet REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -43,6 +44,7 @@ qt_add_qml_module(ambrosia-notes
         src/store.h src/store.cpp
         src/editor.h src/editor.cpp
         ../kit/printing.h ../kit/printing.cpp
+        ../kit/spelling.h ../kit/spelling.cpp
         ../kit/saving.h ../kit/saving.cpp
     QML_FILES
         ../kit/AboutWindow.qml
@@ -84,7 +86,7 @@ qt_add_qml_module(ambrosia-notes
 target_include_directories(ambrosia-notes PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-notes PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem PkgConfig::CUPS
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Pdf KF6::WindowSystem KF6::SonnetCore PkgConfig::CUPS
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.

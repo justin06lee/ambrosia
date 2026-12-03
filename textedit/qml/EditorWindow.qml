@@ -383,6 +383,19 @@ Window {
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { doc: win }
+    // Spelling as it is typed (kit/spelling.h, the system's dictionaries):
+    // red dots under a word none of them has, drawn over the text below,
+    // and on such a word the shortcut menu starts with what may have been
+    // meant, as a Mac's. The document itself is left as typed.
+    Spelling {
+        id: spelling
+        document: win.edit ? win.edit.textDocument : null
+        cursorPosition: win.edit?.cursorPosition ?? 0
+        active: Prefs.spelling
+        viewTop: flick.contentY
+        viewBottom: flick.contentY + flick.height
+        across: win.edit?.width ?? 0
+    }
     Editor {
         id: hands
         document: win.edit ? win.edit.textDocument : null
@@ -599,6 +612,26 @@ Window {
                         win.turnPages();
                     }
                 }
+                // A Mac's red dots under each word the dictionaries don't
+                // have (Spelling's marks: where, on the line's baseline).
+                Item {
+                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                    Repeater {
+                        model: spelling.marks
+                        Row {
+                            id: dots
+                            required property var modelData
+                            x: modelData.x
+                            y: modelData.y + 1.5
+                            spacing: 1.5
+                            Repeater {
+                                model: Math.max(1, Math.round((dots.modelData.width + 1.5) / 3.5))
+                                Rectangle { width: 2; height: 2; radius: 1; color: Look.dark ? "#ff453a" : "#ff3b30" }
+                            }
+                        }
+                    }
+                }
                 // Right-click: the usual three.
                 MouseArea {
                     anchors.fill: holder
@@ -606,6 +639,19 @@ Window {
                     cursorShape: Qt.IBeamCursor
                     onClicked: (mouse) => {
                         win.takeKeys();
+                        // On a word the dictionaries don't have: what it
+                        // may have been.
+                        context.word = "";
+                        if (Prefs.spelling && win.edit) {
+                            const at = mapToItem(win.edit, mouse.x, mouse.y);
+                            const found = spelling.wordAt(win.edit.positionAt(at.x, at.y));
+                            if (found.wrong) {
+                                context.at = found.start;
+                                context.length = found.length;
+                                context.guesses = found.guesses;
+                                context.word = found.word;
+                            }
+                        }
                         context.openAt(flick.contentItem, mouse.x, mouse.y);
                     }
                 }
@@ -632,13 +678,28 @@ Window {
             }
             PopupMenu {
                 id: context
-                items: [
+                // The misspelled word it was opened on ("" for none),
+                // where, and what it may have been.
+                property string word: ""
+                property int at: 0
+                property int length: 0
+                property var guesses: []
+                items: (word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
+                                                               : [{ text: "No Guesses Found", value: "none", enabled: false }])
+                        .concat([{}, { text: "Ignore Spelling", value: "ignore" }, { text: "Learn Spelling", value: "learn" }, {}]))
+                    .concat([
                     { text: "Cut", value: "cut", enabled: (win.edit?.selectedText ?? "") !== "" },
                     { text: "Copy", value: "copy", enabled: (win.edit?.selectedText ?? "") !== "" },
                     { text: "Paste", value: "paste", enabled: win.edit?.canPaste ?? false },
-                ]
+                ])
                 onChosen: (what) => {
-                    if (what === "cut")
+                    if (what.startsWith("guess:"))
+                        spelling.replace(context.at, context.length, what.slice(6));
+                    else if (what === "ignore")
+                        spelling.ignore(context.word);
+                    else if (what === "learn")
+                        spelling.learn(context.word);
+                    else if (what === "cut")
                         win.edit.cut();
                     else if (what === "copy")
                         win.edit.copy();

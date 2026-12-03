@@ -931,7 +931,7 @@ it is a copy.
     .doc, .docx, .odt or HTML, which opens as its source); a document is
     saved when asked, not by itself, and has no versions; it prints
     since round 64 (gap 21) but has no page setup or header and footer;
-    no page view, no spelling, substitutions
+    no substitutions
     or smart quotes, no font panel, kerning, baseline or outline, no
     Other… for line spacing, no ✓, ⁃ or custom list markers (they read as
     the nearest we have), tab stops are all left ones, no title-bar menu
@@ -944,9 +944,21 @@ it is a copy.
     (TextEdit > Settings…, ⌘,), a Mac's window by measure with what ours
     does: a new document's format, window size and fonts, the ruler, RTF
     shown as code, ".txt" added on saving, and the encoding of plain
-    text; a Mac's document properties, spelling and HTML options are
+    text; a Mac's document properties and HTML options are
     left out (Change… opens our Fonts
-    panel since round 63). Since round 82 Format has Wrap to Page (⇧⌘W,
+    panel since round 63). Since round 91 TextEdit and Notes check
+    spelling as it is typed, as a Mac does: red dots under a word the
+    system's dictionaries don't have (not while it is still being typed),
+    the shortcut menu on one starting with up to five guesses, Ignore
+    Spelling and Learn Spelling; Edit ▸ Spelling and Grammar ▸ Check
+    Spelling While Typing and TextEdit's Settings switch it. The words
+    are judged by KDE's Sonnet over hunspell (`kit/spelling.h`; English
+    comes with the packages, other languages' dictionaries are the
+    system's to add) and only words in Latin letters are asked about.
+    Short of a Mac's: no grammar, no Correct Spelling Automatically, no
+    Show Spelling and Grammar window or Check Document Now, one language
+    at a time (the system's, else English), nothing for Hangul, kana or
+    Chinese. Since round 82 Format has Wrap to Page (⇧⌘W,
     then Wrap to Window), and Settings "Wrap to page" for new documents:
     the text is laid out in pages of the paper's size (A4 where the
     system measures in centimetres, US Letter otherwise) with an inch
@@ -1300,6 +1312,7 @@ login screen, the keyboard, Files, Settings) is in `CONTEXT.md`.
 
 | Round | Gap | What was built | Checked how |
 |---|---|---|---|
+| 91, 2026-12-03 | 25, TextEdit and Notes: spelling as you type | `kit/spelling.h`, `spelling.cpp`: `Spelling` (a QML element; `document`, `active`, `cursorPosition`, the view's top and bottom, `across`) reads the document's blocks a quarter second after a change, asks Sonnet's `Speller` about each word in Latin letters (answers kept by word; nothing that reads as an address, nor a word against a figure), leaves out the word the insertion point is typing, and gives `marks`: where each wrong word lies on its line's baseline, for what is in view. A change moves the marks after it at once. `wordAt`, `replace` (the letters keep their look; one Undo), `ignore`, `learn`. The windows draw each mark as a row of 2-point red dots over the text (`EditorWindow.qml`, `NotePane.qml`) and put the guesses first in the shortcut menu. `Prefs.spelling` in both; TextEdit's Settings has "Check spelling as you type" (the box a row taller). Both apps link `KF6::SonnetCore` and depend on `sonnet`, `hunspell` and `hunspell-en_us`. Tried first and dropped: Sonnet's own QML highlighter (Qt Quick draws a highlighter's underline in plain text but not over a rich text's runs, which carry an underline property of their own, and the highlighter paints the word under the insertion point red). | Test VM, dev builds, `hunspell-en_us` installed there: TextEdit, a plain text with four wrong words (dots under each; the menu on "mispelled": five guesses, the first put in its place and the title said Edited; Ignore Spelling took "teh"'s dots away; the Edit menu's switch off: no dots, `spelling=false` kept; Settings' checkbox on again), a rich text (dots under a finished word, none under the one being typed, in pages too); Notes (the same; "wrold": world, wold). The app idles between blinks of the insertion point (its fade is what the VM's processor shows). Not seen: Learn Spelling, a long document's speed, Light, a text in Korean, a system whose language has no dictionary. |
 | 90, 2026-12-03 | 25, Activity Monitor: View ▸ Columns | `MonitorWindow.qml`: `hiddenColumns` ("tab/column" names, kept as `hidden` in the app's settings), `columns` (the tab's that show: the table and Copy go by it), `toggleColumn`; `MenuBar.qml`: a Columns submenu first in View, a checked row per column of the tab in view (an `Instantiator`, remade as the tab changes). The name column always shows. | Test VM, a dev build: the submenu on the CPU tab (six rows, all checked); Idle Wake Ups chosen: the column gone from the table, the row unchecked, `hidden=cpu/wakeups` in the settings file; quit and opened again: still gone. Not seen: other tabs' lists, every column hidden, Light. |
 | 89, 2026-12-03 | 26, Files: Share | `App::shareWays(urls)` and `App::share(id)` (`files/src/app.cpp`): a `Purpose::Menu` (KF6 Purpose's widgets library, never shown) is given the urls and their kind and reloaded; its actions are the ways, less a fixed list (clipboard, Save As, barcode, Phabricator, ReviewBoard, Imgur, YouTube), the mail and Bluetooth ones renamed Mail and Bluetooth and put first; `share` triggers the action, and Purpose starts the job or raises its own window for what it must ask; a failure that isn't a cancel is one of Files' alerts. `FinderWindow.shareItems`/`shareMenu`: the toolbar's Share button (dead until now) opens them as a menu under it, the shortcut menu has Share with them as a submenu after Copy. `ambrosia-files` depends on `purpose`. | Test VM, a dev build of Files: a picture chosen, the toolbar's button: Mail, Bluetooth, Upload to Nextcloud… (Imgur was there before it was left out); Bluetooth raised "Send File" (no devices: the VM has no adapter), Cancel; the shortcut menu's Share ▸ Mail started the system's mail handler (Firefox there) with `mailto:?attach=` the file. Not seen: a real send over Bluetooth or to Nextcloud, several items of different kinds, a folder, Light. |
 | 88, 2026-12-03 | 26, Files: Quick Actions ▸ Convert Image | `FileOps::convertImages(urls, format, longest)` (`files/src/fileops.cpp`): on the thread pool each picture is read the right way up, made no longer than `longest` on its longer side (smooth), laid on white for a JPEG where it was see-through, and written under a hidden name, then renamed beside the original (`.jpeg` at quality 85, or `.png`; "Name 2.jpeg" when taken); `finished` carries the new files, which the window selects. `files/qml/ConvertCard.qml`: the card over the dimmed window (as `PanelAlert`), Format and Image Size as `PopupButton`s, Cancel and "Convert to JPEG" (Return), Escape. In the shortcut menu's Quick Actions and the preview's More…. | Test VM, a dev build of Files: the shortcut menu of "Nectar Day.png" (2400 by 3840, 2.1 MB), Quick Actions ▸ Convert Image, the card, Image Size's menu, Medium, Return: "Nectar Day.jpeg" 400 by 640, 12 KB, selected in the list. Not seen: PNG as the target, several pictures at once, a see-through PNG to JPEG, a failure's alert, the preview pane's More…, Light. From the r636 packages: the card again from the shortcut menu, Format's menu, PNG, Return: "Even.jpg" as "Even.png", 160 by 96. On tenet with r636. |

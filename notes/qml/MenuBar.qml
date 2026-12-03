@@ -83,6 +83,10 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Use Selection for Find"; shortcut: "Ctrl+E"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.notes.act("findSelection", bar.notes.findSelection) }
             Platform.MenuItem { text: "Jump to Selection"; shortcut: "Ctrl+J"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("jump", bar.notes.jump) }
         }
+        Menu {
+            title: "Spelling and Grammar"
+            Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
+        }
     }
     Menu {
         title: "Format"
