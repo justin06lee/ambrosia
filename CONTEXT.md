@@ -1378,6 +1378,25 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    Web pages in TextEdit (round 121): `qml/html.mjs` reads and
+    writes HTML through the same model. Reading follows Cocoa's
+    (`textutil -convert rtf PAGE.html` is the oracle; `rd.mjs`-style
+    dumps of both models side by side): px = points, pt × 4/3,
+    medium = 12, monospace 13, a heading's space after from its exact
+    size (floored to 1/20), margin-bottom → `after`, an author's
+    margin-top → `before` (Cocoa drops it), `<br>` a line separator,
+    no-break spaces among spaces → kept spaces. Writing follows
+    Cocoa's HTML writer (`~/.cache/amb-measure/htmlout.swift IN OUT
+    [--xhtml] [--transitional] [--inline|--nocss] [--preserve]` is the
+    oracle, headless): paragraph and list-item looks share one
+    numbering (`p.p1`, `li.li1` for the same CSS), a last empty
+    paragraph isn't written and reading adds one, as Cocoa does both.
+    Its samples and Cocoa's outputs are `samples/html`. A string
+    escape like `\u2028` typed into a file through the Write tool came
+    out as the character itself: write such files with escapes
+    checked (`grep -c $'\u2028'`). TextEdit does not claim text/html
+    in its desktop file: Open With finds it through text/plain, and a
+    browser stays the default.
     Quick Look's whole documents (round 119): `Previews::Flow` reads
     a document of words whole through the same readers (`wordText`,
     `odfText`, `richText` with `whole`: no stop at a page's end) and

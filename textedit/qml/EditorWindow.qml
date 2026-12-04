@@ -7,6 +7,7 @@ import TextEditor
 import "rtf.mjs" as Rtf
 import "docx.mjs" as Docx
 import "odt.mjs" as Odt
+import "html.mjs" as Html
 
 // A TextEdit window, measured from macOS 27's (Look.qml): the title bar
 // with the lights, the document's icon and name; for rich text the format
@@ -35,7 +36,7 @@ Window {
     property bool rich: true
     // What a rich document is saved as when it isn't RTF: "docx" for one
     // opened from a Word document (or duplicated from one), "odt" for an
-    // OpenDocument text.
+    // OpenDocument text, "html" for a web page.
     property string format: ""
     // In a format that doesn't keep all the file had (a Word document's
     // headers, notes, styles' names…): the first change asks whether to
@@ -219,6 +220,15 @@ Window {
             format = got.odt ? "odt" : "docx";
             lossy = true;
             sizeAsNew();
+        } else if (got.html && !Prefs.htmlAsCode) {
+            // A web page as formatted text (TextEdit's Settings can show
+            // its code instead): what it shows of the page is not all the
+            // page holds, so the first change asks.
+            rich = true;
+            content = { model: taken(Html.parse(got.text, String(target))), package: "" };
+            format = "html";
+            lossy = true;
+            sizeAsNew();
         } else if (got.rtf && !Prefs.rtfAsCode) {
             // (TextEdit's Settings: an RTF file shown as its code is
             // plain text.)
@@ -274,13 +284,17 @@ Window {
             const own = holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" };
             Saving.show({
                 name: name,
-                extension: rich ? (values) => values.format === "docx" ? ".docx" : values.format === "odt" ? ".odt" : holds ? ".rtfd" : ".rtf"
+                extension: rich ? (values) => values.format === "docx" ? ".docx" : values.format === "odt" ? ".odt" : values.format === "html" ? ".html"
+                                                      : holds ? ".rtfd" : ".rtf"
                                 : Prefs.addTxt ? ".txt" : "",
                 package: holds,
                 filter: rich ? (holds ? "Rich Text Document with Attachments (*.rtfd)" : "Rich Text Document (*.rtf)") : "Plain Text (*.txt)",
-                rows: rich ? [{ key: "format", label: "File Format:", current: format !== "" && !files ? format : own.value,
-                                items: files ? [own] : [own, { text: "OpenDocument Text (.odt) Document", value: "odt" },
-                                                        { text: "Word 2007 (.docx) Document", value: "docx" }] }]
+                // (A web page has no room for a picture or a file; a Word
+                // document and an OpenDocument text have for pictures.)
+                rows: rich ? [{ key: "format", label: "File Format:", current: format !== "" && !files && !(holds && format === "html") ? format : own.value,
+                                items: [own].concat(holds ? [] : [{ text: "Web Page (.html)", value: "html" }],
+                                                    files ? [] : [{ text: "OpenDocument Text (.odt) Document", value: "odt" },
+                                                                  { text: "Word 2007 (.docx) Document", value: "docx" }]) }]
                            : [{ key: "encoding", label: "Plain Text Encoding:", current: Prefs.saveEncoding, items: [
                                  { text: "Automatic", value: "auto" }, {},
                                  { text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }] }],
@@ -294,7 +308,7 @@ Window {
         // An .rtf that now holds files becomes an .rtfd beside it, as a
         // Mac's TextEdit asks; the .rtf goes to the Trash. So does a Word
         // document that holds what it has no room for; it stays.
-        if (holds && !App.isPackage(file) && (!word || files)) {
+        if (holds && !App.isPackage(file) && (!word || files || word === "html")) {
             alert.ask("Convert this document to RTFD format?",
                       "Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?",
                       [{ text: "Convert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
@@ -314,18 +328,24 @@ Window {
         if (write(file) && then)
             then();
     }
-    // Whether a place is a Word document's or an OpenDocument text's,
-    // and which ("docx", "odt"; "" for neither): by its name, or because
-    // it is this document's own file and that is one.
+    // Whether a place is a Word document's, an OpenDocument text's or a
+    // web page's, and which ("docx", "odt", "html"; "" for none): by its
+    // name, or because it is this document's own file and that is one.
     function isWord(target) {
         if (target === "")
             return "";
-        return /\.docx$/i.test(target) ? "docx" : /\.odt$/i.test(target) ? "odt" : target === file ? format : "";
+        return /\.docx$/i.test(target) ? "docx" : /\.odt$/i.test(target) ? "odt" : /\.(html?|xhtml)$/i.test(target) ? "html" : target === file ? format : "";
     }
     function write(target, encoding) {
         let failure;
         const word = rich ? isWord(target) : "";
-        if (word !== "") {
+        if (word === "html") {
+            // As TextEdit's Settings say a web page is saved (HTML Saving Options).
+            const charsets = { "utf-8": "utf-8", "utf-16": "utf-16", latin1: "iso-8859-1" };
+            failure = App.write(target, Html.write(hands.model(), { type: Prefs.htmlType, styling: Prefs.htmlStyling, preserve: Prefs.htmlPreserve,
+                                                                     charset: charsets[Prefs.htmlEncoding] ?? "utf-8" }),
+                                false, charsets[Prefs.htmlEncoding] ? Prefs.htmlEncoding : "utf-8");
+        } else if (word !== "") {
             failure = hands.writeDocx(target, word === "odt" ? Odt.write(hands.model()) : Docx.write(hands.model()));
         } else if (rich) {
             const model = hands.model();

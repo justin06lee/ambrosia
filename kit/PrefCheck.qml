@@ -15,6 +15,10 @@ Item {
     property bool checked
     property string text
     property real box: 16
+    // The room its words have, where they must end somewhere (0: all they
+    // take): words too long for it stand closer, letter by letter, as
+    // AppKit tightens a label before it cuts one short (to 0.65 a letter).
+    property real room: 0
     signal toggled()
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
@@ -56,6 +60,12 @@ Item {
             }
         }
     }
+    TextMetrics {
+        id: plain
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        text: control.text
+    }
     Text {
         id: label
         x: control.box + 8.5
@@ -64,6 +74,7 @@ Item {
         color: control.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: control.room > 0 && plain.advanceWidth > control.room ? -Math.min(0.65, (plain.advanceWidth - control.room) / Math.max(1, control.text.length)) : 0
         renderType: Text.NativeRendering
     }
     MouseArea { anchors.fill: parent; onClicked: control.toggled() }

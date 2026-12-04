@@ -32,7 +32,15 @@ QtObject {
     // A new document's window shows it in pages (Format ▸ Wrap to Page).
     property alias wrapToPage: saved.wrapToPage
     property alias rtfAsCode: saved.rtfAsCode
+    property alias htmlAsCode: saved.htmlAsCode
     property alias addTxt: saved.addTxt
+    // How a web page is saved (html.mjs's options): "strict",
+    // "transitional", "xstrict" or "xtransitional"; "embedded", "inline"
+    // or "none"; "utf-8", "utf-16" or "latin1"; white space kept or not.
+    property alias htmlType: saved.htmlType
+    property alias htmlStyling: saved.htmlStyling
+    property alias htmlEncoding: saved.htmlEncoding
+    property alias htmlPreserve: saved.htmlPreserve
     // "auto", "utf-8", "utf-16" or "latin1".
     property alias openEncoding: saved.openEncoding
     property alias saveEncoding: saved.saveEncoding
@@ -54,6 +62,11 @@ QtObject {
         smartRichOnly = true;
         wrapToPage = false;
         rtfAsCode = false;
+        htmlAsCode = false;
+        htmlType = "strict";
+        htmlStyling = "embedded";
+        htmlEncoding = "utf-8";
+        htmlPreserve = false;
         addTxt = true;
         openEncoding = "auto";
         saveEncoding = "auto";
@@ -89,6 +102,11 @@ QtObject {
         property bool smartRichOnly: true
         property bool wrapToPage: false
         property bool rtfAsCode: false
+        property bool htmlAsCode: false
+        property string htmlType: "strict"
+        property string htmlStyling: "embedded"
+        property string htmlEncoding: "utf-8"
+        property bool htmlPreserve: false
         property bool addTxt: true
         property string openEncoding: "auto"
         property string saveEncoding: "auto"

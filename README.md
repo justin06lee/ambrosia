@@ -60,7 +60,8 @@ picture or PDF is. TextEdit writes plain text and rich
 text with a format bar and a ruler, in RTF a Mac's TextEdit reads and
 writes too, in Word's .docx and in LibreOffice's .odt (opened with their
 styles, lists, links, tables, pictures and notes; the first change asks
-before one is modified in place, as on a Mac), with links (⌘K), tables (Format ▸ Table… and a Mac's Table
+before one is modified in place, as on a Mac), a web page (.html) as
+formatted text, saved the way a Mac's writes one, with links (⌘K), tables (Format ▸ Table… and a Mac's Table
 panel: rows and columns, merged cells, borders, fills) and with pictures
 and other files in the
 text kept as a Mac keeps them (an .rtfd, which Files shows as one
@@ -246,7 +247,8 @@ preview-app/   Preview (ambrosia-preview), for pictures and PDFs: the window in 
 textedit/      TextEdit (ambrosia-textedit), plain and rich text: the window in QML, the document through
                src/editor.cpp, RTF read and written by qml/rtf.mjs, which rtf.test.ts runs under bun on
                Cocoa's own samples (samples/), Word's .docx by qml/docx.mjs (docx.test.ts on samples/docx/)
-               and OpenDocument's .odt by qml/odt.mjs (odt.test.ts on samples/odt/), both over qml/xml.mjs
+               and OpenDocument's .odt by qml/odt.mjs (odt.test.ts on samples/odt/), both over qml/xml.mjs,
+               web pages by qml/html.mjs (html.test.ts on samples/html/, against Cocoa's reading and writing)
                (the zips themselves are src/docx.cpp's); the files a document holds (.rtfd) in src/attachments.cpp,
                its tables in src/tables.cpp
 kit/           what our apps share, compiled into each: the About panel, the Settings window and its

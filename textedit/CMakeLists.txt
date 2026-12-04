@@ -101,6 +101,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/rtf.mjs
         qml/docx.mjs
         qml/odt.mjs
+        qml/html.mjs
         qml/xml.mjs
 )
 
