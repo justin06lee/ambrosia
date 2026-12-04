@@ -9,11 +9,14 @@
 //   kinds: each of DIR/Kinds (videos, fonts, office documents, songs) made
 //        directly, its file warm, by the way it was made; then all through
 //        the provider, framed as icons, into the cache and again from it
+#include "flow.h"
+#include "previews.h"
 #include "thumbnailer.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QFileInfo>
 #include <QMap>
 #include <QSemaphore>
@@ -164,6 +167,32 @@ int benchThumbs(const QString &dir)
                 Thumbnailer::make(path, 1024, &how).save(QString::fromLocal8Bit(out) + QLatin1Char('/') + QFileInfo(path).fileName() + QStringLiteral(".png"));
             std::printf("    %-28s %-7s %6.1f ms  %s\n", qPrintable(QFileInfo(path).fileName()), qPrintable(how), ms,
                         image.isNull() ? "none (its icon)" : qPrintable(QStringLiteral("%1x%2").arg(image.width()).arg(image.height())));
+            // AMBROSIA_FLOW_OUT=DIR reads each document of words whole, as Quick
+            // Look does, and keeps its strips (dark: AMBROSIA_FLOW_INK=#ffffff).
+            if (const QByteArray out = qgetenv("AMBROSIA_FLOW_OUT"); !out.isEmpty() && DocumentFlow::flows(path)) {
+                QElapsedTimer clock;
+                clock.start();
+                QFile file;
+                QString package;
+                std::shared_ptr<const Previews::Flow> flow;
+                const QByteArray ink = qgetenv("AMBROSIA_FLOW_INK");
+                if (Thumbnailer::openDocument(file, path, &package))
+                    flow = Previews::Flow::read(file, QFileInfo(path).suffix().toLower(), package, ink.isEmpty() ? QColor(Qt::black) : QColor(QString::fromLatin1(ink)));
+                const double read = clock.nsecsElapsed() / 1e6;
+                if (!flow) {
+                    std::printf("      whole: not read\n");
+                } else {
+                    clock.restart();
+                    int n = 0;
+                    for (qreal from = 0; from < flow->height(); from += 512, ++n) {
+                        const QImage strip = flow->strip(from, 512, 1);
+                        if (n < 4)
+                            strip.save(QString::fromLocal8Bit(out) + QLatin1Char('/') + QFileInfo(path).fileName() + QStringLiteral(".%1.png").arg(n));
+                    }
+                    std::printf("      whole: %.0f x %.0f (panel %.0f), %s, read %.1f ms, %d strips %.1f ms\n", flow->width(), flow->height(), flow->page(),
+                                flow->sheet() ? "sheet" : "text", read, n, clock.nsecsElapsed() / 1e6);
+                }
+            }
             if (!image.isNull())
                 byHow[how].push_back(ms);
         }

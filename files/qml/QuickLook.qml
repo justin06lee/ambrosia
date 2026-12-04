@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic as Controls
 import QtQuick.Shapes
 import QtQuick.Window
 import Ambrosia
@@ -6,9 +7,9 @@ import Files
 
 // Quick Look (Space, ⌘Y): the item selected, in a dark panel over its
 // window. A picture shows as itself at one point a pixel (smaller if the
-// screen is), text as text, an office document (a Word or OpenDocument
-// text, a sheet, slides) as its first page, anything else as its icon
-// beside its name, size and date. It follows the window's selection: the arrows move it, Space,
+// screen is), text as text, a document of words (rich text, a Word or
+// OpenDocument text) whole, to scroll through, a sheet or slides as the
+// first page, anything else as its icon beside its name, size and date. It follows the window's selection: the arrows move it, Space,
 // Esc or ⌘Y close it. Placed on Finder's measurements, in points.
 Window {
     id: look
@@ -19,9 +20,14 @@ Window {
     readonly property int bar: 38 // the title bar
     readonly property bool picture: info.preview === "image"
     readonly property bool text: info.preview === "text"
-    // An office document's first page, once it is drawn (until then, and
-    // if it can't be, the small panel).
-    readonly property bool firstPage: info.preview === "page" && sheet.status === Image.Ready && sheet.implicitWidth > 1
+    // A document of words, read whole (flow): a Mac shows rich text and an
+    // OpenDocument text in a text view on the panel's page, a Word document
+    // on a white sheet.
+    readonly property bool flowed: info.preview === "page" && flow.ready
+    // Another office document's first page, once it is drawn (until then,
+    // and if it can't be, the small panel); a document of words that
+    // couldn't be read whole, too.
+    readonly property bool firstPage: info.preview === "page" && !flow.ready && !flow.loading && sheet.status === Image.Ready && sheet.implicitWidth > 1
     readonly property bool full: visibility === Window.FullScreen
     // In full screen, whether the pointer moved a moment ago: the bar shows.
     property bool awake: true
@@ -41,6 +47,8 @@ Window {
         }
         if (text)
             return Qt.size(816, Math.min(849, Math.round(Screen.desktopAvailableHeight * 0.9)));
+        if (flowed)
+            return Qt.size(Math.round(flow.wide) + 10, Math.round(Math.min(flow.pageTall, Screen.desktopAvailableHeight * 0.85 - bar - 5)) + bar + 5);
         if (firstPage) {
             // The page as tall as the screen takes, to a point a pixel.
             const tall = Math.min(sheet.implicitHeight / Screen.devicePixelRatio, Screen.desktopAvailableHeight * 0.85 - bar - 5);
@@ -53,7 +61,8 @@ Window {
     // keeps its size meanwhile, and first shows once the page is there. A
     // size that changed just as the window appeared lost to the size the
     // compositor had been told.)
-    readonly property bool waiting: info.preview === "page" && info.thumb !== "" && (sheet.status === Image.Loading || sheet.status === Image.Null)
+    readonly property bool waiting: info.preview === "page" && info.thumb !== "" && !flow.ready
+                                    && (flow.loading || sheet.status === Image.Loading || sheet.status === Image.Null)
     property size natural: Qt.size(576, 328)
     property bool opened: false
     function settle() {
@@ -75,6 +84,12 @@ Window {
     ItemInfo {
         id: info
         url: look.shown.url ?? ""
+    }
+    DocumentFlow {
+        id: flow
+        thumb: info.preview === "page" ? info.thumb : ""
+        // (Measured: a Mac's text view shows them white in Dark.)
+        ink: Finder.dark ? "#ffffff" : "#000000"
     }
 
     // Space, Esc and ⌘Y close it; every other key is the window's, as if
@@ -189,7 +204,7 @@ Window {
 
         // The name, beside the circles, over a picture or text.
         Label {
-            visible: look.picture || look.text
+            visible: look.picture || look.text || look.flowed
             x: 53
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
@@ -264,12 +279,60 @@ Window {
             y: look.full ? 0 : look.bar
             width: look.full ? parent.width : parent.width - 10
             height: look.full ? parent.height : parent.height - look.bar - 5
-            source: info.preview === "page" ? info.thumb : ""
+            source: info.preview === "page" && !flow.ready && !flow.loading ? info.thumb : ""
             asynchronous: true
             fillMode: Image.PreserveAspectFit
             sourceSize: Qt.size(1024, 1024)
             smooth: true
             mipmap: true
+        }
+
+        // A document of words, whole: strips of it down a list, on the
+        // page (a Word document's sheet is white whatever the appearance).
+        // In full screen, the page in the middle.
+        Rectangle {
+            visible: look.flowed
+            x: look.full ? Math.round((parent.width - width) / 2) : 5
+            y: look.bar
+            width: look.full ? Math.min(Math.round(flow.wide), parent.width - 10) : parent.width - 10
+            height: parent.height - look.bar - 5
+            radius: 8
+            color: flow.sheet ? "#ffffff" : Finder.lookPage
+            ListView {
+                id: strips
+                anchors.fill: parent
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: look.flowed ? flow.strips : 0
+                cacheBuffer: flow.stripTall
+                delegate: Image {
+                    required property int index
+                    width: flow.wide
+                    height: Math.min(flow.stripTall, flow.tall - index * flow.stripTall)
+                    source: flow.source + "/" + index
+                    sourceSize.width: Math.ceil(flow.wide * Screen.devicePixelRatio)
+                    asynchronous: true
+                    cache: false // (a strip scrolled away isn't kept)
+                }
+                // (Another document of as many strips keeps the list's rows.)
+                Connections {
+                    target: flow
+                    function onChanged() {
+                        strips.contentY = 0;
+                    }
+                }
+                Controls.ScrollBar.vertical: Controls.ScrollBar {
+                    policy: Controls.ScrollBar.AsNeeded
+                    contentItem: Rectangle {
+                        implicitWidth: Theme.size.scrollbar.thin
+                        radius: width / 2
+                        color: flow.sheet ? "#55000000" : Theme.color.label.tertiary
+                        opacity: parent.active && parent.size < 1 ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                    }
+                    background: null
+                }
+            }
         }
 
         // Text, in its page: in full screen, the page in the middle.
@@ -313,7 +376,7 @@ Window {
 
         // Anything else: its icon, and beside it its name, size and date.
         Item {
-            visible: !look.picture && !look.text && !look.firstPage && !look.waiting
+            visible: !look.picture && !look.text && !look.flowed && !look.firstPage && !look.waiting
             // In full screen the small panel's layout, in the middle.
             x: look.full ? Math.round((parent.width - 576) / 2) : 0
             y: look.full ? Math.round((parent.height - 328) / 2) : 0

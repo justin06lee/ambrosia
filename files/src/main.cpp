@@ -3,6 +3,7 @@
 #include "../../kit/placing.h"
 #include "../../kit/scrolling.h"
 #include "app.h"
+#include "flow.h"
 #include "index.h"
 #include "portal.h"
 #include "thumbnailer.h"
@@ -210,6 +211,7 @@ int main(int argc, char *argv[])
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     engine.addImageProvider(QStringLiteral("folder"), new FolderProvider);
     engine.addImageProvider(QStringLiteral("thumb"), new Thumbnailer);
+    engine.addImageProvider(QStringLiteral("flow"), new FlowStrips);
     App files(&engine, options);
     if (!oneShot) {
         bus.registerObject(QStringLiteral("/org/ambrosia/files"), &files, QDBusConnection::ExportScriptableSlots);

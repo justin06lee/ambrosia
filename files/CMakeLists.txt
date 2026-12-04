@@ -55,6 +55,7 @@ qt_add_qml_module(ambrosia-files
         src/tags.h src/tags.cpp
         src/thumbnailer.h src/thumbnailer.cpp
         src/previews.h src/previews.cpp
+        src/flow.h src/flow.cpp
         src/thumbbench.cpp
     QML_FILES
         ../kit/AlertWindow.qml
