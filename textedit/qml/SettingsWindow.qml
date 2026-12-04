@@ -55,6 +55,8 @@ Window {
         x: 50
         y: mid - settings.bar - 7
         box: 14
+        // (Its words end inside the box: the longest stand a little closer.)
+        room: 409 - x - 14 - 8.5
     }
     // One of a set: a ring, filled in the accent color with a white dot
     // when it is the choice (gray in a window that isn't in front).
@@ -264,28 +266,58 @@ Window {
             { text: "Western (ISO Latin 1)", value: "latin1" },
         ]
 
+        // (The rows for web pages stand by the others' rhythm: a Mac's
+        // weren't measured, its TextEdit being in use that day.)
         Heading { mid: 86.5; text: "When Opening a File:" }
-        Check { mid: 106; text: "Display RTF files as RTF code instead of formatted text"; checked: Prefs.rtfAsCode; onToggled: Prefs.rtfAsCode = !checked }
+        Check { mid: 106; text: "Display HTML files as HTML code instead of formatted text"; checked: Prefs.htmlAsCode; onToggled: Prefs.htmlAsCode = !checked }
+        Check { mid: 126; text: "Display RTF files as RTF code instead of formatted text"; checked: Prefs.rtfAsCode; onToggled: Prefs.rtfAsCode = !checked }
 
-        Heading { mid: 136; text: "When Saving a File:" }
-        Check { mid: 156.5; text: "Add “.txt” extension to plain text files"; checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
+        Heading { mid: 156; text: "When Saving a File:" }
+        Check { mid: 176.5; text: "Add “.txt” extension to plain text files"; checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
 
-        Heading { mid: 186; text: "Plain Text File Encoding" }
+        Heading { mid: 206; text: "Plain Text File Encoding" }
         // The pop-ups start where the longer label ends (123 on a Mac).
-        Line { id: openingLabel; x: 43; mid: 209.5; text: "Opening files:" }
+        Line { id: openingLabel; x: 43; mid: 229.5; text: "Opening files:" }
         PrefPopup {
-            x: encodingRows.popX; y: 209.5 - settings.bar - 12; width: 371 - x
+            x: encodingRows.popX; y: 229.5 - settings.bar - 12; width: 371 - x
             items: parent.encodings
             current: Prefs.openEncoding
             onChosen: (value) => Prefs.openEncoding = value
         }
-        Line { id: savingLabel; x: 43; mid: 235.5; text: "Saving files:" }
+        Line { id: savingLabel; x: 43; mid: 255.5; text: "Saving files:" }
         PrefPopup {
-            x: encodingRows.popX; y: 235.5 - settings.bar - 12; width: 371 - x
+            x: encodingRows.popX; y: 255.5 - settings.bar - 12; width: 371 - x
             items: parent.encodings
             current: Prefs.saveEncoding
             onChosen: (value) => Prefs.saveEncoding = value
         }
+
+        // How a web page is written (html.mjs's options).
+        Heading { mid: 285.5; text: "HTML Saving Options" }
+        readonly property real pageX: 43 + Math.ceil(typeLabel.implicitWidth) + 8
+        Line { id: typeLabel; x: 43; mid: 309; text: "Document type:" }
+        PrefPopup {
+            x: encodingRows.pageX; y: 309 - settings.bar - 12; width: 371 - x
+            items: [{ text: "HTML 4.01 Strict", value: "strict" }, { text: "HTML 4.01 Transitional", value: "transitional" },
+                    { text: "XHTML 1.0 Strict", value: "xstrict" }, { text: "XHTML 1.0 Transitional", value: "xtransitional" }]
+            current: Prefs.htmlType
+            onChosen: (value) => Prefs.htmlType = value
+        }
+        Line { x: 43; mid: 335; text: "Styling:" }
+        PrefPopup {
+            x: encodingRows.pageX; y: 335 - settings.bar - 12; width: 371 - x
+            items: [{ text: "Embedded CSS", value: "embedded" }, { text: "Inline CSS", value: "inline" }, { text: "No CSS", value: "none" }]
+            current: Prefs.htmlStyling
+            onChosen: (value) => Prefs.htmlStyling = value
+        }
+        Line { x: 43; mid: 361; text: "Encoding:" }
+        PrefPopup {
+            x: encodingRows.pageX; y: 361 - settings.bar - 12; width: 371 - x
+            items: [{ text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }]
+            current: Prefs.htmlEncoding
+            onChosen: (value) => Prefs.htmlEncoding = value
+        }
+        Check { mid: 386; text: "Preserve white space"; checked: Prefs.htmlPreserve; onToggled: Prefs.htmlPreserve = !checked }
     }
 
     Push {

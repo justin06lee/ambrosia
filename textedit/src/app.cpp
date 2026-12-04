@@ -24,6 +24,7 @@
 #include <QQmlEngine>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QRegularExpression>
 #include <QStringDecoder>
 #include <QStyleHints>
 #include <QTimer>
@@ -201,8 +202,13 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
         return out;
     }
     out[QStringLiteral("rtf")] = false;
+    // A web page, by its name: in the encoding it names itself (a mark at
+    // its start, a meta element), UTF-8 where it names none.
+    static const QRegularExpression page(QStringLiteral("\\.(html?|xhtml)$"), QRegularExpression::CaseInsensitiveOption);
+    const bool html = !package && file.fileName().contains(page);
+    out[QStringLiteral("html")] = html;
     const auto marked = QStringConverter::encodingForData(data);
-    QStringDecoder decoder(named(encoding).value_or(marked.value_or(QStringConverter::Utf8)));
+    QStringDecoder decoder = html ? QStringDecoder::decoderForHtml(data) : QStringDecoder(named(encoding).value_or(marked.value_or(QStringConverter::Utf8)));
     QString text = decoder.decode(data);
     if (decoder.hasError())
         text = QString::fromLatin1(data);
