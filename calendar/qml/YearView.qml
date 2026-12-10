@@ -6,7 +6,8 @@ import "calendar.mjs" as Logic
 
 // A year: its twelve months small, four across where there is room
 // (Look.qml has the measures), each under its name in red. A click on a
-// month's name shows the month; two on a day show the day.
+// month's name shows the month; two on a day show the day. A day with
+// events is shaded, the more the deeper.
 Flickable {
     id: year
 
@@ -14,6 +15,11 @@ Flickable {
     readonly property string number: window.day.slice(0, 4)
     readonly property int across: width >= 4 * 215 ? 4 : width >= 3 * 215 ? 3 : 2
     readonly property real pitch: Math.max(Look.yearMonth + 12, (width - Look.yearX) / across)
+    // (Counted only while the year shows.)
+    readonly property var busy: {
+        window.revision;
+        return visible ? Logic.busyDays(window.calendars, number + "-01-01", number + "-12-31", window.hidden) : null;
+    }
 
     contentHeight: Look.yearY + Math.ceil(12 / across) * Look.yearPitchY
     clip: true
@@ -47,6 +53,7 @@ Flickable {
                 y: 26
                 window: year.window
                 month: parent.first
+                busy: year.busy
                 cellWidth: Look.yearMonth / 7
                 cellHeight: 17.6
                 lettersHeight: 20

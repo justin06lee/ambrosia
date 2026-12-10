@@ -1891,9 +1891,33 @@ package repo below), and they carry `shell/` and `session/` as they are.
     from the session (`journalctl -o cat | grep qrc`). The sizes and
     Dark's grounds are a Mac's (`Look.qml`,
     `~/.cache/amb-measure/cal/NOTES.md`); events' looks and the card
-    are ours. Not done: alerts (a watch as Reminders'), reminders
-    shown among events, CalDAV, time zones, Export, cut/copy/paste of
-    events, busy days by Year, today's date on the Dock tile.
+    are ours. Since round 133 an event has an **alert**: minutes
+    from its start (`event.alert`; whole days count from the first
+    day's midnight, so a Mac's "On day of event (9 AM)" is 540), read
+    from the first VALARM that tells (`alarmOffset`: a duration,
+    RELATED=END, or a moment for an event that doesn't repeat; a
+    Mac's ACTION:NONE is no alert) and kept beside it (`event.alarm`)
+    to be written back unchanged; more alarms stay in `parts` and are
+    told of too. **The watch** (`src/watch.cpp`, `qml/watch.mjs`,
+    `ambrosia-calendar --watch`, `ambrosia-calendar-watch.service`
+    from login) is Reminders' over again: `alertsDue`/`nextAlert`,
+    `last` in `~/.local/state/ambrosia/calendar-watch.conf`, plus
+    `snoozed` there (a JSON list; Snooze is 15 minutes); a click runs
+    `ambrosia-calendar --day D`, which a running Calendar takes over
+    D-Bus (`Go`). The body is escaped and its line break `<br/>`
+    (the shell reads bodies as markup). Defaults for new events:
+    `Prefs.alert`/`dayAlert` (strings; "" none), the Settings' Alerts
+    tab. **Cut, copy, paste**: `CalendarWindow.clip` (one time round,
+    `Logic.lifted`), put down by `Logic.dropped` on `picked` (the day
+    last clicked where nothing is). By Year `Logic.busyDays` shades
+    days (`Look.busy`). **The Dock's tile says today's date**:
+    `design/icons.ts` draws the digits as strokes and
+    `calendarDay(n)`; the theme holds `org.ambrosia.calendar-1` to
+    `-31`; `Apps.iconName` (shell) picks today's for the Dock, Search,
+    Force Quit and banners (a theme without them falls back to the
+    plain name by itself). Not done: reminders shown among events,
+    CalDAV, time zones, Export, more than one alert set from the card,
+    the event clipboard shared with other programs.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

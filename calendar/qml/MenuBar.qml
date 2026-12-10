@@ -72,9 +72,26 @@ Platform.MenuBar {
             onTriggered: bar.calendar.act("redo", () => bar.field !== null ? bar.field.redo() : bar.calendar.redo())
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.cut() }
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.copy() }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
+        // In a field, its words; elsewhere the chosen event, put down on
+        // the day clicked on.
+        Platform.MenuItem {
+            text: "Cut"
+            shortcut: "Ctrl+X"
+            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
+            onTriggered: bar.field !== null ? bar.field.cut() : bar.calendar.act("cut", bar.calendar.cutEvent)
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
+            onTriggered: bar.field !== null ? bar.field.copy() : bar.calendar.act("copy", bar.calendar.copyEvent)
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            shortcut: "Ctrl+V"
+            enabled: bar.field !== null || bar.calendar.clip !== null
+            onTriggered: bar.field !== null ? bar.field.paste() : bar.calendar.act("paste", bar.calendar.pasteEvent)
+        }
         Platform.MenuItem { text: "Delete"; enabled: bar.one && bar.field === null; onTriggered: bar.calendar.deleteChosen() }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }
         Platform.MenuSeparator {}

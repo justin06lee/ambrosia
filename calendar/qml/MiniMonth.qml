@@ -5,7 +5,7 @@ import "calendar.mjs" as Logic
 
 // A month small: the weekdays' letters over six rows of days, this
 // month's weekdays bold, its weekend days gray, the days of the months
-// beside it dim, today on a disc. In the calendar list, beside a day's
+// beside it dim, today on a disc; by year, a day with events shaded. In the calendar list, beside a day's
 // hours, and twelve of them by year. A click picks a day.
 Item {
     id: mini
@@ -18,6 +18,9 @@ Item {
     property real lettersHeight: 24
     property real size: 12
     property real disc: 24
+    // How many events each day has ({ day: count }), for shading; none:
+    // no day is shaded.
+    property var busy: null
     // Today's disc is red though the window isn't in front (the list's).
     property bool alwaysRed: false
     signal picked(string day)
@@ -56,8 +59,16 @@ Item {
             readonly property bool today: day === mini.window.today
             x: (index % 7) * mini.cellWidth
             y: mini.lettersHeight + Math.floor(index / 7) * mini.cellHeight
+            readonly property int count: mini.busy !== null && here ? mini.busy[day] ?? 0 : 0
             width: mini.cellWidth
             height: mini.cellHeight
+            Rectangle {
+                visible: cell.count > 0 && !cell.today
+                anchors.fill: parent
+                anchors.margins: 0.5
+                radius: 3
+                color: Look.busy[Math.min(3, cell.count) - 1]
+            }
             Rectangle {
                 visible: cell.today && cell.here
                 anchors.centerIn: parent

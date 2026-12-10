@@ -211,7 +211,7 @@ PanelWindow {
                     }
                     onDragEnded: dock.dropApp()
                     name: model.AppName || entry?.name || ""
-                    iconSource: Quickshell.iconPath(iconName, "application-x-executable")
+                    iconSource: Quickshell.iconPath(Apps.iconName(iconName), "application-x-executable")
                     art: dock.tileArt
                     plain: !dock.tileIcons.includes(iconName)
                     running: model.IsWindow === true || (model.ChildCount ?? 0) > 0

@@ -144,3 +144,8 @@ void App::Show(const QStringList &files, const QString &token)
     if (!given.isEmpty())
         Q_EMIT filesGiven(given);
 }
+
+void App::Go(const QString &day)
+{
+    Q_EMIT dayAsked(day);
+}

@@ -20,6 +20,10 @@ Item {
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "edit"; run: () => keys.window.editEvent() }
     Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicate() }
+    // (With no field in use: the chosen event's.)
+    Key { sequences: ["Ctrl+X", "Meta+X"]; name: "cut"; run: () => keys.window.cutEvent() }
+    Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyEvent() }
+    Key { sequences: ["Ctrl+V", "Meta+V"]; name: "paste"; run: () => keys.window.pasteEvent() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }

@@ -372,7 +372,7 @@ PanelWindow {
                         IconImage {
                             anchors.fill: parent
                             source: result.modelData.picture ? "file://" + result.modelData.picture
-                                : Quickshell.iconPath(result.modelData.icon, result.modelData.fallback
+                                : Quickshell.iconPath(Apps.iconName(result.modelData.icon), result.modelData.fallback
                                     ?? (result.modelData.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
                         }
                     }

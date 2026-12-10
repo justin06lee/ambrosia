@@ -4,18 +4,53 @@
 #include "../../kit/scrolling.h"
 #include "app.h"
 #include "store.h"
+#include "watch.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDate>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
 #include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QTimer>
+
+// The icon that says today's date, as the Dock's tile does (the theme has
+// a tile for each day of a month; one without them gives the plain one).
+// A window's own icon is what the ⌘Tab strip and Mission Control show.
+static QIcon todaysIcon()
+{
+    const QString plain = QStringLiteral("org.ambrosia.calendar");
+    return QIcon::fromTheme(plain + QLatin1Char('-') + QString::number(QDate::currentDate().day()), QIcon::fromTheme(plain));
+}
+
+// Calendar with no window: the watch (watch.h). One to a session.
+static int watch(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    QCoreApplication::setApplicationName(QStringLiteral("ambrosia-calendar"));
+    QCoreApplication::setOrganizationName(QStringLiteral("ambrosia"));
+    QString root;
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (qstrcmp(argv[i], "--store") == 0)
+            root = QDir(QString::fromLocal8Bit(argv[i + 1])).absolutePath();
+    }
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    // (One on a directory of its own, for tests, stands apart.)
+    if (root.isEmpty() && (!bus.isConnected() || !bus.registerService(QStringLiteral("org.ambrosia.calendar.watch"))))
+        return 0;
+    Watcher watcher(root);
+    return watcher.ready() ? app.exec() : 1;
+}
 
 int main(int argc, char *argv[])
 {
+    for (int i = 1; i < argc; ++i) {
+        if (qstrcmp(argv[i], "--watch") == 0)
+            return watch(argc, argv);
+    }
     // Inter Variable has a real Bold: never let Qt fake one over it.
     qputenv("QT_NO_SYNTHESIZED_BOLD", "1");
     // A QApplication: the pop-up menus are the platform's.
@@ -31,7 +66,17 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationName(QStringLiteral("ambrosia"));
     // The Wayland app id: the Dock and the menu bar know it by this.
     QApplication::setDesktopFileName(QStringLiteral("org.ambrosia.calendar"));
-    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("org.ambrosia.calendar")));
+    QApplication::setWindowIcon(todaysIcon());
+    // (And tomorrow's, when the day turns.)
+    QTimer dayTurns;
+    int shownDay = QDate::currentDate().day();
+    QObject::connect(&dayTurns, &QTimer::timeout, &app, [&shownDay] {
+        if (QDate::currentDate().day() == shownDay)
+            return;
+        shownDay = QDate::currentDate().day();
+        QApplication::setWindowIcon(todaysIcon());
+    });
+    dayTurns.start(60 * 1000);
     // The Settings window may outlive the main one for a moment: Main.qml
     // ends the app when the main window goes.
     QApplication::setQuitOnLastWindowClosed(false);
@@ -70,6 +115,14 @@ int main(int argc, char *argv[])
                                                            QStringLiteral("org.ambrosia.Calendar"), QStringLiteral("Show"));
         call << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
         bus.call(call);
+        // (Asked for a day, as the watch asks when its banner is clicked:
+        // the first shows that day.)
+        if (!options.day.isEmpty()) {
+            QDBusMessage go = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.calendar"), QStringLiteral("/org/ambrosia/calendar"),
+                                                             QStringLiteral("org.ambrosia.Calendar"), QStringLiteral("Go"));
+            go << options.day;
+            bus.call(go);
+        }
         return 0;
     }
 

@@ -124,6 +124,8 @@ QtObject {
     readonly property color ground: dark ? "#2e2d2c" : "#ffffff"
     readonly property color cell: dark ? "#262322" : "#ffffff"
     readonly property color cellWeekend: dark ? "#2d2b29" : "#f6f6f6"
+    // The day clicked on (where a paste goes): ours.
+    readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
     readonly property color line: dark ? "#404040" : "#e4e4e4"
     readonly property color headRule: dark ? "#4c4c4c" : "#d6d6d6"
     readonly property color panel: dark ? "#2f2a28" : "#f5f5f4"
@@ -155,6 +157,9 @@ QtObject {
     readonly property color red: dark ? "#ff4245" : "#ff3b30"
     readonly property color monthName: dark ? "#fd3d38" : "#ff3b30"
     readonly property color todayOff: dark ? "#646261" : "#c4c4c4"
+    // By year, a day with events is shaded by how many it has, as a
+    // Mac shades a busy day (one, two, three or more): ours, unmeasured.
+    readonly property var busy: dark ? ["#4a4020", "#6b4a1c", "#8a3a24"] : ["#fff1b8", "#ffd591", "#ffab8a"]
     readonly property color todayInk: dark ? "#000000" : "#ffffff"
     readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
     readonly property color boxOff: dark ? "#414141" : "#c9c9c9"

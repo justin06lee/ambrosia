@@ -1,0 +1,170 @@
+#include "watch.h"
+
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDateTime>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QLocale>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QVariantMap>
+
+namespace
+{
+const QString service = QStringLiteral("org.freedesktop.Notifications");
+const QString path = QStringLiteral("/org/freedesktop/Notifications");
+// At least this often, whatever is due when.
+const int longest = 10 * 60 * 1000;
+// Snooze: this long, as a Mac's.
+const qint64 snooze = 15 * 60 * 1000;
+
+QString statePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/calendar-watch.conf");
+}
+}
+
+Watcher::Watcher(const QString &root, QObject *parent)
+    : QObject(parent)
+    , m_store(root)
+    , m_state(statePath(), QSettings::IniFormat)
+{
+    // The model, from the program's own resources (where the window's
+    // QML finds it too).
+    for (const QString &prefix : {QStringLiteral(":/qt/qml/Calendar/qml/"), QStringLiteral(":/Calendar/qml/")}) {
+        m_module = m_engine.importModule(prefix + QStringLiteral("watch.mjs"));
+        if (ready())
+            break;
+    }
+    if (!ready()) {
+        qWarning("Calendar: the watch couldn't read its model: %s", qPrintable(m_module.toString()));
+        return;
+    }
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    bus.connect(service, path, service, QStringLiteral("ActionInvoked"), this, SLOT(acted(uint, QString)));
+    bus.connect(service, path, service, QStringLiteral("NotificationClosed"), this, SLOT(closed(uint, uint)));
+    m_timer.setSingleShot(true);
+    connect(&m_timer, &QTimer::timeout, this, &Watcher::check);
+    connect(&m_store, &Store::changed, this, &Watcher::check);
+    check();
+}
+
+QJSValue Watcher::ask(const QString &name, const QJSValueList &arguments)
+{
+    QJSValue answer = m_module.property(name).call(arguments);
+    if (answer.isError())
+        qWarning("Calendar: the watch's %s failed: %s", qPrintable(name), qPrintable(answer.toString()));
+    return answer;
+}
+
+QList<QJsonObject> Watcher::snoozed() const
+{
+    QList<QJsonObject> all;
+    const QJsonArray kept = QJsonDocument::fromJson(m_state.value(QStringLiteral("snoozed")).toString().toUtf8()).array();
+    for (const QJsonValue &each : kept)
+        all.append(each.toObject());
+    return all;
+}
+
+void Watcher::setSnoozed(const QList<QJsonObject> &all)
+{
+    QJsonArray kept;
+    for (const QJsonObject &each : all)
+        kept.append(each);
+    m_state.setValue(QStringLiteral("snoozed"), QString::fromUtf8(QJsonDocument(kept).toJson(QJsonDocument::Compact)));
+    m_state.sync();
+}
+
+void Watcher::check()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    // The first time, nothing is old news; a clock set back loses nothing.
+    const qint64 last = qMin(now, m_state.value(QStringLiteral("last"), now).toLongLong());
+    // (The locale's short time has no AM or PM in it: as App::hour24.)
+    const bool hour24 = !QLocale().timeFormat(QLocale::ShortFormat).contains(QLatin1Char('a'), Qt::CaseInsensitive);
+    const QJSValue read = m_engine.toScriptValue(m_store.read());
+    const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour24});
+    bool told = !due.isError();
+    // What came due, then what was put off until now.
+    QList<QJsonObject> tell;
+    const int count = told ? due.property(QStringLiteral("length")).toInt() : 0;
+    for (int i = 0; i < count; ++i)
+        tell.append(QJsonObject::fromVariantMap(due.property(quint32(i)).toVariant().toMap()));
+    QList<QJsonObject> later;
+    qint64 soonest = 0;
+    for (const QJsonObject &each : snoozed()) {
+        const qint64 at = qint64(each.value(QLatin1String("at")).toDouble());
+        // (A clock set far back: not put off for longer than was asked.)
+        if (at <= now || at > now + snooze) {
+            tell.append(each);
+        } else {
+            later.append(each);
+            soonest = soonest == 0 ? at : qMin(soonest, at);
+        }
+    }
+    for (const QJsonObject &each : tell) {
+        const uint id = told ? notify(each.value(QLatin1String("title")).toString(), each.value(QLatin1String("body")).toString()) : 0;
+        // No one to show it (the shell isn't up yet): asked again soon,
+        // and one that was put off stays put off.
+        if (id == 0) {
+            told = false;
+            if (each.contains(QLatin1String("at")))
+                later.append(each);
+            continue;
+        }
+        m_shown.insert(id, each);
+    }
+    if (told) {
+        m_state.setValue(QStringLiteral("last"), now);
+        setSnoozed(later);
+    }
+    const QJSValue next = ask(QStringLiteral("next"), {read, double(now)});
+    qint64 when = next.isNumber() ? qint64(next.toNumber()) : 0;
+    if (soonest > 0 && (when == 0 || soonest < when))
+        when = soonest;
+    const int wait = !told ? 20000 : when > 0 ? int(qBound(qint64(1000), when - now + 500, qint64(longest))) : longest;
+    m_timer.start(wait);
+}
+
+uint Watcher::notify(const QString &title, const QString &body)
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, QStringLiteral("Notify"));
+    const QStringList actions{QStringLiteral("default"), QString(), QStringLiteral("snooze"), QStringLiteral("Snooze")};
+    const QVariantMap hints{{QStringLiteral("desktop-entry"), QStringLiteral("org.ambrosia.calendar")}};
+    // 0: it stays until it is answered, as a Mac's alert does.
+    // (The shell reads a body as marked-up text: the words are made plain
+    // and a new line said its way.)
+    const QString said = body.toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br/>"));
+    call << QStringLiteral("Calendar") << uint(0) << QStringLiteral("org.ambrosia.calendar") << title << said << actions << hints << int(0);
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return 0;
+    return reply.arguments().constFirst().toUInt();
+}
+
+void Watcher::acted(uint id, const QString &action)
+{
+    if (!m_shown.contains(id))
+        return;
+    QJsonObject told = m_shown.value(id);
+    if (action == QLatin1String("default")) {
+        // Calendar, in front, on the event's day (a second one hands
+        // over to the first).
+        if (!QProcess::startDetached(QStringLiteral("ambrosia-calendar"), {QStringLiteral("--day"), told.value(QLatin1String("day")).toString()}))
+            qWarning("Calendar: couldn’t open Calendar");
+        return;
+    }
+    if (action != QLatin1String("snooze"))
+        return;
+    told.insert(QLatin1String("at"), double(QDateTime::currentMSecsSinceEpoch() + snooze));
+    QList<QJsonObject> all = snoozed();
+    all.append(told);
+    setSnoozed(all);
+    check();
+}
+
+void Watcher::closed(uint id, uint)
+{
+    m_shown.remove(id);
+}

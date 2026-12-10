@@ -6,8 +6,8 @@ import "calendar.mjs" as Logic
 
 // An event's card, beside it in the view (two clicks on the event, or
 // Edit ▸ Get Info): its title and place, whether it lasts whole days,
-// when it starts and ends, how it repeats and until when, its calendar
-// and its notes. Each change is made as it is set; the words when the
+// when it starts and ends, how it repeats and until when, the alert
+// before it, its calendar and its notes. Each change is made as it is set; the words when the
 // keys leave their field. A change to an event that repeats is asked
 // about first (this one only, or all from here on). A click anywhere
 // else, or Escape, puts the card away. (Ours, in a Mac's manner: a Mac's
@@ -32,6 +32,11 @@ Item {
         return at?.event.repeat ?? null;
     }
     readonly property string repeat: Logic.repeatValue(rule)
+    // Minutes from its start; null: no alert.
+    readonly property var alert: {
+        window.revision;
+        return at?.event.alert ?? null;
+    }
     // The event the fields were filled for, and what they were filled
     // with.
     property string filled: ""
@@ -258,7 +263,13 @@ Item {
                     size: 12
                     text: ""
                     checked: card.allDay
-                    onToggled: card.change((each) => Logic.setAllDay(each, !each.allDay, Logic.nextHour(Date.now())))
+                    // (An alert counts from another moment then: one
+                    // that had an alert gets the other kind's usual one.)
+                    onToggled: card.change((each) => {
+                        Logic.setAllDay(each, !each.allDay, Logic.nextHour(Date.now()));
+                        if (each.alert !== null)
+                            Logic.setAlert(each, Prefs.alertFor(each.allDay) ?? (each.allDay ? 540 : -15));
+                    })
                 }
             }
             Item {
@@ -362,6 +373,24 @@ Item {
                     onEdited: (value) => {
                         if (value !== card.rule.until && value >= card.span.start.date)
                             card.change((each) => Logic.setRepeat(each, Object.assign({}, each.repeat, { until: value, count: 0 })), "future");
+                    }
+                }
+            }
+            Item {
+                width: parent.width
+                height: 24
+                Name { text: "alert"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: Logic.alertChoices(card.allDay, card.alert)
+                    current: card.alert ?? "none"
+                    onChosen: (value) => {
+                        const to = value === "none" ? null : value;
+                        if (to !== card.alert)
+                            card.change((each) => Logic.setAlert(each, to));
                     }
                 }
             }

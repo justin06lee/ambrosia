@@ -75,7 +75,8 @@ Singleton {
         if (notification.image) return notification.image;
         if (icon.startsWith("/")) return "file://" + icon;
         if (icon.includes("://")) return icon;
-        return (icon ? Quickshell.iconPath(icon, true) : "") || Quickshell.iconPath(entry?.icon ?? "", "dialog-information");
+        // (Calendar's says today's date: Apps.iconName.)
+        return (icon ? Quickshell.iconPath(Apps.iconName(icon), true) : "") || Quickshell.iconPath(Apps.iconName(entry?.icon ?? ""), "dialog-information");
     }
 
     // Whether that is an icon by name with no tile of its own, to be set on
@@ -94,7 +95,7 @@ Singleton {
     function plainSource(source) {
         const themed = "image://icon/";
         if (!source.startsWith(themed)) return false;
-        const name = source.slice(themed.length).split("?")[0];
+        const name = source.slice(themed.length).split("?")[0].replace(/^(org\.ambrosia\.calendar)-\d+$/, "$1");
         // A file's path comes the same way: a picture.
         return !name.startsWith("/") && !Theme.tileIcons.includes(name);
     }

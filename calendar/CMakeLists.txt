@@ -14,6 +14,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 qt_add_executable(ambrosia-calendar
     src/main.cpp
     src/shadow.cpp src/shadow.h
+    src/watch.cpp src/watch.h
 )
 target_compile_definitions(ambrosia-calendar PRIVATE CALENDAR_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -66,6 +67,7 @@ qt_add_qml_module(ambrosia-calendar
         qml/Label.qml
         qml/glyphs.js
         qml/calendar.mjs
+        qml/watch.mjs
 )
 
 # What an iCalendar file says and how days are counted are the kit's,
@@ -92,3 +94,12 @@ endif()
 include(GNUInstallDirs)
 install(TARGETS ambrosia-calendar RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES org.ambrosia.calendar.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+# The watch runs from login (Calendar with --watch: a banner when an
+# event's alert comes due): a user unit for the Ambrosia session, wanted
+# by Plasma's workspace target (installed enabled, like Reminders').
+install(FILES ambrosia-calendar-watch.service DESTINATION lib/systemd/user)
+install(CODE "
+    set(wants \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/lib/systemd/user/plasma-workspace.target.wants\")
+    file(MAKE_DIRECTORY \"\${wants}\")
+    file(CREATE_LINK ../ambrosia-calendar-watch.service \"\${wants}/ambrosia-calendar-watch.service\" SYMBOLIC)
+")

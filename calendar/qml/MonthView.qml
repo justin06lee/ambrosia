@@ -94,7 +94,7 @@ Item {
             y: month.rowY(row)
             width: month.columnX(column + 1) - x
             height: month.rowY(row + 1) - y
-            color: weekend ? Look.cellWeekend : Look.cell
+            color: day === month.window.picked ? Look.cellPicked : weekend ? Look.cellWeekend : Look.cell
             Accessible.role: Accessible.Cell
             Accessible.name: day
 
@@ -148,10 +148,7 @@ Item {
         y: month.gridTop
         width: parent.width
         height: parent.height - y
-        onClicked: {
-            month.window.choose("");
-            month.window.takeKeys();
-        }
+        onClicked: (mouse) => month.window.pick(month.dayAt(mouse.x, mouse.y + y))
         onDoubleClicked: (mouse) => month.window.newEvent(month.dayAt(mouse.x, mouse.y + y), "")
     }
 

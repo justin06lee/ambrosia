@@ -38,6 +38,18 @@ Singleton {
         return tasksModel.data(index, role);
     }
 
+    // An app's icon as it shows today: Calendar's says the day of the
+    // month, as a Mac's does (the theme has its tile for each day,
+    // org.ambrosia.calendar-10; one without them gives the plain tile).
+    readonly property int monthDay: clock.date.getDate()
+    function iconName(name) {
+        return name === "org.ambrosia.calendar" ? name + "-" + monthDay : name;
+    }
+    SystemClock {
+        id: clock
+        precision: SystemClock.Hours
+    }
+
     function update() {
         if (frozen) return;
         const index = tasksModel.activeTask;
