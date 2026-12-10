@@ -179,7 +179,7 @@ Platform.MenuBar {
                     required property var modelData
                     text: modelData.name
                     enabled: bar.one
-                    checked: bar.count === 1 && bar.row.list === modelData.id
+                    checked: bar.one && bar.count === 1 && bar.row.list === modelData.id
                     onTriggered: bar.reminders.movePicked(modelData.id)
                 }
                 onObjectAdded: (index, object) => listMenu.insertItem(index, object)
