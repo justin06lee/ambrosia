@@ -1872,7 +1872,10 @@ package repo below), and they carry `shell/` and `session/` as they are.
     app's such signals through `busctl --user monitor --json=short`
     (count and progress by app id; dropped when the sender leaves
     the bus) and `Dock.qml` draws them (`DockItem.badge`,
-    `progress`). To try another app's: a program that stays on the
+    `progress`). A shell hears only while it listens: the watch says
+    its count again shortly after it starts and when the
+    notifications' name (the shell's) comes onto the bus
+    (`badgeAgain`). To try another app's: a program that stays on the
     bus while it says it (`/var/tmp/badge.py` pattern: Gio
     `emit_signal`, then sleep). Not done: drag to order, subtasks,
     tags, hourly or custom repeats made here.
