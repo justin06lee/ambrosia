@@ -28,6 +28,16 @@ Window {
     // typed, the one whose info card is open.
     property string view: "today"
     property string chosen: ""
+    // Every reminder chosen (the one above among them: the last chosen),
+    // and the one a range is taken from.
+    property var picked: []
+    property string anchor: ""
+    // The reminders whose subtasks are put away (their keys).
+    property var folded: []
+    // Rows are being dragged (ListPane): the files aren't read meanwhile.
+    // The sidebar's list they are over.
+    property bool dragging: false
+    property string dropList: ""
     property string editing: ""
     property string draft: ""
     property string draftNotes: ""
@@ -52,11 +62,14 @@ Window {
     // (The Settings window's pop-up lists them.)
     onOrderChanged: Prefs.listNames = order.map(list => ({ text: list.name, value: list.id }))
     readonly property var smartShown: Logic.smart.filter(each => Prefs.shows(each.key))
+    // Every tag there is, and the one shown ("": none is; "*": all).
+    readonly property var tags: { revision; return Logic.allTags(lists); }
+    readonly property string tagShown: view === "tags" ? "*" : view.startsWith("tag:") ? tags.find(each => each.toLowerCase() === view.slice(4).toLowerCase()) ?? "" : ""
     readonly property var parts: {
         revision;
         return Logic.sections(lists, view, now, {
             sort: Prefs.sortBy, showCompleted: Prefs.showCompleted, groupByTime: Prefs.groupByTime, query: query, keep: keep,
-            hour24: App.hour24, shortDate: (day) => App.shortDate(day),
+            folded: folded, hour24: App.hour24, shortDate: (day) => App.shortDate(day),
         });
     }
     // The headings and rows one under another, each with where it stands
@@ -73,7 +86,7 @@ Window {
                 y += Look.section;
             }
             for (const row of part.rows) {
-                const lines = (row.key === editing || row.note !== "" ? 1 : 0) + (row.info !== "" ? 1 : 0);
+                const lines = (row.key === editing || row.note !== "" ? 1 : 0) + (row.info !== "" || row.tags !== "" ? 1 : 0);
                 const height = lines === 0 ? Look.row : Look.rowLineY + Look.rowLine * lines + 7;
                 out.push(Object.assign({ kind: "row", y: y, height: height }, row));
                 y += height;
@@ -84,10 +97,19 @@ Window {
     readonly property real flatHeight: flat.length === 0 ? 0 : flat[flat.length - 1].y + flat[flat.length - 1].height
     readonly property var rowKeys: flat.filter(each => each.kind === "row").map(each => each.key)
     readonly property var chosenRow: rowOf(chosen)
+    // The chosen ones, in the order shown.
+    readonly property var targets: picked.length < 2 ? picked : rowKeys.filter(key => picked.includes(key))
+    // Subtasks stand under their parents here: in a list and in All.
+    readonly property bool tree: !searching && (view.startsWith("list:") || view === "all")
+    readonly property bool canIndent: tree && targets.some(key => indentUnder(key) !== "")
+    readonly property bool canOutdent: tree && targets.some(key => (rowOf(key)?.depth ?? 0) === 1)
     readonly property var currentList: { revision; return view.startsWith("list:") ? listOf(view.slice(5)) : null; }
     readonly property var currentSmart: Logic.smart.find(each => each.key === view) ?? null
     // (With every change: a list is changed in place.)
-    readonly property string viewTitle: { revision; return searching ? "Search" : currentList !== null ? currentList.name : currentSmart?.name ?? ""; }
+    readonly property string viewTitle: {
+        revision;
+        return searching ? "Search" : currentList !== null ? currentList.name : tagShown === "*" ? "All Tags" : tagShown !== "" ? "#" + tagShown : currentSmart?.name ?? "";
+    }
     readonly property string viewColor: { revision; return searching ? "" : currentList !== null ? currentList.color : currentSmart?.color ?? ""; }
     // A reminder can be made here: not among what is done or found.
     readonly property bool canAdd: !searching && view !== "completed" && lists.length > 0
@@ -148,7 +170,7 @@ Window {
     // a title is being typed: when that ends.
     property bool stale: false
     function sync() {
-        if (editing !== "") {
+        if (editing !== "" || dragging) {
             stale = true;
             return;
         }
@@ -181,11 +203,15 @@ Window {
     }
     // What is shown and chosen is always something there is.
     function settle() {
-        const gone = view.startsWith("list:") ? listOf(view.slice(5)) === null : !Prefs.shows(view);
+        const gone = view.startsWith("list:") ? listOf(view.slice(5)) === null
+                   : view === "tags" ? tags.length === 0 : view.startsWith("tag:") ? tagShown === "" : !Prefs.shows(view);
         if (gone)
             view = smartShown.length > 0 ? smartShown[0].key : order.length > 0 ? "list:" + order[0].id : "all";
+        const left = picked.filter(key => rowKeys.includes(key));
+        if (left.length !== picked.length)
+            picked = left;
         if (chosen !== "" && !rowKeys.includes(chosen))
-            chosen = "";
+            chosen = left.length > 0 ? left[left.length - 1] : "";
         if (info !== "" && !rowKeys.includes(info))
             info = "";
         if (editing !== "" && !rowKeys.includes(editing))
@@ -202,8 +228,14 @@ Window {
         for (const id of ids)
             before[id] = known[id] === undefined ? null : known[id];
         amend(ids, deed);
+        // (Nothing changed: nothing to undo.)
+        if (ids.every(id => (known[id] === undefined ? null : known[id]) === before[id]))
+            return;
         undone = undone.concat([{ before: before, fresh: fresh ?? "" }]).slice(-60);
         redone = [];
+    }
+    function unique(ids) {
+        return ids.filter((id, index) => ids.indexOf(id) === index);
     }
     // The same with nothing kept: a part of the change before it.
     function amend(ids, deed) {
@@ -275,15 +307,66 @@ Window {
     function choose(key) {
         if (editing !== "" && editing !== key)
             commitEdit();
-        chosen = rowKeys.includes(key) ? key : "";
+        const next = rowKeys.includes(key) ? key : "";
+        picked = next === "" ? [] : [next];
+        chosen = next;
+        anchor = next;
         if (info !== "" && info !== chosen)
             info = "";
     }
-    function step(by) {
+    // One more chosen or one fewer ("toggle": a click with Command), or
+    // all from where the choosing started to here ("range": with Shift).
+    function pick(key, how) {
+        commitEdit();
+        if (!rowKeys.includes(key))
+            return;
+        info = "";
+        if (how === "range" && rowKeys.includes(anchor)) {
+            const from = rowKeys.indexOf(anchor), to = rowKeys.indexOf(key);
+            picked = rowKeys.slice(Math.min(from, to), Math.max(from, to) + 1);
+            chosen = key;
+        } else if (how === "toggle" && picked.includes(key)) {
+            const rest = picked.filter(each => each !== key);
+            picked = rest;
+            chosen = rest.length > 0 ? rest[rest.length - 1] : "";
+            anchor = key;
+        } else if (how === "toggle") {
+            picked = picked.concat([key]);
+            chosen = key;
+            anchor = key;
+        } else {
+            choose(key);
+        }
+    }
+    // (Chosen by itself, as where a reminder is made: it alone.)
+    onChosenChanged: {
+        if (chosen === "") {
+            if (picked.length > 0)
+                picked = [];
+        } else if (!picked.includes(chosen)) {
+            picked = [chosen];
+            anchor = chosen;
+        }
+    }
+    function selectAll() {
+        commitEdit();
+        if (rowKeys.length === 0)
+            return;
+        info = "";
+        picked = rowKeys.slice();
+        if (!picked.includes(chosen))
+            chosen = picked[0];
+        anchor = picked[0];
+    }
+    function step(by, extend) {
         if (rowKeys.length === 0)
             return;
         const at = rowKeys.indexOf(chosen);
-        choose(rowKeys[at < 0 ? (by > 0 ? 0 : rowKeys.length - 1) : Math.max(0, Math.min(rowKeys.length - 1, at + by))]);
+        const next = rowKeys[at < 0 ? (by > 0 ? 0 : rowKeys.length - 1) : Math.max(0, Math.min(rowKeys.length - 1, at + by))];
+        if (extend && at >= 0)
+            pick(next, "range");
+        else
+            choose(next);
         pane.reveal(chosen);
     }
 
@@ -306,6 +389,10 @@ Window {
         if (list === null)
             return;
         const fresh = Logic.freshReminder(Date.now(), Logic.startFor(view, now));
+        // (After a subtask: one more under the same reminder.)
+        const besideRow = beside === null ? null : rowOf(Logic.keyOf(beside.list, beside.reminder));
+        if (besideRow !== null && beside.list === list && besideRow.depth === 1)
+            fresh.parent = besideRow.parent;
         const key = Logic.keyOf(list, fresh);
         change([list.id], () => Logic.insert(list, fresh, beside !== null && beside.list === list ? beside.reminder.uid : ""), key);
         chosen = key;
@@ -338,17 +425,20 @@ Window {
         const at = find(key);
         let kept = "";
         if (at !== null) {
-            const title = draft.trim(), notes = draftNotes.trim();
+            // (Words typed with a # before them are its tags.)
+            const typed = Logic.takeTags(draft);
+            const title = typed.title, notes = draftNotes.trim();
             const top = undone.length > 0 ? undone[undone.length - 1] : null;
             const fresh = top !== null && top.fresh === key;
             if (title === "") {
                 drop(key);
             } else {
                 kept = key;
-                if (title !== at.reminder.title || notes !== at.reminder.notes) {
+                if (title !== at.reminder.title || notes !== at.reminder.notes || typed.tags.length > 0) {
                     const deed = () => {
                         at.reminder.title = title;
                         at.reminder.notes = notes;
+                        at.reminder.tags = Logic.cleanTags(at.reminder.tags.concat(typed.tags));
                         Logic.touch(at.reminder, Date.now());
                     };
                     // (One just made: making it and naming it are one.)
@@ -375,29 +465,54 @@ Window {
             amend([at.list.id], () => Logic.remove(at.list, at.reminder.uid));
             undone = undone.slice(0, -1);
         } else {
-            change([at.list.id], () => Logic.remove(at.list, at.reminder.uid));
+            change([at.list.id], () => Logic.removeWith(at.list, at.reminder.uid));
         }
     }
+    // The chosen ones go, each with what is under it: asked first where
+    // that takes subtasks not chosen themselves.
     function deleteChosen() {
-        if (chosen === "")
+        const keys = targets.slice();
+        if (keys.length === 0)
             return;
-        if (editing === chosen)
-            editing = "";
-        const at = rowKeys.indexOf(chosen);
-        const next = rowKeys[at + 1] ?? rowKeys[at - 1] ?? "";
-        drop(chosen);
-        choose(next);
-        pane.take();
+        const found = keys.map(key => find(key)).filter(at => at !== null);
+        const more = found.some(at => Logic.subtasks(at.list, at.reminder.uid).some(kid => !keys.includes(Logic.keyOf(at.list, kid))));
+        const go = () => {
+            if (keys.includes(editing))
+                editing = "";
+            const last = rowKeys.indexOf(keys[keys.length - 1]);
+            const next = rowKeys.slice(last + 1).find(key => !keys.includes(key)) ?? rowKeys.slice(0, Math.max(0, last)).reverse().find(key => !keys.includes(key)) ?? "";
+            if (keys.length === 1)
+                drop(keys[0]);
+            else
+                change(unique(found.map(at => at.list.id)), () => found.forEach(at => Logic.removeWith(at.list, at.reminder.uid)));
+            choose(next);
+            pane.take();
+        };
+        if (!more) {
+            go();
+            return;
+        }
+        alert.ask(keys.length === 1 ? "Delete Reminder and Subtasks?" : "Delete Reminders and Subtasks?",
+                  keys.length === 1 ? "This will also delete this reminder’s subtasks." : "This will also delete these reminders’ subtasks.",
+                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role === "delete")
+                          go();
+                  });
     }
-    // One reminder changed by `deed`, which is given it.
-    function alter(key, deed) {
-        const at = find(key);
-        if (at === null)
+    // Reminders changed by `deed`, which is given each: one change.
+    function alterAll(keys, deed) {
+        const found = keys.map(key => find(key)).filter(at => at !== null);
+        if (found.length === 0)
             return;
-        change([at.list.id], () => {
+        const stamp = Date.now();
+        change(unique(found.map(at => at.list.id)), () => found.forEach(at => {
             deed(at.reminder);
-            Logic.touch(at.reminder, Date.now());
-        });
+            Logic.touch(at.reminder, stamp);
+        }));
+    }
+    function alter(key, deed) {
+        alterAll([key], deed);
     }
     function toggleDone(key) {
         if (editing === key && commitEdit() === "")
@@ -406,9 +521,11 @@ Window {
         if (at === null)
             return;
         const done = at.reminder.completed === 0;
-        // Ticked, it stays a moment before it goes.
+        // Ticked, it stays a moment before it goes (and what is under
+        // it, ticked with it).
+        const going = [key].concat(Logic.subtasks(at.list, at.reminder.uid).map(kid => Logic.keyOf(at.list, kid)));
         if (done && !Prefs.showCompleted && view !== "completed") {
-            keep = keep.concat([key]);
+            keep = keep.concat(going);
             leaver.restart();
         } else {
             keep = keep.filter(each => each !== key);
@@ -416,8 +533,35 @@ Window {
         // (One that repeats stays, due the next time round.)
         change([at.list.id], () => done ? Logic.complete(at.list, at.reminder, Date.now()) : Logic.setCompleted(at.reminder, false, Date.now()));
     }
+    // The chosen ones ticked; all of them done already: not done.
+    function markDone() {
+        const keys = targets.slice();
+        if (keys.length < 2) {
+            toggleDone(chosen);
+            return;
+        }
+        commitEdit();
+        const found = keys.map(key => find(key)).filter(at => at !== null);
+        const open = found.filter(at => at.reminder.completed === 0);
+        const stamp = Date.now();
+        if (open.length > 0 && !Prefs.showCompleted && view !== "completed") {
+            let going = [];
+            for (const at of open)
+                going = going.concat([Logic.keyOf(at.list, at.reminder)], Logic.subtasks(at.list, at.reminder.uid).map(kid => Logic.keyOf(at.list, kid)));
+            keep = keep.concat(going);
+            leaver.restart();
+        }
+        change(unique(found.map(at => at.list.id)), () => {
+            for (const at of open.length > 0 ? open : found) {
+                if (open.length === 0)
+                    Logic.setCompleted(at.reminder, false, stamp);
+                else if (at.reminder.completed === 0)
+                    Logic.complete(at.list, at.reminder, stamp);
+            }
+        });
+    }
     function postpone(to) {
-        alter(chosen, (reminder) => reminder.due = Logic.postponed(reminder.due, to, Date.now()));
+        alterAll(targets, (reminder) => reminder.due = Logic.postponed(reminder.due, to, Date.now()));
     }
     function setDue(key, due) {
         alter(key, (reminder) => {
@@ -438,25 +582,197 @@ Window {
     function toggleFlag(key) {
         alter(key, (reminder) => reminder.flagged = !reminder.flagged);
     }
+    // The chosen ones flagged; all of them flagged already: not.
+    function flagPicked() {
+        const all = targets.every(key => find(key)?.reminder.flagged ?? true);
+        alterAll(targets, (reminder) => reminder.flagged = !all);
+    }
     function setPriority(key, name) {
         alter(key, (reminder) => reminder.priority = Logic.priorityValue(name));
     }
-    function moveTo(key, id) {
-        const at = find(key), target = listOf(id);
-        if (at === null || target === null || at.list === target)
+    function priorityPicked(name) {
+        alterAll(targets, (reminder) => reminder.priority = Logic.priorityValue(name));
+    }
+    // Reminders put into another list, last there, each with what is
+    // under it. Where they are still listed they stay chosen.
+    function moveKeys(keys, id) {
+        const target = listOf(id);
+        const found = keys.map(key => find(key)).filter(at => at !== null && at.list !== target);
+        if (target === null || found.length === 0)
             return;
-        const moved = Logic.keyOf(target, at.reminder);
-        const wasChosen = chosen === key, hadCard = info === key;
-        change([at.list.id, target.id], () => {
-            Logic.remove(at.list, at.reminder.uid);
-            Logic.insert(target, at.reminder);
-            Logic.touch(at.reminder, Date.now());
+        const from = found.map(at => Logic.keyOf(at.list, at.reminder));
+        const lead = find(chosen), card = find(info);
+        change(unique(found.map(at => at.list.id).concat([id])), () => Logic.place(lists, from, { list: id, parent: "", before: "" }, Date.now()));
+        rechoose(found.map(at => Logic.keyOf(target, at.reminder)), lead !== null && found.some(at => at.reminder === lead.reminder) ? Logic.keyOf(target, lead.reminder) : "");
+        if (card !== null && rowKeys.includes(Logic.keyOf(target, card.reminder)))
+            info = Logic.keyOf(target, card.reminder);
+    }
+    function moveTo(key, id) {
+        moveKeys([key], id);
+    }
+    function movePicked(id) {
+        moveKeys(targets.slice(), id);
+    }
+    // These chosen, those of them that are listed; `lead` the one the
+    // keys go from.
+    function rechoose(keys, lead) {
+        const still = rowKeys.filter(key => keys.includes(key));
+        picked = still;
+        chosen = still.includes(lead) ? lead : still.length > 0 ? still[still.length - 1] : "";
+        anchor = chosen;
+    }
+
+    // ---- order and subtasks ----
+
+    // Rows dropped (ListPane): into a list, under a reminder or before one.
+    function dropRows(keys, to) {
+        const target = listOf(to.list);
+        const found = keys.map(key => find(key)).filter(at => at !== null);
+        if (target === null || found.length === 0)
+            return;
+        const lead = find(chosen);
+        // (Dropped onto one whose subtasks are put away: they come out.)
+        if (to.parent !== "")
+            folded = folded.filter(key => key !== to.list + "/" + to.parent);
+        change(unique(found.map(at => at.list.id).concat([to.list])), () => Logic.place(lists, keys, to, Date.now()));
+        rechoose(found.map(at => Logic.keyOf(target, at.reminder)), lead !== null && found.some(at => at.reminder === lead.reminder) ? Logic.keyOf(target, lead.reminder) : "");
+    }
+    // The sidebar's list at a place in the window; none: "".
+    function listUnder(x, y) {
+        return sidebarShown && x < sidebarWidth ? sidebar.listAt(x, y) : "";
+    }
+    // What a reminder would go under, indented: the one above it in its
+    // list (not one going too), or that one's own parent. None: "".
+    function indentUnder(key) {
+        const row = rowOf(key);
+        if (row === null || row.depth !== 0)
+            return "";
+        const rows = flat.filter(each => each.kind === "row" && each.list === row.list);
+        let at = rows.findIndex(each => each.key === key) - 1;
+        while (at >= 0 && picked.includes(rows[at].key))
+            --at;
+        return at < 0 ? "" : rows[at].depth === 1 ? rows[at].parent : rows[at].uid;
+    }
+    function indent() {
+        commitEdit();
+        if (!tree)
+            return;
+        const plan = targets.map(key => ({ key: key, list: rowOf(key)?.list ?? "", under: indentUnder(key) })).filter(each => each.under !== "");
+        if (plan.length === 0)
+            return;
+        const stamp = Date.now();
+        folded = folded.filter(key => !plan.some(each => each.list + "/" + each.under === key));
+        change(unique(plan.map(each => each.list)), () => plan.forEach(each => Logic.place(lists, [each.key], { list: each.list, parent: each.under, before: "" }, stamp)));
+    }
+    function outdent() {
+        commitEdit();
+        if (!tree)
+            return;
+        // (The last first: each stands right after its parent's others.)
+        const going = targets.filter(key => (rowOf(key)?.depth ?? 0) === 1).map(key => find(key)).filter(at => at !== null).reverse();
+        if (going.length === 0)
+            return;
+        const stamp = Date.now();
+        change(unique(going.map(at => at.list.id)), () => going.forEach(at => Logic.outdent(at.list, at.reminder.uid, stamp)));
+    }
+    function toggleFold(key) {
+        folded = folded.includes(key) ? folded.filter(each => each !== key) : folded.concat([key]);
+    }
+    // Every reminder's subtasks here put away, or brought out.
+    function foldAll(away) {
+        const parents = flat.filter(each => each.kind === "row" && each.kids > 0).map(each => each.key);
+        folded = away ? unique(folded.concat(parents)) : folded.filter(key => !parents.includes(key));
+    }
+    onFoldedChanged: {
+        settle();
+        if (ready)
+            kept.folded = JSON.stringify(folded);
+    }
+    onDraggingChanged: {
+        if (!dragging && stale && editing === "")
+            sync();
+    }
+
+    // ---- tags ----
+
+    function setTags(key, names) {
+        alter(key, (reminder) => reminder.tags = Logic.cleanTags(names));
+    }
+    // A tag on the chosen ones; on all of them already: off them.
+    function tagPicked(name) {
+        const all = targets.every(key => {
+            const at = find(key);
+            return at === null || Logic.hasTag(at.reminder, name);
         });
-        // Where it is still listed, it stays chosen, its card open.
-        if (wasChosen)
-            choose(moved);
-        if (hadCard && rowKeys.includes(moved))
-            info = moved;
+        alterAll(targets, (reminder) => {
+            const rest = reminder.tags.filter(each => each.toLowerCase() !== name.toLowerCase());
+            reminder.tags = all ? rest : rest.concat([name]);
+        });
+    }
+    // The chosen reminder's card, at its tags.
+    function addTag() {
+        commitEdit();
+        if (chosen === "" || !rowKeys.includes(chosen))
+            return;
+        picked = [chosen];
+        pane.reveal(chosen);
+        info = chosen;
+        card.toTags();
+    }
+    function deleteTag(name) {
+        const holding = lists.filter(list => list.reminders.some(each => Logic.hasTag(each, name)));
+        const count = holding.reduce((sum, list) => sum + list.reminders.filter(each => Logic.hasTag(each, name)).length, 0);
+        if (count === 0)
+            return;
+        alert.ask("Delete Tag “#" + name + "”?", "#" + name + " is used in " + (count === 1 ? "1 reminder." : count + " reminders."),
+                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role === "delete")
+                          change(holding.map(list => list.id), () => Logic.dropTag(lists, name, Date.now()));
+                  });
+    }
+
+    // ---- cut, copy and paste: reminders as their titles, a line each ----
+
+    function copyPicked() {
+        const titles = targets.map(key => rowOf(key)?.title ?? "").filter(title => title !== "");
+        if (titles.length > 0)
+            App.copyText(titles.join("\n"));
+    }
+    function cutPicked() {
+        copyPicked();
+        deleteChosen();
+    }
+    // Each line on the clipboard a reminder, after the chosen one.
+    function pasteRows() {
+        commitEdit();
+        if (!canAdd)
+            return;
+        const lines = App.clipboardText().split(/\r\n|\n|\r/).map(line => line.replace(/^\s*(?:[-*•]\s+)?(?:\[[ xX]?\]\s+)?/, "").trim()).filter(line => line !== "").slice(0, 500);
+        const beside = find(chosen);
+        const list = currentList !== null ? currentList : beside !== null && view === "all" ? beside.list : listOf(Prefs.defaultList) ?? order[0] ?? null;
+        if (lines.length === 0 || list === null)
+            return;
+        const stamp = Date.now();
+        const made = [];
+        // (After a subtask: more under the same reminder.)
+        const besideRow = rowOf(chosen);
+        const parent = beside !== null && beside.list === list && besideRow !== null && besideRow.depth === 1 ? besideRow.parent : "";
+        change([list.id], () => {
+            let after = beside !== null && beside.list === list ? beside.reminder.uid : "";
+            for (const line of lines) {
+                const typed = Logic.takeTags(line);
+                const fresh = Logic.freshReminder(stamp, Logic.startFor(view, now));
+                fresh.title = typed.title;
+                fresh.parent = parent;
+                fresh.tags = Logic.cleanTags(fresh.tags.concat(typed.tags));
+                Logic.insert(list, fresh, after);
+                after = fresh.uid;
+                made.push(Logic.keyOf(list, fresh));
+            }
+        });
+        rechoose(made, made[made.length - 1]);
+        pane.reveal(chosen);
     }
     function listInfo(id) {
         commitEdit();
@@ -587,7 +903,7 @@ Window {
         running: win.visible
         repeat: true
         onTriggered: {
-            if (win.editing === "" && win.info === "")
+            if (win.editing === "" && win.info === "" && !win.dragging)
                 win.now = Date.now();
         }
     }
@@ -603,6 +919,8 @@ Window {
         property bool sidebar: true
         property real sidebarWidth: Look.sidebarWidth
         property string view: "today"
+        // The reminders whose subtasks are put away, as JSON.
+        property string folded: "[]"
     }
     property bool ready: false
     onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
@@ -614,6 +932,12 @@ Window {
         sidebarShown = kept.sidebar;
         sidebarWidth = Math.max(Look.sidebarMin, Math.min(Look.sidebarMax, kept.sidebarWidth));
         view = kept.view;
+        try {
+            const put = JSON.parse(kept.folded);
+            folded = Array.isArray(put) ? put.filter(each => typeof each === "string") : [];
+        } catch (error) {
+            folded = [];
+        }
         load();
         ready = true;
         takeKeys();
@@ -701,6 +1025,46 @@ Window {
             id: toolbar
             width: parent.width
             window: win
+        }
+
+        // What is dragged, by the pointer (over the sidebar too).
+        Rectangle {
+            visible: pane.dragging
+            x: Math.min(parent.width - width - 4, win.paneX + pane.dragX + 14)
+            y: Math.min(parent.height - height - 4, pane.dragY + 12)
+            width: Math.min(240, carried.implicitWidth + 22 + (pane.dragKeys.length > 1 ? 24 : 0))
+            height: 26
+            radius: 8
+            color: Look.cardFill
+            border.width: 0.5
+            border.color: Look.rim
+            opacity: 0.94
+            Label {
+                id: carried
+                x: 11
+                width: parent.width - 22 - (pane.dragKeys.length > 1 ? 24 : 0)
+                height: parent.height
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: win.rowOf(pane.dragKeys[0] ?? "")?.title ?? ""
+            }
+            Rectangle {
+                visible: pane.dragKeys.length > 1
+                x: parent.width - width - 5
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(18, count.implicitWidth + 10)
+                height: 18
+                radius: 9
+                color: Look.red
+                Label {
+                    id: count
+                    anchors.centerIn: parent
+                    text: pane.dragKeys.length
+                    font.pixelSize: 11
+                    font.weight: 600
+                    color: "white"
+                }
+            }
         }
 
         InfoCard {

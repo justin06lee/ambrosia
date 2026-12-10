@@ -12,7 +12,11 @@ import "reminders.mjs" as Logic
 // on the box ticks it, on the title types there, elsewhere chooses the
 // row; a click on nothing starts a new reminder at the end. The title
 // being typed is one field over the rows (not in them: the rows are made
-// again with every change), with the notes under it.
+// again with every change), with the notes under it. A click with Command
+// chooses one more, with Shift all from the last to here. A subtask
+// stands in under its parent, which has a button at its end that puts
+// them away. Rows drag: between two (a line says where: the list's order,
+// which is its file's), onto one (under it), onto a list in the sidebar.
 Item {
     id: pane
 
@@ -39,6 +43,106 @@ Item {
     }
     readonly property real rowsTop: flick.y
 
+    // ---- dragging rows ----
+
+    // The rows carried (keys, in the order shown), where the pointer is
+    // down this pane, and where they would land: { kind: "gap" (y, inset),
+    // "onto" (key) or "list", list, parent, before }; null: nowhere.
+    property bool dragging: false
+    property var dragKeys: []
+    property real dragX: 0
+    property real dragY: 0
+    property var drop: null
+    // The press now ending carried rows: its click is none.
+    property bool dragged: false
+
+    function startDrag(key) {
+        const window = pane.window;
+        if (!window.picked.includes(key))
+            window.choose(key);
+        const keys = window.targets.slice();
+        if (keys.length === 0)
+            return;
+        dragKeys = keys;
+        dragged = true;
+        dragging = true;
+        window.dragging = true;
+    }
+    function dragTo(x, y) {
+        dragX = x;
+        dragY = y;
+        drop = dropAt(x, y);
+        window.dropList = drop !== null && drop.kind === "list" ? drop.list : "";
+    }
+    // (The whole of it here: the row that was pressed is gone by the end.)
+    function endDrag(done) {
+        const window = pane.window;
+        const keys = dragKeys, to = drop;
+        dragging = false;
+        drop = null;
+        dragKeys = [];
+        window.dropList = "";
+        if (done && to !== null)
+            window.dropRows(keys, { list: to.list, parent: to.parent, before: to.before });
+        window.dragging = false;
+    }
+    function dropAt(x, y) {
+        const window = pane.window;
+        if (x < 0) {
+            const id = window.listUnder(x + window.paneX, y);
+            return id !== "" && dragKeys.some(key => !key.startsWith(id + "/")) ? { kind: "list", list: id, parent: "", before: "" } : null;
+        }
+        const flat = window.flat;
+        if (!window.tree || y < flick.y || flat.length === 0)
+            return null;
+        const down = y - flick.y + flick.contentY;
+        // Going: a carried row, or one under a carried row.
+        const going = (entry) => entry.kind === "row" && (dragKeys.includes(entry.key) || (entry.depth === 1 && dragKeys.includes(entry.list + "/" + entry.parent)));
+        // The gap the pointer is nearest: before flat[gap].
+        let gap = flat.length;
+        const at = flat.findIndex(entry => down < entry.y + entry.height);
+        if (at >= 0) {
+            const entry = flat[at];
+            const part = (down - entry.y) / entry.height;
+            // Over a row's middle: onto it.
+            if (entry.kind === "row" && !going(entry) && part > 0.3 && part < 0.7)
+                return { kind: "onto", key: entry.key, list: entry.list, parent: entry.depth === 1 ? entry.parent : entry.uid, before: "" };
+            gap = part < 0.5 ? at : at + 1;
+        }
+        // Between two: only where the order is the user's.
+        if (Prefs.sortBy !== "manual")
+            return null;
+        let above = gap - 1, below = gap;
+        while (above >= 0 && going(flat[above]))
+            --above;
+        while (below < flat.length && going(flat[below]))
+            ++below;
+        const over = above >= 0 ? flat[above] : null;
+        const list = over === null ? (window.currentList?.id ?? "") : over.kind === "row" ? over.list : over.key.slice(7);
+        if (list === "")
+            return null;
+        const under = below < flat.length && flat[below].kind === "row" && flat[below].list === list ? flat[below] : null;
+        const line = gap > 0 ? flat[gap - 1].y + flat[gap - 1].height : 0;
+        // Before a subtask: one of them. After the last of them: one of
+        // them too with the pointer in under the titles, else after them.
+        if (under !== null && under.depth === 1)
+            return { kind: "gap", list: list, parent: under.parent, before: under.uid, y: line, inset: 1 };
+        if (over !== null && over.kind === "row" && over.depth === 1 && x > Look.rowTextX + Look.indent)
+            return { kind: "gap", list: list, parent: over.parent, before: "", y: line, inset: 1 };
+        return { kind: "gap", list: list, parent: "", before: under === null ? "" : under.uid, y: line, inset: 0 };
+    }
+    // Held near the top or the bottom, the rows move under the pointer.
+    Timer {
+        interval: 30
+        repeat: true
+        running: pane.dragging && pane.dragX >= 0 && (pane.dragY < flick.y + 22 || pane.dragY > pane.height - 22)
+        onTriggered: {
+            const by = pane.dragY < flick.y + 22 ? -12 : 12;
+            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, flick.contentY + by));
+            pane.drop = pane.dropAt(pane.dragX, pane.dragY);
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Look.pageFill
@@ -64,9 +168,19 @@ Item {
             if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
                 return;
             const window = pane.window;
+            const extend = (event.modifiers & Qt.ShiftModifier) !== 0;
             switch (event.key) {
-            case Qt.Key_Up: window.step(-1); break;
-            case Qt.Key_Down: window.step(1); break;
+            case Qt.Key_Up: window.step(-1, extend); break;
+            case Qt.Key_Down: window.step(1, extend); break;
+            // A parent's subtasks put away and brought out.
+            case Qt.Key_Left:
+            case Qt.Key_Right: {
+                const row = window.chosenRow;
+                if (row === null || row.kids === 0 || row.folded === (event.key === Qt.Key_Left))
+                    return;
+                window.toggleFold(row.key);
+                break;
+            }
             case Qt.Key_Return:
             case Qt.Key_Enter:
                 if (window.chosen !== "")
@@ -79,7 +193,10 @@ Item {
                 window.deleteChosen();
                 break;
             case Qt.Key_Escape:
-                window.choose("");
+                if (pane.dragging)
+                    pane.endDrag(false);
+                else
+                    window.choose("");
                 break;
             default:
                 return;
@@ -163,15 +280,21 @@ Item {
                 id: row
                 required property var modelData
                 readonly property string key: modelData.key
-                readonly property bool chosen: key === pane.window.chosen
+                readonly property bool chosen: pane.window.picked.includes(key)
                 readonly property bool edited: key === pane.window.editing
                 readonly property color tint: Look.shown(modelData.color)
-                readonly property real end: width - Look.rowEnd - Look.rowButton
+                // A subtask stands in; a parent has its fold button at
+                // the end (and, put away, how many it has before it).
+                readonly property real inset: modelData.depth * Look.indent
+                readonly property bool parental: modelData.kids > 0
+                readonly property real foldX: width - Look.rowEnd - Look.fold
+                readonly property real end: width - Look.rowEnd - Look.rowButton - (parental ? Look.fold + 4 + (modelData.folded ? 20 : 0) : 0)
                 readonly property string marks: Logic.priorityMarks(modelData.priority)
 
                 y: modelData.y
                 width: flick.width
                 height: modelData.height
+                opacity: pane.dragging && pane.dragKeys.includes(key) ? 0.45 : 1
                 Accessible.role: Accessible.ListItem
                 Accessible.name: modelData.title
 
@@ -183,29 +306,86 @@ Item {
                     radius: 8
                     color: pane.front ? Look.rowChosen : Look.rowChosenInactive
                 }
+                // Rows carried over it: they would go under it.
+                Rectangle {
+                    visible: pane.drop !== null && pane.drop.kind === "onto" && pane.drop.key === row.key
+                    x: 6
+                    width: parent.width - 12
+                    height: parent.height
+                    radius: 8
+                    color: Qt.alpha(Theme.accent.bg, 0.16)
+                    border.width: 1.5
+                    border.color: Theme.accent.bg
+                }
                 HoverHandler { id: hover }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    // (The rows don't scroll under a held button: it carries them.)
+                    preventStealing: true
+                    property bool held: false
+                    property real fromX: 0
+                    property real fromY: 0
+                    onPressed: (mouse) => {
+                        pane.dragged = false;
+                        // (Not while a title is typed: ending that makes the rows again.)
+                        held = mouse.button === Qt.LeftButton && pane.window.editing === ""
+                               && !(mouse.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.MetaModifier));
+                        fromX = mouse.x;
+                        fromY = mouse.y;
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!held)
+                            return;
+                        if (!pane.dragging) {
+                            if (Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) < 8)
+                                return;
+                            pane.startDrag(row.key);
+                        }
+                        const at = mapToItem(pane, mouse.x, mouse.y);
+                        pane.dragTo(at.x, at.y);
+                    }
+                    onReleased: {
+                        held = false;
+                        if (pane.dragging)
+                            pane.endDrag(true);
+                    }
+                    onCanceled: {
+                        held = false;
+                        if (pane.dragging)
+                            pane.endDrag(false);
+                    }
                     onClicked: (mouse) => {
                         const window = pane.window;
-                        if (mouse.button === Qt.RightButton) {
-                            window.choose(row.key);
+                        if (pane.dragged) {
+                            return;
+                        } else if (mouse.button === Qt.RightButton) {
+                            if (!window.picked.includes(row.key))
+                                window.choose(row.key);
                             pane.take();
                             rowMenu.open();
-                        } else if (mouse.x >= Look.rowTextX - 4 && mouse.x <= title.x + title.contentWidth + 14 && mouse.y <= Look.rowLineY + 2) {
+                        } else if (mouse.modifiers & Qt.ShiftModifier) {
+                            window.pick(row.key, "range");
+                            pane.take();
+                        } else if (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
+                            window.pick(row.key, "toggle");
+                            pane.take();
+                        } else if (mouse.x >= Look.rowTextX + row.inset - 4 && mouse.x <= title.x + title.contentWidth + 14 && mouse.y <= Look.rowLineY + 2) {
                             window.startEdit(row.key);
                         } else {
                             window.choose(row.key);
                             pane.take();
                         }
                     }
-                    onDoubleClicked: pane.window.startEdit(row.key)
+                    onDoubleClicked: (mouse) => {
+                        if (!pane.dragged && !(mouse.modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.MetaModifier)))
+                            pane.window.startEdit(row.key);
+                    }
                 }
 
                 // The round box: a ring; ticked, the list's color in it.
                 Rectangle {
-                    x: Look.boxX
+                    x: Look.boxX + row.inset
                     y: Look.boxMid - Look.box / 2
                     width: Look.box
                     height: Look.box
@@ -233,7 +413,7 @@ Item {
                 Label {
                     id: bangs
                     visible: !row.edited && row.marks !== ""
-                    x: Look.rowTextX
+                    x: Look.rowTextX + row.inset
                     y: Look.rowTitleY
                     height: 18
                     verticalAlignment: Text.AlignVCenter
@@ -244,7 +424,7 @@ Item {
                 Label {
                     id: title
                     visible: !row.edited
-                    x: Look.rowTextX + (row.marks !== "" ? bangs.implicitWidth + 4 : 0)
+                    x: Look.rowTextX + row.inset + (row.marks !== "" ? bangs.implicitWidth + 4 : 0)
                     y: Look.rowTitleY
                     width: (row.modelData.flagged ? row.end - 22 : row.end) - x - 6
                     height: 18
@@ -255,7 +435,7 @@ Item {
                 }
                 Label {
                     visible: !row.edited && row.modelData.note !== ""
-                    x: Look.rowTextX
+                    x: Look.rowTextX + row.inset
                     y: Look.rowLineY
                     width: row.end - x - 6
                     height: Look.rowLine
@@ -265,17 +445,37 @@ Item {
                     font.pixelSize: 12
                     color: row.modelData.completed ? Look.faint : Look.second
                 }
-                Label {
-                    visible: row.modelData.info !== ""
-                    x: Look.rowTextX
+                // Where and when, and its tags after.
+                Item {
+                    id: last
+                    readonly property real room: row.end - x - 6
+                    visible: row.modelData.info !== "" || row.modelData.tags !== ""
+                    x: Look.rowTextX + row.inset
                     y: Look.rowLineY + (row.edited || row.modelData.note !== "" ? Look.rowLine : 0)
-                    width: row.end - x - 6
+                    width: room
                     height: Look.rowLine
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                    text: row.modelData.info
-                    font.pixelSize: 12
-                    color: row.modelData.late ? Look.red : row.modelData.completed ? Look.faint : Look.second
+                    Label {
+                        id: due
+                        visible: row.modelData.info !== ""
+                        width: Math.min(implicitWidth, last.room)
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        text: row.modelData.info
+                        font.pixelSize: 12
+                        color: row.modelData.late ? Look.red : row.modelData.completed ? Look.faint : Look.second
+                    }
+                    Label {
+                        visible: row.modelData.tags !== ""
+                        x: due.visible ? due.width + 7 : 0
+                        width: Math.max(0, last.room - x)
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        text: row.modelData.tags
+                        font.pixelSize: 12
+                        color: row.modelData.completed ? Look.faint : Look.tag
+                    }
                 }
                 Glyph {
                     visible: row.modelData.flagged
@@ -287,7 +487,8 @@ Item {
                 }
                 // What else there is to a reminder: its card.
                 Item {
-                    visible: hover.hovered || row.chosen || row.edited || pane.window.info === row.key
+                    // (Not on each of several chosen.)
+                    visible: !pane.dragging && (hover.hovered || (row.chosen && pane.window.picked.length === 1) || row.edited || pane.window.info === row.key)
                     x: row.end
                     y: Look.boxMid - Look.rowButton / 2
                     width: Look.rowButton
@@ -313,6 +514,62 @@ Item {
                         }
                     }
                 }
+                // A parent's subtasks put away and brought out; put
+                // away, how many there are.
+                Label {
+                    visible: row.parental && row.modelData.folded
+                    x: row.foldX - 2 - width
+                    y: Look.boxMid - height / 2
+                    text: row.modelData.kids
+                    font.pixelSize: 12
+                    color: Look.second
+                }
+                Item {
+                    visible: row.parental
+                    x: row.foldX
+                    y: Look.boxMid - Look.fold / 2
+                    width: Look.fold
+                    height: Look.fold
+                    Accessible.role: Accessible.Button
+                    Accessible.name: row.modelData.folded ? "Show Subtasks" : "Hide Subtasks"
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "chevronRight"
+                        size: 14
+                        rotation: row.modelData.folded ? 0 : 90
+                        color: Look.second
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        onClicked: pane.window.toggleFold(row.key)
+                    }
+                }
+            }
+        }
+
+        // Where carried rows would land between two.
+        Item {
+            visible: pane.drop !== null && pane.drop.kind === "gap"
+            x: Look.boxX + (pane.drop?.inset ?? 0) * Look.indent
+            y: (pane.drop?.y ?? 0) - 1
+            width: flick.width - x - Look.sectionX
+            height: 2
+            Rectangle {
+                x: 6
+                width: parent.width - 6
+                height: 2
+                radius: 1
+                color: Theme.accent.bg
+            }
+            Rectangle {
+                y: -2
+                width: 6
+                height: 6
+                radius: 3
+                color: "transparent"
+                border.width: 1.5
+                border.color: Theme.accent.bg
             }
         }
 
@@ -337,9 +594,9 @@ Item {
             }
 
             visible: false
-            x: Look.rowTextX
+            x: Look.rowTextX + (entry?.depth ?? 0) * Look.indent
             y: entry?.y ?? 0
-            width: flick.width - Look.rowTextX - Look.rowEnd - Look.rowButton - 8
+            width: flick.width - x - Look.rowEnd - Look.rowButton - 8 - ((entry?.kids ?? 0) > 0 ? Look.fold + 24 : 0)
             height: entry?.height ?? 0
             // The keys went elsewhere in the window: what was typed is
             // kept. (Not when the whole window lost them: a menu is open.)
@@ -446,13 +703,14 @@ Item {
         id: blankMenu
         Platform.MenuItem { text: "New Reminder"; enabled: pane.window.canAdd; onTriggered: pane.window.newReminder() }
     }
-    // What can be done with the chosen reminder.
+    // What can be done with the chosen reminders.
     Platform.Menu {
         id: rowMenu
         readonly property var about: pane.window.chosenRow
+        readonly property bool several: pane.window.picked.length > 1
         Platform.MenuItem {
             text: rowMenu.about?.completed ? "Mark as Incomplete" : "Mark as Completed"
-            onTriggered: pane.window.toggleDone(pane.window.chosen)
+            onTriggered: pane.window.markDone()
         }
         Platform.MenuSeparator {}
         Platform.Menu {
@@ -462,16 +720,16 @@ Item {
             Platform.MenuItem { text: "This Weekend"; onTriggered: pane.window.postpone("weekend") }
             Platform.MenuItem { text: "Next Week"; onTriggered: pane.window.postpone("nextWeek") }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "None"; enabled: !!rowMenu.about?.due; onTriggered: pane.window.postpone("none") }
+            Platform.MenuItem { text: "None"; enabled: rowMenu.several || !!rowMenu.about?.due; onTriggered: pane.window.postpone("none") }
         }
-        Tick { text: "Flag"; checked: !!rowMenu.about?.flagged; onTriggered: pane.window.toggleFlag(pane.window.chosen) }
+        Tick { text: "Flag"; checked: !!rowMenu.about?.flagged; onTriggered: pane.window.flagPicked() }
         Platform.Menu {
             title: "Priority"
-            Tick { text: "None"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "none"; onTriggered: pane.window.setPriority(pane.window.chosen, "none") }
+            Tick { text: "None"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "none"; onTriggered: pane.window.priorityPicked("none") }
             Platform.MenuSeparator {}
-            Tick { text: "Low"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "low"; onTriggered: pane.window.setPriority(pane.window.chosen, "low") }
-            Tick { text: "Medium"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "medium"; onTriggered: pane.window.setPriority(pane.window.chosen, "medium") }
-            Tick { text: "High"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "high"; onTriggered: pane.window.setPriority(pane.window.chosen, "high") }
+            Tick { text: "Low"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "low"; onTriggered: pane.window.priorityPicked("low") }
+            Tick { text: "Medium"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "medium"; onTriggered: pane.window.priorityPicked("medium") }
+            Tick { text: "High"; checked: Logic.priorityName(rowMenu.about?.priority ?? 0) === "high"; onTriggered: pane.window.priorityPicked("high") }
         }
         Platform.Menu {
             id: moveMenu
@@ -481,15 +739,35 @@ Item {
                 delegate: Tick {
                     required property var modelData
                     text: modelData.name
-                    checked: rowMenu.about?.list === modelData.id
-                    onTriggered: pane.window.moveTo(pane.window.chosen, modelData.id)
+                    checked: !rowMenu.several && rowMenu.about?.list === modelData.id
+                    onTriggered: pane.window.movePicked(modelData.id)
                 }
                 onObjectAdded: (index, object) => moveMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => moveMenu.removeItem(object)
             }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Show Info"; onTriggered: pane.window.showInfo() }
+        Platform.MenuItem {
+            visible: pane.window.tree
+            text: rowMenu.several ? "Indent " + pane.window.picked.length + " Reminders" : "Indent Reminder"
+            enabled: pane.window.canIndent
+            onTriggered: pane.window.indent()
+        }
+        Platform.MenuItem {
+            visible: pane.window.tree
+            text: rowMenu.several ? "Outdent " + pane.window.picked.length + " Reminders" : "Outdent Reminder"
+            enabled: pane.window.canOutdent
+            onTriggered: pane.window.outdent()
+        }
+        Platform.MenuItem {
+            readonly property int kids: rowMenu.about?.kids ?? 0
+            visible: !rowMenu.several && kids > 0
+            text: (rowMenu.about?.folded ? "Show " : "Hide ") + (kids === 1 ? "Subtask" : kids + " Subtasks")
+            onTriggered: pane.window.toggleFold(pane.window.chosen)
+        }
+        Platform.MenuSeparator { visible: pane.window.tree }
+        Platform.MenuItem { text: "Add Tag…"; enabled: !rowMenu.several; onTriggered: pane.window.addTag() }
+        Platform.MenuItem { text: "Show Info"; enabled: !rowMenu.several; onTriggered: pane.window.showInfo() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Delete"; onTriggered: pane.window.deleteChosen() }
     }

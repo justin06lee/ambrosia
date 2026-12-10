@@ -7,6 +7,11 @@
 //
 // A day is "2026-12-10" and a time "09:30", this computer's: a reminder
 // for nine is for nine wherever its owner is.
+//
+// A subtask is a reminder that names another of its list as its parent
+// (RELATED-TO in the file); one level, as a Mac has it: what a file nests
+// deeper is shown under the topmost. A reminder's tags are its
+// CATEGORIES. The order of a list is the order of its file.
 
 import * as Cal from "../../kit/ical.mjs";
 import * as Days from "../../kit/days.mjs";
@@ -247,13 +252,13 @@ export function freshList(id, name, color, order) {
 export function freshReminder(now, more) {
     return Object.assign({
         uid: uid(now), title: "", notes: "", due: null, dueKept: null, repeat: "none", rule: "", flagged: false, priority: 0, completed: 0,
-        status: "", created: now, modified: now, url: "", extra: [], parts: [],
+        status: "", created: now, modified: now, url: "", parent: "", tags: [], extra: [], parts: [],
     }, more ?? {});
 }
 
 const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
-                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "RRULE"];
+                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "RRULE", "CATEGORIES"];
 
 export function colorOf(value) {
     return Days.colorOf(value, blue);
@@ -269,6 +274,78 @@ function dueOf(each) {
         return { date: read.date, time: read.time };
     const at = Cal.moment(each.value);
     return { date: dayOf(at), time: timeOf(at) };
+}
+
+// ---- tags ----
+
+// Tags as kept: no # before them, none empty, none twice (whatever its
+// capitals: the first spelling stays).
+export function cleanTags(names) {
+    const out = [];
+    for (const each of names) {
+        let name = String(each).trim();
+        while (name.startsWith("#"))
+            name = name.slice(1).trim();
+        if (name !== "" && !out.some(had => had.toLowerCase() === name.toLowerCase()))
+            out.push(name);
+    }
+    return out;
+}
+
+// The tags in words typed for them: "#home errands, #work".
+export function readTags(text) {
+    return cleanTags(String(text).split(/[\s,]+/));
+}
+
+export function tagText(tags) {
+    return tags.map(each => "#" + each).join(" ");
+}
+
+export function hasTag(reminder, name) {
+    const wanted = name.toLowerCase();
+    return reminder.tags.some(each => each.toLowerCase() === wanted);
+}
+
+// A title typed with tags in it ("Buy milk #errands"): the words that
+// start with # (and aren't a number: "#42") are its tags, the rest its
+// title. A title of tags alone stays as typed.
+export function takeTags(title) {
+    const words = String(title).split(/\s+/).filter(word => word !== "");
+    const isTag = (word) => word.length > 1 && word.startsWith("#") && !word.slice(1).includes("#") && !/^#[0-9]+$/.test(word);
+    const tags = words.filter(isTag);
+    const rest = words.filter(word => !isTag(word));
+    if (tags.length === 0 || rest.length === 0)
+        return { title: String(title).trim(), tags: [] };
+    return { title: rest.join(" "), tags: cleanTags(tags) };
+}
+
+// Every tag there is, by name.
+export function allTags(lists) {
+    const found = [];
+    for (const list of lists) {
+        for (const reminder of list.reminders)
+            found.push(...reminder.tags);
+    }
+    return cleanTags(found).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
+// A CATEGORIES value: its names, between the commas that aren't escaped.
+function listed(value) {
+    const out = [];
+    let piece = "";
+    for (let i = 0; i < value.length; ++i) {
+        const char = value[i];
+        if (char === "\\" && i + 1 < value.length) {
+            piece += char + value[++i];
+        } else if (char === ",") {
+            out.push(piece);
+            piece = "";
+        } else {
+            piece += char;
+        }
+    }
+    out.push(piece);
+    return out.map(each => Cal.unescape(each));
 }
 
 function todo(part, fallback) {
@@ -287,6 +364,14 @@ function todo(part, fallback) {
     const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
     const done = status === "COMPLETED" || Cal.find(part, "COMPLETED") !== null || text("PERCENT-COMPLETE").trim() === "100";
     const priority = Number(text("PRIORITY").trim());
+    // The reminder this one is under: a RELATED-TO that names a parent
+    // (said so, or of no kind). Others are kept as they came.
+    const related = part.props.find(each => each.name === "RELATED-TO" && ["", "PARENT"].includes(Cal.param(each, "RELTYPE").trim().toUpperCase())) ?? null;
+    const tags = [];
+    for (const each of part.props) {
+        if (each.name === "CATEGORIES")
+            tags.push(...listed(each.value));
+    }
     return {
         uid: text("UID") || uid(fallback),
         title: text("SUMMARY"),
@@ -306,7 +391,9 @@ function todo(part, fallback) {
         created: when("CREATED") || modified,
         modified: modified,
         url: text("URL"),
-        extra: part.props.filter(each => !todoKnown.includes(each.name)),
+        parent: related === null ? "" : Cal.unescape(related.value).trim(),
+        tags: cleanTags(tags),
+        extra: part.props.filter(each => each !== related && !todoKnown.includes(each.name)),
         parts: part.parts,
     };
 }
@@ -368,6 +455,10 @@ function written(reminder) {
         add("URL", reminder.url);
     if (reminder.flagged)
         add("X-AMBROSIA-FLAGGED", "TRUE");
+    if (reminder.tags.length > 0)
+        add("CATEGORIES", reminder.tags.map(each => Cal.escape(each)).join(","));
+    if (reminder.parent !== "")
+        add("RELATED-TO", Cal.escape(reminder.parent));
     // (A start after a changed due date would make the file wrong: it
     // goes with the date it came with.)
     const moved = reminder.dueKept !== null && reminder.dueKept !== undefined && !sameDue(reminder.dueKept.due, reminder.due);
@@ -408,6 +499,10 @@ export function sorted(lists) {
 
 // Whether a smart list would hold a reminder, were it not completed.
 function belongs(view, reminder, now) {
+    if (view === "tags")
+        return reminder.tags.length > 0;
+    if (view.startsWith("tag:"))
+        return hasTag(reminder, view.slice(4));
     switch (view) {
     case "today": return reminder.due !== null && reminder.due.date <= dayOf(now);
     case "scheduled": return reminder.due !== null;
@@ -462,27 +557,80 @@ function compare(sort) {
 }
 
 function matches(reminder, words) {
-    const where = (reminder.title + "\n" + reminder.notes).toLowerCase();
+    const where = (reminder.title + "\n" + reminder.notes + "\n" + tagText(reminder.tags)).toLowerCase();
     return words.every(word => where.includes(word));
 }
 
+// Rows as a list has them: each reminder with its subtasks under it (and
+// what is under those: one level), the rest in `sort`'s order and the
+// subtasks in it among themselves. A subtask whose parent isn't among
+// the rows stands by itself. `folded`: the keys of those whose subtasks
+// are put away.
+function nested(rows, sort, folded) {
+    const by = compare(sort);
+    const here = {};
+    for (const each of rows)
+        here[each.uid] = each;
+    const tops = [], under = {};
+    for (const each of rows) {
+        const over = topOf(each, here, "parentUid");
+        if (over === each)
+            tops.push(each);
+        else
+            (under[over.uid] = under[over.uid] ?? []).push(each);
+    }
+    const out = [];
+    for (const each of tops.sort(by)) {
+        const kids = (under[each.uid] ?? []).sort(by);
+        each.kids = kids.length;
+        each.folded = kids.length > 0 && folded.includes(each.key);
+        out.push(each);
+        if (each.folded)
+            continue;
+        for (const kid of kids) {
+            kid.parent = each.uid;
+            kid.depth = 1;
+            out.push(kid);
+        }
+    }
+    return out;
+}
+
+// The topmost of those a reminder is under, among `here` (by uid);
+// itself when it is under none there.
+function topOf(each, here, field) {
+    let at = each;
+    for (let steps = 0; steps < 16; ++steps) {
+        const over = at[field] === "" || at[field] === at.uid ? undefined : here[at[field]];
+        if (over === undefined)
+            break;
+        at = over;
+    }
+    return at;
+}
+
 // What a view lists: [{ key, title, color, rows }], a heading with no
-// title standing for none. `view` is a smart list's key or "list:" and a
-// list's id. A row is the reminder as the list shows it: { key, list,
-// uid, title, notes, due, flagged, priority, completed, late, color,
-// note, info } (the lines under its title: its notes' first, and where
-// and when: red when `late`).
+// title standing for none. `view` is a smart list's key, "list:" and a
+// list's id, "tag:" and a tag, or "tags" (whatever has one). A row is the
+// reminder as the list shows it: { key, list, uid, title, notes, due,
+// flagged, priority, completed, late, color, note, info, tags } (the
+// lines under its title: its notes' first, and where and when: red when
+// `late`, with its tags after). In a list and in All a subtask stands
+// under its parent: { parent (its uid), depth: 1 }, and the parent says
+// how many it has (kids) and whether they are put away (folded).
 // `options`: sort (manual, due, created, priority, title), showCompleted,
 // groupByTime (Today's Morning, Afternoon, Tonight), query (a search:
 // every list, under its name), keep (keys shown though completed: just
-// ticked, on their way out), hour24, shortDate.
+// ticked, on their way out), folded (keys), hour24, shortDate.
 export function sections(lists, view, now, options) {
     const opts = options ?? {};
     const keep = opts.keep ?? [];
+    const folded = opts.folded ?? [];
     const query = (opts.query ?? "").trim().toLowerCase();
     const words = query === "" ? [] : query.split(/\s+/);
     const searching = words.length > 0;
     const inList = view.startsWith("list:") ? view.slice(5) : "";
+    const tagged = !searching && (view === "tags" || view.startsWith("tag:"));
     const smartView = searching || inList !== "" ? "all" : view;
     const today = dayOf(now);
     let at = 0;
@@ -490,7 +638,7 @@ export function sections(lists, view, now, options) {
     const row = (list, reminder) => {
         const first = reminder.notes.split("\n").find(line => line.trim() !== "");
         // Elsewhere than in its own list a reminder says which it is in.
-        const where = inList === "" && smartView !== "all" ? list.name : "";
+        const where = inList === "" && smartView !== "all" && !tagged ? list.name : "";
         const round = reminder.due === null || reminder.repeat === "none" ? "" : ", ↻ " + repeatName(reminder.repeat);
         const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate) + round;
         return {
@@ -498,6 +646,7 @@ export function sections(lists, view, now, options) {
             flagged: reminder.flagged, priority: reminder.priority, completed: reminder.completed !== 0, done: reminder.completed,
             created: reminder.created, late: late(reminder, now), color: list.color,
             note: first === undefined ? "" : first.trim(), info: where !== "" && when !== "" ? where + " – " + when : where + when, at: at++,
+            tags: tagText(reminder.tags), parentUid: reminder.parent, parent: "", depth: 0, kids: 0, folded: false,
         };
     };
 
@@ -529,10 +678,10 @@ export function sections(lists, view, now, options) {
     const section = (key, title, list, color) => ({ key: key, title: title, color: color ?? "", rows: list });
     const byDue = compare("due");
 
-    if (searching)
+    if (searching || tagged)
         return perList.filter(each => each.rows.length > 0).map(each => section("list:" + each.list.id, each.list.name, each.rows.sort(compare(opts.sort)), each.list.color));
     if (inList !== "")
-        return [section("", "", rows.sort(compare(opts.sort)))];
+        return [section("", "", nested(rows, opts.sort, folded))];
 
     switch (smartView) {
     case "today": {
@@ -583,7 +732,7 @@ export function sections(lists, view, now, options) {
         return [section("", "", rows.sort(compare(opts.sort)))];
     default:
         // All: every list under its name, in its color.
-        return perList.map(each => section("list:" + each.list.id, each.list.name, each.rows.sort(compare(opts.sort)), each.list.color));
+        return perList.map(each => section("list:" + each.list.id, each.list.name, nested(each.rows, opts.sort, folded), each.list.color));
     }
 }
 
@@ -641,15 +790,20 @@ export function setCompleted(reminder, done, now) {
     touch(reminder, now);
 }
 
-// A reminder ticked: done. One that repeats stays, due the next time
-// round, and leaves a done copy of itself behind (given back).
+// A reminder ticked: done, and with it what is under it. One that
+// repeats stays, due the next time round, and leaves a done copy of
+// itself behind (given back); its subtasks stay as they are.
 export function complete(list, reminder, now) {
     const next = reminder.completed === 0 ? dueAgain(reminder.due, reminder.repeat, now) : null;
     if (next === null) {
         setCompleted(reminder, true, now);
+        for (const each of subtasks(list, reminder.uid)) {
+            if (each.completed === 0)
+                setCompleted(each, true, now);
+        }
         return null;
     }
-    const copy = Object.assign({}, reminder, { uid: uid(now), repeat: "none", rule: "", extra: reminder.extra.slice(), parts: reminder.parts.slice() });
+    const copy = Object.assign({}, reminder, { uid: uid(now), repeat: "none", rule: "", tags: reminder.tags.slice(), extra: reminder.extra.slice(), parts: reminder.parts.slice() });
     setCompleted(copy, true, now);
     insert(list, copy, reminder.uid);
     reminder.due = next;
@@ -671,13 +825,170 @@ export function remove(list, uid) {
     return index < 0 ? null : list.reminders.splice(index, 1)[0];
 }
 
+// ---- subtasks and order ----
+
+// What is under a reminder (and under those), in the list's order.
+export function subtasks(list, uid) {
+    const under = {};
+    under[uid] = true;
+    for (let grew = true; grew;) {
+        grew = false;
+        for (const each of list.reminders) {
+            if (!under[each.uid] && each.parent !== "" && under[each.parent] === true) {
+                under[each.uid] = true;
+                grew = true;
+            }
+        }
+    }
+    return list.reminders.filter(each => each.uid !== uid && under[each.uid] === true);
+}
+
+// A reminder gone with what is under it. Says how many went.
+export function removeWith(list, uid) {
+    const going = subtasks(list, uid).map(each => each.uid).concat([uid]);
+    const before = list.reminders.length;
+    list.reminders = list.reminders.filter(each => !going.includes(each.uid));
+    return before - list.reminders.length;
+}
+
+// A list's reminders put in the order they are shown: each followed by
+// what is under it.
+export function arrange(list) {
+    const here = {};
+    for (const each of list.reminders)
+        here[each.uid] = each;
+    const tops = [], under = {};
+    for (const each of list.reminders) {
+        const over = topOf(each, here, "parent");
+        if (over === each)
+            tops.push(each);
+        else
+            (under[over.uid] = under[over.uid] ?? []).push(each);
+    }
+    const out = [];
+    for (const each of tops) {
+        out.push(each);
+        for (const kid of under[each.uid] ?? [])
+            out.push(kid);
+    }
+    list.reminders = out;
+}
+
+// Whether the reminder at a place of an arranged list is under another.
+function isUnder(list, index) {
+    const each = list.reminders[index];
+    return each.parent !== "" && each.parent !== each.uid && list.reminders.some(other => other.uid === each.parent);
+}
+
+// Reminders put elsewhere, each with what is under it: into the list
+// `to.list`, under the reminder `to.parent` (none: under none) and before
+// the reminder `to.before` (none: last, or last of those under the
+// parent). Says the ids of the lists it changed; none where it can't be
+// (a reminder under itself).
+export function place(lists, keys, to, now) {
+    const target = lists.find(each => each.id === to.list);
+    if (target === undefined)
+        return [];
+    // What goes, in the order shown: `lead` for those named (not one
+    // whose parent goes too: it follows).
+    const going = [], changed = [];
+    for (const list of sorted(lists)) {
+        const named = list.reminders.filter(each => keys.includes(keyOf(list, each)));
+        if (named.length === 0)
+            continue;
+        arrange(list);
+        const moves = {};
+        for (const each of named) {
+            moves[each.uid] = moves[each.uid] ?? "lead";
+            for (const kid of subtasks(list, each.uid))
+                moves[kid.uid] = "follows";
+        }
+        for (const each of list.reminders) {
+            if (moves[each.uid] !== undefined)
+                going.push({ list: list, reminder: each, lead: moves[each.uid] === "lead" });
+        }
+        changed.push(list.id);
+    }
+    if (going.length === 0)
+        return [];
+    // One level: under a subtask is under its parent.
+    let parent = to.parent ?? "";
+    if (parent !== "") {
+        const here = {};
+        for (const each of target.reminders)
+            here[each.uid] = each;
+        if (here[parent] === undefined)
+            return [];
+        parent = topOf(here[parent], here, "parent").uid;
+        if (going.some(each => each.list === target && each.reminder.uid === parent))
+            return [];
+    }
+    for (const each of going)
+        each.list.reminders = each.list.reminders.filter(other => other !== each.reminder);
+    arrange(target);
+    let index = (to.before ?? "") === "" ? -1 : target.reminders.findIndex(each => each.uid === to.before);
+    if (index < 0 && parent !== "") {
+        index = target.reminders.findIndex(each => each.uid === parent) + 1;
+        while (index < target.reminders.length && isUnder(target, index))
+            ++index;
+    }
+    if (index < 0)
+        index = target.reminders.length;
+    for (const each of going) {
+        if (each.lead || parent !== "") {
+            if (each.reminder.parent !== parent || each.list !== target)
+                touch(each.reminder, now);
+            each.reminder.parent = parent;
+        }
+    }
+    target.reminders.splice(index, 0, ...going.map(each => each.reminder));
+    if (!changed.includes(target.id))
+        changed.push(target.id);
+    return changed;
+}
+
+// A subtask taken out from under its parent: it stands after the parent
+// and what is left under it. False where it was under none.
+export function outdent(list, uid, now) {
+    arrange(list);
+    const index = list.reminders.findIndex(each => each.uid === uid);
+    if (index < 0 || !isUnder(list, index))
+        return false;
+    const [reminder] = list.reminders.splice(index, 1);
+    let end = index;
+    while (end < list.reminders.length && isUnder(list, end) && list.reminders[end].parent !== uid)
+        ++end;
+    reminder.parent = "";
+    touch(reminder, now);
+    list.reminders.splice(end, 0, reminder);
+    return true;
+}
+
+// A tag taken off every reminder that has it. Says the lists changed.
+export function dropTag(lists, name, now) {
+    const changed = [];
+    for (const list of lists) {
+        for (const reminder of list.reminders) {
+            if (!hasTag(reminder, name))
+                continue;
+            reminder.tags = reminder.tags.filter(each => each.toLowerCase() !== name.toLowerCase());
+            touch(reminder, now);
+            if (!changed.includes(list.id))
+                changed.push(list.id);
+        }
+    }
+    return changed;
+}
+
 // What a new reminder made in a view starts with: Today's and
-// Scheduled's are due today, Flagged's flagged.
+// Scheduled's are due today, Flagged's flagged, a tag's has the tag.
 export function startFor(view, now) {
     if (view === "today" || view === "scheduled")
         return { due: { date: dayOf(now), time: "" } };
     if (view === "flagged")
         return { flagged: true };
+    if (view.startsWith("tag:"))
+        return { tags: [view.slice(4)] };
     return {};
 }
 

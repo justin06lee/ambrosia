@@ -4,6 +4,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QDate>
 #include <QGuiApplication>
 #include <QLocale>
@@ -64,6 +65,16 @@ QString App::shortDate(const QString &day) const
 {
     const QDate date = QDate::fromString(day, Qt::ISODate);
     return date.isValid() ? QLocale().toString(date, QLocale::ShortFormat) : day;
+}
+
+void App::copyText(const QString &text)
+{
+    QGuiApplication::clipboard()->setText(text);
+}
+
+QString App::clipboardText() const
+{
+    return QGuiApplication::clipboard()->text();
 }
 
 void App::decorate(QQuickWindow *window, int radius)

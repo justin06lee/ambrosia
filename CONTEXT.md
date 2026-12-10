@@ -1858,7 +1858,25 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `todayNotify`/`todayAt` straight from the Prefs file
     (`~/.config/ambrosia/reminders.conf`, INI, group `reminders`). To
     try it: a list file with a DUE two minutes on, then
-    `ambrosia-reminders --watch` in the session. Since round 134 a
+    `ambrosia-reminders --watch` in the session. **Since round 139**:
+    several are chosen (`picked`, the keys; `chosen` stays the one the
+    keys and the card go from, and setting it alone leaves it alone
+    chosen; `targets` is `picked` in the order shown; what the menus
+    do, they do to `targets` in one `change`). A **subtask** names its
+    parent (`parent`, RELATED-TO; one level: what a file nests deeper
+    shows under the topmost, and `place` puts under a subtask's
+    parent); `sections` nests only in a list and in All (`window.tree`),
+    elsewhere each stands by itself; `folded` (keys, kept in the
+    window's settings) puts a parent's away. The list's order is the
+    file's: `Logic.place(lists, keys, { list, parent, before })` is
+    every move (a drop, Indent, another list), `arrange` first puts a
+    file in the order shown. **Tags** are CATEGORIES (`tags`, no #,
+    told apart whatever their capitals); a view is `tag:NAME` or
+    `tags`. The drag is all in `ListPane` (`startDrag` … `endDrag`):
+    the rows are made again by the drop, so nothing runs in the pressed
+    row after it; no drag starts while a title is typed (ending that
+    makes the rows again and the press is lost), and the files aren't
+    read while one is on (`window.dragging`). Since round 134 a
     reminder **repeats** (`repeat`: none, daily, weekdays, weekends,
     weekly, biweekly, monthly, quarterly, halfyearly, yearly, or
     custom for an RRULE that is more; `rule` keeps the RRULE as it

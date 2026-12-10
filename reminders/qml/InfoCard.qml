@@ -5,8 +5,9 @@ import Reminders
 import "reminders.mjs" as Logic
 
 // What else there is to a reminder, on a card beside its row (from the
-// row's info button, or File ▸ Show Info): its title and notes, its flag,
-// the day and the time it is due, its priority and its list. Each change
+// row's info button, or File ▸ Show Info): its title and notes, its tags
+// (words, a # before each or not), its flag, the day and the time it is
+// due, its priority and its list. Each change
 // is made as it is set; the words when the keys leave their field. A
 // click anywhere else, or Escape, puts the card away. (Ours, in a Mac's
 // manner: a Mac's own card could not be looked at.)
@@ -51,17 +52,28 @@ Item {
         const there = key === "" ? null : window.find(key);
         titleField.text = there?.reminder.title ?? "";
         notesField.text = there?.reminder.notes ?? "";
+        tagsField.text = Logic.tagText(there?.reminder.tags ?? []);
+    }
+    // The keys to the tags (Edit ▸ Tags ▸ Add Tag…).
+    function toTags() {
+        if (visible) {
+            tagsField.forceActiveFocus();
+            tagsField.cursorPosition = tagsField.text.length;
+        }
     }
     // The words typed are the reminder's (a title can't be none).
     function commit() {
         const there = filled === "" ? null : window.find(filled);
         if (there === null)
             return;
-        const title = titleField.text.trim(), notes = notesField.text.trim();
-        if (title !== "" && (title !== there.reminder.title || notes !== there.reminder.notes)) {
+        const title = titleField.text.trim(), notes = notesField.text.trim(), tags = Logic.readTags(tagsField.text);
+        const had = there.reminder.tags;
+        const sameTags = tags.length === had.length && tags.every((each, index) => each === had[index]);
+        if (title !== "" && (title !== there.reminder.title || notes !== there.reminder.notes || !sameTags)) {
             window.alter(filled, (reminder) => {
                 reminder.title = title;
                 reminder.notes = notes;
+                reminder.tags = tags;
             });
         }
     }
@@ -82,7 +94,7 @@ Item {
         // Changed from elsewhere (Undo, another program): shown as it is
         // now, unless being typed.
         function onRevisionChanged() {
-            if (card.visible && !titleField.activeFocus && !notesField.activeFocus)
+            if (card.visible && !titleField.activeFocus && !notesField.activeFocus && !tagsField.activeFocus)
                 card.fill();
         }
     }
@@ -227,6 +239,37 @@ Item {
                 Label {
                     visible: notesField.text === ""
                     text: "Notes"
+                    font.pixelSize: 12
+                    color: Look.faint
+                }
+            }
+            TextInput {
+                id: tagsField
+                width: parent.width
+                height: 18
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: Look.tag
+                selectionColor: Look.selection
+                selectedTextColor: Look.text
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Tags"
+                function done() {
+                    focus = false;
+                    box.forceActiveFocus();
+                }
+                Keys.onReturnPressed: done()
+                Keys.onEnterPressed: done()
+                onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                Label {
+                    visible: tagsField.text === ""
+                    height: parent.height
+                    verticalAlignment: Text.AlignVCenter
+                    text: "Add Tags"
                     font.pixelSize: 12
                     color: Look.faint
                 }
