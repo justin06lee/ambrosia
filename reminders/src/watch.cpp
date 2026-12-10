@@ -92,9 +92,15 @@ void Watcher::check()
         m_state.setValue(QStringLiteral("last"), now);
         m_state.sync();
     }
+    const QJSValue today = ask(QStringLiteral("badge"), {read, double(now)});
+    if (today.isNumber())
+        badge(today.toInt());
     const QJSValue next = ask(QStringLiteral("next"), {read, double(now), hour});
     const double when = next.isNumber() ? next.toNumber() : 0;
-    const int wait = !told ? 20000 : when > 0 ? int(qBound(1000.0, when - double(now) + 500, double(longest))) : longest;
+    int wait = !told ? 20000 : when > 0 ? int(qBound(1000.0, when - double(now) + 500, double(longest))) : longest;
+    // (When the day turns, tomorrow's are today's: the count changes.)
+    const qint64 midnight = QDateTime::currentDateTime().date().addDays(1).startOfDay().toMSecsSinceEpoch();
+    wait = int(qMin(qint64(wait), qMax(qint64(1000), midnight - now + 1000)));
     m_timer.start(wait);
 }
 
@@ -111,6 +117,17 @@ uint Watcher::notify(const QString &title, const QString &body)
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;
     return reply.arguments().constFirst().toUInt();
+}
+
+void Watcher::badge(int count)
+{
+    // (Said each time, not only when it changes: a shell started after
+    // this hears it at the next look.)
+    QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/org/ambrosia/reminders/watch"), QStringLiteral("com.canonical.Unity.LauncherEntry"),
+                                                     QStringLiteral("Update"));
+    const QVariantMap said{{QStringLiteral("count"), qlonglong(count)}, {QStringLiteral("count-visible"), count > 0}};
+    signal << QStringLiteral("application://org.ambrosia.reminders.desktop") << said;
+    QDBusConnection::sessionBus().send(signal);
 }
 
 void Watcher::acted(uint id, const QString &action)

@@ -17,7 +17,10 @@
 // a plain script engine). It reads the lists when one changes and when
 // the next reminder is due (and every ten minutes at least: a clock set,
 // a computer woken). What was told of is known by one moment kept from
-// run to run: everything due up to it has been.
+// run to run: everything due up to it has been. It also says how many
+// reminders Today holds, for the Dock to show on Reminders' icon (the
+// Unity launcher's signal, which the shell's Badges.qml hears), at each
+// look and when the day turns.
 class Watcher : public QObject
 {
     Q_OBJECT
@@ -38,6 +41,8 @@ private:
     // When a day's reminders are told of ("09:00"); none: they aren't.
     QString dayTime() const;
     uint notify(const QString &title, const QString &body);
+    // The count on Reminders' icon in the Dock.
+    void badge(int count);
 
     Store m_store;
     QJSEngine m_engine;

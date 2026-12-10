@@ -413,13 +413,22 @@ Window {
         } else {
             keep = keep.filter(each => each !== key);
         }
-        change([at.list.id], () => Logic.setCompleted(at.reminder, done, Date.now()));
+        // (One that repeats stays, due the next time round.)
+        change([at.list.id], () => done ? Logic.complete(at.list, at.reminder, Date.now()) : Logic.setCompleted(at.reminder, false, Date.now()));
     }
     function postpone(to) {
         alter(chosen, (reminder) => reminder.due = Logic.postponed(reminder.due, to, Date.now()));
     }
     function setDue(key, due) {
-        alter(key, (reminder) => reminder.due = due);
+        alter(key, (reminder) => {
+            reminder.due = due;
+            // (With no day there is nothing to come round.)
+            if (due === null)
+                Logic.setRepeat(reminder, "none");
+        });
+    }
+    function setRepeat(key, value) {
+        alter(key, (reminder) => Logic.setRepeat(reminder, value));
     }
     function overdueToToday() {
         const late = lists.filter(list => list.reminders.some(each => Logic.late(each, now) && each.due.date < Logic.dayOf(now)));
