@@ -350,3 +350,16 @@ test("a document's properties: read from Cocoa's \\info, written as Cocoa writes
     expect(Rtf.parse(sample("cocoa-plain")).info).toBeUndefined();
     expect(Rtf.write(Rtf.parse(sample("cocoa-plain")))).not.toContain("\\info");
 });
+
+test("Prevent Editing and the view's zoom are kept as Cocoa keeps them", () => {
+    const model = Rtf.parse("{\\rtf1\\ansi\\readonlydoc1{\\fonttbl\\f0\\fswiss Helvetica;}\\vieww9000\\viewh8400\\viewkind0\\viewscale200\n\\f0\\fs24 Held}", () => null);
+    expect(model.readOnly).toBe(true);
+    expect(model.zoom).toBe(200);
+    const again = Rtf.parse(Rtf.write(model), () => null);
+    expect(again.readOnly).toBe(true);
+    expect(again.zoom).toBe(200);
+    // (An editable document at actual size says neither.)
+    const plain = Rtf.write(Rtf.parse("{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\f0\\fs24 Free}", () => null));
+    expect(plain).not.toContain("readonlydoc");
+    expect(plain).not.toContain("viewscale");
+});

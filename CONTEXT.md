@@ -1390,6 +1390,22 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    TextEdit's view (round 125): everything in the Flickable is on
+    one Item (`sheet`) scaled by `win.zoom` from its top left; what
+    measures in the view (reveal, SelectionShape's and Spelling's
+    viewTop/viewBottom, the ruler's origin and marks, the popup's
+    place) divides or multiplies by it; a popup must not be parented
+    into the sheet (it would scale). `zoomTo` is where an animated
+    zoom is going: rows and sizes that shouldn't flicker use it.
+    **QQuickTextEdit::setReadOnly moves the cursor to the end**
+    (`moveCursor(End)` in Qt's own code): put selection and scroll
+    back after toggling. **`reveal` before the window has a size
+    scrolled the view down** (flick.height negative): it now returns
+    while there is no view. `Editor.readOnly` is off while `filling`
+    (setModel builds through the guarded methods). The dark-paper
+    flag is `Look.paperDark`; `Look.dark` stays the window's. zsh
+    doesn't split `$g` into arguments: pass a window's geometry to
+    `nvshot.sh` as literal numbers (a hung screenshot otherwise).
     TextEdit's menus (round 123): what AppKit's text actions do is
     asked of an NSTextView in no window
     (`~/.cache/amb-measure/tvact.swift [--text T|--rtf F] --sel A N
@@ -1424,8 +1440,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
     frames (y from the content's top: add the 32 of the title bar for
     a window's own y), fonts and control sizes, and any menu with its
     keys. TextEdit's `Edit` nib is its whole menu bar (ours still
-    lacks: Spacing…, List…, Styles…, Prevent Editing, Page Setup…,
-    the View menu's zoom and "Use Dark Background for Windows",
+    lacks: Spacing…, List…, Styles…, Page Setup…,
     Speech, Show Spelling and Grammar, Substitutions' panel); `Preferences` gave TextEdit's Settings (the
     first tab's measured rows equal the nib's y + 32 to half a point;
     what is in the box is small controls, 11 pt); `DocumentProperties`

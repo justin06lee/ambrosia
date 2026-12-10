@@ -31,6 +31,9 @@ QtObject {
     property alias smartRichOnly: saved.smartRichOnly
     // A new document's window shows it in pages (Format ▸ Wrap to Page).
     property alias wrapToPage: saved.wrapToPage
+    // View ▸ Use Dark Background for Windows: in Dark the text is on dark
+    // paper (a Mac's own first setting); off, on white.
+    property alias darkBackground: saved.darkBackground
     property alias rtfAsCode: saved.rtfAsCode
     property alias htmlAsCode: saved.htmlAsCode
     property alias addTxt: saved.addTxt
@@ -127,6 +130,7 @@ QtObject {
         property string author: ""
         property string company: ""
         property string copyright: ""
+        property bool darkBackground: true
     }
     property FontMetrics plainFirst: FontMetrics { font.family: Theme.monoFont; font.pointSize: 11 }
     property FontMetrics plainNow: FontMetrics { font.family: prefs.plainFont; font.pointSize: prefs.plainSize }

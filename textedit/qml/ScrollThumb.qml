@@ -7,13 +7,14 @@ import Ambrosia
 Controls.ScrollBar {
     id: bar
 
+    property color ink: Theme.color.label.tertiary
     policy: Controls.ScrollBar.AsNeeded
     padding: 3
     contentItem: Rectangle {
         implicitWidth: Theme.size.scrollbar.thin
         implicitHeight: Theme.size.scrollbar.thin
         radius: Math.min(width, height) / 2
-        color: Theme.color.label.tertiary
+        color: bar.ink
         // Nothing to scroll, no thumb (the pointer over it would show one).
         opacity: bar.active && bar.size < 1 ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
