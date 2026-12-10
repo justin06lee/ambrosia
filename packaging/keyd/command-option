@@ -9,3 +9,7 @@ up = C-A-up
 down = C-A-down
 left = C-A-left
 right = C-A-right
+# ⌥⌘[ ⌥⌘] are the app's (TextEdit: Kern's Tighten and Loosen), not ⌘'s
+# back and forward.
+leftbrace = C-A-leftbrace
+rightbrace = C-A-rightbrace

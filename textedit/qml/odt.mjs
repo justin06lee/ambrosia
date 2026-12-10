@@ -86,7 +86,7 @@ const alignments = { start: "left", left: "left", center: "center", end: "right"
 // What a document that says nothing looks like.
 const runDefaults = { family: "Times New Roman", size: 12, bold: false, italic: false, underline: false, strike: false,
                       color: "", background: "", script: "" };
-const paraDefaults = { align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [] };
+const paraDefaults = { align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], fromStart: true };
 
 // How far in a list's text stands for each of its levels, as the Editor
 // lays lists out: where a paragraph that goes on under an item stands.
@@ -158,10 +158,30 @@ function textProps(node, fonts) {
         out.background = colorOf(a["fo:background-color"]);
     const position = a["style:text-position"];
     if (position !== undefined) {
-        const first = position.trim().split(/\s+/)[0];
-        const share = parseFloat(first);
-        out.script = first === "super" || share > 0 ? "super" : first === "sub" || share < 0 ? "sub" : "";
+        // Raised or lowered and made smaller is super- or subscript;
+        // at its own size, only its baseline is moved (by a share of
+        // its size, or by a measure as Cocoa writes one).
+        const words = position.trim().split(/\s+/), first = words[0];
+        const share = parseFloat(first), measure = /%$/.test(first) ? undefined : length(first);
+        out.script = "";
+        out.rise = 0;
+        out.lift = 0;
+        if (first === "super" || first === "sub")
+            out.script = first;
+        else if (measure !== undefined)
+            out.rise = measure;
+        else if (parseFloat(words[1] ?? "") === 100)
+            out.lift = (share || 0) / 100;
+        else
+            out.script = share > 0 ? "super" : share < 0 ? "sub" : "";
     }
+    // The room between letters: none said outright is no kerning at all,
+    // as Cocoa reads it.
+    const apart = a["fo:letter-spacing"];
+    if (apart !== undefined)
+        out.kern = apart === "normal" ? undefined : length(apart);
+    if (a["style:text-outline"] !== undefined)
+        out.outline = a["style:text-outline"] === "true";
     if (a["text:display"] !== undefined)
         out.hidden = a["text:display"] === "none";
     return out;
@@ -178,6 +198,16 @@ function paraProps(node) {
         out.align = alignments[a["fo:text-align"]];
     if (a["style:contextual-spacing"] !== undefined)
         out.tight = a["style:contextual-spacing"] === "true";
+    if (a["fo:break-before"] !== undefined)
+        out.pageBefore = a["fo:break-before"] === "page";
+    if (a["style:writing-mode"] !== undefined)
+        out.rtl = a["style:writing-mode"] === "rl-tb" || a["style:writing-mode"] === "rl";
+    // (Where it is said from the line's start or end, the direction
+    // settles which side: the reader does.)
+    if (a["fo:text-align"] === "start" || a["fo:text-align"] === "end")
+        out.fromStart = a["fo:text-align"] === "start";
+    else if (a["fo:text-align"] !== undefined)
+        out.fromStart = null;
     const all = length(a["fo:margin"]);
     const left = length(a["fo:margin-left"]) ?? all, right = length(a["fo:margin-right"]) ?? all;
     const before = length(a["fo:margin-top"]) ?? all, after = length(a["fo:margin-bottom"]) ?? all;
@@ -394,13 +424,24 @@ export function parse(parts) {
             over(out, one.run);
         return out;
     };
-    const shaped = (props) => ({ family: props.family, size: props.size, bold: props.bold, italic: props.italic,
-                                 underline: props.underline, strike: props.strike, color: props.color,
-                                 background: props.background, script: props.script });
+    const shaped = (props) => {
+        const out = { family: props.family, size: props.size, bold: props.bold, italic: props.italic,
+                      underline: props.underline, strike: props.strike, color: props.color,
+                      background: props.background, script: props.script };
+        const rise = props.rise || (props.lift ? Math.round(props.lift * props.size * 2) / 2 : 0);
+        if (rise)
+            out.rise = rise;
+        if (props.kern !== undefined)
+            out.kern = hundredth(props.kern);
+        if (props.outline)
+            out.outline = true;
+        return out;
+    };
     const alike = (run, format, link) => !run.attachment && (run.link ?? "") === link && run.family === format.family
         && run.size === format.size && run.bold === format.bold && run.italic === format.italic && run.underline === format.underline
         && run.strike === format.strike && run.color === format.color && run.background === format.background
-        && run.script === format.script;
+        && run.script === format.script && (run.rise ?? 0) === (format.rise ?? 0) && run.kern === format.kern
+        && !!run.outline === !!format.outline;
 
     const paragraphs = [];
     // The footnotes and endnotes: after everything else.
@@ -432,10 +473,19 @@ export function parse(parts) {
         const tabs = list ? [] : para.tabs.map(tab => hundredth(tabsFromIndent ? tab + para.left : tab)).filter(tab => tab > 0).sort((x, y) => x - y);
         // (A list sets its items' indents itself, as rtf.mjs has it.)
         // (`style` and `tight` for closeUp, which takes them off again.)
-        const fresh = () => ({ align: para.align, left: list ? 0 : hundredth(para.left + under), first: list ? 0 : para.first, right: para.right,
-                               before: para.before, after: para.after, spacing: para.spacing, tabs: tabs.slice(),
-                               list: list ? Object.assign({}, list) : null, runs: [], style: base.style, tight: para.tight === true });
+        const rtl = para.rtl === true;
+        const align = !rtl || para.fromStart == null ? para.align : para.fromStart ? "right" : "left";
+        const fresh = () => {
+            const out = { align, left: list ? 0 : hundredth(para.left + under), first: list ? 0 : para.first, right: para.right,
+                          before: para.before, after: para.after, spacing: para.spacing, tabs: tabs.slice(),
+                          list: list ? Object.assign({}, list) : null, runs: [], style: base.style, tight: para.tight === true };
+            if (rtl)
+                out.direction = "rtl";
+            return out;
+        };
         const now = fresh();
+        if (para.pageBefore === true && !list)
+            now.page = true;
         // What a text box or a shape anchored here says: after it.
         const later = [];
         // Spaces one after another count as one, and none begins a
@@ -888,8 +938,16 @@ export function write(model) {
             out += ` fo:color="${run.color}"`;
         if (run.background)
             out += ` fo:background-color="${run.background}"`;
+        // (Its baseline moved: by a share of its size, which is what the
+        // standard has; super- and subscript as LibreOffice writes them.)
         if (run.script)
             out += ` style:text-position="${run.script === "super" ? "super" : "sub"} 58%"`;
+        else if (run.rise)
+            out += ` style:text-position="${Math.round(run.rise / (run.size || 12) * 100)}% 100%"`;
+        if (typeof run.kern === "number")
+            out += ` fo:letter-spacing="${pointsOf(run.kern)}"` + (run.kern === 0 ? " style:letter-kerning=\"false\"" : "");
+        if (run.outline)
+            out += " style:text-outline=\"true\"";
         return `<style:text-properties ${out}/>`;
     };
 
@@ -976,9 +1034,16 @@ export function write(model) {
             pr += ` fo:margin-top="${inches(paragraph.before)}"`;
         if (paragraph.after)
             pr += ` fo:margin-bottom="${inches(paragraph.after)}"`;
-        const align = { center: "center", right: "end", justify: "justify" }[paragraph.align];
+        // (Right to left: the line's start is then its right.)
+        const rtl = paragraph.direction === "rtl";
+        const align = rtl ? { left: "end", center: "center", justify: "justify" }[paragraph.align]
+                          : { center: "center", right: "end", justify: "justify" }[paragraph.align];
         if (align)
             pr += ` fo:text-align="${align}"`;
+        if (rtl)
+            pr += " style:writing-mode=\"rl-tb\"";
+        if (paragraph.page && !paragraph.cell && !paragraph.list)
+            pr += " fo:break-before=\"page\"";
         if (paragraph.spacing && paragraph.spacing !== 1)
             pr += ` fo:line-height="${Math.round(paragraph.spacing * 100)}%"`;
         // (Tab stops from the text's edge: the settings part says so.)

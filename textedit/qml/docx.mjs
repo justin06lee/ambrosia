@@ -216,6 +216,12 @@ function runProps(rPr, theme) {
         case "w:highlight": out.highlight = highlights[value] ?? ""; break;
         case "w:shd": out.shade = colorOf(c.a["w:fill"]); break;
         case "w:vertAlign": out.script = value === "superscript" ? "super" : value === "subscript" ? "sub" : ""; break;
+        // (As Cocoa reads them: the room between letters in twentieths
+        // of a point, none said outright being no kerning at all; a
+        // baseline moved, in half points.)
+        case "w:spacing": out.kern = (Number(value) || 0) / 20; break;
+        case "w:position": out.rise = (Number(value) || 0) / 2; break;
+        case "w:outline": out.outline = isOn(c); break;
         case "w:vanish": out.hidden = isOn(c); break;
         }
     }
@@ -232,6 +238,8 @@ function paraProps(pPr) {
         switch (c.n) {
         case "w:pStyle": out.style = a["w:val"]; break;
         case "w:contextualSpacing": out.tight = isOn(c); break;
+        case "w:pageBreakBefore": out.pageBefore = isOn(c); break;
+        case "w:bidi": out.rtl = isOn(c); break;
         case "w:jc":
             if (alignments[a["w:val"]])
                 out.align = alignments[a["w:val"]];
@@ -408,13 +416,25 @@ export function parse(parts) {
         }
         return Object.assign(out, direct);
     };
-    const shaped = (props) => ({ family: props.family, size: props.size, bold: props.bold, italic: props.italic,
-                                 underline: props.underline, strike: props.strike, color: props.color,
-                                 background: props.highlight || props.shade || "", script: props.script });
+    const shaped = (props) => {
+        const out = { family: props.family, size: props.size, bold: props.bold, italic: props.italic,
+                      underline: props.underline, strike: props.strike, color: props.color,
+                      background: props.highlight || props.shade || "", script: props.script };
+        if (props.rise)
+            out.rise = props.rise;
+        if (props.kern !== undefined)
+            out.kern = props.kern;
+        if (props.outline)
+            out.outline = true;
+        return out;
+    };
     const alike = (run, format, link) => !run.attachment && (run.link ?? "") === link && run.family === format.family
         && run.size === format.size && run.bold === format.bold && run.italic === format.italic && run.underline === format.underline
         && run.strike === format.strike && run.color === format.color && run.background === format.background
-        && run.script === format.script;
+        && run.script === format.script && (run.rise ?? 0) === (format.rise ?? 0) && run.kern === format.kern
+        && !!run.outline === !!format.outline;
+    // A page break was read: the paragraph that ends next begins a page.
+    let broke = false;
 
     // The lists: each one's levels, as the numbering part sets them out.
     const lists = {};
@@ -504,11 +524,21 @@ export function parse(parts) {
         }
         // (A list sets its items' indents itself, as rtf.mjs has it.)
         // (`style` and `tight` for closeUp, which takes them off again.)
-        const fresh = () => ({ align: para.align, left: list ? 0 : para.left, first: list ? 0 : para.first, right: para.right,
-                               before: para.before, after: para.after, spacing: para.spacing, tabs: list ? [] : para.tabs.slice(),
-                               list: list ? Object.assign({}, list) : null, runs: [],
-                               style: direct.style ?? styles.usual.paragraph ?? "", tight: para.tight === true });
+        // (Right to left: Word's left and right are then the line's
+        // start and end.)
+        const align = para.rtl === true ? ({ left: "right", right: "left" }[para.align] ?? para.align) : para.align;
+        const fresh = () => {
+            const out = { align, left: list ? 0 : para.left, first: list ? 0 : para.first, right: para.right,
+                          before: para.before, after: para.after, spacing: para.spacing, tabs: list ? [] : para.tabs.slice(),
+                          list: list ? Object.assign({}, list) : null, runs: [],
+                          style: direct.style ?? styles.usual.paragraph ?? "", tight: para.tight === true };
+            if (para.rtl === true)
+                out.direction = "rtl";
+            return out;
+        };
         let now = fresh(), made = 0;
+        if (para.pageBefore === true)
+            broke = true;
         // What a text box or a shape anchored here says: after it.
         const later = [];
         const boxes = (node) => {
@@ -528,6 +558,9 @@ export function parse(parts) {
             // An empty paragraph's run is its mark's: what will be typed.
             if (now.runs.length === 0)
                 now.runs.push(Object.assign({ text: "" }, shaped(runFormat(base.run, child(pPr, "w:rPr"), false))));
+            if (broke)
+                now.page = true;
+            broke = false;
             into.push(now);
             made += 1;
             now = fresh();
@@ -592,11 +625,15 @@ export function parse(parts) {
                     case "w:t": say(c.t); break;
                     case "w:tab": case "w:ptab": say("\t"); break;
                     case "w:br":
-                        // A new page or column is a new paragraph, as an
-                        // RTF's \page is; a line's end stays in it.
+                        // A new page or column is a new paragraph that
+                        // begins a page, as an RTF's \page is; a line's
+                        // end stays in it.
                         if (c.a["w:type"] === "page" || c.a["w:type"] === "column") {
-                            if (!fields.some(f => !f.result))
-                                end();
+                            if (!fields.some(f => !f.result)) {
+                                if (now.runs.length > 0)
+                                    end();
+                                broke = true;
+                            }
                         } else {
                             say("\u2028");
                         }
@@ -926,8 +963,14 @@ export function write(model) {
             out += "<w:i/><w:iCs/>";
         if (run.strike)
             out += "<w:strike/>";
+        if (run.outline)
+            out += "<w:outline/>";
         if (run.color)
             out += `<w:color w:val="${hexOf(run.color)}"/>`;
+        if (typeof run.kern === "number")
+            out += `<w:spacing w:val="${Math.round(run.kern * 20)}"/>`;
+        if (run.rise)
+            out += `<w:position w:val="${Math.round(run.rise * 2)}"/>`;
         out += `<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`;
         if (run.underline)
             out += "<w:u w:val=\"single\"/>";
@@ -985,6 +1028,9 @@ export function write(model) {
             pr += `<w:numPr><w:ilvl w:val="${paragraph.list.level}"/><w:numId w:val="${listIndex(paragraph.list.id) + 1}"/></w:numPr>`;
         else if ((paragraph.tabs ?? []).length > 0)
             pr += "<w:tabs>" + paragraph.tabs.map(tab => `<w:tab w:val="left" w:pos="${twips(tab)}"/>`).join("") + "</w:tabs>";
+        const rtl = paragraph.direction === "rtl";
+        if (rtl)
+            pr += "<w:bidi/>";
         pr += `<w:spacing w:before="${twips(paragraph.before)}" w:after="${twips(paragraph.after)}" w:line="${Math.round((paragraph.spacing || 1) * 240)}" w:lineRule="auto"/>`;
         if (!paragraph.list && (paragraph.left || paragraph.right || paragraph.first)) {
             pr += `<w:ind w:left="${twips(paragraph.left)}" w:right="${twips(paragraph.right)}"`
@@ -992,10 +1038,12 @@ export function write(model) {
         } else if (paragraph.list && paragraph.right) {
             pr += `<w:ind w:right="${twips(paragraph.right)}"/>`;
         }
-        const align = { center: "center", right: "right", justify: "both" }[paragraph.align];
+        const align = rtl ? { left: "right", center: "center", justify: "both" }[paragraph.align]
+                          : { center: "center", right: "right", justify: "both" }[paragraph.align];
         if (align)
             pr += `<w:jc w:val="${align}"/>`;
-        let body = "";
+        // (A page break, as Cocoa writes one: a break in a run.)
+        let body = paragraph.page && !paragraph.cell ? "<w:r><w:br w:type=\"page\"/></w:r>" : "";
         const said = paragraph.runs.filter(run => run.text !== "" && (!run.attachment || isPicture(run.attachment)));
         // An empty paragraph's look is its mark's.
         if (said.length === 0)
