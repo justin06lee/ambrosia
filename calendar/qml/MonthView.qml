@@ -1,0 +1,285 @@
+import QtQuick
+import Ambrosia
+import Calendar
+import "calendar.mjs" as Logic
+
+// A month: the weekdays' names over six weeks of days (Look.qml has the
+// measures). An event that lasts whole days, or more than one, is a bar
+// across its days; one with a time is a dot, its title and its time. A
+// click chooses one, two open its card, and it is dragged to another day;
+// two clicks on a day make an event of that day. A day with more than
+// fit says how many more: a click shows the day.
+Item {
+    id: month
+
+    required property var window
+    readonly property bool front: window.looksActive
+    readonly property var weeks: window.weeks
+    readonly property string prefix: window.day.slice(0, 7)
+    readonly property real gridTop: Look.monthHead + 1
+    readonly property real rowHeight: (height - gridTop) / 6
+    // How many events a day has room for.
+    readonly property int rows: Math.max(1, Math.floor((rowHeight - Look.monthEventsTop - 1) / Look.monthPitch))
+    // Every week's bars and lines, and its "more".
+    readonly property var items: {
+        const out = [];
+        if (!visible)
+            return out;
+        weeks.forEach((days, week) => {
+            const laid = Logic.weekLayout(days, window.events, rows);
+            for (const item of laid.items)
+                out.push(Object.assign({ week: week, more: 0 }, item));
+            laid.more.forEach((count, column) => {
+                if (count > 0)
+                    out.push({ week: week, more: count, column: column, span: 1, slot: rows - 1, bar: false, day: days[column], shown: null });
+            });
+        });
+        return out;
+    }
+    // An event being dragged, the day it was taken from and the day it
+    // is over.
+    property string dragging: ""
+    property string dragFrom: ""
+    property string dragTo: ""
+
+    function columnX(column) {
+        return Math.round(column * width / 7);
+    }
+    function rowY(row) {
+        return Math.round(gridTop + row * rowHeight);
+    }
+    function dayAt(x, y) {
+        const column = Math.max(0, Math.min(6, Math.floor(x / (width / 7))));
+        const row = Math.max(0, Math.min(5, Math.floor((y - gridTop) / rowHeight)));
+        return weeks[row][column];
+    }
+    function itemRect(item) {
+        const x = columnX(item.column), right = columnX(item.column + item.span);
+        return Qt.rect(x + 1, rowY(item.week) + Look.monthEventsTop + item.slot * Look.monthPitch, right - x - 2, Look.monthEvent);
+    }
+    // Where an event stands (its first piece), or null.
+    function rectOf(key) {
+        const item = items.find(each => each.shown !== null && each.shown.key === key);
+        return item === undefined ? null : itemRect(item);
+    }
+
+    // The weekdays' names, each ending short of its column's right.
+    Repeater {
+        model: 7
+        Label {
+            required property int index
+            readonly property int weekday: (month.window.firstWeekday + index) % 7
+            x: month.columnX(index + 1) - Look.monthNameEnd - width
+            y: Look.monthNameBase - baselineOffset
+            text: Logic.weekdays[weekday].slice(0, 3)
+            font.pixelSize: 13
+            color: weekday === 0 || weekday === 6 ? Look.weekend : Look.text
+        }
+    }
+
+    // The days.
+    Repeater {
+        model: 42
+        Rectangle {
+            id: cell
+            required property int index
+            readonly property int row: Math.floor(index / 7)
+            readonly property int column: index % 7
+            readonly property string day: month.weeks[row][column]
+            readonly property int weekday: (month.window.firstWeekday + column) % 7
+            readonly property bool weekend: weekday === 0 || weekday === 6
+            readonly property bool here: day.startsWith(month.prefix)
+            readonly property bool today: day === month.window.today
+            x: month.columnX(column)
+            y: month.rowY(row)
+            width: month.columnX(column + 1) - x
+            height: month.rowY(row + 1) - y
+            color: weekend ? Look.cellWeekend : Look.cell
+            Accessible.role: Accessible.Cell
+            Accessible.name: day
+
+            Rectangle {
+                visible: cell.today
+                x: parent.width - Look.todayDiscEnd - width
+                y: Look.todayDiscTop
+                width: Math.max(Look.todayDisc, number.width + 12)
+                height: Look.todayDisc
+                radius: height / 2
+                color: month.front ? Look.red : Look.todayOff
+            }
+            Label {
+                id: number
+                // (Today's stands in the middle of its disc.)
+                x: cell.today ? parent.width - Look.todayDiscEnd - Math.max(Look.todayDisc, width + 12) / 2 - width / 2 : parent.width - Look.dayNumberEnd - width
+                y: Look.dayNumberTop
+                text: (cell.day.endsWith("-01") ? Logic.months[Number(cell.day.slice(5, 7)) - 1].slice(0, 3) + " " : "") + Number(cell.day.slice(8))
+                font.pixelSize: Look.dayNumberSize
+                font.weight: cell.today ? 600 : 400
+                color: cell.today ? Look.todayInk : !cell.here ? Look.otherMonth : cell.weekend ? Look.weekend : Look.text
+            }
+        }
+    }
+    // The lines between them, and the rule under the names.
+    Repeater {
+        model: 6
+        Rectangle {
+            required property int index
+            x: month.columnX(index + 1)
+            y: month.gridTop
+            width: 1
+            height: month.height - y
+            color: Look.line
+        }
+    }
+    Repeater {
+        model: 5
+        Rectangle {
+            required property int index
+            y: month.rowY(index + 1)
+            width: month.width
+            height: 1
+            color: Look.line
+        }
+    }
+    Rectangle { y: Look.monthHead; width: parent.width; height: 1; color: Look.headRule }
+
+    // A click on a day: nothing is chosen; two make an event of it.
+    MouseArea {
+        y: month.gridTop
+        width: parent.width
+        height: parent.height - y
+        onClicked: {
+            month.window.choose("");
+            month.window.takeKeys();
+        }
+        onDoubleClicked: (mouse) => month.window.newEvent(month.dayAt(mouse.x, mouse.y + y), "")
+    }
+
+    // The day an event is dragged over.
+    Rectangle {
+        visible: month.dragging !== "" && month.dragTo !== month.dragFrom
+        readonly property int at: Math.max(0, [].concat.apply([], month.weeks).indexOf(month.dragTo))
+        x: month.columnX(at % 7) + 1
+        y: month.rowY(Math.floor(at / 7)) + 1
+        width: month.columnX(at % 7 + 1) - x
+        height: month.rowY(Math.floor(at / 7) + 1) - y
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accent.bg
+        radius: 3
+    }
+
+    Repeater {
+        model: month.items
+
+        Item {
+            id: piece
+            required property var modelData
+            readonly property var shown: modelData.shown
+            readonly property bool chosen: shown !== null && month.window.chosen === shown.key
+            readonly property rect at: month.itemRect(modelData)
+            readonly property color tint: shown?.color ?? "transparent"
+
+            x: at.x
+            y: at.y
+            width: at.width
+            height: at.height
+            opacity: shown !== null && month.dragging === shown.key ? 0.5 : 1
+            Accessible.role: Accessible.ListItem
+            Accessible.name: shown?.title ?? modelData.more + " more"
+
+            // How many more the day has.
+            Label {
+                visible: piece.modelData.more > 0
+                x: 6
+                anchors.verticalCenter: parent.verticalCenter
+                text: piece.modelData.more + " more…"
+                font.pixelSize: 11
+                color: Look.second
+            }
+            // A bar, or (chosen) a line's ground.
+            Rectangle {
+                visible: piece.shown !== null && (piece.modelData.bar || piece.chosen)
+                anchors.fill: parent
+                anchors.leftMargin: piece.modelData.bar && !piece.modelData.head ? -1 : 0
+                anchors.rightMargin: piece.modelData.bar && !piece.modelData.tail ? -1 : 0
+                topLeftRadius: !piece.modelData.bar || piece.modelData.head ? 4 : 0
+                bottomLeftRadius: topLeftRadius
+                topRightRadius: !piece.modelData.bar || piece.modelData.tail ? 4 : 0
+                bottomRightRadius: topRightRadius
+                color: Look.eventFill(piece.tint, piece.chosen)
+            }
+            // A line's dot.
+            Rectangle {
+                visible: piece.shown !== null && !piece.modelData.bar
+                x: 5
+                anchors.verticalCenter: parent.verticalCenter
+                width: 7
+                height: 7
+                radius: 3.5
+                color: piece.chosen ? "#ffffff" : piece.tint
+            }
+            Label {
+                id: when
+                visible: piece.shown !== null && !piece.modelData.bar && piece.width > 90
+                x: parent.width - width - 5
+                anchors.verticalCenter: parent.verticalCenter
+                text: piece.shown !== null && !piece.shown.allDay ? Logic.shortTime(piece.shown.start.time, App.hour24) : ""
+                font.pixelSize: 11
+                color: piece.chosen ? "#ffffff" : Look.second
+            }
+            Label {
+                visible: piece.shown !== null
+                x: piece.modelData.bar ? 6 : 17
+                width: (when.visible ? when.x - 4 : parent.width - 4) - x
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: piece.shown?.title ?? ""
+                font.pixelSize: 12
+                font.weight: piece.modelData.bar ? 600 : 500
+                color: piece.modelData.bar ? Look.eventInk(piece.tint, piece.chosen) : piece.chosen ? "#ffffff" : month.front ? Look.text : Look.textInactive
+            }
+            MouseArea {
+                anchors.fill: parent
+                property real fromX: 0
+                property real fromY: 0
+                function over(mouse) {
+                    const point = mapToItem(month, mouse.x, mouse.y);
+                    return month.dayAt(point.x, point.y);
+                }
+                onPressed: (mouse) => {
+                    if (piece.shown === null)
+                        return;
+                    fromX = mouse.x;
+                    fromY = mouse.y;
+                    month.dragFrom = over(mouse);
+                    month.window.choose(piece.shown.key);
+                    month.window.takeKeys();
+                }
+                onPositionChanged: (mouse) => {
+                    if (piece.shown === null || !pressed)
+                        return;
+                    if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6)
+                        month.dragging = piece.shown.key;
+                    if (month.dragging !== "")
+                        month.dragTo = over(mouse);
+                }
+                onReleased: {
+                    const key = month.dragging, by = key === "" ? 0 : Logic.daysBetween(month.dragFrom, month.dragTo);
+                    month.dragging = "";
+                    if (key !== "" && by !== 0)
+                        Qt.callLater(month.window.moveBy, key, by, 0);
+                }
+                onCanceled: month.dragging = ""
+                onClicked: {
+                    if (piece.modelData.more > 0)
+                        month.window.goTo(piece.modelData.day, "day");
+                }
+                onDoubleClicked: {
+                    if (piece.shown !== null)
+                        month.window.openCard(piece.shown.key, false);
+                }
+            }
+        }
+    }
+}

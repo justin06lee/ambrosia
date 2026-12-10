@@ -189,6 +189,15 @@ export const appIcons: Record<string, AppIcon> = {
       )
       .join(""),
   },
+  // A white tile: a red bar at its head, as a pad's binding, and a day's
+  // number under it, drawn as strokes so no font is needed.
+  calendar: {
+    names: ["org.ambrosia.calendar", "korganizer", "org.kde.korganizer", "org.kde.merkuro.calendar", "org.gnome.Calendar", "gnome-calendar"],
+    tile: ["#ffffff", "#e6e6eb"],
+    art:
+      `<rect x="62" y="50" width="132" height="30" rx="15" fill="#ff453a"/>` +
+      `<path d="M87 120L106 105V187M124 105H170L143 187" fill="none" stroke="#2c2c2e" stroke-width="15" ${round}/>`,
+  },
   // A drive with a stethoscope laid on it.
   "disk-utility": {
     names: [

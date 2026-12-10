@@ -1,0 +1,92 @@
+#include "store.h"
+
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJSEngine>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QVariantMap>
+
+namespace
+{
+const QString suffix = QStringLiteral(".ics");
+// A calendar larger than this is not one of ours.
+const qint64 largest = 16 * 1024 * 1024;
+
+// A name that stays inside the directory it is put in.
+bool plain(const QString &name)
+{
+    return !name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QChar(0)) && !name.startsWith(QLatin1Char('.'));
+}
+}
+
+Store *Store::s_instance = nullptr;
+
+Store::Store(const QString &root)
+    : m_root(root.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/calendars") : root)
+{
+    s_instance = this;
+    QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
+    if (!QDir().mkpath(m_root))
+        qWarning("Calendar: no place to keep calendars at %s", qPrintable(m_root));
+    // Several changes that come together (a file written by way of
+    // another) are told of once.
+    m_settled.setSingleShot(true);
+    m_settled.setInterval(250);
+    connect(&m_settled, &QTimer::timeout, this, &Store::changed);
+    // The directory says when a file in it is made, renamed or removed,
+    // which is how programs save (a file changed in place is seen when
+    // the window next comes forward).
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_settled.start(); });
+    m_watcher.addPath(m_root);
+}
+
+Store *Store::create(QQmlEngine *, QJSEngine *)
+{
+    return s_instance;
+}
+
+QString Store::file(const QString &id) const
+{
+    return plain(id) ? m_root + QLatin1Char('/') + id + suffix : QString();
+}
+
+QVariantList Store::read() const
+{
+    QVariantList lists;
+    const QFileInfoList files = QDir(m_root).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
+    for (const QFileInfo &info : files) {
+        if (info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+            continue;
+        QFile source(info.absoluteFilePath());
+        if (!source.open(QIODevice::ReadOnly))
+            continue;
+        lists.append(QVariantMap{
+            {QStringLiteral("id"), info.completeBaseName()},
+            {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
+            {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
+        });
+    }
+    return lists;
+}
+
+bool Store::write(const QString &id, const QString &text)
+{
+    const QString path = file(id);
+    if (path.isEmpty() || !QDir().mkpath(m_root))
+        return false;
+    // Whole or not at all: a calendar is never left half written.
+    QSaveFile target(path);
+    if (!target.open(QIODevice::WriteOnly))
+        return false;
+    target.write(text.toUtf8());
+    return target.commit();
+}
+
+bool Store::remove(const QString &id)
+{
+    const QString path = file(id);
+    return !path.isEmpty() && (!QFile::exists(path) || QFile::remove(path));
+}

@@ -8,7 +8,8 @@
 // A day is "2026-12-10" and a time "09:30", this computer's: a reminder
 // for nine is for nine wherever its owner is.
 
-import * as Cal from "./ical.mjs";
+import * as Cal from "../../kit/ical.mjs";
+import * as Days from "../../kit/days.mjs";
 
 // The colors a list can have, as a Mac names them (the Light ones are
 // what a file holds; Look.qml shows each as Dark has it).
@@ -39,47 +40,16 @@ export const smart = [
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function two(n) {
-    return (n < 10 ? "0" : "") + n;
-}
+// ---- days and times (../../kit/days.mjs, shared with Calendar) ----
 
-// ---- days and times ----
-
-export function dayOf(ms) {
-    const at = new Date(ms);
-    return at.getFullYear() + "-" + two(at.getMonth() + 1) + "-" + two(at.getDate());
-}
-
-export function timeOf(ms) {
-    const at = new Date(ms);
-    return two(at.getHours()) + ":" + two(at.getMinutes());
-}
-
-function parts(day) {
-    return day.split("-").map(Number);
-}
-
-// A day's noon here: far from both midnights, so a changed clock
-// (daylight time) never lands a sum on the wrong day.
-function noon(day) {
-    const [year, month, date] = parts(day);
-    return new Date(year, month - 1, date, 12, 0, 0);
-}
-
-export function addDays(day, by) {
-    const at = noon(day);
-    at.setDate(at.getDate() + by);
-    return dayOf(at.getTime());
-}
-
-// Whole days from one day to another.
-export function daysBetween(from, to) {
-    return Math.round((noon(to).getTime() - noon(from).getTime()) / 86400000);
-}
-
-export function weekdayOf(day) {
-    return noon(day).getDay();
-}
+const two = Days.two;
+const parts = Days.parts;
+export const dayOf = Days.dayOf;
+export const timeOf = Days.timeOf;
+export const addDays = Days.addDays;
+export const daysBetween = Days.daysBetween;
+export const weekdayOf = Days.weekdayOf;
+export const timeText = Days.timeText;
 
 // When a reminder is due, as a moment: a day's is the day's start.
 export function dueMoment(due) {
@@ -97,14 +67,6 @@ export function late(reminder, now) {
     if (reminder.due === null || reminder.completed !== 0)
         return false;
     return reminder.due.time === "" ? reminder.due.date < dayOf(now) : dueMoment(reminder.due) < now;
-}
-
-// "9:30 AM", or "09:30" where the clock has twenty-four hours.
-export function timeText(time, hour24) {
-    if (hour24)
-        return time;
-    const [hour, minute] = time.split(":").map(Number);
-    return (hour % 12 === 0 ? 12 : hour % 12) + ":" + two(minute) + (hour < 12 ? " AM" : " PM");
 }
 
 // A day as few words: Today, Tomorrow, Yesterday, else its date
@@ -169,31 +131,11 @@ export function postponed(due, to, now) {
 
 // ---- the file ----
 
-let made = 0;
-export function uid(now) {
-    const random = () => Math.floor(Math.random() * 0x100000000).toString(16).padStart(8, "0");
-    return (now ?? Date.now()).toString(36) + "-" + (++made).toString(36) + "-" + random() + random() + "@ambrosia";
-}
+export const uid = Days.uid;
 
-// A new list's file name: its name in plain letters, told apart from the
-// others' (`taken`).
+// A new list's file name.
 export function listId(name, taken) {
-    let plain = "";
-    for (const char of String(name).toLowerCase()) {
-        if ((char >= "a" && char <= "z") || (char >= "0" && char <= "9"))
-            plain += char;
-        else if (plain !== "" && !plain.endsWith("-"))
-            plain += "-";
-    }
-    while (plain.endsWith("-"))
-        plain = plain.slice(0, -1);
-    if (plain === "")
-        plain = "list";
-    plain = plain.slice(0, 40);
-    let free = plain;
-    for (let n = 2; taken.includes(free); ++n)
-        free = plain + "-" + n;
-    return free;
+    return Days.fileId(name, taken, "list");
 }
 
 export function freshList(id, name, color, order) {
@@ -211,10 +153,8 @@ const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-CO
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
                    "PRIORITY", "URL", "X-AMBROSIA-FLAGGED"];
 
-// A color as #RRGGBB (a Mac writes #RRGGBBAA), or blue when it is none.
 export function colorOf(value) {
-    const text = String(value).trim();
-    return /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(text) ? text.slice(0, 7).toUpperCase() : blue;
+    return Days.colorOf(value, blue);
 }
 
 // A due date as this computer's day and time: one written in UTC is

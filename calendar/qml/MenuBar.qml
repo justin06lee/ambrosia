@@ -1,0 +1,124 @@
+import QtQuick
+import Qt.labs.platform as Platform
+import Calendar
+
+// The window's menus, exported to Ambrosia's menu bar over DBusMenu with
+// their shortcuts (as Reminders' MenuBar.qml): a Mac's Calendar's rows,
+// those with something behind them here. Ctrl is Command here; the
+// window's own shortcuts take the keys (Shortcuts.qml), and its act runs
+// each once.
+Platform.MenuBar {
+    id: bar
+
+    required property var calendar
+    readonly property bool one: calendar.chosen !== ""
+    readonly property var field: calendar.field
+
+    // The menu named for the app. Ambrosia's menu bar shows its rows in its
+    // own menu of that name, over Hide and Quit (shell/AppMenu.qml), as a
+    // Mac's app menu has them; elsewhere it is one more menu.
+    Platform.Menu {
+        // Ambrosia's menu bar holds this one open while anything of its own
+        // is (the app menu, Window, the control center): the window stays lit.
+        onAboutToShow: bar.calendar.shellOpen = true
+        onAboutToHide: bar.calendar.shellOpen = false
+        title: "Calendar"
+        Platform.MenuItem { text: "About Calendar"; onTriggered: About.show("Calendar", "org.ambrosia.calendar") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: bar.calendar.act("settings", bar.calendar.showSettings) }
+    }
+
+    component Menu: Platform.Menu {
+        onAboutToShow: bar.calendar.menusOpen += 1
+        onAboutToHide: bar.calendar.menusOpen = Math.max(0, bar.calendar.menusOpen - 1)
+    }
+    component View: Platform.MenuItem {
+        property string by
+        checkable: true
+        checked: bar.calendar.view === by
+        onTriggered: bar.calendar.act(by, () => bar.calendar.show(by))
+    }
+
+    Platform.FileDialog {
+        id: importer
+        title: "Import"
+        fileMode: Platform.FileDialog.OpenFiles
+        nameFilters: ["Calendar files (*.ics)", "All files (*)"]
+        onAccepted: bar.calendar.takeIn(files.map(file => App.readFile(file)).filter(file => file.text !== undefined))
+    }
+
+    Menu {
+        title: "File"
+        Platform.MenuItem { text: "New Event"; shortcut: "Ctrl+N"; onTriggered: bar.calendar.act("new", () => bar.calendar.newEvent()) }
+        Platform.MenuItem { text: "New Calendar"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.calendar.act("newCalendar", bar.calendar.newCalendar) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calendar.act("close", bar.calendar.close) }
+    }
+    Menu {
+        title: "Edit"
+        // In a field the words typed are undone; elsewhere the last change.
+        Platform.MenuItem {
+            text: "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: bar.field !== null ? bar.field.canUndo : bar.calendar.undone.length > 0
+            onTriggered: bar.calendar.act("undo", () => bar.field !== null ? bar.field.undo() : bar.calendar.undo())
+        }
+        Platform.MenuItem {
+            text: "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: bar.field !== null ? bar.field.canRedo : bar.calendar.redone.length > 0
+            onTriggered: bar.calendar.act("redo", () => bar.field !== null ? bar.field.redo() : bar.calendar.redo())
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.cut() }
+        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.copy() }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
+        Platform.MenuItem { text: "Delete"; enabled: bar.one && bar.field === null; onTriggered: bar.calendar.deleteChosen() }
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: bar.one; onTriggered: bar.calendar.act("duplicate", bar.calendar.duplicate) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Edit Event"; shortcut: "Ctrl+E"; enabled: bar.one; onTriggered: bar.calendar.act("edit", bar.calendar.editEvent) }
+        Platform.MenuItem {
+            text: "Get Info"
+            shortcut: "Ctrl+I"
+            enabled: bar.one || (bar.calendar.listChosen !== "" && bar.calendar.sidebarShown)
+            onTriggered: bar.calendar.act("info", bar.calendar.showInfo)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Find"; shortcut: "Ctrl+F"; onTriggered: bar.calendar.act("search", bar.calendar.search) }
+    }
+    Menu {
+        title: "View"
+        View { text: "By Day"; by: "day"; shortcut: "Ctrl+1" }
+        View { text: "By Week"; by: "week"; shortcut: "Ctrl+2" }
+        View { text: "By Month"; by: "month"; shortcut: "Ctrl+3" }
+        View { text: "By Year"; by: "year"; shortcut: "Ctrl+4" }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; onTriggered: bar.calendar.act("next", () => bar.calendar.go(1)) }
+        Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; onTriggered: bar.calendar.act("previous", () => bar.calendar.go(-1)) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Go to Today"; shortcut: "Ctrl+T"; onTriggered: bar.calendar.act("today", bar.calendar.goToday) }
+        Platform.MenuItem { text: "Go to Date…"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.calendar.act("date", bar.calendar.goToDate) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.calendar.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
+            onTriggered: bar.calendar.toggleSidebar()
+        }
+        Platform.MenuSeparator {}
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem {
+            text: bar.calendar.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"
+            shortcut: "Meta+Ctrl+F"
+            onTriggered: bar.calendar.visibility === Window.FullScreen ? bar.calendar.showNormal() : bar.calendar.showFullScreen()
+        }
+    }
+    Menu {
+        title: "Window"
+        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.calendar.act("minimize", bar.calendar.showMinimized) }
+        Platform.MenuItem { text: "Zoom"; onTriggered: bar.calendar.toggleZoom() }
+    }
+}

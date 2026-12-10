@@ -1,0 +1,63 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import Calendar
+
+// Calendar's Settings, from the Calendar menu or ⌘,: the kit's window
+// with its one page. Only what our Calendar does is here: the weekday a
+// week starts on, the hour a day is shown from, how long a new event is,
+// and the calendar it goes to. The Mac's own Settings were not measured:
+// the rows are laid out as Reminders'.
+PreferencesWindow {
+    id: settings
+
+    wide: 440
+    title: "Settings"
+    tabs: [{ title: "General", glyph: "gear", page: general }]
+
+    component Name: Text {
+        property real mid
+        x: 196 - implicitWidth
+        y: mid - height / 2
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    Component {
+        id: general
+        Item {
+            implicitHeight: 168
+            Name { text: "Start week on:"; mid: 32 }
+            PrefPopup {
+                x: 205; y: 20; width: 170
+                items: [{ text: "System Setting", value: -1 }, {}, { text: "Sunday", value: 0 }, { text: "Monday", value: 1 }, { text: "Saturday", value: 6 }]
+                current: [-1, 0, 1, 6].includes(Prefs.weekStart) ? Prefs.weekStart : -1
+                onChosen: (value) => Prefs.weekStart = value
+            }
+            Name { text: "Day starts at:"; mid: 64 }
+            PrefPopup {
+                x: 205; y: 52; width: 170
+                items: [5, 6, 7, 8, 9, 10, 11, 12].map(hour => ({
+                    text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? "Noon" : hour + ":00 AM", value: hour }))
+                current: Prefs.dayStart
+                onChosen: (value) => Prefs.dayStart = value
+            }
+            Name { text: "Default event duration:"; mid: 96 }
+            PrefPopup {
+                x: 205; y: 84; width: 170
+                items: [15, 30, 45, 60, 90, 120].map(minutes => ({ text: minutes + " minutes", value: minutes }))
+                current: Prefs.duration
+                onChosen: (value) => Prefs.duration = value
+            }
+            Name { text: "Default Calendar:"; mid: 128 }
+            PrefPopup {
+                x: 205; y: 116; width: 170
+                items: Prefs.calendarNames
+                current: Prefs.calendarNames.some(item => item.value === Prefs.defaultCalendar) ? Prefs.defaultCalendar : Prefs.calendarNames[0]?.value
+                onChosen: (value) => Prefs.defaultCalendar = value
+            }
+        }
+    }
+}

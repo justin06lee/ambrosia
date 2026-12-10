@@ -63,9 +63,17 @@ qt_add_qml_module(ambrosia-reminders
         qml/Glyph.qml
         qml/Label.qml
         qml/glyphs.js
-        qml/ical.mjs
         qml/reminders.mjs
         qml/watch.mjs
+)
+
+# What an iCalendar file says and how days are counted are the kit's,
+# shared with Calendar: reminders.mjs imports them by "../../kit/", which
+# is this place in the resources.
+qt_add_resources(ambrosia-reminders "kit-modules"
+    PREFIX "/qt/qml/kit"
+    BASE ../kit
+    FILES ../kit/ical.mjs ../kit/days.mjs
 )
 
 target_include_directories(ambrosia-reminders PRIVATE src ../kit)

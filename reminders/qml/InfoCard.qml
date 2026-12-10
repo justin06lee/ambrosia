@@ -181,8 +181,14 @@ Item {
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Title"
-                    Keys.onReturnPressed: box.forceActiveFocus()
-                    Keys.onEnterPressed: box.forceActiveFocus()
+                    // (A focus scope gives the keys straight back to its
+                    // field unless the field lets go first.)
+                    function done() {
+                        focus = false;
+                        box.forceActiveFocus();
+                    }
+                    Keys.onReturnPressed: done()
+                    Keys.onEnterPressed: done()
                     onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
                 }
                 Item {

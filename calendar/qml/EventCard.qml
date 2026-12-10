@@ -1,0 +1,409 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Calendar
+import "calendar.mjs" as Logic
+
+// An event's card, beside it in the view (two clicks on the event, or
+// Edit ▸ Get Info): its title and place, whether it lasts whole days,
+// when it starts and ends, how it repeats and until when, its calendar
+// and its notes. Each change is made as it is set; the words when the
+// keys leave their field. A change to an event that repeats is asked
+// about first (this one only, or all from here on). A click anywhere
+// else, or Escape, puts the card away. (Ours, in a Mac's manner: a Mac's
+// own card was not looked at.)
+Item {
+    id: card
+
+    required property var window
+    readonly property string key: window.card
+    readonly property var at: {
+        window.revision;
+        return key === "" ? null : window.find(key);
+    }
+    // (Each asks again with every change: an event is changed in place.)
+    readonly property var span: {
+        window.revision;
+        return at === null ? null : Logic.spanOn(at.event, at.day);
+    }
+    readonly property bool allDay: span?.allDay ?? false
+    readonly property var rule: {
+        window.revision;
+        return at?.event.repeat ?? null;
+    }
+    readonly property string repeat: Logic.repeatValue(rule)
+    // The event the fields were filled for, and what they were filled
+    // with.
+    property string filled: ""
+    property var was: ({ title: "", location: "", notes: "" })
+
+    visible: key !== "" && at !== null
+
+    // (Asked of the window, not `at`: this runs as the key changes, before
+    // what hangs on the key has.)
+    function fill() {
+        const there = key === "" ? null : window.find(key);
+        was = { title: there?.event.title ?? "", location: there?.event.location ?? "", notes: there?.event.notes ?? "" };
+        titleField.text = was.title;
+        placeField.text = was.location;
+        notesField.text = was.notes;
+    }
+    // The words typed are the event's (one with no title is a New Event).
+    function commit() {
+        if (filled === "" || window.find(filled) === null)
+            return;
+        const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), notes: notesField.text.trim() };
+        if (now.title === was.title && now.location === was.location && now.notes === was.notes)
+            return;
+        was = now;
+        window.alter(filled, (each) => {
+            each.title = now.title;
+            each.location = now.location;
+            each.notes = now.notes;
+        });
+    }
+    function close() {
+        commit();
+        window.closeCard();
+    }
+    function change(deed, which) {
+        commit();
+        window.alter(key, deed, which);
+    }
+    onKeyChanged: {
+        commit();
+        filled = key;
+        if (key === "")
+            return;
+        fill();
+        if (window.cardNamed) {
+            titleField.forceActiveFocus();
+            titleField.selectAll();
+        } else {
+            box.forceActiveFocus();
+        }
+    }
+    Connections {
+        target: card.window
+        // Changed from elsewhere (Undo, another program, a change not
+        // made after all): shown as it is now, unless being typed.
+        function onRevisionChanged() {
+            if (card.visible && !titleField.activeFocus && !placeField.activeFocus && !notesField.activeFocus)
+                card.fill();
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: card.close()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    FocusScope {
+        id: box
+
+        // The event's place in the window; none: the card stands in the
+        // window's middle.
+        readonly property var beside: card.window.cardRect
+        readonly property bool onRight: beside === null || beside.x + beside.width + 12 + width <= card.width - 8 || beside.x - 12 - width < 8
+        readonly property real arrowY: beside === null ? -100 : beside.y + Math.min(beside.height, 40) / 2 - y
+        readonly property bool arrowed: beside !== null && arrowY > 18 && arrowY < height - 18
+
+        x: beside === null ? (card.width - width) / 2
+                           : Math.max(8, Math.min(card.width - width - 8, onRight ? beside.x + beside.width + 12 : beside.x - 12 - width))
+        y: beside === null ? (card.height - height) / 2
+                           : Math.max(Look.toolbar + 6, Math.min(card.height - height - 12, beside.y + Math.min(beside.height, 40) / 2 - 38))
+        width: 300
+        height: column.height + 26
+
+        Keys.onEscapePressed: card.close()
+        Keys.onPressed: (event) => {
+            // (Only with no field in use: a field's own Delete is its own.)
+            if ((event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) && card.window.activeFocusItem === box) {
+                card.window.deleteChosen();
+                event.accepted = true;
+            }
+        }
+
+        // The arrow, at the event.
+        Rectangle {
+            visible: box.arrowed
+            x: box.onRight ? -6 : box.width - 6
+            y: box.arrowY - 6
+            width: 12
+            height: 12
+            rotation: 45
+            color: Look.cardFill
+            border.width: 0.5
+            border.color: Look.rim
+        }
+        Rectangle {
+            id: face
+            anchors.fill: parent
+            radius: 14
+            color: Look.cardFill
+            border.width: 0.5
+            border.color: Look.rim
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: 0.28
+                shadowBlur: 1
+                shadowVerticalOffset: 6
+                blurMax: 40
+            }
+        }
+        // (The arrow's foot, over the card's rim.)
+        Rectangle {
+            visible: box.arrowed
+            x: box.onRight ? 0 : box.width - 1.5
+            y: box.arrowY - 7.5
+            width: 1.5
+            height: 15
+            color: Look.cardFill
+        }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: box.forceActiveFocus() }
+
+        component Rule: Item {
+            width: column.width
+            height: 13
+            Rectangle { y: 6; width: parent.width; height: 0.5; color: Look.divider }
+        }
+        component Name: Label {
+            width: 68
+            horizontalAlignment: Text.AlignRight
+            font.pixelSize: 11
+            color: Look.second
+        }
+        component Words: TextInput {
+            property string hint
+            width: parent.width
+            height: 20
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: Look.text
+            selectionColor: Look.selection
+            selectedTextColor: Look.text
+            selectByMouse: true
+            renderType: Text.NativeRendering
+            Accessible.role: Accessible.EditableText
+            Accessible.name: hint
+            // (Return: the words are kept and the keys go to the card. A
+            // focus scope gives them straight back to its field unless
+            // the field lets go first.)
+            function done() {
+                focus = false;
+                box.forceActiveFocus();
+            }
+            Keys.onReturnPressed: done()
+            Keys.onEnterPressed: done()
+            onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+            Label {
+                visible: parent.text === ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.hint
+                font.pixelSize: parent.font.pixelSize
+                font.weight: parent.font.weight
+                color: Look.faint
+            }
+        }
+
+        Column {
+            id: column
+            x: 16
+            y: 13
+            width: parent.width - 32
+            spacing: 3
+
+            Item {
+                width: parent.width
+                height: 22
+                Words {
+                    id: titleField
+                    width: parent.width - 22
+                    height: 22
+                    hint: "New Event"
+                    font.pixelSize: 15
+                    font.weight: 600
+                }
+                // The calendar's color.
+                Rectangle {
+                    x: parent.width - 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 12
+                    height: 12
+                    radius: 3.5
+                    color: card.at?.calendar.color ?? "transparent"
+                }
+            }
+            Words {
+                id: placeField
+                hint: "Add Location"
+                font.pixelSize: 12
+                color: Look.second
+            }
+            Rule {}
+            Item {
+                width: parent.width
+                height: 22
+                Name { text: "all-day"; anchors.verticalCenter: parent.verticalCenter }
+                PrefCheck {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    box: 14
+                    size: 12
+                    text: ""
+                    checked: card.allDay
+                    onToggled: card.change((each) => Logic.setAllDay(each, !each.allDay, Logic.nextHour(Date.now())))
+                }
+            }
+            Item {
+                width: parent.width
+                height: 22
+                Name { text: "starts"; anchors.verticalCenter: parent.verticalCenter }
+                StepField {
+                    id: startDay
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "date"
+                    value: card.span?.start.date ?? ""
+                    onEdited: (value) => {
+                        const by = Logic.daysBetween(card.span.start.date, value);
+                        if (by !== 0)
+                            card.change((each) => Logic.shift(each, by, 0));
+                    }
+                }
+                StepField {
+                    visible: !card.allDay
+                    x: startDay.x + startDay.width + 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "time"
+                    value: card.span?.start.time || "00:00"
+                    onEdited: (value) => {
+                        const by = Logic.minutes(value) - Logic.minutes(card.span.start.time);
+                        if (by !== 0)
+                            card.change((each) => Logic.shift(each, 0, by));
+                    }
+                }
+            }
+            Item {
+                width: parent.width
+                height: 22
+                Name { text: "ends"; anchors.verticalCenter: parent.verticalCenter }
+                StepField {
+                    id: endDay
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "date"
+                    value: card.span?.end.date ?? ""
+                    onEdited: (value) => {
+                        if (value !== card.span.end.date)
+                            card.change((each) => Logic.place(each, each.start, { date: value, time: each.end.time }, each.allDay));
+                    }
+                }
+                StepField {
+                    visible: !card.allDay
+                    x: endDay.x + endDay.width + 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "time"
+                    value: card.span?.end.time || "00:00"
+                    onEdited: (value) => {
+                        if (value !== card.span.end.time)
+                            card.change((each) => Logic.place(each, each.start, { date: each.end.date, time: value }, false));
+                    }
+                }
+            }
+            Item {
+                width: parent.width
+                height: 24
+                Name { text: "repeat"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: "Custom", value: "custom" }]) : Logic.repeats
+                    current: card.repeat
+                    onChosen: (value) => {
+                        if (value !== "custom" && value !== card.repeat)
+                            card.change((each) => Logic.setRepeat(each, Logic.repeatRule(value, each.repeat?.until ?? "")), "future");
+                    }
+                }
+            }
+            Item {
+                visible: card.rule !== null
+                width: parent.width
+                height: 24
+                Name { text: "end repeat"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    id: untilKind
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 86
+                    small: true
+                    items: [{ text: "Never", value: "never" }, { text: "On Date", value: "date" }]
+                    current: (card.rule?.until ?? "") !== "" ? "date" : "never"
+                    onChosen: (value) => {
+                        const until = value === "never" ? "" : Logic.addDays(card.span.start.date, 30);
+                        if ((value === "never") !== ((card.rule?.until ?? "") === ""))
+                            card.change((each) => Logic.setRepeat(each, Object.assign({}, each.repeat, { until: until, count: 0 })), "future");
+                    }
+                }
+                StepField {
+                    visible: (card.rule?.until ?? "") !== ""
+                    x: untilKind.x + untilKind.width + 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "date"
+                    value: card.rule?.until ?? ""
+                    onEdited: (value) => {
+                        if (value !== card.rule.until && value >= card.span.start.date)
+                            card.change((each) => Logic.setRepeat(each, Object.assign({}, each.repeat, { until: value, count: 0 })), "future");
+                    }
+                }
+            }
+            Item {
+                width: parent.width
+                height: 24
+                Name { text: "calendar"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: card.window.order.map(each => ({ text: each.name, value: each.id }))
+                    current: card.at?.calendar.id ?? ""
+                    onChosen: (value) => {
+                        card.commit();
+                        card.window.setCalendar(card.key, value);
+                    }
+                }
+            }
+            Rule {}
+            TextEdit {
+                id: notesField
+                width: parent.width
+                wrapMode: TextEdit.Wrap
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: Look.second
+                selectionColor: Look.selection
+                selectedTextColor: Look.text
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Notes"
+                onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                Label {
+                    visible: notesField.text === ""
+                    text: "Add Notes"
+                    font.pixelSize: 12
+                    color: Look.faint
+                }
+            }
+        }
+    }
+}

@@ -143,7 +143,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
    other names, as Xcursor files from 24 to 96 and as SVGs for KWin) and
    **app icons** (`design/icons.ts`, `tools/gen/targets/icons.ts`: Terminal,
    a text editor, picture and document viewers, Calculator, an archiver,
-   the store, Screenshot, a system monitor, system information, Font Book, Disk Utility, Notes and Reminders, under the icon names
+   the store, Screenshot, a system monitor, system information, Font Book, Disk Utility, Notes, Reminders and Calendar, under the icon names
    Konsole, Kate, Gwenview, Okular, KCalc, Ark, Discover, Spectacle and
    Info Center ask for; KDE's settings and Dolphin wear Settings' and
    Files', our Preview the picture viewer's, our TextEdit the text
@@ -1860,6 +1860,40 @@ package repo below), and they carry `shell/` and `session/` as they are.
     try it: a list file with a DUE two minutes on, then
     `ambrosia-reminders --watch` in the session. Not done: repeats,
     drag to order, subtasks, tags, a count on the Dock's tile.
+  - **Calendar** (`calendar/`, round 132, 2026-12-10) is one window
+    over `~/.local/share/ambrosia/calendars/`, one iCalendar file of
+    VEVENTs for each calendar (`Store`, as Reminders'; `--store DIR`
+    for tests, `--view` and `--day` open it somewhere). The model is
+    `qml/calendar.mjs` over **`kit/ical.mjs`** (the iCalendar reader
+    and writer, moved from Reminders) and **`kit/days.mjs`** (day
+    arithmetic, UIDs, file names; `reminders.mjs` re-exports from it).
+    Both apps put the kit's modules in their resources at
+    `:/qt/qml/kit` (`qt_add_resources` in each CMakeLists), which is
+    where "../../kit/…" from `qml/X.mjs` lands, so bun and Qt read the
+    same import. An event: `{ uid, title, location, notes, allDay,
+    start, end, repeat, rule, excluded, added, recurrence, kept }`:
+    whole days end on their last day (a file names the day after);
+    `kept` holds the DTSTART/DTEND lines as they came, written back
+    while the times are unchanged (TZID and all); `rule` the RRULE as
+    it came, `repeat` what is followed of it (`odd`: more than that).
+    A key is `calendar/uid/copy/day`: `copy` is the day a
+    RECURRENCE-ID copy stands for (empty for the event itself), `day`
+    the time round shown; `locate` reads it from both ends (a UID may
+    hold a slash). A change goes through `CalendarWindow.alter(key,
+    deed, which)`: one that repeats is first detached (`"one"`) or
+    split (`"future"`), after the alert unless `which` says; the key
+    then changes, and `chosen`/`card` follow. As in Reminders,
+    calendars are changed in place: bindings read `revision`. The
+    views take `window.events` (`Logic.shown` over the view's span)
+    and lay them out with `weekLayout` (Month's weeks, the all-day
+    row) and `dayBlocks`; each has `rectOf(key)` for the card to
+    stand beside. Qt logs to the journal, not stderr, when started
+    from the session (`journalctl -o cat | grep qrc`). The sizes and
+    Dark's grounds are a Mac's (`Look.qml`,
+    `~/.cache/amb-measure/cal/NOTES.md`); events' looks and the card
+    are ours. Not done: alerts (a watch as Reminders'), reminders
+    shown among events, CalDAV, time zones, Export, cut/copy/paste of
+    events, busy days by Year, today's date on the Dock tile.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in
