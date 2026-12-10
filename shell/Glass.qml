@@ -86,9 +86,11 @@ Item {
         }
     }
 
+    // (Regular glass is the compositor's own in Dark: it holds whites
+    // down there, which the tint can't.)
     GlassPane {
         anchors.fill: parent
-        material: glass.material
+        material: glass.material === "regular" && Theme.dark ? "regular_dark" : glass.material
         radius: glass.corner
     }
 

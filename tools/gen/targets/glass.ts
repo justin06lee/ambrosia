@@ -7,16 +7,27 @@ import * as t from "../../../design/tokens";
 import { kawaseFor } from "../kawase";
 import { HEADER } from "./shared";
 
-/** The materials in the protocol's order. */
-export const GLASS_MATERIALS = ["thin", "regular", "thick", "clear", "backdrop"] as const satisfies readonly (keyof typeof t.material)[];
+/** The materials in the protocol's order: the design's, then those that
+ *  the compositor treats differently where the session is dark (the shell
+ *  names such a one by its dark name there). */
+export const GLASS_MATERIALS = ["thin", "regular", "thick", "clear", "backdrop", "regular_dark"] as const;
+
+/** What the compositor does behind a material: its blur, its saturation,
+ *  and its tone (what is behind times gain less knee times its lightness). */
+export function glassMaterial(name: (typeof GLASS_MATERIALS)[number]): { blur: number; saturate: number; gain: number; knee: number } {
+  const dark = name.endsWith("_dark");
+  const m: t.Material = t.material[(dark ? name.slice(0, -5) : name) as keyof typeof t.material];
+  if (dark && !m.dark) throw new Error(`${name}: the material has nothing of its own in Dark`);
+  return dark ? { blur: m.blur, ...m.dark! } : { blur: m.blur, saturate: m.saturate, gain: 1, knee: 0 };
+}
 
 const f = (n: number) => (Number.isInteger(n) ? `${n}.0f` : `${n}f`);
 
 export function glassTokens(): string {
   const rows = GLASS_MATERIALS.map((name) => {
-    const m = t.material[name];
+    const m = glassMaterial(name);
     const k = kawaseFor(m.blur);
-    return `    {"${name}", ${k.iterations}, ${f(k.offset)}, ${k.expand}, ${f(m.saturate)}}, // blur(${m.blur}px)`;
+    return `    {"${name}", ${k.iterations}, ${f(k.offset)}, ${k.expand}, ${f(m.saturate)}, ${f(m.gain)}, ${f(m.knee)}}, // blur(${m.blur}px)`;
   });
   const r = t.glass.refraction;
   return `// ${HEADER}
@@ -33,6 +44,10 @@ struct Material {
     float offset;
     int expand;
     float saturation;
+    // The tone: what is behind, saturated, times gain less knee times its
+    // own lightness (1 and 0: as it is).
+    float gain;
+    float knee;
 };
 
 inline constexpr Material materials[] = {
@@ -47,15 +62,15 @@ inline constexpr int menuMaterial = ${GLASS_MATERIALS.indexOf("thick")};
 
 // The lens a rounded pane is: a slab of glass \`depth\` pixels thick whose
 // rim rounds down over \`bevel\` pixels; light bends in it as in glass of
-// \`index\`, red and blue by \`dispersion\` less and more
-// (shaders/onscreen.frag, lensShift).
+// \`index\`; a pane whose half-side is \`whole\` pixels or more has all
+// of the depth, a smaller one a share (shaders/onscreen.frag, lensShift).
 struct Lens {
     float bevel;
     float depth;
     float index;
-    float dispersion;
+    float whole;
 };
-inline constexpr Lens lens = {${f(r.bevel)}, ${f(r.depth)}, ${f(r.index)}, ${f(r.dispersion)}};
+inline constexpr Lens lens = {${f(r.bevel)}, ${f(r.depth)}, ${f(r.index)}, ${f(r.whole)}};
 
 // The room's light, which the lens's bevel throws back: toward it on the
 // screen (x right, y down) and how bright the rim shows it.

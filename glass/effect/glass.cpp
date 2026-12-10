@@ -119,6 +119,7 @@ GlassEffect::GlassEffect()
         m_onscreenPass.opacityLocation = m_onscreenPass.shader->uniformLocation("opacity");
         m_onscreenPass.noiseLocation = m_onscreenPass.shader->uniformLocation("noise");
         m_onscreenPass.lensLocation = m_onscreenPass.shader->uniformLocation("lens");
+        m_onscreenPass.toneLocation = m_onscreenPass.shader->uniformLocation("tone");
         m_onscreenPass.lightLocation = m_onscreenPass.shader->uniformLocation("light");
         m_onscreenPass.texelLocation = m_onscreenPass.shader->uniformLocation("texel");
     }
@@ -827,7 +828,7 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
             // The design's lens, in this view's pixels (the shader fits
             // it to the pane's corner and size).
             const qreal scale = viewport.scale() * std::min(data.xScale(), data.yScale());
-            lens = QVector4D(Tokens::lens.bevel * scale, Tokens::lens.depth * scale, Tokens::lens.index, Tokens::lens.dispersion);
+            lens = QVector4D(Tokens::lens.bevel * scale, Tokens::lens.depth * scale, Tokens::lens.index, Tokens::lens.whole * scale);
 
             const RectF outline = RectF{
                 w->pos().x() + sheet.box.x() * data.xScale() + data.xTranslation(),
@@ -863,6 +864,7 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         m_onscreenPass.shader->setUniform(m_onscreenPass.opacityLocation, modulation);
         m_onscreenPass.shader->setUniform(m_onscreenPass.noiseLocation, Tokens::noise);
         m_onscreenPass.shader->setUniform(m_onscreenPass.lensLocation, lens);
+        m_onscreenPass.shader->setUniform(m_onscreenPass.toneLocation, QVector2D(material.gain, material.knee));
         m_onscreenPass.shader->setUniform(m_onscreenPass.lightLocation, QVector3D(Tokens::light.x, Tokens::light.y, Tokens::light.strength));
         m_onscreenPass.shader->setUniform(m_onscreenPass.texelLocation, QVector2D(1.0 / scaledBackgroundRect.width(), 1.0 / scaledBackgroundRect.height()));
 

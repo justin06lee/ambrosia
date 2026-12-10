@@ -20,7 +20,7 @@ namespace Ambrosia
 {
 
 // The protocol's materials, in its order.
-static const char *const s_materials[] = {"thin", "regular", "thick", "clear", "backdrop"};
+static const char *const s_materials[] = {"thin", "regular", "thick", "clear", "backdrop", "regular_dark"};
 static const int s_regular = 1;
 
 // The compositor's ambrosia_glass_manager_v1, if it has one. Found on Qt's
