@@ -7,6 +7,7 @@
 #include <QJSValue>
 #include <QObject>
 #include <QSettings>
+#include <QDBusServiceWatcher>
 #include <QTimer>
 
 // Reminders with no window (--watch, from login: ambrosia-reminders-
@@ -41,8 +42,10 @@ private:
     // When a day's reminders are told of ("09:00"); none: they aren't.
     QString dayTime() const;
     uint notify(const QString &title, const QString &body);
-    // The count on Reminders' icon in the Dock.
+    // The count on Reminders' icon in the Dock; and the same said again
+    // a little later, twice (for a shell that wasn't listening yet).
     void badge(int count);
+    void badgeAgain();
 
     Store m_store;
     QJSEngine m_engine;
@@ -51,4 +54,6 @@ private:
     QSettings m_state;
     // The banners up: a notification's number, and its reminder's key.
     QHash<uint, QString> m_shown;
+    // The count last said; -1: none yet.
+    int m_badge = -1;
 };

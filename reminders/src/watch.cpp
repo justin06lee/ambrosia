@@ -43,6 +43,12 @@ Watcher::Watcher(const QString &root, QObject *parent)
     connect(&m_timer, &QTimer::timeout, this, &Watcher::check);
     connect(&m_store, &Store::changed, this, &Watcher::check);
     check();
+    // The Dock hears the count only while it listens: at login this may
+    // be up before the shell is, and a shell started again knows nothing.
+    // The shell is the one that holds the notifications' name.
+    badgeAgain();
+    auto *shell = new QDBusServiceWatcher(service, bus, QDBusServiceWatcher::WatchForRegistration, this);
+    connect(shell, &QDBusServiceWatcher::serviceRegistered, this, &Watcher::badgeAgain);
 }
 
 QJSValue Watcher::ask(const QString &name, const QJSValueList &arguments)
@@ -119,8 +125,19 @@ uint Watcher::notify(const QString &title, const QString &body)
     return reply.arguments().constFirst().toUInt();
 }
 
+void Watcher::badgeAgain()
+{
+    for (const int after : {3000, 15000}) {
+        QTimer::singleShot(after, this, [this] {
+            if (m_badge >= 0)
+                badge(m_badge);
+        });
+    }
+}
+
 void Watcher::badge(int count)
 {
+    m_badge = count;
     // (Said each time, not only when it changes: a shell started after
     // this hears it at the next look.)
     QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/org/ambrosia/reminders/watch"), QStringLiteral("com.canonical.Unity.LauncherEntry"),
