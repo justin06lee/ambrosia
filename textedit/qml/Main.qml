@@ -44,7 +44,7 @@ QtObject {
     function duplicate(of) {
         const held = of.rich ? { model: of.editor.model(), edited: true } : { text: of.editor.text(), edited: true };
         make({ rich: of.rich, format: of.format, untitledName: of.name.replace(/\.[^.]+$/, "") + " copy", content: held,
-               info: Object.assign({}, of.info), width: of.width, height: of.height });
+               info: Object.assign({}, of.info), paperSize: of.paperSize, pageScale: of.pageScale, width: of.width, height: of.height });
     }
     function closed(which) {
         // Closed by the session on its way out: open again at the next

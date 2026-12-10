@@ -66,6 +66,7 @@ Window {
         const model = hands.model();
         if (Object.keys(info).length > 0)
             model.info = info;
+        model.paper = { width: paperSize.width, height: paperSize.height };
         return model;
     }
     readonly property string name: file !== "" ? App.name(file) : untitledName
@@ -73,16 +74,69 @@ Window {
     // Nothing typed and no file: the first document opened takes its place.
     readonly property bool pristine: file === "" && opening === "" && !edited && hands.empty
     readonly property var edit: holder.item
-    // Format ▸ Wrap to Page: the text in pages of the paper's size (A4
-    // where the system measures in centimetres, US Letter otherwise), a
+    // Format ▸ Wrap to Page: the text in pages of the paper's size, a
     // hairline round each page's text, as a Mac's TextEdit shows them;
     // otherwise it wraps at the window's edge. A new window starts as
     // Settings say.
     property bool paged: false
-    readonly property size paper: Qt.locale().measurementSystem === Locale.MetricSystem ? Qt.size(595, 842) : Qt.size(612, 792)
+    // The document's paper (File ▸ Page Setup…), in points, lying on its
+    // side when it is wider than tall: a new document's is A4 where the
+    // system measures in centimetres and US Letter otherwise; a file's is
+    // its own (`paperOf`). `pageScale` is Page Setup's Scaling, in percent,
+    // which no file keeps (a Mac's neither): the page is laid out on a
+    // paper that much larger or smaller (`paper`, what Wrap to Page shows)
+    // and printed down or up onto the real one.
+    readonly property size usualPaper: Qt.locale().measurementSystem === Locale.MetricSystem ? Qt.size(595, 842) : Qt.size(612, 792)
+    property size paperSize: usualPaper
+    property int pageScale: 100
+    readonly property size paper: Qt.size(paperSize.width * 100 / pageScale, paperSize.height * 100 / pageScale)
+    // An inch all round, less on a paper too small for that.
+    readonly property real pageMargin: Math.min(Look.pageMargin, paper.width / 4, paper.height / 4)
     readonly property real pageStep: paper.height + Look.pageGap
     function turnPages() {
-        hands.setPaging(paged ? pageStep : 0, Look.pageMargin, Look.pageMargin + Look.pageGap);
+        hands.setPaging(paged ? pageStep : 0, pageMargin, pageMargin + Look.pageGap);
+    }
+    onPageStepChanged: if (paged) turnPages()
+    onPageMarginChanged: if (paged) turnPages()
+    // A file's paper: what it says, or `otherwise`.
+    function paperOf(model, otherwise) {
+        const given = model.paper;
+        return given && given.width >= 72 && given.height >= 72 ? Qt.size(Math.round(given.width), Math.round(given.height)) : otherwise;
+    }
+    // File ▸ Page Setup… (⇧⌘P): the kit's panel over this window. A paper
+    // changed is a change to a rich document (its file keeps it).
+    property var setupPanel: null
+    property Component setupWindow: Component { PageSetupPanel {} }
+    function pageSetup() {
+        if (asking)
+            return;
+        if (setupPanel) {
+            setupPanel.raise();
+            setupPanel.requestActivate();
+            return;
+        }
+        const panel = setupWindow.createObject(null, {
+            transientParent: win,
+            ask: { paper: paperSize, scale: pageScale, done: (size, scale) => {
+                const turned = size.width !== win.paperSize.width || size.height !== win.paperSize.height;
+                win.paperSize = size;
+                win.pageScale = scale;
+                if (turned && win.rich)
+                    hands.modified = true;
+                if (win.paged)
+                    Qt.callLater(win.reveal);
+            } },
+        });
+        setupPanel = panel;
+        panel.visibleChanged.connect(() => {
+            if (panel.visible)
+                return;
+            win.setupPanel = null;
+            panel.destroy();
+        });
+        panel.present();
+        panel.show();
+        panel.requestActivate();
     }
     onPagedChanged: {
         turnPages();
@@ -131,7 +185,7 @@ Window {
         run();
     }
     // A sheet is asking: the window's own keys and rows wait.
-    readonly property bool asking: alert.visible || linkSheet.visible || spacingSheet.visible || listSheet.visible
+    readonly property bool asking: alert.visible || linkSheet.visible || spacingSheet.visible || listSheet.visible || stylesSheet.visible || addStyleSheet.visible
     function takeKeys() {
         if (asking)
             return;
@@ -325,6 +379,12 @@ Window {
             win.redraw();
         });
     }
+    // Format ▸ Font ▸ Styles…
+    function showStyles() {
+        if (!styled || !edit || asking)
+            return;
+        stylesSheet.ask();
+    }
     function highlight() {
         if (!styled || !edit || asking)
             return;
@@ -384,6 +444,7 @@ Window {
             rich = true;
             content = { model: taken(model), package: got.media };
             info = model.info ?? {};
+            paperSize = paperOf(model, usualPaper);
             format = got.odt ? "odt" : "docx";
             lossy = true;
             sizeAsNew();
@@ -422,6 +483,7 @@ Window {
             }
             rich = true;
             content = { model: taken(model), package: fetched.folder };
+            paperSize = usualPaper;
             info = model.info ?? {};
             format = "html";
             lossy = true;
@@ -433,6 +495,9 @@ Window {
             rich = true;
             content = { model: taken(model), package: got.package ? target : "" };
             info = model.info ?? {};
+            // (A file that names no paper is on US Letter, as Cocoa reads
+            // one.)
+            paperSize = paperOf(model, Qt.size(612, 792));
             // (Wrapped to pages or to the window as it was saved, which a
             // Mac's TextEdit keeps in the file; Settings say for a file
             // that doesn't.)
@@ -449,8 +514,10 @@ Window {
         } else {
             rich = false;
             content = { text: got.text };
+            paperSize = usualPaper;
             sizeAsNew();
         }
+        pageScale = 100;
         file = target;
         App.noteRecent(target);
         return "";
@@ -646,15 +713,17 @@ Window {
             name: name.replace(/\.[^.]+$/, ""),
             extension: ".pdf",
             filter: "PDF (*.pdf)",
-            save: (path) => hands.exportPdf(Places.url(path), win.name),
+            save: (path) => hands.exportPdf(Places.url(path), win.name, win.paperSize, win.pageScale),
         }, win);
     }
     // The Print panel, over this window (kit/Printing.qml): the document
-    // as a PDF made for the paper chosen there.
+    // as a PDF made for the paper chosen there, which starts as the
+    // document's own (Page Setup's), at Page Setup's scale.
     function printOut() {
         Printing.show({
             title: name.replace(/\.[^.]+$/, ""),
-            make: (file, size) => hands.exportPdf(file, win.name, size),
+            paper: paperSize,
+            make: (file, size) => hands.exportPdf(file, win.name, size, win.pageScale),
             save: () => win.exportPdf(),
         }, win);
     }
@@ -1034,6 +1103,7 @@ Window {
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.act("save", () => win.save(null)); onActivatedAmbiguously: win.act("save", () => win.save(null)) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
+    Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; onActivated: win.act("pageSetup", win.pageSetup); onActivatedAmbiguously: win.act("pageSetup", win.pageSetup) }
     Shortcut { sequences: ["Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: win.act("properties", win.showProperties); onActivatedAmbiguously: win.act("properties", win.showProperties) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.app.quit); onActivatedAmbiguously: win.act("quit", win.app.quit) }
@@ -1163,8 +1233,8 @@ Window {
                 window: win
                 zoom: win.zoom
                 enabled: !win.readOnly
-                textWidth: win.paged ? win.paper.width - 2 * Look.pageMargin : flick.width / win.zoom - 2 * Look.richInset
-                origin: win.paged ? Look.pageMargin * win.zoom + 0.5 - flick.contentX : Look.richInset * win.zoom + 0.5
+                textWidth: win.paged ? win.paper.width - 2 * win.pageMargin : flick.width / win.zoom - 2 * Look.richInset
+                origin: win.paged ? win.pageMargin * win.zoom + 0.5 - flick.contentX : Look.richInset * win.zoom + 0.5
             }
             FindBar {
                 id: findBar
@@ -1236,10 +1306,10 @@ Window {
                             Rectangle {
                                 // (A screen pixel at the least, however small the page shows.)
                                 readonly property real line: Math.max(1, 1 / win.zoomTo)
-                                x: Look.pageMargin - holder.inset - line
-                                y: Look.pageMargin - line
-                                width: parent.width - 2 * (Look.pageMargin - holder.inset) + 2 * line
-                                height: parent.height - 2 * Look.pageMargin + 2 * line
+                                x: win.pageMargin - holder.inset - line
+                                y: win.pageMargin - line
+                                width: parent.width - 2 * (win.pageMargin - holder.inset) + 2 * line
+                                height: parent.height - 2 * win.pageMargin + 2 * line
                                 color: "transparent"
                                 border.width: line
                                 border.color: Look.pageLine
@@ -1374,9 +1444,9 @@ Window {
                         sourceComponent: win.rich ? richEdit : plainEdit
                         // The room the TextEdit leaves either side of its text.
                         readonly property real inset: win.rich ? Look.richInset : Look.plainInset
-                        x: win.paged ? Look.pageMargin - inset : 0
+                        x: win.paged ? win.pageMargin - inset : 0
                         onLoaded: {
-                            item.width = Qt.binding(() => win.paged ? win.paper.width - 2 * (Look.pageMargin - holder.inset) : flick.width / win.zoom);
+                            item.width = Qt.binding(() => win.paged ? win.paper.width - 2 * (win.pageMargin - holder.inset) : flick.width / win.zoom);
                             item.height = Qt.binding(() => win.paged ? item.implicitHeight : Math.max(item.implicitHeight, flick.height / win.zoom));
                             item.readOnly = Qt.binding(() => win.readOnly);
                             item.selectByKeyboard = true;
@@ -1741,6 +1811,23 @@ Window {
         }
         ListSheet {
             id: listSheet
+            anchors.fill: parent
+            window: win
+        }
+        StylesSheet {
+            id: stylesSheet
+            anchors.fill: parent
+            window: win
+            // Add to Favorites asks on a sheet of its own over this one,
+            // and the keys come back here after it.
+            onAdding: addStyleSheet.ask(stylesSheet.builtIn.map(each => each.name), (said) => {
+                if (said)
+                    stylesSheet.add(said.name, said.font, said.ruler);
+                stylesSheet.show();
+            })
+        }
+        AddStyleSheet {
+            id: addStyleSheet
             anchors.fill: parent
             window: win
         }

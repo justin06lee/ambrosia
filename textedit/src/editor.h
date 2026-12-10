@@ -294,6 +294,23 @@ public:
     Q_INVOKABLE void pasteStyle();
     Q_INVOKABLE void copyRuler();
     Q_INVOKABLE void pasteRuler();
+    // Format ▸ Font ▸ Styles…: a style is a run of the model's without
+    // its words, in the file's colors. The document's, each once in the
+    // order they come; the one where the selection begins; one put on
+    // the selection (`whole`: in place of what is there, else over it;
+    // a style that names no font leaves each character its own; with a
+    // ruler, that on its paragraphs in the same step for Undo); the
+    // next stretch in one after `from` ({ start, end }, none: {}); a
+    // color as this window shows it. A ruler is a paragraph's alignment,
+    // indents, tab stops and line settings in a shape that can be kept
+    // ({ props, tabs, said }; no `tabs`: they are left as they are).
+    Q_INVOKABLE QVariantList styles() const;
+    Q_INVOKABLE QVariantMap styleHere() const;
+    Q_INVOKABLE void applyStyle(const QVariantMap &style, bool whole, const QVariantMap &ruler = QVariantMap());
+    Q_INVOKABLE QVariantMap nextInStyle(const QVariantMap &style, int from) const;
+    Q_INVOKABLE QString shownName(const QString &stored);
+    Q_INVOKABLE QVariantMap rulerHere() const;
+    Q_INVOKABLE void applyRuler(const QVariantMap &ruler);
     QString direction() const;
     Q_INVOKABLE void setDirection(const QString &direction);
     QString textDirection() const;
@@ -320,7 +337,7 @@ public:
     // The document on paper, as a PDF.
     // `paper`: its size in points (wider than tall: on its side); none is
     // the region's, upright.
-    Q_INVOKABLE bool exportPdf(const QUrl &file, const QString &title, const QSizeF &paper = QSizeF()) const;
+    Q_INVOKABLE bool exportPdf(const QUrl &file, const QString &title, const QSizeF &paper = QSizeF(), int scale = 100) const;
 
 Q_SIGNALS:
     void documentChanged();
@@ -362,6 +379,7 @@ private:
     // name it came with, or that and a number when another has it.
     QHash<QString, QString> names() const;
     void put(const QStringList &ids, const QStringList &names);
+    QVariantMap styleOf(const QTextCharFormat &format) const;
     QColor shown(const QColor &stored);
     QColor stored(const QColor &shown) const;
     QTextCharFormat dressed(QTextCharFormat format);

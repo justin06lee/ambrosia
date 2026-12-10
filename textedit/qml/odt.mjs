@@ -909,6 +909,12 @@ export function parse(parts) {
         if (info)
             out.info = info;
     }
+    // The paper: the page layout the styles give (a word processor's
+    // first is its Standard page's).
+    const sheet = common ? find(common, "style:page-layout-properties") : undefined;
+    const wide = length(sheet?.a["fo:page-width"]), tall = length(sheet?.a["fo:page-height"]);
+    if (wide > 0 && tall > 0)
+        out.paper = { width: wide, height: tall };
     return out;
 }
 
@@ -936,6 +942,9 @@ const quoted = (text) => escaped(text).replace(/"/g, "&quot;");
  *  path in the zip, media: [{ name, path }], the attachments (pictures)
  *  to put in it and where }. */
 export function write(model) {
+    // (A model that names no paper is on US Letter.)
+    const paper = model.paper ?? { width: 612, height: 792 };
+    const inches = (points) => (Math.round(points / 72 * 10000) / 10000) + "in";
     // (OpenDocument has no highlighter of a Mac's kind: its colors instead.)
     model = unmarked(model);
     const media = [];
@@ -1313,7 +1322,7 @@ export function write(model) {
         + "<style:style style:name=\"Visited_20_Internet_20_Link\" style:display-name=\"Visited Internet Link\" style:family=\"text\">"
         + "<style:text-properties fo:color=\"#954f72\" style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"font-color\"/></style:style>"
         + "</office:styles><office:automatic-styles><style:page-layout style:name=\"Standard\">"
-        + "<style:page-layout-properties fo:page-width=\"8.5in\" fo:page-height=\"11in\" style:print-orientation=\"portrait\" fo:margin-top=\"1in\" fo:margin-bottom=\"1in\" fo:margin-left=\"1in\" fo:margin-right=\"1in\"/>"
+        + "<style:page-layout-properties fo:page-width=\"" + inches(paper.width) + "\" fo:page-height=\"" + inches(paper.height) + "\" style:print-orientation=\"" + (paper.width > paper.height ? "landscape" : "portrait") + "\" fo:margin-top=\"1in\" fo:margin-bottom=\"1in\" fo:margin-left=\"1in\" fo:margin-right=\"1in\"/>"
         + "</style:page-layout></office:automatic-styles>"
         + "<office:master-styles><style:master-page style:name=\"Standard\" style:page-layout-name=\"Standard\"/></office:master-styles></office:document-styles>";
     // The document's properties, as Cocoa writes them; a company and a

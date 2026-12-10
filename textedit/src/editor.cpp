@@ -1533,6 +1533,176 @@ void Editor::pasteRuler()
     });
 }
 
+// Format ▸ Font ▸ Styles…
+QVariantMap Editor::styleOf(const QTextCharFormat &format) const
+{
+    QVariantMap style = runOf(QString(), Links::own(format), text_());
+    style.remove(QStringLiteral("text"));
+    for (const QString &key : {QStringLiteral("color"), QStringLiteral("background")}) {
+        const QString name = style.value(key).toString();
+        if (m_dark && !name.isEmpty())
+            style[key] = stored(QColor(name)).name();
+    }
+    return style;
+}
+
+QVariantList Editor::styles() const
+{
+    QVariantList all;
+    const QTextDocument *document = text_();
+    if (!document)
+        return all;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid() || Attachments::is(fragment.charFormat()))
+                continue;
+            const QVariantMap style = styleOf(fragment.charFormat());
+            if (!all.contains(QVariant(style)))
+                all.append(style);
+        }
+    }
+    if (all.isEmpty())
+        all.append(styleOf(charFormat()));
+    return all;
+}
+
+QVariantMap Editor::styleHere() const
+{
+    return styleOf(charFormat());
+}
+
+void Editor::applyStyle(const QVariantMap &style, bool whole, const QVariantMap &ruler)
+{
+    if (m_readOnly)
+        return;
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    // (One step for Undo, which leaves the caret where this began.)
+    QTextCursor both(document);
+    both.setPosition(qBound(0, m_start, document->characterCount() - 1));
+    both.beginEditBlock();
+    changeChars([&](QTextCharFormat &format) {
+        const QVariantMap own = styleOf(format);
+        QVariantMap next = whole ? style : own;
+        if (!whole)
+            next.insert(style);
+        for (const QString &key : {QStringLiteral("family"), QStringLiteral("size"), QStringLiteral("bold"), QStringLiteral("italic")}) {
+            if (!next.contains(key))
+                next[key] = own.value(key);
+        }
+        QTextCharFormat made = dressed(formatOf(next, document));
+        // (What makes a character an attachment stays its own.)
+        for (const int property : {int(Attachments::Id), int(Attachments::Name), int(QTextFormat::ObjectType)}) {
+            if (format.hasProperty(property))
+                made.setProperty(property, format.property(property));
+        }
+        format = made;
+    });
+    if (!ruler.isEmpty())
+        applyRuler(ruler);
+    both.endEditBlock();
+}
+
+QVariantMap Editor::nextInStyle(const QVariantMap &style, int from) const
+{
+    const QTextDocument *document = text_();
+    if (!document)
+        return {};
+    // Every stretch in it, one after another where they touch.
+    QList<QPair<int, int>> found;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid() || Attachments::is(fragment.charFormat()) || styleOf(fragment.charFormat()) != style)
+                continue;
+            const int start = fragment.position(), end = start + fragment.length();
+            // (A paragraph's end between two of them is theirs too.)
+            if (!found.isEmpty() && (found.last().second == start || (found.last().second + 1 == start && start == block.position())))
+                found.last().second = end;
+            else
+                found.append({start, end});
+        }
+    }
+    if (found.isEmpty())
+        return {};
+    // The first that begins at or after `from`; none: the first of all.
+    QPair<int, int> hit = found.first();
+    for (const QPair<int, int> &each : std::as_const(found)) {
+        if (each.first >= from) {
+            hit = each;
+            break;
+        }
+    }
+    return {{QStringLiteral("start"), hit.first}, {QStringLiteral("end"), hit.second}};
+}
+
+QString Editor::shownName(const QString &stored)
+{
+    const QColor color(stored);
+    return color.isValid() ? shown(color).name() : QString();
+}
+
+namespace
+{
+const int rulerWhole[] = {QTextFormat::BlockAlignment, QTextFormat::LineHeightType, QTextFormat::LayoutDirection};
+const int rulerMeasures[] = {QTextFormat::BlockLeftMargin, QTextFormat::BlockRightMargin, QTextFormat::TextIndent, QTextFormat::LineHeight,
+                             QTextFormat::BlockTopMargin, QTextFormat::BlockBottomMargin, Para::Multiple, Para::Least, Para::Most, Para::Leading};
+}
+
+QVariantMap Editor::rulerHere() const
+{
+    const QTextBlockFormat format = blockFormat();
+    QVariantMap props;
+    for (const int property : rulerWhole) {
+        if (format.hasProperty(property))
+            props[QString::number(property)] = format.intProperty(property);
+    }
+    for (const int property : rulerMeasures) {
+        if (format.hasProperty(property))
+            props[QString::number(property)] = format.doubleProperty(property);
+    }
+    QVariantList stops;
+    const QList<QTextOption::Tab> tabs = format.tabPositions();
+    for (const QTextOption::Tab &tab : tabs)
+        stops.append(tab.position);
+    // As AppKit says a ruler: how it is aligned, and its line height in
+    // times (none set: 0.0).
+    const Qt::Alignment aligned = format.alignment() & Qt::AlignHorizontal_Mask;
+    const QString said = (aligned & Qt::AlignHCenter ? QStringLiteral("Centered") : aligned & Qt::AlignRight ? QStringLiteral("Right aligned")
+                          : aligned & Qt::AlignJustify ? QStringLiteral("Justified") : QStringLiteral("Left aligned"))
+        + QStringLiteral(", Spacing ") + QString::number(format.doubleProperty(Para::Multiple), 'f', 1) + QStringLiteral("×");
+    return {{QStringLiteral("props"), props}, {QStringLiteral("tabs"), stops}, {QStringLiteral("said"), said}};
+}
+
+void Editor::applyRuler(const QVariantMap &ruler)
+{
+    if (m_readOnly)
+        return;
+    const QVariantMap props = ruler.value(QStringLiteral("props")).toMap();
+    const bool stops = ruler.contains(QStringLiteral("tabs"));
+    const QList<QTextOption::Tab> tabs = tabsOf(ruler.value(QStringLiteral("tabs")).toList());
+    changeBlocks([&](QTextBlockFormat &format) {
+        for (const int property : rulerWhole) {
+            const QVariant value = props.value(QString::number(property));
+            if (value.isValid())
+                format.setProperty(property, value.toInt());
+            else
+                format.clearProperty(property);
+        }
+        for (const int property : rulerMeasures) {
+            const QVariant value = props.value(QString::number(property));
+            if (value.isValid())
+                format.setProperty(property, value.toDouble());
+            else
+                format.clearProperty(property);
+        }
+        if (stops)
+            format.setTabPositions(tabs);
+    });
+}
+
 // Edit ▸ Insert: a line's end inside the paragraph ("line"), a new
 // paragraph, or one that begins a new page ("page": a Mac keeps a page
 // break as a character; here it is the paragraph after it).
@@ -2466,7 +2636,7 @@ void Editor::truly(QTextDocument *copy) const
     }
 }
 
-bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &paper) const
+bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &paper, int scale) const
 {
     const QTextDocument *document = text_();
     if (!document)
@@ -2479,8 +2649,15 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     else
         writer.setPageSize(QPageSize(paper.width() > paper.height() ? paper.transposed() : paper, QPageSize::Point, QString(), QPageSize::ExactMatch));
     writer.setPageOrientation(paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait);
-    // An inch all round, as a Mac's TextEdit prints.
-    writer.setPageMargins(QMarginsF(72, 72, 72, 72), QPageLayout::Point);
+    // An inch all round, as a Mac's TextEdit prints (less on a paper too
+    // small for that, as the window's pages have it). Page Setup's scale:
+    // the page is laid out on a paper that much larger or smaller, margins
+    // and all, and drawn down or up onto this one, which the painter's own
+    // fitting of the laid-out page to the paper's does.
+    const qreal by = qBound(10, scale, 1000) / 100.0;
+    const QSizeF whole = writer.pageLayout().fullRect(QPageLayout::Point).size() / by;
+    const qreal margin = qMin(72.0, qMin(whole.width(), whole.height()) / 4) * by;
+    writer.setPageMargins(QMarginsF(margin, margin, margin, margin), QPageLayout::Point);
     // Laid out for the page here, in the screen's dots (print() turns them
     // into the paper's): left to lay it out itself, print() numbers the
     // pages, and a Mac's are bare.
@@ -2498,7 +2675,7 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     frame.setTopMargin(0);
     frame.setBottomMargin(0);
     copy->rootFrame()->setFrameFormat(frame);
-    copy->setPageSize(writer.pageLayout().paintRect(QPageLayout::Point).size() * dots / 72);
+    copy->setPageSize(writer.pageLayout().paintRect(QPageLayout::Point).size() / by * dots / 72);
     // (Columns that share what the others leave share the paper's width,
     // not the window's.)
     const QList<QTextTable *> tables = Tables::all(copy.get());

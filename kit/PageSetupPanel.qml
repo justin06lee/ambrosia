@@ -1,0 +1,530 @@
+import QtQuick
+import QtQuick.Window
+import QtQuick.Shapes
+import Qt.labs.platform as Platform
+import Ambrosia
+
+// The Page Setup panel an app of ours shows (Printing.setup shows it), laid
+// out by the frames of macOS 27's own (asked of AppKit by a program of ours
+// that showed nothing, 2026-12-11): 663 by 261 with corners of 16, over the
+// middle of the window it belongs to. Down its left 224 the paper, the way
+// up it is, with the edge a printer leaves bare in dashes and a figure that
+// grows and shrinks with the scale (a Mac has its dogcow there; ours is the
+// bowl). Right of it a box of four rows, 43 apart: Format For (Any Printer,
+// the only one there is: a paper here is the document's, not a printer's),
+// Paper Size, Orientation and Scaling; Cancel and OK along the foot. The
+// colors are the Print panel's; a Mac's help button is left out.
+//
+// `ask` is { paper, scale, done(paper, scale) }: the paper as a size in
+// points, lying on its side when it is wider than tall, and the scale in
+// percent. `done` hears what was chosen when OK is pressed. The panel is
+// made anew each time and is gone when it closes.
+Window {
+    id: panel
+
+    property var ask: null
+
+    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
+    readonly property color ground: dark ? "#2b2a28" : "#efefef"
+    // (The well the paper lies in was drawn #1c1c1c by AppKit in Dark; in
+    // Light it drew nothing we could see, and the Print panel's stands in.)
+    readonly property color well: dark ? "#1c1c1c" : "#e7e7e7"
+    readonly property color box: dark ? "#32312f" : "#f6f6f6"
+    readonly property color boxRim: dark ? "#3a3938" : "#e0e0e0"
+    readonly property color rule: dark ? "#4f4d4b" : "#dbdbdb"
+    readonly property color field: dark ? "#1a1a19" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3e3b3a" : "#cfcfcf"
+    readonly property color knob: dark ? "#454341" : "#ffffff"
+    readonly property color push: dark ? "#3e3d3a" : "#ffffff"
+    readonly property color ink: colors.label.primary
+    readonly property color quiet: dark ? "#adacab" : "#757575"
+
+    // The papers we name, and the one chosen: "" is a paper of the
+    // document's own that has no name here (`other`, upright).
+    readonly property var papers: Array.from(Cups.papers())
+    property string paper: ""
+    property size other: Qt.size(612, 792)
+    property bool landscape: false
+    property int scaling: 100
+    readonly property int least: 25
+    readonly property int most: 400
+    readonly property var named: papers.find(each => each.key === paper) ?? null
+    // Upright, in whole points (as a Mac counts a paper).
+    readonly property size sheet: named ? Qt.size(Math.round(named.width), Math.round(named.height)) : other
+    readonly property size turned: landscape ? Qt.size(sheet.height, sheet.width) : sheet
+    readonly property string sheetName: named ? named.name : "Other"
+    readonly property string sheetNote: named ? named.note
+                                              : Math.round(sheet.width * 25.4 / 72) + " by " + Math.round(sheet.height * 25.4 / 72) + " mm"
+
+    function present() {
+        const size = ask?.paper ?? Qt.size(612, 792);
+        landscape = size.width > size.height;
+        const wide = Math.min(size.width, size.height), tall = Math.max(size.width, size.height);
+        const same = papers.find(each => Math.abs(each.width - wide) < 1.5 && Math.abs(each.height - tall) < 1.5);
+        paper = same ? same.key : "";
+        other = Qt.size(Math.round(wide), Math.round(tall));
+        scaling = Math.max(least, Math.min(most, Math.round(ask?.scale ?? 100)));
+    }
+    function done() {
+        number.take();
+        const answer = ask?.done;
+        const size = turned, scale = scaling;
+        close();
+        if (answer)
+            answer(size, scale);
+    }
+
+    title: "Page Setup"
+    flags: Qt.Dialog | Qt.FramelessWindowHint
+    modality: Qt.WindowModal
+    width: 663
+    height: 261
+    minimumWidth: 663
+    maximumWidth: 663
+    minimumHeight: 261
+    maximumHeight: 261
+    color: "transparent"
+
+    property bool shaded: false
+    onVisibleChanged: {
+        if (visible && !shaded) {
+            shaded = true;
+            Cups.shade(panel, 16);
+        }
+    }
+
+    // ⌘W is the document's Close, and the panel belongs to its window: it
+    // is claimed here before shortcuts are looked at, and does nothing, as
+    // on a Mac with a sheet up (PrintPanel.qml).
+    function claims(event) {
+        return (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+            && (event.key === Qt.Key_W || event.key === Qt.Key_P || event.key === Qt.Key_Period);
+    }
+    function typed(event) {
+        if (claims(event)) {
+            if (event.key === Qt.Key_Period)
+                close();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Escape) {
+            close();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            done();
+            event.accepted = true;
+        }
+    }
+
+    component Words: Text {
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: panel.ink
+        renderType: Text.NativeRendering
+    }
+
+    // A row's choice: what is chosen, written up to the chevrons on their
+    // disc, and the menu under them. `items`: [{ text, value }] (no value:
+    // a separator; `act`: something done, not chosen).
+    component Chooser: Item {
+        id: chooser
+        property var items: []
+        property var current
+        property string text
+        property string note
+        property string name
+        signal chosen(var value)
+
+        height: 26
+        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + 12 + 21
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: name
+        Accessible.description: text
+        Keys.onSpacePressed: menu.open(under)
+
+        Words {
+            id: said
+            anchors.verticalCenter: parent.verticalCenter
+            text: chooser.text
+        }
+        Words {
+            id: noted
+            visible: chooser.note !== ""
+            x: said.implicitWidth + 7
+            anchors.baseline: said.baseline
+            text: chooser.note
+            font.pixelSize: 11
+            color: panel.quiet
+        }
+        Rectangle {
+            x: parent.width - 21
+            y: 2.5
+            width: 21
+            height: 21
+            radius: 10.5
+            color: panel.knob
+            border.width: panel.dark ? 0 : 0.5
+            border.color: panel.fieldRim
+            Shape {
+                anchors.centerIn: parent
+                width: 12
+                height: 12
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: panel.ink
+                    strokeWidth: 1.5
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M3.2 4.6L6 1.9l2.8 2.7M3.2 7.4L6 10.1l2.8-2.7" }
+                }
+            }
+        }
+        Item {
+            id: under
+            x: parent.width - 21
+            y: parent.height + 2
+            width: 1
+            height: 1
+        }
+        MouseArea { anchors.fill: parent; onClicked: menu.open(under) }
+        Platform.Menu {
+            id: menu
+            Instantiator {
+                model: chooser.items
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    separator: modelData.value === undefined && modelData.act === undefined
+                    text: modelData.text ?? ""
+                    checkable: modelData.value !== undefined
+                    checked: modelData.value !== undefined && modelData.value === chooser.current
+                    onTriggered: modelData.act ? modelData.act() : chooser.chosen(modelData.value)
+                }
+                onObjectAdded: (index, object) => menu.insertItem(index, object)
+                onObjectRemoved: (index, object) => menu.removeItem(object)
+            }
+        }
+    }
+
+    // A push button, 24 tall with corners of 6; the one Return presses
+    // takes the accent color while the panel is in front.
+    component Push: Rectangle {
+        id: button
+        property string text
+        property bool primary: false
+        signal pressed()
+
+        width: 66
+        height: 24
+        radius: 6
+        readonly property bool lit: primary && panel.active
+        color: lit ? Theme.accent.bg : panel.push
+        border.width: panel.dark || lit ? 0 : 0.5
+        border.color: panel.fieldRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: text
+        Keys.onSpacePressed: pressed()
+        Rectangle {
+            anchors.fill: parent
+            radius: 6
+            visible: area.pressed
+            color: panel.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
+        }
+        Words {
+            anchors.centerIn: parent
+            text: button.text
+            color: button.lit ? Theme.accent.fg : panel.ink
+        }
+        MouseArea { id: area; anchors.fill: parent; onClicked: button.pressed() }
+    }
+
+    // Which way up: an arrow for the way the paper goes in, and the page
+    // with someone on it (the Print panel's).
+    component Upright: Shape {
+        property bool sideways: false
+        width: 18
+        height: 14
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: panel.ink
+            strokeWidth: 1.2
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg {
+                path: "M2.5 11.5V3M0.6 4.9L2.5 3l1.9 1.9"
+                    + (sideways ? "M7 2.5h9a1.5 1.5 0 0 1 1.5 1.500v6a1.5 1.5 0 0 1-1.5 1.5H7A1.500 1.5 0 0 1 5.5 10V4A1.500 1.5 0 0 1 7 2.5z"
+                                : "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z")
+            }
+        }
+        ShapePath {
+            strokeWidth: -1
+            fillColor: panel.ink
+            PathSvg {
+                path: sideways ? "M8 7a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM15.600 4.300c-1.900 0-3.100 1.100-3.100 2.700s1.200 2.700 3.100 2.700z"
+                               : "M9.500 5a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM8.300 11.100c0-1.900 1.100-3.100 2.700-3.100s2.700 1.200 2.700 3.100z"
+            }
+        }
+    }
+
+    Rectangle {
+        id: body
+        anchors.fill: parent
+        radius: 16
+        color: panel.ground
+        border.width: 0.5
+        border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14)
+
+        FocusScope {
+            id: keys
+            anchors.fill: parent
+            focus: true
+            Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+            Keys.onPressed: (event) => panel.typed(event)
+
+            // The paper.
+            Rectangle {
+                x: 0.5
+                y: 0.5
+                width: 223.5
+                height: parent.height - 1
+                topLeftRadius: 15.5
+                bottomLeftRadius: 15.5
+                color: panel.well
+                Accessible.role: Accessible.Graphic
+                Accessible.name: panel.sheetName + ", " + (panel.landscape ? "landscape" : "portrait") + ", " + panel.scaling + " percent"
+
+                Rectangle {
+                    id: leaf
+                    // As large as 184 by 221 holds, in the paper's shape.
+                    readonly property real fit: Math.min(184 / panel.turned.width, 221 / panel.turned.height)
+                    // What a printer leaves bare: 18 points, 41 at the
+                    // edge that leaves it last (a Mac's Any Printer).
+                    readonly property real edge: 18 * fit
+                    readonly property real last: 41 * fit
+                    width: Math.round(panel.turned.width * fit)
+                    height: Math.round(panel.turned.height * fit)
+                    x: Math.round((224 - width) / 2 - 0.5)
+                    y: Math.round((261 - height) / 2 - 0.5)
+                    color: "#ffffff"
+                    clip: true
+
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeColor: "#a4a4a8"
+                            strokeWidth: 1
+                            fillColor: "transparent"
+                            strokeStyle: ShapePath.DashLine
+                            dashPattern: [4, 3]
+                            startX: leaf.edge
+                            startY: leaf.edge
+                            PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.edge }
+                            PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.height - (panel.landscape ? leaf.edge : leaf.last) }
+                            PathLine { x: leaf.edge; y: leaf.height - (panel.landscape ? leaf.edge : leaf.last) }
+                            PathLine { x: leaf.edge; y: leaf.edge }
+                        }
+                    }
+                    // The bowl, two thirds of the paper's shorter side at
+                    // 100%.
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 24
+                        height: 24
+                        scale: Math.min(leaf.width, leaf.height) * 2 / 3 * panel.scaling / 100 / 24
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: -1
+                            fillColor: "#000000"
+                            fillRule: ShapePath.WindingFill
+                            PathSvg {
+                                path: "M18.6 12.4H2.4A8.1 7.2 0 0 0 18.6 12.4Z"
+                                    + "M3.2 11.4a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0Z"
+                                    + "M6.8 9.5a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0Z"
+                                    + "M12 11.3a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0Z"
+                                    + "M17.25 10.21L22.05 3.51A1.05 1.05 0 0 0 20.35 2.29L15.55 8.99A1.05 1.05 0 0 0 17.25 10.21Z"
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                id: rows
+                x: 245
+                y: 20
+                width: 404
+                height: 177
+                radius: 12
+                color: panel.box
+                border.width: 1
+                border.color: panel.boxRim
+
+                Words { x: 11; y: 24 - height / 2; text: "Format For" }
+                Chooser {
+                    x: parent.width - 13 - width
+                    y: 11
+                    name: "Format For"
+                    text: "Any Printer"
+                    current: "any"
+                    items: [{ text: "Any Printer", value: "any" }, {}, { text: "Printers && Scanners Settings…", act: () => Cups.settings() }]
+                }
+                Rectangle { x: 13; y: 44; width: parent.width - 26; height: 1; color: panel.rule }
+
+                Words { x: 11; y: 67 - height / 2; text: "Paper Size" }
+                Chooser {
+                    x: parent.width - 13 - width
+                    y: 54
+                    name: "Paper Size"
+                    text: panel.sheetName
+                    note: panel.sheetNote
+                    current: panel.paper
+                    items: panel.papers.map(each => ({ text: each.name + "  " + each.note, value: each.key }))
+                           .concat(panel.named ? [] : [{}, { text: "Other  " + panel.sheetNote, value: "" }])
+                    onChosen: (value) => panel.paper = value
+                }
+                Rectangle { x: 13; y: 87; width: parent.width - 26; height: 1; color: panel.rule }
+
+                Words { x: 11; y: 110 - height / 2; text: "Orientation" }
+                Row {
+                    x: parent.width - 13 - width
+                    y: 102
+                    spacing: 8
+                    PrefRadio {
+                        chosen: !panel.landscape
+                        onPicked: panel.landscape = false
+                        Accessible.name: "Portrait"
+                        implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
+                        Upright { x: 22.5; y: 1 }
+                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
+                    }
+                    PrefRadio {
+                        chosen: panel.landscape
+                        onPicked: panel.landscape = true
+                        Accessible.name: "Landscape"
+                        implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
+                        Upright { x: 22.5; y: 1; sideways: true }
+                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
+                    }
+                }
+                Rectangle { x: 13; y: 130; width: parent.width - 26; height: 1; color: panel.rule }
+
+                Words { x: 11; y: 153 - height / 2; text: "Scaling" }
+                // The scale in percent, 60 by 24, its figures against the
+                // right; the stepper beside it, one percent a press.
+                Rectangle {
+                    id: number
+                    x: 307
+                    y: 141
+                    width: 60
+                    height: 24
+                    radius: 6
+                    color: panel.field
+                    border.width: input.activeFocus ? 2.5 : 1
+                    border.color: input.activeFocus ? Theme.accent.highlight : panel.fieldRim
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Scaling"
+
+                    function take() {
+                        const typed = parseInt(input.text);
+                        panel.scaling = isNaN(typed) ? panel.scaling : Math.max(panel.least, Math.min(panel.most, typed));
+                        input.text = String(panel.scaling);
+                    }
+                    function step(by) {
+                        take();
+                        panel.scaling = Math.max(panel.least, Math.min(panel.most, panel.scaling + by));
+                    }
+                    Connections {
+                        target: panel
+                        function onScalingChanged() {
+                            if (parseInt(input.text) !== panel.scaling)
+                                input.text = String(panel.scaling);
+                        }
+                    }
+                    TextInput {
+                        id: input
+                        x: 6
+                        width: parent.width - 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: TextInput.AlignRight
+                        font.family: Theme.uiFont
+                        font.pixelSize: 13
+                        color: panel.ink
+                        selectionColor: Theme.accent.highlight
+                        selectedTextColor: panel.ink
+                        renderType: Text.NativeRendering
+                        selectByMouse: true
+                        clip: true
+                        maximumLength: 4
+                        text: "100"
+                        validator: IntValidator { bottom: 1; top: 9999 }
+                        activeFocusOnTab: true
+                        onActiveFocusChanged: {
+                            if (activeFocus)
+                                selectAll();
+                            else
+                                number.take();
+                        }
+                        // (Typed figures show on the paper as they come.)
+                        onTextEdited: {
+                            const typed = parseInt(text);
+                            if (!isNaN(typed) && typed >= panel.least && typed <= panel.most)
+                                panel.scaling = typed;
+                        }
+                        Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+                        Keys.onPressed: (event) => panel.typed(event)
+                        Keys.onUpPressed: number.step(1)
+                        Keys.onDownPressed: number.step(-1)
+                    }
+                }
+                Rectangle {
+                    x: 371
+                    y: 141
+                    width: 20
+                    height: 24
+                    radius: 6
+                    color: steps.pressed ? (panel.dark ? "#55534f" : "#e2e2e2") : panel.knob
+                    border.width: panel.dark ? 0 : 0.5
+                    border.color: panel.fieldRim
+                    Accessible.role: Accessible.SpinBox
+                    Accessible.name: "Scaling"
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 12
+                        height: 14
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeColor: panel.ink
+                            strokeWidth: 1.5
+                            fillColor: "transparent"
+                            capStyle: ShapePath.RoundCap
+                            joinStyle: ShapePath.RoundJoin
+                            PathSvg { path: "M3.2 5.2L6 2.5l2.8 2.7M3.2 8.8L6 11.5l2.8-2.7" }
+                        }
+                    }
+                    MouseArea {
+                        id: steps
+                        anchors.fill: parent
+                        onClicked: (mouse) => number.step(mouse.y < height / 2 ? 1 : -1)
+                    }
+                }
+            }
+
+            Push {
+                x: 505
+                y: 217
+                text: "Cancel"
+                onPressed: panel.close()
+            }
+            Push {
+                x: 583
+                y: 217
+                text: "OK"
+                primary: true
+                onPressed: panel.done()
+            }
+        }
+    }
+}

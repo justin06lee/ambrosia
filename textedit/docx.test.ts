@@ -404,3 +404,13 @@ test("round 140 in a Word document: a line's height exactly or at least, what is
     expect(pink).toMatchObject({ color: "#ff2d55", background: "#ffe3e8" });
     expect(pink.highlight).toBeUndefined();
 });
+
+test("a document's paper in a Word file: its size, on its side when wider than tall", () => {
+    const model = Rtf.parse("{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\paperw16840\\paperh11900\\margl1440\\margr1440\n\\f0\\fs24 Hello}");
+    const written = Docx.write(model);
+    expect(written.parts["word/document.xml"]).toContain('<w:pgSz w:w="16840" w:h="11900" w:orient="landscape"/>');
+    expect(Docx.parse(written.parts).paper).toEqual({ width: 842, height: 595 });
+    const plain = Docx.write(Object.assign({}, model, { paper: undefined }));
+    expect(plain.parts["word/document.xml"]).toContain('<w:pgSz w:w="12240" w:h="15840"/>');
+    expect(Docx.parse(plain.parts).paper).toEqual({ width: 612, height: 792 });
+});

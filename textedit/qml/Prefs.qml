@@ -58,6 +58,9 @@ QtObject {
     // "auto", "utf-8", "utf-16" or "latin1".
     property alias openEncoding: saved.openEncoding
     property alias saveEncoding: saved.saveEncoding
+    // The Styles sheet's favorites of the user's own, as JSON:
+    // [{ name, font, whole, style, ruler }] (StylesSheet.qml).
+    property alias favoriteStyles: saved.favoriteStyles
 
     readonly property string plainFont: plainFamily !== "" ? plainFamily : Theme.monoFont
 
@@ -131,6 +134,7 @@ QtObject {
         property string company: ""
         property string copyright: ""
         property bool darkBackground: true
+        property string favoriteStyles: "[]"
     }
     property FontMetrics plainFirst: FontMetrics { font.family: Theme.monoFont; font.pointSize: 11 }
     property FontMetrics plainNow: FontMetrics { font.family: prefs.plainFont; font.pointSize: prefs.plainSize }

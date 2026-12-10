@@ -22,10 +22,12 @@ import Ambrosia
 // the pages chosen one by one, scaling, and the sections for layout and
 // paper handling.
 //
-// `job` is what prints: { title, make(file, size), file, save() }. `make`
-// writes the PDF for a paper (the size in points, turned when it lies on
-// its side) and says whether it could; an app whose document is a PDF
-// already gives `file` instead, and its pages are fitted to the paper.
+// `job` is what prints: { title, make(file, size), file, save(), paper }.
+// `make` writes the PDF for a paper (the size in points, turned when it
+// lies on its side) and says whether it could; an app whose document is a
+// PDF already gives `file` instead, and its pages are fitted to the paper.
+// `paper`, if given, is the document's own (a size, as `make` takes one):
+// the panel starts on it instead of the paper last printed on.
 // `save`, if given, is the app's own Export as PDF (`pdf: false`: no PDF
 // button at all). The panel is made anew each time (Printing.qml), and is
 // gone when it closes.
@@ -138,6 +140,15 @@ Window {
     }
     function present() {
         paper = papers.some(each => each.key === kept.paper) ? kept.paper : Cups.usual();
+        // A document with a paper of its own (its Page Setup) starts on
+        // that, the way up it is.
+        if (job && job.paper) {
+            const wide = Math.min(job.paper.width, job.paper.height), tall = Math.max(job.paper.width, job.paper.height);
+            const same = papers.find(each => Math.abs(each.width - wide) < 1.5 && Math.abs(each.height - tall) < 1.5);
+            if (same)
+                paper = same.key;
+            landscape = job.paper.width > job.paper.height;
+        }
         make();
         toPage = pageCount;
         Cups.look();

@@ -48,9 +48,13 @@
 //       page,                                  true: it begins a new page
 //       direction                              "rtl" or "ltr" where it is said
 //     } ],
-//     paged, zoom, readOnly }                  as the window showed it: wrapped
+//     paged, zoom, readOnly,                   as the window showed it: wrapped
 //                                              to pages, its size in percent
 //                                              (where not 100), not to be edited
+//     paper: { width, height } }               the document's paper in points,
+//                                              where it names one (wider than
+//                                              tall: on its side); none is US
+//                                              Letter, as Cocoa reads and writes
 //
 // A model may have `info`, the document's properties (File ▸ Show
 // Properties): { title, author, company, copyright, subject, comment }
@@ -174,6 +178,7 @@ export function parse(source, decode) {
     const paragraphs = [];
     let view = null, viewWidth = 0, viewHeight = 0;
     let paged = false, zoom = 100, readOnly = false;
+    let paperWidth = 0, paperHeight = 0;
     // A page break was read: the paragraph that ends next begins a page.
     let broke = false;
     const info = {};
@@ -751,6 +756,8 @@ export function parse(source, decode) {
         case "tx": p.tabs = p.tabs.concat([value]); break;
         case "ls": p.ls = value; break;
         case "ilvl": p.ilvl = value; break;
+        case "paperw": paperWidth = value; break;
+        case "paperh": paperHeight = value; break;
         case "vieww": viewWidth = value; break;
         case "viewh": viewHeight = value; break;
         default:
@@ -881,6 +888,9 @@ export function parse(source, decode) {
         out.zoom = zoom;
     if (readOnly)
         out.readOnly = true;
+    // (Cocoa takes either alone too, the other US Letter's.)
+    if (paperWidth > 0 || paperHeight > 0)
+        out.paper = { width: paperWidth > 0 ? paperWidth / 20 : 612, height: paperHeight > 0 ? paperHeight / 20 : 792 };
     const said = properties(info);
     if (said)
         out.info = said;
@@ -1371,7 +1381,12 @@ export function write(model) {
         out += "{\\info\n" + groups.join("\n") + "}";
     }
     out += "{\\*\\generator Ambrosia TextEdit;}";
-    out += "\\paperw11900\\paperh16840\\margl1440\\margr1440";
+    // The paper, unless it is US Letter (Cocoa writes none then), and
+    // TextEdit's inch at the sides.
+    const paper = model.paper;
+    if (paper && (Math.abs(paper.width - 612) >= 0.5 || Math.abs(paper.height - 792) >= 0.5))
+        out += `\\paperw${twips(paper.width)}\\paperh${twips(paper.height)}`;
+    out += "\\margl1440\\margr1440";
     if (model.view)
         out += `\\vieww${twips(model.view.width)}\\viewh${twips(model.view.height)}`;
     out += (model.paged ? "\\viewkind1" : "\\viewkind0") + (model.zoom && model.zoom !== 100 ? "\\viewscale" + Math.round(model.zoom) : "") + "\n";

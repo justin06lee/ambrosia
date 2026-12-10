@@ -431,3 +431,17 @@ test("round 140 in an OpenDocument text: a line's height, the room between lines
     const pink = exact.runs.find((r: any) => r.text === "pink");
     expect(pink).toMatchObject({ color: "#ff2d55", background: "#ffe3e8" });
 });
+
+test("a document's paper in an OpenDocument text: its size, on its side when wider than tall", () => {
+    const model = Rtf.parse("{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\paperw16840\\paperh11900\\margl1440\\margr1440\n\\f0\\fs24 Hello}");
+    const written = Odt.write(model);
+    expect(written.parts["styles.xml"]).toContain('fo:page-width="11.6944in" fo:page-height="8.2639in" style:print-orientation="landscape"');
+    const back = Odt.parse(written.parts).paper;
+    expect([Math.round(back.width), Math.round(back.height)]).toEqual([842, 595]);
+    const plain = Odt.write(Object.assign({}, model, { paper: undefined }));
+    expect(plain.parts["styles.xml"]).toContain('fo:page-width="8.5in" fo:page-height="11in" style:print-orientation="portrait"');
+    // A word processor's centimetres.
+    const parts = Object.assign({}, plain.parts, { "styles.xml": plain.parts["styles.xml"].replace('fo:page-width="8.5in" fo:page-height="11in"', 'fo:page-width="21.001cm" fo:page-height="29.7cm"') });
+    const metric = Odt.parse(parts).paper;
+    expect([Math.round(metric.width), Math.round(metric.height)]).toEqual([595, 842]);
+});

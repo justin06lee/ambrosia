@@ -459,3 +459,21 @@ test("a list's marker with what is written round it, its first number, and the i
     expect(Rtf.itemText({ marker: "check" }, 2)).toBe("✓");
     expect(Rtf.numbered("check")).toBe(false);
 });
+
+test("a document's paper, as Cocoa keeps it: none for US Letter, on its side when wider than tall", () => {
+    const head = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n{\\fonttbl\\f0\\fswiss\\fcharset0 Helvetica;}\n";
+    const a4 = Rtf.parse(head + "\\paperw11900\\paperh16840\\margl1440\\margr1440\\vieww9000\\viewh8400\\viewkind1\n\\f0\\fs24 Hello}");
+    expect(a4.paper).toEqual({ width: 595, height: 842 });
+    expect(Rtf.write(a4)).toContain("\\paperw11900\\paperh16840\\margl1440\\margr1440\\vieww9000\\viewh8400\\viewkind1");
+    // (Cocoa reads \landscape as nothing: the paper is as wide as it says.)
+    const wide = Rtf.parse(head + "\\paperw16840\\paperh11900\\landscape\\margl1440\\margr1440\n\\f0\\fs24 Hello}");
+    expect(wide.paper).toEqual({ width: 842, height: 595 });
+    expect(Rtf.write(wide)).toContain("\\paperw16840\\paperh11900\\margl1440");
+    // No paper named: US Letter, and none written for it.
+    const letter = Rtf.parse(head + "\\margl1440\\margr1440\n\\f0\\fs24 Hello}");
+    expect(letter.paper).toBeUndefined();
+    expect(Rtf.write(letter)).not.toContain("\\paperw");
+    expect(Rtf.write(Object.assign({}, letter, { paper: { width: 612, height: 792 } }))).not.toContain("\\paperw");
+    expect(Rtf.write(Object.assign({}, letter, { paper: { width: 420, height: 595 } }))).toContain("\\paperw8400\\paperh11900\\margl1440");
+    expect(Rtf.parse(Rtf.write(Object.assign({}, letter, { paper: { width: 420, height: 595 } }))).paper).toEqual({ width: 420, height: 595 });
+});
