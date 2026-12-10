@@ -6,8 +6,10 @@ import "calendar.mjs" as Logic
 
 // The calendar list, down the window's left side when its button is lit:
 // each calendar with a box in its color (ticked: its events show) and its
-// name, which two clicks change in place; under a rule at the bottom a
-// small month, a click on whose days shows that day.
+// name, which two clicks change in place; under Other, while Reminders
+// has lists, Scheduled Reminders (ticked: reminders with a day show
+// among the events); under a rule at the bottom a small month, a click
+// on whose days shows that day.
 Rectangle {
     id: sidebar
 
@@ -178,6 +180,66 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+
+        // Other: the reminders that have a day.
+        Item {
+            visible: sidebar.window.reminderLists.length > 0
+            width: column.width
+            height: Look.listRow
+            Label {
+                x: Look.listHeadX
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Other"
+                style: Theme.text.footnote
+                font.weight: 600
+                color: Look.second
+                opacity: sidebar.front ? 1 : 0.7
+            }
+        }
+        Item {
+            id: reminders
+            readonly property bool shown: sidebar.window.remindersShown
+            // (Reminders' own blue.)
+            readonly property color tint: "#007AFF"
+            visible: sidebar.window.reminderLists.length > 0
+            width: column.width
+            height: Look.listRow
+            Accessible.role: Accessible.ListItem
+            Accessible.name: "Scheduled Reminders"
+            Rectangle {
+                x: Look.listBoxX
+                anchors.verticalCenter: parent.verticalCenter
+                width: Look.listBox
+                height: Look.listBox
+                radius: 4.5
+                color: !reminders.shown ? "transparent" : sidebar.front ? reminders.tint : Look.boxOff
+                border.width: reminders.shown ? 0 : 1.5
+                border.color: sidebar.front ? reminders.tint : Look.boxOff
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: "Show Scheduled Reminders"
+                Accessible.checked: reminders.shown
+                Glyph {
+                    visible: reminders.shown
+                    anchors.centerIn: parent
+                    name: "check"
+                    size: 12
+                    color: sidebar.front ? "white" : Look.sidebarFill
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -5
+                    onClicked: sidebar.window.setShown(Logic.remindersId, !reminders.shown)
+                }
+            }
+            Label {
+                x: Look.listTextX
+                width: parent.width - x - Look.sidebarInset - 6
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: "Scheduled Reminders"
+                color: sidebar.front ? Look.text : Look.textInactive
             }
         }
     }

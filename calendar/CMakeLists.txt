@@ -57,6 +57,8 @@ qt_add_qml_module(ambrosia-calendar
         qml/MonthView.qml
         qml/WeekView.qml
         qml/YearView.qml
+        qml/DayCard.qml
+        qml/Tick.qml
         qml/EventCard.qml
         qml/CalendarSheet.qml
         qml/StepField.qml
@@ -77,6 +79,13 @@ qt_add_resources(ambrosia-calendar "kit-modules"
     PREFIX "/qt/qml/kit"
     BASE ../kit
     FILES ../kit/ical.mjs ../kit/days.mjs
+)
+# Reminders' model, for the reminders that show among the events:
+# calendar.mjs imports it by "../../reminders/qml/", which is this place.
+qt_add_resources(ambrosia-calendar "reminders-model"
+    PREFIX "/qt/qml/reminders/qml"
+    BASE ../reminders/qml
+    FILES ../reminders/qml/reminders.mjs
 )
 
 target_include_directories(ambrosia-calendar PRIVATE src ../kit)

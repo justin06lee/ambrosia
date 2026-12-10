@@ -107,6 +107,10 @@ event up and put it down on the day clicked on; each calendar is an
 iCalendar file, and a .ics file opened with Calendar becomes one. An
 event's alert comes as a banner that stays (Snooze, or a click to open
 Calendar on its day), and Calendar's tile in the Dock says today's date.
+Reminders with a day show among the events, each with its circle to tick;
+a time written for another time zone shows as it is here; File ▸ Export
+writes an event or a calendar as an .ics; its Settings can number the
+weeks; by year a click on a day lists what the day holds.
 Photos shows the pictures in your Pictures folder where they lie: all of
 them as a grid, oldest first, or by months and by years; two clicks or
 Space open one large (the arrows go on, Z zooms). A period makes a

@@ -1934,9 +1934,35 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `calendarDay(n)`; the theme holds `org.ambrosia.calendar-1` to
     `-31`; `Apps.iconName` (shell) picks today's for the Dock, Search,
     Force Quit and banners (a theme without them falls back to the
-    plain name by itself). Not done: reminders shown among events,
-    CalDAV, time zones, Export, more than one alert set from the card,
-    the event clipboard shared with other programs.
+    plain name by itself). **Round 138. Time zones**: the engine the
+    model runs in knows this computer's zone and no other, so
+    `kit/ical.mjs` takes them from outside (`useZones({ here,
+    offset(name, ms) })`: the window gives `App.zoneOffset`, the
+    watch a `Zones` object, both `kit/zones.h` over QTimeZone, Windows
+    names too; bun's tests an Intl hook). `pointOf(value, line)` turns
+    a TZID's time to here; the lines are written back as they came
+    while the times stand (`kept`, with `kept.zone`); what is made
+    here is written `TZID=<here>` (no VTIMEZONE), UNTIL in UTC. A
+    repeating event from another zone keeps its hour there:
+    `turned(each, day)` in `spanOn` (keys stay by the nominal day). A
+    rule's UTC UNTIL is fitted to the event's start (`readRule(value,
+    start)`). **Reminders among the events**: `App.reminderFiles()`
+    reads Reminders' directory (watched: `remindersChanged`;
+    `--reminders DIR`, and none with `--store` alone);
+    `Logic.withReminders` adds them to `win.events` as items with
+    `reminder`, `done`, `list` and keys `@reminders/list/uid`
+    (`find(key)` is null for them, so nothing of an event's happens
+    to one: `oneEvent` gates the menus); `tickReminder` writes the
+    list's file through `reminderTicked` (reminders.mjs's `complete`);
+    the calendar list's row hides them by `Prefs.hidden` holding
+    `@reminders`. `Tick.qml` is the circle. **A year's day**:
+    `listDay`/`DayCard.qml` (a click on a row goes through
+    `win.showListed`: the row is gone once the view changes).
+    `weekNumber`, `occurrenceBeside`, `exportText`; Export's panel is
+    `App.exportTo` (QFileDialog). Not done: CalDAV, time zone support
+    as a Mac's switch, more than one alert set from the card, the
+    event clipboard shared with other programs, reminders made or
+    moved from Calendar.
   - **Photos** (`photos/`, round 135, 2026-12-11) shows the pictures
     under one folder (`~/Pictures`; `Prefs.library` in
     `~/.config/ambrosia/photos.conf` names another, read by

@@ -5,10 +5,12 @@ import Calendar
 import "calendar.mjs" as Logic
 
 // Calendar's Settings, from the Calendar menu or ⌘,: the kit's window
-// with two pages, General and Alerts, as a Mac's Calendar names them.
-// Only what our Calendar does is here: the weekday a week starts on, the
-// hour a day is shown from, how long a new event is and the calendar it
-// goes to; and the alert a new event has, with times or of whole days.
+// with three pages, General, Alerts and Advanced, as a Mac's Calendar
+// names them. Only what our Calendar does is here: the weekday a week
+// starts on, the hour a day is shown from, how long a new event is and
+// the calendar it goes to; the alert a new event has, with times or of
+// whole days; and, in a Mac's words, whether a year shows its events
+// (a busy day shaded) and whether weeks are numbered.
 // The Mac's own Settings were not measured: the rows are laid out as
 // Reminders'.
 PreferencesWindow {
@@ -20,6 +22,7 @@ PreferencesWindow {
         { title: "General", glyph: "gear", page: general },
         // (A bell, drawn here in the kit's 24 box.)
         { title: "Alerts", glyph: { stroke: "M12 3.6a5.4 5.4 0 0 0-5.4 5.4v3.7l-1.9 3.4a.8.8 0 0 0 .7 1.2h13.2a.8.8 0 0 0 .7-1.2l-1.9-3.4V9A5.4 5.4 0 0 0 12 3.6zM9.8 19.3a2.3 2.3 0 0 0 4.4 0" }, page: alerts },
+        { title: "Advanced", glyph: "gears", page: advanced },
     ]
 
     component Name: Text {
@@ -64,6 +67,24 @@ PreferencesWindow {
                 items: Prefs.calendarNames
                 current: Prefs.calendarNames.some(item => item.value === Prefs.defaultCalendar) ? Prefs.defaultCalendar : Prefs.calendarNames[0]?.value
                 onChosen: (value) => Prefs.defaultCalendar = value
+            }
+        }
+    }
+    Component {
+        id: advanced
+        Item {
+            implicitHeight: 92
+            PrefCheck {
+                x: 110; y: 24
+                text: "Show events in year view"
+                checked: Prefs.yearEvents
+                onToggled: Prefs.yearEvents = !Prefs.yearEvents
+            }
+            PrefCheck {
+                x: 110; y: 50
+                text: "Show week numbers"
+                checked: Prefs.weekNumbers
+                onToggled: Prefs.weekNumbers = !Prefs.weekNumbers
             }
         }
     }

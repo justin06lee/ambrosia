@@ -1,9 +1,11 @@
 #pragma once
 
 #include <QColor>
+#include <QFileSystemWatcher>
 #include <QObject>
 #include <QQuickWindow>
 #include <QStringList>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
@@ -14,8 +16,10 @@ class QJSEngine;
 
 // What the window can't do from QML: the system's appearance, the window's
 // shadow (KWin draws it), how this place writes a date and starts a week,
-// a calendar file from elsewhere read, and a second launch bringing the
-// first forward (with the files it was given).
+// a calendar file from elsewhere read and one written, the named time
+// zones (../kit/zones.h), Reminders' lists (their files, for the
+// reminders that show among the events), and a second launch bringing
+// the first forward (with the files it was given).
 class App : public QObject
 {
     Q_OBJECT
@@ -35,6 +39,8 @@ class App : public QObject
     Q_PROPERTY(bool dayFirst READ dayFirst CONSTANT)
     // The weekday a week starts on here: 0 is Sunday.
     Q_PROPERTY(int firstWeekday READ firstWeekday CONSTANT)
+    // This computer's time zone by name ("Europe/Berlin").
+    Q_PROPERTY(QString zoneHere READ zoneHere CONSTANT)
 
 public:
     struct Options {
@@ -44,6 +50,10 @@ public:
         QString day;        // and on this day
         bool active = false;
         QStringList files;  // calendar files to take in
+        // Where Reminders keeps its lists; none: the usual place, or
+        // (with a store of its own, for tests) nowhere.
+        QString reminders;
+        bool apart = false; // on a store of its own
     };
 
     explicit App(const Options &options);
@@ -56,6 +66,7 @@ public:
     bool hour24() const;
     bool dayFirst() const;
     int firstWeekday() const;
+    QString zoneHere() const;
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     // The window is up: with --grab it is saved a little later and the app
@@ -72,6 +83,20 @@ public:
     // A calendar file from elsewhere: { name, text }, or nothing where it
     // can't be read (or is larger than a calendar is).
     Q_INVOKABLE QVariantMap readFile(const QUrl &file) const;
+    // Export: a Save panel over the window, opened in Documents on the
+    // name given (with .ics), and the words written where it says;
+    // `exportFailed` when they couldn't be. (Asked here, not from QML:
+    // Qt's QML dialog loses a name given before it first opens.)
+    Q_INVOKABLE void exportTo(QQuickWindow *window, const QString &name, const QString &text);
+    // Minutes east of UTC a named zone stands at a moment; not a number
+    // for a name that is no zone.
+    Q_INVOKABLE double zoneOffset(const QString &name, double at) const;
+    // Reminders' lists as their files: { id, text, stamp } each (none
+    // where Reminders keeps nothing); one written back (a reminder
+    // ticked here); and Reminders itself, brought forward.
+    Q_INVOKABLE QVariantList reminderFiles() const;
+    Q_INVOKABLE bool writeReminders(const QString &id, const QString &text);
+    Q_INVOKABLE void openReminders() const;
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and take in its files.
@@ -84,11 +109,18 @@ Q_SIGNALS:
     void showRequested();
     void dayAsked(const QString &day);
     void filesGiven(const QVariantList &files);
+    // A list of Reminders' was made, changed or removed.
+    void remindersChanged();
+    void exportFailed();
 
 private:
     QVariantList read(const QStringList &paths) const;
+    bool writeFile(const QString &path, const QString &text) const;
 
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    QString m_reminders;
+    QFileSystemWatcher m_watcher;
+    QTimer m_settled;
 };

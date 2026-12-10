@@ -9,13 +9,22 @@
 // A day is "2026-12-10" and a time "09:30", this computer's. An event
 // that lasts whole days ends on its last day ({ date, time: "" }); one
 // with times ends at a moment (a day and a time, perhaps the next day's).
-// A time written for a named zone is taken as said there; one written in
-// UTC is turned to here. An alert is so many minutes from when the event
+// A time written in UTC or for a named zone is turned to here (the
+// zones are the window's to give: useZones; with none, a named zone's
+// time is taken as said there); a time made here is written for this
+// computer's zone. An alert is so many minutes from when the event
 // starts (before it: less than nothing; for whole days, from the first
-// day's midnight), kept in the file as a VALARM.
+// day's midnight), kept in the file as a VALARM. Reminders with a day
+// show among the events (reminders.mjs reads their lists).
 
 import * as Cal from "../../kit/ical.mjs";
 import * as Days from "../../kit/days.mjs";
+import * as Rem from "../../reminders/qml/reminders.mjs";
+
+// What knows the named zones ({ here, offset(name, ms) }: ical.mjs).
+export function useZones(source) {
+    Cal.useZones(source);
+}
 
 // The colors a calendar can have, as a Mac names them and writes them.
 export const colors = [
@@ -89,6 +98,19 @@ export function lastDay(span) {
     return span.end.date;
 }
 
+// A week's number in its year. Where weeks start on a Monday, as ISO
+// 8601 counts them (the first is the one with the year's first
+// Thursday); elsewhere the week that holds January 1 is the first.
+export function weekNumber(day, firstWeekday) {
+    const first = weekOf(day, firstWeekday)[0];
+    if (firstWeekday === 1) {
+        const thursday = addDays(first, 3);
+        return Math.floor(daysBetween(thursday.slice(0, 4) + "-01-01", thursday) / 7) + 1;
+    }
+    const year = addDays(first, 6).slice(0, 4);
+    return Math.round(daysBetween(weekOf(year + "-01-01", firstWeekday)[0], first) / 7) + 1;
+}
+
 // The week a day is in, from the weekday weeks start on here (0 Sunday).
 export function weekOf(day, firstWeekday) {
     const first = addDays(day, -((weekdayOf(day) - firstWeekday + 7) % 7));
@@ -158,8 +180,10 @@ export function nextHour(now) {
 // An RRULE as much as is followed here: every so many days, weeks (on
 // which weekdays), months (on the date, or on the second Tuesday) or
 // years; so many times, or until a day. `odd` says the rule holds more
-// than that, which is not followed.
-export function readRule(value) {
+// than that, which is not followed. `start` is when the event starts
+// here: a last moment said in UTC is then the day of the last time round
+// that starts by it (without it, that moment's day here).
+export function readRule(value, start) {
     const said = {};
     for (const piece of String(value).split(";")) {
         const cut = piece.indexOf("=");
@@ -175,8 +199,17 @@ export function readRule(value) {
     };
     if (said.UNTIL !== undefined) {
         const read = Cal.readDate(said.UNTIL);
-        if (read !== null)
-            rule.until = read.utc ? dayOf(Cal.moment(said.UNTIL)) : read.date;
+        if (read !== null && !read.utc) {
+            rule.until = read.date;
+        } else if (read !== null) {
+            const at = Cal.moment(said.UNTIL);
+            rule.until = dayOf(at);
+            // (Whole days: the day as it is written.)
+            if (start !== undefined && start.time === "")
+                rule.until = read.date;
+            else if (start !== undefined && momentOf({ date: rule.until, time: start.time }) > at)
+                rule.until = addDays(rule.until, -1);
+        }
     }
     if (said.WKST !== undefined && codes.includes(said.WKST.toUpperCase()))
         rule.weekStart = codes.indexOf(said.WKST.toUpperCase());
@@ -206,12 +239,16 @@ export function readRule(value) {
     return rule;
 }
 
-export function writeRule(rule, allDay) {
+// (`utc`: the event's times name a zone, so its last day's end is said
+// in UTC, as the format asks.)
+export function writeRule(rule, allDay, utc) {
     let text = "FREQ=" + rule.freq.toUpperCase();
     if (rule.interval > 1)
         text += ";INTERVAL=" + rule.interval;
     if (rule.count > 0)
         text += ";COUNT=" + rule.count;
+    else if (rule.until !== "" && utc && !allDay)
+        text += ";UNTIL=" + Cal.stamp(momentOf({ date: rule.until, time: "23:59" }) + 59000);
     else if (rule.until !== "")
         text += ";UNTIL=" + rule.until.split("-").join("") + (allDay ? "" : "T235959");
     if (rule.freq === "weekly" && rule.days.length > 0)
@@ -334,6 +371,31 @@ export function occurrences(event, from, to, skip) {
         return true;
     });
     return out;
+}
+
+// The day an event next comes round after `day` (`by` less than
+// nothing: last came round before it); none: "". (`calendar` holds the
+// changed copies that stand for some of its times.)
+export function occurrenceBeside(calendar, event, day, by) {
+    if (event.repeat === null)
+        return "";
+    const skip = calendar.events.filter(other => other !== event && other.uid === event.uid && other.recurrence !== null).map(other => other.recurrence.date);
+    let found = "";
+    eachStart(event, by > 0 ? addDays(day, 1) : event.start.date, (start) => {
+        const there = !event.excluded.includes(start) && !skip.includes(start);
+        if (by > 0) {
+            if (start <= day || !there)
+                return true;
+            found = start;
+            return false;
+        }
+        if (start >= day)
+            return false;
+        if (there)
+            found = start;
+        return true;
+    });
+    return found;
 }
 
 // How many times an event has come round before a day.
@@ -464,7 +526,7 @@ function eachAlert(calendars, after, until, visit) {
                 const by = offset * 60000;
                 const from = addDays(dayOf(after - by), -1), to = addDays(dayOf(until - by), 1);
                 for (const day of occurrences(each, from, to, each.recurrence === null ? taken[each.uid] : undefined)) {
-                    const at = momentOf({ date: day, time: each.start.time }) + by;
+                    const at = momentOf(spanOn(each, day).start) + by;
                     if (at > after && at <= until)
                         visit({ calendar: calendar, event: each, day: day, at: at });
                 }
@@ -536,14 +598,17 @@ const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-CO
 const eventKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "DTSTART", "DTEND", "DURATION",
                     "RRULE"];
 
-// A DATE or DATE-TIME as this computer's day and time (none for a day).
-function pointOf(value) {
+// A DATE or DATE-TIME as this computer's day and time (none for a day):
+// one written in UTC, or for another zone (`line`: the line it stands
+// on, which names the zone), is turned to here.
+function pointOf(value, line) {
     const read = Cal.readDate(value);
     if (read === null)
         return null;
-    if (!read.utc)
+    const zone = line === undefined ? "" : Cal.zoneOf({ value: value, params: line.params });
+    if (!read.utc && zone === "")
         return { date: read.date, time: read.time };
-    const at = Cal.moment(value);
+    const at = zone === "" ? Cal.moment(value) : Cal.momentIn(value, zone);
     return { date: dayOf(at), time: timeOf(at) };
 }
 
@@ -570,12 +635,12 @@ function event(part, fallback) {
         return found === null ? 0 : Cal.moment(found.value);
     };
     const startLine = Cal.find(part, "DTSTART");
-    const start = startLine === null ? null : pointOf(startLine.value);
+    const start = startLine === null ? null : pointOf(startLine.value, startLine);
     if (start === null)
         return null;
     const allDay = start.time === "";
     const endLine = Cal.find(part, "DTEND"), lengthLine = Cal.find(part, "DURATION");
-    let end = endLine === null ? null : pointOf(endLine.value);
+    let end = endLine === null ? null : pointOf(endLine.value, endLine);
     if (end === null && lengthLine !== null) {
         const length = duration(lengthLine.value);
         end = allDay ? { date: addDays(start.date, Math.max(1, Math.round(length / 1440))), time: "" } : plus(start, length);
@@ -588,14 +653,14 @@ function event(part, fallback) {
         end = { date: start.date, time: start.time };
     }
     const ruleLine = Cal.find(part, "RRULE");
-    const repeat = ruleLine === null ? null : readRule(ruleLine.value);
+    const repeat = ruleLine === null ? null : readRule(ruleLine.value, start);
     // The days taken out of it, by whatever lines say so.
     const excluded = [];
     for (const line of part.props) {
         if (line.name !== "EXDATE")
             continue;
         for (const value of line.value.split(",")) {
-            const point = pointOf(value);
+            const point = pointOf(value, line);
             if (point !== null)
                 excluded.push(point.date);
         }
@@ -628,10 +693,12 @@ function event(part, fallback) {
         // (Days taken out here, not yet a line of the file.)
         added: [],
         // A changed copy of one time a repeating event comes round: which.
-        recurrence: idLine === null ? null : pointOf(idLine.value),
+        recurrence: idLine === null ? null : pointOf(idLine.value, idLine),
         // The lines as they came, written back while the times are
-        // unchanged (their zone and all).
-        kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null) },
+        // unchanged (their zone and all), and the zone they name where
+        // it is another than here.
+        kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null),
+                zone: allDay ? "" : Cal.zoneOf(startLine) },
         alert: alarm === null ? null : alarm.alert,
         // The alarm as it came, written back while the alert is unchanged.
         alarm: alarm,
@@ -670,7 +737,10 @@ function stampText(point, allDay) {
 function written(each) {
     const props = [];
     const add = (name, value, params) => props.push(Cal.prop(name, value, params));
-    const day = each.allDay ? [["VALUE", "DATE"]] : [];
+    // A time made here is written for this computer's zone (where the
+    // window says which that is: else as it stands, for no zone).
+    const here = Cal.zoneHere() === "" ? [] : [["TZID", Cal.zoneHere()]];
+    const day = each.allDay ? [["VALUE", "DATE"]] : here;
     add("UID", Cal.escape(each.uid));
     add("DTSTAMP", Cal.stamp(each.modified));
     add("CREATED", Cal.stamp(each.created));
@@ -684,7 +754,7 @@ function written(each) {
         add("DTEND", stampText(each.allDay ? { date: addDays(each.end.date, 1), time: "" } : each.end, each.allDay), day);
     }
     if (each.repeat !== null)
-        add("RRULE", each.rule !== "" ? each.rule : writeRule(each.repeat, each.allDay));
+        add("RRULE", each.rule !== "" ? each.rule : writeRule(each.repeat, each.allDay, here.length > 0));
     if (each.location !== "")
         add("LOCATION", Cal.escape(each.location));
     if (each.notes !== "")
@@ -696,11 +766,24 @@ function written(each) {
     for (const line of each.extra)
         props.push(line);
     for (const gone of each.added)
-        add("EXDATE", stampText({ date: gone, time: each.start.time }, each.allDay), day);
+        add("EXDATE", stampText(each.allDay ? { date: gone, time: "" } : spanOn(each, gone).start, each.allDay), day);
     if (each.recurrence !== null && !each.extra.some(line => line.name === "RECURRENCE-ID"))
-        add("RECURRENCE-ID", stampText(each.recurrence, each.recurrence.time === ""), each.recurrence.time === "" ? [["VALUE", "DATE"]] : []);
+        add("RECURRENCE-ID", stampText(each.recurrence, each.recurrence.time === ""), each.recurrence.time === "" ? [["VALUE", "DATE"]] : here);
     const alarms = each.alert === null ? [] : [each.alarm !== null && each.alarm.alert === each.alert ? each.alarm.part : alarmFor(each.alert)];
     return Cal.component("VEVENT", props, alarms.concat(each.parts));
+}
+
+// A calendar as a file for elsewhere; with `uid`, that event alone (and
+// the changed copies of its times round), under its title.
+export function exportText(calendar, uid) {
+    if (uid === undefined)
+        return writeCalendar(calendar);
+    const events = calendar.events.filter(each => each.uid === uid);
+    const main = events.find(each => each.recurrence === null) ?? events[0];
+    return writeCalendar(Object.assign({}, calendar, {
+        name: main === undefined || main.title === "" ? calendar.name : main.title, events: events,
+        others: calendar.others.filter(part => part.name === "VTIMEZONE"),
+    }));
 }
 
 export function writeCalendar(calendar) {
@@ -738,12 +821,33 @@ export function locate(calendars, key) {
     return found === undefined ? null : { calendar: calendar, event: found, day: key.slice(last + 1) };
 }
 
+// The zone an event's times were written for, while they stand as they
+// came; none: this computer's.
+function zoneOf(each) {
+    return each.kept !== null && each.kept.zone && sameTimes(each.kept, each) ? each.kept.zone : "";
+}
+
+// How many minutes the time round on `day` stands from the first's hour
+// here: an event written for another place keeps its hour there, and
+// two places don't change their clocks on the same day.
+function turned(each, day) {
+    const zone = each.repeat === null || each.allDay || day === each.start.date ? "" : zoneOf(each);
+    if (zone === "")
+        return 0;
+    const gap = (point) => {
+        const at = momentOf(point), by = Cal.zoneOffset(zone, at);
+        return by === null ? null : by + new Date(at).getTimezoneOffset();
+    };
+    const first = gap(each.start), then = gap({ date: day, time: each.start.time });
+    return first === null || then === null ? 0 : first - then;
+}
+
 // When the time round that starts on `day` starts and ends.
 export function spanOn(each, day) {
-    return {
-        allDay: each.allDay, start: { date: day, time: each.start.time },
-        end: { date: addDays(day, daysBetween(each.start.date, each.end.date)), time: each.end.time },
-    };
+    const by = turned(each, day);
+    const start = { date: day, time: each.start.time };
+    const end = { date: addDays(day, daysBetween(each.start.date, each.end.date)), time: each.end.time };
+    return { allDay: each.allDay, start: by === 0 ? start : plus(start, by), end: by === 0 ? end : plus(end, by) };
 }
 
 function shownAs(calendar, each, day) {
@@ -773,11 +877,80 @@ export function shown(calendars, from, to, hidden) {
                 taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
         }
         for (const each of calendar.events) {
-            for (const day of occurrences(each, from, to, each.recurrence === null ? taken[each.uid] : undefined))
-                out.push(shownAs(calendar, each, day));
+            // (One written for another zone may stand a day off its
+            // own day, by the clocks: looked for a day wider.)
+            const wide = each.repeat !== null && zoneOf(each) !== "" ? 1 : 0;
+            for (const day of occurrences(each, addDays(from, -wide), addDays(to, wide), each.recurrence === null ? taken[each.uid] : undefined)) {
+                const item = shownAs(calendar, each, day);
+                if (wide === 0 || (item.start.date <= to && item.last >= from))
+                    out.push(item);
+            }
         }
     }
     return out.sort(byStart);
+}
+
+// ---- reminders among the events ----
+
+// The calendar list's row for them, and the start of their keys (no
+// calendar's file is named so).
+export const remindersId = "@reminders";
+
+// Reminders' lists, from their files ({ id, text, stamp } each).
+export function readReminders(files) {
+    return files.map(file => Rem.parseList(file.text, file.id, file.stamp));
+}
+
+export function isReminder(key) {
+    return key.startsWith(remindersId + "/");
+}
+
+// { list (its file's name), uid } for a reminder's key, or null.
+export function reminderAt(key) {
+    const rest = isReminder(key) ? key.slice(remindersId.length + 1) : "";
+    const cut = rest.indexOf("/");
+    return cut <= 0 ? null : { list: rest.slice(0, cut), uid: rest.slice(cut + 1) };
+}
+
+// The reminders due from one day to another, shaped as what `shown`
+// gives, each with `reminder` (true), `done` and `list` (its list's
+// name), in its list's color: one with a time stands at its time, one
+// with a day alone among what lasts the day. Those done only with `done`.
+export function shownReminders(lists, from, to, done) {
+    const out = [];
+    for (const list of lists) {
+        for (const each of list.reminders) {
+            if (each.due === null || each.due.date < from || each.due.date > to || (each.completed !== 0 && !done))
+                continue;
+            const at = { date: each.due.date, time: each.due.time };
+            out.push({
+                key: remindersId + "/" + list.id + "/" + each.uid, calendar: remindersId, color: list.color, uid: each.uid,
+                title: each.title === "" ? "New Reminder" : each.title, location: "", allDay: at.time === "", start: at, end: at, last: at.date,
+                repeats: each.repeat !== "none", reminder: true, done: each.completed !== 0, list: list.name,
+            });
+        }
+    }
+    return out;
+}
+
+// What shows, with the reminders among it.
+export function withReminders(events, lists, from, to, done) {
+    return events.concat(shownReminders(lists, from, to, done)).sort(byStart);
+}
+
+// A list's file with a reminder ticked (one that repeats comes due
+// again, as in Reminders), or not done again if it was; nothing when it
+// isn't there.
+export function reminderTicked(text, id, uid, now) {
+    const list = Rem.parseList(text, id, now);
+    const reminder = list.reminders.find(each => each.uid === uid);
+    if (reminder === undefined)
+        return "";
+    if (reminder.completed === 0)
+        Rem.complete(list, reminder, now);
+    else
+        Rem.setCompleted(reminder, false, now);
+    return Rem.writeList(list);
 }
 
 // How many events each day from one day to another has, for the days
@@ -800,7 +973,7 @@ export function busyDays(calendars, from, to, hidden) {
 export function weekLayout(days, all, rows) {
     const first = days[0], last = days[days.length - 1];
     const here = all.filter(each => each.start.date <= last && each.last >= first);
-    const bar = (each) => each.allDay || each.last !== each.start.date;
+    const bar = (each) => !each.reminder && (each.allDay || each.last !== each.start.date);
     here.sort((a, b) => (bar(a) === bar(b) ? 0 : bar(a) ? -1 : 1) || byStart(a, b));
     const taken = days.map(() => []);
     const items = [];
@@ -930,7 +1103,7 @@ function copyOf(each, day, more) {
 // One time round of a repeating event, as an event of its own that
 // stands for that time (the same UID and which time it was).
 export function detach(calendar, each, day) {
-    const copy = copyOf(each, day, { recurrence: { date: day, time: each.start.time } });
+    const copy = copyOf(each, day, { recurrence: { date: day, time: spanOn(each, day).start.time } });
     calendar.events.push(copy);
     return copy;
 }
@@ -1042,6 +1215,8 @@ export function stretch(each, by) {
 // When something shown is, in words: "Dec 10, 2026, 9:00 AM – 10:00 AM",
 // "Dec 24, 2026 – Dec 26, 2026".
 export function whenText(shown, hour24) {
+    if (shown.reminder)
+        return dayLabel(shown.start.date) + (shown.allDay ? "" : ", " + timeText(shown.start.time, hour24));
     if (shown.allDay)
         return dayLabel(shown.start.date) + (shown.end.date === shown.start.date ? "" : " – " + dayLabel(shown.end.date));
     const from = dayLabel(shown.start.date) + ", " + timeText(shown.start.time, hour24);

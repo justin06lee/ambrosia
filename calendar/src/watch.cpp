@@ -1,4 +1,5 @@
 #include "watch.h"
+#include "../../kit/zones.h"
 
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -25,6 +26,16 @@ QString statePath()
 }
 }
 
+QString Zones::here() const
+{
+    return kitZoneHere();
+}
+
+double Zones::offset(const QString &name, double at) const
+{
+    return kitZoneOffset(name, at);
+}
+
 Watcher::Watcher(const QString &root, QObject *parent)
     : QObject(parent)
     , m_store(root)
@@ -41,6 +52,8 @@ Watcher::Watcher(const QString &root, QObject *parent)
         qWarning("Calendar: the watch couldn't read its model: %s", qPrintable(m_module.toString()));
         return;
     }
+    // (An event written for another zone is told of at its moment.)
+    ask(QStringLiteral("useZones"), {m_engine.newQObject(new Zones(this))});
     QDBusConnection bus = QDBusConnection::sessionBus();
     bus.connect(service, path, service, QStringLiteral("ActionInvoked"), this, SLOT(acted(uint, QString)));
     bus.connect(service, path, service, QStringLiteral("NotificationClosed"), this, SLOT(closed(uint, uint)));

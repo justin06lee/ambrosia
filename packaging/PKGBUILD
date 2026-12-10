@@ -388,8 +388,10 @@ package_ambrosia-calendar() {
   # (text/calendar): each becomes a calendar of its own. The same
   # program, with --watch, runs from login as
   # ambrosia-calendar-watch.service: a banner when an event's alert
-  # comes due.
+  # comes due. Reminders with a day show among the events where
+  # Reminders keeps lists (its files are read; its model is compiled in).
   depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font)
+  optdepends=('ambrosia-reminders: two clicks on a reminder among the events open it')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-calendar"
 }
 

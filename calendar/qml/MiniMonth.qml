@@ -26,6 +26,12 @@ Item {
     signal picked(string day)
     signal opened(string day)
 
+    // Where a day of it stands (the first of its cells that says it).
+    function cellRect(day) {
+        const at = Math.max(0, [].concat.apply([], weeks).indexOf(day));
+        return Qt.rect((at % 7) * cellWidth, lettersHeight + Math.floor(at / 7) * cellHeight, cellWidth, cellHeight);
+    }
+
     readonly property var weeks: Logic.monthWeeks(month, window.firstWeekday)
     readonly property string prefix: month.slice(0, 7)
 

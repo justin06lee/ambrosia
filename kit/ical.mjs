@@ -203,6 +203,61 @@ export function stamp(ms) {
     return at.getUTCFullYear() + two(at.getUTCMonth() + 1) + two(at.getUTCDate()) + "T" + two(at.getUTCHours()) + two(at.getUTCMinutes()) + two(at.getUTCSeconds()) + "Z";
 }
 
+// Named zones. The engine these run in knows this computer's zone and
+// no other, so what knows them is given from outside (Calendar's App, by
+// Qt's zones): { here: "Europe/Berlin", offset(name, ms) } says how many
+// minutes east of UTC the named zone stands at a moment (not a number
+// for a name it doesn't know). With none given, a time written for a
+// named zone is taken as said here.
+let zones = null;
+export function useZones(source) {
+    zones = source ?? null;
+}
+
+// This computer's zone by name; none: not known.
+export function zoneHere() {
+    return zones === null ? "" : String(zones.here ?? "");
+}
+
+// Minutes east of UTC a named zone stands at a moment; null: not known.
+export function zoneOffset(name, at) {
+    if (zones === null || name === "")
+        return null;
+    const by = Number(zones.offset(name, at));
+    return Number.isFinite(by) ? by : null;
+}
+
+// The zone a line's time is written for (its TZID), where that is a
+// known one other than this computer's; else none: the time is as said
+// here, or the line says UTC, or a day.
+export function zoneOf(line) {
+    const name = line === null ? "" : param(line, "TZID");
+    if (name === "" || name === zoneHere())
+        return "";
+    const read = readDate(line.value);
+    if (read === null || read.time === "" || read.utc)
+        return "";
+    return zoneOffset(name, Date.now()) === null ? "" : name;
+}
+
+// A time as said in a named zone, as a moment.
+export function momentIn(value, zone) {
+    const text = String(value).trim();
+    const read = readDate(text);
+    if (read === null)
+        return 0;
+    const [year, month, day] = read.date.split("-").map(Number);
+    const seconds = /T\d{4}(\d{2})/.exec(text);
+    const [hour, minute] = read.time === "" ? [0, 0] : read.time.split(":").map(Number);
+    const wall = Date.UTC(year, month - 1, day, hour, minute, seconds === null ? 0 : Number(seconds[1]));
+    // (Twice: how far the zone stands depends on the moment itself.)
+    const first = zoneOffset(zone, wall);
+    if (first === null)
+        return moment(value);
+    const second = zoneOffset(zone, wall - first * 60000) ?? first;
+    return wall - second * 60000;
+}
+
 // A value as a moment (milliseconds): UTC where it says so, else this
 // computer's time; a day is its midnight here. 0 when it can't be read.
 export function moment(value) {
