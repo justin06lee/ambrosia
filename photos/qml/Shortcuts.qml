@@ -28,6 +28,7 @@ Item {
     Key { sequences: ["Ctrl+Alt+R", "Meta+Alt+R"]; name: "right"; run: () => keys.window.rotate(false) }
     Key { sequences: ["Ctrl+L", "Meta+L"]; name: "hide"; run: () => keys.window.setHidden(keys.window.source !== "hidden") }
     Key { sequences: ["Alt+T"]; name: "whole"; run: () => Prefs.whole = !Prefs.whole }
+    Key { sequences: ["Alt+Space"]; name: "play"; run: () => keys.window.togglePlay() }
     Key { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; name: "in"; run: () => keys.window.zoomIn() }
     Key { sequences: ["Ctrl+-", "Meta+-"]; name: "out"; run: () => keys.window.zoomOut() }
     Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }

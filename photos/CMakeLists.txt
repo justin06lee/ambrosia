@@ -7,7 +7,8 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus)
+# (Multimedia: films are played in the window, qml/Viewer.qml.)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Multimedia)
 find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 # What a camera wrote in a JPEG: when it was taken, with what (LGPL).
@@ -19,6 +20,7 @@ qt_add_executable(ambrosia-photos
     src/shadow.cpp src/shadow.h
     src/shot.cpp src/shot.h
     src/thumbs.cpp src/thumbs.h
+    src/video.cpp src/video.h
 )
 target_compile_definitions(ambrosia-photos PRIVATE PHOTOS_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -71,7 +73,7 @@ qt_add_qml_module(ambrosia-photos
 target_include_directories(ambrosia-photos PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-photos PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus KF6::WindowSystem PkgConfig::EXIF
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Multimedia KF6::WindowSystem PkgConfig::EXIF
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.

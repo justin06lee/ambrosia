@@ -105,6 +105,7 @@ In every app but a terminal:
 | ⌘R, ⌥⌘R, ⌘L, ⌘A, ⌥⌘A, ⌘C, ⌘F | in Photos: Rotate Left and Right, Hide, Select All, Deselect All, Copy (the files), Search | Ctrl+R, Ctrl+Alt+R, Ctrl+L, Ctrl+A, Ctrl+Alt+A, Ctrl+C, Ctrl+F |
 | ⌘+, ⌘−, ⌥T, ⌃⌘S | in Photos: larger and smaller pictures (an open picture zoomed), Aspect Ratio Grid, the sidebar | Ctrl++, Ctrl+-, Alt+T, Meta+Ctrl+S |
 | ← → ↑ ↓, Space, Return, Esc, a period, ⌫, ⌘⌫, Z | in Photos: the arrows move the choice (⇧ grows it; with a picture open, the one before and after); Space or Return open the chosen picture large and close it; Esc goes back, then chooses nothing; a period makes favorites; ⌫ deletes (in an album: takes out of it; with ⌘ always to the Trash); Z shows an open picture at its true size and back | the same keys |
+| Space, ⌥Space | in Photos, with a film open large: play it and hold it | Space, Alt+Space |
 | Space, ← →, Esc | in Photos' slideshow (File ▸ Play Slideshow): hold it and let it go, the picture before and after, end it (⌘W and ⌘. end it too) | the same keys |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |

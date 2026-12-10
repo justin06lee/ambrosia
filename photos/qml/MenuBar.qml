@@ -13,8 +13,9 @@ Platform.MenuBar {
     required property var photos
     readonly property int some: photos.targetCount
     readonly property var field: photos.field
+    // (Photo is said as what is chosen is: Video, or Item for both.)
     function count(one, many) {
-        return some <= 1 ? one : many.replace("%", some);
+        return photos.named(some <= 1 ? one : many.replace("%", some));
     }
 
     // The menu named for the app. Ambrosia's menu bar shows its rows in its
@@ -96,6 +97,13 @@ Platform.MenuBar {
             text: bar.photos.viewing ? "Close Viewer" : "Open Viewer"
             enabled: bar.photos.viewing || (bar.photos.cursor >= 0 && !bar.photos.cards)
             onTriggered: bar.photos.toggleViewer()
+        }
+        // (A film open large: Space too.)
+        Platform.MenuItem {
+            text: bar.photos.filmPlaying ? "Stop Playback" : "Start Playback"
+            shortcut: "Alt+Space"
+            enabled: bar.photos.filmOpen
+            onTriggered: bar.photos.act("play", bar.photos.togglePlay)
         }
         Platform.MenuSeparator {}
         // (A period, likewise.)

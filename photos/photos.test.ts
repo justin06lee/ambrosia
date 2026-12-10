@@ -141,3 +141,17 @@ test("a slideshow goes round", () => {
   expect(Logic.slideAfter(0, 1, 1)).toBe(0);
   expect(Logic.slideAfter(0, 1, 0)).toBe(-1);
 });
+
+test("films are counted apart, and their length is written as a clock's", () => {
+  expect(Logic.countText(12, 0)).toBe("12 Photos");
+  expect(Logic.countText(13, 1)).toBe("12 Photos, 1 Video");
+  expect(Logic.countText(2, 1)).toBe("1 Photo, 1 Video");
+  expect(Logic.countText(3, 3)).toBe("3 Videos");
+  expect(Logic.countText(1, 1)).toBe("1 Video");
+  expect(Logic.countText(0)).toBe("0 Photos");
+  expect(Logic.clock(0)).toBe("0:00");
+  expect(Logic.clock(7400)).toBe("0:07");
+  expect(Logic.clock(65000)).toBe("1:05");
+  expect(Logic.clock(3723000)).toBe("1:02:03");
+  expect(Logic.clock(599600)).toBe("10:00");
+});

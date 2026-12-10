@@ -6,7 +6,7 @@ import Photos
 
 // The sidebar, down the window's left side: the library and what is
 // picked out of it (the favorites, what came lately, what was on the
-// screen, the hidden: each only while it holds something), the albums
+// screen, the films, the hidden: each only while it holds something), the albums
 // (two clicks change a name in place; pictures dragged from the grid and
 // let go on one are put in it), and the folders the pictures lie in. A
 // row's glyph is in the accent; the chosen row lies on a rounded fill.
@@ -26,6 +26,8 @@ Rectangle {
             rows.push({ source: "recents", name: "Recently Saved", glyph: "recents" });
         if (Library.countOf("screenshots") > 0)
             rows.push({ source: "screenshots", name: "Screenshots", glyph: "screenshots" });
+        if (Library.countOf("videos") > 0)
+            rows.push({ source: "videos", name: "Videos", glyph: "video" });
         if (Library.countOf("hidden") > 0)
             rows.push({ source: "hidden", name: "Hidden", glyph: "hidden" });
         const albums = Library.albums;

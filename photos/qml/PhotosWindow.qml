@@ -21,7 +21,8 @@ Window {
     id: win
 
     // What is shown: a sidebar row's pictures ("library", "favorites",
-    // "recents", "screenshots", "hidden", "album:ID", "folder:PATH"); the
+    // "recents", "screenshots", "videos", "hidden", "album:ID",
+    // "folder:PATH"); the
     // library by "years", "months" or "all"; how large a grid's pictures
     // are (a step of the slider).
     property string source: "library"
@@ -55,6 +56,7 @@ Window {
         case "favorites": return "Favorites";
         case "recents": return "Recently Saved";
         case "screenshots": return "Screenshots";
+        case "videos": return "Videos";
         case "hidden": return "Hidden";
         }
         if (source.startsWith("album:"))
@@ -69,7 +71,7 @@ Window {
         if (viewing || cards || shelf.count === 0)
             return "";
         if (searching)
-            return Logic.countText(shelf.count);
+            return Logic.countText(shelf.count, shelf.videos);
         if (source === "library")
             return Logic.rangeTitle(shelf.stampAt(grid.firstRow), shelf.stampAt(grid.lastRow));
         return sourceName;
@@ -81,6 +83,20 @@ Window {
         pickRevision;
         const all = targets();
         return all.length > 0 && all.every(path => Library.isFavorite(path));
+    }
+
+    // What a deed's menu row and question call what it is done to:
+    // "Photo", "Video", or "Item" where there are both (`named` writes it
+    // into a row's or a question's words in place of Photo or photo).
+    readonly property string targetNoun: {
+        Library.revision;
+        pickRevision;
+        const all = targets();
+        const films = shelf.videosAmong(all);
+        return films === 0 ? "Photo" : films === all.length ? "Video" : "Item";
+    }
+    function named(words) {
+        return words.replace("Photo", targetNoun).replace("photo", targetNoun.toLowerCase());
     }
 
     // A window keeps its active look while one of its menus is open, as on
@@ -308,6 +324,20 @@ Window {
         Qt.callLater(grid.reveal, row);
         takeKeys();
     }
+    // Space: a film open large plays or stops; else the chosen picture
+    // opens large, or the open one closes.
+    function spacePressed() {
+        if (viewing && viewer.film)
+            viewer.togglePlay();
+        else
+            toggleViewer();
+    }
+    readonly property bool filmOpen: viewing && viewer.film
+    readonly property bool filmPlaying: viewer.playing
+    function togglePlay() {
+        if (filmOpen)
+            viewer.togglePlay();
+    }
     function toggleViewer() {
         if (viewing)
             closeViewer();
@@ -348,8 +378,8 @@ Window {
             return;
         const turned = Library.rotate(all, left);
         if (turned < all.length) {
-            say(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turned) + " photos couldn’t be rotated.",
-                "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change.");
+            say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turned) + " photos couldn’t be rotated."),
+                "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
         }
     }
     function setHidden(hide) {
@@ -368,7 +398,7 @@ Window {
             Library.removeFromAlbum(source.slice(6), all);
             return;
         }
-        alert.ask(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?",
+        alert.ask(named(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?"),
                   all.length === 1 ? "Its file will be moved to the Trash." : "Their files will be moved to the Trash.",
                   [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
                   (role) => {
@@ -590,7 +620,7 @@ Window {
         id: importer
         title: "Import"
         fileMode: Platform.FileDialog.OpenFiles
-        nameFilters: ["Pictures (*.jpg *.jpeg *.png *.heic *.heif *.webp *.gif *.tif *.tiff *.bmp *.avif)", "All files (*)"]
+        nameFilters: ["Pictures and videos (*.jpg *.jpeg *.png *.heic *.heif *.webp *.gif *.tif *.tiff *.bmp *.avif *.mp4 *.m4v *.mov *.mkv *.webm *.avi)", "All files (*)"]
         onAccepted: win.bringIn(files)
     }
     Platform.FolderDialog {
@@ -639,16 +669,16 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Copy"; onTriggered: win.copyPicked() }
-        Platform.MenuItem { text: win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"; onTriggered: win.exportPicked() }
+        Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"); onTriggered: win.exportPicked() }
         Platform.MenuItem { text: "Show in Files"; onTriggered: win.reveal() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: win.source === "hidden" ? (win.targetCount === 1 ? "Unhide Photo" : "Unhide " + win.targetCount + " Photos")
-                                          : (win.targetCount === 1 ? "Hide Photo" : "Hide " + win.targetCount + " Photos")
+            text: win.named(win.source === "hidden" ? (win.targetCount === 1 ? "Unhide Photo" : "Unhide " + win.targetCount + " Photos")
+                                                    : (win.targetCount === 1 ? "Hide Photo" : "Hide " + win.targetCount + " Photos"))
             onTriggered: win.setHidden(win.source !== "hidden")
         }
         Platform.MenuItem {
-            text: win.targetCount === 1 ? "Delete Photo" : "Delete " + win.targetCount + " Photos"
+            text: win.named(win.targetCount === 1 ? "Delete Photo" : "Delete " + win.targetCount + " Photos")
             onTriggered: win.deletePicked(true)
         }
     }
@@ -729,7 +759,7 @@ Window {
                 case Qt.Key_Down: win.move("down", extend); break;
                 case Qt.Key_Home: win.move("home", extend); break;
                 case Qt.Key_End: win.move("end", extend); break;
-                case Qt.Key_Space:
+                case Qt.Key_Space: win.spacePressed(); break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter: win.toggleViewer(); break;
                 case Qt.Key_Delete:

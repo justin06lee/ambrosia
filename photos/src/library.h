@@ -28,6 +28,7 @@ struct Photo {
     qint64 size = 0;
     int width = 0;       // as shown (turned as the camera was held)
     int height = 0;
+    qint64 duration = 0; // a film's length in ms (0: a picture)
     bool operator==(const Photo &other) const = default;
 };
 
@@ -73,7 +74,8 @@ public:
     QString cache() const { return m_cache; }
 
     // How many pictures a sidebar row holds ("library", "favorites",
-    // "recents", "screenshots", "hidden", "album:ID", "folder:PATH").
+    // "recents", "screenshots", "videos", "hidden", "album:ID",
+    // "folder:PATH").
     Q_INVOKABLE int countOf(const QString &source) const;
     // Another folder's pictures from now on (Settings).
     Q_INVOKABLE void setRoot(const QString &path);
@@ -181,11 +183,13 @@ class Shelf : public QAbstractListModel
     Q_PROPERTY(QString source READ source WRITE setSource NOTIFY sourceChanged)
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged)
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    // How many of them are films.
+    Q_PROPERTY(int videos READ videos NOTIFY refilled)
     // Goes up whenever the rows were made again.
     Q_PROPERTY(int revision READ revision NOTIFY refilled)
 
 public:
-    enum Role { PathRole = Qt::UserRole + 1, KeyRole, StampRole, RatioRole, FavoriteRole, NameRole };
+    enum Role { PathRole = Qt::UserRole + 1, KeyRole, StampRole, RatioRole, FavoriteRole, NameRole, DurationRole };
 
     explicit Shelf(QObject *parent = nullptr);
     ~Shelf() override;
@@ -195,14 +199,15 @@ public:
     QString query() const { return m_query; }
     void setQuery(const QString &query);
     int count() const { return int(m_rows.size()); }
+    int videos() const { return m_videos; }
     int revision() const { return m_revision; }
 
     int rowCount(const QModelIndex &parent = {}) const override;
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    // { path, key, stamp, ratio, favorite, name, width, height }, or
-    // nothing past the ends.
+    // { path, key, stamp, ratio, favorite, name, width, height, duration
+    // (a film's, in ms; 0 for a picture) }, or nothing past the ends.
     Q_INVOKABLE QVariantMap get(int row) const;
     Q_INVOKABLE QString pathAt(int row) const;
     Q_INVOKABLE double stampAt(int row) const;
@@ -210,6 +215,8 @@ public:
     // The first picture taken at or after a time (the last, past them all).
     Q_INVOKABLE int rowFrom(double stamp) const;
     Q_INVOKABLE QStringList paths(int from, int to) const;
+    // How many of these are films.
+    Q_INVOKABLE int videosAmong(const QStringList &paths) const;
     // The months and the years the pictures fall in, oldest first:
     // [{ key ("2026-12" or "2026"), year, month, count, row, stamp,
     //    cover (a picture's key: a favorite's where there is one) }].
@@ -234,5 +241,6 @@ private:
     QString m_query;
     QList<int> m_rows; // into the Library's pictures
     QHash<QString, int> m_at;
+    int m_videos = 0;
     int m_revision = 0;
 };

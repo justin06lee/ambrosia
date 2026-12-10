@@ -247,10 +247,13 @@ Window {
                         elide: Text.ElideRight
                         text: {
                             const parts = [];
-                            if ((panel.about.width ?? 0) > 0) {
+                            // (A film: how long it is, not how many pixels.)
+                            if ((panel.about.duration ?? 0) > 0)
+                                parts.push(Logic.clock(panel.about.duration));
+                            else if ((panel.about.width ?? 0) > 0)
                                 parts.push(Logic.megapixels(panel.about.width, panel.about.height));
+                            if ((panel.about.width ?? 0) > 0)
                                 parts.push(panel.about.width + " × " + panel.about.height);
-                            }
                             parts.push(panel.about.bytes ?? "");
                             return parts.join("    ");
                         }
