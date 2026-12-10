@@ -78,6 +78,11 @@ In every app but a terminal:
 | ⌥⌘C | Convert, in Calculator | Ctrl+Alt+C |
 | ⌥⌘T | a table, in Notes (Terminal's stand-in no longer opens by it: `session/startambrosia` drops Konsole's Ctrl+Alt+T from the session's copy of its entries) | Ctrl+Alt+T |
 | ⌥⌘P | Show Properties, in TextEdit: the Document Properties panel (author, organization, copyright, title, subject, keywords, comment); again to hide it | Ctrl+Alt+P |
+| ⌘L | Select Line…, in TextEdit: its panel; a paragraph's number ("12"), a stretch ("3-5"), or so many after or before the cursor ("+2", "-2") | Ctrl+L |
+| ⌘R | Hide Ruler and Show Ruler, in TextEdit: the ruler and the format bar over it | Ctrl+R |
+| ⌥⌘C, ⌥⌘V | Copy Style and Paste Style, in TextEdit: the characters' whole look where the selection begins, given to another selection | Ctrl+Alt+C, Ctrl+Alt+V |
+| ⌃⌘C, ⌃⌘V | Copy Ruler and Paste Ruler, in TextEdit: a paragraph's alignment, indents, tab stops, line height and direction | Super+Ctrl+C, Super+Ctrl+V (the ⌃⌘ layer; TextEdit takes them as Meta+Ctrl) |
+| ⌥⌘[, ⌥⌘] | Tighten and Loosen, in TextEdit (Format ▸ Font ▸ Kern): the room between the selection's letters, a 72nd of their size at a time. keyd's ⌥⌘ layer names the two keys: without that they were ⌘'s Back and Forward | Ctrl+Alt+[, Ctrl+Alt+] |
 | ⇧⌘S | Duplicate, in TextEdit: a new document, "… copy", with what this one holds | Ctrl+Shift+S |
 | Tab, ⇧Tab | in a table in TextEdit (Format ▸ Table…): the next cell, and from the last one the paragraph under the table; the end of the cell before | Tab, Shift+Tab |
 | ⌥⌘↑ ⌥⌘↓ ⌥⌘← ⌥⌘→ | in a table of Notes: a row over or under the cursor's, a column before or after it. Passed to every app as Ctrl+Alt with the arrow (keyd's ⌥⌘ layer names them; without it they were ⌘'s line ends or ⌥'s words) | Ctrl+Alt+↑ ↓ ← → (with the Linux-first keyboard Super+Alt+arrows are KWin's window switching, so there it is Ctrl+Alt) |

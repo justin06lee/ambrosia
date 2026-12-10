@@ -8,3 +8,7 @@ s = C-M-s
 q = M-l
 # ⌃⌘Space the emoji picker (session/org.ambrosia.emoji.desktop).
 space = C-M-A-space
+# ⌃⌘C ⌃⌘V are the app's (TextEdit: Copy Ruler and Paste Ruler, taken as
+# Meta+Ctrl+C and Meta+Ctrl+V), not ⌘C and ⌘V.
+c = C-M-c
+v = C-M-v

@@ -201,6 +201,49 @@ Window {
         propertiesPanel.item.raise();
         propertiesPanel.item.requestActivate();
     }
+    // Edit ▸ Find ▸ Select Line… (⌘L): its panel, and what Select does
+    // there: the lines named selected and shown, the keys back here.
+    function showSelectLine() {
+        linePanel.active = true;
+        linePanel.item.show();
+        linePanel.item.raise();
+        linePanel.item.requestActivate();
+    }
+    function selectLine(said) {
+        if (!edit)
+            return false;
+        const found = hands.lineRange(said);
+        if (found.start === undefined)
+            return false;
+        edit.select(found.start, found.end);
+        reveal();
+        requestActivate();
+        takeKeys();
+        return true;
+    }
+    // Edit ▸ Insert: a line's end, a paragraph's, or a new page (in plain
+    // text the characters themselves, as a Mac's TextEdit puts them in).
+    function insertBreak(kind) {
+        if (!edit || edit.readOnly)
+            return;
+        if (rich) {
+            hands.insertBreak(kind);
+            redraw();
+            return;
+        }
+        edit.remove(edit.selectionStart, edit.selectionEnd);
+        edit.insert(edit.cursorPosition, kind === "line" ? "\u2028" : kind === "page" ? "\f" : "\n");
+    }
+    // Format ▸ Text ▸ Writing Direction, the selection's.
+    function textDirection(direction) {
+        if (rich && edit)
+            tableGo(hands.setTextDirection(direction));
+    }
+    // Format ▸ Text ▸ Show Ruler and Hide Ruler (⌘R): the ruler and the
+    // format bar over it, which a Mac's TextEdit shows and hides as one.
+    // A new window has them as Settings say.
+    property bool ruled: true
+    readonly property bool barred: rich && ruled
     function showTable() {
         if (!rich || !edit)
             return;
@@ -304,6 +347,11 @@ Window {
             rich = true;
             content = { model: taken(model), package: got.package ? target : "" };
             info = model.info ?? {};
+            // (Wrapped to pages or to the window as it was saved, which a
+            // Mac's TextEdit keeps in the file; Settings say for a file
+            // that doesn't.)
+            if (model.view)
+                paged = model.paged === true;
             if (model.view) {
                 width = Math.max(Look.richMinWidth, Math.min(Screen.width - 40, Math.round(model.view.width) + Look.viewAside));
                 height = Math.max(Look.minHeight, Math.min(Screen.height - 140, Math.round(model.view.height) + Look.viewAbove));
@@ -420,6 +468,8 @@ Window {
         } else if (rich) {
             const model = whole();
             model.view = { width: win.width - Look.viewAside, height: win.height - Look.viewAbove };
+            if (win.paged)
+                model.paged = true;
             const rtf = Rtf.write(model);
             failure = App.isPackage(target) ? hands.writePackage(target, rtf) : App.write(target, rtf, true);
         } else {
@@ -786,6 +836,14 @@ Window {
         }
     }
     Loader {
+        id: linePanel
+        active: false
+        sourceComponent: SelectLinePanel {
+            doc: win
+            transientParent: win
+        }
+    }
+    Loader {
         id: tablePanel
         active: false
         sourceComponent: TablePanel {
@@ -797,6 +855,7 @@ Window {
 
     Component.onCompleted: {
         paged = Prefs.wrapToPage;
+        ruled = Prefs.ruler;
         let failure = "";
         if (opening !== "") {
             failure = load(opening);
@@ -856,6 +915,14 @@ Window {
     Shortcut { sequences: ["Ctrl+|", "Meta+|"]; enabled: win.rich; onActivated: win.act("center", () => win.format("center")); onActivatedAmbiguously: win.act("center", () => win.format("center")) }
     Shortcut { sequences: ["Ctrl+}", "Meta+}"]; enabled: win.rich; onActivated: win.act("right", () => win.format("right")); onActivatedAmbiguously: win.act("right", () => win.format("right")) }
     Shortcut { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; onActivated: win.act("toggleRich", win.toggleRich); onActivatedAmbiguously: win.act("toggleRich", win.toggleRich) }
+    Shortcut { sequences: ["Ctrl+L", "Meta+L"]; onActivated: win.act("selectLine", win.showSelectLine); onActivatedAmbiguously: win.act("selectLine", win.showSelectLine) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: win.rich; onActivated: win.act("ruler", () => win.ruled = !win.ruled); onActivatedAmbiguously: win.act("ruler", () => win.ruled = !win.ruled) }
+    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: win.rich; onActivated: win.act("copyStyle", hands.copyStyle); onActivatedAmbiguously: win.act("copyStyle", hands.copyStyle) }
+    Shortcut { sequences: ["Ctrl+Alt+V", "Meta+Alt+V"]; enabled: win.rich; onActivated: win.act("pasteStyle", hands.pasteStyle); onActivatedAmbiguously: win.act("pasteStyle", hands.pasteStyle) }
+    Shortcut { sequences: ["Meta+Ctrl+C"]; enabled: win.rich; onActivated: win.act("copyRuler", hands.copyRuler); onActivatedAmbiguously: win.act("copyRuler", hands.copyRuler) }
+    Shortcut { sequences: ["Meta+Ctrl+V"]; enabled: win.rich; onActivated: win.act("pasteRuler", hands.pasteRuler); onActivatedAmbiguously: win.act("pasteRuler", hands.pasteRuler) }
+    Shortcut { sequences: ["Ctrl+Alt+[", "Meta+Alt+["]; enabled: win.rich; onActivated: win.act("tighten", () => hands.kern("tighten")); onActivatedAmbiguously: win.act("tighten", () => hands.kern("tighten")) }
+    Shortcut { sequences: ["Ctrl+Alt+]", "Meta+Alt+]"]; enabled: win.rich; onActivated: win.act("loosen", () => hands.kern("loosen")); onActivatedAmbiguously: win.act("loosen", () => hands.kern("loosen")) }
 
     Component {
         id: richEdit
@@ -927,7 +994,7 @@ Window {
         // window's bottom corners.
         Item {
             id: body
-            y: win.rich ? win.formatBar : win.titleBar
+            y: win.barred ? win.formatBar : win.titleBar
             width: parent.width
             height: parent.height - y
             // (The off-screen renderer draws no masks: a grab goes without.)
@@ -943,9 +1010,9 @@ Window {
 
             Ruler {
                 id: ruler
-                visible: win.rich
+                visible: win.barred
                 width: parent.width
-                height: win.rich && Prefs.ruler ? win.rulerEnd - win.formatBar : 0
+                height: win.barred ? win.rulerEnd - win.formatBar : 0
                 window: win
                 textWidth: win.paged ? win.paper.width - 2 * Look.pageMargin : flick.width - 2 * Look.richInset
                 origin: win.paged ? Look.pageMargin + 0.5 - flick.contentX : Look.rulerOrigin
@@ -1463,7 +1530,7 @@ Window {
         }
         FormatBar {
             id: formatBar
-            visible: win.rich
+            visible: win.barred
             width: parent.width
             window: win
         }

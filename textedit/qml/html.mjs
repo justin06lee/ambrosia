@@ -440,12 +440,25 @@ export function parse(source, base, options) {
     let now = null;        // the paragraph being filled
     let broke = false;     // it ends in a line break
     let lists = 0, tables = 0;
-    const shape = (look) => ({ family: look.family, size: Math.round(look.size * 100) / 100, bold: look.bold, italic: look.italic,
-                               underline: look.underline, strike: look.strike, color: look.color, background: look.background,
-                               script: look.script });
+    // (A page's text has no kerning, as Cocoa reads one: the room
+    // between its letters is what the page says, or none.)
+    const shape = (look) => {
+        const out = { family: look.family, size: Math.round(look.size * 100) / 100, bold: look.bold, italic: look.italic,
+                      underline: look.underline, strike: look.strike, color: look.color, background: look.background,
+                      script: look.script, kern: look.kern ?? 0 };
+        if (look.rise)
+            out.rise = look.rise;
+        if (look.ligature !== undefined)
+            out.ligature = look.ligature;
+        if (look.outline)
+            out.outline = true;
+        return out;
+    };
     const begin = (look, box) => {
         now = { align: look.align, left: box.left, first: box.first, right: box.right, before: box.before, after: 0, spacing: look.spacing,
                 tabs: [], list: box.list ? Object.assign({}, box.list) : null, runs: [] };
+        if (look.rtl)
+            now.direction = "rtl";
         if (box.list || box.item) {
             // (A list sets its items' indents itself, as rtf.mjs has it; what
             // an item holds after its first paragraph stands under it.)
@@ -491,7 +504,8 @@ export function parse(source, base, options) {
             begin(look, box);
         const format = shape(look);
         const last = now.runs[now.runs.length - 1];
-        if (last && !last.picture && !!last.kept === kept && (last.link ?? "") === look.link && Object.keys(format).every(k => last[k] === format[k])) {
+        if (last && !last.picture && !!last.kept === kept && (last.link ?? "") === look.link && Object.keys(format).every(k => last[k] === format[k])
+                && ["rise", "ligature", "outline"].every(k => last[k] === format[k])) {
             last.text += text;
             return;
         }
@@ -641,8 +655,26 @@ export function parse(source, base, options) {
             look.color = colorOf(v);
         if ((v = css["background-color"]) !== undefined && !blockTags.has(tag))
             look.background = colorOf(v);
-        if ((v = css["vertical-align"]) !== undefined && !blockTags.has(tag))
+        if ((v = css["vertical-align"]) !== undefined && !blockTags.has(tag)) {
+            // (A measure moves the baseline, as Cocoa writes one moved.)
+            const by = /^(super|sub|baseline)$/i.test(v) ? undefined : lengthOf(v.toLowerCase(), look.size);
             look.script = v === "super" ? "super" : v === "sub" ? "sub" : look.script;
+            if (by !== undefined || /^baseline$/i.test(v))
+                look.rise = Math.round((by ?? 0) * 2) / 2;
+        }
+        if ((v = css["letter-spacing"]) !== undefined) {
+            const apart = /^normal$/i.test(v) ? 0 : lengthOf(v.toLowerCase(), look.size);
+            if (apart !== undefined)
+                look.kern = Math.round(apart * 100) / 100;
+        }
+        if ((v = css["font-variant-ligatures"]) !== undefined)
+            look.ligature = /\b(none|no-common-ligatures)\b/i.test(v) ? 0 : /\bdiscretionary-ligatures\b/i.test(v) ? 2 : undefined;
+        if ((v = css["-webkit-text-stroke"] ?? css["-webkit-text-stroke-width"]) !== undefined) {
+            const wide = /(-?[0-9.]+)(px|pt|em)?/.exec(v);
+            look.outline = wide !== null && parseFloat(wide[1]) > 0;
+        }
+        if ((v = (css["direction"] ?? node.a.dir)) !== undefined && /^(rtl|ltr)$/i.test(v))
+            look.rtl = /^rtl$/i.test(v);
         if ((v = css["text-align"]) !== undefined && alignments[v.toLowerCase()])
             look.align = alignments[v.toLowerCase()];
         if ((v = css["white-space"]) !== undefined)
@@ -1084,7 +1116,20 @@ export function write(model, options) {
             css.push(fontOf(run));
         if (run.underline || run.strike)
             css.push("text-decoration: " + [run.underline ? "underline" : "", run.strike ? "line-through" : ""].filter(s => s).join(" "));
-        if (run.color && run.color !== base.color)
+        // (As Cocoa writes them: a baseline moved, the room between
+        // letters, no kerning, ligatures; an outline as a stroke 3% of
+        // its size wide round letters of no color.)
+        if (run.rise)
+            css.push(`vertical-align: ${run.rise.toFixed(1)}px`);
+        if (typeof run.kern === "number" && run.kern !== 0)
+            css.push(`letter-spacing: ${run.kern.toFixed(1)}px`);
+        else if (run.kern === 0 && base.kern !== 0)
+            css.push("font-kerning: none");
+        if (run.ligature === 0 || run.ligature === 2)
+            css.push("font-variant-ligatures: " + (run.ligature === 0 ? "no-common-ligatures" : "common-ligatures"));
+        if (run.outline)
+            css.push(`color: rgba(0, 0, 0, 0); -webkit-text-stroke: ${Math.round(run.size * 3) / 100}px ${run.color || "#000000"}`);
+        else if (run.color && run.color !== base.color)
             css.push(`color: ${run.color}`);
         if (run.background)
             css.push(`background-color: ${run.background}`);
@@ -1201,7 +1246,7 @@ export function write(model, options) {
     const end = model.paragraphs[model.paragraphs.length - 1];
     const paragraphs = model.paragraphs.length > 1 && !end.cell && !end.list && end.runs.every(run => run.text === "")
         ? model.paragraphs.slice(0, -1) : model.paragraphs;
-    const aligned = (paragraph) => fonted && paragraph.align !== "left" ? ` align="${paragraph.align}"` : "";
+    const aligned = (paragraph) => (paragraph.direction === "rtl" ? " dir=\"rtl\"" : "") + (fonted && paragraph.align !== "left" ? ` align="${paragraph.align}"` : "");
     const block = (paragraph, indent) => lines.push(`${indent}<p${aligned(paragraph)}${blockClass("p", styling === "none" ? "" : paraCss(paragraph, false))}>${inline(paragraph)}</p>`);
     // The paragraphs from i that `within` takes, lists among them as
     // lists: one inside another stands beside its items, as Cocoa has it.

@@ -87,6 +87,10 @@ class Editor : public QObject, public QTextObjectInterface
     Q_PROPERTY(qreal firstIndent READ firstIndent NOTIFY formatChanged)
     Q_PROPERTY(qreal rightIndent READ rightIndent NOTIFY formatChanged)
     Q_PROPERTY(QVariantList tabs READ tabs NOTIFY formatChanged)
+    // The paragraph's writing direction, and the selection's: "rtl",
+    // "ltr" or nothing (the text's own).
+    Q_PROPERTY(QString direction READ direction NOTIFY formatChanged)
+    Q_PROPERTY(QString textDirection READ textDirection NOTIFY formatChanged)
     // How many pages the text fills while it is wrapped to a page
     // (setPaging); 1 otherwise.
     Q_PROPERTY(int pages READ pages NOTIFY pagesChanged)
@@ -249,6 +253,34 @@ public:
     Q_INVOKABLE void setList(const QString &marker);
     Q_INVOKABLE void setIndents(qreal left, qreal first, qreal right);
     Q_INVOKABLE void setTabs(const QVariantList &tabs);
+    // What the Format menu's Font and Text rows do beyond these, as
+    // AppKit's text view does them (editor.cpp says how each is kept):
+    // Baseline (script: 1 superscript, -1 subscript, 0 neither and no
+    // raising), Kern ("default", "none",
+    // "tighten", "loosen"), Ligatures ("default", "none", "all"), Copy
+    // Style and Paste Style (the characters' whole format, kept while
+    // the program runs), Copy Ruler and Paste Ruler (the paragraph's
+    // alignment, indents, tab stops, line height, direction), Writing
+    // Direction (the paragraph's, and the selection's: marks put round
+    // it; where the selection then is).
+    Q_INVOKABLE void script(int by);
+    Q_INVOKABLE void kern(const QString &how);
+    Q_INVOKABLE void ligatures(const QString &how);
+    Q_INVOKABLE void copyStyle();
+    Q_INVOKABLE void pasteStyle();
+    Q_INVOKABLE void copyRuler();
+    Q_INVOKABLE void pasteRuler();
+    QString direction() const;
+    Q_INVOKABLE void setDirection(const QString &direction);
+    QString textDirection() const;
+    Q_INVOKABLE QVariantMap setTextDirection(const QString &direction);
+    // Edit ▸ Insert: "line" (a line's end inside the paragraph),
+    // "paragraph", or "page" (a paragraph that begins a new page: a page
+    // break, where the text is wrapped to pages and on paper).
+    Q_INVOKABLE void insertBreak(const QString &kind);
+    // Edit ▸ Find ▸ Select Line…: the paragraphs "12", "3-5", "+2" or
+    // "-2" name, with what ends them: { start, end }, or nothing.
+    Q_INVOKABLE QVariantMap lineRange(const QString &said) const;
     // Return in an empty list item ends the list; Tab and Shift-Tab in an
     // item move it a level in or out. False when there was nothing of the
     // kind to do and the key is the TextEdit's.
@@ -329,6 +361,9 @@ private:
     int m_typedAt = -1;
     int m_touchedFrom = -1;
     int m_touchedTo = -1;
+    // The stretch where text was put in (not only its looks changed).
+    int m_grownFrom = -1;
+    int m_grownTo = -1;
     bool m_settling = false;
     bool m_loading = false;
     bool m_dark = false;

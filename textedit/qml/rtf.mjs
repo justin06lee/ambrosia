@@ -19,6 +19,12 @@
 //       runs: [ { text, family, size, bold, italic, underline, strike,
 //                 color, background,            "#rrggbb" or "" for none
 //                 script,                       "", "super" or "sub"
+//                 level,                        how far, where it is more than 1
+//                 rise,                         its baseline moved, points up
+//                 kern,                         points between letters; 0: none,
+//                                               not the font's own pairs either
+//                 ligature,                     0: none, 2: every one
+//                 outline,                      true: drawn as its outline
 //                 attachment, width, height,    a file beside the text
 //                 link } ],                     an address its text leads to
 //       cell: { table, row, column,            in a table: which (from 1), where
@@ -28,8 +34,13 @@
 //               edges: [{ w, color } × 4],     its top, left, bottom and right
 //                                              where they aren't alike (border
 //                                              is then the widest of them)
-//               valign }                       "top" "middle" "bottom" "baseline"
-//     } ] }
+//               valign },                      "top" "middle" "bottom" "baseline"
+//       page,                                  true: it begins a new page
+//       direction                              "rtl" or "ltr" where it is said
+//     } ],
+//     paged, zoom, readOnly }                  as the window showed it: wrapped
+//                                              to pages, its size in percent
+//                                              (where not 100), not to be edited
 //
 // A model may have `info`, the document's properties (File ▸ Show
 // Properties): { title, author, company, copyright, subject, comment }
@@ -43,8 +54,11 @@
 // character `attachmentChar`, `width` and `height` its size in points as
 // the file says (a reader goes by the file, not by these). A link (RTF's
 // HYPERLINK field) is its runs' `link`, the address; its color and
-// underline are the reader's to draw, the runs keep their own. The keys of
-// the last line are only there where they say something. A table's cell is
+// underline are the reader's to draw, the runs keep their own. A run's
+// keys from `level` on, a paragraph's `page` and `direction` and the
+// document's last three are only there where they say something. A page
+// break (Cocoa keeps one as a character inside a paragraph, RTF as \page)
+// is the paragraph after it beginning a new page. A table's cell is
 // its paragraphs, one after another, each with the same `cell` (only
 // paragraphs in a table have one); cells come row by row, and a table is
 // the paragraphs next to each other with one `table`. A cell's padding is
@@ -123,12 +137,16 @@ export function parse(source, decode) {
     const overrides = {};
     const paragraphs = [];
     let view = null, viewWidth = 0, viewHeight = 0;
+    let paged = false, zoom = 100, readOnly = false;
+    // A page break was read: the paragraph that ends next begins a page.
+    let broke = false;
     const info = {};
     let codepage = 1252;
     let defaultFont = null;
 
-    const freshChar = () => ({ f: null, fs: 24, milli: 0, b: false, i: false, ul: false, strike: false, cf: 0, cb: 0, script: "" });
-    const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, tabs: [], ls: 0, ilvl: 0, intbl: false });
+    const freshChar = () => ({ f: null, fs: 24, milli: 0, b: false, i: false, ul: false, strike: false, cf: 0, cb: 0, script: "",
+                               level: 1, rise: 0, expand: 0, unkerned: false, lig: 1, stroke: 0 });
+    const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, tabs: [], ls: 0, ilvl: 0, intbl: false, dir: "" });
     // A table as it is read: a row's cells as they are set out before or
     // after its text (\trowd … \cellx), the cell being set out and which
     // of its edges; the paragraphs of the cell being read, the cells of
@@ -196,12 +214,28 @@ export function parse(source, decode) {
         };
         if (state.link)
             made.link = state.link;
+        // (As Cocoa reads them: a raised baseline in half points, the
+        // room between letters in twentieths of a point, \kerning0 for
+        // no kerning at all, an outline by its stroke's width alone.)
+        if (c.script !== "" && c.level > 1)
+            made.level = c.level;
+        if (c.rise !== 0)
+            made.rise = c.rise / 2;
+        if (c.expand !== 0)
+            made.kern = c.expand;
+        else if (c.unkerned)
+            made.kern = 0;
+        if (c.lig !== 1)
+            made.ligature = c.lig;
+        if (c.stroke > 0)
+            made.outline = true;
         return made;
     }
     function same(a, b) {
         return a.family === b.family && a.size === b.size && a.bold === b.bold && a.italic === b.italic && a.underline === b.underline
             && a.strike === b.strike && a.color === b.color && a.background === b.background && a.script === b.script
-            && (a.link ?? "") === (b.link ?? "");
+            && (a.link ?? "") === (b.link ?? "") && (a.level ?? 1) === (b.level ?? 1) && (a.rise ?? 0) === (b.rise ?? 0)
+            && a.kern === b.kern && (a.ligature ?? 1) === (b.ligature ?? 1) && !!a.outline === !!b.outline;
     }
     function emit(text) {
         switch (state.dest) {
@@ -381,6 +415,11 @@ export function parse(source, decode) {
             spacing: p.slmult === 1 && p.sl !== 0 ? Math.round(Math.abs(p.sl) / 240 * 100) / 100 : 1,
             tabs: p.tabs.map(t => t / 20), list: null, runs,
         };
+        if (broke && !p.intbl)
+            made.page = true;
+        broke = false;
+        if (p.dir !== "")
+            made.direction = p.dir;
         if (p.ls > 0) {
             const id = overrides[p.ls] ?? p.ls;
             const of = lists.find(l => l.id === id);
@@ -568,7 +607,9 @@ export function parse(source, decode) {
         if (tableWord(name, value))
             return;
         switch (name) {
-        case "par": case "sect": case "page": case "nestrow": endParagraph(); break;
+        case "par": case "sect": case "nestrow": endParagraph(); break;
+        // A page break: what follows it is a paragraph that begins a page.
+        case "page": endParagraph(); broke = true; break;
         // A cell ends, with its last paragraph; a row ends.
         case "cell":
             if (!p.intbl && !inTable()) {
@@ -610,9 +651,22 @@ export function parse(source, decode) {
         case "strike": case "striked": c.strike = on; break;
         case "cf": c.cf = value; break;
         case "cb": case "highlight": case "chcbpat": c.cb = value; break;
-        case "super": case "up": c.script = given && value === 0 ? "" : "super"; break;
-        case "sub": case "dn": c.script = given && value === 0 ? "" : "sub"; break;
-        case "nosupersub": c.script = ""; break;
+        case "super": c.script = given && value === 0 ? "" : "super"; c.level = Math.max(1, value); break;
+        case "sub": c.script = given && value === 0 ? "" : "sub"; c.level = Math.max(1, value); break;
+        case "nosupersub": c.script = ""; c.level = 1; break;
+        case "up": c.rise = given ? value : 6; break;
+        case "dn": c.rise = -(given ? value : 6); break;
+        case "expnd": c.expand = value / 4; break;
+        case "expndtw": c.expand = value / 20; break;
+        case "kerning": c.unkerned = given && value === 0; break;
+        case "CocoaLigature": c.lig = value === 0 ? 0 : value === 2 ? 2 : 1; break;
+        case "strokewidth": c.stroke = value; break;
+        case "rtlpar": p.dir = "rtl"; break;
+        case "ltrpar": p.dir = "ltr"; break;
+        case "pardirnatural": p.dir = ""; break;
+        case "viewkind": paged = value === 1; break;
+        case "viewscale": zoom = value > 0 ? value : 100; break;
+        case "readonlydoc": readOnly = !given || value !== 0; break;
         case "ql": case "qc": case "qr": case "qj": case "qd": p.align = alignments[name]; break;
         case "li": p.li = value; break;
         case "fi": p.fi = value; break;
@@ -748,6 +802,12 @@ export function parse(source, decode) {
     if (viewWidth > 0 && viewHeight > 0)
         view = { width: viewWidth / 20, height: viewHeight / 20 };
     const out = { view, paragraphs };
+    if (paged)
+        out.paged = true;
+    if (zoom !== 100)
+        out.zoom = zoom;
+    if (readOnly)
+        out.readOnly = true;
     const said = properties(info);
     if (said)
         out.info = said;
@@ -972,7 +1032,11 @@ export function write(model) {
             settings += "\\sa" + twips(paragraph.after);
         if (paragraph.spacing && paragraph.spacing !== 1)
             settings += `\\sl${Math.round(paragraph.spacing * 240)}\\slmult1`;
-        settings += { center: "\\qc", right: "\\qr", justify: "\\qj" }[paragraph.align] ?? "\\pardirnatural";
+        // (Its direction as Cocoa says it: nothing for left to right,
+        // \pardirnatural where it is the text's own.)
+        const aligned = { center: "\\qc", right: "\\qr", justify: "\\qj" }[paragraph.align];
+        settings += paragraph.direction === "rtl" ? "\\rtlpar" + (aligned ?? "") : paragraph.direction === "ltr" ? aligned ?? ""
+            : aligned ?? "\\pardirnatural";
         settings += "\\partightenfactor0";
         if (settings !== para || cell === "first") {
             body += settings + "\n";
@@ -1015,14 +1079,31 @@ export function write(model) {
                 words += run.underline ? "\\ul" : "\\ulnone";
             if ((char?.strike ?? false) !== !!run.strike)
                 words += run.strike ? "\\strike" : "\\strike0\\striked0";
-            if ((char?.script ?? "") !== (run.script ?? ""))
-                words += run.script === "super" ? "\\super" : run.script === "sub" ? "\\sub" : "\\nosupersub";
+            const script = run.script ?? "", level = script !== "" ? Math.max(1, run.level ?? 1) : 1;
+            if ((char?.script ?? "") !== script || (char?.level ?? 1) !== level)
+                words += script === "" ? "\\nosupersub" : (script === "super" ? "\\super" : "\\sub") + (level > 1 ? level : "");
             if (!char || char.cf !== cf)
                 words += "\\cf" + cf;
             if ((char?.cb ?? 0) !== cb)
                 words += "\\cb" + cb;
+            // The room between letters as Cocoa writes it (quarter points
+            // and twentieths, both rounded down), its baseline moved (half
+            // points), ligatures, an outline (3% of its size, as the
+            // Font menu's Outline makes one).
+            const kern = typeof run.kern === "number" ? run.kern : undefined;
+            if (char?.kern !== kern)
+                words += kern === undefined ? "\\kerning1\\expnd0\\expndtw0" : kern === 0 ? "\\expnd0\\expndtw0\\kerning0"
+                    : `\\kerning1\\expnd${Math.floor(kern * 4 + 1e-6)}\\expndtw${Math.floor(kern * 20 + 1e-6)}`;
+            const rise = Math.round((run.rise ?? 0) * 2);
+            if ((char?.rise ?? 0) !== rise)
+                words += rise > 0 ? "\\up" + rise : rise < 0 ? "\\dn" + -rise : "\\up0";
+            const ligature = run.ligature === 0 ? 0 : run.ligature === 2 ? 2 : 1;
+            if ((char?.ligature ?? 1) !== ligature)
+                words += "\\CocoaLigature" + ligature;
+            if ((char?.outline ?? false) !== !!run.outline)
+                words += run.outline ? "\\outl\\strokewidth60" : "\\outl0\\strokewidth0";
             char = { f, size: run.size, bold: !!run.bold, italic: !!run.italic, underline: !!run.underline, strike: !!run.strike,
-                     script: run.script ?? "", cf, cb };
+                     script, level, kern, rise, ligature, outline: !!run.outline, cf, cb };
             if (words !== "")
                 body += words + " ";
             if (run.attachment) {
@@ -1100,9 +1181,13 @@ export function write(model) {
     for (let index = 0; index < all.length;) {
         const paragraph = all[index];
         if (!paragraph.cell) {
+            // (A page break ends the paragraph before it, as Cocoa has
+            // it: no paragraph mark as well.)
+            if (paragraph.page && index === 0)
+                body += "\\page ";
             writeParagraph(paragraph, "");
             if (++index < all.length)
-                body += "\\\n";
+                body += all[index].page && !all[index].cell ? "\\page " : "\\\n";
             continue;
         }
         let end = index;
@@ -1113,7 +1198,7 @@ export function write(model) {
     }
 
     const part = (color, at) => parseInt(color.slice(1 + 2 * at, 3 + 2 * at), 16);
-    let out = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n\\cocoatextscaling0\\cocoaplatform0";
+    let out = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n" + (model.readOnly ? "\\readonlydoc1" : "") + "\\cocoatextscaling0\\cocoaplatform0";
     out += "{\\fonttbl" + (fonts.length ? fonts : ["Helvetica"]).map((family, i) => `\\f${i}\\${fontClass(family)}\\fcharset0 ${escaped(family)};`).join("") + "}\n";
     out += "{\\colortbl;\\red255\\green255\\blue255;" + colors.map(c => `\\red${part(c, 0)}\\green${part(c, 1)}\\blue${part(c, 2)};`).join("") + "}\n";
     out += "{\\*\\expandedcolortbl;;" + colors.map(c => "\\cssrgb" + [0, 1, 2].map(at => "\\c" + Math.round(part(c, at) / 255 * 100000)).join("") + ";").join("") + "}\n";
@@ -1142,7 +1227,7 @@ export function write(model) {
     out += "\\paperw11900\\paperh16840\\margl1440\\margr1440";
     if (model.view)
         out += `\\vieww${twips(model.view.width)}\\viewh${twips(model.view.height)}`;
-    out += "\\viewkind0\n";
+    out += (model.paged ? "\\viewkind1" : "\\viewkind0") + (model.zoom && model.zoom !== 100 ? "\\viewscale" + Math.round(model.zoom) : "") + "\n";
     return out + body + "}";
 }
 

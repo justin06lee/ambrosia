@@ -32,6 +32,66 @@ Platform.MenuBar {
         onAboutToShow: bar.doc.menusOpen += 1
         onAboutToHide: bar.doc.menusOpen = Math.max(0, bar.doc.menusOpen - 1)
     }
+    // A menu inside a menu inside a menu can't be written where it goes:
+    // Qt makes it before the one it is in has anything to make it from,
+    // as a menu of another kind, which the bar's menus over D-Bus can't
+    // hold (the program fell over as soon as the bar asked what was in
+    // it). So each is made empty once the bar is whole, put in after the
+    // row it follows, and then given its rows, which are written here.
+    Component {
+        id: emptyMenu
+        Menu {}
+    }
+    function nest(within, after, title, rows) {
+        let at = within.items.length;
+        for (let i = 0; i < within.items.length; ++i) {
+            if (within.items[i] === after)
+                at = i + 1;
+        }
+        const menu = emptyMenu.createObject(bar, { title: title });
+        within.insertMenu(at, menu);
+        for (const row of rows)
+            menu.addItem(row);
+    }
+    // Format ▸ Font ▸ Kern, Ligatures and Baseline, as AppKit's text view
+    // does each (src/editor.cpp, which says why Baseline has no Raise and
+    // Lower).
+    property list<QtObject> kernRows: [
+        Platform.MenuItem { text: "Use Default"; enabled: bar.rich; onTriggered: bar.doc.editor.kern("default") },
+        Platform.MenuItem { text: "Use None"; enabled: bar.rich; onTriggered: bar.doc.editor.kern("none") },
+        Platform.MenuItem { text: "Tighten"; shortcut: "Ctrl+Alt+["; enabled: bar.rich; onTriggered: bar.doc.act("tighten", () => bar.doc.editor.kern("tighten")) },
+        Platform.MenuItem { text: "Loosen"; shortcut: "Ctrl+Alt+]"; enabled: bar.rich; onTriggered: bar.doc.act("loosen", () => bar.doc.editor.kern("loosen")) }
+    ]
+    property list<QtObject> ligatureRows: [
+        Platform.MenuItem { text: "Use Default"; enabled: bar.rich; onTriggered: bar.doc.editor.ligatures("default") },
+        Platform.MenuItem { text: "Use None"; enabled: bar.rich; onTriggered: bar.doc.editor.ligatures("none") },
+        Platform.MenuItem { text: "Use All"; enabled: bar.rich; onTriggered: bar.doc.editor.ligatures("all") }
+    ]
+    property list<QtObject> baselineRows: [
+        Platform.MenuItem { text: "Use Default"; enabled: bar.rich; onTriggered: bar.doc.editor.script(0) },
+        Platform.MenuItem { text: "Superscript"; enabled: bar.rich; onTriggered: bar.doc.editor.script(1) },
+        Platform.MenuItem { text: "Subscript"; enabled: bar.rich; onTriggered: bar.doc.editor.script(-1) }
+    ]
+    // Format ▸ Text ▸ Writing Direction: the paragraph's, then the
+    // selection's, under a heading each as a Mac's menu has them.
+    readonly property bool chosen: bar.rich && (bar.edit?.selectedText ?? "") !== ""
+    property list<QtObject> directionRows: [
+        Platform.MenuItem { text: "Paragraph"; enabled: false },
+        Platform.MenuItem { text: "Default"; enabled: bar.rich; checkable: true; checked: bar.rich && bar.doc.editor.direction === ""; onTriggered: bar.doc.editor.setDirection("") },
+        Platform.MenuItem { text: "Left to Right"; enabled: bar.rich; checkable: true; checked: bar.rich && bar.doc.editor.direction === "ltr"; onTriggered: bar.doc.editor.setDirection("ltr") },
+        Platform.MenuItem { text: "Right to Left"; enabled: bar.rich; checkable: true; checked: bar.rich && bar.doc.editor.direction === "rtl"; onTriggered: bar.doc.editor.setDirection("rtl") },
+        Platform.MenuSeparator {},
+        Platform.MenuItem { text: "Selection"; enabled: false },
+        Platform.MenuItem { text: "Default"; enabled: bar.chosen; checkable: true; checked: bar.rich && bar.doc.editor.textDirection === ""; onTriggered: bar.doc.textDirection("") },
+        Platform.MenuItem { text: "Left to Right"; enabled: bar.chosen; checkable: true; checked: bar.rich && bar.doc.editor.textDirection === "ltr"; onTriggered: bar.doc.textDirection("ltr") },
+        Platform.MenuItem { text: "Right to Left"; enabled: bar.chosen; checkable: true; checked: bar.rich && bar.doc.editor.textDirection === "rtl"; onTriggered: bar.doc.textDirection("rtl") }
+    ]
+    Component.onCompleted: {
+        nest(fontMenu, smallerRule, "Baseline", baselineRows);
+        nest(fontMenu, smallerRule, "Ligatures", ligatureRows);
+        nest(fontMenu, smallerRule, "Kern", kernRows);
+        nest(textMenu, alignRule, "Writing Direction", directionRows);
+    }
 
     Menu {
         title: "File"
@@ -78,6 +138,12 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Delete"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.edit.selectAll() }
         Platform.MenuSeparator {}
+        Menu {
+            title: "Insert"
+            Platform.MenuItem { text: "Line Break"; onTriggered: bar.doc.insertBreak("line") }
+            Platform.MenuItem { text: "Paragraph Break"; onTriggered: bar.doc.insertBreak("paragraph") }
+            Platform.MenuItem { text: "Page Break"; onTriggered: bar.doc.insertBreak("page") }
+        }
         Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.doc.rich; onTriggered: bar.doc.act("attach", bar.doc.attach) }
         Platform.MenuItem { text: "Link…"; shortcut: "Ctrl+K"; enabled: bar.doc.rich; onTriggered: bar.doc.act("link", bar.doc.link) }
         Platform.MenuSeparator {}
@@ -89,6 +155,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.doc.act("findPrevious", () => bar.doc.findNext(-1)) }
             Platform.MenuItem { text: "Use Selection for Find"; shortcut: "Ctrl+E"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.act("useSelection", bar.doc.useSelection) }
             Platform.MenuItem { text: "Jump to Selection"; shortcut: "Ctrl+J"; onTriggered: bar.doc.act("jump", bar.doc.reveal) }
+            Platform.MenuItem { text: "Select Line…"; shortcut: "Ctrl+L"; onTriggered: bar.doc.act("selectLine", bar.doc.showSelectLine) }
         }
         Menu {
             title: "Spelling and Grammar"
@@ -112,6 +179,7 @@ Platform.MenuBar {
     Menu {
         title: "Format"
         Menu {
+            id: fontMenu
             title: "Font"
             Platform.MenuItem { text: "Show Fonts"; shortcut: "Ctrl+T"; enabled: bar.rich; onTriggered: bar.doc.act("fonts", bar.doc.showFonts) }
             Platform.MenuItem { text: "Bold"; shortcut: "Ctrl+B"; enabled: bar.rich; onTriggered: bar.doc.act("bold", () => bar.doc.format("bold")) }
@@ -120,15 +188,27 @@ Platform.MenuBar {
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Bigger"; shortcut: "Ctrl++"; enabled: bar.rich; onTriggered: bar.doc.act("bigger", () => bar.doc.format("bigger")) }
             Platform.MenuItem { text: "Smaller"; shortcut: "Ctrl+-"; enabled: bar.rich; onTriggered: bar.doc.act("smaller", () => bar.doc.format("smaller")) }
+            // (Kern, Ligatures and Baseline go in after this line: nest.)
+            Platform.MenuSeparator { id: smallerRule }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Show Colors"; shortcut: "Ctrl+Shift+C"; enabled: bar.rich; onTriggered: bar.doc.act("colors", bar.doc.showColors) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Copy Style"; shortcut: "Ctrl+Alt+C"; enabled: bar.rich; onTriggered: bar.doc.act("copyStyle", bar.doc.editor.copyStyle) }
+            Platform.MenuItem { text: "Paste Style"; shortcut: "Ctrl+Alt+V"; enabled: bar.rich; onTriggered: bar.doc.act("pasteStyle", bar.doc.editor.pasteStyle) }
         }
         Menu {
+            id: textMenu
             title: "Text"
             Platform.MenuItem { text: "Align Left"; shortcut: "Ctrl+{"; enabled: bar.rich; onTriggered: bar.doc.act("left", () => bar.doc.format("left")) }
             Platform.MenuItem { text: "Center"; shortcut: "Ctrl+|"; enabled: bar.rich; onTriggered: bar.doc.act("center", () => bar.doc.format("center")) }
             Platform.MenuItem { text: "Justify"; enabled: bar.rich; onTriggered: bar.doc.format("justify") }
             Platform.MenuItem { text: "Align Right"; shortcut: "Ctrl+}"; enabled: bar.rich; onTriggered: bar.doc.act("right", () => bar.doc.format("right")) }
+            // (Writing Direction goes in after this line: nest.)
+            Platform.MenuSeparator { id: alignRule }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: bar.doc.ruled ? "Hide Ruler" : "Show Ruler"; shortcut: "Ctrl+R"; enabled: bar.rich; onTriggered: bar.doc.act("ruler", () => bar.doc.ruled = !bar.doc.ruled) }
+            Platform.MenuItem { text: "Copy Ruler"; shortcut: "Meta+Ctrl+C"; enabled: bar.rich; onTriggered: bar.doc.act("copyRuler", bar.doc.editor.copyRuler) }
+            Platform.MenuItem { text: "Paste Ruler"; shortcut: "Meta+Ctrl+V"; enabled: bar.rich; onTriggered: bar.doc.act("pasteRuler", bar.doc.editor.pasteRuler) }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.rich ? "Make Plain Text" : "Make Rich Text"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.doc.act("toggleRich", bar.doc.toggleRich) }

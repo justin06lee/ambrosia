@@ -6,12 +6,14 @@
 #include <QAbstractTextDocumentLayout>
 #include <QClipboard>
 #include <QFont>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPainter>
 #include <QPen>
+#include <QRegularExpression>
 #include <QPdfWriter>
 #include <QScreen>
 #include <QTextBlock>
@@ -22,6 +24,7 @@
 #include <QTextTable>
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 
 namespace
@@ -97,10 +100,126 @@ qreal sizeOf(const QTextCharFormat &format, const QTextDocument *document)
     return size > 0 ? size : document->defaultFont().pointSizeF();
 }
 
+// What a Mac's Format ▸ Font menu does to characters beyond their font,
+// as AppKit's text view does it (asked of one, in no window): Kern's
+// Tighten and Loosen change the room between letters by a 72nd of the
+// size, Use None is no kerning at all; Ligatures; Baseline's Superscript
+// and Subscript. Each is kept as a property of ours or Qt's, and `lay`
+// turns them into what Qt draws. Short of a Mac, because Qt Quick draws a
+// document's text its own way: super- and subscript are Qt's (smaller,
+// where AppKit moves text half its size up or down and leaves its size
+// alone, a level at a time: the levels past the first are kept for the
+// file and drawn as one); a baseline raised or lowered by points (the
+// menu's Raise and Lower, RTF's \up and \dn) is kept and drawn on paper
+// but not in a window, so the menu has no rows for it; an outline is
+// kept and not drawn.
+namespace Type
+{
+enum Property {
+    // Levels up (1, 2…) or down (-1…).
+    Script = QTextFormat::UserProperty + 0x30,
+    // The baseline moved, points up.
+    Rise,
+    // 0: no ligatures; 2: every one the font has. Not there: the font's.
+    Ligature,
+    Outline,
+};
+
+int script(const QTextCharFormat &format)
+{
+    if (format.hasProperty(Script))
+        return format.intProperty(Script);
+    // (Qt's own, from what was pasted.)
+    const auto upright = format.verticalAlignment();
+    return upright == QTextCharFormat::AlignSuperScript ? 1 : upright == QTextCharFormat::AlignSubScript ? -1 : 0;
+}
+
+// The room between letters in points; `none`: no kerning at all; false
+// when it is the font's own.
+bool kern(const QTextCharFormat &format, qreal *by)
+{
+    if (format.hasProperty(QTextFormat::FontLetterSpacing) && format.fontLetterSpacingType() == QFont::AbsoluteSpacing
+            && !qFuzzyIsNull(format.fontLetterSpacing())) {
+        *by = format.fontLetterSpacing();
+        return true;
+    }
+    if (format.hasProperty(QTextFormat::FontKerning) && !format.fontKerning()) {
+        *by = 0;
+        return true;
+    }
+    return false;
+}
+
+void setKern(QTextCharFormat &format, bool said, qreal by)
+{
+    format.clearProperty(QTextFormat::FontLetterSpacing);
+    format.clearProperty(QTextFormat::FontLetterSpacingType);
+    format.clearProperty(QTextFormat::FontKerning);
+    if (!said)
+        return;
+    if (qFuzzyIsNull(by)) {
+        format.setFontKerning(false);
+    } else {
+        format.setFontLetterSpacingType(QFont::AbsoluteSpacing);
+        format.setFontLetterSpacing(by);
+    }
+}
+
+// What Qt draws for them: the baseline's place is a share of the font's
+// height there, so it is said anew whenever the font or its size changes.
+void lay(QTextCharFormat &format, const QTextDocument *document)
+{
+    const int levels = script(format);
+    if (levels)
+        format.setVerticalAlignment(levels > 0 ? QTextCharFormat::AlignSuperScript : QTextCharFormat::AlignSubScript);
+    else
+        format.clearProperty(QTextFormat::TextVerticalAlignment);
+    if (qAbs(levels) > 1)
+        format.setProperty(Script, levels);
+    else
+        format.clearProperty(Script);
+    const qreal by = format.doubleProperty(Rise);
+    if (qFuzzyIsNull(by)) {
+        format.clearProperty(QTextFormat::TextBaselineOffset);
+    } else {
+        QFont font = format.font();
+        font.setFamilies({familyOf(format, document)});
+        font.setPointSizeF(sizeOf(format, document));
+        const QFontMetricsF metrics(font);
+        format.setBaselineOffset(by / qMax(1.0, metrics.ascent() + metrics.descent()) * 100);
+    }
+    if (format.hasProperty(Ligature)) {
+        QMap<QFont::Tag, quint32> features;
+        if (format.intProperty(Ligature) == 0) {
+            features.insert(QFont::Tag("liga"), 0);
+            features.insert(QFont::Tag("clig"), 0);
+        } else {
+            features.insert(QFont::Tag("dlig"), 1);
+            features.insert(QFont::Tag("hlig"), 1);
+        }
+        format.setFontFeatures(features);
+    } else {
+        format.clearProperty(QTextFormat::FontFeatures);
+    }
+}
+}
+
 QVariantMap runOf(const QString &text, const QTextCharFormat &format, const QTextDocument *document)
 {
-    const auto script = format.verticalAlignment();
-    return {
+    const int script = Type::script(format);
+    QVariantMap more;
+    if (qAbs(script) > 1)
+        more[QStringLiteral("level")] = qAbs(script);
+    if (!qFuzzyIsNull(format.doubleProperty(Type::Rise)))
+        more[QStringLiteral("rise")] = format.doubleProperty(Type::Rise);
+    qreal kern = 0;
+    if (Type::kern(format, &kern))
+        more[QStringLiteral("kern")] = kern;
+    if (format.hasProperty(Type::Ligature))
+        more[QStringLiteral("ligature")] = format.intProperty(Type::Ligature);
+    if (format.boolProperty(Type::Outline))
+        more[QStringLiteral("outline")] = true;
+    QVariantMap run{
         {QStringLiteral("text"), text},
         {QStringLiteral("family"), familyOf(format, document)},
         {QStringLiteral("size"), sizeOf(format, document)},
@@ -110,12 +229,13 @@ QVariantMap runOf(const QString &text, const QTextCharFormat &format, const QTex
         {QStringLiteral("strike"), format.fontStrikeOut()},
         {QStringLiteral("color"), format.hasProperty(QTextFormat::ForegroundBrush) ? format.foreground().color().name() : QString()},
         {QStringLiteral("background"), format.hasProperty(QTextFormat::BackgroundBrush) ? format.background().color().name() : QString()},
-        {QStringLiteral("script"), script == QTextCharFormat::AlignSuperScript ? QStringLiteral("super")
-                                   : script == QTextCharFormat::AlignSubScript ? QStringLiteral("sub") : QString()},
+        {QStringLiteral("script"), script > 0 ? QStringLiteral("super") : script < 0 ? QStringLiteral("sub") : QString()},
     };
+    run.insert(more);
+    return run;
 }
 
-QTextCharFormat formatOf(const QVariantMap &run)
+QTextCharFormat formatOf(const QVariantMap &run, const QTextDocument *document)
 {
     QTextCharFormat format;
     const QString family = run.value(QStringLiteral("family")).toString();
@@ -135,10 +255,20 @@ QTextCharFormat formatOf(const QVariantMap &run)
     if (background.isValid())
         format.setBackground(background);
     const QString script = run.value(QStringLiteral("script")).toString();
+    const int level = qBound(1, run.value(QStringLiteral("level"), 1).toInt(), 9);
     if (script == QLatin1String("super"))
-        format.setVerticalAlignment(QTextCharFormat::AlignSuperScript);
+        format.setProperty(Type::Script, level);
     else if (script == QLatin1String("sub"))
-        format.setVerticalAlignment(QTextCharFormat::AlignSubScript);
+        format.setProperty(Type::Script, -level);
+    if (run.contains(QStringLiteral("rise")))
+        format.setProperty(Type::Rise, run.value(QStringLiteral("rise")).toDouble());
+    if (run.contains(QStringLiteral("kern")))
+        Type::setKern(format, true, run.value(QStringLiteral("kern")).toDouble());
+    if (run.contains(QStringLiteral("ligature")))
+        format.setProperty(Type::Ligature, run.value(QStringLiteral("ligature")).toInt() == 0 ? 0 : 2);
+    if (run.value(QStringLiteral("outline")).toBool())
+        format.setProperty(Type::Outline, true);
+    Type::lay(format, document);
     return format;
 }
 
@@ -549,10 +679,16 @@ bool Editor::empty() const
     return !document || document->isEmpty();
 }
 
-void Editor::contentsChanged(int position, int, int added)
+void Editor::contentsChanged(int position, int removed, int added)
 {
     if (m_loading)
         return;
+    // (Where text was put in, as against a change of looks, which Qt
+    // reports as so many characters taken out and put back.)
+    if (added > removed) {
+        m_grownFrom = m_grownFrom < 0 ? position : qMin(m_grownFrom, position);
+        m_grownTo = qMax(m_grownTo, position + added);
+    }
     kitRedrawTables(text_());
     if (m_pendingAt >= 0 && added > 0 && position == m_pendingAt) {
         m_typed = m_pending;
@@ -579,7 +715,8 @@ void Editor::settle()
     m_settling = false;
     QTextDocument *document = text_();
     const int from = m_touchedFrom, to = m_touchedTo, typedAt = m_typedAt;
-    m_touchedFrom = m_touchedTo = m_typedAt = -1;
+    const int grownFrom = m_grownFrom, grownTo = m_grownTo;
+    m_touchedFrom = m_touchedTo = m_typedAt = m_grownFrom = m_grownTo = -1;
     if (!document || from < 0)
         return;
     m_loading = true;
@@ -624,6 +761,15 @@ void Editor::settle()
             if (Links::is(format) && !format.boolProperty(Links::Dressed) && fragment.position() + fragment.length() > from && fragment.position() < qMax(to, from + 1))
                 pieces.append({fragment.position(), fragment.position() + fragment.length(),
                                Links::made(Links::own(format), format.anchorHref(), m_dark)});
+        }
+        // A paragraph begun here (Return typed) in one that begins a
+        // page doesn't begin a page too: Qt gave it the other's format.
+        if (grownFrom >= 0 && block.position() > grownFrom && block.position() <= grownTo
+                && (block.blockFormat().pageBreakPolicy() & QTextFormat::PageBreak_AlwaysBefore)) {
+            join();
+            QTextBlockFormat plain = block.blockFormat();
+            plain.clearProperty(QTextFormat::PageBreakPolicy);
+            QTextCursor(block).setBlockFormat(plain);
         }
         // Nor is a paragraph a link by itself (Return typed in one).
         QTextCharFormat format = block.charFormat();
@@ -746,6 +892,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
         const QString link = Links::of(format);
         format = Links::own(format);
         change(format);
+        Type::lay(format, document);
         return Links::made(format, link, m_dark);
     };
     if (m_start == m_end) {
@@ -794,6 +941,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
     for (const QTextBlock &block : std::as_const(bare)) {
         QTextCharFormat format = Links::own(block.charFormat());
         change(format);
+        Type::lay(format, document);
         format.clearProperty(QTextFormat::BackgroundBrush);
         QTextCursor(block).setBlockCharFormat(format);
     }
@@ -916,6 +1064,284 @@ void Editor::setTabs(const QVariantList &tabs)
     QVariantList sorted = tabs;
     std::sort(sorted.begin(), sorted.end(), [](const QVariant &a, const QVariant &b) { return a.toDouble() < b.toDouble(); });
     changeBlocks([&sorted](QTextBlockFormat &format) { format.setTabPositions(tabsOf(sorted)); });
+}
+
+// Format ▸ Font ▸ Baseline: Superscript (1), Subscript (-1), or Use
+// Default (0), which takes any raising away too, as AppKit's does.
+void Editor::script(int by)
+{
+    changeChars([by](QTextCharFormat &format) {
+        format.clearProperty(QTextFormat::TextVerticalAlignment);
+        if (by == 0) {
+            format.clearProperty(Type::Script);
+            format.clearProperty(Type::Rise);
+        } else {
+            format.setProperty(Type::Script, by > 0 ? 1 : -1);
+        }
+    });
+}
+
+// Format ▸ Font ▸ Kern: "default" (the font's own), "none", "tighten"
+// or "loosen": a 72nd of the size, to the hundredth of a point, as
+// AppKit steps it. The room is after each letter: a selection's last
+// letter is left as it was, as AppKit leaves it.
+void Editor::kern(const QString &how)
+{
+    const QTextDocument *document = text_();
+    if (!document)
+        return;
+    const int end = m_end;
+    const bool steps = how == QLatin1String("tighten") || how == QLatin1String("loosen");
+    if (steps && m_end - m_start > 1)
+        m_end -= 1;
+    changeChars([&how, document](QTextCharFormat &format) {
+        if (how == QLatin1String("default")) {
+            Type::setKern(format, false, 0);
+        } else if (how == QLatin1String("none")) {
+            Type::setKern(format, true, 0);
+        } else {
+            qreal now = 0;
+            Type::kern(format, &now);
+            const qreal step = std::floor(sizeOf(format, document) * 100 / 72) / 100;
+            now = std::round((now + (how == QLatin1String("tighten") ? -step : step)) * 100) / 100;
+            Type::setKern(format, !qFuzzyIsNull(now), now);
+        }
+    });
+    m_end = end;
+}
+
+// Format ▸ Font ▸ Ligatures: "default", "none" or "all".
+void Editor::ligatures(const QString &how)
+{
+    changeChars([&how](QTextCharFormat &format) {
+        if (how == QLatin1String("default"))
+            format.clearProperty(Type::Ligature);
+        else
+            format.setProperty(Type::Ligature, how == QLatin1String("none") ? 0 : 2);
+    });
+}
+
+// Format ▸ Font ▸ Copy Style and Paste Style: the characters' whole
+// format where the selection begins, kept for as long as the program
+// runs and given to any window's selection; Format ▸ Text ▸ Copy Ruler
+// and Paste Ruler: the paragraph's alignment, indents, tab stops, line
+// height and direction.
+namespace
+{
+QTextCharFormat copiedStyle;
+bool styleCopied = false;
+QTextBlockFormat copiedRuler;
+bool rulerCopied = false;
+const int rulerProperties[] = {QTextFormat::BlockAlignment, QTextFormat::BlockLeftMargin, QTextFormat::BlockRightMargin, QTextFormat::TextIndent,
+                               QTextFormat::TabPositions, QTextFormat::LineHeight, QTextFormat::LineHeightType, QTextFormat::LayoutDirection,
+                               QTextFormat::BlockTopMargin, QTextFormat::BlockBottomMargin};
+}
+
+void Editor::copyStyle()
+{
+    copiedStyle = Links::own(charFormat());
+    // (As it is on paper: another window may show colors otherwise.)
+    for (const int property : {int(QTextFormat::ForegroundBrush), int(QTextFormat::BackgroundBrush)}) {
+        if (copiedStyle.hasProperty(property))
+            copiedStyle.setProperty(property, QBrush(stored(copiedStyle.brushProperty(property).color())));
+    }
+    styleCopied = true;
+}
+
+void Editor::pasteStyle()
+{
+    if (!styleCopied)
+        return;
+    QTextCharFormat style = copiedStyle;
+    for (const int property : {int(QTextFormat::ForegroundBrush), int(QTextFormat::BackgroundBrush)}) {
+        if (style.hasProperty(property))
+            style.setProperty(property, QBrush(shown(style.brushProperty(property).color())));
+    }
+    changeChars([&style](QTextCharFormat &format) {
+        // (What makes a character an attachment stays its own.)
+        QTextCharFormat next = style;
+        for (const int property : {int(Attachments::Id), int(Attachments::Name), int(QTextFormat::ObjectType)}) {
+            if (format.hasProperty(property))
+                next.setProperty(property, format.property(property));
+        }
+        format = next;
+    });
+}
+
+void Editor::copyRuler()
+{
+    copiedRuler = blockFormat();
+    rulerCopied = true;
+}
+
+void Editor::pasteRuler()
+{
+    if (!rulerCopied)
+        return;
+    changeBlocks([](QTextBlockFormat &format) {
+        for (const int property : rulerProperties) {
+            if (copiedRuler.hasProperty(property))
+                format.setProperty(property, copiedRuler.property(property));
+            else
+                format.clearProperty(property);
+        }
+    });
+}
+
+// Edit ▸ Insert: a line's end inside the paragraph ("line"), a new
+// paragraph, or one that begins a new page ("page": a Mac keeps a page
+// break as a character; here it is the paragraph after it).
+void Editor::insertBreak(const QString &kind)
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    QTextCursor cursor(document);
+    cursor.setPosition(m_start);
+    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    if (kind == QLatin1String("line")) {
+        cursor.insertText(QString(QChar(QChar::LineSeparator)));
+        return;
+    }
+    // (Not settle()'s to undo: see there.)
+    const bool loading = m_loading;
+    m_loading = true;
+    cursor.beginEditBlock();
+    cursor.removeSelectedText();
+    QTextBlockFormat format = cursor.blockFormat();
+    const bool inTable = Tables::at(document, cursor.position()) != nullptr;
+    if (kind == QLatin1String("page") && !inTable)
+        format.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+    else
+        format.clearProperty(QTextFormat::PageBreakPolicy);
+    format.clearProperty(Tables::Helper);
+    cursor.insertBlock(format);
+    cursor.endEditBlock();
+    m_loading = loading;
+    kitRedrawTables(document);
+    layTables();
+    m_changed.start();
+    Q_EMIT pagesChanged();
+}
+
+// Format ▸ Text ▸ Writing Direction. A paragraph's: "rtl", "ltr" or
+// nothing for the text's own; one set right to left that stood at the
+// left stands at the right, as AppKit moves it, and back.
+QString Editor::direction() const
+{
+    const QTextBlockFormat format = blockFormat();
+    if (!format.hasProperty(QTextFormat::LayoutDirection) || format.layoutDirection() == Qt::LayoutDirectionAuto)
+        return {};
+    return format.layoutDirection() == Qt::RightToLeft ? QStringLiteral("rtl") : QStringLiteral("ltr");
+}
+
+void Editor::setDirection(const QString &direction)
+{
+    changeBlocks([&direction](QTextBlockFormat &format) {
+        const bool was = format.layoutDirection() == Qt::RightToLeft, rtl = direction == QLatin1String("rtl");
+        if (direction.isEmpty())
+            format.clearProperty(QTextFormat::LayoutDirection);
+        else
+            format.setLayoutDirection(rtl ? Qt::RightToLeft : Qt::LeftToRight);
+        const QString side = alignmentName(format.alignment());
+        if (rtl && !was && side == QLatin1String("left"))
+            format.setAlignment(alignmentOf(QStringLiteral("right")));
+        else if (!rtl && was && side == QLatin1String("right"))
+            format.setAlignment(alignmentOf(QStringLiteral("left")));
+    });
+}
+
+// The selection's: the marks Unicode has for it put round the selection
+// (which is how a Mac's RTF keeps it too); nothing takes them away.
+namespace
+{
+bool isEmbedding(QChar ch)
+{
+    return ch.unicode() >= 0x202a && ch.unicode() <= 0x202e;
+}
+}
+
+QString Editor::textDirection() const
+{
+    const QTextDocument *document = text_();
+    if (!document || m_start <= 0)
+        return {};
+    const QChar before = document->characterAt(m_start - 1), first = document->characterAt(m_start);
+    const QChar mark = isEmbedding(first) ? first : before;
+    return mark.unicode() == 0x202b ? QStringLiteral("rtl") : mark.unicode() == 0x202a ? QStringLiteral("ltr") : QString();
+}
+
+QVariantMap Editor::setTextDirection(const QString &direction)
+{
+    QTextDocument *document = text_();
+    if (!document || m_start == m_end)
+        return {};
+    // The selection, and the marks standing right at its ends.
+    int from = m_start, to = m_end;
+    while (from > 0 && (document->characterAt(from - 1).unicode() == 0x202a || document->characterAt(from - 1).unicode() == 0x202b))
+        --from;
+    while (to < document->characterCount() - 1 && document->characterAt(to).unicode() == 0x202c)
+        ++to;
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    int length = 0;
+    for (int at = to - 1; at >= from; --at) {
+        if (isEmbedding(document->characterAt(at))) {
+            cursor.setPosition(at);
+            cursor.deleteChar();
+        } else {
+            ++length;
+        }
+    }
+    int start = from;
+    if (!direction.isEmpty()) {
+        cursor.setPosition(from + length);
+        QTextCharFormat format = cursor.charFormat();
+        cursor.insertText(QString(QChar(0x202c)), format);
+        cursor.setPosition(from);
+        cursor.setPosition(from + 1, QTextCursor::KeepAnchor);
+        format = cursor.charFormat();
+        cursor.setPosition(from);
+        cursor.insertText(QString(QChar(direction == QLatin1String("rtl") ? 0x202b : 0x202a)), format);
+        start = from + 1;
+    }
+    cursor.endEditBlock();
+    return {{QStringLiteral("start"), start}, {QStringLiteral("end"), start + length}};
+}
+
+// Edit ▸ Find ▸ Select Line…: "12", "3-5", or "+2" and "-2" from where
+// the cursor is, a line being a paragraph, as a Mac's TextEdit counts
+// them; the lines with what ends them: { start, end }, or nothing when
+// there is no such line.
+QVariantMap Editor::lineRange(const QString &said) const
+{
+    const QTextDocument *document = text_();
+    static const QRegularExpression pattern(QStringLiteral("^\\s*([+-]?)\\s*(\\d+)\\s*(?:-\\s*(\\d+))?\\s*$"));
+    const QRegularExpressionMatch match = pattern.match(said);
+    if (!document || !match.hasMatch())
+        return {};
+    QList<QTextBlock> lines;
+    int here = 0;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        if (Tables::isHelper(block))
+            continue;
+        if (block.contains(m_start))
+            here = lines.size();
+        lines.append(block);
+    }
+    const QString sign = match.captured(1);
+    qint64 first = match.captured(2).toLongLong(), last = match.captured(3).isEmpty() ? -1 : match.captured(3).toLongLong();
+    if (sign == QLatin1String("+"))
+        first = here + 1 + first;
+    else if (sign == QLatin1String("-"))
+        first = here + 1 - first;
+    if (last < 0 || !sign.isEmpty())
+        last = first;
+    if (first < 1 || last < first || last > lines.size())
+        return {};
+    const QTextBlock from = lines.at(first - 1), to = lines.at(last - 1);
+    return {{QStringLiteral("start"), from.position()},
+            {QStringLiteral("end"), qMin(to.position() + to.length(), document->characterCount() - 1)}};
 }
 
 void Editor::setList(const QString &marker)
@@ -1149,6 +1575,10 @@ QVariantMap Editor::model() const
             {QStringLiteral("after"), format.bottomMargin()},
             {QStringLiteral("spacing"), lineHeightOf(format)},
         };
+        if (format.pageBreakPolicy() & QTextFormat::PageBreak_AlwaysBefore)
+            paragraph[QStringLiteral("page")] = true;
+        if (format.hasProperty(QTextFormat::LayoutDirection) && format.layoutDirection() != Qt::LayoutDirectionAuto)
+            paragraph[QStringLiteral("direction")] = format.layoutDirection() == Qt::RightToLeft ? QStringLiteral("rtl") : QStringLiteral("ltr");
         QVariantList tabs;
         const QList<QTextOption::Tab> positions = format.tabPositions();
         for (const QTextOption::Tab &tab : positions)
@@ -1267,10 +1697,15 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
         format.setBottomMargin(paragraph.value(QStringLiteral("after")).toDouble());
         setLineHeight(format, paragraph.value(QStringLiteral("spacing"), 1.0).toDouble());
         format.setTabPositions(tabsOf(paragraph.value(QStringLiteral("tabs")).toList()));
+        if (paragraph.value(QStringLiteral("page")).toBool() && !paragraph.contains(QStringLiteral("cell")))
+            format.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+        const QString direction = paragraph.value(QStringLiteral("direction")).toString();
+        if (!direction.isEmpty())
+            format.setLayoutDirection(direction == QLatin1String("rtl") ? Qt::RightToLeft : Qt::LeftToRight);
         const QVariantList runs = paragraph.value(QStringLiteral("runs")).toList();
         // (A paragraph's own character format without the highlight:
         // see settle().)
-        QTextCharFormat opening = runs.isEmpty() ? QTextCharFormat() : dressed(formatOf(runs.first().toMap()));
+        QTextCharFormat opening = runs.isEmpty() ? QTextCharFormat() : dressed(formatOf(runs.first().toMap(), document));
         opening.clearProperty(QTextFormat::BackgroundBrush);
         if (cell) {
             cursor.setBlockFormat(format);
@@ -1285,7 +1720,7 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
         }
         for (const QVariant &item : runs) {
             const QVariantMap run = item.toMap();
-            const QTextCharFormat shown = Links::made(dressed(formatOf(run)), run.value(QStringLiteral("link")).toString(), m_dark);
+            const QTextCharFormat shown = Links::made(dressed(formatOf(run, document)), run.value(QStringLiteral("link")).toString(), m_dark);
             const QString attachment = run.value(QStringLiteral("attachment")).toString();
             if (!attachment.isEmpty()) {
                 const QString had = run.value(QStringLiteral("kept")).toString();

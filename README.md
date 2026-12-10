@@ -62,7 +62,8 @@ writes too, in Word's .docx and in LibreOffice's .odt (opened with their
 styles, lists, links, tables, pictures and notes; the first change asks
 before one is modified in place, as on a Mac), a web page (.html) as
 formatted text with its pictures, saved the way a Mac's writes one, a document's properties (File ▸ Show
-Properties, ⌥⌘P), File ▸ Open Recent, with links (⌘K), tables (Format ▸ Table… and a Mac's Table
+Properties, ⌥⌘P), File ▸ Open Recent, a Mac's Format menu (Kern, Ligatures, Baseline, Copy and Paste Style and Ruler,
+Writing Direction, Hide Ruler), Insert ▸ Page Break, Select Line… (⌘L), with links (⌘K), tables (Format ▸ Table… and a Mac's Table
 panel: rows and columns, merged cells, borders, fills) and with pictures
 and other files in the
 text kept as a Mac keeps them (an .rtfd, which Files shows as one

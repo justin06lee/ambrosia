@@ -1378,18 +1378,43 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    TextEdit's menus (round 123): what AppKit's text actions do is
+    asked of an NSTextView in no window
+    (`~/.cache/amb-measure/tvact.swift [--text T|--rtf F] --sel A N
+    ACTION… [--out F.rtf] [--draw F.png W]`: attributes after each
+    action, Cocoa's RTF, a drawing to measure with `boxes.py`), a
+    document's own attributes of `docattr.swift`. The model's new
+    keys are only where set (rtf.mjs's header). A page break is the
+    paragraph after it (`page`), Qt's `PageBreak_AlwaysBefore`;
+    `Editor::settle` takes it off a paragraph that typing split from
+    one, and only where text was added: Qt reports a change of looks
+    (and of the page margins, whenever Wrap to Page is switched) as
+    the whole text taken out and put back. Qt Quick's text drawing
+    (qquicktextnodeengine) knows only its own super- and subscript:
+    no baseline offset, no outline; QTextLayout on paper knows the
+    offset. **Qt.labs.platform: a Menu inside a Menu inside a Menu,
+    written in place, crashes the app under the D-Bus menu bar**: it
+    is completed before its parent has a handle, gets a
+    QWidgetPlatformMenu, and QDBusMenuLayoutItem casts it; taking it
+    out and putting it back crashes too. `MenuBar.qml`'s `nest` makes
+    such a menu empty once the bar is whole, inserts it, then adds
+    its rows (written as a `property list<QtObject>`); the same goes
+    for any app of ours that wants a third level
+    (`QT_LOGGING_RULES=qt.labs.platform.menus=true` in the journal
+    shows each menu's kind). keyd's ⌘ layer takes ⌘[ and ⌘] with ⌥
+    held too unless the ⌥⌘ layer names them. Dev runs log to the
+    journal, not the log file. When the link to tenet is slow,
+    `rshot.sh` crops and compresses a screenshot there.
     Document properties and nibs (round 122): a Mac app's nib can be
     read without opening the app or showing anything:
     `~/.cache/amb-measure/nibdump.swift APP.app NIB [--transformer NAME]
     [--bool NAME] [--tab N]` prints each window's views with their
     frames (y from the content's top: add the 32 of the title bar for
     a window's own y), fonts and control sizes, and any menu with its
-    keys. TextEdit's `Edit` nib is its whole menu bar (ours is still
-    much shorter: Insert, Select Line…, Baseline, Kern, Ligatures,
-    Copy/Paste Style and Ruler, Writing Direction, Spacing…, List…,
-    Prevent Editing, Page Setup…, the View menu's zoom and "Use Dark
-    Background for Windows", Speech, Show Spelling and Grammar,
-    Substitutions' panel); `Preferences` gave TextEdit's Settings (the
+    keys. TextEdit's `Edit` nib is its whole menu bar (ours still
+    lacks: Spacing…, List…, Styles…, Prevent Editing, Page Setup…,
+    the View menu's zoom and "Use Dark Background for Windows",
+    Speech, Show Spelling and Grammar, Substitutions' panel); `Preferences` gave TextEdit's Settings (the
     first tab's measured rows equal the nib's y + 32 to half a point;
     what is in the box is small controls, 11 pt); `DocumentProperties`
     the panel. A nib's hosted controls don't draw off screen

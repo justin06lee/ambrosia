@@ -151,11 +151,13 @@ test("beyond Cocoa: a right indent, a line height, a first number, a title, Lati
 });
 
 // A model as a page keeps it: no tab stops, sizes to a tenth of a point
-// (as Cocoa writes them), lists numbered from 1 in the order they stand.
+// (as Cocoa writes them), lists numbered from 1 in the order they stand,
+// no kerning where the room between letters isn't said (Cocoa reads a
+// page's text so).
 const kept = (model: any) => {
     const ids: Record<string, number> = {};
     return model.paragraphs.map((p: any) => {
-        const out: any = Object.assign({}, p, { tabs: [], runs: p.runs.map((r: any) => Object.assign({}, r, { size: Math.round(r.size * 10) / 10 })) });
+        const out: any = Object.assign({}, p, { tabs: [], runs: p.runs.map((r: any) => Object.assign({}, r, { size: Math.round(r.size * 10) / 10, kern: r.kern ?? 0 })) });
         // (A side with no line has no color to keep.)
         if (p.cell?.edges)
             out.cell = Object.assign({}, p.cell, { edges: p.cell.edges.map((e: any) => e.w > 0 ? e : { w: 0, color: "" }) });
