@@ -182,7 +182,7 @@ an accent or a label color is identical in GTK, KDE and the shell.
 | `dist/environment.d/50-ambrosia-fonts.conf` | FreeType stem darkening, for fuller text; no synthetic bold in Qt |
 | `dist/kdecoration/tokens.h` | the KWin window frame (`decoration/`): traffic lights, title, corners, shadow |
 | `dist/qstyle/tokens.h` | the Qt widget style (`style/`): the controls' sizes and the colors a palette has no role for |
-| `dist/glass/tokens.h` | the glass effect (`glass/effect`): each material's blur as KWin's blur passes take it, its saturation, the rim's refraction |
+| `dist/glass/tokens.h` | the glass effect (`glass/effect`): each material's blur as KWin's blur passes take it, its saturation, the lens a pane is (bevel, depth, index, dispersion) and the light its rim throws back |
 | `dist/icons/Ambrosia/` | the icon theme, over Breeze: our app icons, folders and kinds of file under the names apps ask for, and the pointer (Xcursor files for apps, SVGs for KWin); every other name is a link. `dist/icons/sheet.html` and `dist/cursors/sheet.html` show them all |
 | `dist/web/cursors.css`, `icons.css` | the same pointer and app icons for the preview and the review site |
 | `dist/web/tokens.css` | the preview and any web surface |

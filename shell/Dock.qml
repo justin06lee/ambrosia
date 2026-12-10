@@ -169,7 +169,7 @@ PanelWindow {
 
         Glass {
             anchors.fill: parent
-            material: "regular"
+            material: "clear"
             radius: dock.corner
             shadow: Theme.color.shadow.panel
             ring: true
