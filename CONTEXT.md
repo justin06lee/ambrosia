@@ -1112,6 +1112,24 @@ package repo below), and they carry `shell/` and `session/` as they are.
     animations with no bindings; panes are drawn in the order they were
     made (a backdrop goes first in its file). On the Mac a stand-in
     (`tools/qmlshot/stubs/org/ambrosia/glass`) does nothing.
+  - **Regular and clear are drawn whole, by a law** (round 128; the
+    protocol's version 2): the tokens' `law` (saturate, gain, knee, lift,
+    in each appearance), set to a Mac's as measured (`glass/MEASURE.md`).
+    `Glass.qml` names such a material by its dark name in Dark
+    (`regular_dark`, `clear_dark`) and lays no tint over it where
+    `GlassPane.whole` (the compositor is at version 2). An older effect
+    still loaded in a running KWin is at version 1: it is sent what it
+    knows and the tint is laid over as before. A pane of KWin's own
+    windows (the window strip, the outline) lays its tint itself: the
+    effect draws those by the row's `tinted` law. The knee goes by the
+    pane's smaller side (`glass.tone`), set in `glass.cpp`.
+  - **Try it with `tools/glass-try.sh`** (a KWin of its own on this
+    computer's card; `GLASS_DARK=1`, `GLASS_WALLPAPER=`, `GLASS_RUN=` for a
+    banner). It runs in a home of its own: the shell reads
+    `~/.config/ambrosia/settings.json` whatever `XDG_CONFIG_HOME` says, and
+    a test shell in your home reads and writes your settings. For pixels:
+    a picture of flat bands behind, and `glassShows()` in
+    `tools/gen/targets/glass.ts` says what each should show as.
   - **Measure, don't look**: `tools/blur.py picture` makes a wallpaper of
     one hard edge, `tools/blur.py measure` reads a pane's softness off a
     screenshot as the Gaussian it equals; the token is that number. One

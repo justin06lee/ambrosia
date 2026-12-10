@@ -86,11 +86,17 @@ Item {
         }
     }
 
-    // (Regular glass is the compositor's own in Dark: it holds whites
-    // down there, which the tint can't.)
+    // A material with a law (regular, clear) is the compositor's whole
+    // where its effect is new enough: by its dark name in Dark, and no tint
+    // laid over it, so a strong color behind keeps its strength. An older
+    // effect in a compositor still running knows regular's dark name only
+    // and leaves the tint to us.
     GlassPane {
+        id: pane
+
         anchors.fill: parent
-        material: glass.material === "regular" && Theme.dark ? "regular_dark" : glass.material
+        material: Theme.dark && Theme.material[glass.material].whole && (whole || glass.material === "regular")
+            ? glass.material + "_dark" : glass.material
         radius: glass.corner
     }
 
@@ -98,6 +104,7 @@ Item {
         anchors.fill: parent
         radius: glass.corner
         color: glass.tint
+        visible: !(pane.whole && Theme.material[glass.material].whole)
     }
 
     Shape {

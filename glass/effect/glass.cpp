@@ -297,6 +297,7 @@ void GlassEffect::layOut(EffectWindow *w, WindowGlass &glass)
         qreal radius;
         int material;
         qreal opacity;
+        bool whole;
     };
     QList<Spec> specs;
 
@@ -318,15 +319,15 @@ void GlassEffect::layOut(EffectWindow *w, WindowGlass &glass)
             if (rect.isEmpty() || pane.opacity <= 0) {
                 continue;
             }
-            specs.append({rect, RegionF(rect), true, box, pane.radius, pane.material, pane.opacity});
+            specs.append({rect, RegionF(rect), true, box, pane.radius, pane.material, pane.opacity, pane.whole});
         }
         if (glass.frame.has_value() && !glass.frame->isEmpty()) {
-            specs.append({glass.frame->boundingRect(), *glass.frame, false, RectF(), 0, material, 1});
+            specs.append({glass.frame->boundingRect(), *glass.frame, false, RectF(), 0, material, 1, false});
         }
     } else {
         const RegionF region = blurRegion(w, glass);
         if (!region.isEmpty()) {
-            specs.append({region.boundingRect(), region, false, RectF(), 0, material, 1});
+            specs.append({region.boundingRect(), region, false, RectF(), 0, material, 1, false});
         }
     }
 
@@ -343,7 +344,7 @@ void GlassEffect::layOut(EffectWindow *w, WindowGlass &glass)
         const Spec &spec = specs[i];
         Sheet &sheet = glass.sheets[i];
         const bool same = sheet.item && sheet.rect == spec.rect && sheet.shape == spec.shape && sheet.pane == spec.pane && sheet.box == spec.box
-            && sheet.radius == spec.radius && sheet.material == spec.material && sheet.opacity == spec.opacity;
+            && sheet.radius == spec.radius && sheet.material == spec.material && sheet.opacity == spec.opacity && sheet.whole == spec.whole;
         if (same) {
             continue;
         }
@@ -357,6 +358,7 @@ void GlassEffect::layOut(EffectWindow *w, WindowGlass &glass)
         sheet.radius = spec.radius;
         sheet.material = spec.material;
         sheet.opacity = spec.opacity;
+        sheet.whole = spec.whole;
         if (!sheet.item) {
             sheet.item = std::make_unique<BackgroundEffectItem>(w->windowItem());
         }
@@ -824,6 +826,17 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         QVector4D corners;
         // Only a pane is a lens: another app's blur is a blur.
         QVector4D lens;
+        // A pane is drawn by its material's law: whole where its owner lays
+        // no tint over it, else the law as it comes out under that tint.
+        // The knee goes by the pane's smaller side as designed (not as an
+        // animation has it scaled). Another app's blur is as it is.
+        QVector3D tone(1, 0, 0);
+        if (sheet.pane) {
+            const Tokens::Law &law = sheet.whole ? material.whole : material.tinted;
+            const float side = std::min(sheet.box.width(), sheet.box.height());
+            const float along = std::clamp((side - Tokens::toneSmall) / (Tokens::toneLarge - Tokens::toneSmall), 0.0f, 1.0f);
+            tone = QVector3D(law.gain, law.kneeSmall + (law.kneeLarge - law.kneeSmall) * along, law.lift);
+        }
         if (sheet.pane) {
             // The design's lens, in this view's pixels (the shader fits
             // it to the pane's corner and size).
@@ -864,7 +877,7 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         m_onscreenPass.shader->setUniform(m_onscreenPass.opacityLocation, modulation);
         m_onscreenPass.shader->setUniform(m_onscreenPass.noiseLocation, Tokens::noise);
         m_onscreenPass.shader->setUniform(m_onscreenPass.lensLocation, lens);
-        m_onscreenPass.shader->setUniform(m_onscreenPass.toneLocation, QVector2D(material.gain, material.knee));
+        m_onscreenPass.shader->setUniform(m_onscreenPass.toneLocation, tone);
         m_onscreenPass.shader->setUniform(m_onscreenPass.lightLocation, QVector3D(Tokens::light.x, Tokens::light.y, Tokens::light.strength));
         m_onscreenPass.shader->setUniform(m_onscreenPass.texelLocation, QVector2D(1.0 / scaledBackgroundRect.width(), 1.0 / scaledBackgroundRect.height()));
 

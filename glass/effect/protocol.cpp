@@ -68,6 +68,7 @@ static void glassAddPane(wl_client *, wl_resource *resource, wl_fixed_t x, wl_fi
     pane.radius = std::clamp(wl_fixed_to_double(radius), 0.0, std::min(pane.rect.width(), pane.rect.height()) / 2);
     pane.material = material < uint32_t(Tokens::materialCount) ? int(material) : Tokens::fallbackMaterial;
     pane.opacity = std::clamp(wl_fixed_to_double(opacity), 0.0, 1.0);
+    pane.whole = wl_resource_get_version(resource) >= 2;
     glass->pending.append(pane);
 }
 
@@ -136,7 +137,7 @@ void GlassProtocol::announce(bool up)
 {
     if (up && !m_global) {
         wl_display *display = *KWin::waylandServer()->display();
-        m_global = wl_global_create(display, &ambrosia_glass_manager_v1_interface, 1, nullptr, managerBind);
+        m_global = wl_global_create(display, &ambrosia_glass_manager_v1_interface, 2, nullptr, managerBind);
     } else if (!up && m_global) {
         // Clients are told it has gone now; it is taken down a while later,
         // once any of them still binding it has been answered.

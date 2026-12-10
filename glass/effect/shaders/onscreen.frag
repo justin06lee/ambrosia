@@ -17,10 +17,13 @@ uniform float noise;
 // for a flat sheet), the glass's index of refraction, and the half-side
 // (pixels) from which a pane has the whole depth.
 uniform vec4 lens;
-// A material's tone: what is behind is multiplied by tone.x less tone.y
-// times its own lightness (1, 0: left as it is). Regular glass in Dark
-// lets darks through and holds whites down, as a Mac's does.
-uniform vec2 tone;
+// A material's law: what is behind is multiplied by tone.x less tone.y
+// times its own lightness, and tone.z of white is added (1, 0, 0: left as
+// it is). Nothing is clipped between the saturation and here, so a strong
+// color keeps its strength, as through a Mac's glass. Regular glass in
+// Dark lets darks through and holds whites down, the more the larger the
+// pane (glass.cpp sets tone.y by the pane's size).
+uniform vec3 tone;
 // The room's light: which way it comes from on the screen (a unit vector
 // toward it) and how bright the rim shows it.
 uniform vec3 light;
@@ -146,7 +149,7 @@ void main(void)
     }
 
     color = color * colorMatrix;
-    color.rgb *= max(tone.x - tone.y * dot(color.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0);
+    color.rgb = color.rgb * max(tone.x - tone.y * dot(color.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0) + vec3(tone.z);
     // The bevel throws back the room's light where it stands steep: most
     // on the side facing the light, some on the side facing away (light
     // that came through the glass), a little all round.

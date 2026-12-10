@@ -56,6 +56,9 @@ struct Sheet
     /// Which of the design's materials (Tokens::materials).
     int material = 0;
     qreal opacity = 1;
+    /// A pane whose owner lays no tint over it: drawn by the material's
+    /// whole law (Tokens::Material::whole), else by the one under a tint.
+    bool whole = false;
 
     std::unique_ptr<KWin::BackgroundEffectItem> item;
     std::unordered_map<KWin::RenderView *, GlassRender> render;

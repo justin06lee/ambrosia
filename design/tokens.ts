@@ -349,42 +349,68 @@ export const windowGlyphs = {
 export interface Material {
   blur: number;
   saturate: number;
+  /** What is laid over what shows through. Where the material has a `law`
+   *  and our compositor is behind the pane, nothing is laid over: the tint
+   *  is then only for where it isn't (the web preview, KWin's own blur). */
   tint: Pair<string>;
-  /** Where the compositor treats what is behind differently in Dark: its
-   *  own saturation there, and a tone: what is behind is multiplied by
-   *  `gain` less `knee` times its own lightness before the tint goes over
-   *  it (darks let through, whites held down). The compositor only. */
-  dark?: { saturate: number; gain: number; knee: number };
+  /** A material our compositor draws whole (from version 2 of its
+   *  protocol), in each appearance: what is behind, softened and saturated
+   *  by `saturate`, times `gain` less `knee` times its own lightness, plus
+   *  `lift` (a share of white). Nothing is clipped on the way, so a strong
+   *  color keeps its strength, which a tint laid over can't give. Where
+   *  `knee` is a pair the pane's size decides: the first up to
+   *  glass.tone.small pixels on its smaller side, the second from
+   *  glass.tone.large, in proportion between. */
+  law?: Pair<Law>;
+}
+
+export interface Law {
+  saturate: number;
+  gain: number;
+  lift: number;
+  knee?: [number, number];
 }
 
 export const material = {
   // Liquid glass: what is behind shows through, softened, and the pane's
   // lens (glass.refraction) bends it at the rim. Regular and clear are set
   // to macOS 27's own glass (NSGlassEffectView's two styles, measured
-  // 2026-12-10 over black, white, gray and the three primaries, in Dark
-  // and in Light: glass/MEASURE.md): both soften as a Gaussian of 15 does.
-  // Clear is a third of a neutral tint, light gray in Light and dim gray
-  // in Dark, over the picture a third more saturated. Regular in Light is
-  // six tenths of near-white over the picture twice as saturated; in Dark
-  // it lets darks and mids through and holds whites down (black shows as
-  // 0.08, mid gray as itself, white as 0.65), which a tint alone can't
-  // do: hence `dark`. Thin and thick are ours (Apple has no such styles).
+  // 2026-12-10 over sixteen grays and sixteen colors under panes of many
+  // sizes, in Dark and in Light: glass/MEASURE.md), each as a law the
+  // compositor draws whole. Clear lets seven tenths of the picture through,
+  // a third more saturated, over a tenth of white in Dark and three tenths
+  // in Light. Regular in Light is four tenths of the picture, twice as
+  // saturated, over half of white. Regular in Dark lets darks and mids
+  // through and holds whites down, the more the larger the pane: white
+  // shows as 0.7 under a pane up to 64 on its smaller side and as 0.45
+  // from 104 (dimmer than a light gray does), black as 0.08 under any. A
+  // Mac's glass softens as a Gaussian of 13 does under regular; under
+  // clear by the pane's size (10 at 40 high, 15 at 80, 20 from 120): ours
+  // is set for the Dock's height. The tints are those laws as nearly as a
+  // tint can say them. Thin and thick are ours (Apple has no such styles).
   thin: {
     blur: 8, saturate: 1.6,
     tint: { light: neutral(0.99, 0.38, 0.003), dark: neutral(0.22, 0.38) },
   },
   regular: {
-    blur: 15, saturate: 2.15,
+    blur: 13, saturate: 2.13,
     tint: { light: neutral(0.922, 0.58, 0), dark: neutral(0.38, 0.3, 0) },
-    dark: { saturate: 1.3, gain: 1.53, knee: 0.71 },
+    law: {
+      light: { saturate: 2.13, gain: 0.417, lift: 0.528 },
+      dark: { saturate: 1.33, gain: 1.013, knee: [0.393, 0.649], lift: 0.085 },
+    },
   },
   thick: {
     blur: 20, saturate: 1.8,
     tint: { light: neutral(0.99, 0.68, 0.003), dark: neutral(0.24, 0.64) },
   },
   clear: {
-    blur: 15, saturate: 1.33,
+    blur: 15, saturate: 1.32,
     tint: { light: neutral(0.895, 0.32, 0), dark: neutral(0.456, 0.29, 0) },
+    law: {
+      light: { saturate: 1.32, gain: 0.672, lift: 0.281 },
+      dark: { saturate: 1.32, gain: 0.708, lift: 0.1 },
+    },
   },
   /** Blur only, for surfaces whose content carries the glass (control center). */
   backdrop: {
@@ -397,6 +423,10 @@ export const glass = {
   rim: { light: white(0.65), dark: white(0.16) },
   edge: { light: neutral(0.18, 0.12, 0.006), dark: "oklch(0 0 0 / 0.5)" },
   noise: 0.02,
+  /** Where a law's knee goes by the pane's size (regular in Dark): its
+   *  first figure up to `small` pixels on the pane's smaller side, its
+   *  second from `large`, as measured on a Mac. */
+  tone: { small: 64, large: 104 },
   /** The lens (compositor shader only), set to macOS 27's glass as
    *  measured (2026-12-10, a diagonal edge behind panes 40, 60, 100 and 120
    *  high: glass/MEASURE.md). A rounded pane is a slab of glass `depth`

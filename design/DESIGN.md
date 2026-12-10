@@ -119,20 +119,34 @@ a pane shows through it, softened, and bends at its rim. So it has rules:
 | Material | Blur | Saturate | Tint (light / dark) | Used for |
 |---|---|---|---|---|
 | thin | 8 | 1.6 | 38% / 38% | Menu bar, control center modules |
-| regular | 15 | 2.15 / 1.3 | 58% near-white / 30% dim gray over a tone | Notifications, OSDs (volume, brightness), anything with a few words on it |
+| regular | 13 | 2.13 / 1.33 | by its law | Notifications, OSDs (volume, brightness), anything with a few words on it |
 | thick | 20 | 1.8 | 68% / 64% | Menus, popovers, launcher, anything with dense text |
-| clear | 15 | 1.33 | 32% light gray / 29% dim gray | The Dock: glass that carries no text |
+| clear | 15 | 1.32 | by its law | The Dock: glass that carries no text |
 | backdrop | 10 | 1.0 | none | Control center: blur only, the modules carry the glass |
 
-Regular and clear are macOS 27's own glass as measured (`glass/MEASURE.md`):
-both soften as a Gaussian of 15 does. Clear is a third of a neutral tint over
-the picture. Regular in Light is six tenths of near-white over the picture
-twice as saturated; in Dark it lets darks and mids through and holds whites
-down (black shows as 0.08, mid gray as itself, white as 0.65): the compositor
-multiplies what is behind by 1.53 less 0.71 times its lightness before the
-tint goes over it. A Mac's regular glass also goes by the whole of what is
-behind a pane (lighter where all of it is bright); ours doesn't. Thin and
-thick are ours: Apple has no such styles.
+Regular and clear are macOS 27's own glass as measured (`glass/MEASURE.md`),
+and each is a **law** the compositor draws whole: what is behind, softened and
+saturated, times a gain less a knee times its own lightness, plus a lift of
+white. Nothing is clipped on the way and no tint is laid over, so a strong
+color behind glass keeps its strength (red still shows its red at 255).
+
+| | gain | knee | lift |
+|---|---|---|---|
+| regular, Light | 0.417 | | 0.528 |
+| regular, Dark | 1.013 | 0.393 under a small pane, 0.649 under a large one | 0.085 |
+| clear, Light | 0.672 | | 0.281 |
+| clear, Dark | 0.708 | | 0.1 |
+
+Regular in Dark lets darks and mids through and holds whites down, the more
+the larger the pane: small is up to 64px on the pane's smaller side, large
+from 104, in proportion between. White shows as 0.7 under a banner and as
+0.45 under a wide panel, dimmer there than light gray does. Clear on a Mac
+softens by the pane's size (a Gaussian of 10 at 40 high, 20 from 120); ours
+keeps the Dock's 15. Where our compositor isn't behind a pane (the web
+preview, KWin's own blur, an older effect in a running KWin) each has a tint
+that says its law as nearly as a tint can: 58% near-white / 30% dim gray for
+regular, 32% light gray / 29% dim gray for clear. Thin and thick are ours:
+Apple has no such styles.
 
 Every glass surface also gets:
 

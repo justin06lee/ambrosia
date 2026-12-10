@@ -9,7 +9,9 @@
 # menu bar (thin), a row just inside the Dock's top for the Dock (regular).
 # GLASS_WALLPAPER=picture.png puts that picture there instead (to see the
 # lens a pane is: it shows on a picture with things in it, not on one edge).
-# GLASS_DARK=1 starts the shell in Dark.
+# GLASS_DARK=1 starts the shell in Dark. GLASS_RUN='command' runs that in
+# the session two seconds before the photograph (notify-send for a banner
+# on regular glass).
 # Prints the card KWin drew with and the effects it loaded: ambrosia_glass
 # should be among them and blur should not.
 set -eu
@@ -27,6 +29,9 @@ rm -rf "$N"
 mkdir -p "$N/config/ambrosia" "$N/plugins/kwin/effects/plugins" "$N/qml/org/ambrosia/glass" "$N/wallpapers"
 cp "$build/ambrosia_glass.so" "$N/plugins/kwin/effects/plugins/"
 cp "$build/libambrosiaglass.so" "$root/glass/qml/qmldir" "$N/qml/org/ambrosia/glass/"
+# The checkout's Theme too, ahead of an installed one: the shell and the
+# effect must be of one design.
+cp -r "$root/dist/qml/Ambrosia" "$N/qml/Ambrosia"
 # The shell finds its wallpapers beside itself: the test picture under
 # both names. -L: the shell borrows files by symlink.
 cp -rL "$root/shell" "$N/shell"
@@ -43,12 +48,18 @@ else
   printf '{ "welcome": false }\n' >"$N/config/ambrosia/settings.json"
 fi
 
+# A home of its own: the shell keeps its settings in ~/.config/ambrosia
+# whatever XDG_CONFIG_HOME says, and would read and write yours.
+mkdir -p "$N/home"
+ln -s "$N/config" "$N/home/.config"
+export HOME="$N/home"
 export XDG_CONFIG_HOME="$N/config" XDG_SESSION_DESKTOP=ambrosia XDG_CONFIG_DIRS=/etc/xdg/ambrosia:/etc/xdg
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 export QT_PLUGIN_PATH="$N/plugins" QML_IMPORT_PATH="$N/qml"
 cat >"$N/inner.sh" <<INNER
 quickshell --path "$N/shell" >"$N/shell.log" 2>&1 &
 sleep \${AMBROSIA_SHOT_DELAY:-5}
+${GLASS_RUN:+$GLASS_RUN; sleep 2}
 qdbus6 org.kde.KWin /KWin supportInformation 2>/dev/null | grep "OpenGL renderer string\|OpenGL version string" >"$N/info.txt"
 printf 'effects: ' >>"$N/info.txt"
 qdbus6 org.kde.KWin /Effects loadedEffects 2>/dev/null | tr '\n' ' ' >>"$N/info.txt"

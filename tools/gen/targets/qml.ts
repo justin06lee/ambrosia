@@ -7,7 +7,7 @@ import type { Resolved, ResolvedMode } from "../resolve";
 import { tileIconNames } from "./icons";
 import { HEADER, slug, svgPath, windowGlyphPolygons } from "./shared";
 
-type Tree = { [key: string]: Tree | RGBA | number | string | unknown[] };
+type Tree = { [key: string]: Tree | RGBA | number | string | boolean | unknown[] };
 
 const isColor = (v: unknown): v is RGBA =>
   typeof v === "object" && v !== null && !Array.isArray(v) && "r" in v && "a" in v;
@@ -15,6 +15,7 @@ const isColor = (v: unknown): v is RGBA =>
 function value(v: unknown): [string, string] {
   if (isColor(v)) return ["color", `"${toQtHex(v)}"`];
   if (typeof v === "number") return [Number.isInteger(v) ? "int" : "real", `${v}`];
+  if (typeof v === "boolean") return ["bool", `${v}`];
   if (typeof v === "string") return ["string", JSON.stringify(v)];
   return ["var", JSON.stringify(v)];
 }
@@ -78,7 +79,7 @@ export function qml(r: Resolved): string {
     space: t.space as unknown as Tree,
     radius: { ...t.radius, minimum: t.minRadius, iconCorner: t.iconCorner },
     size: t.size as unknown as Tree,
-    material: Object.fromEntries(Object.entries(t.material).map(([k, m]) => [k, { blur: m.blur, saturate: m.saturate }])),
+    material: Object.fromEntries(Object.entries(t.material).map(([k, m]: [string, t.Material]) => [k, { blur: m.blur, saturate: m.saturate, whole: m.law !== undefined }])),
     refraction: t.glass.refraction,
     spring: Object.fromEntries(
       Object.entries(r.springs).map(([k, s]) => [
