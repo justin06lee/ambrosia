@@ -5,8 +5,9 @@ import QtCore
 // What Calendar's Settings window and its calendar list set, kept in
 // ~/.config/ambrosia/calendar.conf and read live: the weekday a week
 // starts on, the hour a day is shown from, how long a new event is, the
-// calendar a new event goes to, the alert a new event has, and the
-// calendars not shown.
+// calendar a new event goes to, the alert a new event has, the
+// calendars not shown, whether weeks are numbered, whether a year shades
+// its busy days, and whether reminders that are done still show.
 QtObject {
     // 0 Sunday to 6 Saturday; -1: as this place has it.
     property alias weekStart: saved.weekStart
@@ -24,6 +25,12 @@ QtObject {
         const said = allDay ? saved.dayAlert : saved.alert;
         return said === "" || isNaN(Number(said)) ? null : Number(said);
     }
+    // Each week's number beside it (by month and by week).
+    property alias weekNumbers: saved.weekNumbers
+    // By year, a day with events is shaded.
+    property alias yearEvents: saved.yearEvents
+    // Reminders that are done show too, ticked.
+    property alias doneReminders: saved.doneReminders
     // The calendars whose boxes are unticked (their file names).
     readonly property var hiddenList: saved.hidden === "" ? [] : saved.hidden.split("/")
 
@@ -47,5 +54,8 @@ QtObject {
         property string alert: ""
         property string dayAlert: ""
         property string hidden: ""
+        property bool weekNumbers: false
+        property bool yearEvents: true
+        property bool doneReminders: false
     }
 }

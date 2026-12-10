@@ -92,7 +92,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption store(QStringLiteral("store"), QStringLiteral("Keep the calendars in this directory, not the usual one."), QStringLiteral("directory"));
     const QCommandLineOption view(QStringLiteral("view"), QStringLiteral("Open by day, week, month or year."), QStringLiteral("view"));
     const QCommandLineOption day(QStringLiteral("day"), QStringLiteral("Open on this day (2026-12-10)."), QStringLiteral("day"));
-    parser.addOptions({appearance, grab, active, store, view, day});
+    const QCommandLineOption reminders(QStringLiteral("reminders"), QStringLiteral("Read Reminders' lists from this directory, not the usual one."), QStringLiteral("directory"));
+    parser.addOptions({appearance, grab, active, store, view, day, reminders});
     parser.process(app);
 
     App::Options options;
@@ -104,6 +105,9 @@ int main(int argc, char *argv[])
     for (const QString &file : parser.positionalArguments())
         options.files.append(QFileInfo(file).absoluteFilePath());
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
+    // (One on a store of its own reads no reminders unless told where.)
+    options.reminders = parser.isSet(reminders) ? QDir(parser.value(reminders)).absolutePath() : QString();
+    options.apart = !root.isEmpty();
 
     // One Calendar over the usual calendars: a second launch brings the
     // first forward (with its activation token and its files) and leaves.

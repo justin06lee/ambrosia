@@ -11,7 +11,8 @@ Platform.MenuBar {
     id: bar
 
     required property var calendar
-    readonly property bool one: calendar.chosen !== ""
+    // An event is chosen (not a reminder: that is Reminders' to change).
+    readonly property bool one: calendar.oneEvent
     readonly property var field: calendar.field
 
     // The menu named for the app. Ambrosia's menu bar shows its rows in its
@@ -46,6 +47,13 @@ Platform.MenuBar {
         nameFilters: ["Calendar files (*.ics)", "All files (*)"]
         onAccepted: bar.calendar.takeIn(files.map(file => App.readFile(file)).filter(file => file.text !== undefined))
     }
+    // Export: the chosen event, or a calendar, as an .ics elsewhere (a
+    // Save panel the App opens, on the event's or the calendar's name).
+    function exportNow() {
+        const what = bar.calendar.exportWhat();
+        if (what !== null)
+            App.exportTo(bar.calendar, what.name, what.text);
+    }
 
     Menu {
         title: "File"
@@ -53,6 +61,10 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Calendar"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.calendar.act("newCalendar", bar.calendar.newCalendar) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
+        Menu {
+            title: "Export"
+            Platform.MenuItem { text: bar.one ? "Export Event…" : "Export…"; onTriggered: bar.exportNow() }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calendar.act("close", bar.calendar.close) }
     }
@@ -99,6 +111,12 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Edit Event"; shortcut: "Ctrl+E"; enabled: bar.one; onTriggered: bar.calendar.act("edit", bar.calendar.editEvent) }
         Platform.MenuItem {
+            text: bar.calendar.chosenReminder && bar.calendar.chosenEvent?.done ? "Mark as Not Completed" : "Mark as Completed"
+            shortcut: "Ctrl+Shift+C"
+            enabled: bar.calendar.chosenReminder
+            onTriggered: bar.calendar.act("tick", bar.calendar.toggleReminder)
+        }
+        Platform.MenuItem {
             text: "Get Info"
             shortcut: "Ctrl+I"
             enabled: bar.one || (bar.calendar.listChosen !== "" && bar.calendar.sidebarShown)
@@ -119,12 +137,33 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Go to Today"; shortcut: "Ctrl+T"; onTriggered: bar.calendar.act("today", bar.calendar.goToday) }
         Platform.MenuItem { text: "Go to Date…"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.calendar.act("date", bar.calendar.goToDate) }
+        Platform.MenuItem {
+            text: "Go to Next Occurrence"
+            shortcut: "Ctrl+]"
+            enabled: bar.calendar.chosenRepeats
+            onTriggered: bar.calendar.act("nextOccurrence", () => bar.calendar.goOccurrence(1))
+        }
+        Platform.MenuItem {
+            text: "Go to Previous Occurrence"
+            shortcut: "Ctrl+["
+            enabled: bar.calendar.chosenRepeats
+            onTriggered: bar.calendar.act("previousOccurrence", () => bar.calendar.goOccurrence(-1))
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.calendar.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
             onTriggered: bar.calendar.toggleSidebar()
         }
         Platform.MenuSeparator {}
+        // (While Reminders has lists.)
+        Platform.MenuItem {
+            visible: bar.calendar.reminderLists.length > 0
+            text: "Show Completed Reminders"
+            checkable: true
+            checked: Prefs.doneReminders
+            onTriggered: Prefs.doneReminders = !Prefs.doneReminders
+        }
+        Platform.MenuSeparator { visible: bar.calendar.reminderLists.length > 0 }
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.
         Platform.MenuItem {

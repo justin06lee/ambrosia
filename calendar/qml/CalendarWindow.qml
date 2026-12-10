@@ -14,7 +14,8 @@ import "calendar.mjs" as Logic
 // each calendar; what a file says, when an event comes round and where a
 // view puts it is calendar.mjs's. Every change is written as it is made,
 // and can be undone: what the changed calendars' files said before is
-// kept.
+// kept. Reminders with a day show among the events (their lists are
+// Reminders' files, read through App; a tick here is written there).
 Window {
     id: win
 
@@ -62,8 +63,27 @@ Window {
     readonly property var week: Logic.weekOf(day, firstWeekday)
     // The days in view (by year, no event is shown).
     readonly property var span: view === "month" ? [weeks[0][0], weeks[5][6]] : view === "week" ? [week[0], week[6]] : view === "day" ? [day, day] : null
-    readonly property var events: { revision; return span === null ? [] : Logic.shown(calendars, span[0], span[1], hidden); }
+    readonly property var events: {
+        revision;
+        if (span === null)
+            return [];
+        const own = Logic.shown(calendars, span[0], span[1], hidden);
+        return remindersShown ? Logic.withReminders(own, reminderLists, span[0], span[1], Prefs.doneReminders) : own;
+    }
     readonly property var chosenEvent: chosen === "" ? null : events.find(each => each.key === chosen) ?? null
+    // Reminders' lists (as reminders.mjs reads them), read again when
+    // one changes; those with a day show while their row in the calendar
+    // list is ticked.
+    property var reminderLists: []
+    readonly property bool remindersShown: reminderLists.length > 0 && !hidden.includes(Logic.remindersId)
+    // What is chosen is a reminder; an event; an event that repeats.
+    readonly property bool chosenReminder: Logic.isReminder(chosen)
+    readonly property bool oneEvent: chosen !== "" && !chosenReminder
+    readonly property bool chosenRepeats: oneEvent && (chosenEvent?.repeats ?? false)
+    // By year: the day whose list is open ("": none), and where the day
+    // stands in the window.
+    property string listed: ""
+    property var listedRect: null
     readonly property var heading: Logic.title(view, day)
     readonly property var results: { revision; return searching ? Logic.found(calendars, query, now, hidden) : []; }
 
@@ -87,6 +107,7 @@ Window {
             menusOpen = 0;
             now = Date.now();
             sync();
+            loadReminders();
         }
     }
 
@@ -161,6 +182,51 @@ Window {
         Qt.callLater(place);
     }
 
+    // ---- reminders among the events ----
+
+    function loadReminders() {
+        reminderLists = Logic.readReminders(Array.from(App.reminderFiles()));
+        if (chosenReminder && !Logic.shownReminders(reminderLists, "0000-01-01", "9999-12-31", true).some(each => each.key === chosen))
+            chosen = "";
+    }
+    // A reminder ticked (or its tick taken away): written to its list's
+    // file, as Reminders would.
+    function tickReminder(key) {
+        const at = Logic.reminderAt(key);
+        const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
+        if (file === undefined)
+            return;
+        const text = Logic.reminderTicked(file.text, at.list, at.uid, Date.now());
+        if (text !== "" && !App.writeReminders(at.list, text))
+            console.warn("Calendar: couldn’t write the reminders’ list", at.list);
+        loadReminders();
+    }
+    function toggleReminder() {
+        if (chosenReminder)
+            tickReminder(chosen);
+    }
+    // What a day holds, in the calendars shown (for its list, by year).
+    function dayItems(onDay) {
+        const own = Logic.shown(calendars, onDay, onDay, hidden);
+        return remindersShown ? Logic.withReminders(own, reminderLists, onDay, onDay, Prefs.doneReminders) : own;
+    }
+    // By year, a click on a day: its list, beside it (`rect` in `item`).
+    function listDay(onDay, item, rect) {
+        choose("");
+        listedRect = item.mapToItem(frame, rect.x, rect.y, rect.width, rect.height);
+        listed = onDay;
+        takeKeys();
+    }
+
+    // One of the listed day's, shown in its day and chosen.
+    function showListed(key) {
+        const onDay = listed;
+        if (onDay === "")
+            return;
+        goTo(onDay, "day");
+        choose(key);
+    }
+
     // ---- changes, each undone as one ----
 
     // `deed` changes the calendars named (in place, or `calendars`
@@ -228,6 +294,7 @@ Window {
         if (next === view)
             return;
         card = "";
+        listed = "";
         view = next;
         if (chosen !== "" && chosenEvent === null)
             chosen = "";
@@ -236,12 +303,14 @@ Window {
     function go(by) {
         card = "";
         chosen = "";
+        listed = "";
         day = Logic.stepped(view, day, by);
     }
     function goTo(to, next) {
         card = "";
         chosen = "";
         picked = "";
+        listed = "";
         day = to;
         if (next !== undefined)
             view = next;
@@ -257,6 +326,15 @@ Window {
     function reveal(found) {
         goTo(found.start.date, view === "year" ? "month" : undefined);
         chosen = found.key;
+    }
+    // The chosen event the next time it comes round, or the time before.
+    function goOccurrence(by) {
+        const at = find(chosen);
+        const next = at === null ? "" : Logic.occurrenceBeside(at.calendar, at.event, at.day, by);
+        if (next === "")
+            return;
+        goTo(Logic.spanOn(at.event, next).start.date, view === "year" ? "month" : undefined);
+        chosen = Logic.keyOf(at.calendar, at.event, next);
     }
 
     // ---- events ----
@@ -286,6 +364,12 @@ Window {
             cardRect = eventRect(card);
     }
     function openCard(key, named) {
+        // (A reminder's card is Reminders'.)
+        if (Logic.isReminder(key)) {
+            chosen = key;
+            App.openReminders();
+            return;
+        }
         if (find(key) === null)
             return;
         chosen = key;
@@ -556,6 +640,21 @@ Window {
             goTo(first);
     }
 
+    // What File ▸ Export writes: the chosen event alone, else the
+    // calendar chosen in the list, else the one new events go to:
+    // { name, text }, or null.
+    function exportWhat() {
+        const at = oneEvent ? find(chosen) : null;
+        if (at !== null)
+            return { name: at.event.title === "" ? "Event" : at.event.title, text: Logic.exportText(at.calendar, at.event.uid) };
+        const calendar = (sidebarShown ? calendarOf(listChosen) : null) ?? defaultCalendar();
+        return calendar === null ? null : { name: calendar.name, text: Logic.exportText(calendar) };
+    }
+    // Something said on an alert, with OK under it.
+    function tell(title, detail) {
+        alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
+    }
+
     // Each key is also a menu item's shortcut: run once.
     property var lastAct: ({ name: "", at: 0 })
     function act(name, run) {
@@ -622,6 +721,11 @@ Window {
         target: Store
         function onChanged() { win.sync(); }
     }
+    Connections {
+        target: App
+        function onRemindersChanged() { win.loadReminders(); }
+        function onExportFailed() { win.tell("The calendar couldn’t be exported.", "The file couldn’t be written there."); }
+    }
 
     // What is kept from one launch to the next.
     Settings {
@@ -639,7 +743,11 @@ Window {
         view = ["day", "week", "month", "year"].includes(asked) ? asked : ["day", "week", "month", "year"].includes(kept.view) ? kept.view : "month";
         if (/^\d{4}-\d{2}-\d{2}$/.test(App.askedDay()))
             day = App.askedDay();
+        // (Before any file is read: a time written for another zone is
+        // turned to here by Qt's zones.)
+        Logic.useZones({ here: App.zoneHere, offset: (name, at) => App.zoneOffset(name, at) });
         load();
+        loadReminders();
         takeIn(App.takeFiles());
         ready = true;
         takeKeys();
@@ -669,7 +777,9 @@ Window {
                 case Qt.Key_Return:
                 case Qt.Key_Enter: win.editEvent(); break;
                 case Qt.Key_Escape:
-                    if (win.card !== "")
+                    if (win.listed !== "")
+                        win.listed = "";
+                    else if (win.card !== "")
                         win.closeCard();
                     else
                         win.chosen = "";
@@ -907,6 +1017,10 @@ Window {
 
         EventCard {
             id: eventCard
+            anchors.fill: parent
+            window: win
+        }
+        DayCard {
             anchors.fill: parent
             window: win
         }

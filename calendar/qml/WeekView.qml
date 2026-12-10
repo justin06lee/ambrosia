@@ -11,7 +11,10 @@ import "calendar.mjs" as Logic
 // card; a block is dragged to another time or day, and its foot to make
 // it longer. Two clicks on an hour make an event there. Today has a red
 // line at now. By day a panel takes the right side: a small month, and
-// what is chosen.
+// what is chosen. A reminder stands at its time (or, with a day alone,
+// among what lasts the day) as a line with its circle, which a click
+// ticks; two clicks open Reminders; it isn't dragged. With the Settings'
+// week numbers, a week's stands over the hours' gutter.
 Item {
     id: week
 
@@ -169,6 +172,13 @@ Item {
                 text: "Repeats"
                 color: Look.second
             }
+            Label {
+                visible: !!about.shown?.reminder
+                width: parent.width
+                elide: Text.ElideRight
+                text: about.shown?.reminder ? "Reminders: " + about.shown.list : ""
+                color: Look.second
+            }
             Item { width: 1; height: 4 }
             Label {
                 visible: text !== ""
@@ -232,6 +242,16 @@ Item {
             }
         }
     }
+    // The week's number, over the gutter.
+    Label {
+        visible: Prefs.weekNumbers && !week.single && week.days.length > 0
+        x: Look.gutter - Look.gutterEnd - width
+        y: 12 + (24 - height) / 2
+        text: visible ? "W" + Logic.weekNumber(week.days[0], week.window.firstWeekday) : ""
+        font.pixelSize: 11
+        font.weight: 600
+        color: Look.second
+    }
     Rectangle { y: Look.weekHead; width: week.columnsRight; height: 1; color: Look.line }
 
     // The all-day row.
@@ -274,6 +294,7 @@ Item {
             readonly property bool chosen: week.window.chosen === shown.key
             readonly property rect at: week.barRect(modelData)
             readonly property bool moving: week.dragging === shown.key
+            readonly property bool reminder: !!shown.reminder
             x: at.x + (moving ? week.dragDays * week.columnWidth : 0)
             y: at.y
             width: at.width
@@ -282,19 +303,20 @@ Item {
             bottomLeftRadius: topLeftRadius
             topRightRadius: modelData.tail ? 4 : 0
             bottomRightRadius: topRightRadius
-            color: Look.eventFill(shown.color, chosen)
+            // (A reminder is a line: a ground only while chosen.)
+            color: reminder && !chosen ? "transparent" : Look.eventFill(shown.color, chosen)
             opacity: moving ? 0.7 : 1
             Accessible.role: Accessible.ListItem
             Accessible.name: shown.title
             Label {
-                x: 6
-                width: parent.width - 10
+                x: bar.reminder ? 19 : 6
+                width: parent.width - x - 4
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 text: bar.shown.title
                 font.pixelSize: 12
-                font.weight: 600
-                color: Look.eventInk(bar.shown.color, bar.chosen)
+                font.weight: bar.reminder ? 500 : 600
+                color: !bar.reminder ? Look.eventInk(bar.shown.color, bar.chosen) : bar.chosen ? "#ffffff" : bar.shown.done ? Look.second : Look.text
             }
             MouseArea {
                 anchors.fill: parent
@@ -305,7 +327,7 @@ Item {
                     week.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (!pressed || week.single)
+                    if (!pressed || week.single || bar.reminder)
                         return;
                     const by = mapToItem(week, mouse.x, mouse.y).x - from;
                     if (week.dragging === "" && Math.abs(by) > 6) {
@@ -325,6 +347,15 @@ Item {
                 }
                 onCanceled: week.dragging = ""
                 onDoubleClicked: week.window.openCard(bar.shown.key, false)
+            }
+            Tick {
+                visible: bar.reminder
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                tint: bar.shown.color
+                done: !!bar.shown.done
+                chosen: bar.chosen
+                onToggled: week.window.tickReminder(bar.shown.key)
             }
         }
     }
@@ -460,11 +491,12 @@ Item {
                 readonly property bool growing: week.dragging === shown.key && week.stretching
                 // Its foot is the event's end (not a midnight it goes on past).
                 readonly property bool ends: shown.last === week.days[modelData.column]
+                readonly property bool reminder: !!shown.reminder
                 x: at.x + (moving ? week.dragDays * week.columnWidth : 0)
                 y: at.y + (moving ? week.dragMinutes / 60 * Look.hour : 0)
                 z: moving || growing ? 2 : chosen ? 1 : 0
                 width: at.width
-                height: Math.max(12, at.height + (growing ? week.dragMinutes / 60 * Look.hour : 0))
+                height: reminder ? 17 : Math.max(12, at.height + (growing ? week.dragMinutes / 60 * Look.hour : 0))
                 radius: 4
                 color: Look.eventFill(shown.color, chosen)
                 opacity: moving ? 0.8 : 1
@@ -475,11 +507,11 @@ Item {
                 // (Over the ground, so what is behind doesn't show through
                 // where blocks meet a line.)
                 Rectangle { anchors.fill: parent; z: -1; radius: 4; color: Look.cell; visible: !block.chosen }
-                Rectangle { width: 3; height: parent.height; color: block.shown.color; visible: !block.chosen }
+                Rectangle { width: 3; height: parent.height; color: block.shown.color; visible: !block.chosen && !block.reminder }
                 Column {
-                    x: 7
-                    y: 2
-                    width: parent.width - 10
+                    x: block.reminder ? 19 : 7
+                    y: block.reminder ? 1 : 2
+                    width: parent.width - x - 3
                     Label {
                         width: parent.width
                         elide: Text.ElideRight
@@ -487,6 +519,7 @@ Item {
                         font.pixelSize: 12
                         font.weight: 600
                         color: Look.eventInk(block.shown.color, block.chosen)
+                        opacity: block.shown.done ? 0.6 : 1
                     }
                     Label {
                         visible: block.height > 30
@@ -504,18 +537,19 @@ Item {
                     property real fromY: 0
                     property bool foot: false
                     preventStealing: true
-                    cursorShape: block.ends && mouseY > height - 6 ? Qt.SizeVerCursor : Qt.ArrowCursor
+                    cursorShape: block.ends && !block.reminder && mouseY > height - 6 ? Qt.SizeVerCursor : Qt.ArrowCursor
                     hoverEnabled: true
                     onPressed: (mouse) => {
                         const point = mapToItem(week, mouse.x, mouse.y);
                         fromX = point.x;
                         fromY = point.y + flick.contentY;
-                        foot = block.ends && mouse.y > height - 6;
+                        foot = block.ends && !block.reminder && mouse.y > height - 6;
                         week.window.choose(block.shown.key);
                         week.window.takeKeys();
                     }
                     onPositionChanged: (mouse) => {
-                        if (!pressed)
+                        // (A reminder stays at its time: that is Reminders'.)
+                        if (!pressed || block.reminder)
                             return;
                         const point = mapToItem(week, mouse.x, mouse.y);
                         const byX = point.x - fromX, byY = point.y + flick.contentY - fromY;
@@ -542,6 +576,15 @@ Item {
                     }
                     onCanceled: week.dragging = ""
                     onDoubleClicked: week.window.openCard(block.shown.key, false)
+                }
+                Tick {
+                    visible: block.reminder
+                    x: 4
+                    y: 2.5
+                    tint: block.shown.color
+                    done: !!block.shown.done
+                    chosen: block.chosen
+                    onToggled: week.window.tickReminder(block.shown.key)
                 }
             }
         }

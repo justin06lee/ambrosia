@@ -5,6 +5,11 @@
 
 import * as Logic from "./calendar.mjs";
 
+// What knows the named zones (the watch's own, by Qt's): given once.
+export function useZones(source) {
+    Logic.useZones({ here: source.here, offset: (name, at) => source.offset(name, at) });
+}
+
 function read(files) {
     return files.map(file => Logic.parseCalendar(file.text, file.id, file.stamp));
 }

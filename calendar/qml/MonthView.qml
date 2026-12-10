@@ -8,7 +8,9 @@ import "calendar.mjs" as Logic
 // across its days; one with a time is a dot, its title and its time. A
 // click chooses one, two open its card, and it is dragged to another day;
 // two clicks on a day make an event of that day. A day with more than
-// fit says how many more: a click shows the day.
+// fit says how many more: a click shows the day. A reminder is a line
+// with its circle, which a click ticks; two clicks open Reminders. With
+// the Settings' week numbers, each week's stands at its left.
 Item {
     id: month
 
@@ -17,6 +19,8 @@ Item {
     readonly property var weeks: window.weeks
     readonly property string prefix: window.day.slice(0, 7)
     readonly property real gridTop: Look.monthHead + 1
+    // The room the weeks' numbers take at the left.
+    readonly property real lead: Prefs.weekNumbers ? 26 : 0
     readonly property real rowHeight: (height - gridTop) / 6
     // How many events a day has room for.
     readonly property int rows: Math.max(1, Math.floor((rowHeight - Look.monthEventsTop - 1) / Look.monthPitch))
@@ -43,13 +47,13 @@ Item {
     property string dragTo: ""
 
     function columnX(column) {
-        return Math.round(column * width / 7);
+        return lead + Math.round(column * (width - lead) / 7);
     }
     function rowY(row) {
         return Math.round(gridTop + row * rowHeight);
     }
     function dayAt(x, y) {
-        const column = Math.max(0, Math.min(6, Math.floor(x / (width / 7))));
+        const column = Math.max(0, Math.min(6, Math.floor((x - lead) / ((width - lead) / 7))));
         const row = Math.max(0, Math.min(5, Math.floor((y - gridTop) / rowHeight)));
         return weeks[row][column];
     }
@@ -119,6 +123,27 @@ Item {
             }
         }
     }
+    // The weeks' numbers, each level with its days' numbers.
+    Rectangle {
+        visible: month.lead > 0
+        y: month.gridTop
+        width: month.lead
+        height: parent.height - y
+        color: Look.cell
+        Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Look.line }
+    }
+    Repeater {
+        model: month.lead > 0 ? 6 : 0
+        Label {
+            required property int index
+            x: (month.lead - width) / 2
+            y: month.rowY(index) + Look.dayNumberTop + 3
+            text: Logic.weekNumber(month.weeks[index][0], month.window.firstWeekday)
+            font.pixelSize: 11
+            color: Look.otherMonth
+            Accessible.name: "Week " + text
+        }
+    }
     // The lines between them, and the rule under the names.
     Repeater {
         model: 6
@@ -145,11 +170,12 @@ Item {
 
     // A click on a day: nothing is chosen; two make an event of it.
     MouseArea {
+        x: month.lead
         y: month.gridTop
-        width: parent.width
+        width: parent.width - x
         height: parent.height - y
-        onClicked: (mouse) => month.window.pick(month.dayAt(mouse.x, mouse.y + y))
-        onDoubleClicked: (mouse) => month.window.newEvent(month.dayAt(mouse.x, mouse.y + y), "")
+        onClicked: (mouse) => month.window.pick(month.dayAt(mouse.x + x, mouse.y + y))
+        onDoubleClicked: (mouse) => month.window.newEvent(month.dayAt(mouse.x + x, mouse.y + y), "")
     }
 
     // The day an event is dragged over.
@@ -176,6 +202,7 @@ Item {
             readonly property bool chosen: shown !== null && month.window.chosen === shown.key
             readonly property rect at: month.itemRect(modelData)
             readonly property color tint: shown?.color ?? "transparent"
+            readonly property bool reminder: !!shown?.reminder
 
             x: at.x
             y: at.y
@@ -208,7 +235,7 @@ Item {
             }
             // A line's dot.
             Rectangle {
-                visible: piece.shown !== null && !piece.modelData.bar
+                visible: piece.shown !== null && !piece.modelData.bar && !piece.reminder
                 x: 5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 7
@@ -227,14 +254,15 @@ Item {
             }
             Label {
                 visible: piece.shown !== null
-                x: piece.modelData.bar ? 6 : 17
+                x: piece.modelData.bar ? 6 : piece.reminder ? 19 : 17
                 width: (when.visible ? when.x - 4 : parent.width - 4) - x
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 text: piece.shown?.title ?? ""
                 font.pixelSize: 12
                 font.weight: piece.modelData.bar ? 600 : 500
-                color: piece.modelData.bar ? Look.eventInk(piece.tint, piece.chosen) : piece.chosen ? "#ffffff" : month.front ? Look.text : Look.textInactive
+                color: piece.modelData.bar ? Look.eventInk(piece.tint, piece.chosen) : piece.chosen ? "#ffffff"
+                     : piece.shown?.done ? Look.second : month.front ? Look.text : Look.textInactive
             }
             MouseArea {
                 anchors.fill: parent
@@ -254,7 +282,8 @@ Item {
                     month.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (piece.shown === null || !pressed)
+                    // (A reminder stays on its day: its day is Reminders'.)
+                    if (piece.shown === null || !pressed || piece.reminder)
                         return;
                     if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6)
                         month.dragging = piece.shown.key;
@@ -276,6 +305,16 @@ Item {
                     if (piece.shown !== null)
                         month.window.openCard(piece.shown.key, false);
                 }
+            }
+            // A reminder's circle (over the rest: a click ticks it).
+            Tick {
+                visible: piece.reminder
+                x: 3
+                anchors.verticalCenter: parent.verticalCenter
+                tint: piece.tint
+                done: !!piece.shown?.done
+                chosen: piece.chosen
+                onToggled: month.window.tickReminder(piece.shown.key)
             }
         }
     }

@@ -3,3 +3,7 @@
 # after), not text's.
 cmd.left = C-left
 cmd.right = C-right
+# ⌘[ and ⌘] are its View ▸ Go to Previous and Next Occurrence (elsewhere
+# they are Back and Forward).
+cmd.leftbrace = C-leftbrace
+cmd.rightbrace = C-rightbrace

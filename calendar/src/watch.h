@@ -10,6 +10,19 @@
 #include <QSettings>
 #include <QTimer>
 
+// The named zones for the watch's model (../kit/zones.h), as an object
+// its script engine can ask.
+class Zones : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString here READ here CONSTANT)
+
+public:
+    using QObject::QObject;
+    QString here() const;
+    Q_INVOKABLE double offset(const QString &name, double at) const;
+};
+
 // Calendar with no window (--watch, from login: ambrosia-calendar-
 // watch.service): it says when an event's alert comes due, on a banner
 // that stays until it is answered: Snooze (the same again in a quarter of

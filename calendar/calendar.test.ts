@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import * as C from "./qml/calendar.mjs";
 import * as W from "./qml/watch.mjs";
 
@@ -436,5 +436,162 @@ describe("alerts", () => {
         expect(W.due(files, at(1, 0, 0), at(14, 12, 0), true).map(each => each.day)).toEqual(["2026-12-14"]);
         expect(W.due(files, at(1, 0, 0), at(15, 12, 0), true)).toEqual([]);
         expect(W.next(files, at(13, 12, 0))).toBe(at(14, 9, 20));
+    });
+});
+
+// What knows the named zones here: the test's own engine (the app's is
+// Qt's).
+const zones = {
+    here: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    offset(name: string, ms: number) {
+        try {
+            const said = new Intl.DateTimeFormat("en-US", {
+                timeZone: name, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+            }).formatToParts(new Date(ms));
+            const part = (kind: string) => Number(said.find(each => each.type === kind)!.value);
+            return (Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"), part("second")) - Math.floor(ms / 1000) * 1000) / 60000;
+        } catch {
+            return NaN;
+        }
+    },
+};
+
+function zoned(lines: string[]) {
+    return C.parseCalendar(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:z", "SUMMARY:Call"].concat(lines, ["END:VEVENT", "END:VCALENDAR", ""]).join("\r\n"), "z", now);
+}
+const here = (ms: number) => ({ date: C.dayOf(ms), time: C.timeOf(ms) });
+
+describe("time zones", () => {
+    afterEach(() => C.useZones(null));
+
+    test("a time written for another zone is turned to here; one for an unknown zone stays as said", () => {
+        C.useZones(zones);
+        const call = zoned(["DTSTART;TZID=Asia/Tokyo:20261210T090000", "DTEND;TZID=Asia/Tokyo:20261210T100000"]).events[0];
+        expect(call.start).toEqual(here(Date.UTC(2026, 11, 10, 0, 0)));
+        expect(call.end).toEqual(here(Date.UTC(2026, 11, 10, 1, 0)));
+        const odd = zoned(["DTSTART;TZID=Nowhere/Much:20261210T090000", "DTEND;TZID=Nowhere/Much:20261210T100000"]).events[0];
+        expect(odd.start).toEqual({ date: "2026-12-10", time: "09:00" });
+        // (Whole days are days wherever they are read.)
+        expect(zoned(["DTSTART;VALUE=DATE;TZID=Asia/Tokyo:20261210"]).events[0].start).toEqual({ date: "2026-12-10", time: "" });
+    });
+
+    test("unchanged, it is written as it came; changed or made here, for this computer's zone", () => {
+        C.useZones(zones);
+        const calendar = zoned(["DTSTART;TZID=Asia/Tokyo:20261210T090000", "DTEND;TZID=Asia/Tokyo:20261210T100000"]);
+        expect(C.writeCalendar(calendar)).toContain("DTSTART;TZID=Asia/Tokyo:20261210T090000");
+        const made = C.freshCalendar("m", "M");
+        const fresh = plain({});
+        C.setRepeat(fresh, C.repeatRule("daily", "2026-12-20"));
+        C.insert(made, fresh);
+        const text = C.writeCalendar(made);
+        expect(text).toContain("DTSTART;TZID=" + zones.here + ":20261210T090000");
+        expect(text).toContain("UNTIL=" + new Date(new Date(2026, 11, 20, 23, 59, 59).getTime()).toISOString().replace(/[-:]|\.\d+/g, ""));
+        // Read again, it stands where it stood and ends the day it ended.
+        const again = C.parseCalendar(text, "m", now).events[0];
+        expect(again.start).toEqual({ date: "2026-12-10", time: "09:00" });
+        expect(again.repeat.until).toBe("2026-12-20");
+        // With nothing knowing the zones, a time is written for none.
+        C.useZones(null);
+        expect(C.writeCalendar(made)).toContain("DTSTART:20261210T090000");
+    });
+
+    test("one that repeats keeps its hour where it was written, when only that place changes its clocks", () => {
+        C.useZones(zones);
+        // New York, Mondays at nine: its clocks go back on November 1.
+        const calendar = zoned(["DTSTART;TZID=America/New_York:20261026T090000", "DTEND;TZID=America/New_York:20261026T093000", "RRULE:FREQ=WEEKLY;COUNT=4"]);
+        const starts = [Date.UTC(2026, 9, 26, 13, 0), Date.UTC(2026, 10, 2, 14, 0), Date.UTC(2026, 10, 9, 14, 0), Date.UTC(2026, 10, 16, 14, 0)];
+        expect(C.shown([calendar], "2026-10-20", "2026-11-20").map(each => each.start)).toEqual(starts.map(here));
+        // Its alert comes at the true moment.
+        C.setAlert(calendar.events[0], 0);
+        expect(C.alertsDue([calendar], starts[2] - 60000, starts[2]).map(each => each.at)).toEqual([starts[2]]);
+    });
+});
+
+describe("weeks' numbers", () => {
+    test("from Monday as ISO 8601 counts; from Sunday the week of January 1 is the first", () => {
+        expect(C.weekNumber("2026-12-10", 1)).toBe(50);
+        expect(C.weekNumber("2027-01-01", 1)).toBe(53);
+        expect(C.weekNumber("2024-12-30", 1)).toBe(1);
+        expect(C.weekNumber("2026-01-01", 0)).toBe(1);
+        expect(C.weekNumber("2026-12-10", 0)).toBe(50);
+        expect(C.weekNumber("2026-12-28", 0)).toBe(1);
+    });
+});
+
+describe("the time round before and after", () => {
+    test("skip a day taken out and a time a changed copy stands for", () => {
+        const calendar = home();
+        const standup = calendar.events[1];
+        // Mondays, Wednesdays and Fridays from the 7th: the 9th is a changed copy, the 11th taken out.
+        expect(C.occurrenceBeside(calendar, standup, "2026-12-07", 1)).toBe("2026-12-14");
+        expect(C.occurrenceBeside(calendar, standup, "2026-12-16", -1)).toBe("2026-12-14");
+        expect(C.occurrenceBeside(calendar, standup, "2026-12-14", -1)).toBe("2026-12-07");
+        expect(C.occurrenceBeside(calendar, standup, "2026-12-07", -1)).toBe("");
+        expect(C.occurrenceBeside(calendar, standup, "2027-01-01", 1)).toBe("");
+        expect(C.occurrenceBeside(calendar, calendar.events[0], "2026-12-24", 1)).toBe("");
+    });
+});
+
+const lists = [{
+    id: "errands", stamp: now, text: [
+        "BEGIN:VCALENDAR", "X-WR-CALNAME:Errands", "X-APPLE-CALENDAR-COLOR:#FF9500",
+        "BEGIN:VTODO", "UID:r1", "SUMMARY:Post the parcel", "DUE:20261210T140000", "END:VTODO",
+        "BEGIN:VTODO", "UID:r2", "SUMMARY:Water the plants", "DUE;VALUE=DATE:20261210", "RRULE:FREQ=WEEKLY", "END:VTODO",
+        "BEGIN:VTODO", "UID:r3", "SUMMARY:Done already", "DUE;VALUE=DATE:20261211", "STATUS:COMPLETED", "COMPLETED:20261209T000000Z", "END:VTODO",
+        "BEGIN:VTODO", "UID:r4", "SUMMARY:Some day", "END:VTODO",
+        "END:VCALENDAR", "",
+    ].join("\r\n"),
+}];
+
+describe("reminders among the events", () => {
+    test("those with a day show on it, in their list's color; those done only when asked", () => {
+        const read = C.readReminders(lists);
+        const shown = C.shownReminders(read, "2026-12-07", "2026-12-13", false);
+        expect(shown.map(each => [each.title, each.start.date, each.start.time, each.allDay, each.done, each.repeats])).toEqual([
+            ["Post the parcel", "2026-12-10", "14:00", false, false, false], ["Water the plants", "2026-12-10", "", true, false, true]]);
+        expect(shown[0]).toMatchObject({ key: "@reminders/errands/r1", calendar: "@reminders", color: "#FF9500", list: "Errands", reminder: true });
+        expect(C.shownReminders(read, "2026-12-07", "2026-12-13", true).map(each => each.uid)).toEqual(["r1", "r2", "r3"]);
+        expect(C.shownReminders(read, "2026-12-11", "2026-12-13", false)).toEqual([]);
+        expect(C.isReminder(shown[0].key)).toBe(true);
+        expect(C.isReminder("home/b//2026-12-07")).toBe(false);
+        expect(C.reminderAt(shown[0].key)).toEqual({ list: "errands", uid: "r1" });
+        expect(C.reminderAt("home/b//2026-12-07")).toBe(null);
+        expect(C.whenText(shown[0], false)).toBe("Dec 10, 2026, 2:00 PM");
+        expect(C.whenText(shown[1], false)).toBe("Dec 10, 2026");
+    });
+
+    test("stand among a week's events by when they are: a line, never a bar; a block at its time", () => {
+        const days = C.weekOf("2026-12-10", 0);
+        const all = C.withReminders(C.shown([home()], days[0], days[6]), C.readReminders(lists), days[0], days[6], false);
+        expect(all.filter(each => each.start.date === "2026-12-10").map(each => each.title)).toEqual(["Water the plants", "Post the parcel"]);
+        const laid = C.weekLayout(days, all, 4).items.filter(item => item.shown.reminder);
+        expect(laid.map(item => [item.shown.uid, item.bar, item.column])).toEqual([["r2", false, 4], ["r1", false, 4]]);
+        expect(C.dayBlocks("2026-12-10", all).filter(block => block.shown.reminder).map(block => [block.shown.uid, block.from, block.to])).toEqual([["r1", 840, 840]]);
+    });
+
+    test("one ticked is done in its list's file; one that repeats comes due again; ticked again it is not done", () => {
+        const done = C.reminderTicked(lists[0].text, "errands", "r1", now);
+        const after = C.readReminders([{ id: "errands", text: done, stamp: now }])[0];
+        expect(after.reminders.find(each => each.uid === "r1").completed).toBe(now);
+        expect(C.shownReminders([after], "2026-12-07", "2026-12-13", false).map(each => each.uid)).toEqual(["r2"]);
+        const back = C.readReminders([{ id: "errands", text: C.reminderTicked(done, "errands", "r1", now + 1000), stamp: now }])[0];
+        expect(back.reminders.find(each => each.uid === "r1").completed).toBe(0);
+        const round = C.readReminders([{ id: "errands", text: C.reminderTicked(lists[0].text, "errands", "r2", now), stamp: now }])[0];
+        expect(round.reminders.find(each => each.uid === "r2").due).toEqual({ date: "2026-12-17", time: "" });
+        expect(round.reminders.filter(each => each.title === "Water the plants").length).toBe(2);
+        expect(C.reminderTicked(lists[0].text, "errands", "nobody", now)).toBe("");
+    });
+});
+
+describe("export", () => {
+    test("a calendar whole, or one event with the changed copies of its times, under its title", () => {
+        const calendar = home();
+        expect(C.exportText(calendar)).toBe(C.writeCalendar(calendar));
+        const one = C.parseCalendar(C.exportText(calendar, "b"), "x", now);
+        expect(one.name).toBe("Standup");
+        expect(one.events.map(each => each.title)).toEqual(["Standup", "Standup (late)"]);
+        expect(one.others.map(part => part.name)).toEqual(["VTIMEZONE"]);
+        // (The calendar itself is as it was.)
+        expect(calendar.events.length).toBe(3);
     });
 });
