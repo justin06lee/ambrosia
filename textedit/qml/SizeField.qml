@@ -14,7 +14,10 @@ Rectangle {
     // Typing is over: the keys go back to the text.
     signal done()
 
+    // (No size, no figure: a document that can't be changed shows none.)
     function show(value) {
+        if (!(value > 0))
+            return "";
         return Math.abs(value - Math.round(value)) < 0.005 ? String(Math.round(value)) : String(Math.round(value * 10) / 10);
     }
 
