@@ -119,15 +119,20 @@ a pane shows through it, softened, and bends at its rim. So it has rules:
 | Material | Blur | Saturate | Tint (light / dark) | Used for |
 |---|---|---|---|---|
 | thin | 8 | 1.6 | 38% / 38% | Menu bar, control center modules |
-| regular | 12 | 1.8 | 50% / 46% | Notifications, OSDs (volume, brightness), anything with a few words on it |
+| regular | 15 | 2.15 / 1.3 | 58% near-white / 30% dim gray over a tone | Notifications, OSDs (volume, brightness), anything with a few words on it |
 | thick | 20 | 1.8 | 68% / 64% | Menus, popovers, launcher, anything with dense text |
-| clear | 5 | 1.3 | 14% / 10% white | The Dock: glass that carries no text |
+| clear | 15 | 1.33 | 32% light gray / 29% dim gray | The Dock: glass that carries no text |
 | backdrop | 10 | 1.0 | none | Control center: blur only, the modules carry the glass |
 
-A pane that carries text keeps a tint that holds the text readable over any
-picture (the tint doesn't adapt to what is behind it, as Apple's does). A pane
-that carries none is nearly all glass. These numbers are the design's own, not
-yet set against a Mac's.
+Regular and clear are macOS 27's own glass as measured (`glass/MEASURE.md`):
+both soften as a Gaussian of 15 does. Clear is a third of a neutral tint over
+the picture. Regular in Light is six tenths of near-white over the picture
+twice as saturated; in Dark it lets darks and mids through and holds whites
+down (black shows as 0.08, mid gray as itself, white as 0.65): the compositor
+multiplies what is behind by 1.53 less 0.71 times its lightness before the
+tint goes over it. A Mac's regular glass also goes by the whole of what is
+behind a pane (lighter where all of it is bright); ours doesn't. Thin and
+thick are ours: Apple has no such styles.
 
 Every glass surface also gets:
 
@@ -137,18 +142,18 @@ Every glass surface also gets:
   background.
 - **Noise**: about 2% grain, to stop banding in the blur.
 
-**The lens** (compositor shader only). A rounded pane is a slab of glass 36px
-thick lying on what is behind it, its rim rounded down to nothing over 20px
-along a convex squircle. Light bends at that surface by Snell's law (index
-1.5) and travels on through the glass's height, so what shows in the rim lies
-further in: about 19px at the edge, 5px at 8px in, nothing past the bevel.
-Red bends by an index 0.04 lower and blue by as much higher, which leaves a
-hairline of color at hard edges. The bevel throws back the room's light where
-it stands steep (Fresnel): a soft bright band two or three pixels wide,
-strongest on the side facing the light at −45°, less on the far side. A pane
-less round than the bevel gets a bevel as wide as its corner and a depth in
-proportion (a menu: 12px and 21.6px); a small round control is a dome; a
-square-cornered pane (the menu bar, a full-screen backdrop) is a flat sheet.
+**The lens** (compositor shader only), set to a Mac's as measured. A rounded
+pane is a slab of glass 67px thick lying on what is behind it, its rim rounded
+down to nothing over 88px along a convex squircle of the eighth power (nearly
+all of the rounding is in the first third). Light bends at that surface by
+Snell's law (index 1.5) and travels on through the glass's height, so what
+shows in the rim lies further in: 43px at the very edge of a large pane, 16px
+at 6px in, nothing by 30px. A pane whose half-height is 43px or more has all
+of the depth, a smaller one a share in proportion (a 40px control reads 18px
+in at its edge), however round its corners are. No color is split. The bevel
+throws back a little of the room's light where it stands steep (Fresnel): a
+hairline, strongest on the side facing the light at −45°. A square-cornered
+pane (the menu bar, a full-screen backdrop) is a flat sheet.
 Shell surfaces get the lens. App windows get blur and tint only.
 
 **Fallbacks:** with blur unavailable (software rendering, Reduce Transparency

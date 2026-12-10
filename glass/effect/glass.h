@@ -141,6 +141,7 @@ private:
         int opacityLocation;
         int noiseLocation;
         int lensLocation;
+        int toneLocation;
         int lightLocation;
         int texelLocation;
     } m_onscreenPass;

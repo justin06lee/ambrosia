@@ -14,9 +14,13 @@ uniform vec4 cornerRadius;
 uniform float opacity;
 uniform float noise;
 // The lens: the bevel's width and the glass's depth in pixels (a bevel of 0
-// for a flat sheet), the glass's index of refraction, and how much lower
-// and higher red's and blue's are.
+// for a flat sheet), the glass's index of refraction, and the half-side
+// (pixels) from which a pane has the whole depth.
 uniform vec4 lens;
+// A material's tone: what is behind is multiplied by tone.x less tone.y
+// times its own lightness (1, 0: left as it is). Regular glass in Dark
+// lets darks through and holds whites down, as a Mac's does.
+uniform vec2 tone;
 // The room's light: which way it comes from on the screen (a unit vector
 // toward it) and how bright the rim shows it.
 uniform vec3 light;
@@ -66,9 +70,11 @@ vec2 outward(vec2 position, vec2 center, vec2 extents, vec4 radius)
 float lensShift(float t, float bevel, float depth, float index)
 {
     float u = 1.0 - t;
-    float under = max(1.0 - u * u * u * u, 1.0e-4);
-    float height = depth * pow(under, 0.25);
-    float rise = depth / bevel * u * u * u * pow(under, -0.75);
+    float u2 = u * u;
+    float u4 = u2 * u2;
+    float under = max(1.0 - u4 * u4, 1.0e-4);
+    float height = depth * pow(under, 0.125);
+    float rise = depth / bevel * u4 * u2 * u * pow(under, -0.875);
     float len = sqrt(1.0 + rise * rise);
     float sinI = rise / len;
     float cosI = 1.0 / len;
@@ -84,8 +90,10 @@ float lensShift(float t, float bevel, float depth, float index)
 float lensShine(float t, float bevel, float depth, float index)
 {
     float u = 1.0 - t;
-    float under = max(1.0 - u * u * u * u, 1.0e-4);
-    float rise = depth / bevel * u * u * u * pow(under, -0.75);
+    float u2 = u * u;
+    float u4 = u2 * u2;
+    float under = max(1.0 - u4 * u4, 1.0e-4);
+    float rise = depth / bevel * u4 * u2 * u * pow(under, -0.875);
     float cosI = 1.0 / sqrt(1.0 + rise * rise);
     float straight = (index - 1.0) / (index + 1.0);
     return (1.0 - straight * straight) * pow(1.0 - cosI, 5.0);
@@ -116,31 +124,29 @@ void main(void)
     float f = sdfRoundedBox(vertex, box.xy, box.zw, cornerRadius);
 
     vec4 color;
-    // A pane's lens fits it: a bevel no wider than its corner is round or
-    // than half the pane, the glass's depth in proportion (a small round
-    // button is a dome, a square-cornered sheet flat).
+    // A pane's lens goes by its size, as a Mac's does: all of the glass's
+    // depth where half its shorter side is lens.w or more, a share of it on
+    // a smaller pane; the bevel no wider than three such halves; however
+    // round the corners are. A square-cornered sheet is flat
+    // (tools/gen/lens.ts, lensFor).
     float middle = min(box.z, box.w);
     float corner = min(min(cornerRadius.x, cornerRadius.y), min(cornerRadius.z, cornerRadius.w));
-    float bevel = lens.x > 0.0 ? min(lens.x, min(corner, middle)) : 0.0;
+    float bevel = lens.x > 0.0 && corner > 0.0 ? min(lens.x, 3.0 * middle) : 0.0;
+    float depth = lens.y * min(1.0, middle / max(lens.w, 1.0));
     if (bevel > 0.0 && f > -bevel) {
         float t = clamp(-f / bevel, 0.0, 1.0);
-        float depth = lens.y * bevel / lens.x;
         // Never read past the pane's middle.
         float room = max(middle + min(f, 0.0), 0.0);
-        // Each color has its own index: red bends a little less than
-        // green, blue a little more. The texture's rows run upward, the
-        // screen's down.
+        // The texture's rows run upward, the screen's down.
         vec2 inward = -outward(vertex, box.xy, box.zw, cornerRadius);
         vec2 toward = vec2(inward.x, -inward.y) * texel;
-        color = vec4(blurred(uv + toward * min(lensShift(t, bevel, depth, lens.z - lens.w), room)).r,
-                     blurred(uv + toward * min(lensShift(t, bevel, depth, lens.z), room)).g,
-                     blurred(uv + toward * min(lensShift(t, bevel, depth, lens.z + lens.w), room)).b,
-                     1.0);
+        color = vec4(blurred(uv + toward * min(lensShift(t, bevel, depth, lens.z), room)).rgb, 1.0);
     } else {
         color = blurred(uv);
     }
 
     color = color * colorMatrix;
+    color.rgb *= max(tone.x - tone.y * dot(color.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0);
     // The bevel throws back the room's light where it stands steep: most
     // on the side facing the light, some on the side facing away (light
     // that came through the glass), a little all round.
@@ -148,7 +154,7 @@ void main(void)
         vec2 out2 = outward(vertex, box.xy, box.zw, cornerRadius);
         float facing = dot(out2, light.xy);
         float lit = 0.2 + max(facing, 0.0) + 0.45 * max(-facing, 0.0);
-        float shine = lensShine(clamp(-f / bevel, 0.0, 1.0), bevel, lens.y * bevel / lens.x, lens.z);
+        float shine = lensShine(clamp(-f / bevel, 0.0, 1.0), bevel, depth, lens.z);
         color.rgb = mix(color.rgb, vec3(1.0), clamp(shine * lit * light.z, 0.0, 1.0));
     }
     color.rgb = max(color.rgb + vec3(grain(gl_FragCoord.xy) * noise), vec3(0.0));

@@ -243,9 +243,9 @@ function materials() {
       stage,
       caption("Turn layers off to see what each one contributes. Reduce transparency shows the opaque fallback every material has.")),
     specimen("The lens (compositor only)", h("dl", { class: "facts" },
-      h("dt", null, "Bevel"), h("dd", null, `${refraction.bevel}px, a convex squircle`),
-      h("dt", null, "Depth"), h("dd", null, `${refraction.depth}px of glass`),
-      h("dt", null, "Index"), h("dd", null, `${refraction.index}, red and blue ${refraction.dispersion} either side`),
+      h("dt", null, "Bevel"), h("dd", null, `${refraction.bevel}px, a convex squircle of the eighth power`),
+      h("dt", null, "Depth"), h("dd", null, `${refraction.depth}px of glass, all of it from a half-height of ${refraction.whole}px`),
+      h("dt", null, "Index"), h("dd", null, `${refraction.index}, no color split`),
       h("dt", null, "Light angle"), h("dd", null, `${refraction.specularAngle}°, intensity ${refraction.specular}`)),
       caption("Browsers can't refract what's behind an element, so this is the shader's parameter set rather than a demo.")),
   ];

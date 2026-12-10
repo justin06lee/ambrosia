@@ -350,29 +350,41 @@ export interface Material {
   blur: number;
   saturate: number;
   tint: Pair<string>;
+  /** Where the compositor treats what is behind differently in Dark: its
+   *  own saturation there, and a tone: what is behind is multiplied by
+   *  `gain` less `knee` times its own lightness before the tint goes over
+   *  it (darks let through, whites held down). The compositor only. */
+  dark?: { saturate: number; gain: number; knee: number };
 }
 
 export const material = {
   // Liquid glass: what is behind shows through, softened, and the pane's
-  // lens (glass.refraction) bends it at the rim. Where a pane carries
-  // text its tint keeps the text readable over any picture; where it
-  // carries none (the Dock: clear) it is nearly all
-  // glass. The numbers are the design's own, to be set against a Mac's.
+  // lens (glass.refraction) bends it at the rim. Regular and clear are set
+  // to macOS 27's own glass (NSGlassEffectView's two styles, measured
+  // 2026-12-10 over black, white, gray and the three primaries, in Dark
+  // and in Light: glass/MEASURE.md): both soften as a Gaussian of 15 does.
+  // Clear is a third of a neutral tint, light gray in Light and dim gray
+  // in Dark, over the picture a third more saturated. Regular in Light is
+  // six tenths of near-white over the picture twice as saturated; in Dark
+  // it lets darks and mids through and holds whites down (black shows as
+  // 0.08, mid gray as itself, white as 0.65), which a tint alone can't
+  // do: hence `dark`. Thin and thick are ours (Apple has no such styles).
   thin: {
     blur: 8, saturate: 1.6,
     tint: { light: neutral(0.99, 0.38, 0.003), dark: neutral(0.22, 0.38) },
   },
   regular: {
-    blur: 12, saturate: 1.8,
-    tint: { light: neutral(0.99, 0.5, 0.003), dark: neutral(0.22, 0.46) },
+    blur: 15, saturate: 2.15,
+    tint: { light: neutral(0.922, 0.58, 0), dark: neutral(0.38, 0.3, 0) },
+    dark: { saturate: 1.3, gain: 1.53, knee: 0.71 },
   },
   thick: {
     blur: 20, saturate: 1.8,
     tint: { light: neutral(0.99, 0.68, 0.003), dark: neutral(0.24, 0.64) },
   },
   clear: {
-    blur: 5, saturate: 1.3,
-    tint: { light: white(0.14), dark: white(0.1) },
+    blur: 15, saturate: 1.33,
+    tint: { light: neutral(0.895, 0.32, 0), dark: neutral(0.456, 0.29, 0) },
   },
   /** Blur only, for surfaces whose content carries the glass (control center). */
   backdrop: {
@@ -385,16 +397,20 @@ export const glass = {
   rim: { light: white(0.65), dark: white(0.16) },
   edge: { light: neutral(0.18, 0.12, 0.006), dark: "oklch(0 0 0 / 0.5)" },
   noise: 0.02,
-  /** The lens (compositor shader only). A rounded pane is a slab of glass
-   *  `depth` thick lying on what is behind it, its rim rounded down to
-   *  nothing over `bevel` pixels along a convex squircle (the profile Apple
-   *  favors). Light bends at that surface by Snell's law for glass of
-   *  `index` and goes on through the glass's height: what shows in the rim
-   *  lies further in. Red bends by an index `dispersion` lower, blue by as
-   *  much higher. A pane whose corners are rounder than `bevel` gets all of
-   *  it; a less round one a bevel as wide as its corner and a depth in
-   *  proportion; a square one is a flat sheet (tools/gen/lens.ts). */
-  refraction: { bevel: 20, depth: 36, index: 1.5, dispersion: 0.04, specularAngle: -45, specular: 0.6 },
+  /** The lens (compositor shader only), set to macOS 27's glass as
+   *  measured (2026-12-10, a diagonal edge behind panes 40, 60, 100 and 120
+   *  high: glass/MEASURE.md). A rounded pane is a slab of glass `depth`
+   *  thick lying on what is behind it, its rim rounded down to nothing over
+   *  `bevel` pixels along a convex squircle of the eighth power (nearly all
+   *  of the rounding in the first third). Light bends at that surface by
+   *  Snell's law for glass of `index` and goes on through the glass's
+   *  height: what shows in the rim lies further in, 43 pixels at the very
+   *  edge of a large pane, a third of that 8 in, nothing by 30. A pane
+   *  whose half-height is `whole` or more has all of the depth, a smaller
+   *  one a depth in proportion; however round its corners, as a Mac's. A
+   *  square-cornered one is a flat sheet. No color is split (a Mac's glass
+   *  splits none), and the bevel throws little light back (tools/gen/lens.ts). */
+  refraction: { bevel: 88, depth: 67, index: 1.5, whole: 43, specularAngle: -45, specular: 0.25 },
 };
 
 /** [x, y, blur, spread, opacity of the mode's shadow ink] */

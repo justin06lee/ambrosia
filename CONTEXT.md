@@ -1148,10 +1148,22 @@ package repo below), and they carry `shell/` and `session/` as they are.
     the shader to the same lines). Reading inward is why it needs no
     margin: the effect captures a pane's own rectangle and no more (a
     margin round the pane would need repaints KWin doesn't promise there,
-    its `BackgroundEffectItem` is cut to the window). The lens fits the
-    pane: bevel ≤ corner radius and ≤ half the pane, depth in proportion,
+    its `BackgroundEffectItem` is cut to the window). The lens goes by
+    the pane's size (round 126, as a Mac's): all of the depth from a
+    half-side of `whole`, a share below, the bevel ≤ three half-sides,
     none for a square-cornered pane (in the shader, from `box` and
-    `cornerRadius`). **GLSL's reserved words bite silently**: a variable
+    `cornerRadius`; `lensFor` in lens.ts). **Round 126 set the glass to
+    a Mac's, measured** (`glass/MEASURE.md`): AppKit's `NSGlassEffectView`
+    in a window of ours that is never active and ordered behind every
+    other can be photographed by its number, glass and all
+    (`~/.cache/amb-measure/glass/glassprobe.swift OUT.png [--light]
+    [--radius N] [--dheight N]`, read with `an.py`): no need to show
+    anything on his screen. A material that the compositor treats
+    differently in Dark has a second entry (`regular_dark`: its own
+    saturation and a tone, `gain − knee × lightness`), named by
+    `Glass.qml` there; an effect older than the shell takes the unknown
+    number as regular. The shader's `tone` uniform must be set on every
+    draw (unset it is 0, 0: black). **GLSL's reserved words bite silently**: a variable
     named `half` or `flat` fails the compile, the effect stays down, KWin's
     own blur draws instead and nothing is logged; `tools/glass-try.sh`
     then lists `blur` among the effects (it must not be there).
