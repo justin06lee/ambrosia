@@ -245,7 +245,7 @@ Item {
             y: Look.weekHead + 1
             width: week.columnX(index + 1) - x
             height: week.allDayHeight
-            color: weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
+            color: week.days.length > 1 && modelData === week.window.picked ? Look.cellPicked : weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
             Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.line }
         }
     }
@@ -262,10 +262,7 @@ Item {
         y: Look.weekHead + 1
         width: week.columnsRight - x
         height: week.allDayHeight
-        onClicked: {
-            week.window.choose("");
-            week.window.takeKeys();
-        }
+        onClicked: (mouse) => week.window.pick(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))])
         onDoubleClicked: (mouse) => week.window.newEvent(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))], "")
     }
     Repeater {
@@ -353,7 +350,7 @@ Item {
                 x: week.columnX(index)
                 width: week.columnX(index + 1) - x
                 height: flick.contentHeight
-                color: weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
+                color: week.days.length > 1 && modelData === week.window.picked ? Look.cellPicked : weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
                 Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.line }
             }
         }
@@ -432,10 +429,7 @@ Item {
                     week.window.newEvent(week.days[column], time(first), length);
             }
             onCanceled: drawing = false
-            onClicked: {
-                week.window.choose("");
-                week.window.takeKeys();
-            }
+            onClicked: week.window.pick(week.days[column])
             onDoubleClicked: (mouse) => {
                 const at = Math.max(0, Math.min(47, Math.floor(mouse.y / Look.hour * 2))) * 30;
                 week.window.newEvent(week.days[column], time(at));

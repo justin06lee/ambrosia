@@ -382,7 +382,10 @@ package_ambrosia-calendar() {
   # org.ambrosia.calendar icon. The calendars are files under
   # ~/.local/share/ambrosia/calendars; nothing else is needed to read or
   # write them. The QML is in the binary. It opens calendar files
-  # (text/calendar): each becomes a calendar of its own.
+  # (text/calendar): each becomes a calendar of its own. The same
+  # program, with --watch, runs from login as
+  # ambrosia-calendar-watch.service: a banner when an event's alert
+  # comes due.
   depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-calendar"
 }

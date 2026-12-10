@@ -203,6 +203,12 @@ export function iconTheme(drawn: Record<string, string>, art: Art): IconTheme {
 
   for (const [name, others] of Object.entries(d.adopted)) add([name, ...others], drawn[name]!);
   for (const icon of Object.values(d.appIcons)) add(icon.names, iconSvg(icon));
+  // The calendar's tile on each day of a month, for the Dock to show
+  // today's (not among the icons shown: they are the calendar's).
+  for (let day = 1; day <= 31; ++day) {
+    const icon = d.calendarDay(day);
+    put(APPS, icon.names, iconSvg(icon));
+  }
 
   // Folders: the plain one at every size; a special one with its glyph
   // pressed in, and under 32 px the glyph alone.

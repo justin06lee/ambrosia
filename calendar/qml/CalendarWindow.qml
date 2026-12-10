@@ -35,6 +35,10 @@ Window {
     // just made (its title is to be typed).
     property string chosen: ""
     property string card: ""
+    // The day last clicked on, where nothing is ("": none).
+    property string picked: ""
+    // What was cut or copied: { calendar (its file's name), event }.
+    property var clip: null
     property bool cardNamed: false
     property var cardRect: null
     property string query: ""
@@ -237,6 +241,7 @@ Window {
     function goTo(to, next) {
         card = "";
         chosen = "";
+        picked = "";
         day = to;
         if (next !== undefined)
             view = next;
@@ -260,6 +265,15 @@ Window {
         if (card !== "" && card !== key)
             card = "";
         chosen = key;
+        if (key !== "")
+            picked = "";
+    }
+    // A click on a day where nothing is: no event is chosen, and the day
+    // is where a paste goes.
+    function pick(onDay) {
+        choose("");
+        picked = onDay;
+        takeKeys();
     }
     // Where the event stands in the view, for its card to stand beside.
     function eventRect(key) {
@@ -310,7 +324,7 @@ Window {
         const inView = span !== null && today >= span[0] && today <= span[1];
         const at = typeof onDay === "string" && onDay !== "" ? onDay : inView || view === "year" ? today : day;
         const from = typeof time === "string" ? time : at === today ? Logic.nextHour(Date.now()) : String(Prefs.dayStart).padStart(2, "0") + ":00";
-        const fresh = Logic.freshEvent(Date.now(), at, from, typeof length === "number" ? length : Prefs.duration);
+        const fresh = Logic.freshEvent(Date.now(), at, from, typeof length === "number" ? length : Prefs.duration, { alert: Prefs.alertFor(from === "") });
         change([calendar.id], () => Logic.insert(calendar, fresh));
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
@@ -397,6 +411,36 @@ Window {
         change([at.calendar.id], () => copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now()));
         card = "";
         chosen = Logic.keyOf(at.calendar, copy, copy.start.date);
+    }
+    // The chosen event taken up, to be put down on another day (and, cut,
+    // taken away: one that repeats is asked about as for Delete).
+    function copyEvent() {
+        const at = find(chosen);
+        if (at !== null)
+            clip = { calendar: at.calendar.id, event: Logic.lifted(at.event, at.day) };
+    }
+    function cutEvent() {
+        copyEvent();
+        deleteChosen();
+    }
+    // Put down on the day clicked on; none: today where it is in view,
+    // else the day the view is about. In its own calendar while that is
+    // still there.
+    function pasteEvent() {
+        const calendar = clip === null ? null : calendarOf(clip.calendar) ?? defaultCalendar();
+        if (calendar === null)
+            return;
+        const inView = span !== null && today >= span[0] && today <= span[1];
+        const at = picked !== "" ? picked : inView || view === "year" ? today : day;
+        let copy = null;
+        change([calendar.id], () => copy = Logic.dropped(calendar, clip.event, at, Date.now()));
+        if (hidden.includes(calendar.id))
+            Prefs.setHidden(calendar.id, false);
+        if (span === null || at < span[0] || at > span[1])
+            goTo(at, view === "year" ? "day" : undefined);
+        card = "";
+        chosen = Logic.keyOf(calendar, copy, copy.start.date);
+        picked = "";
     }
     // An event (with its changed copies) put in another calendar.
     function setCalendar(key, id) {

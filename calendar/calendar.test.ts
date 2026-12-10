@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import * as C from "./qml/calendar.mjs";
+import * as W from "./qml/watch.mjs";
 
 // Calendar's model: what a calendar's file says, when a repeating event
 // comes round, and where a month, a week and a day put what they show.
@@ -75,7 +76,10 @@ describe("a calendar's file", () => {
         expect(standup.repeat.freq).toBe("weekly");
         expect(standup.repeat.days).toEqual([1, 3, 5]);
         expect(standup.excluded).toEqual(["2026-12-11"]);
-        expect(standup.parts.length).toBe(1);
+        // Its alarm is its alert, no longer among its parts.
+        expect(standup.alert).toBe(-10);
+        expect(standup.parts.length).toBe(0);
+        expect(trip.alert).toBe(null);
         expect(late.recurrence).toEqual({ date: "2026-12-09", time: "09:30" });
         expect(late.end).toEqual({ date: "2026-12-09", time: "11:15" });
         // The time zone and the event with no start stay as they came.
@@ -317,5 +321,120 @@ describe("changes to an event that repeats", () => {
         expect(copy.repeat).toBe(null);
         expect(copy.start.date).toBe("2026-12-17");
         expect(copy.uid).not.toBe(each.uid);
+    });
+});
+
+describe("cut, copy and paste", () => {
+    test("one time round is taken up and put down on another day, a new event each time", () => {
+        const calendar = home();
+        const standup = calendar.events[1];
+        const taken = C.lifted(standup, "2026-12-14");
+        expect([taken.repeat, taken.start, taken.alert]).toEqual([null, { date: "2026-12-14", time: "09:30" }, -10]);
+        expect(calendar.events.length).toBe(3);
+        const [one, two] = [C.dropped(calendar, taken, "2026-12-19", now), C.dropped(calendar, taken, "2026-12-20", now + 1)];
+        expect([one.start, one.end]).toEqual([{ date: "2026-12-19", time: "09:30" }, { date: "2026-12-19", time: "09:45" }]);
+        expect(two.start.date).toBe("2026-12-20");
+        expect(new Set([standup.uid, one.uid, two.uid]).size).toBe(3);
+        // Whole days keep their length.
+        const trip = C.dropped(calendar, C.lifted(calendar.events[0], "2026-12-24"), "2027-01-02", now);
+        expect([trip.start.date, trip.end.date, trip.allDay]).toEqual(["2027-01-02", "2027-01-04", true]);
+        expect(C.writeCalendar(calendar)).toContain("TRIGGER:-PT10M");
+    });
+});
+
+describe("a year", () => {
+    test("counts each day's events, each day of one that lasts several", () => {
+        const busy = C.busyDays([home()], "2026-12-01", "2026-12-31");
+        expect(busy["2026-12-07"]).toBe(1);
+        expect(busy["2026-12-09"]).toBe(1);
+        expect(busy["2026-12-11"]).toBe(undefined);
+        expect([busy["2026-12-24"], busy["2026-12-25"], busy["2026-12-26"], busy["2026-12-27"]]).toEqual([1, 2, 1, undefined]);
+        expect(C.busyDays([home()], "2026-12-01", "2026-12-31", ["home"])).toEqual({});
+    });
+});
+
+describe("alerts", () => {
+    const at = (day: number, hour: number, minute: number) => new Date(2026, 11, day, hour, minute, 0).getTime();
+    const alarmed = (lines: string[], more: string[] = []) =>
+        ["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:x", "SUMMARY:Lunch", "DTSTART:20261210T120000", "DTEND:20261210T130000", ...more,
+         "BEGIN:VALARM", ...lines, "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+
+    test("are read from a file's alarms as minutes from the start", () => {
+        const read = (lines: string[], more?: string[]) => C.parseCalendar(alarmed(lines, more), "x", now).events[0].alert;
+        expect(read(["ACTION:DISPLAY", "TRIGGER:-PT15M"])).toBe(-15);
+        expect(read(["ACTION:AUDIO", "TRIGGER;VALUE=DURATION:-P1DT2H"])).toBe(-1560);
+        expect(read(["ACTION:DISPLAY", "TRIGGER:PT0S"])).toBe(0);
+        expect(read(["ACTION:DISPLAY", "TRIGGER;RELATED=END:-PT10M"])).toBe(50);
+        expect(read(["ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:20261210T113000"])).toBe(-30);
+        // A moment is no use to an event that comes round again; a Mac's
+        // "no alert" is an alarm that does nothing.
+        expect(read(["ACTION:DISPLAY", "TRIGGER;VALUE=DATE-TIME:20261210T113000"], ["RRULE:FREQ=DAILY"])).toBe(null);
+        expect(read(["ACTION:NONE", "TRIGGER;VALUE=DATE-TIME:19760401T005545Z"])).toBe(null);
+        expect(read(["ACTION:DISPLAY", "TRIGGER:soon"])).toBe(null);
+    });
+
+    test("are written as they came until changed, then as an alarm of ours", () => {
+        const text = alarmed(["ACTION:AUDIO", "TRIGGER;VALUE=DURATION:-PT15M", "ATTACH;VALUE=URI:Chord"]);
+        const calendar = C.parseCalendar(text, "x", now);
+        expect(C.writeCalendar(calendar)).toContain("TRIGGER;VALUE=DURATION:-PT15M\r\nATTACH;VALUE=URI:Chord\r\n");
+        C.setAlert(calendar.events[0], -60);
+        const changed = C.writeCalendar(calendar);
+        expect(changed).toContain("BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nTRIGGER:-PT1H\r\nEND:VALARM\r\n");
+        expect(changed).not.toContain("Chord");
+        C.setAlert(calendar.events[0], null);
+        expect(C.writeCalendar(calendar)).not.toContain("VALARM");
+        // The times a card gives, as a file says them.
+        const said = (alert: number) => {
+            const each = plain({ alert: alert });
+            const made = C.freshCalendar("c", "C");
+            C.insert(made, each);
+            return /TRIGGER:(\S+)/.exec(C.writeCalendar(made))![1];
+        };
+        expect([0, -5, -120, -1440, -2880, 540, -900, -2340, -10080].map(said)).toEqual(
+            ["PT0M", "-PT5M", "-PT2H", "-P1D", "-P2D", "PT9H", "-PT15H", "-P1DT15H", "-P7D"]);
+        expect(C.parseCalendar(alarmed(["TRIGGER:-P1DT15H"]), "x", now).events[0].alert).toBe(-2340);
+    });
+
+    test("the card's choices hold an alert that is none of them", () => {
+        expect(C.alertChoices(false, -15)).toBe(C.alerts);
+        expect(C.alertChoices(true, null)).toBe(C.dayAlerts);
+        expect(C.alertChoices(false, -45).at(-1)).toEqual({ text: "45 minutes before", value: -45 });
+        expect([C.alertText(-180), C.alertText(60), C.alertText(-20160), C.alertText(0)]).toEqual(
+            ["3 hours before", "1 hour after", "2 weeks before", "At time of event"]);
+    });
+
+    test("fall due once, each time an event comes round, but not for a time taken out or changed", () => {
+        const calendar = home();
+        // Standup: Mondays, Wednesdays and Fridays at 9:30, ten minutes'
+        // warning; the 9th was moved to 11:00 (no alert of its own), the
+        // 11th taken out.
+        const due = (from: number, to: number) => C.alertsDue([calendar], from, to).map(each => [each.title, each.start.date, C.timeOf(each.at)]);
+        expect(due(at(7, 9, 0), at(7, 9, 20))).toEqual([["Standup", "2026-12-07", "09:20"]]);
+        expect(due(at(7, 9, 20), at(7, 9, 40))).toEqual([]);
+        expect(due(at(9, 0, 0), at(9, 23, 0))).toEqual([]);
+        expect(due(at(11, 0, 0), at(11, 23, 0))).toEqual([]);
+        expect(due(at(13, 0, 0), at(14, 23, 0))).toEqual([["Standup", "2026-12-14", "09:20"]]);
+        expect(C.nextAlert([calendar], at(13, 12, 0))).toBe(at(14, 9, 20));
+        expect(C.nextAlert([calendar], at(11, 0, 0))).toBe(0);
+    });
+
+    test("for whole days go by the day's midnight, and say when in words", () => {
+        const calendar = home();
+        C.setAlert(calendar.events[0], -900);
+        const found = C.alertsDue([calendar], at(23, 8, 0), at(23, 9, 0));
+        expect(found.map(each => [each.title, C.timeOf(each.at)])).toEqual([["Trip, with skis", "09:00"]]);
+        expect(C.alertBody(found[0], at(23, 9, 0), false)).toBe("Tomorrow");
+        const lunch = C.alertsDue([C.parseCalendar(alarmed(["TRIGGER:-PT15M"], ["LOCATION:Corner"]), "x", now)], at(10, 11, 0), at(10, 11, 45))[0];
+        expect(C.alertBody(lunch, at(10, 11, 45), false)).toBe("Today at 12:00 PM\nCorner");
+        expect(C.alertBody(lunch, at(9, 11, 45), true)).toBe("Tomorrow at 12:00\nCorner");
+    });
+
+    test("the watch asks with files, and forgets what is more than a day old", () => {
+        const files = [{ id: "home", text: file, stamp: now }];
+        expect(W.due(files, at(7, 9, 0), at(7, 9, 30), true)).toEqual(
+            [{ key: "home/b//2026-12-07", title: "Standup", body: "Today at 09:30\nRoom 4", day: "2026-12-07" }]);
+        expect(W.due(files, at(1, 0, 0), at(14, 12, 0), true).map(each => each.day)).toEqual(["2026-12-14"]);
+        expect(W.due(files, at(1, 0, 0), at(15, 12, 0), true)).toEqual([]);
+        expect(W.next(files, at(13, 12, 0))).toBe(at(14, 9, 20));
     });
 });

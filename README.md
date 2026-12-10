@@ -96,9 +96,12 @@ and stays: Complete, In an Hour, or a click to open Reminders.
 Calendar shows events by day, week, month and year (⌘1 to ⌘4, ⌘T for
 today): two clicks on a day or an hour make one, a drag moves it or makes
 it longer, its card sets the rest (place, whole days or times, a repeat,
-its calendar, notes); a change to an event that repeats asks whether it is
-for this one only or all from here on; each calendar is an iCalendar file,
-and a .ics file opened with Calendar becomes one.
+its calendar, an alert, notes); a change to an event that repeats asks
+whether it is for this one only or all from here on; ⌘X, ⌘C and ⌘V take an
+event up and put it down on the day clicked on; each calendar is an
+iCalendar file, and a .ics file opened with Calendar becomes one. An
+event's alert comes as a banner that stays (Snooze, or a click to open
+Calendar on its day), and Calendar's tile in the Dock says today's date.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each

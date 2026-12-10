@@ -76,10 +76,13 @@ public:
 public Q_SLOTS:
     // A second launch: bring the window forward, and take in its files.
     Q_SCRIPTABLE void Show(const QStringList &files, const QString &token);
+    // And show this day ("2026-12-10").
+    Q_SCRIPTABLE void Go(const QString &day);
 
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
+    void dayAsked(const QString &day);
     void filesGiven(const QVariantList &files);
 
 private:

@@ -53,6 +53,42 @@ const legs = [104, 124, 144]
   )
   .join("");
 
+/** The digits as strokes, each in a box 82 tall and 46 wide (the 1: 19),
+ *  for the day's number on the calendar's tile: no font is needed, and the
+ *  Dock can show today's (`calendarDay`). */
+const digits: [string, number][] = [
+  ["M23 0C9 0 0 16 0 41S9 82 23 82S46 66 46 41S37 0 23 0Z", 46],
+  ["M0 15L19 0V82", 19],
+  ["M2 22C2 9 11 0 23 0C35 0 44 9 44 21C44 30 39 37 32 44L1 82H46", 46],
+  ["M3 13C7 5 14 0 23 0C35 0 43 8 43 20C43 31 34 38 21 38C35 38 46 46 46 59C46 73 36 82 23 82C12 82 4 77 0 68", 46],
+  ["M34 82V0L0 57H46", 46],
+  ["M42 0H9L5 36C10 31 16 29 24 29C37 29 46 40 46 55C46 70 36 82 22 82C12 82 4 77 0 69", 46],
+  ["M41 9C37 3 31 0 25 0C9 0 0 18 0 52C0 70 9 82 23 82C36 82 46 72 46 58C46 44 37 34 24 34C12 34 2 43 0 56", 46],
+  ["M0 0H46L19 82", 46],
+  ["M23 38C12 38 4 30 4 19C4 8 12 0 23 0S42 8 42 19C42 30 34 38 23 38C10 38 0 47 0 60C0 73 10 82 23 82S46 73 46 60C46 47 36 38 23 38Z", 46],
+  ["M5 73C9 79 15 82 21 82C37 82 46 64 46 30C46 12 37 0 23 0C10 0 0 10 0 24C0 38 9 48 22 48C34 48 44 39 46 26", 46],
+];
+/** A day's number, its digits 24 apart, in the tile's middle under the bar. */
+const dayNumber = (day: number) => {
+  const drawn = String(day).split("").map((digit) => digits[Number(digit)]!);
+  let x = grid / 2 - (drawn.reduce((sum, [, width]) => sum + width, 0) + 24 * (drawn.length - 1)) / 2;
+  return drawn
+    .map(([path, width]) => {
+      const at = x;
+      x += width + 24;
+      return `<path transform="translate(${at} 105)" d="${path}" fill="none" stroke="#2c2c2e" stroke-width="15" ${round}/>`;
+    })
+    .join("");
+};
+/** The calendar's tile on one day of a month: the Dock shows today's
+ *  (`org.ambrosia.calendar-10`; a theme without it is asked for the name
+ *  less its end, which is the calendar's own). */
+export const calendarDay = (day: number): AppIcon => ({
+  names: [`org.ambrosia.calendar-${day}`],
+  tile: ["#ffffff", "#e6e6eb"],
+  art: `<rect x="62" y="50" width="132" height="30" rx="15" fill="#ff453a"/>` + dayNumber(day),
+});
+
 export const appIcons: Record<string, AppIcon> = {
   // A prompt and the place to type.
   terminal: {
@@ -190,13 +226,11 @@ export const appIcons: Record<string, AppIcon> = {
       .join(""),
   },
   // A white tile: a red bar at its head, as a pad's binding, and a day's
-  // number under it, drawn as strokes so no font is needed.
+  // number under it, drawn as strokes so no font is needed (the 17th
+  // where no one says which day it is: `calendarDay`).
   calendar: {
+    ...calendarDay(17),
     names: ["org.ambrosia.calendar", "korganizer", "org.kde.korganizer", "org.kde.merkuro.calendar", "org.gnome.Calendar", "gnome-calendar"],
-    tile: ["#ffffff", "#e6e6eb"],
-    art:
-      `<rect x="62" y="50" width="132" height="30" rx="15" fill="#ff453a"/>` +
-      `<path d="M87 120L106 105V187M124 105H170L143 187" fill="none" stroke="#2c2c2e" stroke-width="15" ${round}/>`,
   },
   // A drive with a stethoscope laid on it.
   "disk-utility": {

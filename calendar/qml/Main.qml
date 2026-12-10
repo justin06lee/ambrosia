@@ -17,6 +17,11 @@ QtObject {
             main.window.visible = true;
             App.activate(main.window);
         }
+        // (Asked by the watch's banner: the day its event is on.)
+        function onDayAsked(day) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(day))
+                main.window.goTo(day);
+        }
         function onFilesGiven(files) {
             main.window.takeIn(files);
         }

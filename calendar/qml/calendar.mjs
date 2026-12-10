@@ -10,7 +10,9 @@
 // that lasts whole days ends on its last day ({ date, time: "" }); one
 // with times ends at a moment (a day and a time, perhaps the next day's).
 // A time written for a named zone is taken as said there; one written in
-// UTC is turned to here.
+// UTC is turned to here. An alert is so many minutes from when the event
+// starts (before it: less than nothing; for whole days, from the first
+// day's midnight), kept in the file as a VALARM.
 
 import * as Cal from "../../kit/ical.mjs";
 import * as Days from "../../kit/days.mjs";
@@ -346,6 +348,163 @@ export function countBefore(event, day) {
     return count;
 }
 
+// ---- alerts ----
+
+// The choices the event card gives: for an event with times, and for one
+// of whole days (told of at nine, as a Mac tells).
+export const alerts = [
+    { text: "None", value: "none" }, {},
+    { text: "At time of event", value: 0 }, { text: "5 minutes before", value: -5 }, { text: "10 minutes before", value: -10 },
+    { text: "15 minutes before", value: -15 }, { text: "30 minutes before", value: -30 }, { text: "1 hour before", value: -60 },
+    { text: "2 hours before", value: -120 }, { text: "1 day before", value: -1440 }, { text: "2 days before", value: -2880 },
+];
+export const dayAlerts = [
+    { text: "None", value: "none" }, {},
+    { text: "On day of event (9 AM)", value: 540 }, { text: "1 day before (9 AM)", value: -900 }, { text: "2 days before (9 AM)", value: -2340 },
+    { text: "1 week before", value: -10080 },
+];
+
+// An alert in words, for one that is none of the choices: "45 minutes
+// before", "3 hours after".
+export function alertText(alert) {
+    if (alert === 0)
+        return "At time of event";
+    const size = Math.abs(alert);
+    const [count, unit] = size % 10080 === 0 ? [size / 10080, "week"] : size % 1440 === 0 ? [size / 1440, "day"]
+                        : size % 60 === 0 ? [size / 60, "hour"] : [size, "minute"];
+    return count + " " + unit + (count === 1 ? "" : "s") + (alert < 0 ? " before" : " after");
+}
+
+// The card's choices for an event, with its own alert among them.
+export function alertChoices(allDay, alert) {
+    const usual = allDay ? dayAlerts : alerts;
+    if (alert === null || usual.some(item => item.value === alert))
+        return usual;
+    return usual.concat([{}, { text: alertText(alert), value: alert }]);
+}
+
+// A DURATION with its sign, in minutes; null when it is none.
+function signedDuration(value) {
+    const text = String(value).trim().toUpperCase();
+    const read = /^([+-]?)P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(text);
+    if (read === null || text.endsWith("P") || text.endsWith("T"))
+        return null;
+    const size = (Number(read[2] ?? 0) * 7 + Number(read[3] ?? 0)) * 1440 + Number(read[4] ?? 0) * 60 + Number(read[5] ?? 0);
+    return read[1] === "-" ? -size : size;
+}
+
+// A VALARM as minutes from the event's start, or null where it is not
+// one to tell of (a Mac writes "no alert" as an alarm that does nothing)
+// or says a moment that an event coming round many times can't use.
+function alarmOffset(part, start, end, repeats) {
+    if (part.name !== "VALARM")
+        return null;
+    const action = Cal.find(part, "ACTION"), trigger = Cal.find(part, "TRIGGER");
+    if (trigger === null || (action !== null && action.value.trim().toUpperCase() === "NONE"))
+        return null;
+    if (Cal.param(trigger, "VALUE").toUpperCase() === "DATE-TIME") {
+        const at = Cal.moment(trigger.value);
+        if (at === 0 || repeats)
+            return null;
+        return Math.round((at - momentOf(start)) / 60000);
+    }
+    const by = signedDuration(trigger.value);
+    if (by === null)
+        return null;
+    return Cal.param(trigger, "RELATED").toUpperCase() === "END" ? minutesBetween(start, end) + by : by;
+}
+
+function durationText(minutes) {
+    const size = Math.abs(minutes);
+    const days = Math.floor(size / 1440), hours = Math.floor((size % 1440) / 60), left = size % 60;
+    let text = (minutes < 0 ? "-" : "") + "P" + (days > 0 ? days + "D" : "");
+    if (hours > 0 || left > 0 || days === 0)
+        text += "T" + (hours > 0 ? hours + "H" : "") + (left > 0 || hours === 0 ? left + "M" : "");
+    return text;
+}
+
+function alarmFor(alert) {
+    return Cal.component("VALARM", [Cal.prop("ACTION", "DISPLAY"), Cal.prop("DESCRIPTION", "Reminder"), Cal.prop("TRIGGER", durationText(alert))]);
+}
+
+export function setAlert(each, alert) {
+    each.alert = alert;
+}
+
+// A day and a time (a day alone: its midnight) as a moment here.
+export function momentOf(point) {
+    const [year, month, date] = parts(point.date);
+    const [hour, minute] = point.time === "" ? [0, 0] : point.time.split(":").map(Number);
+    return new Date(year, month - 1, date, hour, minute, 0).getTime();
+}
+
+// Every alert an event has: the card's, and any more its file holds.
+function offsetsOf(each) {
+    const out = each.alert === null ? [] : [each.alert];
+    for (const part of each.parts) {
+        const more = alarmOffset(part, each.start, each.end, each.repeat !== null);
+        if (more !== null && !out.includes(more))
+            out.push(more);
+    }
+    return out;
+}
+
+// Each alert whose moment is after `after` and no later than `until`,
+// given to `visit` as { calendar, event, day, at }: in every calendar,
+// shown or not (a Mac tells of a calendar it hides).
+function eachAlert(calendars, after, until, visit) {
+    for (const calendar of calendars) {
+        const taken = {};
+        for (const each of calendar.events) {
+            if (each.recurrence !== null)
+                taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
+        }
+        for (const each of calendar.events) {
+            for (const offset of offsetsOf(each)) {
+                const by = offset * 60000;
+                const from = addDays(dayOf(after - by), -1), to = addDays(dayOf(until - by), 1);
+                for (const day of occurrences(each, from, to, each.recurrence === null ? taken[each.uid] : undefined)) {
+                    const at = momentOf({ date: day, time: each.start.time }) + by;
+                    if (at > after && at <= until)
+                        visit({ calendar: calendar, event: each, day: day, at: at });
+                }
+            }
+        }
+    }
+}
+
+// What is to be told of from one moment to another, earliest first:
+// [{ key, title, location, allDay, start, end, at }].
+export function alertsDue(calendars, after, until) {
+    const found = [];
+    eachAlert(calendars, after, until, (one) => {
+        const span = spanOn(one.event, one.day);
+        found.push({ key: keyOf(one.calendar, one.event, one.day), title: one.event.title, location: one.event.location, allDay: span.allDay,
+                     start: span.start, end: span.end, at: one.at });
+    });
+    return found.sort((a, b) => a.at - b.at || (a.key < b.key ? -1 : 1));
+}
+
+// The next moment after `now`, within a day, that an alert is for; 0 for
+// none.
+export function nextAlert(calendars, now) {
+    let next = 0;
+    eachAlert(calendars, now, now + 86400000, (one) => {
+        if (next === 0 || one.at < next)
+            next = one.at;
+    });
+    return next;
+}
+
+// What a banner says under an event's title: "Today at 3:00 PM",
+// "Tomorrow", "Dec 24, 2026 at 09:00", and where it is.
+export function alertBody(found, now, hour24) {
+    const by = daysBetween(dayOf(now), found.start.date);
+    const day = by === 0 ? "Today" : by === 1 ? "Tomorrow" : by === -1 ? "Yesterday" : dayLabel(found.start.date);
+    const when = found.allDay ? day : day + " at " + timeText(found.start.time, hour24);
+    return found.location === "" ? when : when + "\n" + found.location;
+}
+
 // ---- the file ----
 
 // A new calendar's file name.
@@ -369,7 +528,7 @@ export function freshEvent(now, day, time, length, more) {
         uid: uid(now), title: "New Event", location: "", notes: "", url: "", allDay: start.time === "",
         start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
         repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
-        created: now, modified: now, extra: [], parts: [],
+        alert: null, alarm: null, created: now, modified: now, extra: [], parts: [],
     }, more ?? {});
 }
 
@@ -442,6 +601,16 @@ function event(part, fallback) {
         }
     }
     const idLine = Cal.find(part, "RECURRENCE-ID");
+    // The first alarm to tell of is the card's alert; any more stay
+    // among the parts.
+    let alarm = null;
+    for (const inner of part.parts) {
+        const offset = alarmOffset(inner, start, end, repeat !== null);
+        if (offset !== null) {
+            alarm = { part: inner, alert: offset };
+            break;
+        }
+    }
     const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
     return {
         uid: text("UID") || uid(fallback),
@@ -463,10 +632,13 @@ function event(part, fallback) {
         // The lines as they came, written back while the times are
         // unchanged (their zone and all).
         kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null) },
+        alert: alarm === null ? null : alarm.alert,
+        // The alarm as it came, written back while the alert is unchanged.
+        alarm: alarm,
         created: when("CREATED") || modified,
         modified: modified,
         extra: part.props.filter(each => !eventKnown.includes(each.name)),
-        parts: part.parts,
+        parts: alarm === null ? part.parts : part.parts.filter(inner => inner !== alarm.part),
     };
 }
 
@@ -527,7 +699,8 @@ function written(each) {
         add("EXDATE", stampText({ date: gone, time: each.start.time }, each.allDay), day);
     if (each.recurrence !== null && !each.extra.some(line => line.name === "RECURRENCE-ID"))
         add("RECURRENCE-ID", stampText(each.recurrence, each.recurrence.time === ""), each.recurrence.time === "" ? [["VALUE", "DATE"]] : []);
-    return Cal.component("VEVENT", props, each.parts);
+    const alarms = each.alert === null ? [] : [each.alarm !== null && each.alarm.alert === each.alert ? each.alarm.part : alarmFor(each.alert)];
+    return Cal.component("VEVENT", props, alarms.concat(each.parts));
 }
 
 export function writeCalendar(calendar) {
@@ -605,6 +778,17 @@ export function shown(calendars, from, to, hidden) {
         }
     }
     return out.sort(byStart);
+}
+
+// How many events each day from one day to another has, for the days
+// that have any: { "2026-12-10": 2 }.
+export function busyDays(calendars, from, to, hidden) {
+    const out = {};
+    for (const each of shown(calendars, from, to, hidden)) {
+        for (let day = each.start.date < from ? from : each.start.date; day <= each.last && day <= to; day = addDays(day, 1))
+            out[day] = (out[day] ?? 0) + 1;
+    }
+    return out;
 }
 
 // A week of a month laid out: what lasts whole days or more than one day
@@ -789,6 +973,21 @@ export function removeFuture(calendar, each, day) {
 // The same event once more (the time round shown, on its own).
 export function duplicate(calendar, each, day, now) {
     const copy = copyOf(each, day, { uid: uid(now), created: now, modified: now });
+    calendar.events.push(copy);
+    return copy;
+}
+
+// One time an event comes round, taken up to be put down elsewhere (cut
+// or copied): an event of its own, in no calendar yet.
+export function lifted(each, day) {
+    return copyOf(each, day, {});
+}
+
+// What was taken up put down on a day, as long as it was and at its
+// time: a new event each time.
+export function dropped(calendar, taken, day, now) {
+    const copy = copyOf(taken, taken.start.date, { uid: uid(now), created: now, modified: now });
+    shift(copy, daysBetween(taken.start.date, day), 0);
     calendar.events.push(copy);
     return copy;
 }

@@ -5,7 +5,8 @@ import QtCore
 // What Calendar's Settings window and its calendar list set, kept in
 // ~/.config/ambrosia/calendar.conf and read live: the weekday a week
 // starts on, the hour a day is shown from, how long a new event is, the
-// calendar a new event goes to, and the calendars not shown.
+// calendar a new event goes to, the alert a new event has, and the
+// calendars not shown.
 QtObject {
     // 0 Sunday to 6 Saturday; -1: as this place has it.
     property alias weekStart: saved.weekStart
@@ -15,6 +16,14 @@ QtObject {
     property alias duration: saved.duration
     // A calendar's file name; none: the first shown.
     property alias defaultCalendar: saved.defaultCalendar
+    // A new event's alert, in minutes from its start ("": none): for one
+    // with times, and for one of whole days (from its day's midnight).
+    property alias alert: saved.alert
+    property alias dayAlert: saved.dayAlert
+    function alertFor(allDay) {
+        const said = allDay ? saved.dayAlert : saved.alert;
+        return said === "" || isNaN(Number(said)) ? null : Number(said);
+    }
     // The calendars whose boxes are unticked (their file names).
     readonly property var hiddenList: saved.hidden === "" ? [] : saved.hidden.split("/")
 
@@ -35,6 +44,8 @@ QtObject {
         property int dayStart: 8
         property int duration: 60
         property string defaultCalendar: ""
+        property string alert: ""
+        property string dayAlert: ""
         property string hidden: ""
     }
 }

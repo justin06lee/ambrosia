@@ -1,0 +1,13 @@
+[Unit]
+Description=Calendar's watch: a banner when an event's alert comes due
+PartOf=graphical-session.target
+After=plasma-core.target ambrosia-shell.service
+
+[Service]
+ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia'
+ExecStart=/usr/bin/ambrosia-calendar --watch
+Restart=on-failure
+Slice=background.slice
+
+[Install]
+WantedBy=plasma-workspace.target

@@ -120,7 +120,7 @@ Item {
                             tiled: Theme.tileIcons.includes(row.modelData.icon)
                             IconImage {
                                 anchors.fill: parent
-                                source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+                                source: Quickshell.iconPath(Apps.iconName(row.modelData.icon), "application-x-executable")
                             }
                         }
                         Label {
