@@ -130,8 +130,10 @@ Window {
         lastAct = { name: name, at: now };
         run();
     }
+    // A sheet is asking: the window's own keys and rows wait.
+    readonly property bool asking: alert.visible || linkSheet.visible || spacingSheet.visible || listSheet.visible
     function takeKeys() {
-        if (alert.visible || linkSheet.visible)
+        if (asking)
             return;
         if (edit)
             edit.forceActiveFocus();
@@ -307,6 +309,27 @@ Window {
         duration: 200
         easing.type: Easing.InOutQuad
     }
+    // Format ▸ Text ▸ Spacing… and Format ▸ List…: AppKit's sheets, for the
+    // selection's paragraphs (SpacingSheet.qml, ListSheet.qml); Format ▸
+    // Font ▸ Highlight: a highlighter on the selection, or off it.
+    function showSpacing() {
+        if (!styled || !edit || asking)
+            return;
+        spacingSheet.ask(hands.lineOptions(), (options) => hands.setLineOptions(options));
+    }
+    function showList() {
+        if (!styled || !edit || asking)
+            return;
+        listSheet.ask(hands.listOptions(), (options) => {
+            hands.setListOptions(options);
+            win.redraw();
+        });
+    }
+    function highlight() {
+        if (!styled || !edit || asking)
+            return;
+        hands.setMark(hands.mark === "" ? "default" : "");
+    }
     function showTable() {
         if (!styled || !edit)
             return;
@@ -436,7 +459,7 @@ Window {
     // as it stands, asked first when there are changes to lose.
     property bool reverting: false
     function revert() {
-        if (file === "" || alert.visible || linkSheet.visible)
+        if (file === "" || asking)
             return;
         const again = () => {
             const was = rich, kept = info;
@@ -787,7 +810,7 @@ Window {
         return (/^[^\/@]+@[^\/@]+$/.test(link) ? "mailto:" : "https://") + link;
     }
     function link() {
-        if (!styled || !edit || alert.visible || linkSheet.visible)
+        if (!styled || !edit || asking)
             return;
         const here = hands.linkHere();
         linkSheet.ask(here.link, (typed) => {
@@ -933,13 +956,18 @@ Window {
         document: win.edit ? win.edit.textDocument : null
         // (The paper's darkness: View ▸ Use Dark Background for Windows.)
         dark: Look.paperDark
+        // (A highlighter's own color is the accent's.)
+        accent: Theme.accent.bg
         // (Not while a document goes in: the Editor builds it by its own
         // changing methods.)
         readOnly: win.readOnly && !win.filling
         cursorPosition: win.edit?.cursorPosition ?? 0
         selectionStart: win.edit?.selectionStart ?? 0
         selectionEnd: win.edit?.selectionEnd ?? 0
-        onFormatChanged: win.tellPanels()
+        onFormatChanged: {
+            win.tellPanels();
+            marks.revision += 1;
+        }
         onTablesChanged: win.laid += 1
         onModifiedChanged: win.askLossy()
     }
@@ -1257,6 +1285,33 @@ Window {
                             }
                         }
                     }
+                    // A highlighter's fills, which the text's own drawing
+                    // doesn't do: under each highlighted stretch a rounded
+                    // box as AppKit draws one (the Editor says where), in
+                    // the scheme's pale color; the words are in its ink.
+                    Item {
+                        id: marks
+                        x: tables.x
+                        y: tables.y
+                        property int revision: 0
+                        readonly property var boxes: {
+                            win.laid;
+                            revision;
+                            return win.rich && holder.item ? hands.marks(shape.viewTop - 40, shape.viewBottom + 40) : [];
+                        }
+                        Repeater {
+                            model: marks.boxes
+                            Rectangle {
+                                required property var modelData
+                                x: modelData.x
+                                y: modelData.y
+                                width: modelData.width
+                                height: modelData.height
+                                radius: Math.min(height * 0.21, width / 2)
+                                color: modelData.color
+                            }
+                        }
+                    }
                     Item {
                         x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
                         y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
@@ -1395,7 +1450,7 @@ Window {
                     // Files dragged in from elsewhere land where they are let go.
                     DropArea {
                         anchors.fill: holder
-                        enabled: win.styled && !alert.visible && !linkSheet.visible
+                        enabled: win.styled && !win.asking
                         onEntered: (drag) => drag.accepted = drag.hasUrls
                         onDropped: (drop) => {
                             if (!drop.hasUrls || !win.edit)
@@ -1676,6 +1731,16 @@ Window {
 
         LinkSheet {
             id: linkSheet
+            anchors.fill: parent
+            window: win
+        }
+        SpacingSheet {
+            id: spacingSheet
+            anchors.fill: parent
+            window: win
+        }
+        ListSheet {
+            id: listSheet
             anchors.fill: parent
             window: win
         }

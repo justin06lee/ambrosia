@@ -161,8 +161,13 @@ const kept = (model: any) => {
         // (A side with no line has no color to keep.)
         if (p.cell?.edges)
             out.cell = Object.assign({}, p.cell, { edges: p.cell.edges.map((e: any) => e.w > 0 ? e : { w: 0, color: "" }) });
-        if (p.list)
+        if (p.list) {
             out.list = Object.assign({}, p.list, { id: ids[p.list.id] ?? (ids[p.list.id] = Object.keys(ids).length + 1) });
+            // (A page can't say what is written round a marker.)
+            delete out.list.prefix;
+            delete out.list.suffix;
+            delete out.list.prepend;
+        }
         return out;
     });
 };
@@ -227,4 +232,15 @@ test("pictures, where they are asked for: each a run with its address, at any si
     expect(model.paragraphs[2].runs.map((r: any) => r.picture)).toEqual(["file:///tmp/dir/red.png", "file:///tmp/dir/red.png"]);
     // Not asked for, a picture is passed over.
     expect(text(Html.parse(page, "file:///tmp/dir/page.html").paragraphs[0])).toBe("Before after.");
+});
+
+test("round 140 in a page: a line's height as Cocoa writes it, a highlight as its colors", () => {
+    const doc = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n{\\fonttbl\\f0\\fswiss\\fcharset0 Helvetica;}\n{\\colortbl;\\red255\\green255\\blue255;}\n"
+        + "\\pard\\sl400\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 At least \\AppleHighlight-1 \\AppleHilightClrSch-4 mint\\AppleHighlight0 \\AppleHilightClrSch0 }";
+    const page = Html.write(Rtf.parse(doc), {});
+    expect(page).toContain("line-height: 20.0px");
+    expect(page).toContain("color: #02c8b3");
+    expect(page).toContain("background-color: #e3f7f5");
+    const back = Html.parse(page, "");
+    expect([back.paragraphs[0].lineMin, back.paragraphs[0].lineMax, back.paragraphs[0].spacing]).toEqual([20, 20, 1]);
 });

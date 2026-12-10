@@ -1461,6 +1461,28 @@ package repo below), and they carry `shell/` and `session/` as they are.
     flag is `Look.paperDark`; `Look.dark` stays the window's. zsh
     doesn't split `$g` into arguments: pass a window's geometry to
     `nvshot.sh` as literal numbers (a hung screenshot otherwise).
+    TextEdit's highlighter, Spacing… and List… (round 140): a
+    highlight is `Type::Mark` on the characters (a scheme's name);
+    its ink is the foreground Qt draws, put on and taken off by
+    `Links::made`/`Links::own` with the run's own color kept beside
+    (the same dressing a link has: call `made(own(f), link, dark)`,
+    never `own` alone, on what stays in the document), and its fill
+    is drawn by the window from `Editor::marks` (not a background
+    brush, which is the run's own `\cb` color); no paragraph's own
+    character format is marked (`settle` strips it, as it does a
+    background). A paragraph's four line settings are `Para`
+    properties and Qt's one line height is chosen from them in
+    `setLines`; go through `linesOf`/`setLines`, never
+    `setLineHeight`. A list's marker beyond Qt's eight, its prefix,
+    suffix and "prepend" are `Lists` properties on the list's format
+    (`dressList`); Qt's `numberPrefix` is ours to set (it holds the
+    item over a prepending list too: `numberLists`, run in `settle`
+    and after every list change, only once a document has such a
+    list). The sheets are `Sheet.qml` cards; AppKit's own panels can
+    be asked of a text view that is in no shown window
+    (`~/.cache/amb-measure/panels.swift`: the nib's views filled in,
+    pop-up rows and all). NSTextAlignment on this Mac counts as iOS
+    does (1 is center, 2 right) when reading a nib dump.
     TextEdit's menus (round 123): what AppKit's text actions do is
     asked of an NSTextView in no window
     (`~/.cache/amb-measure/tvact.swift [--text T|--rtf F] --sel A N
@@ -1495,7 +1517,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
     frames (y from the content's top: add the 32 of the title bar for
     a window's own y), fonts and control sizes, and any menu with its
     keys. TextEdit's `Edit` nib is its whole menu bar (ours still
-    lacks: Spacing…, List…, Styles…, Page Setup…,
+    lacks: Outline, Styles…, Page Setup…,
     Speech, Show Spelling and Grammar, Substitutions' panel); `Preferences` gave TextEdit's Settings (the
     first tab's measured rows equal the nib's y + 32 to half a point;
     what is in the box is small controls, 11 pt); `DocumentProperties`

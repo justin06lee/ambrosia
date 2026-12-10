@@ -21,6 +21,11 @@ var glyphs = {
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
+    // The Spacing sheet's signs before a line height: exactly, at least,
+    // at most (as AppKit's own: equal, and an angle over a line).
+    equal: { stroke: "M6 9.5h12M6 14.5h12", width: 1.8 },
+    atLeast: { stroke: "M7 5.5l10 4.5-10 4.5M7 18.5h10", width: 1.8 },
+    atMost: { stroke: "M17 5.5L7 10l10 4.5M7 18.5h10", width: 1.8 },
     // The Table panel's four ways a cell's text stands upright: against
     // the line it goes to, an arrow.
     uprightTop: { stroke: "M5 4.5h14M12 20V9M8 12.5l4-4 4 4", width: 1.8 },

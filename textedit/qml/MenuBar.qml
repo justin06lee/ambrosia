@@ -195,6 +195,9 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Bold"; shortcut: "Ctrl+B"; enabled: bar.styled; onTriggered: bar.doc.act("bold", () => bar.doc.format("bold")) }
             Platform.MenuItem { text: "Italic"; shortcut: "Ctrl+I"; enabled: bar.styled; onTriggered: bar.doc.act("italic", () => bar.doc.format("italic")) }
             Platform.MenuItem { text: "Underline"; shortcut: "Ctrl+U"; enabled: bar.styled; onTriggered: bar.doc.act("underline", () => bar.doc.format("underline")) }
+            // (A Mac has Outline before it and Styles… after: Qt Quick
+            // draws no outline, and Styles… isn't built.)
+            Platform.MenuItem { text: "Highlight"; enabled: bar.styled; onTriggered: bar.doc.highlight() }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Bigger"; shortcut: "Ctrl++"; enabled: bar.styled; onTriggered: bar.doc.act("bigger", () => bar.doc.format("bigger")) }
             Platform.MenuItem { text: "Smaller"; shortcut: "Ctrl+-"; enabled: bar.styled; onTriggered: bar.doc.act("smaller", () => bar.doc.format("smaller")) }
@@ -219,12 +222,15 @@ Platform.MenuBar {
             Platform.MenuItem { text: bar.doc.ruled ? "Hide Ruler" : "Show Ruler"; shortcut: "Ctrl+R"; enabled: bar.rich; onTriggered: bar.doc.act("ruler", () => bar.doc.ruled = !bar.doc.ruled) }
             Platform.MenuItem { text: "Copy Ruler"; shortcut: "Meta+Ctrl+C"; enabled: bar.rich; onTriggered: bar.doc.act("copyRuler", bar.doc.editor.copyRuler) }
             Platform.MenuItem { text: "Paste Ruler"; shortcut: "Meta+Ctrl+V"; enabled: bar.styled; onTriggered: bar.doc.act("pasteRuler", bar.doc.editor.pasteRuler) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Spacing…"; enabled: bar.styled; onTriggered: bar.doc.showSpacing() }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.rich ? "Make Plain Text" : "Make Rich Text"; shortcut: "Ctrl+Shift+T"; enabled: !bar.locked; onTriggered: bar.doc.act("toggleRich", bar.doc.toggleRich) }
         Platform.MenuItem { text: bar.locked ? "Allow Editing" : "Prevent Editing"; onTriggered: bar.doc.toggleReadOnly() }
         Platform.MenuItem { text: bar.doc.paged ? "Wrap to Window" : "Wrap to Page"; shortcut: "Ctrl+Shift+W"; onTriggered: bar.doc.act("wrap", () => bar.doc.paged = !bar.doc.paged) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "List…"; enabled: bar.styled; onTriggered: bar.doc.showList() }
         Platform.MenuItem { text: "Table…"; enabled: bar.styled; onTriggered: bar.doc.showTable() }
     }
     // View, as a Mac's TextEdit has it between Format and Window. The

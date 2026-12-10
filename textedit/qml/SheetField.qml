@@ -1,0 +1,89 @@
+import QtQuick
+import Ambrosia
+import TextEditor
+
+// A small field on a sheet (Sheet.qml), as AppKit's: 22 tall, its words
+// at 11, a ring round it while it has the keys. `number`: it holds a
+// number, shown with one decimal and kept between `from` and `to`; a
+// stepper beside it (SheetStepper.qml) changes `value` by `step`.
+Rectangle {
+    id: field
+
+    property alias text: input.text
+    property bool number: false
+    property real value: 0
+    property real from: 0
+    property real to: 1000
+    property int decimals: 1
+    property int align: TextInput.AlignLeft
+    property Item next: null
+    readonly property alias input: input
+
+    // What is typed, taken as the value (a number field's).
+    function commit() {
+        if (!number)
+            return;
+        const typed = parseFloat(input.text.replace(",", "."));
+        if (!isNaN(typed))
+            value = Math.max(from, Math.min(to, typed));
+        input.text = value.toFixed(decimals);
+    }
+    function nudge(by) {
+        commit();
+        value = Math.max(from, Math.min(to, Math.round((value + by) * 100) / 100));
+    }
+    function take() {
+        input.forceActiveFocus();
+        input.selectAll();
+    }
+    onValueChanged: if (number) input.text = value.toFixed(decimals)
+    Component.onCompleted: if (number) input.text = value.toFixed(decimals)
+
+    width: 36.5
+    height: 22
+    radius: 6
+    color: Theme.dark ? "#191818" : "#ffffff"
+    border.width: 1
+    border.color: Theme.dark ? "#35302e" : "#24000000"
+    opacity: enabled ? 1 : 0.45
+
+    // The ring a Mac draws round the field that has the keys.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: parent.radius + 3
+        visible: input.activeFocus
+        color: "transparent"
+        border.width: 3
+        border.color: Theme.accent.highlight
+    }
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.IBeamCursor
+        onPressed: field.take()
+    }
+    TextInput {
+        id: input
+        x: 4
+        width: parent.width - 8
+        height: parent.height
+        verticalAlignment: TextInput.AlignVCenter
+        horizontalAlignment: field.align
+        clip: true
+        font.family: Theme.uiFont
+        font.pixelSize: Theme.text.caption.size
+        color: Theme.color.label.primary
+        selectionColor: Theme.accent.highlight
+        selectedTextColor: Theme.color.label.primary
+        renderType: Text.NativeRendering
+        selectByMouse: true
+        onActiveFocusChanged: if (!activeFocus) field.commit()
+        Keys.onTabPressed: {
+            field.commit();
+            if (field.next)
+                field.next.take();
+        }
+        Keys.onUpPressed: (event) => field.number ? field.nudge(1) : event.accepted = false
+        Keys.onDownPressed: (event) => field.number ? field.nudge(-1) : event.accepted = false
+    }
+}
