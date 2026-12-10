@@ -21,32 +21,83 @@ of the bevel says how far the picture is read from), six flat colors (tint,
 saturation), two grays (the rim). Options: `--light`, `--radius N`,
 `--dheight N` (the diagonal pane's height).
 
+A second round the same day (`glassprobe2`, `3` and `4` beside the first,
+with `samp.py`, `tab.py` and `fit.py`): sixteen grays and sixteen colors
+behind panes 60, 90 and 120 high; six grays behind panes 40 to 240 high and
+boxes from 40 by 200 to 240 by 240; black and white behind one pane in five
+proportions; AppKit's older materials (`NSVisualEffectView`) for
+comparison. Each in Dark and Light, regular and clear.
+
+**Whose values.** A capture is in the display's own color space (this
+Mac's screen has a profile of its own: sRGB gray 128 reads 117 there, pure
+red 246/33/27). Converted to sRGB (`sips -m`) it gives our patches back
+exactly. But the glass does its arithmetic on the display's values: clear
+glass is a straight line there (no gray further than 0.4 from it) and bent
+when read as sRGB. So the laws below are read from the captures as they
+are, and hold as arithmetic on whatever values the screen is sent.
+
 ## What it does
 
-**Blur.** Both styles soften an edge as a Gaussian of about 15 points does
-(clear: the 10 to 90% rise is 38.8 pt; the profile is Gaussian with a
-slightly sharper middle).
+**Blur.** Regular softens an edge as a Gaussian of about 13 points does,
+whatever the pane's size (a step from 204 to 255 rises from a tenth to nine
+tenths over 32 pt). Clear goes by the pane's smaller side:
 
-**Clear** is linear: the picture saturated by 1.33, then 71% of it plus a
-neutral tint. In Dark the tint is #575757 at 29%; in Light #dcdcdc at 32%.
+| the pane's smaller side | 40 | 60 | 70 | 80 | 90 | 100 | 120 and more |
+|---|---|---|---|---|---|---|---|
+| clear, the rise in Dark (pt) | 24.3 | 28.4 | 32.4 | 36.9 | 40.4 | 44.4 | 49.9 |
+| clear, the rise in Light | 25.0 | 31.5 | 35.6 | 40.6 | 44.6 | 48.6 | 53.6 |
+| as a Gaussian of | 10 | 12 | 13 | 15 | 17 | 18 | 20 |
 
-| behind | black | gray 116 | white | red 246/33/27 | green 58/252/62 | blue 26/13/245 |
-|---|---|---|---|---|---|---|
-| clear, Dark | 25 | 107 | 207 | 240/38/32 | 33/218/37 | 42/29/250 |
-| clear, Light | 71 | 150 | 244 | 255/84/78 | 79/254/83 | 88/76/255 |
-| regular, Dark | 20 | 119 | 179 | 255/39/31 | 26/216/30 | 44/28/255 |
-| regular, Light | 133 | 184 | 240 | 255/125/119 | 88/255/92 | 141/129/255 |
+Ours has one blur a material: 13 for regular; 15 for clear, which is the
+Dock's (about 80 high).
 
-**Regular in Light** is linear too: saturated by about 2.15, then 42% of the
-picture plus #e5e5e5 at 58%.
+**The law.** Each style in each appearance comes to one law: what is
+behind, softened, saturated by `s` about its lightness (Rec. 709's
+weights), times `gain` less `knee` times that lightness, plus `lift` of
+white. Nothing is clipped on the way: red behind any of them still shows
+with its red at 255, which a tint laid over the picture can't do (it would
+stop at 198 under regular in Dark). Fitted to the sixteen grays and
+sixteen colors (the worst of them in brackets, of 255):
 
-**Regular in Dark** is not: black shows as 20, gray 34 as 54, gray 116 as
-117 to 119, white as 153 where half of what is behind the pane is black and
-as 179 where all of it is white (it goes by the whole pane). Colors fit
-"saturated by about 1.3, then times (b - c x lightness), plus 20" with b near
-1.05 to 1.10 and c near 0.42 to 0.58. Ours takes the middle: the compositor
-multiplies by 1.53 - 0.71 x lightness, and the tint (#424242 at 30%) goes
-over it.
+| | saturate | gain | knee | lift | fits within |
+|---|---|---|---|---|---|
+| clear, Dark | 1.32 | 0.708 | 0 | 0.100 | 0.7 rms (2.4) |
+| clear, Light | 1.32 | 0.672 | 0 | 0.281 | 0.7 rms (2.2) |
+| regular, Light | 2.13 | 0.417 | 0 | 0.528 | 1.2 rms (4.2) |
+| regular, Dark | 1.33 | 1.013 | 0.393 small, 0.649 large | 0.085 | 2.1 rms (9.4) |
+
+**Regular in Dark goes by the pane's size.** Its knee is the small one
+under a pane up to 64 points on its smaller side, the large one from 104,
+in proportion between (white behind shows as 179 at 40 and 60, 169 at 70,
+153 at 80, 136 at 90, 120 at 100, 113 at 120, 160 and 240; a box 60 by 240
+as one 60 high, 120 by 240 as one 120 high). It does not go by what else
+is behind the pane: black and white behind one pane in any proportion show
+as under a pane all of one (the first round's "153 where half is black" was
+the pane's height, 80). Under a large pane white shows dimmer than light
+gray does. Regular in Light and clear in both show the same at every size.
+
+Gray behind (as the display has it) and what shows, regular in Dark:
+
+| behind | 0 | 18 | 31 | 45 | 60 | 75 | 91 | 108 | 125 | 142 | 160 | 179 | 197 | 216 | 235 | 255 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pane 60 high | 20 | 39 | 51 | 64 | 77 | 89 | 101 | 114 | 125 | 135 | 145 | 154 | 162 | 169 | 175 | 179 |
+| pane 90 high | 20 | 38 | 50 | 63 | 75 | 86 | 96 | 106 | 114 | 121 | 127 | 132 | 135 | 137 | 137 | 136 |
+| pane 120 high | 20 | 38 | 50 | 62 | 73 | 83 | 93 | 102 | 109 | 114 | 119 | 122 | 122 | 121 | 118 | 113 |
+
+The others are straight lines: regular in Light 134 + 0.42 of what is
+behind, clear in Dark 25 + 0.71, clear in Light 71 + 0.68. Colors under
+each are in `tools/gen/glass.test.ts`, which holds the tokens to all of
+this.
+
+**Ours against it.** Our effect drawn on tenet's card over flat bands
+(`tools/glass-try.sh` with a picture of sixteen bands, a banner raised),
+read in pixels, 2026-12-10: the Dock (clear) in Dark shows white as 207,
+black as 26, gray 125 as 114, red as 238/39/33, green as 35/216/38, blue as
+43/31/248 (a Mac: 207, 25, 114, 238/39/32, 35/214/39, 42/32/248); in Light
+243, 72, 156, 255/84/79 (a Mac: 244, 71, 156, 255/85/78). A banner 68 high
+(regular) in Dark shows white as 172, gray as 122, green as 30/206/33 (the
+law for that height: 173, 123, 30/208/34); in Light 241, 187, 92/255/96 (a
+Mac: 241, 187, 94/255/98).
 
 **The lens.** In the bevel the picture is read from further inside the
 pane. How far, by how far in from the edge (points), clear glass, the top
@@ -73,6 +124,8 @@ corner's end, where a circle's would at 20.
 
 The Dock, a menu, a banner and Control Center themselves (the Dock hides,
 and the others need the pointer): they may differ from `NSGlassEffectView`.
-The glass of a window in front (its rim may light up). How the regular
-style goes from its dark to its light treatment as what is behind gets
-brighter. Motion.
+The glass of a window in front (its rim may light up). Clear glass under a
+pane smaller than 40. Motion. AppKit's older materials within a window
+(`NSVisualEffectView`: menu, popover, HUD, sidebar...) are plain tints
+there (menu shows black as 34 and white as 102 in Dark) and say nothing of
+what a menu is on macOS 27.

@@ -33,6 +33,9 @@ struct Pane
     qreal radius = 0;
     int material = 0;
     qreal opacity = 1;
+    /// Its owner lays no tint over it (a client bound at version 2): the
+    /// material is drawn whole, by its law.
+    bool whole = false;
 
     bool operator==(const Pane &other) const = default;
 };

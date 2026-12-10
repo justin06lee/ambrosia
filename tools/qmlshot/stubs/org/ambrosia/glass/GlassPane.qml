@@ -6,4 +6,5 @@ Item {
     property string material: "regular"
     property real radius: 0
     readonly property bool available: false
+    readonly property bool whole: false
 }

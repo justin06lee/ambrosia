@@ -20,13 +20,17 @@ class GlassPane : public QQuickItem
 {
     Q_OBJECT
     // One of the design's materials by name: thin, regular, thick, clear,
-    // backdrop.
+    // backdrop; regular_dark and clear_dark where the session is dark.
     Q_PROPERTY(QString material READ material WRITE setMaterial NOTIFY materialChanged)
     Q_PROPERTY(qreal radius READ radius WRITE setRadius NOTIFY radiusChanged)
     // Whether the compositor has the effect at all: a window that would be
     // see-through under its pane stays solid where this is false. Known from
     // the pane's first moment (the compositor is asked and waited for).
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    // Whether the compositor draws a material whole where the design gives
+    // it a law (version 2 of the protocol): no tint is laid over such a
+    // pane then. False with an older effect still in a running compositor.
+    Q_PROPERTY(bool whole READ whole NOTIFY availableChanged)
 
 public:
     explicit GlassPane(QQuickItem *parent = nullptr);
@@ -37,6 +41,7 @@ public:
     qreal radius() const;
     void setRadius(qreal radius);
     bool available() const;
+    bool whole() const;
 
     /// The material's number in the protocol.
     int materialNumber() const;

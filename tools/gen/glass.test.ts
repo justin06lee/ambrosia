@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { join } from "node:path";
 import * as t from "../../design/tokens";
 import { KAWASE_LEVELS, kawaseFor, kawaseSigma } from "./kawase";
-import { GLASS_MATERIALS, glassMaterial, glassTokens } from "./targets/glass";
+import { GLASS_MATERIALS, glassMaterial, glassShows, glassTokens, kneeFor } from "./targets/glass";
 
 // The effect can't be run here: what can be held is that each material's
 // blur settings give the softness the design asks for, and that the numbers
@@ -38,23 +38,98 @@ test("the header lists every material in the protocol's order", async () => {
   expect(Object.keys(t.material).sort()).toEqual(GLASS_MATERIALS.filter((name) => !name.endsWith("_dark")).sort());
   // A material with its own ways in Dark has its dark name on the list, and no other has.
   for (const [name, m] of Object.entries(t.material) as [string, t.Material][]) {
-    expect((GLASS_MATERIALS as readonly string[]).includes(`${name}_dark`)).toBe(m.dark !== undefined);
+    expect((GLASS_MATERIALS as readonly string[]).includes(`${name}_dark`)).toBe(m.law !== undefined);
   }
   const header = glassTokens();
   const listed = [...header.matchAll(/^\s+\{"(\w+)", /gm)].map((m) => m[1]);
   expect(listed).toEqual([...GLASS_MATERIALS]);
 });
 
-test("regular glass in Dark shows black, gray and white as a Mac's does", () => {
-  // Measured (macOS 27, NSGlassEffectView regular, Dark, values of 255):
-  // black shows as 20, mid gray 116 as 117 to 119, white as 153 to 179 (it
-  // goes by what else is behind the pane). Ours: the tone, then the tint.
-  const { gain, knee } = glassMaterial("regular_dark");
-  const [, lightness, alpha] = t.material.regular.tint.dark.match(/oklch\(([\d.]+) [\d.]+ [\d.]+ \/ ([\d.]+)\)/)!.map(Number);
-  const tint = 1.055 * Math.pow(lightness! ** 3, 1 / 2.4) - 0.055;
-  const shown = (v: number) => 255 * ((1 - alpha!) * (v / 255) * (gain - (knee * v) / 255) + alpha! * tint);
-  expect(Math.abs(shown(0) - 20)).toBeLessThan(4);
-  expect(Math.abs(shown(116) - 118)).toBeLessThan(4);
-  expect(shown(255)).toBeGreaterThan(150);
-  expect(shown(255)).toBeLessThan(182);
+// A Mac's glass as measured (macOS 27.2, NSGlassEffectView over flat patches
+// in a window of ours, 2026-12-10; glass/MEASURE.md): what lies behind and
+// what shows, of 255, as the display has them (the glass works on those).
+const GRAYS = [0, 18, 31, 45, 60, 75, 91, 108, 125, 142, 160, 179, 197, 216, 235, 255];
+const MAC = {
+  // Regular in Dark under a pane 60 high (small) and one 120 high (large).
+  regularDarkSmall: [20, 39, 51, 64, 77, 89, 101, 114, 125, 135, 145, 154, 162, 169, 175, 179],
+  regularDarkLarge: [20, 38, 50, 62, 73, 83, 93, 102, 109, 114, 119, 122, 122, 121, 118, 113],
+  regularDark90: [20, 38, 50, 63, 75, 86, 96, 106, 114, 121, 127, 132, 135, 137, 137, 136],
+  regularLight: [133, 142, 148, 154, 160, 166, 173, 180, 187, 194, 201, 210, 217, 225, 232, 240],
+  clearDark: [25, 38, 47, 57, 68, 78, 90, 102, 114, 126, 139, 152, 165, 179, 192, 207],
+  clearLight: [71, 84, 92, 102, 112, 122, 133, 144, 156, 167, 179, 192, 204, 217, 230, 244],
+};
+// Colors behind, and what shows of each: regular in Dark small and large,
+// regular in Light, clear in Dark and in Light (under the 60 high pane).
+const COLORS: [number[], number[], number[], number[], number[], number[]][] = [
+  [[246, 33, 27], [255, 42, 32], [255, 39, 30], [255, 128, 118], [238, 39, 32], [255, 85, 78]],
+  [[58, 252, 62], [31, 209, 35], [23, 161, 26], [94, 255, 98], [35, 214, 39], [81, 251, 85]],
+  [[26, 13, 245], [44, 34, 255], [43, 33, 255], [139, 135, 255], [42, 32, 248], [87, 78, 255]],
+  [[63, 253, 253], [30, 200, 211], [22, 148, 157], [91, 255, 255], [36, 212, 215], [82, 248, 252]],
+  [[248, 36, 247], [255, 42, 255], [247, 38, 247], [255, 125, 255], [236, 39, 235], [255, 85, 255]],
+  [[254, 255, 68], [191, 185, 24], [129, 125, 17], [248, 245, 80], [209, 208, 33], [246, 245, 80]],
+  [[248, 120, 39], [248, 113, 26], [211, 96, 21], [255, 176, 100], [227, 106, 29], [255, 149, 75]],
+  [[248, 121, 119], [242, 111, 106], [203, 93, 88], [255, 174, 168], [224, 106, 102], [255, 148, 144]],
+  [[128, 253, 130], [88, 200, 90], [64, 144, 65], [146, 255, 148], [96, 212, 98], [139, 249, 140]],
+  [[119, 117, 247], [117, 116, 249], [102, 101, 217], [180, 180, 255], [108, 106, 227], [150, 149, 255]],
+];
+const off = (ours: number[], mac: number[]) => Math.max(...ours.map((v, i) => Math.abs(v - mac[i]!)));
+const gray = (name: Parameters<typeof glassShows>[0], v: number, side: number) => glassShows(name, [v, v, v], side)[0];
+
+test("regular and clear glass show grays as a Mac's does, within 3 of 255", () => {
+  expect(off(GRAYS.map((v) => gray("regular_dark", v, 60)), MAC.regularDarkSmall)).toBeLessThan(3);
+  expect(off(GRAYS.map((v) => gray("regular_dark", v, 120)), MAC.regularDarkLarge)).toBeLessThan(3);
+  expect(off(GRAYS.map((v) => gray("regular", v, 60)), MAC.regularLight)).toBeLessThan(3);
+  expect(off(GRAYS.map((v) => gray("clear_dark", v, 60)), MAC.clearDark)).toBeLessThan(3);
+  expect(off(GRAYS.map((v) => gray("clear", v, 60)), MAC.clearLight)).toBeLessThan(3);
+});
+
+test("regular glass in Dark dims with the pane's size, as a Mac's does", () => {
+  // White behind a pane, by the pane's smaller side: 179 up to 60, 169 at
+  // 70, 153 at 80, 136 at 90, 120 at 100, 113 from 120. Only regular in Dark.
+  const white: [number, number][] = [[40, 179], [60, 179], [70, 169], [80, 153], [90, 136], [100, 120], [120, 113], [240, 113]];
+  for (const [side, shown] of white) expect(Math.abs(gray("regular_dark", 255, side) - shown)).toBeLessThan(4);
+  expect(off(GRAYS.map((v) => gray("regular_dark", v, 90)), MAC.regularDark90)).toBeLessThan(3);
+  // Under a large pane white shows dimmer than a light gray does.
+  expect(gray("regular_dark", 255, 120)).toBeLessThan(gray("regular_dark", 197, 120));
+  for (const name of ["regular", "clear", "clear_dark"] as const) expect(kneeFor(glassMaterial(name), 60)).toBe(kneeFor(glassMaterial(name), 240));
+});
+
+test("a color keeps its strength through glass, as a Mac's does", () => {
+  const each: [Parameters<typeof glassShows>[0], number, number][] = [["regular_dark", 60, 1], ["regular_dark", 120, 2], ["regular", 60, 3], ["clear_dark", 60, 4], ["clear", 60, 5]];
+  for (const [name, side, column] of each) {
+    let worst = 0;
+    for (const row of COLORS) worst = Math.max(worst, off(glassShows(name, row[0] as [number, number, number], side), row[column]!));
+    expect(worst, name).toBeLessThan(10);
+  }
+  // Red stays full under every one of them: nothing is laid over it.
+  expect(glassShows("regular_dark", [246, 33, 27], 60)[0]).toBe(255);
+  expect(glassShows("clear_dark", [246, 33, 27], 60)[0]).toBeGreaterThan(232);
+});
+
+test("a pane whose owner lays the tint over it shows the same, where nothing is clipped", () => {
+  // KWin's own windows (the window strip, the outline) and a client at the
+  // protocol's version 1 draw the tint themselves: under it the compositor
+  // draws the law less the tint.
+  for (const name of ["regular", "regular_dark", "clear", "clear_dark"] as const) {
+    for (const side of [60, 120]) {
+      for (const v of [30, 128, 220]) expect(Math.abs(gray(name, v, side) - glassShows(name, [v, v, v], side, true)[0]), `${name} ${v}`).toBeLessThan(1.5);
+    }
+  }
+});
+
+test("a tint says a law as nearly as a tint can", () => {
+  // Where no compositor of ours is behind a pane (the web preview, KWin's
+  // own blur), the tint over the picture shows black and white as the law
+  // does, within 5 of 255 (regular in Dark has no such tint: its white
+  // goes by the pane).
+  const shade = (c: string) => {
+    const [, lightness, alpha] = c.match(/oklch\(([\d.]+) [\d.]+ [\d.]+ \/ ([\d.]+)\)/)!.map(Number);
+    const linear = lightness! ** 3;
+    return { level: 255 * (linear <= 0.0031308 ? 12.92 * linear : 1.055 * Math.pow(linear, 1 / 2.4) - 0.055), alpha: alpha! };
+  };
+  const cases: [Parameters<typeof glassShows>[0], string][] = [["regular", t.material.regular.tint.light], ["clear", t.material.clear.tint.light], ["clear_dark", t.material.clear.tint.dark]];
+  for (const [name, tint] of cases) {
+    const { level, alpha } = shade(tint);
+    for (const v of [0, 255]) expect(Math.abs((1 - alpha) * v + alpha * level - gray(name, v, 60)), `${name} ${v}`).toBeLessThan(5);
+  }
 });

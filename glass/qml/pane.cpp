@@ -14,13 +14,18 @@ extern "C" {
 #include "ambrosia-glass-v1-client.h"
 }
 
+#include <algorithm>
 #include <cstring>
 
 namespace Ambrosia
 {
 
 // The protocol's materials, in its order.
-static const char *const s_materials[] = {"thin", "regular", "thick", "clear", "backdrop", "regular_dark"};
+static const char *const s_materials[] = {"thin", "regular", "thick", "clear", "backdrop", "regular_dark", "clear_dark"};
+// How many of them a compositor at version 1 knows, and the version from
+// which it draws a material whole (the protocol's description).
+static const int s_known1 = 6;
+static const uint32_t s_whole = 2;
 static const int s_regular = 1;
 
 // The compositor's ambrosia_glass_manager_v1, if it has one. Found on Qt's
@@ -41,6 +46,12 @@ public:
         return m_manager;
     }
 
+    /// The protocol's version as bound (0 with no manager).
+    uint32_t version() const
+    {
+        return m_manager ? m_version : 0;
+    }
+
 Q_SIGNALS:
     void managerChanged();
 
@@ -52,10 +63,11 @@ private:
             return;
         }
         static const wl_registry_listener listener = {
-            .global = [](void *data, wl_registry *registry, uint32_t name, const char *interface, uint32_t) {
+            .global = [](void *data, wl_registry *registry, uint32_t name, const char *interface, uint32_t version) {
                 auto self = static_cast<GlassConnection *>(data);
                 if (!self->m_manager && std::strcmp(interface, ambrosia_glass_manager_v1_interface.name) == 0) {
-                    self->m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(registry, name, &ambrosia_glass_manager_v1_interface, 1));
+                    self->m_version = std::min(version, s_whole);
+                    self->m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(registry, name, &ambrosia_glass_manager_v1_interface, self->m_version));
                     self->m_name = name;
                     Q_EMIT self->managerChanged();
                 }
@@ -79,32 +91,36 @@ private:
         // before it. So the compositor is asked once more on a queue of our
         // own and waited for; the manager it names is bound at once.
         static const wl_registry_listener asking = {
-            .global = [](void *data, wl_registry *, uint32_t name, const char *interface, uint32_t) {
+            .global = [](void *data, wl_registry *, uint32_t name, const char *interface, uint32_t version) {
                 if (std::strcmp(interface, ambrosia_glass_manager_v1_interface.name) == 0) {
-                    *static_cast<uint32_t *>(data) = name;
+                    auto found = static_cast<uint32_t *>(data);
+                    found[0] = name;
+                    found[1] = version;
                 }
             },
             .global_remove = [](void *, wl_registry *, uint32_t) {},
         };
-        uint32_t found = 0;
+        uint32_t found[2] = {0, 0};
         wl_event_queue *queue = wl_display_create_queue(wayland->display());
         auto display = static_cast<wl_display *>(wl_proxy_create_wrapper(wayland->display()));
         wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(display), queue);
         wl_registry *registry = wl_display_get_registry(display);
         wl_proxy_wrapper_destroy(display);
-        wl_registry_add_listener(registry, &asking, &found);
+        wl_registry_add_listener(registry, &asking, found);
         wl_display_roundtrip_queue(wayland->display(), queue);
         wl_registry_destroy(registry);
         wl_event_queue_destroy(queue);
-        if (found && !m_manager) {
-            m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(m_registry, found, &ambrosia_glass_manager_v1_interface, 1));
-            m_name = found;
+        if (found[0] && !m_manager) {
+            m_version = std::min(found[1], s_whole);
+            m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(m_registry, found[0], &ambrosia_glass_manager_v1_interface, m_version));
+            m_name = found[0];
         }
     }
 
     wl_registry *m_registry = nullptr;
     ambrosia_glass_manager_v1 *m_manager = nullptr;
     uint32_t m_name = 0;
+    uint32_t m_version = 0;
 };
 
 // The panes of one window, and what the compositor was last told of them.
@@ -306,13 +322,27 @@ bool GlassPane::available() const
     return GlassConnection::self()->manager() != nullptr;
 }
 
+bool GlassPane::whole() const
+{
+    return GlassConnection::self()->version() >= s_whole;
+}
+
 int GlassPane::materialNumber() const
 {
-    const QByteArray name = m_material.toLatin1();
-    for (int i = 0; i < int(std::size(s_materials)); ++i) {
-        if (name == s_materials[i]) {
-            return i;
+    QByteArray name = m_material.toLatin1();
+    // A compositor at version 1 takes a name it doesn't know for regular:
+    // it is told the material's plain name instead.
+    const int known = whole() ? int(std::size(s_materials)) : s_known1;
+    for (int pass = 0; pass < 2; ++pass) {
+        for (int i = 0; i < known; ++i) {
+            if (name == s_materials[i]) {
+                return i;
+            }
         }
+        if (!name.endsWith("_dark")) {
+            break;
+        }
+        name.chop(5);
     }
     return s_regular;
 }

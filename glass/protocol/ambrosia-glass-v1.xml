@@ -9,13 +9,18 @@
     Lets a client say which parts of a surface are panes of glass, and of
     which material each is. The compositor draws what is behind each pane
     through that material (blurred, saturated, bent at the rim) under the
-    surface; the client draws the tint, the rim and its content on top.
+    surface; the client draws the rim and its content on top.
+
+    At version 1 the client also draws the material's tint. From version 2
+    the compositor draws a material whole where the design gives it a law
+    (regular and clear: gain, knee and lift, the knee by the pane's size),
+    and a client bound at 2 lays no tint over those.
 
     Where a surface has a glass object, its panes replace any blur region
     the surface asks for by another protocol.
   </description>
 
-  <interface name="ambrosia_glass_manager_v1" version="1">
+  <interface name="ambrosia_glass_manager_v1" version="2">
     <description summary="makes glass objects for surfaces"/>
 
     <request name="destroy" type="destructor">
@@ -35,7 +40,7 @@
     </request>
   </interface>
 
-  <interface name="ambrosia_glass_v1" version="1">
+  <interface name="ambrosia_glass_v1" version="2">
     <description summary="the panes of glass in one surface">
       The list of panes is double-buffered state: clear and add_pane build
       the next list, and it replaces the current one when the surface is
@@ -53,6 +58,7 @@
       <entry name="clear" value="3" summary="controls over glass or media"/>
       <entry name="backdrop" value="4" summary="a blur only, behind content that carries its own glass"/>
       <entry name="regular_dark" value="5" summary="regular, where the session is dark: its own saturation and tone"/>
+      <entry name="clear_dark" value="6" since="2" summary="clear, where the session is dark: its own gain and lift"/>
     </enum>
 
     <request name="destroy" type="destructor">
