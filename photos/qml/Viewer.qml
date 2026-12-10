@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtMultimedia
 import Ambrosia
 import Photos
 import "photos.mjs" as Logic
@@ -9,7 +10,11 @@ import "photos.mjs" as Logic
 // and the wheel, or Z (to its true size and back) and moved by a drag.
 // The arrows show the one before and after; Escape, Space or two clicks
 // go back. Dragged while it is not zoomed, the picture goes out of the
-// window as from the grid. A kept thumbnail shows at once and the picture itself over it
+// window as from the grid. A film shows a still of itself and is played
+// over it (Qt Multimedia): Space or the bar at its foot starts and holds
+// it; the bar has how far in it is, a track to drag along, what is left,
+// and its sound on or off; it goes while the film plays and the pointer
+// rests. A film is not zoomed. A kept thumbnail shows at once and the picture itself over it
 // when it has been read.
 Item {
     id: viewer
@@ -33,6 +38,20 @@ Item {
     readonly property real most: Math.max(4, actual * 2)
     property real zoom: 1
     readonly property real place: Logic.placeOf(zoom, most)
+    // A film: its player while it is open (null otherwise).
+    readonly property bool film: (photo.duration ?? 0) > 0
+    readonly property var player: screen.item !== null ? screen.item.player : null
+    readonly property bool playing: player !== null && player.playbackState === MediaPlayer.PlayingState
+    property bool muted: false
+    function togglePlay() {
+        if (player === null)
+            return;
+        if (playing)
+            player.pause();
+        else
+            player.play();
+        stir();
+    }
 
     function refresh() {
         if (row >= 0)
@@ -52,7 +71,7 @@ Item {
     // Zooms about a point of the view (its middle, unless said).
     function zoomTo(next, px, py) {
         const to = Math.max(1, Math.min(most, next));
-        if (fitWidth <= 0 || to === zoom)
+        if (fitWidth <= 0 || to === zoom || film)
             return;
         const x = px ?? flick.width / 2, y = py ?? flick.height / 2;
         const w0 = fitWidth * zoom, h0 = fitHeight * zoom;
@@ -105,7 +124,8 @@ Item {
             Image {
                 id: whole
                 anchors.fill: parent
-                source: viewer.photo.key !== undefined ? "image://photo/0/" + viewer.photo.key : ""
+                // (A film's still is the kept one: it plays over it.)
+                source: viewer.photo.key !== undefined && !viewer.film ? "image://photo/0/" + viewer.photo.key : ""
                 // (No picture is drawn from more than this.)
                 sourceSize: Qt.size(8192, 8192)
                 asynchronous: true
@@ -113,6 +133,174 @@ Item {
                 mipmap: true
                 opacity: status === Image.Ready ? 1 : 0
             }
+            // A film, over its still once it has a frame of its own.
+            Loader {
+                id: screen
+                anchors.fill: parent
+                active: viewer.film && viewer.visible
+                sourceComponent: Item {
+                    property alias player: player
+                    MediaPlayer {
+                        id: player
+                        source: viewer.photo.path !== undefined ? Library.addresses([viewer.photo.path])[0] : ""
+                        videoOutput: output
+                        audioOutput: AudioOutput { muted: viewer.muted }
+                    }
+                    VideoOutput {
+                        id: output
+                        anchors.fill: parent
+                        visible: player.playbackState !== MediaPlayer.StoppedState || player.position > 0
+                    }
+                }
+            }
+        }
+    }
+
+    // The pointer moved, or a key was used: the film's bar shows for a
+    // while.
+    property bool stirred: true
+    function stir() {
+        stirred = true;
+        calm.restart();
+    }
+    Timer {
+        id: calm
+        interval: 2500
+        onTriggered: viewer.stirred = false
+    }
+    HoverHandler {
+        enabled: viewer.film
+        // (Only when it has really moved: while a film plays Qt says the
+        // point again with every frame.)
+        property point last
+        onPointChanged: {
+            const now = point.position;
+            if (Math.abs(now.x - last.x) > 1 || Math.abs(now.y - last.y) > 1) {
+                last = now;
+                viewer.stir();
+            }
+        }
+    }
+    Rectangle {
+        id: bar
+        readonly property real length: viewer.player !== null ? Math.max(viewer.player.duration, viewer.photo.duration ?? 0) : 0
+        readonly property real at: viewer.player !== null ? viewer.player.position : 0
+        visible: viewer.film && opacity > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height - height - 22
+        width: Math.min(parent.width - 48, 440)
+        height: 44
+        radius: 22
+        color: "#b8242424"
+        border.width: 1
+        border.color: "#24ffffff"
+        opacity: !viewer.playing || viewer.stirred || over.hovered || scrub.pressed ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        HoverHandler { id: over }
+
+        component Press: Item {
+            id: press
+            property string glyph
+            property string name
+            signal pressed()
+            width: 40
+            height: 44
+            Accessible.role: Accessible.Button
+            Accessible.name: name
+            Rectangle {
+                anchors.centerIn: parent
+                width: 32
+                height: 32
+                radius: 16
+                color: area.pressed ? "#33ffffff" : area.containsMouse ? "#1affffff" : "transparent"
+            }
+            Glyph {
+                anchors.centerIn: parent
+                name: press.glyph
+                size: 18
+                color: "white"
+            }
+            MouseArea {
+                id: area
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: press.pressed()
+            }
+        }
+        component Time: Label {
+            width: 44
+            anchors.verticalCenter: parent.verticalCenter
+            font.pixelSize: 12
+            font.weight: 500
+            font.features: ({ "tnum": 1 })
+            color: "white"
+        }
+
+        Press {
+            id: play
+            x: 4
+            glyph: viewer.playing ? "pause" : "play"
+            name: viewer.playing ? "Pause" : "Play"
+            onPressed: viewer.togglePlay()
+        }
+        Time {
+            id: gone
+            x: play.x + play.width
+            horizontalAlignment: Text.AlignRight
+            text: Logic.clock(bar.at)
+        }
+        // The track: how far in, and a drag along it.
+        Item {
+            id: track
+            x: gone.x + gone.width + 10
+            width: remaining.x - 10 - x
+            height: parent.height
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Position"
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 4
+                radius: 2
+                color: "#52ffffff"
+                Rectangle {
+                    width: bar.length > 0 ? Math.round(parent.width * Math.min(1, bar.at / bar.length)) : 0
+                    height: parent.height
+                    radius: 2
+                    color: "white"
+                }
+            }
+            Rectangle {
+                x: (bar.length > 0 ? (parent.width - width) * Math.min(1, bar.at / bar.length) : 0)
+                anchors.verticalCenter: parent.verticalCenter
+                width: 12
+                height: 12
+                radius: 6
+                color: "white"
+            }
+            MouseArea {
+                id: scrub
+                anchors.fill: parent
+                anchors.margins: -4
+                function seek(x) {
+                    if (viewer.player !== null && bar.length > 0)
+                        viewer.player.position = Math.round(Math.max(0, Math.min(1, (x - 4) / track.width)) * bar.length);
+                }
+                onPressed: (mouse) => seek(mouse.x)
+                onPositionChanged: (mouse) => { if (pressed) seek(mouse.x); }
+            }
+        }
+        Time {
+            id: remaining
+            x: sound.x - width
+            text: "−" + Logic.clock(Math.max(0, bar.length - bar.at))
+        }
+        Press {
+            id: sound
+            x: parent.width - width - 4
+            glyph: viewer.muted ? "speakerOff" : "speaker"
+            name: viewer.muted ? "Unmute" : "Mute"
+            onPressed: viewer.muted = !viewer.muted
         }
     }
 

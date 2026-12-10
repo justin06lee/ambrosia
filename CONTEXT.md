@@ -2009,8 +2009,22 @@ package repo below), and they carry `shell/` and `session/` as they are.
     found changes and once a session removes every kept thumbnail
     whose name (`Thumbs::nameOf`: sha1 of the path, the file's time)
     is no present picture's. A dev build's QML errors are in the
-    journal, not its log. Not done: videos, editing, Share, an order
-    within an album.
+    journal, not its log. **Films** (round 137): a film is a `Photo`
+    with `duration` > 0 (ms; the eighth value of an index row).
+    `src/video.cpp` runs `ffprobe` (size as shown, length, date) and
+    `ffmpeg` (a still, scaled by its own filter, read from its
+    output as a BMP) as programs: FFmpeg is not linked, and without
+    the programs `kinds()` holds no films. A film's thumbnail and its
+    `image://photo/0/…` are that still; `Viewer.qml` plays it with Qt
+    Multimedia (`MediaPlayer`, `VideoOutput` and `AudioOutput` in a
+    Loader that lives only while a film is open) over the still. The
+    bar hides while it plays and the pointer rests: a HoverHandler's
+    `onPointChanged` fires with every frame while something
+    animates, so movement is judged by the position itself. Rows and
+    questions name what is chosen through `PhotosWindow.named`
+    (Photo, Video, Item). A grid that rested at its end stays there
+    over a new layout (`PhotoGrid.restedAtEnd`). Not done: editing,
+    Share, an order within an album, trimming a film.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

@@ -1,6 +1,7 @@
 #include "library.h"
 #include "shot.h"
 #include "thumbs.h"
+#include "video.h"
 
 #include <QClipboard>
 #include <QCoreApplication>
@@ -38,7 +39,8 @@ Library *Library::s_instance = nullptr;
 namespace
 {
 // The kinds of file that are pictures here: those Qt can read on this
-// machine (HEIF, AVIF and a camera's raw files come with KDE's plugins).
+// machine (HEIF, AVIF and a camera's raw files come with KDE's plugins),
+// and films where ffmpeg is (src/video.h).
 const QSet<QString> &kinds()
 {
     static const QSet<QString> set = [] {
@@ -50,6 +52,10 @@ const QSet<QString> &kinds()
                                  "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2"}) {
             if (readable.contains(QLatin1String(each)))
                 set.insert(QLatin1String(each));
+        }
+        if (Video::available()) {
+            for (const QString &each : Video::kinds())
+                set.insert(each);
         }
         return set;
     }();
@@ -64,6 +70,18 @@ bool earlier(const Photo &a, const Photo &b)
 // What the file says of itself. False where it is no picture after all.
 bool read(Photo &photo, const QFileInfo &info)
 {
+    const QDateTime born = info.birthTime();
+    photo.added = born.isValid() ? born.toMSecsSinceEpoch() : photo.modified;
+    if (Video::is(photo.path)) {
+        Video::Facts facts;
+        if (!Video::probe(photo.path, facts))
+            return false;
+        photo.width = facts.width;
+        photo.height = facts.height;
+        photo.duration = facts.duration;
+        photo.taken = facts.taken > 0 ? facts.taken : photo.modified;
+        return true;
+    }
     QImageReader reader(photo.path);
     if (!reader.canRead())
         return false;
@@ -74,8 +92,6 @@ bool read(Photo &photo, const QFileInfo &info)
     photo.height = std::max(0, size.height());
     const qint64 taken = Shot::taken(photo.path);
     photo.taken = taken > 0 ? taken : photo.modified;
-    const QDateTime born = info.birthTime();
-    photo.added = born.isValid() ? born.toMSecsSinceEpoch() : photo.modified;
     return true;
 }
 
@@ -125,6 +141,10 @@ QString kindName(const QString &suffix)
         {QStringLiteral("cr3"), QStringLiteral("RAW")}, {QStringLiteral("nef"), QStringLiteral("RAW")},
         {QStringLiteral("arw"), QStringLiteral("RAW")}, {QStringLiteral("raf"), QStringLiteral("RAW")},
         {QStringLiteral("orf"), QStringLiteral("RAW")}, {QStringLiteral("rw2"), QStringLiteral("RAW")},
+        {QStringLiteral("mp4"), QStringLiteral("MPEG-4")}, {QStringLiteral("m4v"), QStringLiteral("MPEG-4")},
+        {QStringLiteral("mov"), QStringLiteral("QuickTime")}, {QStringLiteral("mkv"), QStringLiteral("Matroska")},
+        {QStringLiteral("webm"), QStringLiteral("WebM")}, {QStringLiteral("mpg"), QStringLiteral("MPEG")},
+        {QStringLiteral("mpeg"), QStringLiteral("MPEG")}, {QStringLiteral("ogv"), QStringLiteral("Ogg")},
     };
     const QString lower = suffix.toLower();
     return names.value(lower, lower.toUpper());
@@ -295,6 +315,8 @@ void Library::loadIndex()
         photo.added = qint64(row.at(4).toDouble());
         photo.width = row.at(5).toInt();
         photo.height = row.at(6).toInt();
+        // (Rows written before there were films have no length.)
+        photo.duration = row.size() > 7 ? qint64(row.at(7).toDouble()) : 0;
         m_photos.append(photo);
     }
     std::sort(m_photos.begin(), m_photos.end(), earlier);
@@ -307,7 +329,7 @@ void Library::saveIndex() const
     QJsonArray photos;
     for (const Photo &photo : m_photos) {
         photos.append(QJsonArray{photo.path, double(photo.modified), double(photo.size), double(photo.taken), double(photo.added),
-                                 photo.width, photo.height});
+                                 photo.width, photo.height, double(photo.duration)});
     }
     QSaveFile file(m_cache + QStringLiteral("/index.json"));
     if (file.open(QIODevice::WriteOnly)) {
@@ -494,6 +516,8 @@ bool Library::holds(const QString &source, const Photo &photo) const
         return m_favorites.contains(photo.path);
     if (source == QLatin1String("recents"))
         return photo.added >= QDateTime::currentMSecsSinceEpoch() - 30LL * 24 * 3600 * 1000;
+    if (source == QLatin1String("videos"))
+        return photo.duration > 0;
     if (source == QLatin1String("screenshots")) {
         return photo.path.section(QLatin1Char('/'), -1).startsWith(QLatin1String("screenshot"), Qt::CaseInsensitive)
             || photo.path.contains(QLatin1String("/Screenshots/"), Qt::CaseInsensitive);
@@ -854,6 +878,7 @@ QVariantMap Library::info(const QString &path) const
         info.insert(QStringLiteral("taken"), double(photo.taken));
         info.insert(QStringLiteral("width"), photo.width);
         info.insert(QStringLiteral("height"), photo.height);
+        info.insert(QStringLiteral("duration"), double(photo.duration));
         info.insert(QStringLiteral("favorite"), m_favorites.contains(path));
     }
     return info;
@@ -912,6 +937,7 @@ void Shelf::refill()
     const QStringList words = m_query.toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
     const QLocale english(QLocale::English);
     QList<int> rows;
+    int videos = 0;
     for (int i = 0; i < all.size(); ++i) {
         const Photo &photo = all.at(i);
         if (!library->holds(m_source, photo))
@@ -934,7 +960,10 @@ void Shelf::refill()
                 continue;
         }
         rows.append(i);
+        if (photo.duration > 0)
+            ++videos;
     }
+    m_videos = videos;
     // Recently Saved: as they came, not as they were taken.
     if (m_source == QLatin1String("recents")) {
         std::stable_sort(rows.begin(), rows.end(), [&](int a, int b) { return all.at(a).added < all.at(b).added; });
@@ -986,7 +1015,8 @@ int Shelf::rowCount(const QModelIndex &parent) const
 
 QHash<int, QByteArray> Shelf::roleNames() const
 {
-    return {{PathRole, "path"}, {KeyRole, "key"}, {StampRole, "stamp"}, {RatioRole, "ratio"}, {FavoriteRole, "favorite"}, {NameRole, "name"}};
+    return {{PathRole, "path"}, {KeyRole, "key"},   {StampRole, "stamp"},      {RatioRole, "ratio"},
+            {FavoriteRole, "favorite"}, {NameRole, "name"}, {DurationRole, "duration"}};
 }
 
 QVariant Shelf::data(const QModelIndex &index, int role) const
@@ -1001,6 +1031,7 @@ QVariant Shelf::data(const QModelIndex &index, int role) const
     case RatioRole: return which->width > 0 && which->height > 0 ? double(which->width) / which->height : 1.0;
     case FavoriteRole: return Library::instance()->isFavorite(which->path);
     case NameRole: return which->path.section(QLatin1Char('/'), -1);
+    case DurationRole: return double(which->duration);
     }
     return {};
 }
@@ -1017,7 +1048,19 @@ QVariantMap Shelf::get(int row) const
             {QStringLiteral("favorite"), Library::instance()->isFavorite(which->path)},
             {QStringLiteral("name"), which->path.section(QLatin1Char('/'), -1)},
             {QStringLiteral("width"), which->width},
-            {QStringLiteral("height"), which->height}};
+            {QStringLiteral("height"), which->height},
+            {QStringLiteral("duration"), double(which->duration)}};
+}
+
+int Shelf::videosAmong(const QStringList &paths) const
+{
+    int count = 0;
+    for (const QString &path : paths) {
+        const Photo *which = photo(m_at.value(path, -1));
+        if (which && which->duration > 0)
+            ++count;
+    }
+    return count;
 }
 
 QString Shelf::pathAt(int row) const

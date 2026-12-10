@@ -1,4 +1,5 @@
 #include "thumbs.h"
+#include "video.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -18,6 +19,9 @@ namespace
 // longer than `side` (0: within `within`, or whole).
 QImage read(const QString &path, int side, const QSize &within)
 {
+    // A film: a still of it.
+    if (Video::is(path))
+        return Video::frame(path, side, within);
     QImageReader reader(path);
     reader.setAutoTransform(true);
     const QSize whole = reader.size();

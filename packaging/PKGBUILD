@@ -31,7 +31,7 @@ url="https://github.com/justin06lee/ambrosia"
 license=(LicenseRef-TBD)
 makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive freetype2 purpose sonnet
              kdecoration kcoreaddons pulseaudio-qt networkmanager-qt bluez-qt libkscreen wayland wayland-protocols
-             kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine libexif)
+             kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine libexif qt6-multimedia)
 options=(!debug)
 
 _root="$(realpath "$startdir/..")"
@@ -400,9 +400,12 @@ package_ambrosia-photos() {
   # said of them (favorites, hidden, titles, albums) is one file,
   # ~/.local/share/ambrosia/photos/library.json, and thumbnails are kept
   # under ~/.cache/ambrosia/photos. libexif reads what a camera wrote in
-  # a JPEG; libjpeg-turbo's jpegtran turns one without decoding it. The
+  # a JPEG; libjpeg-turbo's jpegtran turns one without decoding it.
+  # Films: qt6-multimedia plays them in the window (its FFmpeg backend
+  # comes with it), and ffmpeg's two programs say what a film is and
+  # draw a still of it (without them Photos shows pictures only). The
   # QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font libexif libjpeg-turbo)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia kwindowsystem inter-font libexif libjpeg-turbo ffmpeg)
   optdepends=('kimageformats: HEIF, AVIF, JPEG XL and camera raw pictures')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-photos"
 }

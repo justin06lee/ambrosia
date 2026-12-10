@@ -12,9 +12,23 @@ export function grouped(count) {
     return String(Math.round(count)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-// "1 Photo", "1,234 Photos".
-export function countText(count) {
-    return grouped(count) + (count === 1 ? " Photo" : " Photos");
+// "1 Photo", "1,234 Photos"; with films among them, "12 Photos, 1 Video";
+// of films alone, "3 Videos". `count` is all of them, `videos` how many
+// of those are films.
+export function countText(count, videos = 0) {
+    const photos = count - videos;
+    const films = grouped(videos) + (videos === 1 ? " Video" : " Videos");
+    if (videos > 0 && photos <= 0)
+        return films;
+    return grouped(photos) + (photos === 1 ? " Photo" : " Photos") + (videos > 0 ? ", " + films : "");
+}
+
+// A film's length, or how far into it: "0:07", "1:05", "1:02:03".
+export function clock(ms) {
+    const all = Math.max(0, Math.round(ms / 1000));
+    const hours = Math.floor(all / 3600), minutes = Math.floor(all % 3600 / 60), seconds = all % 60;
+    const two = number => String(number).padStart(2, "0");
+    return hours > 0 ? hours + ":" + two(minutes) + ":" + two(seconds) : minutes + ":" + two(seconds);
 }
 
 // "December 10, 2026".

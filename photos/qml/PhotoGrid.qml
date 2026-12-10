@@ -14,8 +14,8 @@ import "photos.mjs" as Logic
 // out of the window (to Files, another app, an album's row); one on the
 // ground between them draws a rectangle that chooses what it crosses,
 // the pictures moving under it at the top and the foot. A chosen picture
-// wears a ring in the accent, a favorite a small heart. After the last,
-// how many there are.
+// wears a ring in the accent, a favorite a small heart, a film its
+// length. After the last, how many there are.
 Item {
     id: pane
 
@@ -79,16 +79,27 @@ Item {
             Qt.callLater(() => other || pane.heldEnd || row < 0 ? pane.toEnd() : pane.toTop(row));
         }
     }
-    // More or fewer across: the same pictures stay first.
+    // More or fewer across, or the pane another size: the same pictures
+    // stay first, and a view that was at its end stays there (as it was
+    // when it last rested: the cells laid out again, it no longer is; a
+    // window opening at its kept size would begin at the top).
     property int heldRow: 0
-    onColumnsChanged: {
-        const row = heldRow;
-        Qt.callLater(() => grid.atYEnd ? pane.toEnd() : pane.toTop(row));
+    property bool restedAtEnd: true
+    readonly property int cell: lay.cell
+    function keepPlace() {
+        const row = heldRow, end = restedAtEnd;
+        Qt.callLater(() => end ? pane.toEnd() : pane.toTop(row));
     }
+    onColumnsChanged: keepPlace()
+    onCellChanged: if (restedAtEnd) Qt.callLater(toEnd)
+    onHeightChanged: if (restedAtEnd) Qt.callLater(toEnd)
     Timer {
         id: rest
         interval: 150
-        onTriggered: pane.heldRow = pane.firstRow
+        onTriggered: {
+            pane.heldRow = pane.firstRow;
+            pane.restedAtEnd = grid.count === 0 || grid.atYEnd;
+        }
     }
     Component.onCompleted: {
         was = shelf.source + "\n" + shelf.query;
@@ -125,6 +136,7 @@ Item {
             required property string key
             required property bool favorite
             required property real ratio
+            required property real duration
             readonly property bool chosen: { pane.window.pickRevision; return pane.window.isPicked(path); }
             // Whole: as large as fits the square, in its middle.
             readonly property real shownWidth: !Prefs.whole ? pane.lay.size : ratio >= 1 ? pane.lay.size : pane.lay.size * ratio
@@ -162,6 +174,30 @@ Item {
                     size: 14
                     color: "white"
                 }
+                // A film's length, in the other corner, on a little shade
+                // so that it reads over any picture.
+                Rectangle {
+                    visible: cell.duration > 0 && parent.width >= 56
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    width: Math.min(parent.width, 64)
+                    height: 26
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0; color: "#00000000" }
+                        GradientStop { position: 1; color: "#66000000" }
+                    }
+                    Label {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 4
+                        text: Logic.clock(cell.duration)
+                        font.pixelSize: 12
+                        font.weight: 600
+                        color: "white"
+                    }
+                }
                 Rectangle {
                     visible: cell.chosen
                     anchors.fill: parent
@@ -179,7 +215,7 @@ Item {
             Label {
                 visible: grid.count > 0 && !pane.window.searching
                 anchors.centerIn: parent
-                text: Logic.countText(grid.count)
+                text: { pane.shelf.revision; return Logic.countText(grid.count, pane.shelf.videos); }
                 font.weight: 600
                 color: Look.second
             }

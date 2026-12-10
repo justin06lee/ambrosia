@@ -40,6 +40,11 @@ var glyphs = {
     recents: { stroke: circle(12, 12, 8.6) + "M12 7.2V12l3.2 2", width: 1.6 },
     // Four corners and a dot: what was on the screen.
     screenshots: { stroke: "M4 8.5V7a3 3 0 0 1 3-3h1.5M15.5 4H17a3 3 0 0 1 3 3v1.5M20 15.5V17a3 3 0 0 1-3 3h-1.5M8.5 20H7a3 3 0 0 1-3-3v-1.5" + circle(12, 12, 3), width: 1.6 },
+    // A film camera: its body, and the lens's cone at its side.
+    video: { stroke: rect(3, 6.8, 12.4, 10.4, 2.6) + "M15.4 10.6l4.3-2.5a.6.6 0 0 1 .9.5v6.8a.6.6 0 0 1-.9.5l-4.3-2.5", width: 1.6 },
+    // A loudspeaker, sounding and silent.
+    speaker: { fill: "M4 9.6h2.9l3.9-3.3a.6.6 0 0 1 1 .5v10.4a.6.6 0 0 1-1 .5l-3.9-3.3H4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6z", stroke: "M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.9a7.3 7.3 0 0 1 0 10.2", width: 1.7 },
+    speakerOff: { fill: "M4 9.6h2.9l3.9-3.3a.6.6 0 0 1 1 .5v10.4a.6.6 0 0 1-1 .5l-3.9-3.3H4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6z", stroke: "M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8", width: 1.7 },
     // An eye with a line through it.
     hidden: { stroke: "M3.2 12s3.2-5.6 8.8-5.6S20.8 12 20.8 12s-3.2 5.6-8.8 5.6S3.2 12 3.2 12z" + circle(12, 12, 2.5) + "M5 19L19 5", width: 1.6 },
     // Two leaves, one behind the other.
