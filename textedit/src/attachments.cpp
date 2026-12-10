@@ -522,6 +522,8 @@ void Editor::put(const QStringList &ids, const QStringList &names)
 
 int Editor::attach(const QStringList &files)
 {
+    if (m_readOnly)
+        return {};
     QStringList ids, names;
     for (const QString &file : files) {
         const QString path = file.startsWith(QLatin1String("file:")) ? QUrl(file).toLocalFile() : file;
@@ -591,6 +593,8 @@ bool Editor::copy() const
 
 bool Editor::paste()
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     const QMimeData *data = QGuiApplication::clipboard()->mimeData();
     if (!document || !data)

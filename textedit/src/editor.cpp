@@ -970,31 +970,43 @@ void Editor::changeBlocks(const std::function<void(QTextBlockFormat &)> &change)
 
 void Editor::setBold(bool on)
 {
+    if (m_readOnly)
+        return;
     changeChars([on](QTextCharFormat &format) { format.setFontWeight(on ? QFont::Bold : QFont::Normal); });
 }
 
 void Editor::setItalic(bool on)
 {
+    if (m_readOnly)
+        return;
     changeChars([on](QTextCharFormat &format) { format.setFontItalic(on); });
 }
 
 void Editor::setUnderline(bool on)
 {
+    if (m_readOnly)
+        return;
     changeChars([on](QTextCharFormat &format) { format.setFontUnderline(on); });
 }
 
 void Editor::setStrike(bool on)
 {
+    if (m_readOnly)
+        return;
     changeChars([on](QTextCharFormat &format) { format.setFontStrikeOut(on); });
 }
 
 void Editor::setFamily(const QString &family)
 {
+    if (m_readOnly)
+        return;
     changeChars([&family](QTextCharFormat &format) { format.setFontFamilies({family}); });
 }
 
 void Editor::setStyle(int weight, bool italic)
 {
+    if (m_readOnly)
+        return;
     changeChars([weight, italic](QTextCharFormat &format) {
         format.setFontWeight(weight);
         format.setFontItalic(italic);
@@ -1003,6 +1015,8 @@ void Editor::setStyle(int weight, bool italic)
 
 void Editor::setSize(qreal size)
 {
+    if (m_readOnly)
+        return;
     if (size < 1 || size > 2000)
         return;
     changeChars([size](QTextCharFormat &format) { format.setFontPointSize(size); });
@@ -1010,6 +1024,8 @@ void Editor::setSize(qreal size)
 
 void Editor::bigger(qreal by)
 {
+    if (m_readOnly)
+        return;
     const QTextDocument *document = text_();
     if (!document)
         return;
@@ -1018,6 +1034,8 @@ void Editor::bigger(qreal by)
 
 void Editor::setColor(const QString &name)
 {
+    if (m_readOnly)
+        return;
     const QColor color = shown(name.isEmpty() ? QColor() : QColor(name));
     changeChars([&color](QTextCharFormat &format) {
         if (color.isValid())
@@ -1029,6 +1047,8 @@ void Editor::setColor(const QString &name)
 
 void Editor::setHighlight(const QString &name)
 {
+    if (m_readOnly)
+        return;
     const QColor color = shown(name.isEmpty() ? QColor() : QColor(name));
     changeChars([&color](QTextCharFormat &format) {
         if (color.isValid())
@@ -1040,11 +1060,15 @@ void Editor::setHighlight(const QString &name)
 
 void Editor::setAlignment(const QString &alignment)
 {
+    if (m_readOnly)
+        return;
     changeBlocks([&alignment](QTextBlockFormat &format) { format.setAlignment(alignmentOf(alignment)); });
 }
 
 void Editor::setSpacing(qreal spacing)
 {
+    if (m_readOnly)
+        return;
     if (spacing < 0.5 || spacing > 10)
         return;
     changeBlocks([spacing](QTextBlockFormat &format) { setLineHeight(format, spacing); });
@@ -1052,6 +1076,8 @@ void Editor::setSpacing(qreal spacing)
 
 void Editor::setIndents(qreal left, qreal first, qreal right)
 {
+    if (m_readOnly)
+        return;
     changeBlocks([=](QTextBlockFormat &format) {
         format.setLeftMargin(qMax(0.0, left));
         format.setTextIndent(qMax(-qMax(0.0, left), first));
@@ -1061,6 +1087,8 @@ void Editor::setIndents(qreal left, qreal first, qreal right)
 
 void Editor::setTabs(const QVariantList &tabs)
 {
+    if (m_readOnly)
+        return;
     QVariantList sorted = tabs;
     std::sort(sorted.begin(), sorted.end(), [](const QVariant &a, const QVariant &b) { return a.toDouble() < b.toDouble(); });
     changeBlocks([&sorted](QTextBlockFormat &format) { format.setTabPositions(tabsOf(sorted)); });
@@ -1070,6 +1098,8 @@ void Editor::setTabs(const QVariantList &tabs)
 // Default (0), which takes any raising away too, as AppKit's does.
 void Editor::script(int by)
 {
+    if (m_readOnly)
+        return;
     changeChars([by](QTextCharFormat &format) {
         format.clearProperty(QTextFormat::TextVerticalAlignment);
         if (by == 0) {
@@ -1087,6 +1117,8 @@ void Editor::script(int by)
 // letter is left as it was, as AppKit leaves it.
 void Editor::kern(const QString &how)
 {
+    if (m_readOnly)
+        return;
     const QTextDocument *document = text_();
     if (!document)
         return;
@@ -1113,6 +1145,8 @@ void Editor::kern(const QString &how)
 // Format ▸ Font ▸ Ligatures: "default", "none" or "all".
 void Editor::ligatures(const QString &how)
 {
+    if (m_readOnly)
+        return;
     changeChars([&how](QTextCharFormat &format) {
         if (how == QLatin1String("default"))
             format.clearProperty(Type::Ligature);
@@ -1150,6 +1184,8 @@ void Editor::copyStyle()
 
 void Editor::pasteStyle()
 {
+    if (m_readOnly)
+        return;
     if (!styleCopied)
         return;
     QTextCharFormat style = copiedStyle;
@@ -1176,6 +1212,8 @@ void Editor::copyRuler()
 
 void Editor::pasteRuler()
 {
+    if (m_readOnly)
+        return;
     if (!rulerCopied)
         return;
     changeBlocks([](QTextBlockFormat &format) {
@@ -1193,6 +1231,8 @@ void Editor::pasteRuler()
 // break as a character; here it is the paragraph after it).
 void Editor::insertBreak(const QString &kind)
 {
+    if (m_readOnly)
+        return;
     QTextDocument *document = text_();
     if (!document)
         return;
@@ -1237,6 +1277,8 @@ QString Editor::direction() const
 
 void Editor::setDirection(const QString &direction)
 {
+    if (m_readOnly)
+        return;
     changeBlocks([&direction](QTextBlockFormat &format) {
         const bool was = format.layoutDirection() == Qt::RightToLeft, rtl = direction == QLatin1String("rtl");
         if (direction.isEmpty())
@@ -1273,6 +1315,8 @@ QString Editor::textDirection() const
 
 QVariantMap Editor::setTextDirection(const QString &direction)
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     if (!document || m_start == m_end)
         return {};
@@ -1346,6 +1390,8 @@ QVariantMap Editor::lineRange(const QString &said) const
 
 void Editor::setList(const QString &marker)
 {
+    if (m_readOnly)
+        return;
     QTextDocument *document = text_();
     if (!document)
         return;
@@ -1386,6 +1432,8 @@ void Editor::setList(const QString &marker)
 
 bool Editor::returnInList()
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     if (!document || m_start != m_end)
         return false;
@@ -1406,6 +1454,8 @@ bool Editor::returnInList()
 
 bool Editor::indentList(int by)
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     if (!document)
         return false;
@@ -1500,6 +1550,8 @@ QVariantMap Editor::linkHere() const
 
 void Editor::setLink(int start, int end, const QString &link)
 {
+    if (m_readOnly)
+        return;
     QTextDocument *document = text_();
     if (!document)
         return;
@@ -1907,6 +1959,8 @@ int Editor::count(const QString &what) const
 
 void Editor::replace(int start, int end, const QString &with)
 {
+    if (m_readOnly)
+        return;
     QTextDocument *document = text_();
     if (!document)
         return;
@@ -1918,6 +1972,8 @@ void Editor::replace(int start, int end, const QString &with)
 
 int Editor::replaceAll(const QString &what, const QString &with)
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     if (!document || what.isEmpty())
         return 0;

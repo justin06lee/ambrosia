@@ -64,6 +64,10 @@ class Editor : public QObject, public QTextObjectInterface
     // text white, a pale highlight a deep one under it). The document here
     // holds the colors as shown; the model, and so the file, the true ones.
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
+    // Format ▸ Prevent Editing: nothing here changes the document while it
+    // is on (the TextEdit itself takes no typing then; this is for what
+    // goes round it: the menus, the panels, the keys).
+    Q_PROPERTY(bool readOnly MEMBER m_readOnly NOTIFY readOnlyChanged)
     Q_PROPERTY(bool empty READ empty NOTIFY formatChanged)
     // The characters' format at the cursor, or where the selection begins.
     Q_PROPERTY(bool bold READ bold NOTIFY formatChanged)
@@ -303,6 +307,7 @@ Q_SIGNALS:
     void selectionChanged();
     void modifiedChanged();
     void darkChanged();
+    void readOnlyChanged();
     void formatChanged();
     void pagesChanged();
     void pasteableChanged();
@@ -367,6 +372,7 @@ private:
     bool m_settling = false;
     bool m_loading = false;
     bool m_dark = false;
+    bool m_readOnly = false;
     qreal m_pageHeight = 0;
     qreal m_pageTop = 0;
     qreal m_pageBottom = 0;

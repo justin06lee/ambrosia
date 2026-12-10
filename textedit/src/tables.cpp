@@ -561,6 +561,8 @@ QVariantMap Editor::table() const
 // it where it would end it.
 QVariantMap Editor::insertTable()
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     if (!document || at(document, m_cursor) || at(document, m_start) || at(document, m_end))
         return {};
@@ -627,6 +629,8 @@ QVariantMap Editor::insertTable()
 // cells' paragraphs staying as the text's.
 QVariantMap Editor::setTableSize(int rows, int columns)
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     const Chosen found = chosen();
     if (!document || !found.table)
@@ -708,6 +712,8 @@ QVariantMap Editor::setTableSize(int rows, int columns)
 
 QVariantMap Editor::mergeCells()
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     const Chosen found = chosen();
     if (!document || !found.table || cellsOf(found.table, found.row, found.column, found.rows, found.columns).size() < 2)
@@ -740,6 +746,8 @@ QVariantMap Editor::mergeCells()
 
 QVariantMap Editor::splitCells()
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     const Chosen found = chosen();
     if (!document || !found.table)
@@ -792,6 +800,8 @@ void Editor::changeCells(const std::function<void(QTextCharFormat &)> &change)
 // Alignment is the cells', not one paragraph's).
 void Editor::setCellAlignment(const QString &across)
 {
+    if (m_readOnly)
+        return;
     QTextDocument *document = text_();
     const Chosen found = chosen();
     if (!document || !found.table)
@@ -814,12 +824,16 @@ void Editor::setCellAlignment(const QString &across)
 
 void Editor::setCellUpright(const QString &upright)
 {
+    if (m_readOnly)
+        return;
     const int to = uprightOf(upright);
     changeCells([to](QTextCharFormat &format) { format.setProperty(Valign, to); });
 }
 
 void Editor::setCellBorder(qreal width)
 {
+    if (m_readOnly)
+        return;
     width = qBound(0.0, width, 100.0);
     // (All four sides, as the panel's on a Mac sets them.)
     changeCells([width](QTextCharFormat &format) {
@@ -830,6 +844,8 @@ void Editor::setCellBorder(qreal width)
 
 void Editor::setCellBorderColor(const QString &name)
 {
+    if (m_readOnly)
+        return;
     const QColor color(name);
     if (!color.isValid())
         return;
@@ -849,6 +865,8 @@ void Editor::setCellBorderColor(const QString &name)
 
 void Editor::setCellFill(const QString &name)
 {
+    if (m_readOnly)
+        return;
     const QColor color = name.isEmpty() ? QColor() : QColor(name);
     changeCells([&color](QTextCharFormat &format) {
         if (color.isValid())
@@ -864,6 +882,8 @@ void Editor::setCellFill(const QString &name)
 // the key is someone else's.
 QVariantMap Editor::tableKey(const QString &key)
 {
+    if (m_readOnly)
+        return {};
     QTextDocument *document = text_();
     const Chosen found = chosen();
     if (!document || !found.table)
@@ -891,6 +911,8 @@ QVariantMap Editor::tableKey(const QString &key)
 // the drag goes on, and is one step to undo with what it did before.
 void Editor::setColumnWidth(int tableAt, int column, qreal width, bool more)
 {
+    if (m_readOnly)
+        return;
     QTextDocument *document = text_();
     QTextTable *table = at(document, tableAt);
     if (!table || column < 0 || column >= table->columns())
