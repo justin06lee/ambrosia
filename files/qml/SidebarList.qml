@@ -211,12 +211,12 @@ Flickable {
                             enabled: row.takesDrops
                             keys: ["text/uri-list"]
                             onEntered: (drag) => {
-                                drag.accept(Qt.MoveAction);
+                                drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
                                 // A folder springs open; the Trash doesn't.
                                 list.finder.springOver(row.place.startsWith("trash:") ? "" : row.modelData.url);
                             }
                             onExited: list.finder.springLeft()
-                            onDropped: (drop) => drop.accept(list.finder.dropOn(drop.urls, row.modelData.url))
+                            onDropped: (drop) => drop.accept(list.finder.dropOn(drop.urls, row.modelData.url, drop.supportedActions))
                         }
                     }
                 }

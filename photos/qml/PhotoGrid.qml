@@ -10,8 +10,12 @@ import "photos.mjs" as Logic
 // says, from under the bar to the bottom; it opens at its end, where the
 // newest are, as a Mac's. A click chooses one (with Command one more,
 // with Shift all from the last), two open it large, the other button
-// brings its menu. A chosen picture wears a ring in the accent, a
-// favorite a small heart. After the last, how many there are.
+// brings its menu. A press on a picture that is dragged takes the chosen
+// out of the window (to Files, another app, an album's row); one on the
+// ground between them draws a rectangle that chooses what it crosses,
+// the pictures moving under it at the top and the foot. A chosen picture
+// wears a ring in the accent, a favorite a small heart. After the last,
+// how many there are.
 Item {
     id: pane
 
@@ -22,26 +26,35 @@ Item {
     // The thumbnails asked for: no smaller than a cell's pixels.
     readonly property int pixels: Math.ceil(lay.size * Screen.devicePixelRatio)
     readonly property int tier: Logic.tier(pixels)
+    // How far down the pictures the view's top edge is (under the first
+    // line's top: 0). Not the grid's own contentY: that is measured from
+    // wherever it last laid its cells out (originY), which is not the
+    // first line once the cells have been laid out again (more or fewer
+    // across); taken for the same, a click chose another picture.
+    readonly property real scrolled: grid.contentY - grid.originY
+    readonly property real least: -grid.topMargin
+    readonly property real most: Math.max(least, grid.contentHeight + grid.bottomMargin - grid.height)
+    function scrollTo(to) {
+        grid.contentY = Math.max(least, Math.min(most, to)) + grid.originY;
+    }
     // The first and last picture in view under the bar.
-    readonly property int firstRow: Math.max(0, Math.min(grid.count - 1, Math.floor(Math.max(0, grid.contentY + Look.toolbar) / lay.cell) * columns))
-    readonly property int lastRow: Math.max(0, Math.min(grid.count - 1, (Math.floor(Math.max(0, grid.contentY + grid.height - 1) / lay.cell) + 1) * columns - 1))
+    readonly property int firstRow: Math.max(0, Math.min(grid.count - 1, Math.floor(Math.max(0, scrolled + Look.toolbar) / lay.cell) * columns))
+    readonly property int lastRow: Math.max(0, Math.min(grid.count - 1, (Math.floor(Math.max(0, scrolled + grid.height - 1) / lay.cell) + 1) * columns - 1))
 
     // Brings a picture into view, if it is not.
     function reveal(row) {
         if (row < 0 || row >= grid.count)
             return;
         const top = Math.floor(row / columns) * lay.cell;
-        if (top < grid.contentY + Look.toolbar + 4)
-            grid.contentY = top - Look.toolbar - 4;
-        else if (top + lay.cell > grid.contentY + grid.height)
-            grid.contentY = Math.min(top + lay.cell - grid.height + Look.gap, Math.max(-grid.topMargin, grid.contentHeight + grid.bottomMargin - grid.height));
+        if (top < scrolled + Look.toolbar + 4)
+            scrollTo(top - Look.toolbar - 4);
+        else if (top + lay.cell > scrolled + grid.height)
+            scrollTo(top + lay.cell - grid.height + Look.gap);
     }
     // Puts a picture's row first under the bar.
     function toTop(row) {
         grid.positionViewAtIndex(Math.max(0, Math.min(grid.count - 1, row)), GridView.Beginning);
-        grid.contentY -= Look.toolbar + 4;
-        if (grid.contentY < -grid.topMargin)
-            grid.contentY = -grid.topMargin;
+        scrollTo(scrolled - Look.toolbar - 4);
     }
     function toEnd() {
         grid.positionViewAtEnd();
@@ -173,13 +186,79 @@ Item {
         }
     }
 
-    // The clicks, over all of it but the scroll bar's strip.
+    // The rectangle a drag from the ground draws: its corners among the
+    // pictures (measured from the first one's corner).
+    property bool banding: false
+    property point bandFrom
+    property point bandTo
+    Rectangle {
+        visible: pane.banding
+        x: grid.x + Math.min(pane.bandFrom.x, pane.bandTo.x)
+        y: Math.min(pane.bandFrom.y, pane.bandTo.y) - pane.scrolled
+        width: Math.abs(pane.bandTo.x - pane.bandFrom.x)
+        height: Math.abs(pane.bandTo.y - pane.bandFrom.y)
+        color: Look.band
+        border.width: 1
+        border.color: Look.bandRim
+    }
+    // Held at the top or the foot, the pictures move under it.
+    Timer {
+        interval: 16
+        repeat: true
+        running: pane.banding && (hits.last.y < Look.toolbar + 24 || hits.last.y > pane.height - 24)
+        onTriggered: {
+            const past = hits.last.y < Look.toolbar + 24 ? hits.last.y - (Look.toolbar + 24) : hits.last.y - (pane.height - 24);
+            const was = pane.scrolled;
+            pane.scrollTo(was + Math.max(-48, Math.min(48, past)) * 0.5);
+            if (pane.scrolled !== was)
+                hits.stretch();
+        }
+    }
+
+    // The clicks and drags, over all of it but the scroll bar's strip.
     MouseArea {
+        id: hits
         width: parent.width - 12
         height: parent.height
         acceptedButtons: Qt.LeftButton | Qt.RightButton
+        // The press: the picture under it (-1: the ground), where it was,
+        // the keys held with it, whether the pointer has moved off since.
+        // `narrow`: the picture was one of several chosen, so the choice
+        // becomes it alone only when it is let go where it was (dragged,
+        // the others go with it). `before`: what was chosen when a
+        // rectangle was begun; `last`: where the pointer is.
+        property int row: -1
+        property point from
+        property int held: 0
+        property bool moved: false
+        property bool narrow: false
+        property var before: ({})
+        property point last
+        function among(x, y) {
+            return Qt.point(x - grid.x, y + pane.scrolled);
+        }
+        function stretch() {
+            pane.bandTo = among(last.x, last.y);
+            const crossed = [];
+            for (const run of Logic.banded(pane.bandFrom.x, pane.bandFrom.y, pane.bandTo.x, pane.bandTo.y, pane.columns, pane.lay.cell, pane.lay.size, grid.count)) {
+                for (const path of pane.shelf.paths(run[0], run[1]))
+                    crossed.push(path);
+            }
+            const choice = Logic.bandChoice(before, crossed, held & (Qt.ControlModifier | Qt.MetaModifier) ? "toggle" : held & Qt.ShiftModifier ? "add" : "only");
+            pane.window.pickSet(choice.picked, choice.count);
+        }
+        function letGo() {
+            if (pane.banding) {
+                pane.banding = false;
+                // (The keys move on from the first of them.)
+                pane.window.settle();
+            }
+            pane.window.dragWanted = false;
+            narrow = false;
+            row = -1;
+        }
         function rowAt(mouse) {
-            const x = mouse.x - grid.x, y = mouse.y + grid.contentY;
+            const x = mouse.x - grid.x, y = mouse.y + pane.scrolled;
             if (x < 0 || x >= grid.width || y < 0)
                 return -1;
             // (Not in the hair between two.)
@@ -198,8 +277,46 @@ Item {
                     pane.window.clearPicked();
                 return;
             }
-            pane.window.click(row, mouse.modifiers);
+            hits.row = row;
+            from = Qt.point(mouse.x, mouse.y);
+            last = from;
+            held = mouse.modifiers;
+            moved = false;
+            const adding = (held & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)) !== 0;
+            narrow = row >= 0 && !adding && pane.window.pickedCount > 1 && pane.window.isPicked(pane.shelf.pathAt(row));
+            // (On the ground with Command or Shift held, what is chosen
+            // stays: a rectangle adds to it.)
+            if (narrow || (row < 0 && adding))
+                pane.window.takeKeys();
+            else
+                pane.window.click(row, mouse.modifiers);
         }
+        onPositionChanged: (mouse) => {
+            if (!(pressedButtons & Qt.LeftButton))
+                return;
+            last = Qt.point(mouse.x, mouse.y);
+            if (!moved) {
+                if (Math.abs(mouse.x - from.x) < 5 && Math.abs(mouse.y - from.y) < 5)
+                    return;
+                moved = true;
+                if (row >= 0) {
+                    narrow = false;
+                    pane.window.startDrag(row);
+                    return;
+                }
+                before = Object.assign({}, pane.window.picked);
+                pane.bandFrom = among(from.x, from.y);
+                pane.banding = true;
+            }
+            if (pane.banding)
+                stretch();
+        }
+        onReleased: (mouse) => {
+            if (mouse.button === Qt.LeftButton && narrow && !moved)
+                pane.window.click(row, Qt.NoModifier);
+            letGo();
+        }
+        onCanceled: letGo()
         onDoubleClicked: (mouse) => {
             const row = rowAt(mouse);
             if (mouse.button === Qt.LeftButton && row >= 0 && !(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)))

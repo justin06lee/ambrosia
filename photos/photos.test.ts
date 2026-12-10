@@ -100,3 +100,44 @@ test("the zoom slider multiplies along its length", () => {
   expect(Logic.placeOf(1, 1)).toBe(0);
   expect(Logic.placeOf(100, 8)).toBe(1);
 });
+
+test("a dragged rectangle chooses the pictures it crosses", () => {
+  // Ten pictures, four across; cells of 102 holding pictures of 100.
+  const band = (x0: number, y0: number, x1: number, y1: number) => Logic.banded(x0, y0, x1, y1, 4, 102, 100, 10);
+  // Inside the first picture.
+  expect(band(10, 10, 20, 20)).toEqual([[0, 0]]);
+  // In the hair between the first two: neither.
+  expect(band(100.5, 10, 101.5, 20)).toEqual([]);
+  // From the first picture's last pixel into the second.
+  expect(band(99, 10, 102, 20)).toEqual([[0, 1]]);
+  // Dragged up and leftwards: the same as down and rightwards.
+  expect(band(250, 150, 50, 50)).toEqual([[0, 2], [4, 6]]);
+  // The last line holds two: a run stops at the last picture.
+  expect(band(0, 210, 500, 300)).toEqual([[8, 9]]);
+  // Past the last picture in its line: nothing there.
+  expect(band(220, 210, 400, 300)).toEqual([]);
+  // From before the first picture and above the first line.
+  expect(band(-40, -60, 5, 5)).toEqual([[0, 0]]);
+  // Wholly outside.
+  expect(band(-40, 0, -5, 50)).toEqual([]);
+  expect(band(0, 400, 50, 500)).toEqual([]);
+});
+
+test("a rectangle adds to the choice with Shift and turns it over with Command", () => {
+  const before = { a: true, b: true };
+  expect(Logic.bandChoice(before, ["b", "c"], "only")).toEqual({ picked: { b: true, c: true }, count: 2 });
+  expect(Logic.bandChoice(before, ["b", "c"], "add")).toEqual({ picked: { a: true, b: true, c: true }, count: 3 });
+  expect(Logic.bandChoice(before, ["b", "c"], "toggle")).toEqual({ picked: { a: true, c: true }, count: 2 });
+  expect(Logic.bandChoice(before, [], "toggle")).toEqual({ picked: { a: true, b: true }, count: 2 });
+  expect(Logic.bandChoice({}, [], "only")).toEqual({ picked: {}, count: 0 });
+  // What was chosen before is left as it was.
+  expect(before).toEqual({ a: true, b: true });
+});
+
+test("a slideshow goes round", () => {
+  expect(Logic.slideAfter(0, 1, 3)).toBe(1);
+  expect(Logic.slideAfter(2, 1, 3)).toBe(0);
+  expect(Logic.slideAfter(0, -1, 3)).toBe(2);
+  expect(Logic.slideAfter(0, 1, 1)).toBe(0);
+  expect(Logic.slideAfter(0, 1, 0)).toBe(-1);
+});

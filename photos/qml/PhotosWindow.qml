@@ -191,6 +191,12 @@ Window {
     function isPicked(path) {
         return picked[path] === true;
     }
+    // A rectangle dragged over the pictures: what it has chosen so far.
+    function pickSet(next, count) {
+        picked = next;
+        pickedCount = count;
+        ++pickRevision;
+    }
     // The chosen, in the order they lie in.
     function pickedPaths() {
         return Object.keys(picked).map(path => ({ path: path, row: shelf.rowOf(path) })).filter(each => each.row >= 0)
@@ -426,6 +432,86 @@ Window {
     function showInfo() {
         info.visible ? info.close() : info.show();
     }
+    // Play Slideshow: the chosen pictures when there are several, else
+    // all of the row shown, from the one open or chosen (none: the first
+    // in view).
+    readonly property bool canPlay: !cards && shelf.count > 0
+    function playSlideshow() {
+        if (!canPlay || slideshow.visible)
+            return;
+        const chosen = viewing ? [] : pickedPaths();
+        if (chosen.length > 1)
+            slideshow.play(chosen, 0);
+        else
+            slideshow.play(null, viewing ? showing : cursor >= 0 ? cursor : grid.firstRow);
+    }
+
+    // Pictures dragged out of the window: the chosen (the one the drag
+    // began on with them), as their files' addresses, for whatever takes
+    // them: Files copies them where they are let go, an album's row here
+    // takes them in (Sidebar.qml). Offered as copies only: nothing that
+    // takes them may move a picture away. What goes with the pointer is
+    // Carried.qml, drawn to a picture first; a press let go before that
+    // is no drag.
+    property bool dragging: false
+    property bool dragWanted: false
+    property var dragPaths: []
+    property var dragPicture: null
+    function startDrag(row) {
+        const path = shelf.pathAt(row);
+        if (dragging || path === "")
+            return;
+        if (!isPicked(path))
+            pickOnly(row);
+        dragPaths = pickedPaths();
+        carried.front = shelf.get(row);
+        carried.under = dragPaths.filter(other => other !== path).slice(0, 2).map(other => shelf.get(shelf.rowOf(other)).key ?? "");
+        carried.count = dragPaths.length;
+        dragWanted = true;
+        dragSoon.tries = 0;
+        dragSoon.restart();
+    }
+    Timer {
+        id: dragSoon
+        // (Until the picture on top is read: at once from the grid, where
+        // it is shown already; not for ever.)
+        property int tries: 0
+        interval: 40
+        onTriggered: {
+            if (!win.dragWanted)
+                return;
+            if (!carried.ready && ++tries < 12)
+                return restart();
+            carried.grabToImage((result) => {
+                if (!win.dragWanted || win.dragging)
+                    return;
+                win.dragPicture = result;
+                dragItem.Drag.imageSource = result.url;
+                win.dragging = true;
+                dragItem.Drag.active = true;
+            });
+        }
+    }
+    Item {
+        id: dragItem
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.CopyAction
+        Drag.proposedAction: Qt.CopyAction
+        Drag.mimeData: ({ "text/uri-list": Library.addresses(win.dragPaths).join("\r\n") })
+        Drag.hotSpot.x: carried.width / 2
+        Drag.hotSpot.y: carried.height / 2
+        Drag.onDragFinished: {
+            win.dragging = false;
+            win.dragWanted = false;
+            win.dragPicture = null;
+        }
+    }
+    // Dropped on an album's row.
+    function dropOnAlbum(id) {
+        if (dragPaths.length > 0)
+            Library.addToAlbum(id, dragPaths);
+    }
+
     function menuAt(row) {
         if (row >= 0 && !isPicked(shelf.pathAt(row)))
             pickOnly(row);
@@ -600,12 +686,31 @@ Window {
         id: info
         window: win
     }
+    Slideshow {
+        id: slideshow
+        shelf: shelf
+        onEnded: {
+            win.requestActivate();
+            win.takeKeys();
+        }
+    }
 
     Item {
         id: frame
         anchors.fill: parent
 
         Shortcuts { window: win }
+
+        // What a drag carries, behind everything (the sidebar and the
+        // pictures' ground cover it): only the grab sees it.
+        Carried {
+            id: carried
+            x: 64
+            y: 96
+            z: -1
+            tier: grid.tier
+            pixels: grid.pixels
+        }
 
         // The keys with no field: the arrows move the choice (with Shift
         // it grows), Space and Return open the chosen picture large and
@@ -766,9 +871,12 @@ Window {
             }
         }
 
-        // Pictures dropped on the window are imported.
+        // Pictures dropped on the window are imported (not its own, being
+        // dragged out: those are in the library, and fall through to the
+        // albums' rows).
         DropArea {
             anchors.fill: parent
+            enabled: !win.dragging
             onDropped: (drop) => {
                 if (drop.hasUrls) {
                     win.bringIn(drop.urls);

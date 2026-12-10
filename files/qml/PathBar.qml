@@ -89,11 +89,11 @@ Item {
                         enabled: crumb.modelData.url.toString().startsWith("file:///") && crumb.modelData.url.toString() !== "file:///"
                         keys: ["text/uri-list"]
                         onEntered: (drag) => {
-                            drag.accept(Qt.MoveAction);
+                            drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
                             bar.finder.springOver(crumb.modelData.url);
                         }
                         onExited: bar.finder.springLeft()
-                        onDropped: (drop) => drop.accept(bar.finder.dropOn(drop.urls, Qt.url(crumb.modelData.url)))
+                        onDropped: (drop) => drop.accept(bar.finder.dropOn(drop.urls, Qt.url(crumb.modelData.url), drop.supportedActions))
                     }
                 }
             }

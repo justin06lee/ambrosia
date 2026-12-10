@@ -51,6 +51,7 @@ Platform.MenuBar {
             enabled: bar.some > 0
             onTriggered: bar.photos.act("export", bar.photos.exportPicked)
         }
+        Platform.MenuItem { text: "Play Slideshow"; enabled: bar.photos.canPlay; onTriggered: bar.photos.playSlideshow() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
         Platform.MenuSeparator {}

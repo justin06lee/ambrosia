@@ -1977,8 +1977,40 @@ package repo below), and they carry `shell/` and `session/` as they are.
     bindings read `pickRevision`); deeds go to `targets()` (the open
     picture, else the chosen). Close closes the Info panel when it is
     in front (`closeFront`: the panel carries the window's menus).
-    The tile is `iris` in `design/icons.ts`. Not done: videos,
-    editing, drag out, slideshow, Share, clearing stale thumbnails.
+    The tile is `iris` in `design/icons.ts`. **A grid's rows are
+    measured from its `originY`** (`PhotoGrid.scrolled`, `scrollTo`):
+    a GridView's contentY starts wherever it last laid its cells out,
+    which is not the first line after a zoom; taken for the same, a
+    click chose another picture (round 135's mistake, put right in
+    136). Round 136: **a press in the grid** chooses at once, except
+    on a picture chosen among others (`narrow`: only when let go, so
+    the others can be dragged with it); moved from a picture it is a
+    drag (`PhotosWindow.startDrag`: `Carried.qml`, behind everything
+    in the window, is drawn to a picture by `grabToImage` once its
+    top leaf is read, then `Drag.active` on `dragItem`, an Automatic
+    drag of `text/uri-list` offered as `Qt.CopyAction` only; the
+    press let go first is no drag: `dragWanted`); moved from the
+    ground it is a rectangle (`photos.mjs` `banded` gives runs of
+    rows, `bandChoice` the choice: only, add with ⇧, toggle with ⌘).
+    While its own pictures are dragged (`dragging`) the window's
+    import DropArea is off and the albums' rows take the drop
+    (`dropOnAlbum`). **Whatever takes a drag must go by what it
+    offers**: Files' `dropOn(urls, dir, offered)` copies what offers
+    no move and its panes accept with the action offered; the Dock's
+    Trash refuses it; the desktop asks `proposedAction`. **The
+    slideshow** (`Slideshow.qml`) is a window of its own, full
+    screen: two Image leaves, the hidden one reading the next slide
+    (`prepare`), coming on when its turn has come and it is read
+    (`arrive`; one that can't be read is passed over), `cross` the
+    dissolve, each leaf its own drift; it ends when it is no longer
+    the active window. `App.stayAwake` holds an
+    org.freedesktop.ScreenSaver inhibition (KWin's; PowerDevil lists
+    it). **Stale thumbnails**: `Library::sweep` after a walk that
+    found changes and once a session removes every kept thumbnail
+    whose name (`Thumbs::nameOf`: sha1 of the path, the file's time)
+    is no present picture's. A dev build's QML errors are in the
+    journal, not its log. Not done: videos, editing, Share, an order
+    within an album.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

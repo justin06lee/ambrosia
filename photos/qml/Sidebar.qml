@@ -7,9 +7,9 @@ import Photos
 // The sidebar, down the window's left side: the library and what is
 // picked out of it (the favorites, what came lately, what was on the
 // screen, the hidden: each only while it holds something), the albums
-// (two clicks change a name in place), and the folders the pictures lie
-// in. A row's glyph is in the accent; the chosen row lies on a rounded
-// fill.
+// (two clicks change a name in place; pictures dragged from the grid and
+// let go on one are put in it), and the folders the pictures lie in. A
+// row's glyph is in the accent; the chosen row lies on a rounded fill.
 Rectangle {
     id: sidebar
 
@@ -106,6 +106,29 @@ Rectangle {
                         height: parent.height - 2
                         radius: 8
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
+                    }
+                    // Pictures dragged over an album: a ring says it takes
+                    // them.
+                    Rectangle {
+                        visible: drops.containsDrag
+                        x: Look.listInset
+                        y: 1
+                        width: parent.width - 2 * Look.listInset
+                        height: parent.height - 2
+                        radius: 8
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                    }
+                    DropArea {
+                        id: drops
+                        anchors.fill: parent
+                        enabled: sidebar.window.dragging && !row.head && row.modelData.album !== undefined
+                        onEntered: (drag) => drag.accept(Qt.CopyAction)
+                        onDropped: (drop) => {
+                            sidebar.window.dropOnAlbum(row.modelData.album);
+                            drop.accept(Qt.CopyAction);
+                        }
                     }
                     MouseArea {
                         anchors.fill: parent

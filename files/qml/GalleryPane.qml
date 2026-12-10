@@ -172,7 +172,7 @@ FocusScope {
         function over(drag) {
             const at = drag.y >= strip.y ? strip.indexAt(drag.x + strip.contentX, drag.y - strip.y + strip.contentY) : -1;
             cell = at >= 0 && pane.model.isDirAt(at) && !(pane.finder.dragging && pane.finder.selected[at]) ? at : -1;
-            drag.accept(Qt.MoveAction);
+            drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
         }
         onEntered: (drag) => over(drag)
         onPositionChanged: (drag) => over(drag)
@@ -180,7 +180,7 @@ FocusScope {
         onDropped: (drop) => {
             const at = cell;
             cell = -1;
-            drop.accept(pane.finder.dropOn(drop.urls, at >= 0 ? pane.model.urlAt(at) : pane.finder.url));
+            drop.accept(pane.finder.dropOn(drop.urls, at >= 0 ? pane.model.urlAt(at) : pane.finder.url, drop.supportedActions));
         }
     }
     Rectangle {

@@ -59,6 +59,9 @@ public:
     // Show a file in its folder, or a folder, in Files
     // (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
+    // While a slideshow plays, the screen neither dims nor locks
+    // (org.freedesktop.ScreenSaver, as a film's player asks).
+    Q_INVOKABLE void stayAwake(bool on);
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and import its files.
@@ -73,4 +76,7 @@ private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    bool m_awake = false;
+    // What the screen saver gave to take the asking back by (0: not yet).
+    uint m_awakeCookie = 0;
 };

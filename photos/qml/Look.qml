@@ -105,6 +105,9 @@ QtObject {
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
     readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
     readonly property color red: dark ? "#ff4245" : "#ff3b30"
+    // The rectangle a drag over the pictures draws.
+    readonly property color band: dark ? "#30ffffff" : "#24000000"
+    readonly property color bandRim: dark ? "#8cffffff" : "#66000000"
 
     // The Info window: a card's ground, a well in it, its lines.
     readonly property color cardFill: dark ? "#2f2d2c" : "#f6f6f6"

@@ -297,7 +297,7 @@ Item {
                 forward.stop();
                 const to = over;
                 over = -1;
-                drop.accept(to >= 0 ? bar.finder.dropOn(drop.urls, bar.finder.tabUrl(to)) : Qt.IgnoreAction);
+                drop.accept(to >= 0 ? bar.finder.dropOn(drop.urls, bar.finder.tabUrl(to), drop.supportedActions) : Qt.IgnoreAction);
             }
         }
         Timer {

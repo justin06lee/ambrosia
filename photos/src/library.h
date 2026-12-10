@@ -100,6 +100,9 @@ public:
     Q_INVOKABLE int rotate(const QStringList &paths, bool left);
     // The files themselves on the clipboard (and one alone as a picture).
     Q_INVOKABLE void copy(const QStringList &paths);
+    // The files' addresses (file://…): what a drag out of the window
+    // carries.
+    Q_INVOKABLE QStringList addresses(const QStringList &paths) const;
     // Import: copies of these files, and of the pictures in these
     // folders, into Imports in the pictures folder (not those already
     // under it). `brought` says how many came.
@@ -136,6 +139,9 @@ private:
     void loadIndex();
     void saveIndex() const;
     void take(const QList<Photo> &found, const QStringList &folders, bool done);
+    // The thumbnails kept for pictures that are gone, or as they were
+    // before they changed, are removed (on another thread).
+    void sweep() const;
     // Everything shown may have changed (all: the pictures themselves;
     // else only what is said of these paths).
     void tell(bool all, const QStringList &paths = {});
@@ -157,6 +163,7 @@ private:
     bool m_walking = false;
     bool m_again = false;
     bool m_indexStale = false;
+    bool m_swept = false;
     // The walk's number: one that was overtaken says nothing.
     std::shared_ptr<std::atomic<int>> m_walk = std::make_shared<std::atomic<int>>(0);
     QFileSystemWatcher m_watcher;

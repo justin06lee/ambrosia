@@ -8,7 +8,8 @@ import "photos.mjs" as Logic
 // larger than it is), then zoomed by the bar's slider, a pinch, Command
 // and the wheel, or Z (to its true size and back) and moved by a drag.
 // The arrows show the one before and after; Escape, Space or two clicks
-// go back. A kept thumbnail shows at once and the picture itself over it
+// go back. Dragged while it is not zoomed, the picture goes out of the
+// window as from the grid. A kept thumbnail shows at once and the picture itself over it
 // when it has been read.
 Item {
     id: viewer
@@ -126,6 +127,16 @@ Item {
     TapHandler {
         acceptedButtons: Qt.LeftButton
         onDoubleTapped: viewer.window.closeViewer()
+    }
+    DragHandler {
+        target: null
+        enabled: viewer.zoom <= 1
+        onActiveChanged: {
+            if (active)
+                viewer.window.startDrag(viewer.row);
+            else
+                viewer.window.dragWanted = false;
+        }
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
