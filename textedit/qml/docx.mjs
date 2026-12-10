@@ -33,6 +33,7 @@
 // attachment is left out: a .docx has no place for a file beside the text.
 
 import { xml as tree, child, children, find, escaped, closeUp, sided, sideOf } from "./xml.mjs";
+import { properties } from "./rtf.mjs";
 
 const attachmentChar = "\ufffc";
 
@@ -834,7 +835,20 @@ export function parse(parts) {
         paragraphs.push(paragraph);
     if (paragraphs.length === 0)
         paragraphs.push(Object.assign({}, paraDefaults, { tabs: [], list: null, runs: [Object.assign({ text: "" }, shaped(inherited(styles.usual.paragraph, undefined).run))] }));
-    return { view: null, paragraphs: closeUp(paragraphs) };
+    const out = { view: null, paragraphs: closeUp(paragraphs) };
+    // The document's properties (docProps), as Cocoa reads them; a .docx
+    // has no place for a copyright.
+    const propertySpaces = { "http://purl.org/dc/elements/1.1/": "dc", "http://schemas.openxmlformats.org/package/2006/metadata/core-properties": "cp",
+                             "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties": "ep",
+                             "http://purl.oclc.org/ooxml/officeDocument/extendedProperties": "ep" };
+    const core = parts["docProps/core.xml"] !== undefined ? tree(parts["docProps/core.xml"], propertySpaces) : null;
+    const app = parts["docProps/app.xml"] !== undefined ? tree(parts["docProps/app.xml"], propertySpaces) : null;
+    const words = (root, name) => (root && find(root, name)?.t) || "";
+    const info = properties({ title: words(core, "dc:title"), subject: words(core, "dc:subject"), author: words(core, "dc:creator"),
+                              keywords: words(core, "cp:keywords"), comment: words(core, "dc:description"), company: words(app, "ep:Company") });
+    if (info)
+        out.info = info;
+    return out;
 }
 
 // ------------------------------------------------------------ writing
@@ -1109,8 +1123,15 @@ export function write(model) {
         + `<Relationship Id="rId1" Type="${relKinds}officeDocument" Target="word/document.xml"/>`
         + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>"
         + `<Relationship Id="rId3" Type="${relKinds}extended-properties" Target="docProps/app.xml"/></Relationships>`;
-    parts["docProps/core.xml"] = head + "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"/>";
-    parts["docProps/app.xml"] = head + "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>TextEdit</Application></Properties>";
+    // The document's properties, as Cocoa writes them (a .docx has no
+    // place for a copyright).
+    const info = properties(model.info) ?? {};
+    const said = (name, words) => words ? `<${name}>${escaped(words)}</${name}>` : "";
+    parts["docProps/core.xml"] = head + "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\">"
+        + said("dc:title", info.title) + said("dc:subject", info.subject) + said("dc:creator", info.author) + said("cp:keywords", (info.keywords ?? []).join(", "))
+        + said("dc:description", info.comment) + "</cp:coreProperties>";
+    parts["docProps/app.xml"] = head + "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>TextEdit</Application>"
+        + said("Company", info.company) + "</Properties>";
     parts["word/document.xml"] = head + `<w:document ${spaces}><w:body>` + body
         + `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     parts["word/_rels/document.xml.rels"] = head + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"

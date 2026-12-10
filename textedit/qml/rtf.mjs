@@ -31,6 +31,11 @@
 //               valign }                       "top" "middle" "bottom" "baseline"
 //     } ] }
 //
+// A model may have `info`, the document's properties (File ▸ Show
+// Properties): { title, author, company, copyright, subject, comment }
+// as words and `keywords` as a list, only those that say something
+// (RTF's \info group, as Cocoa writes it).
+//
 // A paragraph always has a run, an empty one when it has no text: it says
 // what will be typed there. A file kept beside the text (a picture, or any
 // other: Cocoa's \NeXTGraphic, in a document that is a folder, .rtfd) is a
@@ -64,11 +69,15 @@ const charsets = { 77: 10000, 128: 932, 129: 949, 130: 1361, 134: 936, 136: 950,
                    177: 1255, 178: 1256, 186: 1257, 204: 1251, 222: 874, 238: 1250 };
 
 // Groups whose contents are not the document's text.
-const skipped = new Set(["stylesheet", "info", "pict", "object", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr",
+const skipped = new Set(["stylesheet", "pict", "object", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr",
     "footerf", "footnote", "annotation", "datafield", "themedata", "colorschememapping", "latentstyles", "datastore",
     "generator", "xmlnstbl", "listtext", "pntext", "nonshppict", "filetbl", "revtbl", "rsidtbl", "mmathPr",
     "bkmkstart", "bkmkend", "template", "operator", "author", "title", "subject", "keywords", "comment", "doccomm", "company",
     "listpicture", "pgdsctbl", "pntxta", "pntxtb", "atnid", "atnauthor", "ftnsep", "ftnsepc", "aftnsep", "aftnsepc", "wgrffmtfilter"]);
+
+// The document's properties in \info, by the word that begins each.
+const infoKeys = { title: "title", author: "author", subject: "subject", keywords: "keywords", doccomm: "comment", company: "company",
+    copyright: "copyright" };
 
 const symbols = { tab: "\t", line: "\u2028", emdash: "—", endash: "–", emspace: "\u2003", enspace: "\u2002", qmspace: "\u2005",
                   bullet: "•", lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", nestcell: "\t" };
@@ -114,6 +123,7 @@ export function parse(source, decode) {
     const overrides = {};
     const paragraphs = [];
     let view = null, viewWidth = 0, viewHeight = 0;
+    const info = {};
     let codepage = 1252;
     let defaultFont = null;
 
@@ -249,6 +259,9 @@ export function parse(source, decode) {
             if (state.field)
                 state.field.instruction += text;
             break;
+        default:
+            if (state.dest.startsWith("info:"))
+                info[state.dest.slice(5)] = (info[state.dest.slice(5)] ?? "") + text;
         }
     }
     function endGraphic() {
@@ -454,6 +467,15 @@ export function parse(source, decode) {
                 state.link = linkOf(state.field.instruction);
                 return;
             }
+            // The document's properties: each a group of its own in \info.
+            if (name === "info" && dest === "") {
+                state.dest = "info";
+                return;
+            }
+            if (dest === "info") {
+                state.dest = infoKeys[name] ? "info:" + infoKeys[name] : "skip";
+                return;
+            }
             if (name === "NeXTGraphic" && dest === "") {
                 state.dest = "graphic";
                 state.graphic = true;
@@ -467,6 +489,21 @@ export function parse(source, decode) {
         }
         if (dest === "skip")
             return;
+        if (dest.startsWith("info")) {
+            if (name === "uc") {
+                state.uc = value;
+            } else if (dest.length > 5) {
+                if (name === "u") {
+                    emit(String.fromCharCode(value < 0 ? value + 65536 : value));
+                    skip = state.uc;
+                } else if (name === "par" || name === "line") {
+                    emit("\n");
+                } else if (typeof symbols[name] === "string") {
+                    emit(symbols[name]);
+                }
+            }
+            return;
+        }
         if (dest === "fldinst") {
             if (name === "u" && state.field) {
                 state.field.instruction += String.fromCharCode(value < 0 ? value + 65536 : value);
@@ -681,6 +718,8 @@ export function parse(source, decode) {
                 if (next === "\n" || next === "\r") {
                     if (state.dest === "")
                         endParagraph();
+                    else if (state.dest.startsWith("info:"))
+                        emit("\n");
                 } else if (state.dest !== "skip") {
                     emit(next === "~" ? "\u00a0" : next === "_" ? "\u2011" : next === "-" ? "\u00ad" : "\\{}".includes(next) ? next : "");
                 }
@@ -708,7 +747,29 @@ export function parse(source, decode) {
     finish();
     if (viewWidth > 0 && viewHeight > 0)
         view = { width: viewWidth / 20, height: viewHeight / 20 };
-    return { view, paragraphs };
+    const out = { view, paragraphs };
+    const said = properties(info);
+    if (said)
+        out.info = said;
+    return out;
+}
+
+/** A document's properties as the model keeps them: each one's words
+ *  without the space around them, the keywords a list (they come as one
+ *  line with ", " between, a list, or not at all); null when none says
+ *  anything. */
+export function properties(info) {
+    const out = {};
+    for (const key of ["title", "author", "company", "copyright", "subject", "comment"]) {
+        const words = String(info?.[key] ?? "").trim();
+        if (words !== "")
+            out[key] = words;
+    }
+    const keywords = (Array.isArray(info?.keywords) ? info.keywords : String(info?.keywords ?? "").split(", "))
+        .map(word => String(word).trim()).filter(word => word !== "");
+    if (keywords.length > 0)
+        out.keywords = keywords;
+    return Object.keys(out).length > 0 ? out : null;
 }
 
 /** The address a field's instruction says its text leads to: HYPERLINK
@@ -760,6 +821,34 @@ function escaped(text) {
             // The code unit as RTF's signed sixteen bits, and a `?` for
             // readers that know no Unicode.
             out += "\\u" + (code > 32767 ? code - 65536 : code) + "?";
+    }
+    return out;
+}
+
+// Words in \info as Cocoa writes them there: a letter Windows Latin has as
+// its byte, any other by its number with no stand-in after it (\uc0), a
+// line's end as a backslash before one.
+function infoWords(text) {
+    let out = "", wide = false;
+    for (let i = 0; i < text.length; ++i) {
+        const ch = text[i], code = text.charCodeAt(i);
+        const byte = code >= 0xa0 && code <= 0xff ? code : code >= 0x80 ? 0x80 + cp1252.indexOf(code) : -1;
+        if (ch === "\\" || ch === "{" || ch === "}")
+            out += "\\" + ch;
+        else if (ch === "\n" || ch === "\u2028")
+            out += "\\\n";
+        else if (ch === "\t")
+            out += "\\tab ";
+        else if (code < 0x20)
+            out += "";
+        else if (code < 0x80)
+            out += ch;
+        else if (byte >= 0x80)
+            out += "\\'" + byte.toString(16);
+        else {
+            out += (wide ? "" : "\\uc0") + "\\u" + code + " ";
+            wide = true;
+        }
     }
     return out;
 }
@@ -1040,6 +1129,14 @@ export function write(model) {
                 + `\\fi-360\\li${inset}\\lin${inset} }`;
         }).join("") + `{\\listname ;}\\listid${at + 1}}`).join("\n") + "}\n";
         out += "{\\*\\listoverridetable" + lists.map((_, at) => `{\\listoverride\\listid${at + 1}\\listoverridecount0\\ls${at + 1}}`).join("") + "}\n";
+    }
+    const info = properties(model.info);
+    if (info) {
+        const groups = [["title", "\\title"], ["subject", "\\subject"], ["comment", "\\doccomm"], ["author", "\\author"], ["company", "\\*\\company"],
+                        ["copyright", "\\*\\copyright"]].filter(one => info[one[0]]).map(one => `{${one[1]} ${infoWords(info[one[0]])}}`);
+        if (info.keywords)
+            groups.push(`{\\keywords ${infoWords(info.keywords.join(", "))}}`);
+        out += "{\\info\n" + groups.join("\n") + "}";
     }
     out += "{\\*\\generator Ambrosia TextEdit;}";
     out += "\\paperw11900\\paperh16840\\margl1440\\margr1440";

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/placing.h"
+#include "../../kit/recents.h"
 #include "../../kit/resume.h"
 #include "../../kit/alert.h"
 #include "edits.h"
@@ -624,6 +625,27 @@ QVariantList App::takeKept() const
     for (const QStringList &files : kept)
         windows.append(QVariant(files));
     return windows;
+}
+
+QVariantList App::recents() const
+{
+    return kitRecentRows(QStringLiteral("preview"));
+}
+
+// (The first of them ends up first in the menu; ten are kept.)
+void App::noteRecent(const QStringList &files)
+{
+    if (!m_options.grab.isEmpty())
+        return;
+    for (int i = qMin<int>(files.size(), 10) - 1; i >= 0; --i)
+        kitNoteRecent(QStringLiteral("preview"), QUrl(files.at(i)));
+    Q_EMIT recentsChanged();
+}
+
+void App::clearRecents()
+{
+    kitClearRecents(QStringLiteral("preview"));
+    Q_EMIT recentsChanged();
 }
 
 void App::chooseFiles()

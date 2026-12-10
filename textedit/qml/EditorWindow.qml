@@ -43,6 +43,31 @@ Window {
     // go on in a copy, as a Mac's TextEdit does (askLossy).
     property bool lossy: false
     property string untitledName: "Untitled"
+    // The document's properties (File ▸ Show Properties): title, author,
+    // company, copyright, subject, comment as words and keywords as a
+    // list, only those that say something (rtf.mjs's `info`). A new
+    // document has the author, organization and copyright Settings name.
+    // They are saved with rich text alone.
+    property var info: ({})
+    function setInfo(key, value) {
+        const now = Object.assign({}, info);
+        const said = Array.isArray(value) ? value.length > 0 : String(value).trim() !== "";
+        if (said)
+            now[key] = value;
+        else
+            delete now[key];
+        if (JSON.stringify(now) === JSON.stringify(info))
+            return;
+        info = now;
+        hands.modified = true;
+    }
+    // A model as it is saved: with the properties.
+    function whole() {
+        const model = hands.model();
+        if (Object.keys(info).length > 0)
+            model.info = info;
+        return model;
+    }
     readonly property string name: file !== "" ? App.name(file) : untitledName
     readonly property bool edited: hands.modified
     // Nothing typed and no file: the first document opened takes its place.
@@ -164,6 +189,18 @@ Window {
     }
     // Format ▸ Table…: the Table panel, and where the selection is in no
     // table, one put in for it (two rows of three, as a Mac's).
+    // File ▸ Show Properties (and Hide Properties, once it shows).
+    readonly property bool propertiesShown: propertiesPanel.item?.visible ?? false
+    function showProperties() {
+        if (propertiesShown) {
+            propertiesPanel.item.close();
+            return;
+        }
+        propertiesPanel.active = true;
+        propertiesPanel.item.show();
+        propertiesPanel.item.raise();
+        propertiesPanel.item.requestActivate();
+    }
     function showTable() {
         if (!rich || !edit)
             return;
@@ -217,6 +254,7 @@ Window {
                 return "The file isn’t in a format that TextEdit can open.";
             rich = true;
             content = { model: taken(model), package: got.media };
+            info = model.info ?? {};
             format = got.odt ? "odt" : "docx";
             lossy = true;
             sizeAsNew();
@@ -224,8 +262,38 @@ Window {
             // A web page as formatted text (TextEdit's Settings can show
             // its code instead): what it shows of the page is not all the
             // page holds, so the first change asks.
+            // Its pictures (those that are files, or written into the
+            // page itself) become attachments, as a Mac's TextEdit shows
+            // them; one that can't be had is left out.
+            const model = Html.parse(got.text, String(target), { pictures: true });
+            const sources = [];
+            for (const paragraph of model.paragraphs)
+                for (const run of paragraph.runs)
+                    if (run.picture && !sources.includes(run.picture))
+                        sources.push(run.picture);
+            const fetched = sources.length > 0 ? App.pictures(sources) : { folder: "", names: [] };
+            for (const paragraph of model.paragraphs) {
+                const runs = [];
+                for (const run of paragraph.runs) {
+                    const name = run.picture ? fetched.names[sources.indexOf(run.picture)] : "";
+                    if (run.picture && !name)
+                        continue;
+                    if (run.picture)
+                        run.attachment = name;
+                    delete run.picture;
+                    runs.push(run);
+                }
+                if (runs.length === 0) {
+                    const first = Object.assign({}, paragraph.runs[0], { text: "" });
+                    delete first.picture;
+                    delete first.link;
+                    runs.push(first);
+                }
+                paragraph.runs = runs;
+            }
             rich = true;
-            content = { model: taken(Html.parse(got.text, String(target))), package: "" };
+            content = { model: taken(model), package: fetched.folder };
+            info = model.info ?? {};
             format = "html";
             lossy = true;
             sizeAsNew();
@@ -235,6 +303,7 @@ Window {
             const model = Rtf.parse(got.text, (page, bytes) => App.decode(page, String.fromCharCode.apply(null, bytes)) || null);
             rich = true;
             content = { model: taken(model), package: got.package ? target : "" };
+            info = model.info ?? {};
             if (model.view) {
                 width = Math.max(Look.richMinWidth, Math.min(Screen.width - 40, Math.round(model.view.width) + Look.viewAside));
                 height = Math.max(Look.minHeight, Math.min(Screen.height - 140, Math.round(model.view.height) + Look.viewAbove));
@@ -245,6 +314,7 @@ Window {
             sizeAsNew();
         }
         file = target;
+        App.noteRecent(target);
         return "";
     }
     // The TextEdit is made (anew when the document changes between plain
@@ -342,13 +412,13 @@ Window {
         if (word === "html") {
             // As TextEdit's Settings say a web page is saved (HTML Saving Options).
             const charsets = { "utf-8": "utf-8", "utf-16": "utf-16", latin1: "iso-8859-1" };
-            failure = App.write(target, Html.write(hands.model(), { type: Prefs.htmlType, styling: Prefs.htmlStyling, preserve: Prefs.htmlPreserve,
+            failure = App.write(target, Html.write(whole(), { type: Prefs.htmlType, styling: Prefs.htmlStyling, preserve: Prefs.htmlPreserve,
                                                                      charset: charsets[Prefs.htmlEncoding] ?? "utf-8" }),
                                 false, charsets[Prefs.htmlEncoding] ? Prefs.htmlEncoding : "utf-8");
         } else if (word !== "") {
-            failure = hands.writeDocx(target, word === "odt" ? Odt.write(hands.model()) : Docx.write(hands.model()));
+            failure = hands.writeDocx(target, word === "odt" ? Odt.write(whole()) : Docx.write(whole()));
         } else if (rich) {
-            const model = hands.model();
+            const model = whole();
             model.view = { width: win.width - Look.viewAside, height: win.height - Look.viewAbove };
             const rtf = Rtf.write(model);
             failure = App.isPackage(target) ? hands.writePackage(target, rtf) : App.write(target, rtf, true);
@@ -361,6 +431,7 @@ Window {
         }
         file = target;
         format = word;
+        App.noteRecent(target);
         // (Saved from here, it holds what this window shows and no more.)
         lossy = false;
         hands.modified = false;
@@ -459,7 +530,10 @@ Window {
             rich = !rich;
         };
         if (rich) {
-            const plain = () => turn({ text: hands.text() });
+            const plain = () => {
+                info = {};
+                turn({ text: hands.text() });
+            };
             if (hands.empty)
                 plain();
             else
@@ -704,6 +778,14 @@ Window {
         onModifiedChanged: win.askLossy()
     }
     Loader {
+        id: propertiesPanel
+        active: false
+        sourceComponent: PropertiesPanel {
+            doc: win
+            transientParent: win
+        }
+    }
+    Loader {
         id: tablePanel
         active: false
         sourceComponent: TablePanel {
@@ -722,8 +804,9 @@ Window {
                 untitledName = App.name(opening);
             opening = "";
         } else if (content === null) {
-            // (A duplicate comes with its text and its size.)
+            // (A duplicate comes with its text, its size and its properties.)
             sizeAsNew();
+            info = Prefs.newInfo();
         }
         holder.active = true;
         visible = true;
@@ -748,6 +831,7 @@ Window {
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.act("save", () => win.save(null)); onActivatedAmbiguously: win.act("save", () => win.save(null)) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
+    Shortcut { sequences: ["Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: win.act("properties", win.showProperties); onActivatedAmbiguously: win.act("properties", win.showProperties) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.app.quit); onActivatedAmbiguously: win.act("quit", win.app.quit) }
     Shortcut { sequences: ["Ctrl+T", "Meta+T"]; enabled: win.rich; onActivated: win.act("fonts", win.showFonts); onActivatedAmbiguously: win.act("fonts", win.showFonts) }

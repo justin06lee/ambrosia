@@ -35,6 +35,9 @@ class App : public QObject
     Q_PROPERTY(bool active READ active CONSTANT)
     // The files asked for on the command line, as URLs.
     Q_PROPERTY(QStringList files READ files CONSTANT)
+    // File ▸ Open Recent: the documents last opened, newest first, each
+    // { url, name } (../kit/recents.h).
+    Q_PROPERTY(QVariantList recents READ recents NOTIFY recentsChanged)
     // For grabs: what to search a PDF for, the zoom, and the sidebar
     // ("none", "thumbnails", "outline") as it opens; 0 and "" leave them be.
     Q_PROPERTY(QString find READ find CONSTANT)
@@ -117,6 +120,9 @@ public:
     // The Open panel (the desktop's, through the portal): openRequested with
     // what was chosen, or chooseCancelled.
     Q_INVOKABLE void chooseFiles();
+    QVariantList recents() const;
+    Q_INVOKABLE void noteRecent(const QStringList &files);
+    Q_INVOKABLE void clearRecents();
     // The documents open when the session ended are open again at the
     // next login (../kit/resume.h): a window closing asks `leaving`, and
     // if the session is (and its windows are wanted back), has its
@@ -161,6 +167,7 @@ Q_SIGNALS:
     void appearanceChanged();
     void openRequested(const QStringList &files);
     void chooseCancelled();
+    void recentsChanged();
     void exportMeasured(int asked, qint64 bytes);
     void pictureChanged();
 

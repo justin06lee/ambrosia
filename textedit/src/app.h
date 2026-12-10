@@ -35,6 +35,10 @@ class App : public QObject
     Q_PROPERTY(QString find READ find CONSTANT)
     // The font families installed, for the format bar.
     Q_PROPERTY(QStringList families READ families CONSTANT)
+    // File ▸ Open Recent: the documents last opened or saved, newest
+    // first, each { url, name } (../kit/recents.h); two of one name say
+    // their folders too, as a Mac's menu does.
+    Q_PROPERTY(QVariantList recents READ recents NOTIFY recentsChanged)
 
 public:
     struct Options {
@@ -56,6 +60,15 @@ public:
     QStringList files() const { return m_options.files; }
     QString find() const { return m_options.find; }
     QStringList families() const;
+    QVariantList recents() const;
+    Q_INVOKABLE void noteRecent(const QUrl &file);
+    Q_INVOKABLE void clearRecents();
+    // A web page's pictures, fetched for a document to hold: each address
+    // (a file's, or a data: one; none is fetched from the network) is put
+    // in a folder under a name of its own. { folder, names }: the folder
+    // as a URL, and each address's name there, empty for what is no
+    // picture or isn't there.
+    Q_INVOKABLE QVariantMap pictures(const QStringList &sources) const;
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     Q_INVOKABLE void shown(QQuickWindow *window);
@@ -128,6 +141,7 @@ Q_SIGNALS:
     void attachmentsChosen(const QStringList &files, QQuickWindow *asker);
     // A second launch with nothing to open: come to the front.
     void raiseRequested();
+    void recentsChanged();
 
 private:
     static App *s_instance;

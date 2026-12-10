@@ -10,7 +10,9 @@ import * as Rtf from "./qml/rtf.mjs";
 // macOS 27); probe-a/b/c.rtf are documents our RTF writer wrote, and
 // cocoa-probe-*.html what Cocoa's HTML writer makes of each under
 // TextEdit's HTML Saving Options (~/.cache/amb-measure/htmlout.swift);
-// cocoa-NAME.html are the same of the RTF samples one folder up.
+// cocoa-NAME.html are the same of the RTF samples one folder up;
+// cocoa-properties.html is a page Cocoa wrote with every document property
+// set (~/.cache/amb-measure/props.swift).
 const read = (name: string, how: BufferEncoding = "utf8") => readFileSync(new URL(`./samples/html/${name}`, import.meta.url), how);
 const rtf = (name: string) => Rtf.parse(read(name, "latin1"), () => null);
 const sampleRtf = (name: string) => Rtf.parse(readFileSync(new URL(`./samples/${name}.rtf`, import.meta.url), "latin1"), () => null);
@@ -116,6 +118,21 @@ test("written as Cocoa writes a page, under each of TextEdit's saving options", 
         }
     }
     expect(likeOurs(Html.write(plainer(rtf("probe-a.rtf")), { preserve: true }))).toBe(likeOurs(read("cocoa-probe-a-preserve.html")));
+    // The Transitional kinds: a <font> around each stretch of one font,
+    // <u> and <s>, align on a paragraph, and a list's first number.
+    const plain = (model: any) => {
+        for (const p of model.paragraphs) {
+            p.right = 0;
+            p.spacing = 1;
+        }
+        return model;
+    };
+    for (const [probe, suffix, options] of [["a", "-transitional", { type: "transitional" }], ["b", "-transitional", { type: "transitional" }],
+                                            ["c", "-transitional", { type: "transitional" }],
+                                            ["a", "-transitional-inline", { type: "transitional", styling: "inline" }],
+                                            ["a", "-transitional-nocss", { type: "transitional", styling: "none" }],
+                                            ["b", "-xtransitional", { type: "xtransitional" }]] as [string, string, any][])
+        expect([probe + suffix, likeOurs(Html.write(plain(rtf(`probe-${probe}.rtf`)), options))]).toEqual([probe + suffix, likeOurs(read(`cocoa-probe-${probe}${suffix}.html`))]);
     // (Not the merged and spanned tables: Cocoa writes a width in percent
     // and whether a table's lines are one, which the model doesn't hold.)
     for (const name of ["cocoa-plain", "cocoa-table-styled"])
@@ -123,10 +140,10 @@ test("written as Cocoa writes a page, under each of TextEdit's saving options", 
 });
 
 test("beyond Cocoa: a right indent, a line height, a first number, a title, Latin 1", () => {
-    const page = Html.write(rtf("probe-a.rtf"), { title: "A <b> & c", type: "transitional" });
+    const page = Html.write(rtf("probe-a.rtf"), { title: "A <b> & c" });
     expect(page).toContain("margin: 6.0px 72.0px 10.0px 36.0px; text-indent: 18.0px; line-height: 1.8; font: 12.0px Helvetica");
     expect(page).toContain("<title>A &lt;b&gt; &amp; c</title>");
-    expect(page.startsWith(`<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">`)).toBe(true);
+    expect(Html.write(rtf("probe-a.rtf"), { type: "transitional" }).startsWith(`<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">`)).toBe(true);
     expect(Html.write(rtf("probe-b.rtf"), {})).toContain(`<ol class="ol1" start="3">`);
     const latin = Html.write(rtf("probe-a.rtf"), { charset: "iso-8859-1" });
     expect(latin).toContain("charset=iso-8859-1");
@@ -181,4 +198,31 @@ test("Cocoa's own pages read back as the documents they were written from", () =
     const table = Html.parse(read("cocoa-table-styled.html"), "");
     expect(by(table, "One").cell).toMatchObject({ border: 3, borderColor: "#fb0007", fill: "#ffff88", valign: "bottom" });
     expect(by(table, "One").align).toBe("right");
+});
+
+test("a document's properties: the head's title and meta elements, as Cocoa writes them", () => {
+    const info = { title: "A Title & <more>", author: "Ada Author", company: "Org {Ltd}", copyright: "© 2026 Somebody", subject: "The subject; with \\ marks",
+                   comment: "A comment\nof two lines.", keywords: ["first", "second word", "third", "comma"] };
+    const cocoa = read("cocoa-properties.html");
+    // (Cocoa itself passes a page's title over; we keep it.)
+    expect(Html.parse(cocoa, "").info).toEqual(info);
+    const model = Html.parse(cocoa, "");
+    const head = (page: string) => page.slice(page.indexOf("<title>"), page.indexOf("<meta name=\"Generator\"")).replace(/\n +/g, "\n");
+    expect(head(Html.write(model, {}))).toBe(head(cocoa));
+    expect(Html.parse("<p>no head</p>", "").info).toBeUndefined();
+    expect(Html.parse("<html><head><title> Two\n  lines </title><meta name=KEYWORDS content='a, b'></head><body>x</body></html>", "").info)
+        .toEqual({ title: "Two lines", keywords: ["a", "b"] });
+});
+
+test("pictures, where they are asked for: each a run with its address, at any size the page says", () => {
+    const page = `<p>Before <img src="red.png" alt="a red box" width="60"> after.</p><p><a href="https://example.com/"><img src="sub/green%20pic.png"></a>`
+        + `<img src="data:image/png;base64,AAAA"><img alt="none"><img src=""></p><p><img src="red.png"><img src="red.png"></p>`;
+    const model = Html.parse(page, "file:///tmp/dir/page.html", { pictures: true });
+    const mark = String.fromCharCode(0xfffc);
+    expect(model.paragraphs[0].runs.map((r: any) => [r.text, r.picture])).toEqual([["Before ", undefined], [mark, "file:///tmp/dir/red.png"], [" after.", undefined]]);
+    expect(model.paragraphs[1].runs.map((r: any) => [r.picture, r.link])).toEqual([["file:///tmp/dir/sub/green%20pic.png", "https://example.com/"],
+                                                                                   ["data:image/png;base64,AAAA", undefined]]);
+    expect(model.paragraphs[2].runs.map((r: any) => r.picture)).toEqual(["file:///tmp/dir/red.png", "file:///tmp/dir/red.png"]);
+    // Not asked for, a picture is passed over.
+    expect(text(Html.parse(page, "file:///tmp/dir/page.html").paragraphs[0])).toBe("Before after.");
 });

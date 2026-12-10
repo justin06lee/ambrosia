@@ -37,12 +37,32 @@ Platform.MenuBar {
         title: "File"
         Platform.MenuItem { text: "New"; shortcut: "Ctrl+N"; onTriggered: bar.doc.act("new", () => bar.doc.app.newDocument()) }
         Platform.MenuItem { text: "Open…"; shortcut: "Ctrl+O"; onTriggered: bar.doc.act("open", () => App.chooseFiles()) }
+        // The documents last opened or saved, newest first (the shell's
+        // menus draw no icons, where a Mac's has each document's).
+        Menu {
+            id: recentMenu
+            title: "Open Recent"
+            Instantiator {
+                model: App.recents
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: bar.doc.app.open([modelData.url])
+                }
+                onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => recentMenu.removeItem(object)
+            }
+            Platform.MenuSeparator { visible: App.recents.length > 0 }
+            Platform.MenuItem { text: "Clear Menu"; enabled: App.recents.length > 0; onTriggered: App.clearRecents() }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.doc.act("close", bar.doc.close) }
         Platform.MenuItem { text: bar.doc.file === "" ? "Save…" : "Save"; shortcut: "Ctrl+S"; onTriggered: bar.doc.act("save", () => bar.doc.save(null)) }
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+Shift+S"; onTriggered: bar.doc.act("duplicate", () => bar.doc.app.duplicate(bar.doc)) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export as PDF…"; onTriggered: bar.doc.exportPdf() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.doc.propertiesShown ? "Hide Properties" : "Show Properties"; shortcut: "Ctrl+Alt+P"; onTriggered: bar.doc.act("properties", bar.doc.showProperties) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.doc.act("print", bar.doc.printOut) }
     }

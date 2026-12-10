@@ -357,3 +357,15 @@ test("written: an attachment that is no picture is left out, and said to be held
     expect(back.paragraphs[0].runs[1]).toMatchObject({ attachment: "image1.jpg", width: 468, height: 234 });
     expect(Docx.holdsFiles(back)).toBe(false);
 });
+
+test("a document's properties: docProps read and written as Cocoa has them (no place for a copyright)", () => {
+    const model = rtf("cocoa-properties");
+    const written = Docx.write(model);
+    expect(written.parts["docProps/core.xml"]).toContain("<dc:title>A Title &amp; &lt;more&gt;</dc:title><dc:subject>The subject; with \\ marks</dc:subject>"
+        + "<dc:creator>Ada Author</dc:creator><cp:keywords>first, second word, third, comma</cp:keywords><dc:description>A commentof two lines.</dc:description>");
+    expect(written.parts["docProps/app.xml"]).toContain("<Company>Org {Ltd}</Company>");
+    const info = Object.assign({}, model.info);
+    delete info.copyright;
+    expect(Docx.parse(written.parts).info).toEqual(info);
+    expect(Docx.parse(Docx.write(rtf("cocoa-plain")).parts).info).toBeUndefined();
+});

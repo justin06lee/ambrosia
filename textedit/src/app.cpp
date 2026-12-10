@@ -1,6 +1,7 @@
 #include "app.h"
 #include "docx.h"
 #include "../../kit/placing.h"
+#include "../../kit/recents.h"
 #include "../../kit/resume.h"
 
 #include <optional>
@@ -16,7 +17,10 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QHash>
+#include <QBuffer>
 #include <QIcon>
+#include <QImageReader>
 #include <QMimeDatabase>
 #include <QPalette>
 #include <QPointer>
@@ -27,6 +31,7 @@
 #include <QRegularExpression>
 #include <QStringDecoder>
 #include <QStyleHints>
+#include <QTemporaryDir>
 #include <QTimer>
 
 App *App::s_instance = nullptr;
@@ -217,6 +222,93 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
     text.replace(QLatin1Char('\r'), QLatin1Char('\n'));
     out[QStringLiteral("text")] = text;
     return out;
+}
+
+QVariantList App::recents() const
+{
+    return kitRecentRows(QStringLiteral("textedit"));
+}
+
+void App::noteRecent(const QUrl &file)
+{
+    if (!m_options.grab.isEmpty())
+        return;
+    kitNoteRecent(QStringLiteral("textedit"), file);
+    Q_EMIT recentsChanged();
+}
+
+void App::clearRecents()
+{
+    kitClearRecents(QStringLiteral("textedit"));
+    Q_EMIT recentsChanged();
+}
+
+QVariantMap App::pictures(const QStringList &sources) const
+{
+    // (For as long as the program runs: the Editor takes the bytes in as
+    // it sets the text.)
+    static QTemporaryDir kept;
+    static int count = 0;
+    QStringList names;
+    QString folder;
+    if (kept.isValid()) {
+        folder = kept.filePath(QStringLiteral("page") + QString::number(++count));
+        if (!QDir().mkpath(folder))
+            folder.clear();
+    }
+    QHash<QString, QString> had;
+    QStringList taken;
+    qint64 held = 0;
+    for (const QString &source : sources) {
+        if (had.contains(source)) {
+            names.append(had.value(source));
+            continue;
+        }
+        QByteArray bytes;
+        QString name;
+        if (source.startsWith(QLatin1String("data:"), Qt::CaseInsensitive)) {
+            // data:[kind][;base64],what
+            const int comma = source.indexOf(QLatin1Char(','));
+            if (comma > 0) {
+                const QByteArray what = source.mid(comma + 1).toLatin1();
+                bytes = source.left(comma).endsWith(QLatin1String(";base64"), Qt::CaseInsensitive) ? QByteArray::fromBase64(what)
+                                                                                                  : QByteArray::fromPercentEncoding(what);
+            }
+        } else {
+            const QUrl url(source);
+            QFile file(url.isLocalFile() ? url.toLocalFile() : QString());
+            if (url.isLocalFile() && file.size() <= 64ll * 1024 * 1024 && file.open(QIODevice::ReadOnly)) {
+                bytes = file.readAll();
+                name = QFileInfo(file).fileName();
+            }
+        }
+        QString made;
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::ReadOnly);
+        QImageReader reader(&buffer);
+        reader.setDecideFormatFromContent(true);
+        const QByteArray format = reader.format().toLower();
+        // (A drawing is a file to the Editor, not a picture: left out.)
+        if (!folder.isEmpty() && !bytes.isEmpty() && held + bytes.size() <= 512ll * 1024 * 1024 && reader.canRead() && !format.isEmpty()
+            && format != "pdf" && !format.startsWith("svg")) {
+            // A picture that came with no name is "unknown", as Cocoa calls it.
+            if (name.isEmpty() || name.contains(QLatin1Char('/')))
+                name = QStringLiteral("unknown.") + QString::fromLatin1(format == "jpeg" ? QByteArray("jpg") : format);
+            const QFileInfo info(name);
+            QString free = name;
+            for (int n = 2; taken.contains(free, Qt::CaseInsensitive); ++n)
+                free = info.completeBaseName() + QLatin1Char(' ') + QString::number(n) + (info.suffix().isEmpty() ? QString() : QLatin1Char('.') + info.suffix());
+            QFile out(folder + QLatin1Char('/') + free);
+            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size()) {
+                made = free;
+                taken.append(free);
+                held += bytes.size();
+            }
+        }
+        had.insert(source, made);
+        names.append(made);
+    }
+    return {{QStringLiteral("folder"), taken.isEmpty() ? QString() : QUrl::fromLocalFile(folder).toString()}, {QStringLiteral("names"), names}};
 }
 
 QString App::write(const QUrl &file, const QString &text, bool bytes, const QString &encoding) const

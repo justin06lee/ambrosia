@@ -1378,6 +1378,33 @@ package repo below), and they carry `shell/` and `session/` as they are.
     font: fall through to the default). Readers put `style` and `tight`
     on paragraphs for `closeUp` (space left out between paragraphs of
     one style); they are gone from the model handed on.
+    Document properties and nibs (round 122): a Mac app's nib can be
+    read without opening the app or showing anything:
+    `~/.cache/amb-measure/nibdump.swift APP.app NIB [--transformer NAME]
+    [--bool NAME] [--tab N]` prints each window's views with their
+    frames (y from the content's top: add the 32 of the title bar for
+    a window's own y), fonts and control sizes, and any menu with its
+    keys. TextEdit's `Edit` nib is its whole menu bar (ours is still
+    much shorter: Insert, Select Line…, Baseline, Kern, Ligatures,
+    Copy/Paste Style and Ruler, Writing Direction, Spacing…, List…,
+    Prevent Editing, Page Setup…, the View menu's zoom and "Use Dark
+    Background for Windows", Speech, Show Spelling and Grammar,
+    Substitutions' panel); `Preferences` gave TextEdit's Settings (the
+    first tab's measured rows equal the nib's y + 32 to half a point;
+    what is in the box is small controls, 11 pt); `DocumentProperties`
+    the panel. A nib's hosted controls don't draw off screen
+    (`cacheDisplay` gives blank boxes; the window server gives no
+    picture of a window outside the screens), so colors still need a
+    look at the real thing. A picture the Read tool shows is scaled
+    down when large: never measure from what was looked at, only from
+    the file's pixels (round 57's second tab was 13/14 of its size).
+    `props.swift write|read FILE` is Cocoa's document properties in
+    any format. The model's `info` is the one shape (`properties()`
+    in rtf.mjs) for RTF, .docx, .odt and .html; Cocoa keeps no
+    copyright in a .docx and neither that nor a company in an .odt
+    (ours keeps both in the .odt as user-defined properties), reads
+    no title from a page (ours does), splits keywords at ", ".
+    `kit/recents.h` is File ▸ Open Recent for any app of ours.
     Web pages in TextEdit (round 121): `qml/html.mjs` reads and
     writes HTML through the same model. Reading follows Cocoa's
     (`textutil -convert rtf PAGE.html` is the oracle; `rd.mjs`-style

@@ -30,6 +30,7 @@ QtObject {
                 continue;
             }
             windows = windows.concat([made]);
+            App.noteRecent(group);
             // (A window with changes says no and asks first: its own
             // handler has run by now.)
             made.closing.connect((close) => {

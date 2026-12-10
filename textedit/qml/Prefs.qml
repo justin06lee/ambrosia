@@ -8,7 +8,7 @@ import TextEditor
 // kept in ~/.config/ambrosia/textedit.conf and read live by every window:
 // a new document's format, window size and fonts, whether the ruler
 // shows, and how files are opened and saved. Only what our TextEdit does
-// is here (no grammar, links, properties or HTML).
+// is here (no grammar or links).
 QtObject {
     id: prefs
 
@@ -41,6 +41,17 @@ QtObject {
     property alias htmlStyling: saved.htmlStyling
     property alias htmlEncoding: saved.htmlEncoding
     property alias htmlPreserve: saved.htmlPreserve
+    // A new document's properties (Settings ▸ New Document ▸ Properties).
+    property alias author: saved.author
+    property alias company: saved.company
+    property alias copyright: saved.copyright
+    function newInfo() {
+        const info = {};
+        for (const key of ["author", "company", "copyright"])
+            if (prefs[key].trim() !== "")
+                info[key] = prefs[key].trim();
+        return info;
+    }
     // "auto", "utf-8", "utf-16" or "latin1".
     property alias openEncoding: saved.openEncoding
     property alias saveEncoding: saved.saveEncoding
@@ -68,6 +79,9 @@ QtObject {
         htmlEncoding = "utf-8";
         htmlPreserve = false;
         addTxt = true;
+        author = "";
+        company = "";
+        copyright = "";
         openEncoding = "auto";
         saveEncoding = "auto";
     }
@@ -110,6 +124,9 @@ QtObject {
         property bool addTxt: true
         property string openEncoding: "auto"
         property string saveEncoding: "auto"
+        property string author: ""
+        property string company: ""
+        property string copyright: ""
     }
     property FontMetrics plainFirst: FontMetrics { font.family: Theme.monoFont; font.pointSize: 11 }
     property FontMetrics plainNow: FontMetrics { font.family: prefs.plainFont; font.pointSize: prefs.plainSize }
