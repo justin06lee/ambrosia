@@ -1,0 +1,5 @@
+# keyd bindings for while Reminders has the keyboard: ⌘[ and ⌘] are its
+# Edit ▸ Outdent Reminder and Indent Reminder (elsewhere they are Back and
+# Forward).
+cmd.leftbrace = C-leftbrace
+cmd.rightbrace = C-rightbrace

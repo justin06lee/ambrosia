@@ -12,7 +12,9 @@ Platform.MenuBar {
 
     required property var reminders
     readonly property var row: reminders.chosenRow
+    // Something is chosen (`row`: the one the keys go from); how many.
     readonly property bool one: row !== null
+    readonly property int count: reminders.picked.length
     readonly property var field: reminders.field
 
     // The menu named for the app. Ambrosia's menu bar shows its rows in its
@@ -45,7 +47,7 @@ Platform.MenuBar {
         property string name
         enabled: bar.one
         checked: bar.one && Logic.priorityName(bar.row.priority) === name
-        onTriggered: bar.reminders.setPriority(bar.reminders.chosen, name)
+        onTriggered: bar.reminders.priorityPicked(name)
     }
     component Sort: Tick {
         property string by
@@ -88,17 +90,39 @@ Platform.MenuBar {
             onTriggered: bar.reminders.act("redo", () => bar.field !== null ? bar.field.redo() : bar.reminders.redo())
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.cut() }
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.copy() }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
+        // In a field its words; elsewhere the chosen reminders, as their
+        // titles, a line each.
+        Platform.MenuItem {
+            text: "Cut"
+            shortcut: "Ctrl+X"
+            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
+            onTriggered: bar.field !== null ? bar.field.cut() : bar.reminders.act("cut", bar.reminders.cutPicked)
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
+            onTriggered: bar.field !== null ? bar.field.copy() : bar.reminders.act("copy", bar.reminders.copyPicked)
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            shortcut: "Ctrl+V"
+            enabled: bar.field !== null || bar.reminders.canAdd
+            onTriggered: bar.field !== null ? bar.field.paste() : bar.reminders.act("paste", bar.reminders.pasteRows)
+        }
         Platform.MenuItem { text: "Delete"; enabled: bar.one && bar.field === null; onTriggered: bar.reminders.deleteChosen() }
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            enabled: bar.field !== null || bar.reminders.rowKeys.length > 0
+            onTriggered: bar.field !== null ? bar.field.selectAll() : bar.reminders.act("selectAll", bar.reminders.selectAll)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.one && bar.row.completed ? "Mark as Incomplete" : "Mark as Completed"
             shortcut: "Ctrl+Shift+C"
             enabled: bar.one
-            onTriggered: bar.reminders.act("done", () => bar.reminders.toggleDone(bar.reminders.chosen))
+            onTriggered: bar.reminders.act("done", bar.reminders.markDone)
         }
         Menu {
             title: "Mark Due Date As"
@@ -116,12 +140,26 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
+        // A reminder under the one above it, and out from under it.
+        Platform.MenuItem {
+            text: bar.count > 1 ? "Indent " + bar.count + " Reminders" : "Indent Reminder"
+            shortcut: "Ctrl+]"
+            enabled: bar.reminders.canIndent
+            onTriggered: bar.reminders.act("indent", bar.reminders.indent)
+        }
+        Platform.MenuItem {
+            text: bar.count > 1 ? "Outdent " + bar.count + " Reminders" : "Outdent Reminder"
+            shortcut: "Ctrl+["
+            enabled: bar.reminders.canOutdent
+            onTriggered: bar.reminders.act("outdent", bar.reminders.outdent)
+        }
+        Platform.MenuSeparator {}
         Tick {
             text: "Flag"
             shortcut: "Ctrl+Shift+F"
             enabled: bar.one
             checked: bar.one && bar.row.flagged
-            onTriggered: bar.reminders.act("flag", () => bar.reminders.toggleFlag(bar.reminders.chosen))
+            onTriggered: bar.reminders.act("flag", bar.reminders.flagPicked)
         }
         Menu {
             title: "Priority"
@@ -141,11 +179,36 @@ Platform.MenuBar {
                     required property var modelData
                     text: modelData.name
                     enabled: bar.one
-                    checked: bar.one && bar.row.list === modelData.id
-                    onTriggered: bar.reminders.moveTo(bar.reminders.chosen, modelData.id)
+                    checked: bar.count === 1 && bar.row.list === modelData.id
+                    onTriggered: bar.reminders.movePicked(modelData.id)
                 }
                 onObjectAdded: (index, object) => listMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => listMenu.removeItem(object)
+            }
+        }
+        Platform.MenuSeparator {}
+        // The tags there are, ticked where the chosen reminder has it.
+        Menu {
+            id: tagsMenu
+            title: "Tags"
+            Platform.MenuItem {
+                text: "Add Tag…"
+                shortcut: "Ctrl+Shift+T"
+                enabled: bar.one
+                onTriggered: bar.reminders.act("addTag", bar.reminders.addTag)
+            }
+            Platform.MenuSeparator { visible: bar.reminders.tags.length > 0 }
+            Instantiator {
+                model: bar.reminders.tags
+                delegate: Tick {
+                    required property string modelData
+                    text: "#" + modelData
+                    enabled: bar.one
+                    checked: bar.one && bar.row.tags.toLowerCase().split(" ").includes("#" + modelData.toLowerCase())
+                    onTriggered: bar.reminders.tagPicked(modelData)
+                }
+                onObjectAdded: (index, object) => tagsMenu.insertItem(index + 2, object)
+                onObjectRemoved: (index, object) => tagsMenu.removeItem(object)
             }
         }
         Platform.MenuSeparator {}
@@ -177,6 +240,19 @@ Platform.MenuBar {
             text: Prefs.showCompleted ? "Hide Completed" : "Show Completed"
             shortcut: "Ctrl+Shift+H"
             onTriggered: bar.reminders.act("completed", () => Prefs.showCompleted = !Prefs.showCompleted)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Show All Subtasks"
+            shortcut: "Ctrl+E"
+            enabled: bar.reminders.tree
+            onTriggered: bar.reminders.act("unfold", () => bar.reminders.foldAll(false))
+        }
+        Platform.MenuItem {
+            text: "Hide All Subtasks"
+            shortcut: "Ctrl+Shift+E"
+            enabled: bar.reminders.tree
+            onTriggered: bar.reminders.act("fold", () => bar.reminders.foldAll(true))
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {

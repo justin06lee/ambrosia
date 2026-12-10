@@ -17,7 +17,7 @@ Scope {
     // An app is a terminal when its desktop file says so. The apps named in
     // ~/.config/ambrosia/keys.json get the layer named there instead:
     // { "org.wezfurlong.wezterm": "terminal", "org.kde.kate": "default" }.
-    readonly property var builtin: ({ "org.ambrosia.files": "files", "org.ambrosia.calendar": "calendar" })
+    readonly property var builtin: ({ "org.ambrosia.files": "files", "org.ambrosia.calendar": "calendar", "org.ambrosia.reminders": "reminders" })
     property var named: ({})
     FileView {
         path: Quickshell.env("HOME") + "/.config/ambrosia/keys.json"

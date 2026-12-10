@@ -24,14 +24,24 @@ Item {
     Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: () => keys.window.showSettings() }
     Key { sequences: ["Ctrl+Z", "Meta+Z"]; name: "undo"; run: () => keys.window.undo() }
     Key { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; name: "redo"; run: () => keys.window.redo() }
-    Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "done"; run: () => keys.window.toggleDone(keys.window.chosen) }
+    // (In a field these four are the field's: it takes them first.)
+    Key { sequences: ["Ctrl+X", "Meta+X"]; name: "cut"; run: () => keys.window.cutPicked() }
+    Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyPicked() }
+    Key { sequences: ["Ctrl+V", "Meta+V"]; name: "paste"; run: () => keys.window.pasteRows() }
+    Key { sequences: ["Ctrl+A", "Meta+A"]; name: "selectAll"; run: () => keys.window.selectAll() }
+    Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "done"; run: () => keys.window.markDone() }
+    Key { sequences: ["Ctrl+]", "Meta+]"]; name: "indent"; run: () => keys.window.indent() }
+    Key { sequences: ["Ctrl+[", "Meta+["]; name: "outdent"; run: () => keys.window.outdent() }
+    Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "addTag"; run: () => keys.window.addTag() }
+    Key { sequences: ["Ctrl+E", "Meta+E"]; name: "unfold"; run: () => keys.window.foldAll(false) }
+    Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "fold"; run: () => keys.window.foldAll(true) }
     Key { sequences: ["Ctrl+Alt+Shift+T", "Meta+Alt+Shift+T"]; name: "due-none"; run: () => keys.window.postpone("none") }
     Key { sequences: ["Ctrl+T", "Meta+T"]; name: "due-today"; run: () => keys.window.postpone("today") }
     Key { sequences: ["Ctrl+Alt+T", "Meta+Alt+T"]; name: "due-tomorrow"; run: () => keys.window.postpone("tomorrow") }
     Key { sequences: ["Ctrl+K", "Meta+K"]; name: "due-weekend"; run: () => keys.window.postpone("weekend") }
     Key { sequences: ["Ctrl+Alt+K", "Meta+Alt+K"]; name: "due-nextWeek"; run: () => keys.window.postpone("nextWeek") }
     Key { sequences: ["Meta+Ctrl+T"]; name: "overdue"; run: () => keys.window.overdueToToday() }
-    Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "flag"; run: () => keys.window.toggleFlag(keys.window.chosen) }
+    Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "flag"; run: () => keys.window.flagPicked() }
     Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "completed"; run: () => Prefs.showCompleted = !Prefs.showCompleted }
     Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }

@@ -9,8 +9,8 @@ class QQmlEngine;
 class QJSEngine;
 
 // What the window can't do from QML: the system's appearance, the window's
-// shadow (KWin draws it), how this place writes a date, and a second
-// launch bringing the first forward.
+// shadow (KWin draws it), how this place writes a date, the clipboard,
+// and a second launch bringing the first forward.
 class App : public QObject
 {
     Q_OBJECT
@@ -53,6 +53,10 @@ public:
     Q_INVOKABLE void activate(QQuickWindow *window);
     // A day ("2026-12-10") as this place writes a short date.
     Q_INVOKABLE QString shortDate(const QString &day) const;
+    // Words onto the clipboard, and the words it holds (reminders cut,
+    // copied and pasted are their titles, a line each).
+    Q_INVOKABLE void copyText(const QString &text);
+    Q_INVOKABLE QString clipboardText() const;
 
 public Q_SLOTS:
     // A second launch: bring the window forward.

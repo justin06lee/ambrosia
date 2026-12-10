@@ -86,6 +86,11 @@ QtObject {
     readonly property int rowEnd: 14
     readonly property int section: 29
     readonly property int sectionX: 14
+    // A subtask stands in by 30: its box under its parent's title. (Ours:
+    // a Mac's subtasks weren't seen.) A parent's fold button is at the
+    // row's end, the info button before it.
+    readonly property int indent: 30
+    readonly property int fold: 22
 
     readonly property color sidebarFill: dark ? "#221f1e" : "#f0f0ef"
     readonly property color pageFill: dark ? "#1e1e1e" : "#ffffff"
@@ -109,6 +114,10 @@ QtObject {
     readonly property color rowChosen: dark ? "#3a3837" : "#e4e4e4"
     readonly property color rowChosenInactive: dark ? "#302f2e" : "#ececec"
     readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
+    // Tags: under a title, and the sidebar's buttons for them (ours).
+    readonly property color tag: dark ? "#8d9db4" : "#6f7f96"
+    readonly property color pill: dark ? "#3a3635" : "#e2e2e1"
+    readonly property color pillInk: dark ? "#dedede" : "#3a3a3a"
 
     readonly property color sidebarHeadingInk: dark ? "#959190" : "#959595"
     readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"

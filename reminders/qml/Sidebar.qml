@@ -10,12 +10,23 @@ import "reminders.mjs" as Logic
 // many reminders it holds and its name, in its color; under "My Lists" the
 // lists, each a disc in its color, its name and its count. The chosen one
 // is lit. Two clicks on a list change its name in place; a right click
-// offers its info, that and deleting it.
+// offers its info, that and deleting it. Under the lists, while any
+// reminder has a tag, "Tags": a button for each (and one for them all)
+// that shows what has it. Reminders dragged over a list go into it.
 Item {
     id: sidebar
 
     required property var window
     readonly property bool front: window.looksActive
+
+    // The list at a place in the window (where rows are dragged); none: "".
+    function listAt(x, y) {
+        const down = y - flick.y + flick.contentY - column.y - Look.heading;
+        const index = Math.floor(down / Look.listRow);
+        if (x < 0 || x > width || y < flick.y || down < 0 || index >= window.order.length)
+            return "";
+        return window.order[index].id;
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -180,6 +191,18 @@ Item {
                         radius: 9
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
                     }
+                    // Reminders carried over it.
+                    Rectangle {
+                        visible: sidebar.window.dropList === row.modelData.id
+                        x: Look.sidebarInset
+                        y: 1
+                        width: parent.width - 2 * Look.sidebarInset
+                        height: parent.height - 2
+                        radius: 9
+                        color: Qt.alpha(Theme.accent.bg, 0.16)
+                        border.width: 1.5
+                        border.color: Theme.accent.bg
+                    }
                     Rectangle {
                         x: Look.listDiscX
                         anchors.verticalCenter: parent.verticalCenter
@@ -276,9 +299,82 @@ Item {
                     }
                 }
             }
+
+            // The tags: a button each, as many to a line as fit.
+            Item {
+                visible: sidebar.window.tags.length > 0
+                width: parent.width
+                height: Look.headingGap + Look.heading
+                Label {
+                    x: Look.headingX
+                    y: Look.headingGap + (Look.heading - height) / 2
+                    text: "Tags"
+                    style: Theme.text.footnote
+                    font.weight: 600
+                    color: Look.sidebarHeadingInk
+                    opacity: sidebar.front ? 1 : 0.7
+                }
+            }
+            Item {
+                visible: sidebar.window.tags.length > 0
+                width: parent.width
+                height: pills.height + 6
+                Flow {
+                    id: pills
+                    x: Look.tileInset
+                    y: 3
+                    width: parent.width - 2 * Look.tileInset
+                    spacing: 6
+                    Repeater {
+                        model: sidebar.window.tags.length === 0 ? []
+                             : [{ view: "tags", text: "All Tags", tag: "" }].concat(sidebar.window.tags.map(name => ({ view: "tag:" + name, text: "#" + name, tag: name })))
+                        Rectangle {
+                            id: pill
+                            required property var modelData
+                            readonly property bool chosen: !sidebar.window.searching && sidebar.window.view.toLowerCase() === modelData.view.toLowerCase()
+                            width: Math.min(pills.width, name.implicitWidth + 20)
+                            height: 26
+                            radius: 7
+                            color: !chosen ? Look.pill : sidebar.front ? Theme.accent.bg : Look.sidebarChosen
+                            opacity: sidebar.front ? 1 : 0.8
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData.text
+                            Label {
+                                id: name
+                                x: 10
+                                width: parent.width - 20
+                                height: parent.height
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                text: pill.modelData.text
+                                font.pixelSize: 12
+                                font.weight: 500
+                                color: pill.chosen && sidebar.front ? "white" : Look.pillInk
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: (mouse) => {
+                                    sidebar.window.show(pill.modelData.view);
+                                    sidebar.window.takeKeys();
+                                    if (mouse.button === Qt.RightButton && pill.modelData.tag !== "") {
+                                        tagMenu.about = pill.modelData.tag;
+                                        tagMenu.open();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
+    Platform.Menu {
+        id: tagMenu
+        property string about: ""
+        Platform.MenuItem { text: "Delete Tag"; onTriggered: sidebar.window.deleteTag(tagMenu.about) }
+    }
     Platform.Menu {
         id: listMenu
         // The list it is about, or none (a click on nothing).

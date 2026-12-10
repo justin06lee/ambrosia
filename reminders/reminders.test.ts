@@ -372,3 +372,162 @@ describe("a reminder that repeats", () => {
             [[false, "2026-12-24"], [true, "2026-12-17"], [true, "2026-12-10"]]);
     });
 });
+
+describe("subtasks", () => {
+    const file = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Home\r\n"
+        + "BEGIN:VTODO\r\nUID:trip\r\nSUMMARY:Trip\r\nEND:VTODO\r\n"
+        + "BEGIN:VTODO\r\nUID:milk\r\nSUMMARY:Milk\r\nEND:VTODO\r\n"
+        + "BEGIN:VTODO\r\nUID:pack\r\nSUMMARY:Pack\r\nRELATED-TO:trip\r\nEND:VTODO\r\n"
+        + "BEGIN:VTODO\r\nUID:book\r\nSUMMARY:Book\r\nRELATED-TO;RELTYPE=PARENT:trip\r\nRELATED-TO;RELTYPE=SIBLING:milk\r\nEND:VTODO\r\n"
+        + "END:VCALENDAR\r\n";
+    const read = () => R.parseList(file, "home", now);
+    const shape = (made: { reminders: { title: string; parent: string }[] }) => made.reminders.map(each => each.parent === "" ? each.title : "  " + each.title);
+    const shown = (made: object, options: object = {}) =>
+        R.sections([made], "list:home", now, options)[0].rows.map((row: { depth: number; title: string }) => "  ".repeat(row.depth) + row.title);
+
+    test("a file's RELATED-TO names the parent, and is written back", () => {
+        const made = read();
+        expect(made.reminders.map(each => [each.title, each.parent])).toEqual([["Trip", ""], ["Milk", ""], ["Pack", "trip"], ["Book", "trip"]]);
+        const text = R.writeList(made);
+        expect(text).toContain("RELATED-TO:trip\r\n");
+        // (What names no parent is kept as it came.)
+        expect(text).toContain("RELATED-TO;RELTYPE=SIBLING:milk\r\n");
+        expect(text.split("RELATED-TO").length).toBe(4);
+        expect(R.parseList(text, "home", now).reminders.map(each => each.parent)).toEqual(["", "", "trip", "trip"]);
+    });
+    test("stand under their parent in a list, wherever the file has them", () => {
+        const made = read();
+        expect(shown(made)).toEqual(["Trip", "  Pack", "  Book", "Milk"]);
+        const rows = R.sections([made], "list:home", now, {})[0].rows;
+        expect(rows.map(row => [row.kids, row.parent])).toEqual([[2, ""], [0, "trip"], [0, "trip"], [0, ""]]);
+        // Sorted, the subtasks are in order among themselves.
+        expect(shown(made, { sort: "title" })).toEqual(["Milk", "Trip", "  Book", "  Pack"]);
+        // Put away.
+        expect(shown(made, { folded: ["home/trip"] })).toEqual(["Trip", "Milk"]);
+        expect(R.sections([made], "list:home", now, { folded: ["home/trip"] })[0].rows[0]).toMatchObject({ kids: 2, folded: true });
+        // In All too; in a smart list each stands by itself.
+        expect(titles(R.sections([made], "all", now, {}))).toEqual([["Home", ["Trip", "Pack", "Book", "Milk"]]]);
+        made.reminders[2].flagged = true;
+        expect(R.sections([made], "flagged", now, {})[0].rows.map(row => [row.title, row.depth])).toEqual([["Pack", 0]]);
+    });
+    test("one whose parent isn't shown stands by itself; deeper ones under the topmost", () => {
+        const made = read();
+        R.setCompleted(made.reminders[0], true, now);
+        expect(shown(made)).toEqual(["Milk", "Pack", "Book"]);
+        const deep = read();
+        deep.reminders[1].parent = "pack";
+        expect(shown(deep)).toEqual(["Trip", "  Milk", "  Pack", "  Book"]);
+        // Two that name each other are both there.
+        const round = read();
+        round.reminders[0].parent = "milk";
+        round.reminders[1].parent = "trip";
+        expect(shown(round).length).toBe(4);
+    });
+    test("a parent ticked takes its subtasks with it; one that repeats leaves them", () => {
+        const made = read();
+        R.complete(made, made.reminders[0], now);
+        expect(made.reminders.map(each => each.completed !== 0)).toEqual([true, false, true, true]);
+        const again = read();
+        again.reminders[0].due = { date: "2026-12-10", time: "" };
+        again.reminders[0].repeat = "daily";
+        R.complete(again, again.reminders[0], now);
+        expect(again.reminders.filter(each => each.parent === "trip").map(each => each.completed !== 0)).toEqual([false, false]);
+    });
+    test("a parent goes with its subtasks", () => {
+        const made = read();
+        expect(R.subtasks(made, "trip").map(each => each.title)).toEqual(["Pack", "Book"]);
+        expect(R.removeWith(made, "trip")).toBe(3);
+        expect(made.reminders.map(each => each.title)).toEqual(["Milk"]);
+    });
+    test("placed before another, under one, or last", () => {
+        const made = read();
+        // Milk before Trip.
+        expect(R.place([made], ["home/milk"], { list: "home", parent: "", before: "trip" }, now)).toEqual(["home"]);
+        expect(shape(made)).toEqual(["Milk", "Trip", "  Pack", "  Book"]);
+        // Milk under Trip, before Book.
+        R.place([made], ["home/milk"], { list: "home", parent: "trip", before: "book" }, now);
+        expect(shape(made)).toEqual(["Trip", "  Pack", "  Milk", "  Book"]);
+        // Dropped onto a subtask: under its parent, last.
+        const other = read();
+        R.place([other], ["home/milk"], { list: "home", parent: "pack", before: "" }, now);
+        expect(shape(other)).toEqual(["Trip", "  Pack", "  Book", "  Milk"]);
+        expect(other.reminders[3].parent).toBe("trip");
+        // A subtask taken to the top level, last.
+        R.place([other], ["home/pack"], { list: "home", parent: "", before: "" }, now);
+        expect(shape(other)).toEqual(["Trip", "  Book", "  Milk", "Pack"]);
+        // The order within a parent.
+        R.place([other], ["home/milk"], { list: "home", parent: "trip", before: "book" }, now);
+        expect(shape(other)).toEqual(["Trip", "  Milk", "  Book", "Pack"]);
+    });
+    test("a parent is placed with its subtasks, and not under itself", () => {
+        const made = read();
+        expect(R.place([made], ["home/trip"], { list: "home", parent: "pack", before: "" }, now)).toEqual([]);
+        expect(R.place([made], ["home/trip"], { list: "home", parent: "nobody", before: "" }, now)).toEqual([]);
+        R.place([made], ["home/trip"], { list: "home", parent: "", before: "" }, now);
+        expect(shape(made)).toEqual(["Milk", "Trip", "  Pack", "  Book"]);
+        // Under another, its subtasks are that one's too (one level).
+        R.place([made], ["home/trip"], { list: "home", parent: "milk", before: "" }, now);
+        expect(shape(made)).toEqual(["Milk", "  Trip", "  Pack", "  Book"]);
+        expect(made.reminders.map(each => each.parent)).toEqual(["", "milk", "milk", "milk"]);
+    });
+    test("placed in another list, several at once in the order shown", () => {
+        const home = read();
+        const work = list("work", "Work", [reminder("Report")], { order: 1 });
+        expect(R.place([home, work], ["home/milk", "home/trip"], { list: "work", parent: "", before: "report" }, now).sort()).toEqual(["home", "work"]);
+        expect(home.reminders).toEqual([]);
+        expect(shape(work)).toEqual(["Trip", "  Pack", "  Book", "Milk", "Report"]);
+        // A subtask alone leaves its parent behind.
+        R.place([home, work], ["work/pack"], { list: "home", parent: "", before: "" }, now);
+        expect(shape(home)).toEqual(["Pack"]);
+        expect(shape(work)).toEqual(["Trip", "  Book", "Milk", "Report"]);
+        // Named with its parent, it follows it.
+        R.place([home, work], ["work/book", "work/trip"], { list: "home", parent: "", before: "pack" }, now);
+        expect(shape(home)).toEqual(["Trip", "  Book", "Pack"]);
+    });
+    test("outdented, stands after its parent's others", () => {
+        const made = read();
+        expect(R.outdent(made, "pack", now)).toBe(true);
+        expect(shape(made)).toEqual(["Trip", "  Book", "Pack", "Milk"]);
+        expect(R.outdent(made, "milk", now)).toBe(false);
+    });
+});
+
+describe("tags", () => {
+    test("are a file's CATEGORIES, read and written", () => {
+        const text = "BEGIN:VCALENDAR\r\nBEGIN:VTODO\r\nUID:a\r\nSUMMARY:Milk\r\nCATEGORIES:errands,To\\, buy\r\nCATEGORIES:Errands,home\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+        const made = R.parseList(text, "home", now);
+        expect(made.reminders[0].tags).toEqual(["errands", "To, buy", "home"]);
+        const written = R.writeList(made);
+        expect(written).toContain("CATEGORIES:errands,To\\, buy,home\r\n");
+        expect(written.split("CATEGORIES").length).toBe(2);
+        expect(R.writeList(list("x", "X", [reminder("Plain")]))).not.toContain("CATEGORIES");
+    });
+    test("typed in a title, they are taken out of it", () => {
+        expect(R.takeTags("Buy milk #errands #Home")).toEqual({ title: "Buy milk", tags: ["errands", "Home"] });
+        expect(R.takeTags("Issue #42 for C# code")).toEqual({ title: "Issue #42 for C# code", tags: [] });
+        expect(R.takeTags("#errands")).toEqual({ title: "#errands", tags: [] });
+        expect(R.takeTags("  Plain  words ")).toEqual({ title: "Plain  words", tags: [] });
+        expect(R.readTags("#home errands,  #Home, work")).toEqual(["home", "errands", "work"]);
+        expect(R.tagText(["home", "work"])).toBe("#home #work");
+    });
+    test("every tag there is, and what has one", () => {
+        const home = list("home", "Home", [reminder("Milk", { tags: ["errands"] }), reminder("Call", { tags: ["Work", "errands"] }), reminder("Nap")]);
+        const work = list("work", "Work", [reminder("Report", { tags: ["work"], completed: now })], { order: 1 });
+        expect(R.allTags([home, work])).toEqual(["errands", "Work"]);
+        expect(titles(R.sections([home, work], "tag:errands", now, {}))).toEqual([["Home", ["Milk", "Call"]]]);
+        expect(titles(R.sections([home, work], "tag:WORK", now, { showCompleted: true }))).toEqual([["Home", ["Call"]], ["Work", ["Report"]]]);
+        expect(titles(R.sections([home, work], "tags", now, {}))).toEqual([["Home", ["Milk", "Call"]]]);
+        const row = R.sections([home, work], "list:home", now, {})[0].rows[1];
+        expect(row.tags).toBe("#Work #errands");
+        // Found by a search; a new one made there has it.
+        expect(titles(R.sections([home, work], "all", now, { query: "#work" }))).toEqual([["Home", ["Call"]]]);
+        expect(R.startFor("tag:errands", now)).toEqual({ tags: ["errands"] });
+    });
+    test("one taken off everything", () => {
+        const home = list("home", "Home", [reminder("Milk", { tags: ["errands"] }), reminder("Call", { tags: ["Work", "Errands"] })]);
+        const work = list("work", "Work", [reminder("Report", { tags: ["work"] })]);
+        expect(R.dropTag([home, work], "errands", now)).toEqual(["home"]);
+        expect(home.reminders.map(each => each.tags)).toEqual([[], ["Work"]]);
+        expect(R.allTags([home, work])).toEqual(["Work"]);
+    });
+});

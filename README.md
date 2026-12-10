@@ -92,7 +92,11 @@ time it is due, how it comes round again (daily to yearly: ticked, it is
 due the next time and leaves a done one behind), a flag and a priority
 (its card, or Edit ▸ Mark Due Date
 As: ⌘T today, ⌥⌘T tomorrow, ⌘K this weekend, ⌥⌘K next week); a click on
-its ring ticks it; every change can be undone; each list is an iCalendar
+its ring ticks it; several are chosen with ⌘ or ⇧ and changed together;
+rows drag into the order you want, onto another reminder to go under it
+as a subtask (or ⌘] and ⌘[), and onto a list in the sidebar; a word typed
+with a # before it is a tag, and the sidebar's Tags show what has each;
+every change can be undone; each list is an iCalendar
 file other programs can read. When a reminder falls due a banner says so
 and stays: Complete, In an Hour, or a click to open Reminders; its icon
 in the Dock wears the count of what is due today, on a red badge, as any
