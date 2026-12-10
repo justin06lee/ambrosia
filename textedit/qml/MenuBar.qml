@@ -12,6 +12,10 @@ Platform.MenuBar {
 
     required property var doc
     readonly property bool rich: doc.rich
+    // Rich text that may be changed (not under Format ▸ Prevent Editing):
+    // what the rows that change it ask.
+    readonly property bool styled: doc.styled
+    readonly property bool locked: doc.readOnly
     readonly property var edit: doc.edit
 
     // The menu named for the app. Ambrosia's menu bar shows its rows in its
@@ -57,29 +61,29 @@ Platform.MenuBar {
     // does each (src/editor.cpp, which says why Baseline has no Raise and
     // Lower).
     property list<QtObject> kernRows: [
-        Platform.MenuItem { text: "Use Default"; enabled: bar.rich; onTriggered: bar.doc.editor.kern("default") },
-        Platform.MenuItem { text: "Use None"; enabled: bar.rich; onTriggered: bar.doc.editor.kern("none") },
-        Platform.MenuItem { text: "Tighten"; shortcut: "Ctrl+Alt+["; enabled: bar.rich; onTriggered: bar.doc.act("tighten", () => bar.doc.editor.kern("tighten")) },
-        Platform.MenuItem { text: "Loosen"; shortcut: "Ctrl+Alt+]"; enabled: bar.rich; onTriggered: bar.doc.act("loosen", () => bar.doc.editor.kern("loosen")) }
+        Platform.MenuItem { text: "Use Default"; enabled: bar.styled; onTriggered: bar.doc.editor.kern("default") },
+        Platform.MenuItem { text: "Use None"; enabled: bar.styled; onTriggered: bar.doc.editor.kern("none") },
+        Platform.MenuItem { text: "Tighten"; shortcut: "Ctrl+Alt+["; enabled: bar.styled; onTriggered: bar.doc.act("tighten", () => bar.doc.editor.kern("tighten")) },
+        Platform.MenuItem { text: "Loosen"; shortcut: "Ctrl+Alt+]"; enabled: bar.styled; onTriggered: bar.doc.act("loosen", () => bar.doc.editor.kern("loosen")) }
     ]
     property list<QtObject> ligatureRows: [
-        Platform.MenuItem { text: "Use Default"; enabled: bar.rich; onTriggered: bar.doc.editor.ligatures("default") },
-        Platform.MenuItem { text: "Use None"; enabled: bar.rich; onTriggered: bar.doc.editor.ligatures("none") },
-        Platform.MenuItem { text: "Use All"; enabled: bar.rich; onTriggered: bar.doc.editor.ligatures("all") }
+        Platform.MenuItem { text: "Use Default"; enabled: bar.styled; onTriggered: bar.doc.editor.ligatures("default") },
+        Platform.MenuItem { text: "Use None"; enabled: bar.styled; onTriggered: bar.doc.editor.ligatures("none") },
+        Platform.MenuItem { text: "Use All"; enabled: bar.styled; onTriggered: bar.doc.editor.ligatures("all") }
     ]
     property list<QtObject> baselineRows: [
-        Platform.MenuItem { text: "Use Default"; enabled: bar.rich; onTriggered: bar.doc.editor.script(0) },
-        Platform.MenuItem { text: "Superscript"; enabled: bar.rich; onTriggered: bar.doc.editor.script(1) },
-        Platform.MenuItem { text: "Subscript"; enabled: bar.rich; onTriggered: bar.doc.editor.script(-1) }
+        Platform.MenuItem { text: "Use Default"; enabled: bar.styled; onTriggered: bar.doc.editor.script(0) },
+        Platform.MenuItem { text: "Superscript"; enabled: bar.styled; onTriggered: bar.doc.editor.script(1) },
+        Platform.MenuItem { text: "Subscript"; enabled: bar.styled; onTriggered: bar.doc.editor.script(-1) }
     ]
     // Format ▸ Text ▸ Writing Direction: the paragraph's, then the
     // selection's, under a heading each as a Mac's menu has them.
-    readonly property bool chosen: bar.rich && (bar.edit?.selectedText ?? "") !== ""
+    readonly property bool chosen: bar.styled && (bar.edit?.selectedText ?? "") !== ""
     property list<QtObject> directionRows: [
         Platform.MenuItem { text: "Paragraph"; enabled: false },
-        Platform.MenuItem { text: "Default"; enabled: bar.rich; checkable: true; checked: bar.rich && bar.doc.editor.direction === ""; onTriggered: bar.doc.editor.setDirection("") },
-        Platform.MenuItem { text: "Left to Right"; enabled: bar.rich; checkable: true; checked: bar.rich && bar.doc.editor.direction === "ltr"; onTriggered: bar.doc.editor.setDirection("ltr") },
-        Platform.MenuItem { text: "Right to Left"; enabled: bar.rich; checkable: true; checked: bar.rich && bar.doc.editor.direction === "rtl"; onTriggered: bar.doc.editor.setDirection("rtl") },
+        Platform.MenuItem { text: "Default"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.direction === ""; onTriggered: bar.doc.editor.setDirection("") },
+        Platform.MenuItem { text: "Left to Right"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.direction === "ltr"; onTriggered: bar.doc.editor.setDirection("ltr") },
+        Platform.MenuItem { text: "Right to Left"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.direction === "rtl"; onTriggered: bar.doc.editor.setDirection("rtl") },
         Platform.MenuSeparator {},
         Platform.MenuItem { text: "Selection"; enabled: false },
         Platform.MenuItem { text: "Default"; enabled: bar.chosen; checkable: true; checked: bar.rich && bar.doc.editor.textDirection === ""; onTriggered: bar.doc.textDirection("") },
@@ -119,6 +123,12 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.doc.act("close", bar.doc.close) }
         Platform.MenuItem { text: bar.doc.file === "" ? "Save…" : "Save"; shortcut: "Ctrl+S"; onTriggered: bar.doc.act("save", () => bar.doc.save(null)) }
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+Shift+S"; onTriggered: bar.doc.act("duplicate", () => bar.doc.app.duplicate(bar.doc)) }
+        // (A Mac lists a document's earlier versions here too; this one
+        // has the file as it was last saved.)
+        Menu {
+            title: "Revert To"
+            Platform.MenuItem { text: "Last Saved"; enabled: bar.doc.file !== "" && bar.doc.edited; onTriggered: bar.doc.revert() }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export as PDF…"; onTriggered: bar.doc.exportPdf() }
         Platform.MenuSeparator {}
@@ -128,24 +138,24 @@ Platform.MenuBar {
     }
     Menu {
         title: "Edit"
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.edit?.canUndo ?? false; onTriggered: bar.edit.undo() }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.edit?.canRedo ?? false; onTriggered: bar.edit.redo() }
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: !bar.locked && (bar.edit?.canUndo ?? false); onTriggered: bar.edit.undo() }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: !bar.locked && (bar.edit?.canRedo ?? false); onTriggered: bar.edit.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.cut() }
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: !bar.locked && (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.cut() }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.copy() }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.doc.canPaste; onTriggered: bar.doc.paste() }
-        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: bar.edit?.canPaste ?? false; onTriggered: bar.doc.act("pastePlain", bar.doc.pastePlain) }
-        Platform.MenuItem { text: "Delete"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd) }
+        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: !bar.locked && (bar.edit?.canPaste ?? false); onTriggered: bar.doc.act("pastePlain", bar.doc.pastePlain) }
+        Platform.MenuItem { text: "Delete"; enabled: !bar.locked && (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.edit.selectAll() }
         Platform.MenuSeparator {}
         Menu {
             title: "Insert"
-            Platform.MenuItem { text: "Line Break"; onTriggered: bar.doc.insertBreak("line") }
-            Platform.MenuItem { text: "Paragraph Break"; onTriggered: bar.doc.insertBreak("paragraph") }
-            Platform.MenuItem { text: "Page Break"; onTriggered: bar.doc.insertBreak("page") }
+            Platform.MenuItem { text: "Line Break"; enabled: !bar.locked; onTriggered: bar.doc.insertBreak("line") }
+            Platform.MenuItem { text: "Paragraph Break"; enabled: !bar.locked; onTriggered: bar.doc.insertBreak("paragraph") }
+            Platform.MenuItem { text: "Page Break"; enabled: !bar.locked; onTriggered: bar.doc.insertBreak("page") }
         }
-        Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.doc.rich; onTriggered: bar.doc.act("attach", bar.doc.attach) }
-        Platform.MenuItem { text: "Link…"; shortcut: "Ctrl+K"; enabled: bar.doc.rich; onTriggered: bar.doc.act("link", bar.doc.link) }
+        Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.styled; onTriggered: bar.doc.act("attach", bar.doc.attach) }
+        Platform.MenuItem { text: "Link…"; shortcut: "Ctrl+K"; enabled: bar.styled; onTriggered: bar.doc.act("link", bar.doc.link) }
         Platform.MenuSeparator {}
         Menu {
             title: "Find"
@@ -171,9 +181,9 @@ Platform.MenuBar {
         }
         Menu {
             title: "Transformations"
-            Platform.MenuItem { text: "Make Upper Case"; onTriggered: bar.doc.transform("upper") }
-            Platform.MenuItem { text: "Make Lower Case"; onTriggered: bar.doc.transform("lower") }
-            Platform.MenuItem { text: "Capitalize"; onTriggered: bar.doc.transform("capitalize") }
+            Platform.MenuItem { text: "Make Upper Case"; enabled: !bar.locked; onTriggered: bar.doc.transform("upper") }
+            Platform.MenuItem { text: "Make Lower Case"; enabled: !bar.locked; onTriggered: bar.doc.transform("lower") }
+            Platform.MenuItem { text: "Capitalize"; enabled: !bar.locked; onTriggered: bar.doc.transform("capitalize") }
         }
     }
     Menu {
@@ -182,44 +192,52 @@ Platform.MenuBar {
             id: fontMenu
             title: "Font"
             Platform.MenuItem { text: "Show Fonts"; shortcut: "Ctrl+T"; enabled: bar.rich; onTriggered: bar.doc.act("fonts", bar.doc.showFonts) }
-            Platform.MenuItem { text: "Bold"; shortcut: "Ctrl+B"; enabled: bar.rich; onTriggered: bar.doc.act("bold", () => bar.doc.format("bold")) }
-            Platform.MenuItem { text: "Italic"; shortcut: "Ctrl+I"; enabled: bar.rich; onTriggered: bar.doc.act("italic", () => bar.doc.format("italic")) }
-            Platform.MenuItem { text: "Underline"; shortcut: "Ctrl+U"; enabled: bar.rich; onTriggered: bar.doc.act("underline", () => bar.doc.format("underline")) }
+            Platform.MenuItem { text: "Bold"; shortcut: "Ctrl+B"; enabled: bar.styled; onTriggered: bar.doc.act("bold", () => bar.doc.format("bold")) }
+            Platform.MenuItem { text: "Italic"; shortcut: "Ctrl+I"; enabled: bar.styled; onTriggered: bar.doc.act("italic", () => bar.doc.format("italic")) }
+            Platform.MenuItem { text: "Underline"; shortcut: "Ctrl+U"; enabled: bar.styled; onTriggered: bar.doc.act("underline", () => bar.doc.format("underline")) }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Bigger"; shortcut: "Ctrl++"; enabled: bar.rich; onTriggered: bar.doc.act("bigger", () => bar.doc.format("bigger")) }
-            Platform.MenuItem { text: "Smaller"; shortcut: "Ctrl+-"; enabled: bar.rich; onTriggered: bar.doc.act("smaller", () => bar.doc.format("smaller")) }
+            Platform.MenuItem { text: "Bigger"; shortcut: "Ctrl++"; enabled: bar.styled; onTriggered: bar.doc.act("bigger", () => bar.doc.format("bigger")) }
+            Platform.MenuItem { text: "Smaller"; shortcut: "Ctrl+-"; enabled: bar.styled; onTriggered: bar.doc.act("smaller", () => bar.doc.format("smaller")) }
             // (Kern, Ligatures and Baseline go in after this line: nest.)
             Platform.MenuSeparator { id: smallerRule }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Show Colors"; shortcut: "Ctrl+Shift+C"; enabled: bar.rich; onTriggered: bar.doc.act("colors", bar.doc.showColors) }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Copy Style"; shortcut: "Ctrl+Alt+C"; enabled: bar.rich; onTriggered: bar.doc.act("copyStyle", bar.doc.editor.copyStyle) }
-            Platform.MenuItem { text: "Paste Style"; shortcut: "Ctrl+Alt+V"; enabled: bar.rich; onTriggered: bar.doc.act("pasteStyle", bar.doc.editor.pasteStyle) }
+            Platform.MenuItem { text: "Paste Style"; shortcut: "Ctrl+Alt+V"; enabled: bar.styled; onTriggered: bar.doc.act("pasteStyle", bar.doc.editor.pasteStyle) }
         }
         Menu {
             id: textMenu
             title: "Text"
-            Platform.MenuItem { text: "Align Left"; shortcut: "Ctrl+{"; enabled: bar.rich; onTriggered: bar.doc.act("left", () => bar.doc.format("left")) }
-            Platform.MenuItem { text: "Center"; shortcut: "Ctrl+|"; enabled: bar.rich; onTriggered: bar.doc.act("center", () => bar.doc.format("center")) }
-            Platform.MenuItem { text: "Justify"; enabled: bar.rich; onTriggered: bar.doc.format("justify") }
-            Platform.MenuItem { text: "Align Right"; shortcut: "Ctrl+}"; enabled: bar.rich; onTriggered: bar.doc.act("right", () => bar.doc.format("right")) }
+            Platform.MenuItem { text: "Align Left"; shortcut: "Ctrl+{"; enabled: bar.styled; onTriggered: bar.doc.act("left", () => bar.doc.format("left")) }
+            Platform.MenuItem { text: "Center"; shortcut: "Ctrl+|"; enabled: bar.styled; onTriggered: bar.doc.act("center", () => bar.doc.format("center")) }
+            Platform.MenuItem { text: "Justify"; enabled: bar.styled; onTriggered: bar.doc.format("justify") }
+            Platform.MenuItem { text: "Align Right"; shortcut: "Ctrl+}"; enabled: bar.styled; onTriggered: bar.doc.act("right", () => bar.doc.format("right")) }
             // (Writing Direction goes in after this line: nest.)
             Platform.MenuSeparator { id: alignRule }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: bar.doc.ruled ? "Hide Ruler" : "Show Ruler"; shortcut: "Ctrl+R"; enabled: bar.rich; onTriggered: bar.doc.act("ruler", () => bar.doc.ruled = !bar.doc.ruled) }
             Platform.MenuItem { text: "Copy Ruler"; shortcut: "Meta+Ctrl+C"; enabled: bar.rich; onTriggered: bar.doc.act("copyRuler", bar.doc.editor.copyRuler) }
-            Platform.MenuItem { text: "Paste Ruler"; shortcut: "Meta+Ctrl+V"; enabled: bar.rich; onTriggered: bar.doc.act("pasteRuler", bar.doc.editor.pasteRuler) }
+            Platform.MenuItem { text: "Paste Ruler"; shortcut: "Meta+Ctrl+V"; enabled: bar.styled; onTriggered: bar.doc.act("pasteRuler", bar.doc.editor.pasteRuler) }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.rich ? "Make Plain Text" : "Make Rich Text"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.doc.act("toggleRich", bar.doc.toggleRich) }
+        Platform.MenuItem { text: bar.rich ? "Make Plain Text" : "Make Rich Text"; shortcut: "Ctrl+Shift+T"; enabled: !bar.locked; onTriggered: bar.doc.act("toggleRich", bar.doc.toggleRich) }
+        Platform.MenuItem { text: bar.locked ? "Allow Editing" : "Prevent Editing"; onTriggered: bar.doc.toggleReadOnly() }
         Platform.MenuItem { text: bar.doc.paged ? "Wrap to Window" : "Wrap to Page"; shortcut: "Ctrl+Shift+W"; onTriggered: bar.doc.act("wrap", () => bar.doc.paged = !bar.doc.paged) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Table…"; enabled: bar.rich; onTriggered: bar.doc.showTable() }
+        Platform.MenuItem { text: "Table…"; enabled: bar.styled; onTriggered: bar.doc.showTable() }
     }
-    // A Mac's TextEdit has View between Format and Window; of what it holds
-    // only full screen is here (the green light and ⌃⌘F do the same).
+    // View, as a Mac's TextEdit has it between Format and Window. The
+    // first row is there in Dark alone, as on a Mac: the paper dark as
+    // the window is, or white (for every window, and kept).
     Menu {
         title: "View"
+        Platform.MenuItem { text: "Use Dark Background for Windows"; visible: Look.dark; checkable: true; checked: Prefs.darkBackground; onTriggered: Prefs.darkBackground = !Prefs.darkBackground }
+        Platform.MenuSeparator { visible: Look.dark }
+        Platform.MenuItem { text: "Actual Size"; shortcut: "Ctrl+0"; onTriggered: bar.doc.act("actualSize", () => bar.doc.setZoom(1)) }
+        Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl+Shift+."; enabled: bar.doc.zoomTo < 16; onTriggered: bar.doc.act("zoomIn", bar.doc.zoomIn) }
+        Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+Shift+,"; enabled: bar.doc.zoomTo > 0.25; onTriggered: bar.doc.act("zoomOut", bar.doc.zoomOut) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.doc.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.doc.visibility === Window.FullScreen ? bar.doc.showNormal() : bar.doc.showFullScreen() }
     }
     Menu {

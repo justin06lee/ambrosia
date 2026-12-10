@@ -20,6 +20,10 @@ Item {
     property real textWidth: 0
     // Where the text's left edge is, across the ruler.
     property real origin: Look.rulerOrigin
+    // How large the text shows (View ▸ Zoom In): the marks and markers
+    // stand that much further apart, the numbers thin out as it shrinks.
+    property real zoom: 1
+    readonly property int numbering: Math.max(metric ? 1 : 2, zoom >= 1.5 ? 1 : zoom >= 0.75 ? 2 : zoom >= 0.4 ? 4 : 8)
     readonly property bool metric: Qt.locale().measurementSystem === Locale.MetricSystem
     readonly property real unit: metric ? Look.centimetre : Look.inch
     // Marks: one a centimetre, numbered every second; or one a half
@@ -37,7 +41,7 @@ Item {
         return Math.round(position / step) * step;
     }
     function place(x) {
-        return snapped(Math.max(0, Math.min(textWidth, x - ruler.origin)));
+        return snapped(Math.max(0, Math.min(textWidth, (x - ruler.origin) / ruler.zoom)));
     }
 
     clip: true
@@ -48,12 +52,12 @@ Item {
     Rectangle { y: parent.height - 1.5; width: parent.width; height: 1; color: Look.rulerEdge }
 
     Repeater {
-        model: Math.ceil(ruler.width / ruler.mark) + 1
+        model: Math.ceil(ruler.width / (ruler.mark * ruler.zoom)) + 1
         Item {
             id: tick
             required property int index
-            readonly property bool numbered: index % 2 === 0
-            x: ruler.origin - 0.5 + index * ruler.mark
+            readonly property bool numbered: index % ruler.numbering === 0
+            x: ruler.origin - 0.5 + index * ruler.mark * ruler.zoom
             Rectangle {
                 y: ruler.line
                 width: 1
@@ -103,9 +107,10 @@ Item {
         signal moved(real to)
         signal dropped()
 
-        x: ruler.origin + shown - shapeWidth / 2
+        x: ruler.origin + shown * ruler.zoom - shapeWidth / 2
         width: shapeWidth
-        opacity: away ? 0.3 : 1
+        // (Dimmed where the document can't be changed: Prevent Editing.)
+        opacity: away ? 0.3 : ruler.enabled ? 1 : 0.5
         visible: !ruler.list
 
         Shape {
@@ -151,7 +156,7 @@ Item {
             y: 5
             shapeWidth: 6
             // The stop is at the arrowhead's flat side.
-            x: ruler.origin + shown
+            x: ruler.origin + shown * ruler.zoom
             position: modelData
             path: "M0 0L6 4.6L0 9.2z"
             removable: true

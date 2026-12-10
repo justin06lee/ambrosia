@@ -83,6 +83,7 @@ In every app but a terminal:
 | ⌥⌘C, ⌥⌘V | Copy Style and Paste Style, in TextEdit: the characters' whole look where the selection begins, given to another selection | Ctrl+Alt+C, Ctrl+Alt+V |
 | ⌃⌘C, ⌃⌘V | Copy Ruler and Paste Ruler, in TextEdit: a paragraph's alignment, indents, tab stops, line height and direction | Super+Ctrl+C, Super+Ctrl+V (the ⌃⌘ layer; TextEdit takes them as Meta+Ctrl) |
 | ⌥⌘[, ⌥⌘] | Tighten and Loosen, in TextEdit (Format ▸ Font ▸ Kern): the room between the selection's letters, a 72nd of their size at a time. keyd's ⌥⌘ layer names the two keys: without that they were ⌘'s Back and Forward | Ctrl+Alt+[, Ctrl+Alt+] |
+| ⌘0, ⇧⌘., ⇧⌘, | Actual Size, Zoom In and Zoom Out, in TextEdit (View): the text twice as large or half at a step, from a quarter to sixteen times | Ctrl+0, Ctrl+Shift+., Ctrl+Shift+, |
 | ⇧⌘S | Duplicate, in TextEdit: a new document, "… copy", with what this one holds | Ctrl+Shift+S |
 | Tab, ⇧Tab | in a table in TextEdit (Format ▸ Table…): the next cell, and from the last one the paragraph under the table; the end of the cell before | Tab, Shift+Tab |
 | ⌥⌘↑ ⌥⌘↓ ⌥⌘← ⌥⌘→ | in a table of Notes: a row over or under the cursor's, a column before or after it. Passed to every app as Ctrl+Alt with the arrow (keyd's ⌥⌘ layer names them; without it they were ⌘'s line ends or ⌥'s words) | Ctrl+Alt+↑ ↓ ← → (with the Linux-first keyboard Super+Alt+arrows are KWin's window switching, so there it is Ctrl+Alt) |

@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Ambrosia
+import TextEditor
 
 // TextEdit's sizes and colors, measured from macOS 27's TextEdit
 // (2026-11-27: a plain text and a rich text document, each in a window
@@ -9,6 +10,10 @@ import Ambrosia
 // eye from them.
 QtObject {
     readonly property bool dark: Theme.dark
+    // The paper under the text is dark too: View ▸ Use Dark Background
+    // for Windows, which a Mac's TextEdit has in Dark. Switched off, the
+    // text is on white as in Light; the bars and the ruler stay dark.
+    readonly property bool paperDark: dark && Prefs.darkBackground
 
     readonly property int windowRadius: 15
     // A new document's window, plain and rich, and how much of a rich
@@ -66,7 +71,7 @@ QtObject {
     readonly property color rulerEdge: dark ? "#383736" : "#dcdcdc"
     readonly property color rulerNumber: dark ? "#dddddd" : "#3c3c3c"
     readonly property color marker: dark ? "#9b9b9a" : "#7a7a7a"
-    readonly property color page: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color page: paperDark ? "#1c1c1c" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
     // pages from the window's left edge, 5 apart, the paper's margins an
     // inch; nothing marks a page in Dark but a hairline box one out from
@@ -74,9 +79,9 @@ QtObject {
     // Mac's pages are white on gray (its colors here are ours, unmeasured).
     readonly property real pageGap: 5
     readonly property real pageMargin: 72
-    readonly property color desk: dark ? "#1c1c1c" : "#e4e4e4"
-    readonly property color pageLine: dark ? "#4b4b4b" : "#aaaaaa"
-    readonly property color text: dark ? "#ffffff" : "#000000"
+    readonly property color desk: paperDark ? "#1c1c1c" : "#e4e4e4"
+    readonly property color pageLine: paperDark ? "#4b4b4b" : "#aaaaaa"
+    readonly property color text: paperDark ? "#ffffff" : "#000000"
     readonly property color title: dark ? "#e6e6e6" : "#262626"
     readonly property color titleInactive: dark ? "#646261" : "#a8a8a8"
     readonly property color titleNote: dark ? "#9a9a98" : "#7e7e7e"
@@ -88,8 +93,8 @@ QtObject {
     // Selected text in the window in front, and behind.
     // Opaque, the accent color over the page: the selection is colored
     // twice over, by the TextEdit and under it (kit/selection.h).
-    readonly property color selection: Qt.tint(page, Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.3))
-    readonly property color selectionInactive: dark ? "#464646" : "#d4d4d4"
+    readonly property color selection: Qt.tint(page, Qt.alpha(Theme.accent.bg, paperDark ? 0.55 : 0.3))
+    readonly property color selectionInactive: paperDark ? "#464646" : "#d4d4d4"
 
     // The colors the text color well offers: black is the text's own
     // color (white in Dark, as a Mac's TextEdit shows it).

@@ -143,7 +143,7 @@ Window {
     // The format keys and menu items; the format bar's controls go to the
     // Editor themselves.
     function format(what) {
-        if (!rich)
+        if (!styled)
             return;
         switch (what) {
         case "bold": hands.setBold(!hands.bold); break;
@@ -162,7 +162,7 @@ Window {
         return { family: App.family(hands.family), weight: hands.weight, italic: hands.italic, size: hands.size };
     }
     function applyFont(family, weight, italic, size, what) {
-        if (!rich)
+        if (!styled)
             return;
         if (what === "size") {
             hands.setSize(size);
@@ -176,7 +176,7 @@ Window {
         return hands.color.valid ? hands.color : Look.text;
     }
     function applyColor(color) {
-        if (rich)
+        if (styled)
             hands.setColor(hands.storedName(color));
     }
     function showFonts() {
@@ -236,7 +236,7 @@ Window {
     }
     // Format ▸ Text ▸ Writing Direction, the selection's.
     function textDirection(direction) {
-        if (rich && edit)
+        if (styled && edit)
             tableGo(hands.setTextDirection(direction));
     }
     // Format ▸ Text ▸ Show Ruler and Hide Ruler (⌘R): the ruler and the
@@ -244,8 +244,69 @@ Window {
     // A new window has them as Settings say.
     property bool ruled: true
     readonly property bool barred: rich && ruled
+    // Format ▸ Prevent Editing and Allow Editing: the text can be read,
+    // selected and copied, nothing in it changed (the Editor refuses too).
+    // Rich text keeps it in its file, as a Mac's TextEdit does
+    // (\readonlydoc), and such a document opens without its ruler.
+    property bool readOnly: false
+    readonly property bool styled: rich && !readOnly
+    function toggleReadOnly() {
+        // (Qt's TextEdit puts its cursor at the end when this changes:
+        // the selection and the place scrolled to are put back.)
+        const from = edit?.selectionStart ?? 0, to = edit?.selectionEnd ?? 0, at = edit?.cursorPosition ?? 0, y = flick.contentY;
+        readOnly = !readOnly;
+        if (edit) {
+            edit.cursorPosition = at;
+            if (from !== to)
+                at === from ? edit.select(to, from) : edit.select(from, to);
+            flick.contentY = y;
+        }
+        if (rich && format === "" && !lossy)
+            hands.modified = true;
+        takeKeys();
+    }
+    // View ▸ Actual Size, Zoom In and Zoom Out, as a Mac's TextEdit steps:
+    // twice as large or half, between a quarter and sixteen times, and
+    // from near a half or near double back to actual size. `zoom` is what
+    // shows (it moves there), `zoomTo` where it is going; rich text keeps
+    // it in its file (\viewscale).
+    property real zoom: 1
+    property real zoomTo: 1
+    property point zoomHeld: Qt.point(0, 0)
+    readonly property real hair: 1 / (ratio * Math.min(1, zoomTo))
+    function setZoom(to, atOnce) {
+        to = Math.max(0.25, Math.min(16, to));
+        zoomHeld = Qt.point(flick.contentX / zoom, flick.contentY / zoom);
+        zoomTo = to;
+        zooming.stop();
+        if (atOnce || !visible) {
+            zoom = to;
+        } else if (to !== zoom) {
+            zooming.from = zoom;
+            zooming.to = to;
+            zooming.start();
+        }
+    }
+    function zoomIn() {
+        setZoom(zoomTo > 0.4 && zoomTo < 0.6 ? 1 : zoomTo * 2);
+    }
+    function zoomOut() {
+        setZoom(zoomTo > 1.8 && zoomTo < 2.2 ? 1 : zoomTo / 2);
+    }
+    // (What was at the view's top left stays there.)
+    onZoomChanged: {
+        flick.contentX = zoomHeld.x * zoom;
+        flick.contentY = zoomHeld.y * zoom;
+        Qt.callLater(flick.returnToBounds);
+    }
+    property NumberAnimation zooming: NumberAnimation {
+        target: win
+        property: "zoom"
+        duration: 200
+        easing.type: Easing.InOutQuad
+    }
     function showTable() {
-        if (!rich || !edit)
+        if (!styled || !edit)
             return;
         if (hands.table.rows === undefined)
             tableGo(hands.insertTable());
@@ -352,7 +413,11 @@ Window {
             // that doesn't.)
             if (model.view)
                 paged = model.paged === true;
-            if (model.view) {
+            readOnly = model.readOnly === true;
+            if (readOnly)
+                ruled = false;
+            setZoom((model.zoom ?? 100) / 100, true);
+            if (model.view && !reverting) {
                 width = Math.max(Look.richMinWidth, Math.min(Screen.width - 40, Math.round(model.view.width) + Look.viewAside));
                 height = Math.max(Look.minHeight, Math.min(Screen.height - 140, Math.round(model.view.height) + Look.viewAbove));
             }
@@ -364,6 +429,42 @@ Window {
         file = target;
         App.noteRecent(target);
         return "";
+    }
+    // File ▸ Revert To ▸ Last Saved: the file read again into this window
+    // as it stands, asked first when there are changes to lose.
+    property bool reverting: false
+    function revert() {
+        if (file === "" || alert.visible || linkSheet.visible)
+            return;
+        const again = () => {
+            const was = rich, kept = info;
+            reverting = true;
+            readOnly = false;
+            setZoom(1, true);
+            lossy = false;
+            format = "";
+            const failure = load(file);
+            reverting = false;
+            if (failure !== "") {
+                info = kept;
+                alert.ask("The document “" + name + "” could not be reverted.", failure, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
+            // (A TextEdit of the other kind fills itself as it is made.)
+            if (rich === was) {
+                fill();
+                hands.modified = false;
+                turnPages();
+            }
+        };
+        if (!edited) {
+            again();
+            return;
+        }
+        alert.ask("Do you want to revert to the most recently saved version of the document “" + name + "”?",
+                  "Your current changes will be lost.",
+                  [{ text: "Revert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => { if (role === "ok") again(); });
     }
     // The TextEdit is made (anew when the document changes between plain
     // and rich): what it is to hold goes in.
@@ -470,6 +571,10 @@ Window {
             model.view = { width: win.width - Look.viewAside, height: win.height - Look.viewAbove };
             if (win.paged)
                 model.paged = true;
+            if (win.readOnly)
+                model.readOnly = true;
+            if (win.zoomTo !== 1)
+                model.zoom = Math.round(win.zoomTo * 100);
             const rtf = Rtf.write(model);
             failure = App.isPackage(target) ? hands.writePackage(target, rtf) : App.write(target, rtf, true);
         } else {
@@ -609,7 +714,7 @@ Window {
             edit.copy();
     }
     function cut() {
-        if (!edit)
+        if (!edit || readOnly)
             return;
         if (rich && hands.copy())
             edit.remove(edit.selectionStart, edit.selectionEnd);
@@ -617,14 +722,14 @@ Window {
             edit.cut();
     }
     function paste() {
-        if (!edit)
+        if (!edit || readOnly)
             return;
         if (rich && hands.paste())
             redraw();
         else
             edit.paste();
     }
-    readonly property bool canPaste: (edit?.canPaste ?? false) || (rich && hands.pasteable)
+    readonly property bool canPaste: !readOnly && ((edit?.canPaste ?? false) || (rich && hands.pasteable))
     // What the Editor puts in by a cursor of its own leaves the caret
     // drawn where it was: moved off and back, it is drawn anew.
     function redraw() {
@@ -638,11 +743,11 @@ Window {
     // Edit ▸ Attach Files…, and files dropped on the text: put in where
     // the cursor is, a picture as itself and any other file as its icon.
     function attach() {
-        if (rich)
+        if (styled)
             App.chooseAttachments(win);
     }
     function attachFiles(files) {
-        if (!rich || !edit || files.length === 0)
+        if (!styled || !edit || files.length === 0)
             return;
         const done = hands.attach(files);
         if (done > 0)
@@ -680,7 +785,7 @@ Window {
         return (/^[^\/@]+@[^\/@]+$/.test(link) ? "mailto:" : "https://") + link;
     }
     function link() {
-        if (!rich || !edit || alert.visible || linkSheet.visible)
+        if (!styled || !edit || alert.visible || linkSheet.visible)
             return;
         const here = hands.linkHere();
         linkSheet.ask(here.link, (typed) => {
@@ -730,17 +835,17 @@ Window {
     property bool smartQuotes: Prefs.smartQuotes && (rich || !Prefs.smartRichOnly)
     property bool smartDashes: Prefs.smartDashes && (rich || !Prefs.smartRichOnly)
     function smartKey(event) {
-        if (!(smartQuotes || smartDashes) || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+        if (readOnly || !(smartQuotes || smartDashes) || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
             return false;
         return typing.typed(edit, event.text, smartQuotes, smartDashes);
     }
     // Edit ▸ Transformations and Paste and Match Style.
     function transform(how) {
-        if (edit)
+        if (edit && !readOnly)
             typing.transform(edit, edit.textDocument, how);
     }
     function pastePlain() {
-        if (edit)
+        if (edit && !readOnly)
             typing.pastePlain(edit, edit.textDocument);
     }
     function show(found) {
@@ -762,19 +867,24 @@ Window {
         takeKeys();
     }
     // The cursor (or what was found) scrolled into sight.
+    // (Not before the window has a size: a view of no height would be
+    // scrolled down to show a cursor that is at the top.)
     function reveal() {
-        if (!edit)
+        if (!edit || flick.height <= 0)
             return;
         const at = edit.cursorRectangle;
-        if (at.y < flick.contentY)
-            flick.contentY = Math.max(0, at.y - 4);
-        else if (at.y + at.height > flick.contentY + flick.height)
-            flick.contentY = Math.min(Math.max(0, flick.contentHeight - flick.height), at.y + at.height - flick.height + 4);
+        const top = (holder.y + at.y) * zoom, bottom = (holder.y + at.y + at.height) * zoom;
+        if (top < flick.contentY)
+            flick.contentY = Math.max(0, top - 4);
+        else if (bottom > flick.contentY + flick.height)
+            flick.contentY = Math.min(Math.max(0, flick.contentHeight - flick.height), bottom - flick.height + 4);
     }
 
     // A new document's window is as wide and tall as TextEdit's Settings
     // say (Prefs.windowSize), within the screen.
     function sizeAsNew() {
+        if (reverting)
+            return;
         const size = Prefs.windowSize(rich);
         width = Math.max(rich ? Look.richMinWidth : Look.minWidth, Math.min(Screen.width - 40, size.width));
         height = Math.max(Look.minHeight, Math.min(Screen.height - 140, size.height));
@@ -798,9 +908,9 @@ Window {
         id: spelling
         document: win.edit ? win.edit.textDocument : null
         cursorPosition: win.edit?.cursorPosition ?? 0
-        active: Prefs.spelling
-        viewTop: flick.contentY
-        viewBottom: flick.contentY + flick.height
+        active: Prefs.spelling && !win.readOnly
+        viewTop: flick.contentY / win.zoom
+        viewBottom: (flick.contentY + flick.height) / win.zoom
         across: win.edit?.width ?? 0
     }
     Typing { id: typing }
@@ -811,15 +921,19 @@ Window {
         document: win.edit ? win.edit.textDocument : null
         start: win.edit?.selectionStart ?? 0
         end: win.edit?.selectionEnd ?? 0
-        viewTop: flick.contentY - holder.y
-        viewBottom: flick.contentY - holder.y + flick.height
+        viewTop: flick.contentY / win.zoom - holder.y
+        viewBottom: (flick.contentY + flick.height) / win.zoom - holder.y
         laid: win.laid
         cells: true
     }
     Editor {
         id: hands
         document: win.edit ? win.edit.textDocument : null
-        dark: Look.dark
+        // (The paper's darkness: View ▸ Use Dark Background for Windows.)
+        dark: Look.paperDark
+        // (Not while a document goes in: the Editor builds it by its own
+        // changing methods.)
+        readOnly: win.readOnly && !win.filling
         cursorPosition: win.edit?.cursorPosition ?? 0
         selectionStart: win.edit?.selectionStart ?? 0
         selectionEnd: win.edit?.selectionEnd ?? 0
@@ -900,29 +1014,32 @@ Window {
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("useSelection", win.useSelection); onActivatedAmbiguously: win.act("useSelection", win.useSelection) }
     Shortcut { sequences: ["Ctrl+J", "Meta+J"]; onActivated: win.act("jump", win.reveal); onActivatedAmbiguously: win.act("jump", win.reveal) }
     Shortcut { sequences: ["Ctrl+;", "Meta+;"]; onActivated: win.act("checkSpelling", win.checkSpelling); onActivatedAmbiguously: win.act("checkSpelling", win.checkSpelling) }
-    Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.rich; onActivated: win.act("attach", win.attach); onActivatedAmbiguously: win.act("attach", win.attach) }
+    Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.styled; onActivated: win.act("attach", win.attach); onActivatedAmbiguously: win.act("attach", win.attach) }
     Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("duplicate", () => win.app.duplicate(win)); onActivatedAmbiguously: win.act("duplicate", () => win.app.duplicate(win)) }
-    Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.rich; onActivated: win.act("link", win.link); onActivatedAmbiguously: win.act("link", win.link) }
+    Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.styled; onActivated: win.act("link", win.link); onActivatedAmbiguously: win.act("link", win.link) }
     Shortcut { sequences: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"]; onActivated: win.act("pastePlain", win.pastePlain); onActivatedAmbiguously: win.act("pastePlain", win.pastePlain) }
     Shortcut { sequences: ["Ctrl+G", "Meta+G"]; onActivated: win.act("findNext", () => win.findNext(1)); onActivatedAmbiguously: win.act("findNext", () => win.findNext(1)) }
     Shortcut { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; onActivated: win.act("findPrevious", () => win.findNext(-1)); onActivatedAmbiguously: win.act("findPrevious", () => win.findNext(-1)) }
-    Shortcut { sequences: ["Ctrl+B", "Meta+B"]; enabled: win.rich; onActivated: win.act("bold", () => win.format("bold")); onActivatedAmbiguously: win.act("bold", () => win.format("bold")) }
-    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; enabled: win.rich; onActivated: win.act("italic", () => win.format("italic")); onActivatedAmbiguously: win.act("italic", () => win.format("italic")) }
-    Shortcut { sequences: ["Ctrl+U", "Meta+U"]; enabled: win.rich; onActivated: win.act("underline", () => win.format("underline")); onActivatedAmbiguously: win.act("underline", () => win.format("underline")) }
-    Shortcut { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; enabled: win.rich; onActivated: win.act("bigger", () => win.format("bigger")); onActivatedAmbiguously: win.act("bigger", () => win.format("bigger")) }
-    Shortcut { sequences: ["Ctrl+-", "Meta+-"]; enabled: win.rich; onActivated: win.act("smaller", () => win.format("smaller")); onActivatedAmbiguously: win.act("smaller", () => win.format("smaller")) }
-    Shortcut { sequences: ["Ctrl+{", "Meta+{"]; enabled: win.rich; onActivated: win.act("left", () => win.format("left")); onActivatedAmbiguously: win.act("left", () => win.format("left")) }
-    Shortcut { sequences: ["Ctrl+|", "Meta+|"]; enabled: win.rich; onActivated: win.act("center", () => win.format("center")); onActivatedAmbiguously: win.act("center", () => win.format("center")) }
-    Shortcut { sequences: ["Ctrl+}", "Meta+}"]; enabled: win.rich; onActivated: win.act("right", () => win.format("right")); onActivatedAmbiguously: win.act("right", () => win.format("right")) }
-    Shortcut { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; onActivated: win.act("toggleRich", win.toggleRich); onActivatedAmbiguously: win.act("toggleRich", win.toggleRich) }
+    Shortcut { sequences: ["Ctrl+B", "Meta+B"]; enabled: win.styled; onActivated: win.act("bold", () => win.format("bold")); onActivatedAmbiguously: win.act("bold", () => win.format("bold")) }
+    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; enabled: win.styled; onActivated: win.act("italic", () => win.format("italic")); onActivatedAmbiguously: win.act("italic", () => win.format("italic")) }
+    Shortcut { sequences: ["Ctrl+U", "Meta+U"]; enabled: win.styled; onActivated: win.act("underline", () => win.format("underline")); onActivatedAmbiguously: win.act("underline", () => win.format("underline")) }
+    Shortcut { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; enabled: win.styled; onActivated: win.act("bigger", () => win.format("bigger")); onActivatedAmbiguously: win.act("bigger", () => win.format("bigger")) }
+    Shortcut { sequences: ["Ctrl+-", "Meta+-"]; enabled: win.styled; onActivated: win.act("smaller", () => win.format("smaller")); onActivatedAmbiguously: win.act("smaller", () => win.format("smaller")) }
+    Shortcut { sequences: ["Ctrl+{", "Meta+{"]; enabled: win.styled; onActivated: win.act("left", () => win.format("left")); onActivatedAmbiguously: win.act("left", () => win.format("left")) }
+    Shortcut { sequences: ["Ctrl+|", "Meta+|"]; enabled: win.styled; onActivated: win.act("center", () => win.format("center")); onActivatedAmbiguously: win.act("center", () => win.format("center")) }
+    Shortcut { sequences: ["Ctrl+}", "Meta+}"]; enabled: win.styled; onActivated: win.act("right", () => win.format("right")); onActivatedAmbiguously: win.act("right", () => win.format("right")) }
+    Shortcut { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; enabled: !win.readOnly; onActivated: win.act("toggleRich", win.toggleRich); onActivatedAmbiguously: win.act("toggleRich", win.toggleRich) }
     Shortcut { sequences: ["Ctrl+L", "Meta+L"]; onActivated: win.act("selectLine", win.showSelectLine); onActivatedAmbiguously: win.act("selectLine", win.showSelectLine) }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: win.rich; onActivated: win.act("ruler", () => win.ruled = !win.ruled); onActivatedAmbiguously: win.act("ruler", () => win.ruled = !win.ruled) }
     Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: win.rich; onActivated: win.act("copyStyle", hands.copyStyle); onActivatedAmbiguously: win.act("copyStyle", hands.copyStyle) }
-    Shortcut { sequences: ["Ctrl+Alt+V", "Meta+Alt+V"]; enabled: win.rich; onActivated: win.act("pasteStyle", hands.pasteStyle); onActivatedAmbiguously: win.act("pasteStyle", hands.pasteStyle) }
+    Shortcut { sequences: ["Ctrl+Alt+V", "Meta+Alt+V"]; enabled: win.styled; onActivated: win.act("pasteStyle", hands.pasteStyle); onActivatedAmbiguously: win.act("pasteStyle", hands.pasteStyle) }
     Shortcut { sequences: ["Meta+Ctrl+C"]; enabled: win.rich; onActivated: win.act("copyRuler", hands.copyRuler); onActivatedAmbiguously: win.act("copyRuler", hands.copyRuler) }
-    Shortcut { sequences: ["Meta+Ctrl+V"]; enabled: win.rich; onActivated: win.act("pasteRuler", hands.pasteRuler); onActivatedAmbiguously: win.act("pasteRuler", hands.pasteRuler) }
-    Shortcut { sequences: ["Ctrl+Alt+[", "Meta+Alt+["]; enabled: win.rich; onActivated: win.act("tighten", () => hands.kern("tighten")); onActivatedAmbiguously: win.act("tighten", () => hands.kern("tighten")) }
-    Shortcut { sequences: ["Ctrl+Alt+]", "Meta+Alt+]"]; enabled: win.rich; onActivated: win.act("loosen", () => hands.kern("loosen")); onActivatedAmbiguously: win.act("loosen", () => hands.kern("loosen")) }
+    Shortcut { sequences: ["Meta+Ctrl+V"]; enabled: win.styled; onActivated: win.act("pasteRuler", hands.pasteRuler); onActivatedAmbiguously: win.act("pasteRuler", hands.pasteRuler) }
+    Shortcut { sequences: ["Ctrl+0", "Meta+0"]; onActivated: win.act("actualSize", () => win.setZoom(1)); onActivatedAmbiguously: win.act("actualSize", () => win.setZoom(1)) }
+    Shortcut { sequences: ["Ctrl+Shift+.", "Ctrl+>", "Ctrl+Shift+>", "Meta+Shift+.", "Meta+>", "Meta+Shift+>"]; onActivated: win.act("zoomIn", win.zoomIn); onActivatedAmbiguously: win.act("zoomIn", win.zoomIn) }
+    Shortcut { sequences: ["Ctrl+Shift+,", "Ctrl+<", "Ctrl+Shift+<", "Meta+Shift+,", "Meta+<", "Meta+Shift+<"]; onActivated: win.act("zoomOut", win.zoomOut); onActivatedAmbiguously: win.act("zoomOut", win.zoomOut) }
+    Shortcut { sequences: ["Ctrl+Alt+[", "Meta+Alt+["]; enabled: win.styled; onActivated: win.act("tighten", () => hands.kern("tighten")); onActivatedAmbiguously: win.act("tighten", () => hands.kern("tighten")) }
+    Shortcut { sequences: ["Ctrl+Alt+]", "Meta+Alt+]"]; enabled: win.styled; onActivated: win.act("loosen", () => hands.kern("loosen")); onActivatedAmbiguously: win.act("loosen", () => hands.kern("loosen")) }
 
     Component {
         id: richEdit
@@ -1014,8 +1131,10 @@ Window {
                 width: parent.width
                 height: win.barred ? win.rulerEnd - win.formatBar : 0
                 window: win
-                textWidth: win.paged ? win.paper.width - 2 * Look.pageMargin : flick.width - 2 * Look.richInset
-                origin: win.paged ? Look.pageMargin + 0.5 - flick.contentX : Look.rulerOrigin
+                zoom: win.zoom
+                enabled: !win.readOnly
+                textWidth: win.paged ? win.paper.width - 2 * Look.pageMargin : flick.width / win.zoom - 2 * Look.richInset
+                origin: win.paged ? Look.pageMargin * win.zoom + 0.5 - flick.contentX : Look.richInset * win.zoom + 0.5
             }
             FindBar {
                 id: findBar
@@ -1055,324 +1174,341 @@ Window {
                 y: ruler.height + (win.finding ? findBar.height : 0)
                 width: parent.width
                 height: parent.height - y
-                contentWidth: win.paged ? Math.max(width, win.paper.width) : width
-                contentHeight: win.paged ? hands.pages * win.pageStep : holder.item ? holder.item.height : height
+                contentWidth: win.paged ? Math.max(width, win.paper.width * win.zoom) : width
+                contentHeight: win.paged ? hands.pages * win.pageStep * win.zoom : holder.item ? holder.item.height * win.zoom : height
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
-                Controls.ScrollBar.vertical: ScrollThumb {}
+                // (On light paper in a dark window the thumb is dark.)
+                Controls.ScrollBar.vertical: ScrollThumb { ink: Look.paperDark === Look.dark ? Theme.color.label.tertiary : "#59000000" }
 
-                // The pages: each a sheet (which only Light tells from the
-                // ground) with a hairline one out from where its text goes.
-                Repeater {
-                    model: win.paged ? hands.pages : 0
+                // All that scrolls, on one sheet: View ▸ Zoom In and Zoom
+                // Out make it larger and smaller from its top left, and
+                // the text wraps at what the window then has room for.
+                Item {
+                    id: sheet
+                    width: flick.contentWidth / win.zoom
+                    height: flick.contentHeight / win.zoom
+                    scale: win.zoom
+                    transformOrigin: Item.TopLeft
 
-                    Rectangle {
-                        required property int index
-                        y: index * win.pageStep
-                        width: win.paper.width
-                        height: win.paper.height
-                        color: Look.page
+                    // The pages: each a sheet (which only Light tells from the
+                    // ground) with a hairline one out from where its text goes.
+                    Repeater {
+                        model: win.paged ? hands.pages : 0
 
                         Rectangle {
-                            x: Look.pageMargin - holder.inset - 1
-                            y: Look.pageMargin - 1
-                            width: parent.width - 2 * (Look.pageMargin - holder.inset) + 2
-                            height: parent.height - 2 * Look.pageMargin + 2
-                            color: "transparent"
-                            border.width: 1
-                            border.color: Look.pageLine
-                        }
-                    }
-                }
+                            required property int index
+                            y: index * win.pageStep
+                            width: win.paper.width
+                            height: win.paper.height
+                            color: Look.page
 
-                // A table's cells, of which the text's own drawing shows
-                // nothing: each one's fill, under the selection.
-                Item {
-                    id: tables
-                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
-                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
-                    readonly property var cells: win.rich && holder.item ? hands.tableCells : []
-                    // The lines of cells whose sides aren't alike, thin
-                    // ones first, on whole pixels as a border all round
-                    // is.
-                    readonly property var lines: {
-                        const out = [];
-                        for (const cell of cells) {
-                            if (!cell.edged)
-                                continue;
-                            for (const line of cell.lines) {
-                                const w = Math.max(1 / win.ratio, line.w), half = w / 2;
-                                const x0 = Math.round(cell.x - half), y0 = Math.round(cell.y - half);
-                                const x1 = Math.round(cell.x + cell.width + half), y1 = Math.round(cell.y + cell.height + half);
-                                const across = line.side === 0 || line.side === 2;
-                                out.push({ x: line.side === 3 ? x1 - w : x0, y: line.side === 2 ? y1 - w : y0,
-                                           width: across ? x1 - x0 : w, height: across ? w : y1 - y0, w: w, color: line.color });
-                            }
-                        }
-                        return out.sort((a, b) => a.w - b.w);
-                    }
-                    Repeater {
-                        model: tables.cells.filter(cell => cell.fill !== undefined)
-                        Rectangle {
-                            required property var modelData
-                            x: modelData.x
-                            y: modelData.y
-                            width: modelData.width
-                            height: modelData.height
-                            color: modelData.fill
-                        }
-                    }
-                }
-                Item {
-                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
-                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
-                    Repeater {
-                        model: shape.rects
-                        Rectangle {
-                            required property rect modelData
-                            x: modelData.x
-                            y: modelData.y
-                            width: modelData.width
-                            height: modelData.height
-                            color: win.looksActive ? Look.selection : Look.selectionInactive
-                        }
-                    }
-                }
-                // Each cell's border, half of it either side of the line
-                // between two cells (a thicker one lies over its
-                // neighbors'), in the document's own color whatever the
-                // appearance, as a Mac draws them. (No line is thinner
-                // than a pixel of the screen: a word processor's
-                // hairlines are a twentieth of a point, and a Rectangle
-                // with such a border draws a hole in the window.)
-                Item {
-                    x: tables.x
-                    y: tables.y
-                    Repeater {
-                        model: tables.cells.filter(cell => cell.border > 0 && !cell.edged).sort((a, b) => a.border - b.border)
-                        Rectangle {
-                            required property var modelData
-                            readonly property real line: Math.max(1 / win.ratio, modelData.border)
-                            readonly property real out: line / 2
-                            x: Math.round(modelData.x - out)
-                            y: Math.round(modelData.y - out)
-                            width: Math.round(modelData.x + modelData.width + out) - x
-                            height: Math.round(modelData.y + modelData.height + out) - y
-                            color: "transparent"
-                            border.width: line
-                            border.color: modelData.borderColor
-                        }
-                    }
-                    // A cell whose sides aren't alike (a rule under a
-                    // heading row, lines above and below only): each
-                    // side's line where the border all round would have
-                    // it.
-                    Repeater {
-                        model: tables.lines
-                        Rectangle {
-                            required property var modelData
-                            x: modelData.x
-                            y: modelData.y
-                            width: modelData.width
-                            height: modelData.height
-                            color: modelData.color
-                        }
-                    }
-                }
-                Loader {
-                    id: holder
-                    active: false
-                    sourceComponent: win.rich ? richEdit : plainEdit
-                    // The room the TextEdit leaves either side of its text.
-                    readonly property real inset: win.rich ? Look.richInset : Look.plainInset
-                    x: win.paged ? Look.pageMargin - inset : 0
-                    onLoaded: {
-                        item.width = Qt.binding(() => win.paged ? win.paper.width - 2 * (Look.pageMargin - holder.inset) : flick.width);
-                        item.height = Qt.binding(() => win.paged ? item.implicitHeight : Math.max(item.implicitHeight, flick.height));
-                        item.wrapMode = TextEdit.Wrap;
-                        item.tabStopDistance = 28;
-                        item.bottomPadding = Qt.binding(() => win.paged ? 0 : 6);
-                        item.color = Qt.binding(() => Look.text);
-                        item.selectionColor = Qt.binding(() => win.looksActive ? Look.selection : Look.selectionInactive);
-                        item.selectedTextColor = Qt.binding(() => Look.text);
-                        item.selectByMouse = true;
-                        item.persistentSelection = true;
-                        item.cursorDelegate = caret;
-                        item.cursorRectangleChanged.connect(win.reveal);
-                        win.fill();
-                        win.turnPages();
-                    }
-                }
-                // The files the text holds, each drawn where the Editor
-                // says its character is (the text's own drawing leaves its
-                // room empty: src/attachments.cpp says why): a picture as
-                // large as its file says and cut off where its paragraph's
-                // text ends, any other file as its icon. One selected is
-                // under the selection's color, as text is.
-                Item {
-                    id: attached
-                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
-                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
-                    readonly property var all: win.rich && holder.item && win.laid >= 0 && hands.pages > 0 ? hands.attachmentsIn(0, 1073741823) : []
-                    readonly property int from: holder.item?.selectionStart ?? 0
-                    readonly property int to: holder.item?.selectionEnd ?? 0
-                    // (What the text's own drawing colors left of a
-                    // selected one that begins a centered line: covered,
-                    // in the page's color, or the selection's when it
-                    // came into this line from the one before.)
-                    Repeater {
-                        model: attached.all.filter(one => one.gap > 0 && one.at >= attached.from && one.at < attached.to)
-                        Rectangle {
-                            required property var modelData
-                            x: modelData.x - modelData.gap
-                            y: modelData.lineY
-                            width: modelData.gap
-                            height: modelData.lineHeight
-                            color: attached.from < modelData.at ? (win.looksActive ? Look.selection : Look.selectionInactive) : Look.page
-                        }
-                    }
-                    Repeater {
-                        model: attached.all
-                        Item {
-                            id: one
-                            required property var modelData
-                            x: modelData.x
-                            y: modelData.y
-                            width: modelData.width
-                            height: modelData.height
-                            clip: true
-                            Image {
-                                width: one.modelData.whole
-                                height: one.height
-                                sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
-                                source: "image://attachment/" + one.modelData.id
-                            }
                             Rectangle {
-                                anchors.fill: parent
-                                visible: one.modelData.at >= attached.from && one.modelData.at < attached.to
+                                // (A screen pixel at the least, however small the page shows.)
+                                readonly property real line: Math.max(1, 1 / win.zoomTo)
+                                x: Look.pageMargin - holder.inset - line
+                                y: Look.pageMargin - line
+                                width: parent.width - 2 * (Look.pageMargin - holder.inset) + 2 * line
+                                height: parent.height - 2 * Look.pageMargin + 2 * line
+                                color: "transparent"
+                                border.width: line
+                                border.color: Look.pageLine
+                            }
+                        }
+                    }
+
+                    // A table's cells, of which the text's own drawing shows
+                    // nothing: each one's fill, under the selection.
+                    Item {
+                        id: tables
+                        x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                        y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                        readonly property var cells: win.rich && holder.item ? hands.tableCells : []
+                        // The lines of cells whose sides aren't alike, thin
+                        // ones first, on whole pixels as a border all round
+                        // is.
+                        readonly property var lines: {
+                            const out = [];
+                            for (const cell of cells) {
+                                if (!cell.edged)
+                                    continue;
+                                for (const line of cell.lines) {
+                                    const w = Math.max(win.hair, line.w), half = w / 2;
+                                    const x0 = Math.round(cell.x - half), y0 = Math.round(cell.y - half);
+                                    const x1 = Math.round(cell.x + cell.width + half), y1 = Math.round(cell.y + cell.height + half);
+                                    const across = line.side === 0 || line.side === 2;
+                                    out.push({ x: line.side === 3 ? x1 - w : x0, y: line.side === 2 ? y1 - w : y0,
+                                               width: across ? x1 - x0 : w, height: across ? w : y1 - y0, w: w, color: line.color });
+                                }
+                            }
+                            return out.sort((a, b) => a.w - b.w);
+                        }
+                        Repeater {
+                            model: tables.cells.filter(cell => cell.fill !== undefined)
+                            Rectangle {
+                                required property var modelData
+                                x: modelData.x
+                                y: modelData.y
+                                width: modelData.width
+                                height: modelData.height
+                                color: modelData.fill
+                            }
+                        }
+                    }
+                    Item {
+                        x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                        y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                        Repeater {
+                            model: shape.rects
+                            Rectangle {
+                                required property rect modelData
+                                x: modelData.x
+                                y: modelData.y
+                                width: modelData.width
+                                height: modelData.height
                                 color: win.looksActive ? Look.selection : Look.selectionInactive
-                                opacity: 0.5
                             }
                         }
                     }
-                }
-                // Files dragged in from elsewhere land where they are let go.
-                DropArea {
-                    anchors.fill: holder
-                    enabled: win.rich && !alert.visible && !linkSheet.visible
-                    onEntered: (drag) => drag.accepted = drag.hasUrls
-                    onDropped: (drop) => {
-                        if (!drop.hasUrls || !win.edit)
-                            return;
-                        const at = mapToItem(win.edit, drop.x, drop.y);
-                        win.edit.cursorPosition = win.edit.positionAt(at.x, at.y);
-                        win.takeKeys();
-                        win.attachFiles(drop.urls.map(url => url.toString()));
-                        drop.accept();
-                    }
-                }
-                // A Mac's red dots under each word the dictionaries don't
-                // have (Spelling's marks: where, on the line's baseline).
-                Item {
-                    x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
-                    y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
-                    Repeater {
-                        model: spelling.marks
-                        Row {
-                            id: dots
-                            required property var modelData
-                            x: modelData.x
-                            y: modelData.y + 1.5
-                            spacing: 1.5
-                            Repeater {
-                                model: Math.max(1, Math.round((dots.modelData.width + 1.5) / 3.5))
-                                Rectangle { width: 2; height: 2; radius: 1; color: Look.dark ? "#ff453a" : "#ff3b30" }
+                    // Each cell's border, half of it either side of the line
+                    // between two cells (a thicker one lies over its
+                    // neighbors'), in the document's own color whatever the
+                    // appearance, as a Mac draws them. (No line is thinner
+                    // than a pixel of the screen: a word processor's
+                    // hairlines are a twentieth of a point, and a Rectangle
+                    // with such a border draws a hole in the window.)
+                    Item {
+                        x: tables.x
+                        y: tables.y
+                        Repeater {
+                            model: tables.cells.filter(cell => cell.border > 0 && !cell.edged).sort((a, b) => a.border - b.border)
+                            Rectangle {
+                                required property var modelData
+                                readonly property real line: Math.max(win.hair, modelData.border)
+                                readonly property real out: line / 2
+                                x: Math.round(modelData.x - out)
+                                y: Math.round(modelData.y - out)
+                                width: Math.round(modelData.x + modelData.width + out) - x
+                                height: Math.round(modelData.y + modelData.height + out) - y
+                                color: "transparent"
+                                border.width: line
+                                border.color: modelData.borderColor
+                            }
+                        }
+                        // A cell whose sides aren't alike (a rule under a
+                        // heading row, lines above and below only): each
+                        // side's line where the border all round would have
+                        // it.
+                        Repeater {
+                            model: tables.lines
+                            Rectangle {
+                                required property var modelData
+                                x: modelData.x
+                                y: modelData.y
+                                width: modelData.width
+                                height: modelData.height
+                                color: modelData.color
                             }
                         }
                     }
-                }
-                // Over a link the pointer is a hand and a click opens it,
-                // as in a Mac's TextEdit; anywhere else the click is the
-                // text's own. Right-click: the usual three, under what
-                // there is to do with the link or the word there.
-                MouseArea {
-                    id: pointer
-                    anchors.fill: holder
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    hoverEnabled: win.rich
-                    property string over: ""
-                    // The line right of a table's column under the
-                    // pointer: dragged, it makes the column's text as
-                    // wide as it is taken ({ table, column, text }).
-                    property var line: null
-                    property var dragged: null
-                    function lineAt(mouse) {
-                        if (!win.rich || !win.edit)
+                    Loader {
+                        id: holder
+                        active: false
+                        sourceComponent: win.rich ? richEdit : plainEdit
+                        // The room the TextEdit leaves either side of its text.
+                        readonly property real inset: win.rich ? Look.richInset : Look.plainInset
+                        x: win.paged ? Look.pageMargin - inset : 0
+                        onLoaded: {
+                            item.width = Qt.binding(() => win.paged ? win.paper.width - 2 * (Look.pageMargin - holder.inset) : flick.width / win.zoom);
+                            item.height = Qt.binding(() => win.paged ? item.implicitHeight : Math.max(item.implicitHeight, flick.height / win.zoom));
+                            item.readOnly = Qt.binding(() => win.readOnly);
+                            item.selectByKeyboard = true;
+                            item.wrapMode = TextEdit.Wrap;
+                            item.tabStopDistance = 28;
+                            item.bottomPadding = Qt.binding(() => win.paged ? 0 : 6);
+                            item.color = Qt.binding(() => Look.text);
+                            item.selectionColor = Qt.binding(() => win.looksActive ? Look.selection : Look.selectionInactive);
+                            item.selectedTextColor = Qt.binding(() => Look.text);
+                            item.selectByMouse = true;
+                            item.persistentSelection = true;
+                            item.cursorDelegate = caret;
+                            item.cursorRectangleChanged.connect(win.reveal);
+                            win.fill();
+                            win.turnPages();
+                        }
+                    }
+                    // The files the text holds, each drawn where the Editor
+                    // says its character is (the text's own drawing leaves its
+                    // room empty: src/attachments.cpp says why): a picture as
+                    // large as its file says and cut off where its paragraph's
+                    // text ends, any other file as its icon. One selected is
+                    // under the selection's color, as text is.
+                    Item {
+                        id: attached
+                        x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                        y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                        readonly property var all: win.rich && holder.item && win.laid >= 0 && hands.pages > 0 ? hands.attachmentsIn(0, 1073741823) : []
+                        readonly property int from: holder.item?.selectionStart ?? 0
+                        readonly property int to: holder.item?.selectionEnd ?? 0
+                        // (What the text's own drawing colors left of a
+                        // selected one that begins a centered line: covered,
+                        // in the page's color, or the selection's when it
+                        // came into this line from the one before.)
+                        Repeater {
+                            model: attached.all.filter(one => one.gap > 0 && one.at >= attached.from && one.at < attached.to)
+                            Rectangle {
+                                required property var modelData
+                                x: modelData.x - modelData.gap
+                                y: modelData.lineY
+                                width: modelData.gap
+                                height: modelData.lineHeight
+                                color: attached.from < modelData.at ? (win.looksActive ? Look.selection : Look.selectionInactive) : Look.page
+                            }
+                        }
+                        Repeater {
+                            model: attached.all
+                            Item {
+                                id: one
+                                required property var modelData
+                                x: modelData.x
+                                y: modelData.y
+                                width: modelData.width
+                                height: modelData.height
+                                clip: true
+                                Image {
+                                    width: one.modelData.whole
+                                    height: one.height
+                                    sourceSize: Qt.size(Math.ceil(width * Math.max(1, win.zoomTo)), Math.ceil(height * Math.max(1, win.zoomTo)))
+                                    source: "image://attachment/" + one.modelData.id
+                                }
+                                Rectangle {
+                                    anchors.fill: parent
+                                    visible: one.modelData.at >= attached.from && one.modelData.at < attached.to
+                                    color: win.looksActive ? Look.selection : Look.selectionInactive
+                                    opacity: 0.5
+                                }
+                            }
+                        }
+                    }
+                    // Files dragged in from elsewhere land where they are let go.
+                    DropArea {
+                        anchors.fill: holder
+                        enabled: win.styled && !alert.visible && !linkSheet.visible
+                        onEntered: (drag) => drag.accepted = drag.hasUrls
+                        onDropped: (drop) => {
+                            if (!drop.hasUrls || !win.edit)
+                                return;
+                            const at = mapToItem(win.edit, drop.x, drop.y);
+                            win.edit.cursorPosition = win.edit.positionAt(at.x, at.y);
+                            win.takeKeys();
+                            win.attachFiles(drop.urls.map(url => url.toString()));
+                            drop.accept();
+                        }
+                    }
+                    // A Mac's red dots under each word the dictionaries don't
+                    // have (Spelling's marks: where, on the line's baseline).
+                    Item {
+                        x: holder.x + (holder.item ? holder.item.leftPadding + holder.item.textMargin : 0)
+                        y: holder.y + (holder.item ? holder.item.topPadding + holder.item.textMargin : 0)
+                        Repeater {
+                            model: spelling.marks
+                            Row {
+                                id: dots
+                                required property var modelData
+                                x: modelData.x
+                                y: modelData.y + 1.5
+                                spacing: 1.5
+                                Repeater {
+                                    model: Math.max(1, Math.round((dots.modelData.width + 1.5) / 3.5))
+                                    Rectangle { width: 2; height: 2; radius: 1; color: Look.paperDark ? "#ff453a" : "#ff3b30" }
+                                }
+                            }
+                        }
+                    }
+                    // Over a link the pointer is a hand and a click opens it,
+                    // as in a Mac's TextEdit; anywhere else the click is the
+                    // text's own. Right-click: the usual three, under what
+                    // there is to do with the link or the word there.
+                    MouseArea {
+                        id: pointer
+                        anchors.fill: holder
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        hoverEnabled: win.rich
+                        property string over: ""
+                        // The line right of a table's column under the
+                        // pointer: dragged, it makes the column's text as
+                        // wide as it is taken ({ table, column, text }).
+                        property var line: null
+                        property var dragged: null
+                        function lineAt(mouse) {
+                            if (!win.styled || !win.edit)
+                                return null;
+                            const px = mouse.x - win.edit.leftPadding - win.edit.textMargin, py = mouse.y - win.edit.topPadding - win.edit.textMargin;
+                            for (const cell of hands.tableCells) {
+                                if (cell.columns === 1 && Math.abs(px - cell.x - cell.width) <= 3 && py >= cell.y && py <= cell.y + cell.height)
+                                    return { table: cell.table, column: cell.column, text: cell.width - 10 - cell.border };
+                            }
                             return null;
-                        const px = mouse.x - win.edit.leftPadding - win.edit.textMargin, py = mouse.y - win.edit.topPadding - win.edit.textMargin;
-                        for (const cell of hands.tableCells) {
-                            if (cell.columns === 1 && Math.abs(px - cell.x - cell.width) <= 3 && py >= cell.y && py <= cell.y + cell.height)
-                                return { table: cell.table, column: cell.column, text: cell.width - 10 - cell.border };
                         }
-                        return null;
-                    }
-                    function look(mouse) {
-                        over = win.linkUnder(pointer, mouse.x, mouse.y);
-                        line = over === "" ? lineAt(mouse) : null;
-                    }
-                    cursorShape: dragged || line ? Qt.SplitHCursor : over !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
-                    onPositionChanged: (mouse) => {
-                        if (dragged) {
-                            // (One step to undo, however far it goes.)
-                            hands.setColumnWidth(dragged.table, dragged.column, Math.max(8, dragged.text + mouse.x - dragged.from), dragged.moved);
-                            dragged.moved = true;
-                        } else {
-                            look(mouse);
+                        function look(mouse) {
+                            over = win.linkUnder(pointer, mouse.x, mouse.y);
+                            line = over === "" ? lineAt(mouse) : null;
                         }
-                    }
-                    onReleased: dragged = null
-                    onExited: {
-                        over = "";
-                        line = null;
-                    }
-                    onPressed: (mouse) => {
-                        look(mouse);
-                        if (mouse.button === Qt.LeftButton && line && mouse.modifiers === Qt.NoModifier) {
-                            dragged = { table: line.table, column: line.column, text: line.text, from: mouse.x, moved: false };
-                            return;
-                        }
-                        // (With Shift or Command held it is a click in the
-                        // text, to select with.)
-                        if (mouse.button === Qt.LeftButton && (over === "" || mouse.modifiers !== Qt.NoModifier))
-                            mouse.accepted = false;
-                    }
-                    onClicked: (mouse) => {
-                        if (mouse.button === Qt.LeftButton) {
-                            if (over !== "")
-                                App.openLink(over);
-                            return;
-                        }
-                        win.takeKeys();
-                        context.link = "";
-                        if (win.edit && over !== "") {
-                            const at = mapToItem(win.edit, mouse.x, mouse.y);
-                            context.link = over;
-                            context.linkAt = win.edit.positionAt(at.x, at.y);
-                        }
-                        // On a word the dictionaries don't have: what it
-                        // may have been.
-                        context.word = "";
-                        if (Prefs.spelling && win.edit) {
-                            const at = mapToItem(win.edit, mouse.x, mouse.y);
-                            const found = spelling.wordAt(win.edit.positionAt(at.x, at.y));
-                            if (found.wrong) {
-                                context.at = found.start;
-                                context.length = found.length;
-                                context.guesses = found.guesses;
-                                context.word = found.word;
+                        cursorShape: dragged || line ? Qt.SplitHCursor : over !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
+                        onPositionChanged: (mouse) => {
+                            if (dragged) {
+                                // (One step to undo, however far it goes.)
+                                hands.setColumnWidth(dragged.table, dragged.column, Math.max(8, dragged.text + mouse.x - dragged.from), dragged.moved);
+                                dragged.moved = true;
+                            } else {
+                                look(mouse);
                             }
                         }
-                        context.openAt(flick.contentItem, mouse.x, mouse.y);
+                        onReleased: dragged = null
+                        onExited: {
+                            over = "";
+                            line = null;
+                        }
+                        onPressed: (mouse) => {
+                            look(mouse);
+                            if (mouse.button === Qt.LeftButton && line && mouse.modifiers === Qt.NoModifier) {
+                                dragged = { table: line.table, column: line.column, text: line.text, from: mouse.x, moved: false };
+                                return;
+                            }
+                            // (With Shift or Command held it is a click in the
+                            // text, to select with.)
+                            if (mouse.button === Qt.LeftButton && (over === "" || mouse.modifiers !== Qt.NoModifier))
+                                mouse.accepted = false;
+                        }
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.LeftButton) {
+                                if (over !== "")
+                                    App.openLink(over);
+                                return;
+                            }
+                            win.takeKeys();
+                            context.link = "";
+                            if (win.edit && over !== "") {
+                                const at = mapToItem(win.edit, mouse.x, mouse.y);
+                                context.link = over;
+                                context.linkAt = win.edit.positionAt(at.x, at.y);
+                            }
+                            // On a word the dictionaries don't have: what it
+                            // may have been.
+                            context.word = "";
+                            if (Prefs.spelling && win.edit && !win.readOnly) {
+                                const at = mapToItem(win.edit, mouse.x, mouse.y);
+                                const found = spelling.wordAt(win.edit.positionAt(at.x, at.y));
+                                if (found.wrong) {
+                                    context.at = found.start;
+                                    context.length = found.length;
+                                    context.guesses = found.guesses;
+                                    context.word = found.word;
+                                }
+                            }
+                            const where = pointer.mapToItem(flick.contentItem, mouse.x, mouse.y);
+                            context.openAt(flick.contentItem, where.x, where.y);
+                        }
                     }
                 }
             }
@@ -1385,7 +1521,7 @@ Window {
                     width: 2
                     radius: 1
                     color: Theme.accent.bg
-                    visible: win.edit && win.edit.activeFocus && win.edit.selectionStart === win.edit.selectionEnd
+                    visible: win.edit && win.edit.activeFocus && !win.readOnly && win.edit.selectionStart === win.edit.selectionEnd
                     // (The TextEdit puts it where the cursor is when the
                     // cursor moves; text that moves under a cursor that
                     // doesn't, a table's above it or a cell's own upright,
@@ -1422,13 +1558,13 @@ Window {
                 // The link it was opened on ("" for none), and a place in it.
                 property string link: ""
                 property int linkAt: 0
-                items: (link === "" ? [] : [{ text: "Open Link", value: "openLink" }, { text: "Copy Link", value: "copyLink" },
-                                            { text: "Edit Link…", value: "editLink" }, { text: "Remove Link", value: "removeLink" }, {}])
+                items: (link === "" ? [] : [{ text: "Open Link", value: "openLink" }, { text: "Copy Link", value: "copyLink" }]
+                            .concat(win.readOnly ? [] : [{ text: "Edit Link…", value: "editLink" }, { text: "Remove Link", value: "removeLink" }], [{}]))
                     .concat(word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
                                                                : [{ text: "No Guesses Found", value: "none", enabled: false }])
                         .concat([{}, { text: "Ignore Spelling", value: "ignore" }, { text: "Learn Spelling", value: "learn" }, {}]))
                     .concat([
-                    { text: "Cut", value: "cut", enabled: (win.edit?.selectedText ?? "") !== "" },
+                    { text: "Cut", value: "cut", enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== "" },
                     { text: "Copy", value: "copy", enabled: (win.edit?.selectedText ?? "") !== "" },
                     { text: "Paste", value: "paste", enabled: win.canPaste },
                 ])
@@ -1533,6 +1669,8 @@ Window {
             visible: win.barred
             width: parent.width
             window: win
+            enabled: !win.readOnly
+            opacity: enabled ? 1 : 0.5
         }
 
         LinkSheet {
