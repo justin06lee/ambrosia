@@ -1,0 +1,13 @@
+[Unit]
+Description=Reminders' watch: a banner when a reminder falls due
+PartOf=graphical-session.target
+After=plasma-core.target ambrosia-shell.service
+
+[Service]
+ExecCondition=/bin/sh -c 'test "$XDG_SESSION_DESKTOP" = ambrosia'
+ExecStart=/usr/bin/ambrosia-reminders --watch
+Restart=on-failure
+Slice=background.slice
+
+[Install]
+WantedBy=plasma-workspace.target

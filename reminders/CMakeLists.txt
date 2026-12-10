@@ -14,6 +14,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 qt_add_executable(ambrosia-reminders
     src/main.cpp
     src/shadow.cpp src/shadow.h
+    src/watch.cpp src/watch.h
 )
 target_compile_definitions(ambrosia-reminders PRIVATE REMINDERS_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
@@ -64,6 +65,7 @@ qt_add_qml_module(ambrosia-reminders
         qml/glyphs.js
         qml/ical.mjs
         qml/reminders.mjs
+        qml/watch.mjs
 )
 
 target_include_directories(ambrosia-reminders PRIVATE src ../kit)
@@ -81,3 +83,12 @@ endif()
 include(GNUInstallDirs)
 install(TARGETS ambrosia-reminders RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES org.ambrosia.reminders.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+# The watch runs from login (Reminders with --watch: a banner when a
+# reminder falls due): a user unit for the Ambrosia session, wanted by
+# Plasma's workspace target (installed enabled, like Files').
+install(FILES ambrosia-reminders-watch.service DESTINATION lib/systemd/user)
+install(CODE "
+    set(wants \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/lib/systemd/user/plasma-workspace.target.wants\")
+    file(MAKE_DIRECTORY \"\${wants}\")
+    file(CREATE_LINK ../ambrosia-reminders-watch.service \"\${wants}/ambrosia-reminders-watch.service\" SYMBOLIC)
+")

@@ -366,7 +366,9 @@ package_ambrosia-reminders() {
   # ambrosia-theme: the Ambrosia QML Theme module and the
   # org.ambrosia.reminders icon. The lists are files under
   # ~/.local/share/ambrosia/reminders; nothing else is needed to read or
-  # write them. The QML is in the binary.
+  # write them. The QML is in the binary. The same program, with --watch,
+  # runs from login as ambrosia-reminders-watch.service: a banner when a
+  # reminder falls due.
   depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-reminders"
 }

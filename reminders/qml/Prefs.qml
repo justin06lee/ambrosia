@@ -5,8 +5,9 @@ import QtCore
 // What Reminders' Settings window and its View menu set, kept in
 // ~/.config/ambrosia/reminders.conf and read live: how a list is sorted,
 // whether what is done still shows, whether Today stands under Morning,
-// Afternoon and Tonight, which smart lists the sidebar has, and the list
-// a new reminder goes to where the view names none.
+// Afternoon and Tonight, which smart lists the sidebar has, the list a
+// new reminder goes to where the view names none, and when a day's
+// reminders are told of.
 QtObject {
     // "manual", "due", "created", "priority" or "title".
     property alias sortBy: saved.sortBy
@@ -19,6 +20,10 @@ QtObject {
     property alias showAll: saved.showAll
     property alias showFlagged: saved.showFlagged
     property alias showDone: saved.showDone
+    // A day's reminders are told of at this hour ("09:00"), or not at
+    // all: the watch reads these two from the file (src/watch.cpp).
+    property alias todayNotify: saved.todayNotify
+    property alias todayAt: saved.todayAt
 
     // The lists' names for the Settings window's pop-up, as the main
     // window has them: [{ text, value }].
@@ -50,5 +55,7 @@ QtObject {
         property bool showAll: true
         property bool showFlagged: true
         property bool showDone: true
+        property bool todayNotify: true
+        property string todayAt: "09:00"
     }
 }

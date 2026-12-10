@@ -91,7 +91,8 @@ Completed as tiles over your own lists; a reminder has notes, the day and
 time it is due, a flag and a priority (its card, or Edit ▸ Mark Due Date
 As: ⌘T today, ⌥⌘T tomorrow, ⌘K this weekend, ⌥⌘K next week); a click on
 its ring ticks it; every change can be undone; each list is an iCalendar
-file other programs can read.
+file other programs can read. When a reminder falls due a banner says so
+and stays: Complete, In an Hour, or a click to open Reminders.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each
