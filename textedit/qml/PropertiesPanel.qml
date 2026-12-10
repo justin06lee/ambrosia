@@ -1,0 +1,278 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import TextEditor
+
+// The Document Properties panel (File ▸ Show Properties), laid out as
+// TextEdit's own in macOS 27 by its frames: 333 by 324 under its title;
+// Author, Organization, Copyright, Title, Subject and Keywords each a
+// field 22 tall from 86.5 to 320, 30 apart from 10 down, their names at
+// 11 ending at 80.5; Comment a field of several lines, 78 tall; and
+// under it, for a plain text document, the line that says properties
+// aren't saved with it. Keywords are tokens: a comma or Return ends one,
+// Backspace takes the last away. What is typed is the document's once
+// the field is left or Return is pressed (the comment: once it is left),
+// and makes it Edited. The colors are the Table panel's (AppKit's small
+// controls in Dark, measured there); a token's color and Light's are
+// ours. The window is the session's frame around this; one to a
+// document's window, where a Mac has one for all.
+Window {
+    id: panel
+
+    // The document's window.
+    required property var doc
+
+    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    readonly property color ground: dark ? "#1c1c1c" : "#ececec"
+    readonly property color ink: dark ? "#dcdcdc" : "#262626"
+    readonly property color faint: dark ? "#8c8c8c" : "#7a7a7a"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#2e2e2e" : "#c8c8c8"
+    readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
+
+    title: "Document Properties"
+    flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
+    width: 333
+    height: 324
+    minimumWidth: 333
+    maximumWidth: 333
+    minimumHeight: 324
+    maximumHeight: 324
+    color: ground
+
+    // Leaving takes what is still being typed.
+    function settle() {
+        if (panel.activeFocusItem && panel.activeFocusItem.settle)
+            panel.activeFocusItem.settle();
+    }
+    onClosing: settle()
+    onActiveChanged: if (!active) settle()
+    Connections {
+        target: panel.doc
+        function onVisibleChanged() {
+            if (!panel.doc.visible)
+                panel.close();
+        }
+    }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape", "Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: panel.close() }
+
+    component Name: Text {
+        x: 6
+        width: 74.5
+        height: 14
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: panel.ink
+        renderType: Text.NativeRendering
+    }
+    // A field's ground, with the ring of the one being typed in.
+    component Well: Rectangle {
+        property bool lit: false
+        x: 86.5
+        width: 233.5
+        height: 22
+        radius: 6
+        color: panel.field
+        border.width: 1
+        border.color: panel.fieldRim
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: parent.radius + 3
+            color: "transparent"
+            border.width: 3
+            border.color: Qt.alpha(Theme.accent.bg, 0.55)
+            visible: parent.lit
+        }
+    }
+    // One property's words on a line.
+    component Line: Well {
+        id: line
+        property string key
+        // (The first of them is typed into as the panel opens.)
+        property bool first: false
+        lit: input.activeFocus
+        TextInput {
+            id: input
+            // (Read by the panel when it closes with this still in hand.)
+            function settle() {
+                panel.doc.setInfo(line.key, text.trim());
+            }
+            anchors.fill: parent
+            anchors.leftMargin: 5
+            anchors.rightMargin: 5
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+            activeFocusOnTab: true
+            focus: line.first
+            text: panel.doc.info[line.key] ?? ""
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: panel.ink
+            selectionColor: Theme.accent.bg
+            selectedTextColor: Theme.accent.fg
+            selectByMouse: true
+            onEditingFinished: settle()
+            Connections {
+                target: panel.doc
+                function onInfoChanged() {
+                    if (!input.activeFocus)
+                        input.text = panel.doc.info[line.key] ?? "";
+                }
+            }
+        }
+    }
+
+    Name { y: 14; text: "Author:" }
+    Line { y: 10; key: "author"; first: true }
+    Name { y: 44; text: "Organization:" }
+    Line { y: 40; key: "company" }
+    Name { y: 74; text: "Copyright:" }
+    Line { y: 70; key: "copyright" }
+    Name { y: 104; text: "Title:" }
+    Line { y: 100; key: "title" }
+    Name { y: 134; text: "Subject:" }
+    Line { y: 130; key: "subject" }
+
+    // Keywords: each a token, and what is being typed after the last.
+    Name { y: 164; text: "Keywords:" }
+    Well {
+        id: keywords
+        readonly property var words: panel.doc.info.keywords ?? []
+        y: 160
+        lit: typing.activeFocus
+        clip: false
+        Item {
+            anchors.fill: parent
+            anchors.margins: 1
+            clip: true
+            Row {
+                id: tokens
+                // (The last ones show when they are more than the field is wide.)
+                x: Math.min(3, parent.width - width - 3)
+                height: parent.height
+                spacing: 3
+                Repeater {
+                    model: keywords.words
+                    Rectangle {
+                        required property string modelData
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: word.implicitWidth + 10
+                        height: 16
+                        radius: 4
+                        color: panel.token
+                        Text {
+                            id: word
+                            anchors.centerIn: parent
+                            text: parent.modelData
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            color: panel.ink
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                }
+                TextInput {
+                    id: typing
+                    function settle() {
+                        const made = text.split(",").map(word => word.trim()).filter(word => word !== "");
+                        text = "";
+                        if (made.length > 0)
+                            panel.doc.setInfo("keywords", keywords.words.concat(made));
+                    }
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(30, contentWidth + 8)
+                    activeFocusOnTab: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    color: panel.ink
+                    selectionColor: Theme.accent.bg
+                    selectedTextColor: Theme.accent.fg
+                    selectByMouse: true
+                    onTextEdited: if (text.includes(",")) settle()
+                    onEditingFinished: settle()
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Backspace && text === "" && keywords.words.length > 0) {
+                            panel.doc.setInfo("keywords", keywords.words.slice(0, -1));
+                            event.accepted = true;
+                        }
+                    }
+                }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            onPressed: typing.forceActiveFocus()
+        }
+    }
+
+    Name { y: 191; text: "Comment:" }
+    Well {
+        y: 190
+        height: 78
+        lit: comment.activeFocus
+        Flickable {
+            id: scroller
+            anchors.fill: parent
+            anchors.margins: 1
+            clip: true
+            contentHeight: comment.height
+            boundsBehavior: Flickable.StopAtBounds
+            TextEdit {
+                id: comment
+                function settle() {
+                    panel.doc.setInfo("comment", text.trim());
+                }
+                width: scroller.width
+                height: Math.max(scroller.height, implicitHeight)
+                leftPadding: 4
+                rightPadding: 4
+                topPadding: 3
+                bottomPadding: 3
+                wrapMode: TextEdit.Wrap
+                activeFocusOnTab: true
+                text: panel.doc.info.comment ?? ""
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                color: panel.ink
+                selectionColor: Theme.accent.bg
+                selectedTextColor: Theme.accent.fg
+                selectByMouse: true
+                // (Tab goes on to the next field, as in a Mac's.)
+                Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
+                Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
+                onActiveFocusChanged: if (!activeFocus) settle()
+                onCursorRectangleChanged: {
+                    if (cursorRectangle.y < scroller.contentY)
+                        scroller.contentY = cursorRectangle.y;
+                    else if (cursorRectangle.y + cursorRectangle.height > scroller.contentY + scroller.height)
+                        scroller.contentY = cursorRectangle.y + cursorRectangle.height - scroller.height;
+                }
+                Connections {
+                    target: panel.doc
+                    function onInfoChanged() {
+                        if (!comment.activeFocus)
+                            comment.text = panel.doc.info.comment ?? "";
+                    }
+                }
+            }
+        }
+    }
+
+    Text {
+        x: 84.5
+        y: 276
+        width: 237.5
+        height: 28
+        visible: !panel.doc.rich
+        wrapMode: Text.Wrap
+        text: "Document properties are not saved in plain text documents."
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: panel.ink
+        renderType: Text.NativeRendering
+    }
+}

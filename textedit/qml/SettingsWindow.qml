@@ -4,14 +4,20 @@ import Ambrosia
 import TextEditor
 
 // TextEdit's Settings, from the TextEdit menu or ⌘,: laid out as macOS
-// 27's by measure (Dark, 2026-11-28): 439 wide, a box 22 in from each
-// side from 65 down with the two tabs' control astride its top edge, the
-// headings in bold with their rows under them, and Restore All Defaults
-// under the box. Only what our TextEdit does is here (a Mac's has
-// properties, spelling and HTML too), so the box ends sooner; both tabs
-// share the taller one's height, as a Mac's share theirs. Each control
-// sets Prefs, which every window reads live. A plain window in the
-// session's frame; y's below are the Mac's less its 32 bar.
+// 27's: 439 wide, a box 22 in from each side from 65 down with the two
+// tabs' control astride its top edge, the headings in bold with their
+// rows under them, and Restore All Defaults under the box. The first
+// tab was measured from the window itself (Dark, 2026-11-28); where
+// each row stands on both is the frames in TextEdit's own Preferences
+// nib (read without opening it, 2026-12-10), which the measured rows
+// agree with to half a point, and from it the type's size: what is in
+// the box is small controls, 11, the tabs and the button under it 13.
+// Only what our TextEdit does is here (a Mac's Options has grammar,
+// automatic correction, links, data detectors and text replacement
+// too), so the box ends sooner; both tabs share the taller one's
+// height, as a Mac's share theirs. Each control sets Prefs, which every
+// window reads live. A plain window in the session's frame; y's below
+// are the Mac's less its 32 bar.
 Window {
     id: settings
 
@@ -28,7 +34,7 @@ Window {
 
     title: "Settings"
     flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinimizeButtonHint
-    readonly property real tall: 455 - bar
+    readonly property real tall: 595 - bar
     width: 439
     height: tall
     minimumWidth: 439
@@ -43,7 +49,7 @@ Window {
         y: mid - settings.bar - height / 2
         color: settings.ink
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 11
         renderType: Text.NativeRendering
     }
     component Heading: Line {
@@ -55,8 +61,9 @@ Window {
         x: 50
         y: mid - settings.bar - 7
         box: 14
-        // (Its words end inside the box: the longest stand a little closer.)
-        room: 409 - x - 14 - 8.5
+        size: 11
+        // (Its words end inside the box: any too long stand a little closer.)
+        room: 409 - x - 14 - 4
     }
     // One of a set: a ring, filled in the accent color with a white dot
     // when it is the choice (gray in a window that isn't in front).
@@ -68,7 +75,7 @@ Window {
         signal picked()
         x: 50
         y: mid - settings.bar - 7
-        width: 14 + 6 + label.implicitWidth
+        width: 14 + 4 + label.implicitWidth
         height: 14
         Accessible.role: Accessible.RadioButton
         Accessible.name: text
@@ -91,12 +98,12 @@ Window {
         }
         Text {
             id: label
-            x: 20
+            x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: radio.text
             color: settings.ink
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 11
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: radio.picked() }
@@ -129,7 +136,7 @@ Window {
             selectionColor: Theme.accent.bg
             selectedTextColor: Theme.accent.fg
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 11
             renderType: Text.NativeRendering
             selectByMouse: true
             validator: IntValidator { bottom: 0; top: 9999 }
@@ -144,12 +151,53 @@ Window {
             }
         }
     }
+    // Words in a dark field (a new document's properties); Return, Tab or
+    // a click elsewhere takes them.
+    component WordField: Rectangle {
+        id: words
+        property real mid
+        property string value
+        signal took(string value)
+        x: 121.5
+        y: mid - settings.bar - 11
+        width: 274.5
+        height: 22
+        radius: 5
+        color: settings.dark ? "#191818" : "#ffffff"
+        border.width: typed.activeFocus ? 2 : settings.dark ? 0 : 0.5
+        border.color: typed.activeFocus ? Theme.accent.bg : Qt.rgba(0, 0, 0, 0.15)
+        TextInput {
+            id: typed
+            anchors.fill: parent
+            leftPadding: 5
+            rightPadding: 5
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+            text: words.value
+            color: settings.ink
+            selectionColor: Theme.accent.bg
+            selectedTextColor: Theme.accent.fg
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            renderType: Text.NativeRendering
+            selectByMouse: true
+            activeFocusOnTab: true
+            onEditingFinished: {
+                const next = text.trim();
+                text = Qt.binding(() => words.value);
+                if (next !== words.value)
+                    words.took(next);
+            }
+        }
+    }
+    // (`big`: the one under the box, a regular control; those in it are small.)
     component Push: Rectangle {
         id: push
         property string text
+        property bool big: false
         signal clicked()
-        width: Math.ceil(pushLabel.implicitWidth) + 24
-        height: 22
+        width: Math.ceil(pushLabel.implicitWidth) + (big ? 24 : 20)
+        height: big ? 24 : 19
         radius: 6
         color: pushTap.pressed ? Qt.tint(settings.face, settings.dark ? "#18ffffff" : "#18000000") : settings.face
         Accessible.role: Accessible.Button
@@ -160,19 +208,19 @@ Window {
             text: push.text
             color: settings.ink
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: push.big ? 13 : 11
             renderType: Text.NativeRendering
         }
         MouseArea { id: pushTap; anchors.fill: parent; onClicked: push.clicked() }
     }
 
-    // The box, 65 to 406 down in the Mac's terms (two rows more than first
-    // measured against: spelling's, and the one about rich text alone).
+    // The box, 65 to 546 down in the Mac's terms: 18 under its last row's
+    // middle, as a Mac's ends under its own (at 626, with four rows more).
     Rectangle {
         x: 22
         y: 65 - settings.bar
         width: settings.width - 44
-        height: 341
+        height: 481
         radius: 6
         color: settings.boxFill
         border.width: 1
@@ -220,11 +268,10 @@ Window {
         readonly property real buttonX: Math.max(127, 43 + Math.ceil(Math.max(plainLabel.implicitWidth, richLabel.implicitWidth)) + 7)
 
         Heading { mid: 92.5; text: "Format" }
-        // Our letters run wider than a Mac's: the line is fitted to the box.
-        Line { x: 43; mid: 113; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 11; text: "Use the Format menu to choose settings for an open document." }
+        Line { x: 43; mid: 113; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: "Use the Format menu to choose settings for an open document." }
         Radio { mid: 131; text: "Rich text"; chosen: Prefs.rich; onPicked: Prefs.rich = true }
-        // Beside the two, as on a Mac (its place there not measured).
-        Check { x: 226; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
+        // Beside the two (its box 7 right of its frame in the nib, as the others' are of theirs).
+        Check { x: 217; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
         Radio { mid: 148.5; text: "Plain text"; chosen: !Prefs.rich; onPicked: Prefs.rich = false }
 
         Heading { mid: 175.5; text: "Window Size" }
@@ -238,26 +285,54 @@ Window {
         Heading { mid: 253; text: "Font" }
         // The two buttons start where the longer label ends (127 on a Mac).
         Line { id: plainLabel; x: 43; mid: 275; text: "Plain text font:" }
-        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 11; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
-        Line { x: plainChange.x + plainChange.width + 11; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
+        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 9.5; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
+        Line { x: plainChange.x + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
         Line { id: richLabel; x: 43; mid: 299; text: "Rich text font:" }
-        Push { x: fontRows.buttonX; y: 299 - settings.bar - 11; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
-        Line { x: plainChange.x + plainChange.width + 11; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
+        Push { x: fontRows.buttonX; y: 299 - settings.bar - 9.5; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
+        Line { x: plainChange.x + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
-        Heading { mid: 326; text: "Options" }
-        Check { mid: 348; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
-        Check { mid: 368; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
-        // The second column starts clear of the longest row beside it
-        // (by eye: a Mac's wasn't measured).
-        Check { x: 254; mid: 348; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
-        Check { x: 254; mid: 368; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
-        Check { mid: 388; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
+        // What a new document's properties start as (File ▸ Show
+        // Properties has them, with the rest).
+        Heading { mid: 323; text: "Properties" }
+        Text {
+            x: 43
+            y: 333 - settings.bar
+            width: 353
+            height: 42
+            wrapMode: Text.Wrap
+            fontSizeMode: Text.VerticalFit
+            minimumPixelSize: 9
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            text: "Document properties are saved only with rich text files. Choose File > Show Properties to change the properties for an open document."
+            color: settings.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            renderType: Text.NativeRendering
+        }
+        Line { x: 43; mid: 390; text: "Author:" }
+        WordField { mid: 390; value: Prefs.author; onTook: (value) => Prefs.author = value }
+        Line { x: 43; mid: 415; text: "Organization:" }
+        WordField { mid: 415; value: Prefs.company; onTook: (value) => Prefs.company = value }
+        Line { x: 43; mid: 440; text: "Copyright:" }
+        WordField { mid: 440; value: Prefs.copyright; onTook: (value) => Prefs.copyright = value }
+
+        // A Mac's seven rows from 488, 20 apart, in two columns (the
+        // second's boxes at 293); ours are fewer, and stand together.
+        Heading { mid: 466; text: "Options" }
+        Check { mid: 488; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
+        Check { mid: 508; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
+        Check { x: 293; mid: 488; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
+        Check { x: 293; mid: 508; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
+        Check { mid: 528; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
     }
 
     Item {
         id: encodingRows
         visible: settings.tab === 1
-        readonly property real popX: Math.max(123, 43 + Math.ceil(Math.max(openingLabel.implicitWidth, savingLabel.implicitWidth)) + 8)
+        // The pop-ups in one column, clear of the longest name before them
+        // (at 135 in the nib, 268 wide: to 403).
+        readonly property real popX: Math.max(135, 43 + Math.ceil(Math.max(openingLabel.implicitWidth, savingLabel.implicitWidth, typeLabel.implicitWidth)) + 6)
         readonly property var encodings: [
             { text: "Automatic", value: "auto" },
             {},
@@ -265,65 +340,68 @@ Window {
             { text: "Unicode (UTF-16)", value: "utf-16" },
             { text: "Western (ISO Latin 1)", value: "latin1" },
         ]
+        component Pop: PrefPopup {
+            property real mid
+            x: encodingRows.popX
+            y: mid - settings.bar - 10
+            width: 403 - x
+            small: true
+        }
 
-        // (The rows for web pages stand by the others' rhythm: a Mac's
-        // weren't measured, its TextEdit being in use that day.)
-        Heading { mid: 86.5; text: "When Opening a File:" }
-        Check { mid: 106; text: "Display HTML files as HTML code instead of formatted text"; checked: Prefs.htmlAsCode; onToggled: Prefs.htmlAsCode = !checked }
-        Check { mid: 126; text: "Display RTF files as RTF code instead of formatted text"; checked: Prefs.rtfAsCode; onToggled: Prefs.rtfAsCode = !checked }
+        Heading { mid: 93; text: "When Opening a File:" }
+        Check { mid: 115; text: "Display HTML files as HTML code instead of formatted text"; checked: Prefs.htmlAsCode; onToggled: Prefs.htmlAsCode = !checked }
+        Check { mid: 136; text: "Display RTF files as RTF code instead of formatted text"; checked: Prefs.rtfAsCode; onToggled: Prefs.rtfAsCode = !checked }
 
-        Heading { mid: 156; text: "When Saving a File:" }
-        Check { mid: 176.5; text: "Add “.txt” extension to plain text files"; checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
+        Heading { mid: 169; text: "When Saving a File:" }
+        Check { mid: 191; text: "Add “.txt” extension to plain text files"; checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
 
-        Heading { mid: 206; text: "Plain Text File Encoding" }
-        // The pop-ups start where the longer label ends (123 on a Mac).
-        Line { id: openingLabel; x: 43; mid: 229.5; text: "Opening files:" }
-        PrefPopup {
-            x: encodingRows.popX; y: 229.5 - settings.bar - 12; width: 371 - x
+        Heading { mid: 223; text: "Plain Text File Encoding" }
+        Line { id: openingLabel; x: 43; mid: 248; text: "Opening files:" }
+        Pop {
+            mid: 248
             items: parent.encodings
             current: Prefs.openEncoding
             onChosen: (value) => Prefs.openEncoding = value
         }
-        Line { id: savingLabel; x: 43; mid: 255.5; text: "Saving files:" }
-        PrefPopup {
-            x: encodingRows.popX; y: 255.5 - settings.bar - 12; width: 371 - x
+        Line { id: savingLabel; x: 43; mid: 276; text: "Saving files:" }
+        Pop {
+            mid: 276
             items: parent.encodings
             current: Prefs.saveEncoding
             onChosen: (value) => Prefs.saveEncoding = value
         }
 
         // How a web page is written (html.mjs's options).
-        Heading { mid: 285.5; text: "HTML Saving Options" }
-        readonly property real pageX: 43 + Math.ceil(typeLabel.implicitWidth) + 8
-        Line { id: typeLabel; x: 43; mid: 309; text: "Document type:" }
-        PrefPopup {
-            x: encodingRows.pageX; y: 309 - settings.bar - 12; width: 371 - x
+        Heading { mid: 310; text: "HTML Saving Options" }
+        Line { id: typeLabel; x: 43; mid: 333; text: "Document type:" }
+        Pop {
+            mid: 333
             items: [{ text: "HTML 4.01 Strict", value: "strict" }, { text: "HTML 4.01 Transitional", value: "transitional" },
                     { text: "XHTML 1.0 Strict", value: "xstrict" }, { text: "XHTML 1.0 Transitional", value: "xtransitional" }]
             current: Prefs.htmlType
             onChosen: (value) => Prefs.htmlType = value
         }
-        Line { x: 43; mid: 335; text: "Styling:" }
-        PrefPopup {
-            x: encodingRows.pageX; y: 335 - settings.bar - 12; width: 371 - x
+        Line { x: 43; mid: 361; text: "Styling:" }
+        Pop {
+            mid: 361
             items: [{ text: "Embedded CSS", value: "embedded" }, { text: "Inline CSS", value: "inline" }, { text: "No CSS", value: "none" }]
             current: Prefs.htmlStyling
             onChosen: (value) => Prefs.htmlStyling = value
         }
-        Line { x: 43; mid: 361; text: "Encoding:" }
-        PrefPopup {
-            x: encodingRows.pageX; y: 361 - settings.bar - 12; width: 371 - x
+        Line { x: 43; mid: 389; text: "Encoding:" }
+        Pop {
+            mid: 389
             items: [{ text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }]
             current: Prefs.htmlEncoding
             onChosen: (value) => Prefs.htmlEncoding = value
         }
-        Check { mid: 386; text: "Preserve white space"; checked: Prefs.htmlPreserve; onToggled: Prefs.htmlPreserve = !checked }
+        Check { mid: 414; text: "Preserve white space"; checked: Prefs.htmlPreserve; onToggled: Prefs.htmlPreserve = !checked }
     }
 
     Push {
         x: 21
-        y: 417 - settings.bar
-        height: 24
+        y: 557 - settings.bar
+        big: true
         text: "Restore All Defaults"
         onClicked: Prefs.restore()
     }

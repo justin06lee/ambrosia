@@ -331,3 +331,22 @@ test("a table inside a table's cell comes through as text", () => {
         + "{\\*\\nesttableprops\\trowd\\cellx1000\\cellx2000\\nestrow}{\\nonesttables\\par}\\pard\\intbl outer\\cell second\\cell\\row}");
     expect(model.paragraphs.map((p: any) => [text(p), p.cell.row, p.cell.column])).toEqual([["x\ty\t", 0, 0], ["outer", 0, 0], ["second", 0, 1]]);
 });
+
+test("a document's properties: read from Cocoa's \\info, written as Cocoa writes it", () => {
+    const model = Rtf.parse(sample("cocoa-properties"));
+    // (Cocoa writes a comment's line end bare, which RTF doesn't keep; and
+    // a keyword with a comma in it is two when read again, as for Cocoa.)
+    expect(model.info).toEqual({ title: "A Title & <more>", author: "Ada Author", company: "Org {Ltd}", copyright: "© 2026 Somebody",
+                                 subject: "The subject; with \\ marks", comment: "A commentof two lines.", keywords: ["first", "second word", "third", "comma"] });
+    const group = (rtf: string) => rtf.slice(rtf.indexOf("{\\info"), rtf.indexOf("}}", rtf.indexOf("{\\info")) + 2);
+    expect(group(Rtf.write(model))).toBe(group(sample("cocoa-properties")).replace("A comment\nof", "A commentof"));
+    // Letters past Windows Latin by their numbers, with no stand-in after.
+    const wide = Rtf.parse(sample("cocoa-properties-wide"));
+    expect(wide.info.title).toBe("café 日本 — 😀 end");
+    expect(group(Rtf.write(wide))).toBe(group(sample("cocoa-properties-wide")).replace("A comment\nof", "A commentof"));
+    // A comment's lines are kept in a way Cocoa reads too.
+    const lines = Rtf.parse(Rtf.write(Object.assign({}, model, { info: { comment: "one\ntwo", keywords: [] } })));
+    expect(lines.info).toEqual({ comment: "one\ntwo" });
+    expect(Rtf.parse(sample("cocoa-plain")).info).toBeUndefined();
+    expect(Rtf.write(Rtf.parse(sample("cocoa-plain")))).not.toContain("\\info");
+});

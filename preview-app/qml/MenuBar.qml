@@ -34,6 +34,24 @@ Platform.MenuBar {
     Menu {
         title: "File"
         Platform.MenuItem { text: "Open…"; shortcut: "Ctrl+O"; onTriggered: bar.preview.act("open", () => App.chooseFiles()) }
+        // The documents last opened, newest first (the shell's menus draw
+        // no icons, where a Mac's has each document's).
+        Menu {
+            id: recentMenu
+            title: "Open Recent"
+            Instantiator {
+                model: App.recents
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: bar.preview.app.open([modelData.url])
+                }
+                onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => recentMenu.removeItem(object)
+            }
+            Platform.MenuSeparator { visible: App.recents.length > 0 }
+            Platform.MenuItem { text: "Clear Menu"; enabled: App.recents.length > 0; onTriggered: App.clearRecents() }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.preview.act("close", bar.preview.close) }
         Platform.MenuItem { text: "Save"; shortcut: "Ctrl+S"; enabled: bar.preview.edited; onTriggered: bar.preview.act("save", bar.preview.save) }

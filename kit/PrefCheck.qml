@@ -15,6 +15,8 @@ Item {
     property bool checked
     property string text
     property real box: 16
+    // Its words' size: 13, or a small control's 11.
+    property real size: 13
     // The room its words have, where they must end somewhere (0: all they
     // take): words too long for it stand closer, letter by letter, as
     // AppKit tightens a label before it cuts one short (to 0.65 a letter).
@@ -25,7 +27,7 @@ Item {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property bool front: Window.active
 
-    implicitWidth: box + (text === "" ? 0 : 8.5 + label.implicitWidth)
+    implicitWidth: box + (text === "" ? 0 : label.x - box + label.implicitWidth)
     implicitHeight: box
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
@@ -63,17 +65,17 @@ Item {
     TextMetrics {
         id: plain
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: control.size
         text: control.text
     }
     Text {
         id: label
-        x: control.box + 8.5
+        x: control.box + (control.size < 13 ? 4 : 8.5)
         anchors.verticalCenter: parent.verticalCenter
         text: control.text
         color: control.colors.label.primary
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: control.size
         font.letterSpacing: control.room > 0 && plain.advanceWidth > control.room ? -Math.min(0.65, (plain.advanceWidth - control.room) / Math.max(1, control.text.length)) : 0
         renderType: Text.NativeRendering
     }

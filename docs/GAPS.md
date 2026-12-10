@@ -1318,14 +1318,40 @@ it is a copy.
     where Cocoa's drift, and a right indent, a line height and a
     list's first number, which Cocoa drops and we keep). The first
     change to a page asks whether to duplicate it, as for a Word
-    document. Short of a Mac here: pictures in a page aren't shown
-    (and a document with pictures isn't offered as a web page); HTML
-    4.01 Transitional is written as Strict under the other name
-    (Cocoa writes font elements); a page's title isn't kept; Web
+    document. Since round 122 a page's pictures show, as a Mac's
+    TextEdit shows them: each at its file's own size whatever the
+    page says (Cocoa's way; a picture at twice the dots at half), from
+    a file beside the page or written into it; such a document is
+    saved as rich text with attachments, as on a Mac (which offers no
+    web page for one either). HTML 4.01 and XHTML 1.0 Transitional are
+    written as Cocoa writes them (a font element with face, size and
+    color around each stretch of one font, u and s, align on a
+    paragraph), equal line for line. Since round 122 a document has
+    its properties: File ▸ Show Properties (⌥⌘P) opens TextEdit's own
+    Document Properties panel, laid out by the frames in its nib
+    (Author, Organization, Copyright, Title, Subject, Keywords as
+    tokens, Comment, and for plain text the line saying they aren't
+    saved); they are read from and written to RTF's info group as
+    Cocoa writes it, a Word document's and an OpenDocument text's
+    properties and a page's title and meta elements (each checked
+    both ways against Cocoa), and Settings ▸ New Document ▸
+    Properties names a new document's author, organization and
+    copyright. File ▸ Open Recent lists the ten documents last opened
+    or saved, with Clear Menu (in Preview too). TextEdit's Settings
+    now stand as its own nib has them on both tabs: what is in the box
+    is small controls in 11 (it was 13), the second tab's rows and
+    pop-ups where a Mac's are (they had been measured from a picture
+    shown smaller than it was). Short of a Mac here: a picture that
+    isn't there is left out (a Mac shows a broken-picture mark); one
+    on the network isn't fetched (a Mac's fetches it); where a link
+    runs through several fonts Transitional has the link inside each
+    font (Cocoa the fonts inside the link); a property changed isn't
+    undone by Undo; the Properties panel is one to a window, in the
+    session's frame, its tokens' color ours; Open Recent's rows have
+    no icons (the shell's menus draw none) and other apps don't see
+    what was opened; Web
     Archive isn't there; the page's scripts, forms and whatever its
-    CSS says by more than a tag, a class or an id are left out; the
-    Settings rows for web pages stand by the others' rhythm, a Mac's
-    not yet measured.
+    CSS says by more than a tag, a class or an id are left out.
     Short of Word's and LibreOffice's here: no headers, footers, comments,
     columns or page breaks (a page's end is a paragraph's); notes sit
     at the end, not at the foot of their pages; headings' numbers
@@ -1340,8 +1366,8 @@ it is a copy.
     nowhere; fonts the system lacks (Calibri, Cambria) show in the
     nearest it has.
     Short of a Mac's: no
-    styles (an RTF's are passed over on reading); only RTF, Word (.docx), OpenDocument (.odt) and plain text (no
-    .doc or HTML, which opens as its source); a document is
+    styles (an RTF's are passed over on reading); only RTF, Word (.docx), OpenDocument (.odt), web pages and plain text (no
+    .doc); a document is
     saved when asked, not by itself, and has no versions; it prints
     since round 64 (gap 21) but has no page setup or header and footer;
     no font panel, kerning, baseline or outline, no
@@ -1356,9 +1382,9 @@ it is a copy.
     (TextEdit > Settings…, ⌘,), a Mac's window by measure with what ours
     does: a new document's format, window size and fonts, the ruler, RTF
     shown as code, ".txt" added on saving, and the encoding of plain
-    text; a Mac's document properties and HTML options are
-    left out (Change… opens our Fonts
-    panel since round 63). Since round 91 TextEdit and Notes check
+    text (Change… opens our Fonts
+    panel since round 63; a Mac's HTML options since round 121 and
+    its properties since round 122). Since round 91 TextEdit and Notes check
     spelling as it is typed, as a Mac does: red dots under a word the
     system's dictionaries don't have (not while it is still being typed),
     the shortcut menu on one starting with up to five guesses, Ignore
@@ -1786,6 +1812,7 @@ login screen, the keyboard, Files, Settings) is in `CONTEXT.md`.
 
 | Round | Gap | What was built | Checked how |
 |---|---|---|---|
+| 122, 2026-12-10 | 25, TextEdit: document properties, Open Recent, a page's pictures, Transitional as Cocoa's; its Settings by the nib | Measured headless (the Mac was in use): `~/.cache/amb-measure/nibdump.swift` reads a nib of an app's without showing a window (the views' frames, fonts and control sizes, and the menus with their keys: TextEdit's whole menu bar, its Preferences and DocumentProperties nibs), `props.swift` writes and reads Cocoa's document properties in each format, `htmlout --transitional` and `textutil -baseurl` for pages. `textedit/qml/rtf.mjs`: a model's `info` ({ title, author, company, copyright, subject, comment, keywords[] }, only what says something), read from `\info`'s groups and written as Cocoa writes them (`infoWords`: Windows Latin bytes, `\uc0\uN ` for the rest, a line's end as a backslash before one), `properties()` (the one shape for every format). `docx.mjs`: `docProps/core.xml` and `app.xml` (`src/docx.cpp` lets `docProps` through); `odt.mjs`: `meta.xml` (a company and a copyright as `meta:user-defined`); `html.mjs`: the title and meta elements, `parse(source, base, { pictures })` (an `img` a run with `picture`, its address), `write` for the Transitional kinds (`fonted`: `<font face size color class>` around runs of one font, `<u>`, `<s>`, `align`). `src/app.cpp`: `pictures(sources)` (files and data: addresses into a folder under names of their own; nothing from the network), `recents`, `noteRecent`, `clearRecents` over `kit/recents.h` (new: `~/.local/state/ambrosia/<app>-recents.json`, ten, `kitRecentRows` with the folder after a name two share). `qml/PropertiesPanel.qml` (new), `EditorWindow.qml` (`info`, `setInfo`, `whole()`, `showProperties`, a page's pictures made attachments), `MenuBar.qml` (Open Recent, Show/Hide Properties), `Prefs.qml` (author, company, copyright, `newInfo`), `SettingsWindow.qml` (rows at the nib's y + 32 on both tabs, 11-point small controls, Properties' three fields; the window 595 tall), `kit/PrefCheck.qml` (`size`), `kit/PrefPopup.qml` (`small`). Preview: `App.recents`/`noteRecent`/`clearRecents`, File ▸ Open Recent. Tests: 72 in `textedit/` (properties in RTF, Word, OpenDocument and pages; Cocoa's six Transitional outputs line for line; pictures). Seen in the test VM, dev builds: a page with pictures (beside it, in a folder, written into it, one at twice the dots), the panel showing a page's and an RTF's properties, a field typed into and a keyword added, saved and read back in the file, Open Recent in both apps, both Settings tabs. |
 | 121, 2026-12-04 | 25, TextEdit: web pages (.html) opened as formatted text and saved | Measured first, headless (the Mac was in use): `textutil -convert rtf` for how Cocoa reads pages, and `~/.cache/amb-measure/htmlout.swift` (NSAttributedString's HTML writer with the excluded elements TextEdit's HTML Saving Options stand for) for how it writes them; TextEdit's own strings for the words. `textedit/qml/html.mjs`: `tree` (a lenient HTML reader: implied ends of p, li, td, tr, dt/dd; entities; raw text elements), `declarations` and `sheet` (CSS with its shorthands spelled out; rules by tag, class and id, in order of weight), `parse` (looks inherited down the tree; blocks into paragraphs with their margins; lists, tables with spans and each cell's four sides, a table in a cell as tabbed lines; links resolved from the page's address; Cocoa's kept spaces read back) and `write` (classes numbered by look as Cocoa numbers them, a link around spans around b/i/sup/sub, lists beside their items, tables, runs of spaces as Cocoa alternates them; `type`, `styling`, `charset`, `preserve`). `App::read` says `html` by the name and decodes by `QStringDecoder::decoderForHtml`. `EditorWindow.qml`: format "html" (open, the lossy question, `isWord`, `write`, the Save sheet's item; with files in it the document becomes an .rtfd beside the page). `Prefs.qml` and `SettingsWindow.qml`: `htmlAsCode`, `htmlType`, `htmlStyling`, `htmlEncoding`, `htmlPreserve`. `kit/PrefCheck.qml`: `room`, a label too long for it tightened as AppKit tightens one. | `bun test` (`textedit/html.test.ts`, 8 tests on `samples/html`): two pages read as Cocoa's own reading of them says, paragraph by paragraph; our page of three probe documents equal to Cocoa's under Embedded CSS, Inline CSS, No CSS, XHTML and Preserve white space; nine documents written and read back unchanged in three modes; Cocoa's pages read back as the documents they came from. Dev build in the test VM: a page opened (headings, bold, a link, a quote, lists), a letter typed (the question; Overwrite), ⌘S (the file is a page of our writer's), a new document saved by File Format ▸ Web Page (.html), Settings' new rows. From the r724 packages: a page Cocoa wrote opened in the test VM with its faces, slants, colors, alignments and lists; a browser is still what opens a page by default (`xdg-mime query default text/html`). |
 | 120, 2026-12-04 | 25, Files: a Word document's list marks and pictures | `files/src/previews.cpp`: `wordLists` reads the numbering part (each `w:abstractNum`'s levels: `numFmt`, `lvlText`, `start`, `ind`; each `w:num`'s `lvlOverride`/`startOverride` over them), `wordNumber` and `wordBullet` write a marker (decimal, letters, roman, `%1.%2.` from the levels above; Symbol's and Wingdings' bullets as •, ◦, ▪), `finish` counts each list level by level and puts the marker where the first line would begin; a paragraph style's `ind` and `numPr` count where the paragraph says none (`WordStyle.left/first/list/level`). `w:drawing` and `w:pict` become a picture in the line (`a:blip r:embed` or `v:imagedata r:id` through the part's relationships, `wp:extent` in EMU or the shape's points; 8 on a first page, 48 in a whole document). | Dev build, bench on tenet (`flow-run.sh`): pandoc's list samples (numbers, letters, nested bullets, a list in a table's cell) and our own Word sample (bullets •/◦/▪, 1./a./i., its picture 72 by 36 points by pixel count) drawn whole and looked at. From the r721 packages: Quick Look of our Word sample in the test VM shows its bullets by depth, 1./a./i., a second list beginning at 1 again, the table and the picture. |
 | 119, 2026-12-04 | 25, Files: Quick Look shows a document of words whole | Measured first: a Mac's own Quick Look panel on test documents, behind everything (`~/.cache/amb-measure/qlpanel.swift`: `QLPreviewPanel`, its views' frames, a picture by window number). `files/src/previews.cpp`: each reader split into reading (`wordText`, `odfText`, `richText` → `Text`: blocks, page, margins, the saved window's width) and drawing (`firstPage`, `rich`), with `whole` (no stop at a page's end, 40,000 paragraphs, 48 pictures, 64 MB of RTF); `drawBlock` out of `drawBlocks`; `Previews::Flow` reads a document whole, lays it a point a pixel (each block's top kept), and draws any strip of it on nothing. `files/src/flow.{h,cpp}`: the QML element `DocumentFlow` (reads on the thread pool from the item's thumbnail source; `wide`, `tall`, `pageTall`, `sheet`, `strips`, `source`) and the provider `image://flow/ID/N` (512-point strips at the screen's scale). `QuickLook.qml`: `flowed`, a `ListView` of strips on the page (white for a Word document), the panel sized `wide + 10` by `pageTall + 43`. `Thumbnailer::openDocument`. `--bench-thumbs` with `AMBROSIA_FLOW_OUT=DIR` reads each whole and keeps its strips. | Dev build in the test VM, Dark and Light: panels of 602×843 (.rtf and .rtfd saved 576 wide), 816×849 (.odt), 630×885 (an A4 .docx), 647×835 (a Letter .docx): the Mac's own to the point; words at 8, 3 (text view) and at the page's margins (sheet) as on the Mac; scrolled to the end; arrows from one document to the next; full screen; a sheet still its first page. Bench: 32 samples, 99 OpenDocument texts and 69 of macOS's own RTF files all read whole; 5,000 paragraphs with a 300-row table read in 0.35 s, 2 ms a strip. From the r721 packages: the long Word document on its white sheet at 630×885 in the test VM, scrolled, the arrows through eleven documents to the last; no errors logged. |

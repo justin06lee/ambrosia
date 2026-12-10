@@ -388,3 +388,12 @@ test("written: a list that begins deeper than its first level, and one in a tabl
     expect(back.paragraphs[3].cell).toEqual(cell);
     expect(written.parts["content.xml"]).toContain('fo:border="1pt solid #ff0000" fo:background-color="#00ff00" style:vertical-align="middle"');
 });
+
+test("a document's properties: meta.xml read and written as Cocoa has them, a company and a copyright as the user's own", () => {
+    const model = rtf("cocoa-properties");
+    const written = Odt.write(model);
+    expect(written.parts["meta.xml"]).toContain("<dc:title>A Title &amp; &lt;more&gt;</dc:title><dc:description>A commentof two lines.</dc:description>"
+        + "<dc:subject>The subject; with \\ marks</dc:subject><meta:initial-creator>Ada Author</meta:initial-creator><meta:keyword>first</meta:keyword>");
+    expect(Odt.parse(written.parts).info).toEqual(model.info);
+    expect(Odt.parse(Odt.write(rtf("cocoa-plain")).parts).info).toBeUndefined();
+});

@@ -17,6 +17,8 @@ Rectangle {
     // [{ text, value }]; an item without a value is a separator.
     property var items: []
     property var current
+    // A small control: 20 tall, its words at 11.
+    property bool small: false
     signal chosen(var value)
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
@@ -25,8 +27,8 @@ Rectangle {
     readonly property string text: items[currentIndex]?.text ?? ""
 
     implicitWidth: label.implicitWidth + 48
-    height: 24
-    radius: 6
+    height: small ? 20 : 24
+    radius: small ? 5 : 6
     color: dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.06)
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
@@ -64,14 +66,14 @@ Rectangle {
 
     Text {
         id: label
-        x: 14
-        width: button.width - 14 - 26
+        x: button.small ? 9 : 14
+        width: button.width - x - 26
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
         text: button.text
         color: button.colors.label.primary
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: button.small ? 11 : 13
         renderType: Text.NativeRendering
     }
     Shape {

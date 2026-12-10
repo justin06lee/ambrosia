@@ -29,6 +29,7 @@
 // other attachment is left out, as in a Word document.
 
 import { xml as tree, child, children, find, escaped, closeUp, sided, sideOf } from "./xml.mjs";
+import { properties } from "./rtf.mjs";
 
 const attachmentChar = String.fromCharCode(0xfffc);
 const lineEnd = String.fromCharCode(0x2028);
@@ -47,6 +48,7 @@ const namespaces = {
     "urn:oasis:names:tc:opendocument:xmlns:config:1.0": "config",
     "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0": "manifest",
     "http://www.w3.org/1999/xlink": "xlink",
+    "http://purl.org/dc/elements/1.1/": "dc",
 };
 
 /** A part's XML as a tree (xml.mjs), names under the prefixes above;
@@ -812,7 +814,21 @@ export function parse(parts) {
         paragraphs.push(paragraph);
     if (paragraphs.length === 0)
         paragraphs.push(Object.assign({}, paraDefaults, { tabs: [], list: null, runs: [Object.assign({ text: "" }, shaped(inherited(undefined).run))] }));
-    return { view: null, paragraphs: closeUp(paragraphs) };
+    const out = { view: null, paragraphs: closeUp(paragraphs) };
+    // The document's properties (meta.xml), as Cocoa reads them: who
+    // first wrote it is its author. A company and a copyright are ours
+    // to keep there, as properties of the user's own.
+    const meta = parts["meta.xml"] !== undefined ? find(xml(parts["meta.xml"]), "office:meta") : undefined;
+    if (meta) {
+        const words = (name) => child(meta, name)?.t ?? "";
+        const own = (name) => children(meta, "meta:user-defined").find(one => (one.a["meta:name"] ?? "").toLowerCase() === name)?.t ?? "";
+        const info = properties({ title: words("dc:title"), author: words("meta:initial-creator") || words("dc:creator"), subject: words("dc:subject"),
+                                  comment: words("dc:description"), company: own("company"), copyright: own("copyright"),
+                                  keywords: children(meta, "meta:keyword").map(one => one.t) });
+        if (info)
+            out.info = info;
+    }
+    return out;
 }
 
 // ------------------------------------------------------------ writing
@@ -1185,7 +1201,16 @@ export function write(model) {
         + "<style:page-layout-properties fo:page-width=\"8.5in\" fo:page-height=\"11in\" style:print-orientation=\"portrait\" fo:margin-top=\"1in\" fo:margin-bottom=\"1in\" fo:margin-left=\"1in\" fo:margin-right=\"1in\"/>"
         + "</style:page-layout></office:automatic-styles>"
         + "<office:master-styles><style:master-page style:name=\"Standard\" style:page-layout-name=\"Standard\"/></office:master-styles></office:document-styles>";
-    parts["meta.xml"] = head + `<office:document-meta ${spaces} office:version="1.2"><office:meta><meta:generator>Ambrosia TextEdit</meta:generator></office:meta></office:document-meta>`;
+    // The document's properties, as Cocoa writes them; a company and a
+    // copyright, for which the format has no place, as the user's own.
+    const info = properties(model.info) ?? {};
+    const said = (name, words) => words ? `<${name}>${escaped(words)}</${name}>` : "";
+    parts["meta.xml"] = head + `<office:document-meta ${spaces} xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.2"><office:meta><meta:generator>Ambrosia TextEdit</meta:generator>`
+        + said("dc:title", info.title) + said("dc:description", info.comment) + said("dc:subject", info.subject) + said("meta:initial-creator", info.author)
+        + (info.keywords ?? []).map(word => said("meta:keyword", word)).join("")
+        + (info.company ? `<meta:user-defined meta:name="Company">${escaped(info.company)}</meta:user-defined>` : "")
+        + (info.copyright ? `<meta:user-defined meta:name="Copyright">${escaped(info.copyright)}</meta:user-defined>` : "")
+        + "</office:meta></office:document-meta>";
     parts["settings.xml"] = head + `<office:document-settings ${spaces} office:version="1.2"><office:settings>`
         + "<config:config-item-set config:name=\"ooo:configuration-settings\"><config:config-item config:name=\"TabsRelativeToIndent\" config:type=\"boolean\">false</config:config-item></config:config-item-set>"
         + "</office:settings></office:document-settings>";

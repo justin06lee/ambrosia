@@ -50,10 +50,9 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
         if (!entry)
             continue;
         if (entry->isDirectory()) {
-            // (What the document was made from and its own properties
-            // say nothing of its text.)
-            // (Nor does the small picture an .odt keeps of its first page.)
-            if (under.isEmpty() && (name == QLatin1String("customXml") || name == QLatin1String("docProps") || name == QLatin1String("Thumbnails")))
+            // (What the document was made from says nothing of its text,
+            // nor does the small picture an .odt keeps of its first page.)
+            if (under.isEmpty() && (name == QLatin1String("customXml") || name == QLatin1String("Thumbnails")))
                 continue;
             walk(static_cast<const KArchiveDirectory *>(entry), under + name + QLatin1Char('/'), reading);
             continue;

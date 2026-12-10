@@ -10,19 +10,29 @@
 // a link its runs' `link` (a relative one from the file's own place, one
 // into the page none). Unlike Cocoa: a quote is indented whole (Cocoa
 // leaves its first line out), a definition is indented, and what a list
-// item holds after its first paragraph is paragraphs of their own.
-// Pictures, scripts, forms and whatever CSS says beyond a tag, a class and
-// an id are left out.
+// item holds after its first paragraph is paragraphs of their own. A
+// picture (where the caller asks for them) is a run with `picture`, its
+// address, at its file's own size whatever the page says, as Cocoa has
+// it; the page's title and the author, company, copyright, subject,
+// description and keywords its head names are the model's `info` (Cocoa
+// passes the title over; we keep it). Scripts, forms and whatever CSS
+// says beyond a tag, a class and an id are left out.
 //
 // Written as Cocoa's HTML writer does (measured the same way, and with
 // NSAttributedString's writer under TextEdit's HTML Saving Options): a
 // class a paragraph look (margins, alignment, indent, font) and a span
 // look (font, underline, colors) in a style block, <b>, <i>, <sup>, <sub>
 // and <a> as tags, lists as <ul>/<ol> by marker with a list inside a list
-// beside its items, tables with a class a cell look. Beyond Cocoa: a right
-// indent, a line height and a list's first number are written too.
+// beside its items, tables with a class a cell look; the document's
+// properties as the title and meta elements. The Transitional kinds have
+// what Strict forbids: a <font> with face, size and color around each
+// stretch of one font (the class is its, not the paragraph's), <u> and
+// <s>, and align on a paragraph. Beyond Cocoa: a right indent, a line
+// height and a list's first number are written too. (Where a link runs
+// through several fonts Cocoa puts the fonts inside the link; we put the
+// link inside each font.)
 
-import { markers } from "./rtf.mjs";
+import { markers, properties, attachmentChar } from "./rtf.mjs";
 
 const voids = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 const rawText = new Set(["script", "style", "textarea", "title", "xmp"]);
@@ -36,7 +46,7 @@ const blockTags = new Set(["address", "article", "aside", "blockquote", "body", 
     "ol", "p", "pre", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"]);
 // What a page holds that is no text of it.
 const unseen = new Set(["head", "script", "style", "title", "meta", "link", "noscript", "template", "svg", "math", "iframe", "object", "embed",
-    "select", "textarea", "audio", "video", "canvas", "map", "img", "input", "button", "colgroup", "col", "base", "param", "source", "track"]);
+    "select", "textarea", "audio", "video", "canvas", "map", "input", "button", "colgroup", "col", "base", "param", "source", "track"]);
 
 const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0", copy: "©", reg: "®", trade: "™", mdash: "—", ndash: "–",
     hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", sbquo: "‚", bdquo: "„", bull: "•", middot: "·", laquo: "«", raquo: "»",
@@ -395,8 +405,12 @@ const headings = { h1: [2, 0.67], h2: [1.5, 0.83], h3: [1.17, 1], h4: [1, 1.33],
 const alignments = { left: "left", start: "left", center: "center", "-webkit-center": "center", right: "right", end: "right", justify: "justify" };
 
 /** The model of a page. `base` is the page's own address (file:///…), for
- *  the links that are written from it. */
-export function parse(source, base) {
+ *  the links and pictures that are written from it. With
+ *  `options.pictures` a picture is a run of its own (`picture` its
+ *  address, a file's or a data: one; its text the attachment's mark),
+ *  for the caller to fetch and make an attachment of. */
+export function parse(source, base, options) {
+    const pictures = options?.pictures === true;
     const root = tree(source);
     // The page's own rules, in the order they stand.
     let rules = [];
@@ -458,7 +472,7 @@ export function parse(source, base) {
         // (Kept spaces were runs of their own: one again with what they are like.)
         for (let i = runs.length - 1; i >= 0; --i) {
             delete runs[i].kept;
-            if (i + 1 < runs.length && Object.keys(runs[i]).length === Object.keys(runs[i + 1]).length
+            if (i + 1 < runs.length && !runs[i].picture && !runs[i + 1].picture && Object.keys(runs[i]).length === Object.keys(runs[i + 1]).length
                 && Object.keys(runs[i]).every(k => k === "text" || runs[i][k] === runs[i + 1][k])) {
                 runs[i].text += runs[i + 1].text;
                 runs.splice(i + 1, 1);
@@ -477,7 +491,7 @@ export function parse(source, base) {
             begin(look, box);
         const format = shape(look);
         const last = now.runs[now.runs.length - 1];
-        if (last && !!last.kept === kept && (last.link ?? "") === look.link && Object.keys(format).every(k => last[k] === format[k])) {
+        if (last && !last.picture && !!last.kept === kept && (last.link ?? "") === look.link && Object.keys(format).every(k => last[k] === format[k])) {
             last.text += text;
             return;
         }
@@ -811,6 +825,18 @@ export function parse(source, base) {
                 put("\u2028", look, box, false);
                 continue;
             }
+            if (tag === "img") {
+                const from = pictures ? address(c.a.src ?? "") : "";
+                if (from !== "") {
+                    if (!now)
+                        begin(look, box);
+                    const run = Object.assign({ text: attachmentChar }, shape(inner), { picture: from, kept: true });
+                    if (inner.link !== "")
+                        run.link = inner.link;
+                    now.runs.push(run);
+                }
+                continue;
+            }
             if (tag === "html" || tag === "body") {
                 walk(c, inner, box);
                 continue;
@@ -945,7 +971,26 @@ export function parse(source, base) {
                       after: last && !last.cell ? last.after : 0, spacing: last ? last.spacing : 1, tabs: [], list: null,
                       runs: [{ text: "", family: tail.family, size: tail.size, bold: tail.bold, italic: tail.italic, underline: false, strike: false,
                                color: tail.color, background: "", script: "" }] });
-    return { view: null, paragraphs };
+    const out = { view: null, paragraphs };
+    // The document's properties: the title and what the head's meta
+    // elements name.
+    const head = {};
+    const metas = { author: "author", company: "company", copyright: "copyright", subject: "subject", description: "comment", keywords: "keywords" };
+    const heed = (node) => {
+        for (const c of node.c ?? []) {
+            if (c.n === "title" && head.title === undefined)
+                head.title = c.c.map(t => t.t ?? "").join("").replace(/\s+/g, " ");
+            else if (c.n === "meta" && metas[(c.a.name ?? "").toLowerCase()] && head[metas[c.a.name.toLowerCase()]] === undefined)
+                head[metas[c.a.name.toLowerCase()]] = c.a.content ?? "";
+            else if (c.n === "html" || c.n === "head")
+                heed(c);
+        }
+    };
+    heed(root);
+    const info = properties(head);
+    if (info)
+        out.info = info;
+    return out;
 }
 
 // The first family a list names, a generic one as the font that stands
@@ -987,12 +1032,15 @@ export function write(model, options) {
     const preserve = options?.preserve === true;
     const x = type[0] === "x";
     const slash = x ? " />" : ">";
+    // The Transitional kinds: fonts as elements, <u> and <s>, align.
+    const fonted = type === "transitional" || type === "xtransitional";
+    const info = properties(model.info) ?? {};
 
     // The looks met, each once, and the class each has: Cocoa's names (a
     // paragraph's and a list item's look share their numbers).
     const looks = {};
     let tabbed = false;
-    const prefixes = { p: "p", li: "li", span: "s", table: "t", td: "td", ol: "ol", ul: "ul" };
+    const prefixes = { p: "p", li: "li", span: "s", font: "f", table: "t", td: "td", ol: "ol", ul: "ul" };
     const classed = (kind, css) => {
         if (styling === "none" || css === "")
             return "";
@@ -1020,9 +1068,12 @@ export function write(model, options) {
             css += `; text-indent: ${px(paragraph.first)}`;
         if (paragraph.spacing && paragraph.spacing !== 1)
             css += `; line-height: ${Math.round(paragraph.spacing * 1.2 * 100) / 100}`;
-        css += `; ${fontOf(base)}`;
-        if (base.color)
-            css += `; color: ${base.color}`;
+        // (With fonts as elements the paragraph says none, unless it is empty.)
+        if (!fonted || empty(paragraph)) {
+            css += `; ${fontOf(base)}`;
+            if (base.color)
+                css += `; color: ${base.color}`;
+        }
         if (empty(paragraph))
             css += `; min-height: ${px(Math.round(base.size * 7 / 6))}`;
         return css;
@@ -1078,6 +1129,44 @@ export function write(model, options) {
         if (runs.every(run => run.text === ""))
             return "<br" + slash;
         let out = "";
+        if (fonted) {
+            // A <font> around each stretch of one font, color and
+            // highlight; in it a link around its runs, then underline,
+            // strike-through, bold, italic, raised or lowered.
+            const fontCss = (run) => fontOf(run) + (run.color ? `; color: ${run.color}` : "") + (run.background ? `; background-color: ${run.background}` : "");
+            const steps = [9.5, 11, 13, 16, 21, 30];
+            for (let i = 0; i < runs.length;) {
+                const css = fontCss(runs[i]);
+                let j = i, inner = "";
+                while (j < runs.length && fontCss(runs[j]) === css) {
+                    const link = runs[j].link ?? "";
+                    let k = j, held = "";
+                    while (k < runs.length && fontCss(runs[k]) === css && (runs[k].link ?? "") === link) {
+                        const run = runs[k];
+                        let piece = text(run.text, k === 0, k === runs.length - 1);
+                        if (run.script === "super" || run.script === "sub")
+                            piece = run.script === "super" ? `<sup>${piece}</sup>` : `<sub>${piece}</sub>`;
+                        if (run.italic)
+                            piece = `<i>${piece}</i>`;
+                        if (run.bold)
+                            piece = `<b>${piece}</b>`;
+                        if (run.strike)
+                            piece = `<s>${piece}</s>`;
+                        if (run.underline)
+                            piece = `<u>${piece}</u>`;
+                        held += piece;
+                        ++k;
+                    }
+                    inner += link === "" ? held : `<a href="${quoted(link)}">${held}</a>`;
+                    j = k;
+                }
+                const run = runs[i];
+                out += `<font face="${quoted(run.family)}" size="${1 + steps.filter(step => run.size >= step).length}"${run.color ? ` color="${run.color}"` : ""}`
+                    + `${classed("font", css)}>${inner}</font>`;
+                i = j;
+            }
+            return out.replace(/<\/b><b>/g, "").replace(/<\/i><i>/g, "").replace(/<\/i><\/b><b><i>/g, "");
+        }
         for (let i = 0; i < runs.length;) {
             const link = runs[i].link ?? "";
             let j = i;
@@ -1112,7 +1201,8 @@ export function write(model, options) {
     const end = model.paragraphs[model.paragraphs.length - 1];
     const paragraphs = model.paragraphs.length > 1 && !end.cell && !end.list && end.runs.every(run => run.text === "")
         ? model.paragraphs.slice(0, -1) : model.paragraphs;
-    const block = (paragraph, indent) => lines.push(`${indent}<p${blockClass("p", styling === "none" ? "" : paraCss(paragraph, false))}>${inline(paragraph)}</p>`);
+    const aligned = (paragraph) => fonted && paragraph.align !== "left" ? ` align="${paragraph.align}"` : "";
+    const block = (paragraph, indent) => lines.push(`${indent}<p${aligned(paragraph)}${blockClass("p", styling === "none" ? "" : paraCss(paragraph, false))}>${inline(paragraph)}</p>`);
     // The paragraphs from i that `within` takes, lists among them as
     // lists: one inside another stands beside its items, as Cocoa has it.
     const some = (i, within, indent) => {
@@ -1134,7 +1224,7 @@ export function write(model, options) {
                     lines.push(indent + "  ".repeat(open.length) + `<${tag}${classed(tag, `list-style-type: ${list.marker}`)}${begun}>`);
                     open.push({ tag, marker: list.marker });
                 }
-                lines.push(indent + "  ".repeat(open.length) + `<li${blockClass("li", styling === "none" ? "" : paraCss(paragraphs[i], true))}>${inline(paragraphs[i])}</li>`);
+                lines.push(indent + "  ".repeat(open.length) + `<li${aligned(paragraphs[i])}${blockClass("li", styling === "none" ? "" : paraCss(paragraphs[i], true))}>${inline(paragraphs[i])}</li>`);
                 ++i;
             }
             while (open.length > 0)
@@ -1188,17 +1278,21 @@ export function write(model, options) {
     head.push("<head>");
     head.push(`  <meta http-equiv="Content-Type" content="text/html; charset=${charset}"${slash}`);
     head.push(`  <meta http-equiv="Content-Style-Type" content="text/css"${slash}`);
-    head.push(`  <title>${escaped(options?.title ?? "")}</title>`);
+    head.push(`  <title>${escaped(options?.title ?? info.title ?? "")}</title>`);
+    for (const one of [["Author", info.author], ["Company", info.company], ["Copyright", info.copyright], ["Subject", info.subject],
+                       ["Description", info.comment], ["Keywords", (info.keywords ?? []).join(", ")]])
+        if (one[1])
+            head.push(`  <meta name="${one[0]}" content="${quoted(one[1])}"${slash}`);
     head.push(`  <meta name="Generator" content="Ambrosia TextEdit"${slash}`);
     if (styling === "embedded") {
         const rules = [];
-        for (const kind of ["p", "li", "span", "table", "td", "ol", "ul"]) {
+        for (const kind of ["p", "li", "span", "font", "table", "td", "ol", "ul"]) {
             const shared = kind === "p" || kind === "li" ? "blocks" : kind;
             (looks[shared] ?? []).forEach((css, i) => {
                 if (shared !== "blocks" || looks[kind + "s"]?.has(i))
                     rules.push(`    ${kind}.${prefixes[kind]}${i + 1} {${css}}`);
             });
-            if (kind === "span" && tabbed)
+            if (kind === (fonted ? "font" : "span") && tabbed)
                 rules.push("    span.Apple-tab-span {white-space:pre}");
         }
         if (rules.length > 0) {
