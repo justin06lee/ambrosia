@@ -239,11 +239,13 @@ Window {
         if (styled && edit)
             tableGo(hands.setTextDirection(direction));
     }
-    // Format ▸ Text ▸ Show Ruler and Hide Ruler (⌘R): the ruler and the
-    // format bar over it, which a Mac's TextEdit shows and hides as one.
-    // A new window has them as Settings say.
+    // Format ▸ Text ▸ Show Ruler and Hide Ruler (⌘R): the ruler alone;
+    // the format bar over it stays, as in a Mac's TextEdit (seen there
+    // 2026-12-10: a read-only document has no ruler and has its bar). A
+    // new window has its ruler as Settings say.
     property bool ruled: true
-    readonly property bool barred: rich && ruled
+    readonly property bool barred: rich
+    readonly property bool lined: rich && ruled
     // Format ▸ Prevent Editing and Allow Editing: the text can be read,
     // selected and copied, nothing in it changed (the Editor refuses too).
     // Rich text keeps it in its file, as a Mac's TextEdit does
@@ -1127,9 +1129,9 @@ Window {
 
             Ruler {
                 id: ruler
-                visible: win.barred
+                visible: win.lined
                 width: parent.width
-                height: win.barred ? win.rulerEnd - win.formatBar : 0
+                height: win.lined ? win.rulerEnd - win.formatBar : 0
                 window: win
                 zoom: win.zoom
                 enabled: !win.readOnly
@@ -1670,7 +1672,6 @@ Window {
             width: parent.width
             window: win
             enabled: !win.readOnly
-            opacity: enabled ? 1 : 0.5
         }
 
         LinkSheet {

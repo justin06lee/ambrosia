@@ -14,6 +14,9 @@ Item {
     readonly property Editor editor: window.editor
     readonly property real menuHeight: Math.max(120, window.height - Look.formatBar - 24)
     readonly property bool editing: size.editing
+    // Under Format ▸ Prevent Editing the bar stays, its controls take
+    // nothing, and the font's name, style and size show blank, as a Mac's.
+    readonly property bool held: window.readOnly
 
     function toggle(key) {
         switch (key) {
@@ -29,10 +32,10 @@ Item {
         y: Look.controlY
         width: 85.5
         segments: [
-            { key: "bold", letter: "B", bold: true, on: bar.editor.bold },
-            { key: "italic", letter: "I", italic: true, on: bar.editor.italic },
-            { key: "underline", letter: "U", underline: true, on: bar.editor.underline },
-            { key: "strike", letter: "S", strike: true, on: bar.editor.strike },
+            { key: "bold", letter: "B", bold: true, on: !bar.held && bar.editor.bold },
+            { key: "italic", letter: "I", italic: true, on: !bar.held && bar.editor.italic },
+            { key: "underline", letter: "U", underline: true, on: !bar.held && bar.editor.underline },
+            { key: "strike", letter: "S", strike: true, on: !bar.held && bar.editor.strike },
         ]
         onTapped: (key) => bar.toggle(key)
     }
@@ -60,7 +63,7 @@ Item {
         x: 148.5
         y: Look.controlY
         width: 80
-        text: bar.editor.family
+        text: bar.held ? "" : bar.editor.family
         items: App.families.map(family => ({ text: family, value: family }))
         current: bar.editor.family
         menuWidth: 200
@@ -83,7 +86,7 @@ Item {
             });
             return exact ?? (bar.editor.bold ? (italic ? "Bold Italic" : "Bold") : italic ? "Italic" : "Regular");
         }
-        text: now
+        text: bar.held ? "" : now
         items: styles.map(name => ({ text: name, value: name }))
         current: now
         menuHeight: bar.menuHeight
@@ -97,7 +100,7 @@ Item {
         x: 318.5
         y: Look.controlY
         width: 51
-        size: bar.editor.size
+        size: bar.held ? 0 : bar.editor.size
         menuHeight: bar.menuHeight
         onChosen: (size) => bar.editor.setSize(size)
         onDone: bar.window.takeKeys()
@@ -107,10 +110,10 @@ Item {
         y: Look.controlY
         width: 96
         segments: [
-            { key: "left", glyph: "alignLeft", on: bar.editor.alignment === "left" },
-            { key: "center", glyph: "alignCenter", on: bar.editor.alignment === "center" },
-            { key: "right", glyph: "alignRight", on: bar.editor.alignment === "right" },
-            { key: "justify", glyph: "alignJustify", on: bar.editor.alignment === "justify" },
+            { key: "left", glyph: "alignLeft", on: !bar.held && bar.editor.alignment === "left" },
+            { key: "center", glyph: "alignCenter", on: !bar.held && bar.editor.alignment === "center" },
+            { key: "right", glyph: "alignRight", on: !bar.held && bar.editor.alignment === "right" },
+            { key: "justify", glyph: "alignJustify", on: !bar.held && bar.editor.alignment === "justify" },
         ]
         onTapped: (key) => bar.editor.setAlignment(key)
     }
