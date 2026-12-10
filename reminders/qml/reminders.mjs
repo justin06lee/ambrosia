@@ -1,0 +1,588 @@
+// What Reminders knows: its lists and the reminders in them, what a list's
+// file says (an iCalendar file of VTODOs, read and written through
+// ical.mjs so that what another program put there stays), which reminders
+// each smart list holds and under what headings, and what is said of a
+// reminder under its title. The window (RemindersWindow.qml) keeps the
+// lists and calls these; the Store only reads and writes the files.
+//
+// A day is "2026-12-10" and a time "09:30", this computer's: a reminder
+// for nine is for nine wherever its owner is.
+
+import * as Cal from "./ical.mjs";
+
+// The colors a list can have, as a Mac names them (the Light ones are
+// what a file holds; Look.qml shows each as Dark has it).
+export const colors = [
+    { name: "Red", value: "#FF3B30" },
+    { name: "Orange", value: "#FF9500" },
+    { name: "Yellow", value: "#FFCC00" },
+    { name: "Green", value: "#34C759" },
+    { name: "Light Blue", value: "#5AC8FA" },
+    { name: "Blue", value: "#007AFF" },
+    { name: "Indigo", value: "#5856D6" },
+    { name: "Pink", value: "#FF2D55" },
+    { name: "Purple", value: "#AF52DE" },
+    { name: "Brown", value: "#A2845E" },
+    { name: "Gray", value: "#8E8E93" },
+];
+export const blue = "#007AFF";
+
+// The smart lists, in the sidebar's order.
+export const smart = [
+    { key: "today", name: "Today", color: "#007AFF", glyph: "today" },
+    { key: "scheduled", name: "Scheduled", color: "#FF3B30", glyph: "scheduled" },
+    { key: "all", name: "All", color: "", glyph: "tray" },
+    { key: "flagged", name: "Flagged", color: "#FF9500", glyph: "flag" },
+    { key: "completed", name: "Completed", color: "#8E8E93", glyph: "check" },
+];
+
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function two(n) {
+    return (n < 10 ? "0" : "") + n;
+}
+
+// ---- days and times ----
+
+export function dayOf(ms) {
+    const at = new Date(ms);
+    return at.getFullYear() + "-" + two(at.getMonth() + 1) + "-" + two(at.getDate());
+}
+
+export function timeOf(ms) {
+    const at = new Date(ms);
+    return two(at.getHours()) + ":" + two(at.getMinutes());
+}
+
+function parts(day) {
+    return day.split("-").map(Number);
+}
+
+// A day's noon here: far from both midnights, so a changed clock
+// (daylight time) never lands a sum on the wrong day.
+function noon(day) {
+    const [year, month, date] = parts(day);
+    return new Date(year, month - 1, date, 12, 0, 0);
+}
+
+export function addDays(day, by) {
+    const at = noon(day);
+    at.setDate(at.getDate() + by);
+    return dayOf(at.getTime());
+}
+
+// Whole days from one day to another.
+export function daysBetween(from, to) {
+    return Math.round((noon(to).getTime() - noon(from).getTime()) / 86400000);
+}
+
+export function weekdayOf(day) {
+    return noon(day).getDay();
+}
+
+// When a reminder is due, as a moment: a day's is the day's start.
+export function dueMoment(due) {
+    const [year, month, date] = parts(due.date);
+    const [hour, minute] = due.time === "" ? [0, 0] : due.time.split(":").map(Number);
+    return new Date(year, month - 1, date, hour, minute, 0).getTime();
+}
+
+export function sameDue(a, b) {
+    return a === null || b === null ? a === b : a.date === b.date && a.time === b.time;
+}
+
+// Past due: a time once it has passed, a day once it is over.
+export function late(reminder, now) {
+    if (reminder.due === null || reminder.completed !== 0)
+        return false;
+    return reminder.due.time === "" ? reminder.due.date < dayOf(now) : dueMoment(reminder.due) < now;
+}
+
+// "9:30 AM", or "09:30" where the clock has twenty-four hours.
+export function timeText(time, hour24) {
+    if (hour24)
+        return time;
+    const [hour, minute] = time.split(":").map(Number);
+    return (hour % 12 === 0 ? 12 : hour % 12) + ":" + two(minute) + (hour < 12 ? " AM" : " PM");
+}
+
+// A day as few words: Today, Tomorrow, Yesterday, else its date
+// (`shortDate`, the window's, says it as the place writes dates; 12/10/26
+// without one).
+export function dayText(day, now, shortDate) {
+    const from = daysBetween(dayOf(now), day);
+    if (from === 0)
+        return "Today";
+    if (from === 1)
+        return "Tomorrow";
+    if (from === -1)
+        return "Yesterday";
+    if (shortDate)
+        return shortDate(day);
+    const [year, month, date] = parts(day);
+    return month + "/" + date + "/" + two(year % 100);
+}
+
+export function dueText(due, now, hour24, shortDate) {
+    const day = dayText(due.date, now, shortDate);
+    return due.time === "" ? day : day + ", " + timeText(due.time, hour24);
+}
+
+// A day as a heading in Scheduled: Today, Tomorrow, the weekday for the
+// six days after, else the date in words.
+export function dayHeading(day, now) {
+    const from = daysBetween(dayOf(now), day);
+    if (from >= -1 && from <= 1)
+        return dayText(day, now);
+    if (from > 1 && from < 7)
+        return weekdays[weekdayOf(day)];
+    const [year, month, date] = parts(day);
+    return months[month - 1] + " " + date + (year === parts(dayOf(now))[0] ? "" : ", " + year);
+}
+
+function monthHeading(day, now) {
+    const [year, month] = parts(day);
+    const [thisYear, thisMonth] = parts(dayOf(now));
+    if (year === thisYear && month === thisMonth)
+        return "Rest of " + months[month - 1];
+    return months[month - 1] + (year === thisYear ? "" : " " + year);
+}
+
+// Where "Mark Due Date As" puts a reminder: `to` is none, today,
+// tomorrow, weekend (the coming Saturday; on a Saturday, the Sunday) or
+// nextWeek (the coming Monday). A time it had stays.
+export function postponed(due, to, now) {
+    if (to === "none")
+        return null;
+    const today = dayOf(now);
+    const weekday = weekdayOf(today);
+    let day = today;
+    if (to === "tomorrow")
+        day = addDays(today, 1);
+    else if (to === "weekend")
+        day = addDays(today, weekday === 6 ? 1 : 6 - weekday);
+    else if (to === "nextWeek")
+        day = addDays(today, weekday === 0 ? 1 : 8 - weekday);
+    return { date: day, time: due === null ? "" : due.time };
+}
+
+// ---- the file ----
+
+let made = 0;
+export function uid(now) {
+    const random = () => Math.floor(Math.random() * 0x100000000).toString(16).padStart(8, "0");
+    return (now ?? Date.now()).toString(36) + "-" + (++made).toString(36) + "-" + random() + random() + "@ambrosia";
+}
+
+// A new list's file name: its name in plain letters, told apart from the
+// others' (`taken`).
+export function listId(name, taken) {
+    let plain = "";
+    for (const char of String(name).toLowerCase()) {
+        if ((char >= "a" && char <= "z") || (char >= "0" && char <= "9"))
+            plain += char;
+        else if (plain !== "" && !plain.endsWith("-"))
+            plain += "-";
+    }
+    while (plain.endsWith("-"))
+        plain = plain.slice(0, -1);
+    if (plain === "")
+        plain = "list";
+    plain = plain.slice(0, 40);
+    let free = plain;
+    for (let n = 2; taken.includes(free); ++n)
+        free = plain + "-" + n;
+    return free;
+}
+
+export function freshList(id, name, color, order) {
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, reminders: [], extra: [], others: [] };
+}
+
+export function freshReminder(now, more) {
+    return Object.assign({
+        uid: uid(now), title: "", notes: "", due: null, dueKept: null, flagged: false, priority: 0, completed: 0,
+        status: "", created: now, modified: now, url: "", extra: [], parts: [],
+    }, more ?? {});
+}
+
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
+const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
+                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED"];
+
+// A color as #RRGGBB (a Mac writes #RRGGBBAA), or blue when it is none.
+export function colorOf(value) {
+    const text = String(value).trim();
+    return /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(text) ? text.slice(0, 7).toUpperCase() : blue;
+}
+
+// A due date as this computer's day and time: one written in UTC is
+// turned to here; one in a named zone is taken as said there.
+function dueOf(each) {
+    const read = Cal.readDate(each.value);
+    if (read === null)
+        return null;
+    if (!read.utc)
+        return { date: read.date, time: read.time };
+    const at = Cal.moment(each.value);
+    return { date: dayOf(at), time: timeOf(at) };
+}
+
+function todo(part, fallback) {
+    const text = (name) => {
+        const found = Cal.find(part, name);
+        return found === null ? "" : Cal.unescape(found.value);
+    };
+    const when = (name) => {
+        const found = Cal.find(part, name);
+        return found === null ? 0 : Cal.moment(found.value);
+    };
+    const dueProp = Cal.find(part, "DUE");
+    const due = dueProp === null ? null : dueOf(dueProp);
+    const status = text("STATUS").trim().toUpperCase();
+    const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
+    const done = status === "COMPLETED" || Cal.find(part, "COMPLETED") !== null || text("PERCENT-COMPLETE").trim() === "100";
+    const priority = Number(text("PRIORITY").trim());
+    return {
+        uid: text("UID") || uid(fallback),
+        title: text("SUMMARY"),
+        notes: text("DESCRIPTION"),
+        due: due,
+        // The line as it came, written back while the date is unchanged
+        // (its zone and all).
+        dueKept: due === null ? null : { due: due, value: dueProp.value, params: dueProp.params },
+        flagged: text("X-AMBROSIA-FLAGGED").trim().toUpperCase() === "TRUE",
+        priority: priority >= 1 && priority <= 9 ? Math.floor(priority) : 0,
+        completed: done ? (when("COMPLETED") || modified || 1) : 0,
+        status: done ? "" : status,
+        created: when("CREATED") || modified,
+        modified: modified,
+        url: text("URL"),
+        extra: part.props.filter(each => !todoKnown.includes(each.name)),
+        parts: part.parts,
+    };
+}
+
+// A list's file read. `id` is the file's name; `stamp` when it last
+// changed (for a reminder that doesn't say when it was made).
+export function parseList(text, id, stamp) {
+    const top = Cal.parse(text);
+    const calendar = top.find(part => part.name === "VCALENDAR") ?? Cal.component("VCALENDAR");
+    const said = (name) => {
+        const found = Cal.find(calendar, name);
+        return found === null ? "" : Cal.unescape(found.value);
+    };
+    const list = freshList(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
+    list.extra = calendar.props.filter(each => !calendarKnown.includes(each.name));
+    for (const part of calendar.parts) {
+        if (part.name === "VTODO")
+            list.reminders.push(todo(part, stamp ?? 0));
+        else
+            list.others.push(part);
+    }
+    return list;
+}
+
+function written(reminder) {
+    const props = [];
+    const add = (name, value, params) => props.push(Cal.prop(name, value, params));
+    add("UID", Cal.escape(reminder.uid));
+    add("DTSTAMP", Cal.stamp(reminder.modified));
+    add("CREATED", Cal.stamp(reminder.created));
+    add("LAST-MODIFIED", Cal.stamp(reminder.modified));
+    add("SUMMARY", Cal.escape(reminder.title));
+    if (reminder.notes !== "")
+        add("DESCRIPTION", Cal.escape(reminder.notes));
+    if (reminder.due !== null) {
+        const kept = reminder.dueKept;
+        if (kept !== null && kept !== undefined && sameDue(kept.due, reminder.due))
+            add("DUE", kept.value, kept.params);
+        else if (reminder.due.time === "")
+            add("DUE", reminder.due.date.split("-").join(""), [["VALUE", "DATE"]]);
+        else
+            add("DUE", reminder.due.date.split("-").join("") + "T" + reminder.due.time.split(":").join("") + "00");
+    }
+    if (reminder.completed !== 0) {
+        add("STATUS", "COMPLETED");
+        add("COMPLETED", Cal.stamp(reminder.completed));
+        add("PERCENT-COMPLETE", "100");
+    } else {
+        add("STATUS", reminder.status === "" ? "NEEDS-ACTION" : reminder.status);
+    }
+    if (reminder.priority !== 0)
+        add("PRIORITY", String(reminder.priority));
+    if (reminder.url !== "")
+        add("URL", reminder.url);
+    if (reminder.flagged)
+        add("X-AMBROSIA-FLAGGED", "TRUE");
+    // (A start after a changed due date would make the file wrong: it
+    // goes with the date it came with.)
+    const moved = reminder.dueKept !== null && reminder.dueKept !== undefined && !sameDue(reminder.dueKept.due, reminder.due);
+    for (const each of reminder.extra) {
+        if (!(moved && each.name === "DTSTART"))
+            props.push(each);
+    }
+    return Cal.component("VTODO", props, reminder.parts);
+}
+
+export function writeList(list) {
+    const props = [Cal.prop("VERSION", "2.0"), Cal.prop("PRODID", "-//Ambrosia//Reminders//EN")].concat(list.extra);
+    props.push(Cal.prop("X-WR-CALNAME", Cal.escape(list.name)));
+    props.push(Cal.prop("X-APPLE-CALENDAR-COLOR", list.color));
+    props.push(Cal.prop("X-AMBROSIA-ORDER", String(list.order)));
+    return Cal.write([Cal.component("VCALENDAR", props, list.others.concat(list.reminders.map(written)))]);
+}
+
+// ---- what is where ----
+
+export function keyOf(list, reminder) {
+    return list.id + "/" + reminder.uid;
+}
+
+// { list, reminder, index } for a row's key, or null.
+export function locate(lists, key) {
+    const cut = key.indexOf("/");
+    const list = lists.find(each => each.id === key.slice(0, cut));
+    if (cut < 0 || list === undefined)
+        return null;
+    const index = list.reminders.findIndex(each => each.uid === key.slice(cut + 1));
+    return index < 0 ? null : { list: list, reminder: list.reminders[index], index: index };
+}
+
+export function sorted(lists) {
+    return lists.slice().sort((a, b) => a.order - b.order || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
+}
+
+// Whether a smart list would hold a reminder, were it not completed.
+function belongs(view, reminder, now) {
+    switch (view) {
+    case "today": return reminder.due !== null && reminder.due.date <= dayOf(now);
+    case "scheduled": return reminder.due !== null;
+    case "flagged": return reminder.flagged;
+    default: return true;
+    }
+}
+
+// How many each tile and each list says: the reminders not yet done.
+export function counts(lists, now) {
+    const said = { today: 0, scheduled: 0, all: 0, flagged: 0, completed: 0, lists: {} };
+    for (const list of lists) {
+        let open = 0;
+        for (const reminder of list.reminders) {
+            if (reminder.completed !== 0) {
+                ++said.completed;
+                continue;
+            }
+            ++open;
+            ++said.all;
+            for (const view of ["today", "scheduled", "flagged"]) {
+                if (belongs(view, reminder, now))
+                    ++said[view];
+            }
+        }
+        said.lists[list.id] = open;
+    }
+    return said;
+}
+
+export function priorityName(priority) {
+    return priority === 0 ? "none" : priority <= 4 ? "high" : priority === 5 ? "medium" : "low";
+}
+export function priorityValue(name) {
+    return name === "high" ? 1 : name === "medium" ? 5 : name === "low" ? 9 : 0;
+}
+// The marks before a title: ! low, !! medium, !!! high.
+export function priorityMarks(priority) {
+    return ["", "!", "!!", "!!!"][["none", "low", "medium", "high"].indexOf(priorityName(priority))];
+}
+
+function compare(sort) {
+    const rank = (row) => [3, 0, 1, 2][["none", "high", "medium", "low"].indexOf(priorityName(row.priority))];
+    const due = (row) => row.due === null ? Infinity : dueMoment(row.due);
+    switch (sort) {
+    case "due": return (a, b) => due(a) - due(b) || a.at - b.at;
+    case "created": return (a, b) => a.created - b.created || a.at - b.at;
+    case "priority": return (a, b) => rank(a) - rank(b) || a.at - b.at;
+    case "title": return (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }) || a.at - b.at;
+    default: return (a, b) => a.at - b.at;
+    }
+}
+
+function matches(reminder, words) {
+    const where = (reminder.title + "\n" + reminder.notes).toLowerCase();
+    return words.every(word => where.includes(word));
+}
+
+// What a view lists: [{ key, title, color, rows }], a heading with no
+// title standing for none. `view` is a smart list's key or "list:" and a
+// list's id. A row is the reminder as the list shows it: { key, list,
+// uid, title, notes, due, flagged, priority, completed, late, color,
+// note, info } (the lines under its title: its notes' first, and where
+// and when: red when `late`).
+// `options`: sort (manual, due, created, priority, title), showCompleted,
+// groupByTime (Today's Morning, Afternoon, Tonight), query (a search:
+// every list, under its name), keep (keys shown though completed: just
+// ticked, on their way out), hour24, shortDate.
+export function sections(lists, view, now, options) {
+    const opts = options ?? {};
+    const keep = opts.keep ?? [];
+    const query = (opts.query ?? "").trim().toLowerCase();
+    const words = query === "" ? [] : query.split(/\s+/);
+    const searching = words.length > 0;
+    const inList = view.startsWith("list:") ? view.slice(5) : "";
+    const smartView = searching || inList !== "" ? "all" : view;
+    const today = dayOf(now);
+    let at = 0;
+
+    const row = (list, reminder) => {
+        const first = reminder.notes.split("\n").find(line => line.trim() !== "");
+        // Elsewhere than in its own list a reminder says which it is in.
+        const where = inList === "" && smartView !== "all" ? list.name : "";
+        const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate);
+        return {
+            key: keyOf(list, reminder), list: list.id, uid: reminder.uid, title: reminder.title, notes: reminder.notes, due: reminder.due,
+            flagged: reminder.flagged, priority: reminder.priority, completed: reminder.completed !== 0, done: reminder.completed,
+            created: reminder.created, late: late(reminder, now), color: list.color,
+            note: first === undefined ? "" : first.trim(), info: where !== "" && when !== "" ? where + " – " + when : where + when, at: at++,
+        };
+    };
+
+    const rows = [];
+    const perList = [];
+    for (const list of sorted(lists)) {
+        if (inList !== "" && !searching && list.id !== inList)
+            continue;
+        const mine = [];
+        for (const reminder of list.reminders) {
+            const done = reminder.completed !== 0;
+            if (smartView === "completed") {
+                if (!done)
+                    continue;
+            } else {
+                if (done && !opts.showCompleted && !keep.includes(keyOf(list, reminder)))
+                    continue;
+                if (!belongs(smartView, reminder, now))
+                    continue;
+            }
+            if (searching && !matches(reminder, words))
+                continue;
+            mine.push(row(list, reminder));
+        }
+        perList.push({ list: list, rows: mine });
+        for (const each of mine)
+            rows.push(each);
+    }
+    const section = (key, title, list, color) => ({ key: key, title: title, color: color ?? "", rows: list });
+    const byDue = compare("due");
+
+    if (searching)
+        return perList.filter(each => each.rows.length > 0).map(each => section("list:" + each.list.id, each.list.name, each.rows.sort(compare(opts.sort)), each.list.color));
+    if (inList !== "")
+        return [section("", "", rows.sort(compare(opts.sort)))];
+
+    switch (smartView) {
+    case "today": {
+        rows.sort(byDue);
+        if (!opts.groupByTime)
+            return [section("", "", rows)];
+        // Over the three: what is past its day, and today's with no time.
+        const slot = (each) => each.due.date < today || each.due.time === "" ? "" : each.due.time < "12:00" ? "morning" : each.due.time < "17:00" ? "afternoon" : "tonight";
+        const made = [section("", "", rows.filter(each => slot(each) === ""))];
+        for (const [key, title] of [["morning", "Morning"], ["afternoon", "Afternoon"], ["tonight", "Tonight"]])
+            made.push(section(key, title, rows.filter(each => slot(each) === key)));
+        return made[0].rows.length === 0 ? made.slice(1) : made;
+    }
+    case "scheduled": {
+        rows.sort(byDue);
+        // A heading for each day through the coming week (and each day
+        // gone by), then for each month.
+        const made = [];
+        for (const each of rows) {
+            const far = daysBetween(today, each.due.date) >= 7;
+            const key = far ? each.due.date.slice(0, 7) : each.due.date;
+            if (made.length === 0 || made[made.length - 1].key !== key)
+                made.push(section(key, far ? monthHeading(each.due.date, now) : dayHeading(each.due.date, now), []));
+            made[made.length - 1].rows.push(each);
+        }
+        if (!made.some(each => each.key === today)) {
+            const after = made.findIndex(each => each.key > today);
+            made.splice(after < 0 ? made.length : after, 0, section(today, "Today", []));
+        }
+        return made;
+    }
+    case "completed": {
+        rows.sort((a, b) => b.done - a.done || a.at - b.at);
+        const made = [];
+        for (const each of rows) {
+            const day = dayOf(each.done);
+            const ago = daysBetween(day, today);
+            const [year, month] = parts(day);
+            const key = ago <= 0 ? "today" : ago <= 7 ? "week" : ago <= 30 ? "month" : day.slice(0, 7);
+            const title = ago <= 0 ? "Today" : ago <= 7 ? "Previous 7 Days" : ago <= 30 ? "Previous 30 Days" : months[month - 1] + " " + year;
+            if (made.length === 0 || made[made.length - 1].key !== key)
+                made.push(section(key, title, []));
+            made[made.length - 1].rows.push(each);
+        }
+        return made;
+    }
+    case "flagged":
+        return [section("", "", rows.sort(compare(opts.sort)))];
+    default:
+        // All: every list under its name, in its color.
+        return perList.map(each => section("list:" + each.list.id, each.list.name, each.rows.sort(compare(opts.sort)), each.list.color));
+    }
+}
+
+// ---- changes (to the lists given; the window writes them) ----
+
+export function touch(reminder, now) {
+    reminder.modified = now;
+}
+
+export function setCompleted(reminder, done, now) {
+    reminder.completed = done ? now : 0;
+    if (done)
+        reminder.status = "";
+    touch(reminder, now);
+}
+
+// A reminder put into a list: after the one with `afterUid`, or last.
+export function insert(list, reminder, afterUid) {
+    const after = afterUid === undefined || afterUid === "" ? -1 : list.reminders.findIndex(each => each.uid === afterUid);
+    if (after < 0)
+        list.reminders.push(reminder);
+    else
+        list.reminders.splice(after + 1, 0, reminder);
+}
+
+export function remove(list, uid) {
+    const index = list.reminders.findIndex(each => each.uid === uid);
+    return index < 0 ? null : list.reminders.splice(index, 1)[0];
+}
+
+// What a new reminder made in a view starts with: Today's and
+// Scheduled's are due today, Flagged's flagged.
+export function startFor(view, now) {
+    if (view === "today" || view === "scheduled")
+        return { due: { date: dayOf(now), time: "" } };
+    if (view === "flagged")
+        return { flagged: true };
+    return {};
+}
+
+// Every reminder past its day or time, put on today (its time kept).
+// Says how many.
+export function overdueToToday(lists, now) {
+    let moved = 0;
+    for (const list of lists) {
+        for (const reminder of list.reminders) {
+            if (late(reminder, now) && reminder.due.date < dayOf(now)) {
+                reminder.due = { date: dayOf(now), time: reminder.due.time };
+                touch(reminder, now);
+                ++moved;
+            }
+        }
+    }
+    return moved;
+}

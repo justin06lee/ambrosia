@@ -1,0 +1,145 @@
+pragma Singleton
+import QtQuick
+import Ambrosia
+
+// Reminders' sizes and colors. The sizes are macOS 27's, read from its
+// window's frames (2026-12-10, in Dark). The colors are not truly
+// measured: a sheet stood over that window and faded what was behind it,
+// so the grounds are near what was read there (as sRGB), the tiles are
+// the faded ones as seen, and the rest is Notes' or ours; Light is ours
+// throughout. To be measured again when the window can be seen bare.
+QtObject {
+    readonly property bool dark: Theme.dark
+
+    readonly property int windowRadius: 26
+    readonly property int width: 1000
+    readonly property int height: 660
+    readonly property int minWidth: 640
+    readonly property int minHeight: 360
+
+    // The bar: 52 tall, its round buttons 36 across. The lights' boxes
+    // are 16 from 18 across and down: 14 across from 19.
+    readonly property int toolbar: 52
+    readonly property int control: 36
+    readonly property int controlY: 8
+    readonly property int lightsX: 19
+    readonly property int lightsY: 19
+    readonly property int lightSize: 14
+    readonly property int lightPitch: 23
+    // Add List and the sidebar's button: cells 44 wide ending 3 short of
+    // the sidebar's edge. Add Reminder's cell is 40 wide, before the
+    // search field, a capsule 226 by 38 from 7 down, 7 from the edge.
+    readonly property int sideCell: 44
+    readonly property int sideCellEnd: 3
+    readonly property int addCell: 40
+    readonly property int searchWidth: 226
+    readonly property int searchHeight: 38
+    readonly property int searchY: 7
+    readonly property int searchEnd: 7
+
+    // The sidebar: its width is the user's (the splitter drags). The
+    // tiles 14 in, 3 under the bar, 60 tall and 6 apart in two columns:
+    // the glyph 19 from 10, 11; the count 17 bold ending 10 from the
+    // right; the name 13 semibold, its baseline 12 over the bottom. 13
+    // under them "My Lists" on a row 22 tall, 11 semibold from 21. A
+    // list's row 36: a 24 disc from 18, the name from 50, the count
+    // ending 23 from the edge.
+    readonly property int sidebarWidth: 300
+    readonly property int sidebarMin: 240
+    readonly property int sidebarMax: 480
+    readonly property int tileInset: 14
+    readonly property int tileTop: 3
+    readonly property int tileHeight: 60
+    readonly property int tileGap: 6
+    readonly property int tileRadius: 10
+    readonly property int tilePad: 10
+    readonly property int headingGap: 13
+    readonly property int heading: 22
+    readonly property int headingX: 21
+    readonly property int listRow: 36
+    readonly property int listDisc: 24
+    readonly property int listDiscX: 18
+    readonly property int listTextX: 50
+    readonly property int listCountEnd: 23
+    readonly property int sidebarInset: 10
+
+    // The list: its name 16 from the splitter on a line 48 tall, about
+    // 32 bold in its color; the rows from 57 under the name's top. A row
+    // 32 tall with a title alone: a round box 22 from 15 (its middle 16
+    // down), the title 13 from 45, 7 down; each line under it 17 tall
+    // from 24 down (48 with one). At the right a 22 button ending 14 from
+    // the edge. A heading's row 29: 13 bold from 14, a hairline under it
+    // 14 short of each side.
+    readonly property int titleX: 16
+    readonly property int titleHeight: 48
+    readonly property int titleSize: 32
+    readonly property int rowsTop: 57
+    readonly property int row: 32
+    readonly property int rowLine: 17
+    readonly property int rowLineY: 24
+    readonly property int rowTitleY: 7
+    readonly property int boxX: 15
+    readonly property int box: 22
+    readonly property int boxMid: 16
+    readonly property int rowTextX: 45
+    readonly property int rowButton: 22
+    readonly property int rowEnd: 14
+    readonly property int section: 29
+    readonly property int sectionX: 14
+
+    readonly property color sidebarFill: dark ? "#221f1e" : "#f0f0ef"
+    readonly property color pageFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color hairline: dark ? "#2a2a28" : "#e6e6e6"
+    readonly property color divider: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color rim: dark ? "#33ffffff" : "#26000000"
+    readonly property color capsule: dark ? "#2e2b2a" : "#ffffff"
+    readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
+    readonly property color pressed: dark ? "#22ffffff" : "#14000000"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+
+    readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
+    readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
+    readonly property color second: dark ? "#a2a2a2" : "#898989"
+    readonly property color faint: dark ? "#797979" : "#aaaaaa"
+    readonly property color ring: dark ? "#6f6f6f" : "#c2c2c2"
+    readonly property color red: dark ? "#ff453a" : "#ff3b30"
+    readonly property color orange: dark ? "#ff9f0a" : "#ff9500"
+    readonly property color rowChosen: dark ? "#3a3837" : "#e4e4e4"
+    readonly property color rowChosenInactive: dark ? "#302f2e" : "#ececec"
+    readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
+
+    readonly property color sidebarHeadingInk: dark ? "#959190" : "#959595"
+    readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"
+    readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
+
+    readonly property color cardFill: dark ? "#2f2d2c" : "#f6f6f6"
+    readonly property color field: dark ? "#1e1d1c" : "#ffffff"
+    readonly property color fieldRim: dark ? "#29ffffff" : "#24000000"
+    readonly property color dim: dark ? "#66000000" : "#33000000"
+
+    // A list's color as Dark shows it (a file holds the Light one).
+    readonly property var darker: ({
+        "#FF3B30": "#ff453a", "#FF9500": "#ff9f0a", "#FFCC00": "#ffd60a", "#34C759": "#30d158", "#5AC8FA": "#64d2ff", "#007AFF": "#0a84ff",
+        "#5856D6": "#5e5ce6", "#FF2D55": "#ff375f", "#AF52DE": "#bf5af2", "#A2845E": "#ac8e68", "#8E8E93": "#98989d",
+    })
+    function shown(color) {
+        // (No color: All's, which is the text's.)
+        if (color === "")
+            return text;
+        return dark ? (darker[String(color).toUpperCase()] ?? color) : color;
+    }
+
+    // A smart list's tile. Dark: as seen (faded) on a Mac; the chosen one
+    // a little lighter. Light: its color, pale; chosen, less pale.
+    readonly property var tiles: ({ today: "#485d74", scheduled: "#744a4a", all: "#313030", flagged: "#77604e", completed: "#515456" })
+    function tile(key, color, chosen) {
+        if (dark)
+            return chosen ? Qt.lighter(tiles[key], 1.22) : tiles[key];
+        const ink = color === "" ? "#6e6e73" : color;
+        return Qt.tint(sidebarFill, Qt.alpha(ink, chosen ? 0.34 : 0.16));
+    }
+    readonly property color tileInk: dark ? "#f2ffffff" : "#2b2b2b"
+    readonly property color tileName: dark ? "#d9ffffff" : "#5a5a5a"
+}

@@ -1,0 +1,200 @@
+import QtQuick
+import Qt.labs.platform as Platform
+import Reminders
+import "reminders.mjs" as Logic
+
+// The window's menus, exported to Ambrosia's menu bar over DBusMenu with
+// their shortcuts (as Notes' MenuBar.qml): a Mac's Reminders' rows, those
+// with something behind them here. Ctrl is Command here; the window's own
+// shortcuts take the keys (Shortcuts.qml), and its act runs each once.
+Platform.MenuBar {
+    id: bar
+
+    required property var reminders
+    readonly property var row: reminders.chosenRow
+    readonly property bool one: row !== null
+    readonly property var field: reminders.field
+
+    // The menu named for the app. Ambrosia's menu bar shows its rows in its
+    // own menu of that name, over Hide and Quit (shell/AppMenu.qml), as a
+    // Mac's app menu has them; elsewhere it is one more menu.
+    Platform.Menu {
+        // Ambrosia's menu bar holds this one open while anything of its own
+        // is (the app menu, Window, the control center): the window stays lit.
+        onAboutToShow: bar.reminders.shellOpen = true
+        onAboutToHide: bar.reminders.shellOpen = false
+        title: "Reminders"
+        Platform.MenuItem { text: "About Reminders"; onTriggered: About.show("Reminders", "org.ambrosia.reminders") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: bar.reminders.act("settings", bar.reminders.showSettings) }
+    }
+
+    component Menu: Platform.Menu {
+        onAboutToShow: bar.reminders.menusOpen += 1
+        onAboutToHide: bar.reminders.menusOpen = Math.max(0, bar.reminders.menusOpen - 1)
+    }
+    component Tick: Platform.MenuItem {
+        checkable: true
+    }
+    component Due: Platform.MenuItem {
+        property string to
+        enabled: bar.one
+        onTriggered: bar.reminders.act("due-" + to, () => bar.reminders.postpone(to))
+    }
+    component Priority: Tick {
+        property string name
+        enabled: bar.one
+        checked: bar.one && Logic.priorityName(bar.row.priority) === name
+        onTriggered: bar.reminders.setPriority(bar.reminders.chosen, name)
+    }
+    component Sort: Tick {
+        property string by
+        checked: Prefs.sortBy === by
+        onTriggered: Prefs.sortBy = by
+    }
+    component Smart: Tick {
+        property string key
+        checked: Prefs.shows(key)
+        onTriggered: bar.reminders.setSmart(key, !Prefs.shows(key))
+    }
+
+    Menu {
+        title: "File"
+        Platform.MenuItem { text: "New Reminder"; shortcut: "Ctrl+N"; enabled: bar.reminders.canAdd; onTriggered: bar.reminders.act("new", bar.reminders.newReminder) }
+        Platform.MenuItem { text: "New List"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.reminders.act("newList", bar.reminders.newList) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Show Info"
+            shortcut: "Ctrl+I"
+            enabled: bar.one || bar.reminders.currentList !== null
+            onTriggered: bar.reminders.act("info", bar.reminders.showInfo)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.reminders.act("close", bar.reminders.close) }
+    }
+    Menu {
+        title: "Edit"
+        // In a field the words typed are undone; elsewhere the last change.
+        Platform.MenuItem {
+            text: "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: bar.field !== null ? bar.field.canUndo : bar.reminders.undone.length > 0
+            onTriggered: bar.reminders.act("undo", () => bar.field !== null ? bar.field.undo() : bar.reminders.undo())
+        }
+        Platform.MenuItem {
+            text: "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: bar.field !== null ? bar.field.canRedo : bar.reminders.redone.length > 0
+            onTriggered: bar.reminders.act("redo", () => bar.field !== null ? bar.field.redo() : bar.reminders.redo())
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.cut() }
+        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.field?.selectedText ?? "") !== ""; onTriggered: bar.field.copy() }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
+        Platform.MenuItem { text: "Delete"; enabled: bar.one && bar.field === null; onTriggered: bar.reminders.deleteChosen() }
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.one && bar.row.completed ? "Mark as Incomplete" : "Mark as Completed"
+            shortcut: "Ctrl+Shift+C"
+            enabled: bar.one
+            onTriggered: bar.reminders.act("done", () => bar.reminders.toggleDone(bar.reminders.chosen))
+        }
+        Menu {
+            title: "Mark Due Date As"
+            Due { text: "None"; to: "none"; shortcut: "Ctrl+Alt+Shift+T"; enabled: bar.one && !!bar.row.due }
+            Platform.MenuSeparator {}
+            Due { text: "Today"; to: "today"; shortcut: "Ctrl+T" }
+            Due { text: "Tomorrow"; to: "tomorrow"; shortcut: "Ctrl+Alt+T" }
+            Due { text: "This Weekend"; to: "weekend"; shortcut: "Ctrl+K" }
+            Due { text: "Next Week"; to: "nextWeek"; shortcut: "Ctrl+Alt+K" }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: "Mark All Overdue to Today"
+                shortcut: "Meta+Ctrl+T"
+                onTriggered: bar.reminders.act("overdue", bar.reminders.overdueToToday)
+            }
+        }
+        Platform.MenuSeparator {}
+        Tick {
+            text: "Flag"
+            shortcut: "Ctrl+Shift+F"
+            enabled: bar.one
+            checked: bar.one && bar.row.flagged
+            onTriggered: bar.reminders.act("flag", () => bar.reminders.toggleFlag(bar.reminders.chosen))
+        }
+        Menu {
+            title: "Priority"
+            Priority { text: "None"; name: "none" }
+            Platform.MenuSeparator {}
+            Priority { text: "Low"; name: "low" }
+            Priority { text: "Medium"; name: "medium" }
+            Priority { text: "High"; name: "high" }
+        }
+        Menu {
+            id: listMenu
+            title: "List"
+            enabled: bar.one
+            Instantiator {
+                model: bar.reminders.order
+                delegate: Tick {
+                    required property var modelData
+                    text: modelData.name
+                    enabled: bar.one
+                    checked: bar.one && bar.row.list === modelData.id
+                    onTriggered: bar.reminders.moveTo(bar.reminders.chosen, modelData.id)
+                }
+                onObjectAdded: (index, object) => listMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => listMenu.removeItem(object)
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.reminders.act("search", bar.reminders.search) }
+    }
+    Menu {
+        title: "View"
+        Menu {
+            title: "Sort By"
+            Sort { text: "Manual"; by: "manual" }
+            Sort { text: "Due Date"; by: "due" }
+            Sort { text: "Creation Date"; by: "created" }
+            Sort { text: "Priority"; by: "priority" }
+            Sort { text: "Title"; by: "title" }
+        }
+        Platform.MenuSeparator {}
+        Menu {
+            title: "Show Smart List"
+            Smart { text: "Today"; key: "today" }
+            Smart { text: "Scheduled"; key: "scheduled" }
+            Smart { text: "All"; key: "all" }
+            Smart { text: "Flagged"; key: "flagged" }
+            Smart { text: "Completed"; key: "completed" }
+        }
+        Platform.MenuSeparator {}
+        Tick { text: "Group by Time"; checked: Prefs.groupByTime; enabled: bar.reminders.view === "today"; onTriggered: Prefs.groupByTime = !Prefs.groupByTime }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: Prefs.showCompleted ? "Hide Completed" : "Show Completed"
+            shortcut: "Ctrl+Shift+H"
+            onTriggered: bar.reminders.act("completed", () => Prefs.showCompleted = !Prefs.showCompleted)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.reminders.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+            shortcut: "Meta+Ctrl+S"
+            onTriggered: bar.reminders.act("sidebar", bar.reminders.toggleSidebar)
+        }
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem {
+            text: bar.reminders.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"
+            shortcut: "Meta+Ctrl+F"
+            onTriggered: bar.reminders.visibility === Window.FullScreen ? bar.reminders.showNormal() : bar.reminders.showFullScreen()
+        }
+    }
+    Menu {
+        title: "Window"
+        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.reminders.act("minimize", bar.reminders.showMinimized) }
+        Platform.MenuItem { text: "Zoom"; onTriggered: bar.reminders.toggleZoom() }
+    }
+}

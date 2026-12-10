@@ -92,6 +92,10 @@ In every app but a terminal:
 | ⌃⌘S | Show History, in Calculator (as Files' sidebar: keyd's ⌃⌘ layer names it) | Meta+Ctrl+S |
 | ↑ ↓, ⇧↑ ⇧↓, ⌘A | in Calculator's History with a sum chosen: the one above or below, several, all of them | the same keys; Ctrl+A |
 | ⌘0 | Notes, in Notes: the main window, brought forward or opened again when it was closed with notes in windows of their own | Ctrl+0 |
+| ⌘N, ⇧⌘N, ⌘I | in Reminders: a new reminder (after the chosen one), a new list, the chosen reminder's card (a list's name and color with none chosen) | Ctrl+N, Ctrl+Shift+N, Ctrl+I |
+| ⇧⌘C, ⇧⌘F, ⇧⌘H | in Reminders: the chosen reminder done or not, flagged or not; what is done shown or hidden | Ctrl+Shift+C, Ctrl+Shift+F, Ctrl+Shift+H |
+| ⌘T, ⌥⌘T, ⌘K, ⌥⌘K, ⌥⇧⌘T, ⌃⌘T | in Reminders, Mark Due Date As: today, tomorrow, this weekend, next week, none; every overdue one to today (keyd's ⌃⌘ layer names T) | Ctrl+T, Ctrl+Alt+T, Ctrl+K, Ctrl+Alt+K, Ctrl+Alt+Shift+T, Meta+Ctrl+T |
+| Return, Tab, Esc, ↑ ↓, ⌫ | in Reminders: Return types the chosen reminder's title, and in a title keeps it and starts the next; Tab goes to its notes; Esc ends; the arrows choose; Delete removes the chosen one | the same keys |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |
 | ⌘K | Add Link…, in Notes: the selection made a link, or the link the insertion point is in changed; Link…, in TextEdit: the same, on a Mac's Link Destination sheet | Ctrl+K |

@@ -86,6 +86,12 @@ columns by their handles), pinned notes, search, find and replace,
 Recently Deleted;
 two clicks on a note open it in a window of its own; each note is a
 Markdown file, and one changed by another program shows at once.
+Reminders keeps lists of things to do: Today, Scheduled, All, Flagged and
+Completed as tiles over your own lists; a reminder has notes, the day and
+time it is due, a flag and a priority (its card, or Edit ▸ Mark Due Date
+As: ⌘T today, ⌥⌘T tomorrow, ⌘K this weekend, ⌥⌘K next week); a click on
+its ring ticks it; every change can be undone; each list is an iCalendar
+file other programs can read.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each
@@ -274,6 +280,9 @@ disk-utility/  Disk Utility (ambrosia-disk-utility): the windows in QML, the dis
 notes/         Notes (ambrosia-notes): the windows in QML (the main one, and a note's own), a note's text kept a note by src/editor.cpp,
                the files by src/store.cpp, the Markdown format and what is listed in qml/notes.mjs,
                which notes.test.ts runs under bun
+reminders/     Reminders (ambrosia-reminders): the window in QML, the files by src/store.cpp, iCalendar read and
+               written by qml/ical.mjs, the lists, smart lists and headings in qml/reminders.mjs,
+               which reminders.test.ts runs under bun
 docs/GAPS.md   what still tells Ambrosia from a Mac, biggest first, and the rounds closing it
 docs/finder/   the Files plan: research, stack, v1 scope, performance targets
 docs/settings/ the Settings plan: the panes, their backends, the order of work

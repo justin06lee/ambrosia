@@ -1,0 +1,38 @@
+import QtQuick
+import Reminders
+
+// The window's keys. Ctrl is Command here (the session's keyboard); each
+// is also a menu item's shortcut, so the window runs it once (act). While
+// a field has the keys, the keys a field knows (Undo, Copy) are its own.
+Item {
+    id: keys
+
+    required property var window
+
+    component Key: Shortcut {
+        property string name
+        property var run
+        onActivated: keys.window.act(name, run)
+        onActivatedAmbiguously: keys.window.act(name, run)
+    }
+    Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newReminder() }
+    Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newList"; run: () => keys.window.newList() }
+    Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
+    Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
+    Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
+    Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }
+    Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: () => keys.window.showSettings() }
+    Key { sequences: ["Ctrl+Z", "Meta+Z"]; name: "undo"; run: () => keys.window.undo() }
+    Key { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; name: "redo"; run: () => keys.window.redo() }
+    Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "done"; run: () => keys.window.toggleDone(keys.window.chosen) }
+    Key { sequences: ["Ctrl+Alt+Shift+T", "Meta+Alt+Shift+T"]; name: "due-none"; run: () => keys.window.postpone("none") }
+    Key { sequences: ["Ctrl+T", "Meta+T"]; name: "due-today"; run: () => keys.window.postpone("today") }
+    Key { sequences: ["Ctrl+Alt+T", "Meta+Alt+T"]; name: "due-tomorrow"; run: () => keys.window.postpone("tomorrow") }
+    Key { sequences: ["Ctrl+K", "Meta+K"]; name: "due-weekend"; run: () => keys.window.postpone("weekend") }
+    Key { sequences: ["Ctrl+Alt+K", "Meta+Alt+K"]; name: "due-nextWeek"; run: () => keys.window.postpone("nextWeek") }
+    Key { sequences: ["Meta+Ctrl+T"]; name: "overdue"; run: () => keys.window.overdueToToday() }
+    Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "flag"; run: () => keys.window.toggleFlag(keys.window.chosen) }
+    Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
+    Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "completed"; run: () => Prefs.showCompleted = !Prefs.showCompleted }
+    Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
+}

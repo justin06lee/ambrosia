@@ -143,7 +143,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
    other names, as Xcursor files from 24 to 96 and as SVGs for KWin) and
    **app icons** (`design/icons.ts`, `tools/gen/targets/icons.ts`: Terminal,
    a text editor, picture and document viewers, Calculator, an archiver,
-   the store, Screenshot, a system monitor, system information, Font Book, Disk Utility and Notes, under the icon names
+   the store, Screenshot, a system monitor, system information, Font Book, Disk Utility, Notes and Reminders, under the icon names
    Konsole, Kate, Gwenview, Okular, KCalc, Ark, Discover, Spectacle and
    Info Center ask for; KDE's settings and Dolphin wear Settings' and
    Files', our Preview the picture viewer's, our TextEdit the text
@@ -1818,6 +1818,36 @@ package repo below), and they carry `shell/` and `session/` as they are.
     forwarder in `NoteWindow`. `App.picturesChosen` names the window
     that asked. Notes ends when its last window closes
     (`NotesWindow.closed`, `Main.qml`).
+  - **Reminders** (`reminders/`, round 130, 2026-12-10) is one window
+    and one process (`org.ambrosia.reminders` on the bus; `--store DIR`
+    runs one apart, for tests; never run a test one in a real home
+    without it). A list is `~/.local/share/ambrosia/reminders/NAME.ics`,
+    an iCalendar file of VTODOs: `qml/ical.mjs` is the format
+    (components, properties in order, folding, escapes; Calendar can
+    read VEVENTs through it later), `qml/reminders.mjs` the model
+    (`parseList`/`writeList` keep what they don't know; `sections` says
+    what a view lists and under which headings; a day is "2026-12-10"
+    and a time "09:30", this computer's: DUE is written as a day or a
+    floating time, one read in UTC is turned to here, one in a named
+    zone is taken as said and written back untouched while unchanged).
+    The file's order is the list's order. The lists are changed in
+    place: `RemindersWindow.revision` goes up with every change, and
+    anything that shows a reminder's or a list's own values must read
+    it (a binding on the same object never runs again: the card's date
+    stepped from a stale value until it did). Every change goes
+    through `change(ids, deed)`, which keeps what those lists' files
+    said for Undo and writes them; `amend` is the same with nothing
+    kept (naming a reminder just made is one change with making it:
+    the entry's `fresh`). The title being typed is one field over the
+    rows (`ListPane.qml` editor), not in them: the rows are made again
+    with every change. A field keeps what was typed when the keys go
+    elsewhere in the window, not when the whole window loses them (a
+    menu took them): `!activeFocus && window.active`. A reminder left
+    with no title goes. Ticked, one stays 1.6 s (`keep`). The Mac's
+    sizes are in `Look.qml`; its colors are not measured (the Mac's
+    window stood under a sheet): to be read again once Justin has
+    pressed Continue in his Reminders. Not done: banners when due (a
+    session service, next), repeats, drag to order, subtasks, tags.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in
