@@ -201,6 +201,20 @@ it is a copy.
 
 ### Every few minutes: windows and motion
 
+   **Since round 124 the glass is liquid glass**: a rounded pane is a lens.
+   It is a slab of glass 36 px thick whose rim rounds down over 20 px along
+   a convex squircle; in that bevel the picture is read further *in*, by
+   Snell's law (index 1.5) through the glass's height: 19 px at the edge,
+   5 px at 8 px in, nothing past the bevel; red and blue with an index
+   0.04 lower and higher; and the bevel throws back the room's light where
+   it stands steep (Fresnel), most toward the light. That replaced the
+   slight outward bend above. The materials cleared up with it, because a
+   lens shows nothing behind a heavy blur: thin 8, regular 12, thick 20,
+   and the Dock is clear glass (blur 5, a tenth white). Panes with text or
+   glyphs in the theme's ink keep a tint that holds them readable. These are
+   the design's own numbers: a Mac's Liquid Glass is still to be measured
+   (the Mac was in use), and our tint doesn't adapt to what is behind it
+   as Apple's does.
 6. **How windows open, close and minimize: ours, seen on KWin.**
    Since round 15 a window minimizes into its app's Dock tile with the
    Genie effect by default, as on a Mac (KWin's Magic Lamp, switched on in

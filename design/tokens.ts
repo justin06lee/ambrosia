@@ -356,7 +356,7 @@ export const material = {
   // Liquid glass: what is behind shows through, softened, and the pane's
   // lens (glass.refraction) bends it at the rim. Where a pane carries
   // text its tint keeps the text readable over any picture; where it
-  // carries none (the Dock, heads-up displays: clear) it is nearly all
+  // carries none (the Dock: clear) it is nearly all
   // glass. The numbers are the design's own, to be set against a Mac's.
   thin: {
     blur: 8, saturate: 1.6,

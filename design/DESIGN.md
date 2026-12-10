@@ -119,9 +119,9 @@ a pane shows through it, softened, and bends at its rim. So it has rules:
 | Material | Blur | Saturate | Tint (light / dark) | Used for |
 |---|---|---|---|---|
 | thin | 8 | 1.6 | 38% / 38% | Menu bar, control center modules |
-| regular | 12 | 1.8 | 50% / 46% | Notifications, anything with a few words on it |
+| regular | 12 | 1.8 | 50% / 46% | Notifications, OSDs (volume, brightness), anything with a few words on it |
 | thick | 20 | 1.8 | 68% / 64% | Menus, popovers, launcher, anything with dense text |
-| clear | 5 | 1.3 | 14% / 10% white | The Dock, OSDs (volume, brightness): glass that carries no text |
+| clear | 5 | 1.3 | 14% / 10% white | The Dock: glass that carries no text |
 | backdrop | 10 | 1.0 | none | Control center: blur only, the modules carry the glass |
 
 A pane that carries text keeps a tint that holds the text readable over any
