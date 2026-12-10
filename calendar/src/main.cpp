@@ -8,12 +8,23 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDate>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
 #include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QTimer>
+
+// The icon that says today's date, as the Dock's tile does (the theme has
+// a tile for each day of a month; one without them gives the plain one).
+// A window's own icon is what the ⌘Tab strip and Mission Control show.
+static QIcon todaysIcon()
+{
+    const QString plain = QStringLiteral("org.ambrosia.calendar");
+    return QIcon::fromTheme(plain + QLatin1Char('-') + QString::number(QDate::currentDate().day()), QIcon::fromTheme(plain));
+}
 
 // Calendar with no window: the watch (watch.h). One to a session.
 static int watch(int argc, char *argv[])
@@ -55,7 +66,17 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationName(QStringLiteral("ambrosia"));
     // The Wayland app id: the Dock and the menu bar know it by this.
     QApplication::setDesktopFileName(QStringLiteral("org.ambrosia.calendar"));
-    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("org.ambrosia.calendar")));
+    QApplication::setWindowIcon(todaysIcon());
+    // (And tomorrow's, when the day turns.)
+    QTimer dayTurns;
+    int shownDay = QDate::currentDate().day();
+    QObject::connect(&dayTurns, &QTimer::timeout, &app, [&shownDay] {
+        if (QDate::currentDate().day() == shownDay)
+            return;
+        shownDay = QDate::currentDate().day();
+        QApplication::setWindowIcon(todaysIcon());
+    });
+    dayTurns.start(60 * 1000);
     // The Settings window may outlive the main one for a moment: Main.qml
     // ends the app when the main window goes.
     QApplication::setQuitOnLastWindowClosed(false);
