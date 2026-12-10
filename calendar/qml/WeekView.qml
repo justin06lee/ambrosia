@@ -1,0 +1,593 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Ambrosia
+import Calendar
+import "calendar.mjs" as Logic
+
+// A week, or one day (Look.qml has the measures): the days' names, the
+// all-day row with what lasts whole days as bars, and under a thick rule
+// the hours, which scroll: an event with times is a block down its day,
+// those at the same time side by side. A click chooses one, two open its
+// card; a block is dragged to another time or day, and its foot to make
+// it longer. Two clicks on an hour make an event there. Today has a red
+// line at now. By day a panel takes the right side: a small month, and
+// what is chosen.
+Item {
+    id: week
+
+    required property var window
+    property var days: []
+    readonly property bool front: window.looksActive
+    readonly property bool single: days.length === 1
+    readonly property real columnsRight: single ? Math.round(width * Look.dayColumn) : width
+    readonly property real columnWidth: (columnsRight - Look.gutter) / Math.max(1, days.length)
+    readonly property var allDays: visible ? Logic.weekLayout(days, window.events.filter(each => each.allDay), 1000).items : []
+    readonly property real allDayHeight: Math.max(Look.allDay, allDays.reduce((most, item) => Math.max(most, item.slot + 1), 0) * Look.allDayPitch + 4)
+    readonly property real hoursTop: Look.weekHead + 1 + allDayHeight + Look.allDayRule
+    // Every day's blocks, each with its column.
+    readonly property var blocks: {
+        const out = [];
+        if (!visible)
+            return out;
+        days.forEach((day, column) => {
+            for (const block of Logic.dayBlocks(day, window.events))
+                out.push(Object.assign({ column: column }, block));
+        });
+        return out;
+    }
+    readonly property int todayColumn: days.indexOf(window.today)
+    readonly property real nowMinutes: {
+        const at = new Date(window.now);
+        return at.getHours() * 60 + at.getMinutes();
+    }
+    // The block (or bar) being dragged, by how many days and minutes;
+    // `stretching`: its foot, not itself.
+    property string dragging: ""
+    property bool stretching: false
+    property int dragDays: 0
+    property int dragMinutes: 0
+
+    function columnX(column) {
+        return Look.gutter + Math.round(column * columnWidth);
+    }
+    function blockRect(block) {
+        const x = columnX(block.column), wide = columnX(block.column + 1) - x - 3;
+        const tall = Math.max(block.to, block.from + 15) - block.from;
+        return Qt.rect(x + 1 + block.lane * wide / block.lanes, block.from / 60 * Look.hour + 1, wide / block.lanes - 1, Math.max(14, tall / 60 * Look.hour - 2));
+    }
+    function barRect(item) {
+        const x = columnX(item.column);
+        return Qt.rect(x + 1, Look.weekHead + 3 + item.slot * Look.allDayPitch, columnX(item.column + item.span) - x - 3, Look.allDayBar);
+    }
+    // Where an event stands (its first piece), or null.
+    function rectOf(key) {
+        const block = blocks.find(each => each.shown.key === key);
+        if (block !== undefined) {
+            const at = blockRect(block);
+            const top = Math.max(hoursTop, Math.min(height - 20, flick.y + at.y - flick.contentY));
+            return Qt.rect(at.x, top, at.width, Math.min(at.height, 60));
+        }
+        const bar = allDays.find(each => each.shown.key === key);
+        return bar === undefined ? null : barRect(bar);
+    }
+    // The hours first shown: from the hour days start at, later when now
+    // would be out of sight.
+    property bool scrolled: false
+    function settle() {
+        if (scrolled || !visible || flick.height < 100)
+            return;
+        scrolled = true;
+        const room = flick.height / Look.hour;
+        let top = Prefs.dayStart;
+        if (todayColumn >= 0 && nowMinutes / 60 > top + room - 1.5)
+            top = nowMinutes / 60 + 1.5 - room;
+        flick.contentY = Math.max(0, Math.min(24 - room, top)) * Look.hour;
+    }
+    onVisibleChanged: {
+        scrolled = false;
+        Qt.callLater(settle);
+    }
+    onHeightChanged: Qt.callLater(settle)
+
+    // By day: the panel at the right, from under the bar.
+    Rectangle {
+        visible: week.single
+        x: week.columnsRight
+        y: Look.toolbar - Look.viewTop
+        width: parent.width - x
+        height: parent.height - y
+        color: Look.panel
+
+        MiniMonth {
+            x: Look.panelMonthX
+            y: Look.panelMonthY - Look.toolbar
+            window: week.window
+            month: week.window.day
+            cellHeight: 18
+            lettersHeight: 17
+            size: 11
+            disc: 18
+            onPicked: (day) => week.window.goTo(day)
+        }
+        Label {
+            visible: week.window.chosenEvent === null
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 286 - Look.toolbar
+            text: "No Event Selected"
+            font.pixelSize: 17
+            color: Look.faint
+        }
+        // What is chosen, in words.
+        Column {
+            id: about
+            readonly property var shown: week.window.chosenEvent
+            readonly property var at: {
+                week.window.revision;
+                return shown === null ? null : week.window.find(shown.key);
+            }
+            visible: shown !== null
+            x: 20
+            y: 218 - Look.toolbar
+            width: parent.width - 40
+            spacing: 4
+            Row {
+                spacing: 8
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 10
+                    height: 10
+                    radius: 3
+                    color: about.shown?.color ?? "transparent"
+                }
+                Label {
+                    width: about.width - 18
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    text: about.shown?.title ?? ""
+                    font.pixelSize: 17
+                    font.weight: 600
+                    color: Look.text
+                }
+            }
+            Label {
+                visible: text !== ""
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: about.at?.event.location ?? ""
+                color: Look.second
+            }
+            Item { width: 1; height: 4 }
+            Label {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: about.shown === null ? "" : Logic.whenText(about.shown, App.hour24)
+                color: Look.text
+            }
+            Label {
+                visible: about.shown?.repeats ?? false
+                text: "Repeats"
+                color: Look.second
+            }
+            Item { width: 1; height: 4 }
+            Label {
+                visible: text !== ""
+                width: parent.width
+                wrapMode: Text.Wrap
+                maximumLineCount: 8
+                elide: Text.ElideRight
+                text: about.at?.event.notes ?? ""
+                color: Look.second
+            }
+        }
+    }
+
+    // By day: the weekday. By week: each day's name and number over its
+    // column, today's number on a disc.
+    Label {
+        visible: week.single
+        x: 14
+        y: Look.dayNameY - Look.viewTop
+        text: week.single ? Logic.weekdays[Logic.weekdayOf(week.days[0])] : ""
+        font.pixelSize: 20
+        color: Look.title
+    }
+    Repeater {
+        model: week.single ? [] : week.days
+        Item {
+            id: head
+            required property string modelData
+            required property int index
+            readonly property int weekday: Logic.weekdayOf(modelData)
+            readonly property bool today: modelData === week.window.today
+            x: week.columnX(index)
+            width: week.columnX(index + 1) - x
+            height: Look.weekHead
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 12
+                height: 24
+                spacing: head.today ? 4 : 5
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Logic.weekdays[head.weekday].slice(0, 3)
+                    font.pixelSize: 15
+                    color: head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: head.today ? Math.max(24, number.width + 10) : number.width
+                    height: 24
+                    radius: 12
+                    color: !head.today ? "transparent" : week.front ? Look.red : Look.todayOff
+                    Label {
+                        id: number
+                        anchors.centerIn: parent
+                        text: Number(head.modelData.slice(8))
+                        font.pixelSize: 15
+                        font.weight: head.today ? 600 : 400
+                        color: head.today ? Look.todayInk : head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
+                    }
+                }
+            }
+        }
+    }
+    Rectangle { y: Look.weekHead; width: week.columnsRight; height: 1; color: Look.line }
+
+    // The all-day row.
+    Repeater {
+        model: week.days
+        Rectangle {
+            required property string modelData
+            required property int index
+            readonly property int weekday: Logic.weekdayOf(modelData)
+            x: week.columnX(index)
+            y: Look.weekHead + 1
+            width: week.columnX(index + 1) - x
+            height: week.allDayHeight
+            color: weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
+            Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.line }
+        }
+    }
+    Label {
+        x: Look.gutter - Look.gutterEnd - width
+        y: Look.weekHead + 1 + (Look.allDay - height) / 2
+        text: "all-day"
+        font.pixelSize: 10
+        font.weight: 600
+        color: Look.second
+    }
+    MouseArea {
+        x: Look.gutter
+        y: Look.weekHead + 1
+        width: week.columnsRight - x
+        height: week.allDayHeight
+        onClicked: {
+            week.window.choose("");
+            week.window.takeKeys();
+        }
+        onDoubleClicked: (mouse) => week.window.newEvent(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))], "")
+    }
+    Repeater {
+        model: week.allDays
+        Rectangle {
+            id: bar
+            required property var modelData
+            readonly property var shown: modelData.shown
+            readonly property bool chosen: week.window.chosen === shown.key
+            readonly property rect at: week.barRect(modelData)
+            readonly property bool moving: week.dragging === shown.key
+            x: at.x + (moving ? week.dragDays * week.columnWidth : 0)
+            y: at.y
+            width: at.width
+            height: at.height
+            topLeftRadius: modelData.head ? 4 : 0
+            bottomLeftRadius: topLeftRadius
+            topRightRadius: modelData.tail ? 4 : 0
+            bottomRightRadius: topRightRadius
+            color: Look.eventFill(shown.color, chosen)
+            opacity: moving ? 0.7 : 1
+            Accessible.role: Accessible.ListItem
+            Accessible.name: shown.title
+            Label {
+                x: 6
+                width: parent.width - 10
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: bar.shown.title
+                font.pixelSize: 12
+                font.weight: 600
+                color: Look.eventInk(bar.shown.color, bar.chosen)
+            }
+            MouseArea {
+                anchors.fill: parent
+                property real from: 0
+                onPressed: (mouse) => {
+                    from = mapToItem(week, mouse.x, mouse.y).x;
+                    week.window.choose(bar.shown.key);
+                    week.window.takeKeys();
+                }
+                onPositionChanged: (mouse) => {
+                    if (!pressed || week.single)
+                        return;
+                    const by = mapToItem(week, mouse.x, mouse.y).x - from;
+                    if (week.dragging === "" && Math.abs(by) > 6) {
+                        week.stretching = false;
+                        week.dragMinutes = 0;
+                        week.dragging = bar.shown.key;
+                    }
+                    if (week.dragging !== "")
+                        week.dragDays = Math.round(by / week.columnWidth);
+                }
+                onReleased: {
+                    const key = week.dragging, by = week.dragDays;
+                    week.dragging = "";
+                    week.dragDays = 0;
+                    if (key !== "" && by !== 0)
+                        Qt.callLater(week.window.moveBy, key, by, 0);
+                }
+                onCanceled: week.dragging = ""
+                onDoubleClicked: week.window.openCard(bar.shown.key, false)
+            }
+        }
+    }
+    Rectangle { y: Look.weekHead + 1 + week.allDayHeight; width: week.columnsRight; height: Look.allDayRule; color: Look.line }
+
+    // The hours.
+    Flickable {
+        id: flick
+        y: week.hoursTop
+        width: week.columnsRight
+        height: parent.height - y
+        contentHeight: 24 * Look.hour
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Controls.ScrollBar.vertical: ScrollThumb {}
+
+        Repeater {
+            model: week.days
+            Rectangle {
+                required property string modelData
+                required property int index
+                readonly property int weekday: Logic.weekdayOf(modelData)
+                x: week.columnX(index)
+                width: week.columnX(index + 1) - x
+                height: flick.contentHeight
+                color: weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
+                Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.line }
+            }
+        }
+        Repeater {
+            model: 23
+            Item {
+                id: mark
+                required property int index
+                readonly property var said: Logic.hourLabel(index + 1, App.hour24)
+                y: Math.round((index + 1) * Look.hour)
+                width: flick.width
+                Rectangle { x: Look.gutter; width: parent.width - x; height: 1; color: Look.line }
+                Row {
+                    // (Not where the red time stands.)
+                    visible: week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18
+                    x: Look.gutter - Look.gutterEnd - width
+                    y: -height / 2
+                    spacing: 2
+                    Label {
+                        id: hourText
+                        text: mark.said.text
+                        font.pixelSize: mark.said.half === "" && !App.hour24 ? 11 : 13
+                        font.weight: 600
+                        color: week.front ? Look.text : Look.textInactive
+                    }
+                    Label {
+                        visible: text !== ""
+                        anchors.baseline: hourText.baseline
+                        text: mark.said.half
+                        font.pixelSize: 9
+                        color: Look.second
+                    }
+                }
+            }
+        }
+
+        // A click on an hour: nothing is chosen; two make an event there,
+        // and a drag down the hours makes one as long.
+        MouseArea {
+            id: ground
+            // The column, and the minutes the drag runs from and to.
+            property int column: 0
+            property int from: 0
+            property int to: 0
+            property bool drawing: false
+            function minutesAt(y, step) {
+                return Math.max(0, Math.min(1440, Math.round(y / Look.hour * 60 / step) * step));
+            }
+            function time(minutes) {
+                const at = Math.min(1425, minutes);
+                return String(Math.floor(at / 60)).padStart(2, "0") + ":" + String(at % 60).padStart(2, "0");
+            }
+            x: Look.gutter
+            width: flick.width - x
+            height: flick.contentHeight
+            preventStealing: true
+            onPressed: (mouse) => {
+                column = Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)));
+                from = minutesAt(mouse.y, 15);
+                to = from;
+                drawing = false;
+            }
+            onPositionChanged: (mouse) => {
+                if (!pressed)
+                    return;
+                to = minutesAt(mouse.y, 15);
+                if (Math.abs(to - from) >= 15)
+                    drawing = true;
+            }
+            onReleased: {
+                if (!drawing)
+                    return;
+                drawing = false;
+                const first = Math.min(from, to), length = Math.abs(to - from);
+                if (length >= 15)
+                    week.window.newEvent(week.days[column], time(first), length);
+            }
+            onCanceled: drawing = false
+            onClicked: {
+                week.window.choose("");
+                week.window.takeKeys();
+            }
+            onDoubleClicked: (mouse) => {
+                const at = Math.max(0, Math.min(47, Math.floor(mouse.y / Look.hour * 2))) * 30;
+                week.window.newEvent(week.days[column], time(at));
+            }
+        }
+        Rectangle {
+            visible: ground.drawing
+            x: week.columnX(ground.column) + 1
+            y: Math.min(ground.from, ground.to) / 60 * Look.hour + 1
+            z: 2
+            width: week.columnX(ground.column + 1) - week.columnX(ground.column) - 3
+            height: Math.max(8, Math.abs(ground.to - ground.from) / 60 * Look.hour - 2)
+            radius: 4
+            color: Qt.alpha(Theme.accent.bg, 0.45)
+            border.width: 1
+            border.color: Theme.accent.bg
+        }
+
+        Repeater {
+            model: week.blocks
+            Rectangle {
+                id: block
+                required property var modelData
+                readonly property var shown: modelData.shown
+                readonly property bool chosen: week.window.chosen === shown.key
+                readonly property rect at: week.blockRect(modelData)
+                readonly property bool moving: week.dragging === shown.key && !week.stretching
+                readonly property bool growing: week.dragging === shown.key && week.stretching
+                // Its foot is the event's end (not a midnight it goes on past).
+                readonly property bool ends: shown.last === week.days[modelData.column]
+                x: at.x + (moving ? week.dragDays * week.columnWidth : 0)
+                y: at.y + (moving ? week.dragMinutes / 60 * Look.hour : 0)
+                z: moving || growing ? 2 : chosen ? 1 : 0
+                width: at.width
+                height: Math.max(12, at.height + (growing ? week.dragMinutes / 60 * Look.hour : 0))
+                radius: 4
+                color: Look.eventFill(shown.color, chosen)
+                opacity: moving ? 0.8 : 1
+                clip: true
+                Accessible.role: Accessible.ListItem
+                Accessible.name: shown.title
+
+                // (Over the ground, so what is behind doesn't show through
+                // where blocks meet a line.)
+                Rectangle { anchors.fill: parent; z: -1; radius: 4; color: Look.cell; visible: !block.chosen }
+                Rectangle { width: 3; height: parent.height; color: block.shown.color; visible: !block.chosen }
+                Column {
+                    x: 7
+                    y: 2
+                    width: parent.width - 10
+                    Label {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: block.shown.title
+                        font.pixelSize: 12
+                        font.weight: 600
+                        color: Look.eventInk(block.shown.color, block.chosen)
+                    }
+                    Label {
+                        visible: block.height > 30
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: Logic.shortTime(block.shown.start.time, App.hour24) + (block.shown.location !== "" ? ", " + block.shown.location : "")
+                        font.pixelSize: 11
+                        color: Look.eventInk(block.shown.color, block.chosen)
+                        opacity: 0.85
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    property real fromX: 0
+                    property real fromY: 0
+                    property bool foot: false
+                    preventStealing: true
+                    cursorShape: block.ends && mouseY > height - 6 ? Qt.SizeVerCursor : Qt.ArrowCursor
+                    hoverEnabled: true
+                    onPressed: (mouse) => {
+                        const point = mapToItem(week, mouse.x, mouse.y);
+                        fromX = point.x;
+                        fromY = point.y + flick.contentY;
+                        foot = block.ends && mouse.y > height - 6;
+                        week.window.choose(block.shown.key);
+                        week.window.takeKeys();
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!pressed)
+                            return;
+                        const point = mapToItem(week, mouse.x, mouse.y);
+                        const byX = point.x - fromX, byY = point.y + flick.contentY - fromY;
+                        if (week.dragging === "" && Math.abs(byX) + Math.abs(byY) > 6) {
+                            week.stretching = foot;
+                            week.dragging = block.shown.key;
+                        }
+                        if (week.dragging === "")
+                            return;
+                        week.dragMinutes = Math.round(byY / Look.hour * 4) * 15;
+                        week.dragDays = foot || week.single ? 0 : Math.round(byX / week.columnWidth);
+                    }
+                    onReleased: {
+                        const key = week.dragging, days = week.dragDays, minutes = week.dragMinutes, foot = week.stretching;
+                        week.dragging = "";
+                        week.dragDays = 0;
+                        week.dragMinutes = 0;
+                        if (key === "")
+                            return;
+                        if (foot)
+                            Qt.callLater(week.window.resizeBy, key, minutes);
+                        else
+                            Qt.callLater(week.window.moveBy, key, days, minutes);
+                    }
+                    onCanceled: week.dragging = ""
+                    onDoubleClicked: week.window.openCard(block.shown.key, false)
+                }
+            }
+        }
+
+        // Now: a red line across today, its time in the gutter.
+        Item {
+            visible: week.todayColumn >= 0
+            y: Math.round(week.nowMinutes / 60 * Look.hour)
+            z: 3
+            width: flick.width
+            Label {
+                x: Look.gutter - Look.gutterEnd - width
+                y: -height / 2
+                text: Logic.shortTime(Logic.timeOf(week.window.now), App.hour24)
+                font.pixelSize: 10
+                font.weight: 600
+                color: Look.red
+            }
+            Rectangle {
+                x: Look.gutter
+                width: parent.width - x
+                height: 1
+                color: Look.red
+                opacity: 0.35
+            }
+            Rectangle {
+                x: week.columnX(Math.max(0, week.todayColumn))
+                y: -0.5
+                width: week.columnX(Math.max(0, week.todayColumn) + 1) - x
+                height: 2
+                color: Look.red
+            }
+            Rectangle {
+                x: week.columnX(Math.max(0, week.todayColumn)) - 3.5
+                y: -3.5
+                width: 8
+                height: 8
+                radius: 4
+                color: Look.red
+            }
+        }
+    }
+}

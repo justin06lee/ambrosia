@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import * as Cal from "./qml/ical.mjs";
+import * as Cal from "../kit/ical.mjs";
 import * as R from "./qml/reminders.mjs";
 import * as Watch from "./qml/watch.mjs";
 

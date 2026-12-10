@@ -93,6 +93,12 @@ As: ⌘T today, ⌥⌘T tomorrow, ⌘K this weekend, ⌥⌘K next week); a click
 its ring ticks it; every change can be undone; each list is an iCalendar
 file other programs can read. When a reminder falls due a banner says so
 and stays: Complete, In an Hour, or a click to open Reminders.
+Calendar shows events by day, week, month and year (⌘1 to ⌘4, ⌘T for
+today): two clicks on a day or an hour make one, a drag moves it or makes
+it longer, its card sets the rest (place, whole days or times, a repeat,
+its calendar, notes); a change to an event that repeats asks whether it is
+for this one only or all from here on; each calendar is an iCalendar file,
+and a .ics file opened with Calendar becomes one.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each
@@ -282,8 +288,11 @@ notes/         Notes (ambrosia-notes): the windows in QML (the main one, and a n
                the files by src/store.cpp, the Markdown format and what is listed in qml/notes.mjs,
                which notes.test.ts runs under bun
 reminders/     Reminders (ambrosia-reminders): the window in QML, the files by src/store.cpp, iCalendar read and
-               written by qml/ical.mjs, the lists, smart lists and headings in qml/reminders.mjs,
+               written by kit/ical.mjs, the lists, smart lists and headings in qml/reminders.mjs,
                which reminders.test.ts runs under bun
+calendar/      Calendar (ambrosia-calendar): the window and its four views in QML, the files by src/store.cpp,
+               events, repeats and where each view puts them in qml/calendar.mjs (over kit/ical.mjs and kit/days.mjs),
+               which calendar.test.ts runs under bun
 docs/GAPS.md   what still tells Ambrosia from a Mac, biggest first, and the rounds closing it
 docs/finder/   the Files plan: research, stack, v1 scope, performance targets
 docs/settings/ the Settings plan: the panes, their backends, the order of work

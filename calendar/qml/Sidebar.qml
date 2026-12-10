@@ -1,0 +1,249 @@
+import QtQuick
+import Qt.labs.platform as Platform
+import Ambrosia
+import Calendar
+import "calendar.mjs" as Logic
+
+// The calendar list, down the window's left side when its button is lit:
+// each calendar with a box in its color (ticked: its events show) and its
+// name, which two clicks change in place; under a rule at the bottom a
+// small month, a click on whose days shows that day.
+Rectangle {
+    id: sidebar
+
+    required property var window
+    readonly property bool front: window.looksActive
+    // The month the small month shows: the view's, until its chevrons
+    // turn it.
+    property string month: window.day
+
+    color: Look.sidebarFill
+    topLeftRadius: window.corner
+    bottomLeftRadius: window.corner
+
+    Connections {
+        target: sidebar.window
+        function onDayChanged() { sidebar.month = sidebar.window.day; }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (mouse) => {
+            sidebar.window.listChosen = "";
+            sidebar.window.takeKeys();
+            if (mouse.button === Qt.RightButton) {
+                menu.about = "";
+                menu.open();
+            }
+        }
+    }
+
+    Column {
+        id: column
+        y: Look.toolbar
+        width: parent.width
+
+        Item {
+            width: column.width
+            height: Look.listRow
+            Label {
+                x: Look.listHeadX
+                anchors.verticalCenter: parent.verticalCenter
+                text: "On My Computer"
+                style: Theme.text.footnote
+                font.weight: 600
+                color: Look.second
+                opacity: sidebar.front ? 1 : 0.7
+            }
+        }
+
+        Repeater {
+            model: sidebar.window.order
+
+            Item {
+                id: row
+                required property var modelData
+                readonly property bool chosen: sidebar.window.listChosen === modelData.id
+                readonly property bool renaming: sidebar.window.renaming !== "" && sidebar.window.renaming === modelData.id
+                readonly property bool shown: !sidebar.window.hidden.includes(modelData.id)
+
+                width: column.width
+                height: Look.listRow
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData.name
+
+                Rectangle {
+                    visible: row.chosen
+                    x: Look.sidebarInset
+                    y: 1
+                    width: parent.width - 2 * Look.sidebarInset
+                    height: parent.height - 2
+                    radius: 8
+                    color: Look.sidebarChosen
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (mouse) => {
+                        sidebar.window.listChosen = row.modelData.id;
+                        sidebar.window.takeKeys();
+                        if (mouse.button === Qt.RightButton) {
+                            menu.about = row.modelData.id;
+                            menu.open();
+                        }
+                    }
+                    onDoubleClicked: sidebar.window.renaming = row.modelData.id
+                }
+                // The box: ticked, the calendar's events show.
+                Rectangle {
+                    x: Look.listBoxX
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Look.listBox
+                    height: Look.listBox
+                    radius: 4.5
+                    color: !row.shown ? "transparent" : sidebar.front ? row.modelData.color : Look.boxOff
+                    border.width: row.shown ? 0 : 1.5
+                    border.color: sidebar.front ? row.modelData.color : Look.boxOff
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: "Show " + row.modelData.name
+                    Accessible.checked: row.shown
+                    Glyph {
+                        visible: row.shown
+                        anchors.centerIn: parent
+                        name: "check"
+                        size: 12
+                        color: sidebar.front ? "white" : Look.sidebarFill
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -5
+                        onClicked: sidebar.window.setShown(row.modelData.id, !row.shown)
+                    }
+                }
+                Label {
+                    visible: !row.renaming
+                    x: Look.listTextX
+                    width: parent.width - x - Look.sidebarInset - 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    text: row.modelData.name
+                    color: sidebar.front ? Look.text : Look.textInactive
+                }
+                // The name, being changed.
+                Loader {
+                    active: row.renaming
+                    x: Look.listTextX - 5
+                    width: parent.width - x - Look.sidebarInset - 4
+                    height: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    sourceComponent: Rectangle {
+                        radius: 5
+                        color: Look.field
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                        TextInput {
+                            id: input
+                            x: 5
+                            width: parent.width - 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            clip: true
+                            text: row.modelData.name
+                            font.family: Theme.uiFont
+                            font.pixelSize: 13
+                            color: Look.text
+                            selectionColor: Look.selection
+                            selectedTextColor: Look.text
+                            selectByMouse: true
+                            renderType: Text.NativeRendering
+                            Accessible.role: Accessible.EditableText
+                            Accessible.name: "Calendar name"
+                            property bool done: false
+                            function finish(keep) {
+                                if (done)
+                                    return;
+                                done = true;
+                                sidebar.window.renameCalendar(row.modelData.id, keep ? text : "");
+                                sidebar.window.takeKeys();
+                            }
+                            Component.onCompleted: {
+                                forceActiveFocus();
+                                selectAll();
+                            }
+                            Keys.onReturnPressed: finish(true)
+                            Keys.onEnterPressed: finish(true)
+                            Keys.onEscapePressed: finish(false)
+                            // (Not as it goes away: nothing else is there by then.)
+                            onActiveFocusChanged: if (!activeFocus && !done && sidebar.window.active) finish(true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // The small month, under its rule.
+    Item {
+        id: foot
+        y: parent.height - Look.miniHeight
+        width: parent.width
+        height: Look.miniHeight
+        visible: y > column.y + column.height
+        Rectangle { x: Look.sidebarInset; width: parent.width - 2 * Look.sidebarInset; height: 1; color: Look.sidebarEdge }
+        MouseArea { anchors.fill: parent }
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 25 - height / 2 + 9
+            text: Logic.months[Number(sidebar.month.slice(5, 7)) - 1] + " " + sidebar.month.slice(0, 4)
+            font.weight: 600
+            color: sidebar.front ? Look.second : Look.textInactive
+        }
+        component Turn: Item {
+            id: turn
+            property string glyph
+            property int by
+            y: 18
+            width: 36
+            height: 35
+            Accessible.role: Accessible.Button
+            Accessible.name: by < 0 ? "Previous Month" : "Next Month"
+            Glyph {
+                anchors.centerIn: parent
+                name: turn.glyph
+                size: 13
+                color: sidebar.front ? Look.second : Look.glyphInactive
+            }
+            MouseArea { anchors.fill: parent; onClicked: sidebar.month = Logic.stepped("month", sidebar.month, turn.by) }
+        }
+        Turn { x: 10; glyph: "chevronLeft"; by: -1 }
+        Turn { x: 177.5; glyph: "chevronRight"; by: 1 }
+        MiniMonth {
+            x: 14
+            y: 55
+            window: sidebar.window
+            month: sidebar.month
+            alwaysRed: true
+            onPicked: (day) => sidebar.window.goTo(day)
+            onOpened: (day) => sidebar.window.goTo(day, "day")
+        }
+    }
+
+    // The list's edge.
+    Rectangle {
+        x: parent.width - 0.5
+        width: 0.5
+        height: parent.height
+        color: Look.sidebarEdge
+    }
+
+    Platform.Menu {
+        id: menu
+        // The calendar it is about, or none (a click on nothing).
+        property string about: ""
+        Platform.MenuItem { visible: menu.about !== ""; text: "Get Info"; onTriggered: sidebar.window.calendarInfo(menu.about) }
+        Platform.MenuItem { visible: menu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = menu.about }
+        Platform.MenuItem { visible: menu.about !== ""; text: "Delete"; enabled: sidebar.window.calendars.length > 1; onTriggered: sidebar.window.deleteCalendar(menu.about) }
+        Platform.MenuSeparator { visible: menu.about !== "" }
+        Platform.MenuItem { text: "New Calendar"; onTriggered: sidebar.window.newCalendar() }
+    }
+}

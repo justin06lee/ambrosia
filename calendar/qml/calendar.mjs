@@ -1,0 +1,850 @@
+// What Calendar knows: its calendars and the events in them, what a
+// calendar's file says (an iCalendar file of VEVENTs, read and written
+// through ../../kit/ical.mjs so that what another program put there
+// stays), on which days an event that repeats falls, what a month, a week
+// and a day show and where, and what is said of an event. The window
+// (CalendarWindow.qml) keeps the calendars and calls these; the Store only
+// reads and writes the files.
+//
+// A day is "2026-12-10" and a time "09:30", this computer's. An event
+// that lasts whole days ends on its last day ({ date, time: "" }); one
+// with times ends at a moment (a day and a time, perhaps the next day's).
+// A time written for a named zone is taken as said there; one written in
+// UTC is turned to here.
+
+import * as Cal from "../../kit/ical.mjs";
+import * as Days from "../../kit/days.mjs";
+
+// The colors a calendar can have, as a Mac names them and writes them.
+export const colors = [
+    { name: "Red", value: "#FF2968" },
+    { name: "Orange", value: "#FF9500" },
+    { name: "Yellow", value: "#FFCC00" },
+    { name: "Green", value: "#63DA38" },
+    { name: "Blue", value: "#1BADF8" },
+    { name: "Purple", value: "#CC73E1" },
+    { name: "Brown", value: "#A2845E" },
+];
+export const blue = "#1BADF8";
+
+export const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const codes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+
+const two = Days.two;
+const parts = Days.parts;
+export const dayOf = Days.dayOf;
+export const timeOf = Days.timeOf;
+export const addDays = Days.addDays;
+export const daysBetween = Days.daysBetween;
+export const weekdayOf = Days.weekdayOf;
+export const timeText = Days.timeText;
+export const uid = Days.uid;
+
+// ---- days and times ----
+
+export function minutes(time) {
+    if (time === "")
+        return 0;
+    const [hour, minute] = time.split(":").map(Number);
+    return hour * 60 + minute;
+}
+
+// A day and a time, so many minutes on (by the clock's face).
+export function plus(point, by) {
+    const total = minutes(point.time) + by;
+    const days = Math.floor(total / 1440);
+    const left = total - days * 1440;
+    return { date: addDays(point.date, days), time: two(Math.floor(left / 60)) + ":" + two(left % 60) };
+}
+
+export function minutesBetween(from, to) {
+    return daysBetween(from.date, to.date) * 1440 + minutes(to.time) - minutes(from.time);
+}
+
+function order(a, b) {
+    const left = a.date + "T" + a.time, right = b.date + "T" + b.time;
+    return left < right ? -1 : left > right ? 1 : 0;
+}
+
+export function samePoint(a, b) {
+    return a.date === b.date && a.time === b.time;
+}
+
+export function daysIn(year, month) {
+    return new Date(year, month, 0).getDate();
+}
+
+function dayString(year, month, date) {
+    return String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date);
+}
+
+// The last day an event shows on: one that ends at a midnight ends the
+// day before.
+export function lastDay(span) {
+    if (!span.allDay && span.end.time === "00:00" && span.end.date > span.start.date)
+        return addDays(span.end.date, -1);
+    return span.end.date;
+}
+
+// The week a day is in, from the weekday weeks start on here (0 Sunday).
+export function weekOf(day, firstWeekday) {
+    const first = addDays(day, -((weekdayOf(day) - firstWeekday + 7) % 7));
+    return [0, 1, 2, 3, 4, 5, 6].map(by => addDays(first, by));
+}
+
+// A month as six weeks, as a Mac shows any month.
+export function monthWeeks(day, firstWeekday) {
+    const [year, month] = parts(day);
+    const first = weekOf(dayString(year, month, 1), firstWeekday)[0];
+    return [0, 1, 2, 3, 4, 5].map(week => [0, 1, 2, 3, 4, 5, 6].map(by => addDays(first, week * 7 + by)));
+}
+
+// The day a view shows after a step forward or back: a day, a week, a
+// month (the same date, or the month's last) or a year on.
+export function stepped(view, day, by) {
+    if (view === "day")
+        return addDays(day, by);
+    if (view === "week")
+        return addDays(day, 7 * by);
+    const [year, month, date] = parts(day);
+    const index = view === "year" ? (year + by) * 12 + month - 1 : year * 12 + month - 1 + by;
+    const toYear = Math.floor(index / 12), toMonth = index - toYear * 12 + 1;
+    return dayString(toYear, toMonth, Math.min(date, daysIn(toYear, toMonth)));
+}
+
+// A view's title: what is bold in it and what is light.
+export function title(view, day) {
+    const [year, month, date] = parts(day);
+    if (view === "year")
+        return { bold: "", light: String(year) };
+    if (view === "day")
+        return { bold: months[month - 1] + " " + date + ",", light: String(year) };
+    return { bold: months[month - 1], light: String(year) };
+}
+
+// An hour beside its line: "11" with "AM", "Noon", or "11:00".
+export function hourLabel(hour, hour24) {
+    if (hour24)
+        return { text: two(hour) + ":00", half: "" };
+    if (hour === 12)
+        return { text: "Noon", half: "" };
+    return { text: String(hour % 12 === 0 ? 12 : hour % 12), half: hour < 12 ? "AM" : "PM" };
+}
+
+// A time in few letters: "9 AM", "9:30 AM", "09:30".
+export function shortTime(time, hour24) {
+    if (hour24)
+        return time;
+    const [hour, minute] = time.split(":").map(Number);
+    return (hour % 12 === 0 ? 12 : hour % 12) + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? " AM" : " PM");
+}
+
+// "Dec 10, 2026".
+export function dayLabel(day) {
+    const [year, month, date] = parts(day);
+    return months[month - 1].slice(0, 3) + " " + date + ", " + year;
+}
+
+// The whole hour after now ("14:00"; the day's last is 23:00).
+export function nextHour(now) {
+    return two(Math.min(23, new Date(now).getHours() + 1)) + ":00";
+}
+
+// ---- repeating ----
+
+// An RRULE as much as is followed here: every so many days, weeks (on
+// which weekdays), months (on the date, or on the second Tuesday) or
+// years; so many times, or until a day. `odd` says the rule holds more
+// than that, which is not followed.
+export function readRule(value) {
+    const said = {};
+    for (const piece of String(value).split(";")) {
+        const cut = piece.indexOf("=");
+        if (cut > 0)
+            said[piece.slice(0, cut).trim().toUpperCase()] = piece.slice(cut + 1).trim();
+    }
+    const freq = { DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" }[(said.FREQ ?? "").toUpperCase()];
+    if (freq === undefined)
+        return null;
+    const rule = {
+        freq: freq, interval: Math.max(1, parseInt(said.INTERVAL) || 1), count: Math.max(0, parseInt(said.COUNT) || 0),
+        until: "", days: [], nth: null, monthDay: 0, weekStart: 1, odd: false,
+    };
+    if (said.UNTIL !== undefined) {
+        const read = Cal.readDate(said.UNTIL);
+        if (read !== null)
+            rule.until = read.utc ? dayOf(Cal.moment(said.UNTIL)) : read.date;
+    }
+    if (said.WKST !== undefined && codes.includes(said.WKST.toUpperCase()))
+        rule.weekStart = codes.indexOf(said.WKST.toUpperCase());
+    for (const key of Object.keys(said)) {
+        if (["FREQ", "INTERVAL", "COUNT", "UNTIL", "WKST"].includes(key))
+            continue;
+        const value = said[key].toUpperCase();
+        if (key === "BYDAY") {
+            const read = value.split(",").map(item => /^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/.exec(item.trim()));
+            if (read.some(item => item === null))
+                rule.odd = true;
+            else if (freq === "weekly" && read.every(item => item[1] === undefined))
+                rule.days = read.map(item => codes.indexOf(item[2]));
+            else if (freq === "monthly" && read.length === 1 && read[0][1] !== undefined)
+                rule.nth = { n: parseInt(read[0][1]), day: codes.indexOf(read[0][2]) };
+            else
+                rule.odd = true;
+        } else if (key === "BYMONTHDAY" && /^\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
+            if (freq === "monthly")
+                rule.monthDay = parseInt(value);
+        } else if (key === "BYMONTH" && /^\d+$/.test(value) && freq === "yearly") {
+            // (The start's own month, as programs write it.)
+        } else {
+            rule.odd = true;
+        }
+    }
+    return rule;
+}
+
+export function writeRule(rule, allDay) {
+    let text = "FREQ=" + rule.freq.toUpperCase();
+    if (rule.interval > 1)
+        text += ";INTERVAL=" + rule.interval;
+    if (rule.count > 0)
+        text += ";COUNT=" + rule.count;
+    else if (rule.until !== "")
+        text += ";UNTIL=" + rule.until.split("-").join("") + (allDay ? "" : "T235959");
+    if (rule.freq === "weekly" && rule.days.length > 0)
+        text += ";BYDAY=" + rule.days.map(day => codes[day]).join(",");
+    if (rule.freq === "monthly" && rule.nth !== null)
+        text += ";BYDAY=" + rule.nth.n + codes[rule.nth.day];
+    else if (rule.freq === "monthly" && rule.monthDay > 0)
+        text += ";BYMONTHDAY=" + rule.monthDay;
+    return text;
+}
+
+// The choices the event card gives, and the rule each makes.
+export const repeats = [
+    { text: "None", value: "none" }, {},
+    { text: "Every Day", value: "daily" }, { text: "Every Week", value: "weekly" }, { text: "Every 2 Weeks", value: "biweekly" },
+    { text: "Every Month", value: "monthly" }, { text: "Every Year", value: "yearly" },
+];
+export function repeatValue(rule) {
+    if (rule === null)
+        return "none";
+    const plain = !rule.odd && rule.days.length === 0 && rule.nth === null && rule.monthDay === 0;
+    if (plain && rule.interval === 1)
+        return rule.freq;
+    return plain && rule.freq === "weekly" && rule.interval === 2 ? "biweekly" : "custom";
+}
+export function repeatRule(value, until) {
+    if (value === "none")
+        return null;
+    return {
+        freq: value === "biweekly" ? "weekly" : value, interval: value === "biweekly" ? 2 : 1, count: 0, until: until ?? "",
+        days: [], nth: null, monthDay: 0, weekStart: 1, odd: false,
+    };
+}
+
+// The nth of a weekday in a month (-1: the last), or none.
+function nthWeekday(year, month, n, weekday) {
+    const length = daysIn(year, month);
+    if (n > 0) {
+        const first = weekdayOf(dayString(year, month, 1));
+        const date = 1 + ((weekday - first + 7) % 7) + (n - 1) * 7;
+        return date <= length ? dayString(year, month, date) : null;
+    }
+    const last = weekdayOf(dayString(year, month, length));
+    const date = length - ((last - weekday + 7) % 7) + (n + 1) * 7;
+    return date >= 1 ? dayString(year, month, date) : null;
+}
+
+// The days an event starts on, in order, each given to `visit` until it
+// says false. `from` is a day before which none is wanted (a rule with no
+// count skips ahead to it).
+function eachStart(event, from, visit) {
+    const rule = event.repeat, first = event.start.date;
+    if (rule === null) {
+        visit(first);
+        return;
+    }
+    let left = rule.count > 0 ? rule.count : Infinity;
+    let tries = 0;
+    const give = (day) => {
+        if ((rule.until !== "" && day > rule.until) || left <= 0)
+            return false;
+        --left;
+        return visit(day) !== false;
+    };
+    const ahead = rule.count === 0 && from > first;
+    const every = rule.interval;
+    const [year, month, date] = parts(first);
+    if (rule.freq === "daily") {
+        for (let k = ahead ? Math.floor(daysBetween(first, from) / every) : 0; tries < 40000; ++k, ++tries) {
+            if (!give(addDays(first, k * every)))
+                return;
+        }
+    } else if (rule.freq === "weekly") {
+        const wanted = rule.days.length > 0 ? rule.days : [weekdayOf(first)];
+        const base = addDays(first, -((weekdayOf(first) - rule.weekStart + 7) % 7));
+        for (let k = ahead ? Math.max(0, Math.floor(daysBetween(base, from) / (7 * every))) : 0; tries < 40000; ++k, ++tries) {
+            for (let by = 0; by < 7; ++by) {
+                const day = addDays(base, k * 7 * every + by);
+                if (day >= first && wanted.includes(weekdayOf(day)) && !give(day))
+                    return;
+            }
+        }
+    } else if (rule.freq === "monthly") {
+        const [fromYear, fromMonth] = parts(from);
+        const gone = (fromYear - year) * 12 + fromMonth - month;
+        for (let k = ahead ? Math.max(0, Math.floor(gone / every) - 1) : 0; tries < 40000; ++k, ++tries) {
+            const index = month - 1 + k * every;
+            const inYear = year + Math.floor(index / 12), inMonth = index % 12 + 1;
+            let day = null;
+            if (rule.nth !== null) {
+                day = nthWeekday(inYear, inMonth, rule.nth.n, rule.nth.day);
+            } else {
+                const on = rule.monthDay > 0 ? rule.monthDay : date;
+                // (A month without the date has none.)
+                day = on <= daysIn(inYear, inMonth) ? dayString(inYear, inMonth, on) : null;
+            }
+            if (day !== null && day >= first && !give(day))
+                return;
+        }
+    } else {
+        const gone = parts(from)[0] - year;
+        for (let k = ahead ? Math.max(0, Math.floor(gone / every) - 1) : 0; tries < 40000; ++k, ++tries) {
+            const inYear = year + k * every;
+            if (date <= daysIn(inYear, month) && !give(dayString(inYear, month, date)))
+                return;
+        }
+    }
+}
+
+// The days an event starts on that show from `from` to `to`: not those
+// taken out of it, nor those a changed copy stands for (`skip`).
+export function occurrences(event, from, to, skip) {
+    const span = daysBetween(event.start.date, event.end.date);
+    const out = [];
+    eachStart(event, addDays(from, -span), (day) => {
+        if (day > to)
+            return false;
+        if (addDays(day, span) >= from && !event.excluded.includes(day) && !(skip !== undefined && skip.includes(day)))
+            out.push(day);
+        return true;
+    });
+    return out;
+}
+
+// How many times an event has come round before a day.
+export function countBefore(event, day) {
+    let count = 0;
+    eachStart(event, event.start.date, (each) => {
+        if (each >= day)
+            return false;
+        ++count;
+        return true;
+    });
+    return count;
+}
+
+// ---- the file ----
+
+// A new calendar's file name.
+export function calendarId(name, taken) {
+    return Days.fileId(name, taken, "calendar");
+}
+
+export function colorOf(value) {
+    return Days.colorOf(value, blue);
+}
+
+export function freshCalendar(id, name, color, order) {
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, events: [], extra: [], others: [] };
+}
+
+// A new event: an hour (or `length` minutes) from `time` on `day`; with
+// no time, the whole day.
+export function freshEvent(now, day, time, length, more) {
+    const start = { date: day, time: time ?? "" };
+    return Object.assign({
+        uid: uid(now), title: "New Event", location: "", notes: "", url: "", allDay: start.time === "",
+        start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
+        repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
+        created: now, modified: now, extra: [], parts: [],
+    }, more ?? {});
+}
+
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
+const eventKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "DTSTART", "DTEND", "DURATION",
+                    "RRULE"];
+
+// A DATE or DATE-TIME as this computer's day and time (none for a day).
+function pointOf(value) {
+    const read = Cal.readDate(value);
+    if (read === null)
+        return null;
+    if (!read.utc)
+        return { date: read.date, time: read.time };
+    const at = Cal.moment(value);
+    return { date: dayOf(at), time: timeOf(at) };
+}
+
+// A DURATION ("PT1H30M", "P1D", "P2W") in minutes.
+function duration(value) {
+    const read = /^[+-]?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(String(value).trim().toUpperCase());
+    if (read === null)
+        return 0;
+    return (Number(read[1] ?? 0) * 7 + Number(read[2] ?? 0)) * 1440 + Number(read[3] ?? 0) * 60 + Number(read[4] ?? 0);
+}
+
+function sameTimes(kept, event) {
+    return kept.allDay === event.allDay && samePoint(kept.start, event.start) && samePoint(kept.end, event.end);
+}
+
+// A VEVENT read, or null where it says no start (kept as it came).
+function event(part, fallback) {
+    const text = (name) => {
+        const found = Cal.find(part, name);
+        return found === null ? "" : Cal.unescape(found.value);
+    };
+    const when = (name) => {
+        const found = Cal.find(part, name);
+        return found === null ? 0 : Cal.moment(found.value);
+    };
+    const startLine = Cal.find(part, "DTSTART");
+    const start = startLine === null ? null : pointOf(startLine.value);
+    if (start === null)
+        return null;
+    const allDay = start.time === "";
+    const endLine = Cal.find(part, "DTEND"), lengthLine = Cal.find(part, "DURATION");
+    let end = endLine === null ? null : pointOf(endLine.value);
+    if (end === null && lengthLine !== null) {
+        const length = duration(lengthLine.value);
+        end = allDay ? { date: addDays(start.date, Math.max(1, Math.round(length / 1440))), time: "" } : plus(start, length);
+    }
+    if (allDay) {
+        // A file names the day after the last.
+        const last = end === null ? start.date : addDays(end.date, -1);
+        end = { date: last < start.date ? start.date : last, time: "" };
+    } else if (end === null || end.time === "" || order(end, start) < 0) {
+        end = { date: start.date, time: start.time };
+    }
+    const ruleLine = Cal.find(part, "RRULE");
+    const repeat = ruleLine === null ? null : readRule(ruleLine.value);
+    // The days taken out of it, by whatever lines say so.
+    const excluded = [];
+    for (const line of part.props) {
+        if (line.name !== "EXDATE")
+            continue;
+        for (const value of line.value.split(",")) {
+            const point = pointOf(value);
+            if (point !== null)
+                excluded.push(point.date);
+        }
+    }
+    const idLine = Cal.find(part, "RECURRENCE-ID");
+    const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
+    return {
+        uid: text("UID") || uid(fallback),
+        title: text("SUMMARY"),
+        location: text("LOCATION"),
+        notes: text("DESCRIPTION"),
+        url: text("URL"),
+        allDay: allDay,
+        start: start,
+        end: end,
+        repeat: repeat,
+        // The rule as it came, written back while it is unchanged.
+        rule: repeat === null ? "" : ruleLine.value,
+        excluded: excluded,
+        // (Days taken out here, not yet a line of the file.)
+        added: [],
+        // A changed copy of one time a repeating event comes round: which.
+        recurrence: idLine === null ? null : pointOf(idLine.value),
+        // The lines as they came, written back while the times are
+        // unchanged (their zone and all).
+        kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null) },
+        created: when("CREATED") || modified,
+        modified: modified,
+        extra: part.props.filter(each => !eventKnown.includes(each.name)),
+        parts: part.parts,
+    };
+}
+
+// A calendar's file read. `id` is the file's name; `stamp` when it last
+// changed (for an event that doesn't say when it was made).
+export function parseCalendar(text, id, stamp) {
+    const top = Cal.parse(text);
+    const calendar = top.find(part => part.name === "VCALENDAR") ?? Cal.component("VCALENDAR");
+    const said = (name) => {
+        const found = Cal.find(calendar, name);
+        return found === null ? "" : Cal.unescape(found.value);
+    };
+    const made = freshCalendar(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
+    made.extra = calendar.props.filter(each => !calendarKnown.includes(each.name));
+    for (const part of calendar.parts) {
+        const read = part.name === "VEVENT" ? event(part, stamp ?? 0) : null;
+        if (read !== null)
+            made.events.push(read);
+        else
+            made.others.push(part);
+    }
+    return made;
+}
+
+function stampText(point, allDay) {
+    return point.date.split("-").join("") + (allDay ? "" : "T" + point.time.split(":").join("") + "00");
+}
+
+function written(each) {
+    const props = [];
+    const add = (name, value, params) => props.push(Cal.prop(name, value, params));
+    const day = each.allDay ? [["VALUE", "DATE"]] : [];
+    add("UID", Cal.escape(each.uid));
+    add("DTSTAMP", Cal.stamp(each.modified));
+    add("CREATED", Cal.stamp(each.created));
+    add("LAST-MODIFIED", Cal.stamp(each.modified));
+    add("SUMMARY", Cal.escape(each.title));
+    if (each.kept !== null && sameTimes(each.kept, each)) {
+        for (const line of each.kept.lines)
+            props.push(line);
+    } else {
+        add("DTSTART", stampText(each.start, each.allDay), day);
+        add("DTEND", stampText(each.allDay ? { date: addDays(each.end.date, 1), time: "" } : each.end, each.allDay), day);
+    }
+    if (each.repeat !== null)
+        add("RRULE", each.rule !== "" ? each.rule : writeRule(each.repeat, each.allDay));
+    if (each.location !== "")
+        add("LOCATION", Cal.escape(each.location));
+    if (each.notes !== "")
+        add("DESCRIPTION", Cal.escape(each.notes));
+    if (each.url !== "")
+        add("URL", each.url);
+    // What else it came with: the days taken out and which time round it
+    // stands for among it (EXDATE, RECURRENCE-ID), in their own words.
+    for (const line of each.extra)
+        props.push(line);
+    for (const gone of each.added)
+        add("EXDATE", stampText({ date: gone, time: each.start.time }, each.allDay), day);
+    if (each.recurrence !== null && !each.extra.some(line => line.name === "RECURRENCE-ID"))
+        add("RECURRENCE-ID", stampText(each.recurrence, each.recurrence.time === ""), each.recurrence.time === "" ? [["VALUE", "DATE"]] : []);
+    return Cal.component("VEVENT", props, each.parts);
+}
+
+export function writeCalendar(calendar) {
+    const props = [Cal.prop("VERSION", "2.0"), Cal.prop("PRODID", "-//Ambrosia//Calendar//EN")].concat(calendar.extra);
+    props.push(Cal.prop("X-WR-CALNAME", Cal.escape(calendar.name)));
+    props.push(Cal.prop("X-APPLE-CALENDAR-COLOR", calendar.color));
+    props.push(Cal.prop("X-AMBROSIA-ORDER", String(calendar.order)));
+    return Cal.write([Cal.component("VCALENDAR", props, calendar.others.concat(calendar.events.map(written)))]);
+}
+
+// ---- what is where ----
+
+export function sorted(calendars) {
+    return calendars.slice().sort((a, b) => a.order - b.order || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
+}
+
+// One time an event comes round: its calendar, its UID, which copy of it
+// (the day a changed copy stands for, or none) and the day it starts.
+// (A UID may hold a slash; a calendar's name on disk and a day don't.)
+export function keyOf(calendar, each, day) {
+    return calendar.id + "/" + each.uid + "/" + (each.recurrence === null ? "" : each.recurrence.date) + "/" + day;
+}
+
+// { calendar, event, day } for a key, or null.
+export function locate(calendars, key) {
+    const first = key.indexOf("/"), last = key.lastIndexOf("/");
+    const before = key.lastIndexOf("/", last - 1);
+    if (first < 0 || before <= first || last <= before)
+        return null;
+    const calendar = calendars.find(each => each.id === key.slice(0, first));
+    if (calendar === undefined)
+        return null;
+    const id = key.slice(first + 1, before), copy = key.slice(before + 1, last);
+    const found = calendar.events.find(each => each.uid === id && (each.recurrence === null ? "" : each.recurrence.date) === copy);
+    return found === undefined ? null : { calendar: calendar, event: found, day: key.slice(last + 1) };
+}
+
+// When the time round that starts on `day` starts and ends.
+export function spanOn(each, day) {
+    return {
+        allDay: each.allDay, start: { date: day, time: each.start.time },
+        end: { date: addDays(day, daysBetween(each.start.date, each.end.date)), time: each.end.time },
+    };
+}
+
+function shownAs(calendar, each, day) {
+    const span = spanOn(each, day);
+    return {
+        key: keyOf(calendar, each, day), calendar: calendar.id, color: calendar.color, uid: each.uid, title: each.title, location: each.location,
+        allDay: each.allDay, start: span.start, end: span.end, last: lastDay(span), repeats: each.repeat !== null,
+    };
+}
+
+function byStart(a, b) {
+    return order(a.start, b.start) || (a.allDay === b.allDay ? 0 : a.allDay ? -1 : 1) || a.title.localeCompare(b.title) || (a.key < b.key ? -1 : 1);
+}
+
+// Everything that shows from one day to another, in the calendars not
+// hidden: { key, calendar, color, uid, title, location, allDay, start,
+// end, last (the last day it shows on), repeats }, by when it starts.
+export function shown(calendars, from, to, hidden) {
+    const out = [];
+    for (const calendar of calendars) {
+        if (hidden !== undefined && hidden.includes(calendar.id))
+            continue;
+        // The times round that a changed copy stands for.
+        const taken = {};
+        for (const each of calendar.events) {
+            if (each.recurrence !== null)
+                taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
+        }
+        for (const each of calendar.events) {
+            for (const day of occurrences(each, from, to, each.recurrence === null ? taken[each.uid] : undefined))
+                out.push(shownAs(calendar, each, day));
+        }
+    }
+    return out.sort(byStart);
+}
+
+// A week of a month laid out: what lasts whole days or more than one day
+// is a bar across its days, the rest a line on its day; each in the first
+// free place down. `rows` is how many places a day has: a day with more
+// keeps its last for "2 more…". Says { items: [{ shown, column, span,
+// slot, bar, head, tail }], more: [how many a day leaves out] }; `head`
+// and `tail` say the bar starts and ends in this week.
+export function weekLayout(days, all, rows) {
+    const first = days[0], last = days[days.length - 1];
+    const here = all.filter(each => each.start.date <= last && each.last >= first);
+    const bar = (each) => each.allDay || each.last !== each.start.date;
+    here.sort((a, b) => (bar(a) === bar(b) ? 0 : bar(a) ? -1 : 1) || byStart(a, b));
+    const taken = days.map(() => []);
+    const items = [];
+    for (const each of here) {
+        const from = Math.max(0, daysBetween(first, each.start.date));
+        const to = Math.min(days.length - 1, daysBetween(first, each.last));
+        let slot = 0;
+        for (;; ++slot) {
+            let free = true;
+            for (let column = from; column <= to; ++column) {
+                if (taken[column][slot])
+                    free = false;
+            }
+            if (free)
+                break;
+        }
+        for (let column = from; column <= to; ++column)
+            taken[column][slot] = true;
+        items.push({ shown: each, column: from, span: to - from + 1, slot: slot, bar: bar(each), head: each.start.date >= first, tail: each.last <= last });
+    }
+    const counts = days.map((day, column) => items.filter(item => item.column <= column && column < item.column + item.span).length);
+    const more = days.map(() => 0);
+    const kept = [];
+    for (const item of items) {
+        let fits = item.slot < rows - 1;
+        if (!fits && item.slot === rows - 1) {
+            fits = true;
+            for (let column = item.column; column < item.column + item.span; ++column) {
+                if (counts[column] > rows)
+                    fits = false;
+            }
+        }
+        if (fits) {
+            kept.push(item);
+        } else {
+            for (let column = item.column; column < item.column + item.span; ++column)
+                ++more[column];
+        }
+    }
+    return { items: kept, more: more };
+}
+
+// A day's events with times, as blocks down the day: { shown, from, to
+// (minutes into the day), lane, lanes }: those at the same time stand
+// side by side. One shorter than half an hour takes as much room.
+export function dayBlocks(day, all) {
+    const blocks = [];
+    for (const each of all) {
+        if (each.allDay || each.start.date > day || each.last < day)
+            continue;
+        const from = each.start.date < day ? 0 : minutes(each.start.time);
+        const to = each.end.date > day ? 1440 : minutes(each.end.time);
+        blocks.push({ shown: each, from: from, to: Math.max(to, from), room: Math.min(1440, Math.max(to, from + 30)), lane: 0, lanes: 1 });
+    }
+    blocks.sort((a, b) => a.from - b.from || b.room - a.room || (a.shown.key < b.shown.key ? -1 : 1));
+    let group = [], groupEnd = 0;
+    const close = () => {
+        const lanes = group.reduce((most, block) => Math.max(most, block.lane + 1), 1);
+        for (const block of group)
+            block.lanes = lanes;
+        group = [];
+    };
+    const ends = [];
+    for (const block of blocks) {
+        if (group.length > 0 && block.from >= groupEnd) {
+            close();
+            ends.length = 0;
+        }
+        let lane = 0;
+        while (lane < ends.length && ends[lane] > block.from)
+            ++lane;
+        ends[lane] = block.room;
+        block.lane = lane;
+        group.push(block);
+        groupEnd = Math.max(groupEnd, block.room);
+    }
+    if (group.length > 0)
+        close();
+    return blocks;
+}
+
+// What a search finds: each event whose title, place or notes hold every
+// word, at the next time it comes round (or its first), by when.
+export function found(calendars, query, now, hidden) {
+    const words = String(query).trim().toLowerCase().split(/\s+/).filter(word => word !== "");
+    if (words.length === 0)
+        return [];
+    const today = dayOf(now);
+    const out = [];
+    for (const calendar of calendars) {
+        if (hidden !== undefined && hidden.includes(calendar.id))
+            continue;
+        for (const each of calendar.events) {
+            const where = (each.title + "\n" + each.location + "\n" + each.notes).toLowerCase();
+            if (!words.every(word => where.includes(word)))
+                continue;
+            const coming = each.repeat === null ? [] : occurrences(each, today, addDays(today, 800));
+            out.push(shownAs(calendar, each, coming.length > 0 ? coming[0] : each.start.date));
+        }
+    }
+    return out.sort(byStart);
+}
+
+// ---- changes (each in place; the window writes the file) ----
+
+export function touch(each, now) {
+    each.modified = now;
+}
+
+export function insert(calendar, each) {
+    calendar.events.push(each);
+}
+
+// An event gone: with it, the changed copies of its times round.
+export function remove(calendar, each) {
+    calendar.events = calendar.events.filter(other => other !== each && !(each.recurrence === null && other.uid === each.uid));
+}
+
+function copyOf(each, day, more) {
+    const span = spanOn(each, day);
+    return Object.assign({}, each, {
+        start: span.start, end: span.end, repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
+        extra: each.extra.filter(line => line.name !== "EXDATE" && line.name !== "RECURRENCE-ID"), parts: each.parts.slice(),
+    }, more);
+}
+
+// One time round of a repeating event, as an event of its own that
+// stands for that time (the same UID and which time it was).
+export function detach(calendar, each, day) {
+    const copy = copyOf(each, day, { recurrence: { date: day, time: each.start.time } });
+    calendar.events.push(copy);
+    return copy;
+}
+
+// A repeating event cut in two at one of its times round: the old one
+// ends the day before, and a new one goes on from there (it is given
+// back). Cut at its first time, it is the event itself.
+export function splitAt(calendar, each, day, now) {
+    if (each.repeat === null || day <= each.start.date)
+        return each;
+    const before = countBefore(each, day);
+    const rule = Object.assign({}, each.repeat, { count: each.repeat.count > 0 ? Math.max(1, each.repeat.count - before) : 0 });
+    const copy = copyOf(each, day, { uid: uid(now), repeat: rule, created: now ?? each.created });
+    each.repeat = Object.assign({}, each.repeat, { count: 0, until: addDays(day, -1) });
+    each.rule = "";
+    calendar.events.push(copy);
+    return copy;
+}
+
+// One time round taken out of a repeating event.
+export function removeOne(calendar, each, day) {
+    if (each.repeat === null) {
+        remove(calendar, each);
+        return;
+    }
+    each.excluded = each.excluded.concat([day]);
+    each.added = each.added.concat([day]);
+}
+
+// That time and all after it.
+export function removeFuture(calendar, each, day) {
+    if (each.repeat === null || day <= each.start.date) {
+        remove(calendar, each);
+        return;
+    }
+    each.repeat = Object.assign({}, each.repeat, { count: 0, until: addDays(day, -1) });
+    each.rule = "";
+}
+
+// The same event once more (the time round shown, on its own).
+export function duplicate(calendar, each, day, now) {
+    const copy = copyOf(each, day, { uid: uid(now), created: now, modified: now });
+    calendar.events.push(copy);
+    return copy;
+}
+
+export function setRepeat(each, rule) {
+    each.repeat = rule;
+    each.rule = "";
+}
+
+// An event's times set. Whole days: `end` is its last day. With times
+// that end before they start, it ends when it starts.
+export function place(each, start, end, allDay) {
+    each.allDay = allDay;
+    each.start = { date: start.date, time: allDay ? "" : start.time };
+    each.end = { date: end.date, time: allDay ? "" : end.time };
+    if (order(each.end, each.start) < 0)
+        each.end = { date: each.start.date, time: each.start.time };
+}
+
+// Whole days or not: turned to times, it starts at `time` for an hour;
+// turned to days, it keeps the days it touched.
+export function setAllDay(each, allDay, time) {
+    if (each.allDay === allDay)
+        return;
+    if (allDay) {
+        place(each, each.start, { date: lastDay(each), time: "" }, true);
+    } else {
+        const start = { date: each.start.date, time: time ?? "09:00" };
+        const end = plus({ date: each.end.date, time: start.time }, 60);
+        place(each, start, end, false);
+    }
+}
+
+// An event moved by days and (with times) by minutes, as long as it was.
+export function shift(each, days, by) {
+    const start = { date: addDays(each.start.date, days), time: each.start.time };
+    const end = { date: addDays(each.end.date, days), time: each.end.time };
+    if (each.allDay || by === 0)
+        place(each, start, end, each.allDay);
+    else
+        place(each, plus(start, by), plus(end, by), false);
+}
+
+// Its end moved by minutes: never shorter than a quarter of an hour.
+export function stretch(each, by) {
+    if (each.allDay)
+        return;
+    const length = Math.max(15, minutesBetween(each.start, each.end) + by);
+    place(each, each.start, plus(each.start, length), false);
+}
+
+// When something shown is, in words: "Dec 10, 2026, 9:00 AM – 10:00 AM",
+// "Dec 24, 2026 – Dec 26, 2026".
+export function whenText(shown, hour24) {
+    if (shown.allDay)
+        return dayLabel(shown.start.date) + (shown.end.date === shown.start.date ? "" : " – " + dayLabel(shown.end.date));
+    const from = dayLabel(shown.start.date) + ", " + timeText(shown.start.time, hour24);
+    return from + " – " + (shown.end.date === shown.start.date ? "" : dayLabel(shown.end.date) + ", ") + timeText(shown.end.time, hour24);
+}

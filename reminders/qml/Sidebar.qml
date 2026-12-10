@@ -269,7 +269,8 @@ Item {
                                 Keys.onReturnPressed: finish(true)
                                 Keys.onEnterPressed: finish(true)
                                 Keys.onEscapePressed: finish(false)
-                                onActiveFocusChanged: if (!activeFocus && sidebar.window.active) finish(true)
+                                // (Not as it goes away: nothing else is there by then.)
+                                onActiveFocusChanged: if (!activeFocus && !done && sidebar.window.active) finish(true)
                             }
                         }
                     }

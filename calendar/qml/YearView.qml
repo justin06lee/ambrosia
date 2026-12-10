@@ -1,0 +1,59 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Ambrosia
+import Calendar
+import "calendar.mjs" as Logic
+
+// A year: its twelve months small, four across where there is room
+// (Look.qml has the measures), each under its name in red. A click on a
+// month's name shows the month; two on a day show the day.
+Flickable {
+    id: year
+
+    required property var window
+    readonly property string number: window.day.slice(0, 4)
+    readonly property int across: width >= 4 * 215 ? 4 : width >= 3 * 215 ? 3 : 2
+    readonly property real pitch: Math.max(Look.yearMonth + 12, (width - Look.yearX) / across)
+
+    contentHeight: Look.yearY + Math.ceil(12 / across) * Look.yearPitchY
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    Controls.ScrollBar.vertical: ScrollThumb {}
+
+    Rectangle { width: year.width; height: Math.max(year.height, year.contentHeight); color: Look.cell }
+
+    Repeater {
+        model: 12
+        Item {
+            id: month
+            required property int index
+            readonly property string first: year.number + "-" + String(index + 1).padStart(2, "0") + "-01"
+            x: Look.yearX + (index % year.across) * year.pitch
+            y: Look.yearY + Math.floor(index / year.across) * Look.yearPitchY
+            width: Look.yearMonth
+            height: 150
+            Label {
+                text: Logic.months[month.index]
+                font.pixelSize: 17
+                color: Look.monthName
+                Accessible.role: Accessible.Button
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    onClicked: year.window.goTo(month.first, "month")
+                }
+            }
+            MiniMonth {
+                y: 26
+                window: year.window
+                month: parent.first
+                cellWidth: Look.yearMonth / 7
+                cellHeight: 17.6
+                lettersHeight: 20
+                size: 11
+                disc: 17
+                onOpened: (day) => year.window.goTo(day, "day")
+            }
+        }
+    }
+}

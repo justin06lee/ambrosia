@@ -1,0 +1,980 @@
+import QtCore
+import QtQuick
+import QtQuick.Effects
+import QtQuick.Window
+import Ambrosia
+import Calendar
+import "calendar.mjs" as Logic
+
+// Calendar's window, laid out as macOS 27's (Look.qml): under a bar 52
+// tall a title and the days by day, week, month or year; the calendar
+// list slides in at the left. Frameless: it draws its own corners and
+// lights (KWin draws the shadow; App.decorate asks for it) and is moved
+// by its bar and resized by its edges. Store keeps the files, one for
+// each calendar; what a file says, when an event comes round and where a
+// view puts it is calendar.mjs's. Every change is written as it is made,
+// and can be undone: what the changed calendars' files said before is
+// kept.
+Window {
+    id: win
+
+    // The calendars as calendar.mjs reads them; what each one's file said
+    // when last read or written (by its name); a number that goes up with
+    // every change (the calendars are changed in place).
+    property var calendars: []
+    property var known: ({})
+    property int revision: 0
+    // What is shown: by "day", "week", "month" or "year", around a day.
+    property string view: "month"
+    property string day: Logic.dayOf(Date.now())
+    // Now, for today and the line across it: looked at again each while.
+    property double now: Date.now()
+    readonly property string today: Logic.dayOf(now)
+    // The chosen event (one time it comes round: a key of calendar.mjs's),
+    // the one whose card is open, and whether the card opened on an event
+    // just made (its title is to be typed).
+    property string chosen: ""
+    property string card: ""
+    property bool cardNamed: false
+    property var cardRect: null
+    property string query: ""
+    readonly property bool searching: query.trim() !== ""
+    property bool sidebarShown: false
+    // The calendar chosen in the list, and the one whose name is being
+    // changed there.
+    property string listChosen: ""
+    property string renaming: ""
+    // What can be undone and done again: for each, what the calendars it
+    // changed said before ({ before: { name: text or null } }).
+    property var undone: []
+    property var redone: []
+
+    readonly property int firstWeekday: Prefs.weekStart < 0 || Prefs.weekStart > 6 ? App.firstWeekday : Prefs.weekStart
+    readonly property var hidden: Prefs.hiddenList
+    readonly property var order: { revision; return Logic.sorted(calendars); }
+    // (The Settings window's pop-up lists them.)
+    onOrderChanged: Prefs.calendarNames = order.map(each => ({ text: each.name, value: each.id }))
+    readonly property var weeks: Logic.monthWeeks(day, firstWeekday)
+    readonly property var week: Logic.weekOf(day, firstWeekday)
+    // The days in view (by year, no event is shown).
+    readonly property var span: view === "month" ? [weeks[0][0], weeks[5][6]] : view === "week" ? [week[0], week[6]] : view === "day" ? [day, day] : null
+    readonly property var events: { revision; return span === null ? [] : Logic.shown(calendars, span[0], span[1], hidden); }
+    readonly property var chosenEvent: chosen === "" ? null : events.find(each => each.key === chosen) ?? null
+    readonly property var heading: Logic.title(view, day)
+    readonly property var results: { revision; return searching ? Logic.found(calendars, query, now, hidden) : []; }
+
+    // A window keeps its active look while one of its menus is open, as on
+    // a Mac; --active draws it active for grabs.
+    property int menusOpen: 0
+    // Something of Ambrosia's own is open over the screen (the app menu,
+    // the control center): its menu bar says so through the menu named for
+    // the app (MenuBar.qml).
+    property bool shellOpen: false
+    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
+    readonly property int corner: maximized ? 0 : Look.windowRadius
+    // How far the calendar list is out (it slides), and where the rest
+    // starts.
+    property real sidebarOut: sidebarShown ? 1 : 0
+    Behavior on sidebarOut { enabled: win.ready; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    readonly property real paneX: Math.round(Look.sidebarWidth * sidebarOut)
+    onActiveChanged: {
+        if (active) {
+            menusOpen = 0;
+            now = Date.now();
+            sync();
+        }
+    }
+
+    function calendarOf(id) {
+        return calendars.find(each => each.id === id) ?? null;
+    }
+    function find(key) {
+        return key === "" ? null : Logic.locate(calendars, key);
+    }
+
+    // ---- the files ----
+
+    // Reads everything kept. With nothing there, the first two are made.
+    function load() {
+        const made = [], said = {};
+        for (const file of Array.from(Store.read())) {
+            made.push(Logic.parseCalendar(file.text, file.id, file.stamp));
+            said[file.id] = file.text;
+        }
+        if (made.length === 0) {
+            const first = [Logic.freshCalendar("home", "Home", Logic.blue, 0), Logic.freshCalendar("work", "Work", "#CC73E1", 1)];
+            for (const each of first) {
+                const text = Logic.writeCalendar(each);
+                if (Store.write(each.id, text)) {
+                    made.push(each);
+                    said[each.id] = text;
+                }
+            }
+        }
+        calendars = made;
+        known = said;
+        ++revision;
+        settle();
+    }
+    // The files changed (another program's doing, or this one's own):
+    // read again only if one says something else than is known.
+    function sync() {
+        const read = Array.from(Store.read());
+        let same = read.length === Object.keys(known).length;
+        for (const file of read) {
+            if (known[file.id] !== file.text)
+                same = false;
+        }
+        if (same)
+            return;
+        // (What was undone is of files that are no longer those.)
+        undone = [];
+        redone = [];
+        load();
+    }
+    function save(calendar) {
+        const text = Logic.writeCalendar(calendar);
+        if (known[calendar.id] === text)
+            return;
+        if (!Store.write(calendar.id, text))
+            console.warn("Calendar: couldn’t write the calendar", calendar.id);
+        known[calendar.id] = text;
+    }
+    function refresh() {
+        calendars = calendars.slice();
+        ++revision;
+        settle();
+    }
+    // What is chosen is always something there is.
+    function settle() {
+        if (chosen !== "" && find(chosen) === null)
+            chosen = "";
+        if (card !== "" && find(card) === null)
+            card = "";
+        if (listChosen !== "" && calendarOf(listChosen) === null)
+            listChosen = "";
+        Qt.callLater(place);
+    }
+
+    // ---- changes, each undone as one ----
+
+    // `deed` changes the calendars named (in place, or `calendars`
+    // itself); they are written, and what they said before is kept for
+    // Undo.
+    function change(ids, deed) {
+        const before = {};
+        for (const id of ids)
+            before[id] = known[id] === undefined ? null : known[id];
+        deed();
+        for (const id of ids) {
+            const calendar = calendarOf(id);
+            if (calendar !== null) {
+                save(calendar);
+            } else {
+                Store.remove(id);
+                delete known[id];
+            }
+        }
+        refresh();
+        undone = undone.concat([{ before: before }]).slice(-60);
+        redone = [];
+    }
+    // The calendars put back as they were said; what they said until now
+    // is given back, to undo that in turn.
+    function restore(entry) {
+        const inverse = {};
+        let next = calendars.slice();
+        for (const id of Object.keys(entry.before)) {
+            inverse[id] = known[id] === undefined ? null : known[id];
+            const text = entry.before[id];
+            next = next.filter(each => each.id !== id);
+            if (text === null) {
+                Store.remove(id);
+                delete known[id];
+            } else {
+                Store.write(id, text);
+                known[id] = text;
+                next.push(Logic.parseCalendar(text, id, Date.now()));
+            }
+        }
+        calendars = next;
+        ++revision;
+        settle();
+        return { before: inverse };
+    }
+    function undo() {
+        if (undone.length === 0)
+            return;
+        const last = undone[undone.length - 1];
+        undone = undone.slice(0, -1);
+        redone = redone.concat([restore(last)]);
+    }
+    function redo() {
+        if (redone.length === 0)
+            return;
+        const last = redone[redone.length - 1];
+        redone = redone.slice(0, -1);
+        undone = undone.concat([restore(last)]);
+    }
+
+    // ---- what is shown ----
+
+    function show(next) {
+        if (next === view)
+            return;
+        card = "";
+        view = next;
+        if (chosen !== "" && chosenEvent === null)
+            chosen = "";
+    }
+    // (Nothing stays chosen out of sight: Delete would take it unseen.)
+    function go(by) {
+        card = "";
+        chosen = "";
+        day = Logic.stepped(view, day, by);
+    }
+    function goTo(to, next) {
+        card = "";
+        chosen = "";
+        day = to;
+        if (next !== undefined)
+            view = next;
+    }
+    function goToday() {
+        now = Date.now();
+        goTo(today);
+    }
+    function goToDate() {
+        dateSheet.ask(day);
+    }
+    // A found event: its day comes into view, and it is chosen.
+    function reveal(found) {
+        goTo(found.start.date, view === "year" ? "month" : undefined);
+        chosen = found.key;
+    }
+
+    // ---- events ----
+
+    function choose(key) {
+        if (card !== "" && card !== key)
+            card = "";
+        chosen = key;
+    }
+    // Where the event stands in the view, for its card to stand beside.
+    function eventRect(key) {
+        const item = view === "month" ? monthView : view === "year" ? null : weekView;
+        const at = item === null ? null : item.rectOf(key);
+        return at === null ? null : item.mapToItem(frame, at.x, at.y, at.width, at.height);
+    }
+    function place() {
+        if (card !== "")
+            cardRect = eventRect(card);
+    }
+    function openCard(key, named) {
+        if (find(key) === null)
+            return;
+        chosen = key;
+        cardNamed = !!named;
+        cardRect = eventRect(key);
+        card = key;
+    }
+    function closeCard() {
+        card = "";
+        takeKeys();
+    }
+    function showInfo() {
+        if (chosen !== "")
+            openCard(chosen, false);
+        else if (listChosen !== "" && sidebarShown)
+            calendarInfo(listChosen);
+    }
+    function editEvent() {
+        if (chosen !== "")
+            openCard(chosen, true);
+    }
+    // The calendar a new event goes to: the Settings', else the first
+    // shown.
+    function defaultCalendar() {
+        return calendarOf(Prefs.defaultCalendar) ?? order.find(each => !hidden.includes(each.id)) ?? order[0] ?? null;
+    }
+    // A new event, its title to be typed: on the day named (else today
+    // where today is in view, else the day the view is about), at the
+    // time named ("" for the whole day; none: the coming hour today, the
+    // hour days start at on another day), as long as said (none: as the
+    // Settings have a new event).
+    function newEvent(onDay, time, length) {
+        const calendar = defaultCalendar();
+        if (calendar === null)
+            return;
+        const inView = span !== null && today >= span[0] && today <= span[1];
+        const at = typeof onDay === "string" && onDay !== "" ? onDay : inView || view === "year" ? today : day;
+        const from = typeof time === "string" ? time : at === today ? Logic.nextHour(Date.now()) : String(Prefs.dayStart).padStart(2, "0") + ":00";
+        const fresh = Logic.freshEvent(Date.now(), at, from, typeof length === "number" ? length : Prefs.duration);
+        change([calendar.id], () => Logic.insert(calendar, fresh));
+        if (hidden.includes(calendar.id))
+            Prefs.setHidden(calendar.id, false);
+        if (span === null || at < span[0] || at > span[1])
+            goTo(at, view === "year" ? "day" : undefined);
+        const key = Logic.keyOf(calendar, fresh, at);
+        // (Once the view has laid it out: the card stands beside it.)
+        Qt.callLater(openCard, key, true);
+        chosen = key;
+    }
+    // An event that repeats is changed for this time only or from this
+    // time on: asked first.
+    function askWhich(title, detail, one, future, then) {
+        alert.ask(title, detail, [{ text: one, role: "one", primary: true }, { text: future, role: "future" }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role !== "cancel")
+                          then(role);
+                      else
+                          ++revision;
+                  });
+    }
+    // One event changed by `deed`, which is given it: the event itself,
+    // or (one that repeats) the copy that stands for this time, or the
+    // one that goes on from this time. `which` says which without asking.
+    function alter(key, deed, which) {
+        const at = find(key);
+        if (at === null)
+            return;
+        const apply = (scope) => {
+            const stamp = Date.now();
+            let target = at.event;
+            change([at.calendar.id], () => {
+                if (at.event.repeat !== null)
+                    target = scope === "one" ? Logic.detach(at.calendar, at.event, at.day) : Logic.splitAt(at.calendar, at.event, at.day, stamp);
+                deed(target);
+                Logic.touch(target, stamp);
+            });
+            const next = Logic.keyOf(at.calendar, target, target.start.date);
+            if (chosen === key)
+                chosen = next;
+            if (card === key)
+                card = next;
+            Qt.callLater(place);
+        };
+        if (at.event.repeat === null)
+            apply("");
+        else if (which !== undefined)
+            apply(which);
+        else
+            askWhich("You’re changing a repeating event.", "Do you want to change only this occurrence of the event, or this and all future occurrences?",
+                     "Only This Event", "All Future Events", apply);
+    }
+    function moveBy(key, days, minutes) {
+        if (days !== 0 || minutes !== 0)
+            alter(key, (each) => Logic.shift(each, days, minutes));
+    }
+    function resizeBy(key, minutes) {
+        if (minutes !== 0)
+            alter(key, (each) => Logic.stretch(each, minutes));
+    }
+    function deleteChosen() {
+        const at = find(chosen);
+        if (at === null)
+            return;
+        const gone = (deed) => {
+            card = "";
+            chosen = "";
+            change([at.calendar.id], deed);
+            takeKeys();
+        };
+        if (at.event.repeat === null) {
+            gone(() => Logic.remove(at.calendar, at.event));
+            return;
+        }
+        askWhich("You’re deleting a repeating event.", "Do you want to delete only this occurrence of the event, or this and all future occurrences?",
+                 "Delete Only This Event", "Delete All Future Events",
+                 (role) => gone(() => role === "one" ? Logic.removeOne(at.calendar, at.event, at.day) : Logic.removeFuture(at.calendar, at.event, at.day)));
+    }
+    function duplicate() {
+        const at = find(chosen);
+        if (at === null)
+            return;
+        let copy = null;
+        change([at.calendar.id], () => copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now()));
+        card = "";
+        chosen = Logic.keyOf(at.calendar, copy, copy.start.date);
+    }
+    // An event (with its changed copies) put in another calendar.
+    function setCalendar(key, id) {
+        const at = find(key), to = calendarOf(id);
+        if (at === null || to === null || at.calendar === to)
+            return;
+        change([at.calendar.id, to.id], () => {
+            const moving = at.calendar.events.filter(each => each.uid === at.event.uid);
+            at.calendar.events = at.calendar.events.filter(each => each.uid !== at.event.uid);
+            to.events = to.events.concat(moving);
+        });
+        const next = Logic.keyOf(to, at.event, at.day);
+        if (chosen === key)
+            chosen = next;
+        if (card === key)
+            card = next;
+    }
+    // The next event in view, or the one before.
+    function step(by) {
+        if (events.length === 0)
+            return;
+        const at = events.findIndex(each => each.key === chosen);
+        choose(events[at < 0 ? (by > 0 ? 0 : events.length - 1) : (at + by + events.length) % events.length].key);
+    }
+
+    // ---- calendars ----
+
+    // A new calendar, its name to be typed in the list: in the first
+    // color none has yet.
+    function newCalendar() {
+        const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value)) ?? Logic.colors[calendars.length % Logic.colors.length];
+        const id = addCalendar("Untitled", free.value);
+        sidebarShown = true;
+        listChosen = id;
+        renaming = id;
+    }
+    function addCalendar(name, color, from) {
+        const id = Logic.calendarId(name, calendars.map(each => each.id));
+        const made = from ?? Logic.freshCalendar(id, name, color);
+        made.id = id;
+        made.name = name;
+        made.order = calendars.reduce((most, each) => Math.max(most, each.order), 0) + 1;
+        change([id], () => calendars = calendars.concat([made]));
+        return id;
+    }
+    function updateCalendar(id, name, color) {
+        const calendar = calendarOf(id);
+        if (calendar === null || (calendar.name === name && calendar.color === color))
+            return;
+        change([id], () => {
+            calendar.name = name;
+            calendar.color = color;
+        });
+    }
+    function renameCalendar(id, name) {
+        renaming = "";
+        const calendar = calendarOf(id), wanted = name.trim();
+        if (calendar !== null && wanted !== "")
+            updateCalendar(id, wanted, calendar.color);
+    }
+    function calendarInfo(id) {
+        card = "";
+        calendarSheet.edit(id);
+    }
+    // A calendar goes with its events: asked first when it has any. The
+    // last calendar stays.
+    function deleteCalendar(id) {
+        const calendar = calendarOf(id);
+        if (calendar === null || calendars.length < 2)
+            return;
+        const gone = () => {
+            card = "";
+            change([id], () => calendars = calendars.filter(each => each.id !== id));
+            Prefs.setHidden(id, false);
+            if (Prefs.defaultCalendar === id)
+                Prefs.defaultCalendar = "";
+        };
+        if (calendar.events.length === 0) {
+            gone();
+            return;
+        }
+        alert.ask("Are you sure you want to delete the calendar “" + calendar.name + "”?", "If you delete this calendar, all events associated with it will also be deleted.",
+                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role === "delete")
+                          gone();
+                  });
+    }
+    function setShown(id, shown) {
+        Prefs.setHidden(id, !shown);
+    }
+    // Calendar files from elsewhere ([{ name, text }]): each becomes a
+    // calendar of its own, under the name it says (else its file's).
+    function takeIn(files) {
+        let last = null;
+        for (const file of Array.from(files)) {
+            const read = Logic.parseCalendar(file.text, file.name, Date.now());
+            if (read.events.length === 0 && read.others.length === 0)
+                continue;
+            const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
+            if (!file.text.includes("X-APPLE-CALENDAR-COLOR") && free !== undefined)
+                read.color = free.value;
+            const id = addCalendar(read.name, read.color, read);
+            last = calendarOf(id);
+        }
+        if (last === null)
+            return;
+        sidebarShown = true;
+        listChosen = last.id;
+        // The first thing it holds comes into view.
+        const first = last.events.map(each => each.start.date).sort()[0];
+        if (first !== undefined && view !== "year" && !last.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
+            goTo(first);
+    }
+
+    // Each key is also a menu item's shortcut: run once.
+    property var lastAct: ({ name: "", at: 0 })
+    function act(name, run) {
+        const stamp = Date.now();
+        if (lastAct.name === name && stamp - lastAct.at < 150)
+            return;
+        lastAct = { name: name, at: stamp };
+        run();
+    }
+    function showSettings() {
+        Preferences.show("Calendar", "SettingsWindow");
+    }
+    function search() {
+        toolbar.focusSearch();
+    }
+    function takeKeys() {
+        if (!alert.visible && !calendarSheet.visible && !dateSheet.visible)
+            keys.forceActiveFocus();
+    }
+    function toggleZoom() {
+        maximized ? showNormal() : showMaximized();
+    }
+    function toggleSidebar() {
+        sidebarShown = !sidebarShown;
+    }
+    // The field that has the keys, or had them when a menu took them: for
+    // Undo, Cut, Copy and Paste (none: null).
+    property var field: null
+    onActiveFocusItemChanged: {
+        const item = activeFocusItem;
+        if (item !== null)
+            field = item.cut !== undefined && item.selectAll !== undefined ? item : null;
+    }
+    onViewChanged: {
+        if (ready)
+            kept.view = view;
+        Qt.callLater(place);
+    }
+    onDayChanged: Qt.callLater(place)
+    onWidthChanged: Qt.callLater(place)
+    onHeightChanged: Qt.callLater(place)
+
+    width: Look.width
+    height: Math.min(Look.height, Screen.height - 150)
+    minimumWidth: Look.minWidth
+    minimumHeight: Look.minHeight
+    visible: false
+    color: "transparent"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    // It opens where it was last, as large (../kit/placing.h).
+    property string frameName: "main"
+    title: "Calendar"
+
+    readonly property Appearance appearance: Appearance {}
+    MenuBar { calendar: win }
+
+    Timer {
+        interval: 30000
+        running: win.visible
+        repeat: true
+        onTriggered: win.now = Date.now()
+    }
+    Connections {
+        target: Store
+        function onChanged() { win.sync(); }
+    }
+
+    // What is kept from one launch to the next.
+    Settings {
+        id: kept
+        category: "window"
+        property bool sidebar: false
+        property string view: "month"
+    }
+    property bool ready: false
+    onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
+
+    Component.onCompleted: {
+        sidebarShown = kept.sidebar;
+        const asked = App.askedView();
+        view = ["day", "week", "month", "year"].includes(asked) ? asked : ["day", "week", "month", "year"].includes(kept.view) ? kept.view : "month";
+        if (/^\d{4}-\d{2}-\d{2}$/.test(App.askedDay()))
+            day = App.askedDay();
+        load();
+        takeIn(App.takeFiles());
+        ready = true;
+        takeKeys();
+    }
+    onVisibleChanged: {
+        if (visible) {
+            App.decorate(win, Look.windowRadius);
+            Qt.callLater(App.shown, win);
+        }
+    }
+
+    Item {
+        id: frame
+        anchors.fill: parent
+
+        Shortcuts { window: win }
+
+        // The keys with no field: Delete takes the chosen event away,
+        // Return opens its card, Tab goes on to the next.
+        Item {
+            id: keys
+            focus: true
+            Keys.onPressed: (event) => {
+                switch (event.key) {
+                case Qt.Key_Delete:
+                case Qt.Key_Backspace: win.deleteChosen(); break;
+                case Qt.Key_Return:
+                case Qt.Key_Enter: win.editEvent(); break;
+                case Qt.Key_Escape:
+                    if (win.card !== "")
+                        win.closeCard();
+                    else
+                        win.chosen = "";
+                    break;
+                case Qt.Key_Tab: win.step(1); break;
+                case Qt.Key_Backtab: win.step(-1); break;
+                default: return;
+                }
+                event.accepted = true;
+            }
+        }
+
+        Sidebar {
+            id: sidebar
+            visible: win.sidebarOut > 0
+            x: win.paneX - width
+            width: Look.sidebarWidth
+            height: parent.height
+            window: win
+        }
+
+        // Beside the calendar list: the title and the days, cut to the
+        // window's corners (not when drawn off-screen, where a mask draws
+        // nothing: a grab's are square).
+        Item {
+            id: body
+            x: win.paneX
+            width: parent.width - x
+            height: parent.height
+            layer.enabled: !win.maximized && !App.offscreen
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: bodyShape
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
+
+            Rectangle { anchors.fill: parent; color: Look.ground }
+
+            MonthView {
+                id: monthView
+                visible: win.view === "month"
+                y: Look.viewTop
+                width: parent.width
+                height: parent.height - y
+                window: win
+            }
+            WeekView {
+                id: weekView
+                visible: win.view === "week" || win.view === "day"
+                y: Look.viewTop
+                width: parent.width
+                height: parent.height - y
+                window: win
+                days: win.view === "day" ? [win.day] : win.week
+            }
+            YearView {
+                visible: win.view === "year"
+                y: Look.viewTop
+                width: parent.width
+                height: parent.height - y
+                window: win
+            }
+
+            // The title: what is bold and what is light, side by side.
+            Row {
+                x: Look.titleX
+                y: Look.titleY
+                height: Look.titleHeight
+                spacing: 8
+                Label {
+                    visible: text !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: win.heading.bold
+                    font.pixelSize: Look.titleSize
+                    font.weight: 700
+                    color: Look.title
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: win.heading.light
+                    font.pixelSize: Look.titleSize
+                    font.weight: 300
+                    color: Look.title
+                }
+            }
+
+            // Back, Today and on.
+            component Nav: Rectangle {
+                id: nav
+                property string glyph
+                property string words
+                property string name
+                signal clicked()
+                y: Look.navY
+                width: Look.nav
+                height: Look.nav
+                radius: height / 2
+                color: Look.navFill
+                border.width: 0.5
+                border.color: Look.capsuleRim
+                Accessible.role: Accessible.Button
+                Accessible.name: name
+                Rectangle { anchors.fill: parent; radius: parent.radius; color: Look.pressed; visible: press.pressed }
+                Glyph {
+                    visible: nav.glyph !== ""
+                    anchors.centerIn: parent
+                    name: nav.glyph
+                    size: 13
+                    color: win.looksActive ? Look.glyph : Look.glyphInactive
+                }
+                Label {
+                    visible: nav.words !== ""
+                    anchors.centerIn: parent
+                    text: nav.words
+                    color: win.looksActive ? Look.text : Look.textInactive
+                }
+                MouseArea { id: press; anchors.fill: parent; onClicked: nav.clicked() }
+            }
+            Nav {
+                id: onward
+                x: parent.width - Look.navEnd - width
+                glyph: "chevronRight"
+                name: "Next"
+                onClicked: win.go(1)
+            }
+            Nav {
+                id: todayButton
+                x: onward.x - Look.navGap - width
+                width: Look.navToday
+                words: "Today"
+                name: "Today"
+                onClicked: win.goToday()
+            }
+            Nav {
+                x: todayButton.x - Look.navGap - width
+                glyph: "chevronLeft"
+                name: "Previous"
+                onClicked: win.go(-1)
+            }
+
+            // What a search found, down the right side: a click shows the
+            // event in its day.
+            Rectangle {
+                visible: win.searching
+                x: parent.width - width
+                y: Look.toolbar
+                width: 260
+                height: parent.height - y
+                color: Look.panel
+                Rectangle { width: 0.5; height: parent.height; color: Look.sidebarEdge }
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
+                Label {
+                    visible: win.results.length === 0
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 60
+                    text: "No Results"
+                    font.pixelSize: 15
+                    color: Look.second
+                }
+                ListView {
+                    anchors.fill: parent
+                    anchors.topMargin: 6
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: win.results
+                    delegate: Item {
+                        id: hit
+                        required property var modelData
+                        width: ListView.view.width
+                        height: 46
+                        Accessible.role: Accessible.ListItem
+                        Accessible.name: modelData.title
+                        Rectangle {
+                            x: 8
+                            y: 1
+                            width: parent.width - 16
+                            height: parent.height - 2
+                            radius: 8
+                            color: Look.sidebarChosen
+                            visible: win.chosen === hit.modelData.key
+                        }
+                        Rectangle {
+                            x: 18
+                            y: 10
+                            width: 4
+                            height: parent.height - 20
+                            radius: 2
+                            color: hit.modelData.color
+                        }
+                        Label {
+                            x: 30
+                            y: 7
+                            width: parent.width - x - 14
+                            elide: Text.ElideRight
+                            text: hit.modelData.title
+                            font.weight: 600
+                            color: Look.text
+                        }
+                        Label {
+                            x: 30
+                            y: 24
+                            width: parent.width - x - 14
+                            elide: Text.ElideRight
+                            text: Logic.dayLabel(hit.modelData.start.date) + (hit.modelData.allDay ? "" : ", " + Logic.timeText(hit.modelData.start.time, App.hour24))
+                            font.pixelSize: 11
+                            color: Look.second
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: win.reveal(hit.modelData) }
+                    }
+                }
+            }
+        }
+        Item {
+            id: bodyShape
+            width: body.width
+            height: body.height
+            visible: false
+            layer.enabled: true
+            Rectangle {
+                anchors.fill: parent
+                topLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
+                bottomLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
+                topRightRadius: Look.windowRadius
+                bottomRightRadius: Look.windowRadius
+                color: "black"
+            }
+        }
+
+        Toolbar {
+            id: toolbar
+            width: parent.width
+            window: win
+        }
+
+        EventCard {
+            id: eventCard
+            anchors.fill: parent
+            window: win
+        }
+        CalendarSheet {
+            id: calendarSheet
+            anchors.fill: parent
+            window: win
+        }
+        // Go to Date: a day asked for on a card.
+        Rectangle {
+            id: dateSheet
+            property string wanted: ""
+            function ask(from) {
+                wanted = from;
+                visible = true;
+                dateField.at = 0;
+                dateField.forceActiveFocus();
+            }
+            function finish(keep) {
+                if (!visible)
+                    return;
+                visible = false;
+                if (keep)
+                    win.goTo(wanted);
+                win.takeKeys();
+            }
+            anchors.fill: parent
+            visible: false
+            radius: win.corner
+            color: Look.dim
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 300
+                height: 112
+                radius: 20
+                color: Look.cardFill
+                border.width: 0.5
+                border.color: Look.rim
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: "black"
+                    shadowOpacity: 0.3
+                    shadowBlur: 1
+                    shadowVerticalOffset: 8
+                    blurMax: 48
+                }
+                Keys.onEscapePressed: dateSheet.finish(false)
+                Keys.onReturnPressed: dateSheet.finish(true)
+                Keys.onEnterPressed: dateSheet.finish(true)
+                Label {
+                    x: 110 - width
+                    y: 32 - height / 2
+                    text: "Date:"
+                }
+                StepField {
+                    id: dateField
+                    x: 118
+                    y: 22
+                    kind: "date"
+                    value: dateSheet.wanted
+                    onEdited: (value) => dateSheet.wanted = value
+                }
+                Row {
+                    x: parent.width - width - 20
+                    y: parent.height - 24 - 18
+                    spacing: 10
+                    PushButton { text: "Cancel"; implicitWidth: 72; onClicked: dateSheet.finish(false) }
+                    PushButton { text: "Show"; implicitWidth: 72; primary: true; onClicked: dateSheet.finish(true) }
+                }
+            }
+        }
+        Alert {
+            id: alert
+            anchors.fill: parent
+            window: win
+        }
+
+        // The window's rim, over everything.
+        Rectangle {
+            anchors.fill: parent
+            radius: win.corner
+            color: "transparent"
+            border.width: 0.5
+            border.color: Look.rim
+        }
+
+        // Resizing by the edges and corners.
+        Repeater {
+            model: win.maximized ? [] : [
+                { edges: Qt.LeftEdge, x: 0, y: 8, w: 5, h: -16, shape: Qt.SizeHorCursor },
+                { edges: Qt.RightEdge, x: -5, y: 8, w: 5, h: -16, shape: Qt.SizeHorCursor },
+                { edges: Qt.TopEdge, x: 8, y: 0, w: -16, h: 5, shape: Qt.SizeVerCursor },
+                { edges: Qt.BottomEdge, x: 8, y: -5, w: -16, h: 5, shape: Qt.SizeVerCursor },
+                { edges: Qt.TopEdge | Qt.LeftEdge, x: 0, y: 0, w: 10, h: 10, shape: Qt.SizeFDiagCursor },
+                { edges: Qt.TopEdge | Qt.RightEdge, x: -10, y: 0, w: 10, h: 10, shape: Qt.SizeBDiagCursor },
+                { edges: Qt.BottomEdge | Qt.LeftEdge, x: 0, y: -10, w: 10, h: 10, shape: Qt.SizeBDiagCursor },
+                { edges: Qt.BottomEdge | Qt.RightEdge, x: -10, y: -10, w: 10, h: 10, shape: Qt.SizeFDiagCursor },
+            ]
+            Item {
+                required property var modelData
+                x: modelData.x < 0 ? frame.width + modelData.x : modelData.x
+                y: modelData.y < 0 ? frame.height + modelData.y : modelData.y
+                width: modelData.w < 0 ? frame.width + modelData.w : modelData.w
+                height: modelData.h < 0 ? frame.height + modelData.h : modelData.h
+                HoverHandler { cursorShape: parent.modelData.shape }
+                DragHandler {
+                    target: null
+                    onActiveChanged: if (active) win.startSystemResize(parent.modelData.edges)
+                }
+            }
+        }
+    }
+}

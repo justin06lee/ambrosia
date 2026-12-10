@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar
+GenericName=Calendar
+Comment=Events by day, week, month and year
+Icon=org.ambrosia.calendar
+Exec=ambrosia-calendar %F
+MimeType=text/calendar;
+Categories=Qt;Office;Calendar;
+Keywords=calendar;event;events;date;schedule;appointment;meeting;month;week;ics;
+StartupNotify=true
+StartupWMClass=org.ambrosia.calendar

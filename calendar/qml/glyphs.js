@@ -1,0 +1,30 @@
+.pragma library
+// Calendar's glyphs, drawn by hand on the shell's 24-unit grid (see
+// shell/icons.js and reminders/qml/glyphs.js): `stroke` is drawn `width`
+// units wide (1.5 by default) with round caps, `fill` solid. Our own
+// shapes; nothing is taken from Apple's.
+
+function circle(cx, cy, r) {
+    return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+}
+function rect(x, y, w, h, r) {
+    return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+}
+
+const leaf = rect(3.4, 4.4, 17.2, 16, 3.8);
+
+var glyphs = {
+    plus: { stroke: "M12 4.8v14.4M4.8 12h14.4", width: 1.9 },
+    search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
+    clear: { fill: circle(12, 12, 8.5) + "M8.9 9.9l1-1 2.1 2.1 2.1-2.1 1 1-2.1 2.1 2.1 2.1-1 1-2.1-2.1-2.1 2.1-1-1 2.1-2.1z" },
+    check: { stroke: "M5 12.8l4.4 4.4L19 6.8", width: 2.6 },
+    chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 2.2 },
+    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
+    // A calendar's leaf with its days as dots: the calendar list.
+    calendars: {
+        stroke: leaf + "M3.4 9.4h17.2",
+        fill: circle(8, 13, 1) + circle(12, 13, 1) + circle(16, 13, 1) + circle(8, 16.7, 1) + circle(12, 16.7, 1) + circle(16, 16.7, 1),
+    },
+    // Two arrows round: an event that comes again.
+    repeat: { stroke: "M5 11V9.6A3.6 3.6 0 0 1 8.6 6H18M15.4 3.2L18.2 6l-2.8 2.8M19 13v1.4a3.6 3.6 0 0 1-3.6 3.6H6M8.6 20.8L5.8 18l2.8-2.8", width: 1.7 },
+};
