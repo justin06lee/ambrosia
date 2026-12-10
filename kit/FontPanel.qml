@@ -30,19 +30,19 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color left: dark ? "#262524" : "#ececec"
-    readonly property color right: dark ? "#1d1d1c" : "#ffffff"
-    readonly property color barFill: dark ? "#252523" : "#f4f4f4"
-    readonly property color divider: dark ? "#403f3e" : "#d2d2d2"
-    readonly property color tile: dark ? "#1d1c1c" : "#ffffff"
-    readonly property color chosenFamily: dark ? "#31302f" : "#dcdcdc"
-    readonly property color chosenFace: dark ? "#3d3d3d" : "#dcdcdc"
-    readonly property color field: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#343431" : "#c8c8c8"
-    readonly property color capsule: dark ? "#373735" : "#e2e2e2"
+    readonly property color left: dark ? "#2b2a28" : "#efefef"
+    readonly property color right: dark ? "#20201e" : "#ffffff"
+    readonly property color barFill: dark ? "#2a2a27" : "#f5f5f5"
+    readonly property color divider: dark ? "#494847" : "#d8d8d8"
+    readonly property color tile: dark ? "#201e1e" : "#ffffff"
+    readonly property color chosenFamily: dark ? "#383735" : "#e0e0e0"
+    readonly property color chosenFace: dark ? "#464646" : "#e0e0e0"
+    readonly property color field: dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3b3b37" : "#cfcfcf"
+    readonly property color capsule: dark ? "#3f3f3c" : "#e6e6e6"
     readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#a3a2a1" : "#4a4a4a"
-    readonly property color faint: dark ? "#6f6e6d" : "#8a8a8a"
+    readonly property color quiet: dark ? "#adacab" : "#545454"
+    readonly property color faint: dark ? "#7a7978" : "#959595"
 
     property string wanted: ""
     property bool searching: false
@@ -214,7 +214,7 @@ Window {
                     contentItem: Rectangle {
                         implicitWidth: 7
                         radius: 3.5
-                        color: panel.dark ? "#585756" : "#b0b0b0"
+                        color: panel.dark ? "#636261" : "#b9b9b9"
                         opacity: thumb.active ? 1 : 0.55
                     }
                 }
@@ -350,7 +350,7 @@ Window {
                     width: 20
                     height: 15
                     radius: 5
-                    color: panel.dark ? "#323232" : "#e4e4e4"
+                    color: panel.dark ? "#393939" : "#e7e7e7"
                     Accessible.role: Accessible.Button
                     Accessible.name: "Sizes"
                     Shape {

@@ -52,7 +52,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignBottom
             text: line.typedInto ? view.window.shown.main : view.otherText
-            color: line.typedInto ? "white" : "#9a9a9a"
+            color: line.typedInto ? "white" : "#a4a4a4"
             font.family: Theme.uiFont
             font.pixelSize: 30
             fontSizeMode: Text.HorizontalFit
@@ -79,7 +79,7 @@ Item {
                 id: sign
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.unitOf(line.unit)?.symbol ?? ""
-                color: "#777776"
+                color: "#828281"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 500
@@ -91,7 +91,7 @@ Item {
                 width: 11.5
                 height: 12.5
                 radius: 3
-                color: unitArea.pressed ? "#7a7a79" : "#5f5f5e"
+                color: unitArea.pressed ? "#858584" : "#6a6a69"
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -123,7 +123,7 @@ Item {
         y: 122
         width: parent.width - 43
         height: 1
-        color: "#3b3b3a"
+        color: "#434342"
     }
     // Swap Units: the typing moves to the other line, its number with it.
     Item {
@@ -142,7 +142,7 @@ Item {
             opacity: swapArea.pressed ? 0.6 : 1
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: "#f98b2b"
+                strokeColor: "#ff9300"
                 strokeWidth: 1.5
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap

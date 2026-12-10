@@ -185,7 +185,7 @@ Window {
             y: Look.titleBar
             width: parent.width
             height: 1
-            color: Look.dark ? "#313130" : "#dadada"
+            color: Look.dark ? "#383837" : "#dfdfdf"
         }
         TrafficLights {
             x: 13

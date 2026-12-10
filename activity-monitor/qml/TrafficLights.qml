@@ -37,7 +37,7 @@ Row {
             height: width
             radius: width / 2
             readonly property bool lit: !modelData.off && (lights.active || hover.hovered)
-            color: lit ? modelData.color : (Look.dark ? "#4b4b48" : "#d4d4d4")
+            color: lit ? modelData.color : (Look.dark ? "#555551" : "#d9d9d9")
             // Half a point inside the edge: a deeper shade while lit, black when not.
             border.width: 0.5
             border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Theme.dark ? 0.25 : 0.12)

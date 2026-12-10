@@ -7,6 +7,9 @@ import Ambrosia
 // front window's and the light colors are ours, not measured: that Mac
 // stays in Dark). Only the frame was looked at: the bars, the sidebar's
 // and the list's rows by their runs of color, the Format menu.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -88,72 +91,72 @@ QtObject {
     readonly property real formatTextX: 36.5
     readonly property real formatCheckX: 22
 
-    readonly property color sidebarFill: dark ? "#282624" : "#eeeeed"
-    readonly property color listFill: dark ? "#212020" : "#fbfbfb"
-    readonly property color listBar: dark ? "#292827" : "#f4f4f4"
-    readonly property color noteFill: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color noteBar: dark ? "#272726" : "#f6f6f6"
-    readonly property color hairline: dark ? "#313030" : "#e2e2e2"
-    readonly property color divider: dark ? "#333333" : "#dcdcdc"
-    readonly property color rule: dark ? "#3c3b3b" : "#e4e4e4"
+    readonly property color sidebarFill: dark ? "#2d2b28" : "#f0f0ef"
+    readonly property color listFill: dark ? "#242323" : "#fcfcfc"
+    readonly property color listBar: dark ? "#2e2d2c" : "#f5f5f5"
+    readonly property color noteFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color noteBar: dark ? "#2c2c2b" : "#f7f7f7"
+    readonly property color hairline: dark ? "#383737" : "#e6e6e6"
+    readonly property color divider: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color rule: dark ? "#454343" : "#e7e7e7"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#3c3a39" : "#ffffff"
+    readonly property color capsule: dark ? "#454241" : "#ffffff"
     readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
-    readonly property color glyph: dark ? "#dfdfdf" : "#4a4a4a"
-    readonly property color glyphInactive: dark ? "#6f6c6b" : "#b4b4b4"
-    readonly property color glyphOff: dark ? "#5a5958" : "#c6c6c6"
-    readonly property color title: dark ? "#e6e6e6" : "#262626"
-    readonly property color titleInactive: dark ? "#626160" : "#a8a8a8"
-    readonly property color subtitle: dark ? "#9b9a9a" : "#7e7e7e"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color titleInactive: dark ? "#6d6c6b" : "#b1b1b1"
+    readonly property color subtitle: dark ? "#a5a4a4" : "#898989"
 
     // Notes' own color: the insertion point, a ticked item, the chosen
     // folder's glyph, and the chosen note while the list has the keys.
     readonly property color tint: dark ? "#ffd60a" : "#e3ac00"
-    readonly property color chosenNote: dark ? "#8f7216" : "#fbdc6c"
-    readonly property color chosenNoteQuiet: dark ? "#464545" : "#dedede"
-    readonly property color chosenNoteInactive: dark ? "#3d3d3d" : "#e6e6e6"
+    readonly property color chosenNote: dark ? "#9c7d00" : "#fbdc6c"
+    readonly property color chosenNoteQuiet: dark ? "#504f4f" : "#e2e2e2"
+    readonly property color chosenNoteInactive: dark ? "#464646" : "#e9e9e9"
     readonly property color selection: dark ? "#66ffd60a" : "#80ffd60a"
-    readonly property color selectionInactive: dark ? "#3a3a3a" : "#dcdcdc"
+    readonly property color selectionInactive: dark ? "#424242" : "#e0e0e0"
     // In a note, opaque (the same over the note's ground): the selection
     // is colored twice over, by the TextEdit and under it
     // (kit/selection.h).
     readonly property color noteSelection: Qt.tint(noteFill, selection)
 
-    readonly property color sidebarHeadingInk: dark ? "#8a8685" : "#8a8a8a"
-    readonly property color sidebarHeadingInactive: dark ? "#5c5a58" : "#b0b0b0"
-    readonly property color sidebarText: dark ? "#dfdfdf" : "#262626"
-    readonly property color sidebarTextInactive: dark ? "#949392" : "#6a6a6a"
-    readonly property color sidebarCount: dark ? "#8a8685" : "#8a8a8a"
-    readonly property color sidebarCountInactive: dark ? "#5b5957" : "#b0b0b0"
-    readonly property color sidebarGlyphInactive: dark ? "#92908f" : "#9a9a9a"
-    readonly property color sidebarChosen: dark ? "#3f3b3a" : "#dedede"
-    readonly property color sidebarChosenInactive: dark ? "#363432" : "#e4e4e4"
+    readonly property color sidebarHeadingInk: dark ? "#959190" : "#959595"
+    readonly property color sidebarHeadingInactive: dark ? "#676563" : "#b9b9b9"
+    readonly property color sidebarText: dark ? "#e3e3e3" : "#2b2b2b"
+    readonly property color sidebarTextInactive: dark ? "#9f9e9c" : "#757575"
+    readonly property color sidebarCount: dark ? "#959190" : "#959595"
+    readonly property color sidebarCountInactive: dark ? "#666461" : "#b9b9b9"
+    readonly property color sidebarGlyphInactive: dark ? "#9d9b9a" : "#a4a4a4"
+    readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"
+    readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
-    readonly property color text: dark ? "#dddddd" : "#262626"
-    readonly property color note: dark ? "#989898" : "#7e7e7e"
-    readonly property color faint: dark ? "#6e6e6e" : "#a0a0a0"
-    readonly property color chevron: dark ? "#757575" : "#a0a0a0"
-    readonly property color noteText: dark ? "#d7d7d7" : "#1d1d1d"
-    readonly property color ring: dark ? "#7c7c7c" : "#a8a8a8"
-    readonly property color quoteBar: dark ? "#6e6e6e" : "#b8b8b8"
+    readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
+    readonly property color note: dark ? "#a2a2a2" : "#898989"
+    readonly property color faint: dark ? "#797979" : "#aaaaaa"
+    readonly property color chevron: dark ? "#808080" : "#aaaaaa"
+    readonly property color noteText: dark ? "#dcdcdc" : "#202020"
+    readonly property color ring: dark ? "#878787" : "#b1b1b1"
+    readonly property color quoteBar: dark ? "#797979" : "#c0c0c0"
 
     // A table (ours: a Mac's Notes can't be opened to measure). The room
     // round a cell's text is the Editor's (cellPad in editor.cpp).
     readonly property int cellPad: 7
     readonly property int tableRadius: 5
-    readonly property color tableLine: dark ? "#4a4a4a" : "#d2d2d2"
+    readonly property color tableLine: dark ? "#545454" : "#d8d8d8"
     readonly property color cellChosen: dark ? "#33ffd60a" : "#40ffd60a"
     readonly property int handle: 12
     readonly property int handleGap: 3
-    readonly property color handleFill: dark ? "#464646" : "#dcdcdc"
-    readonly property color handleDots: dark ? "#a6a6a6" : "#7e7e7e"
-    readonly property color handleDotsChosen: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color handleFill: dark ? "#505050" : "#e0e0e0"
+    readonly property color handleDots: dark ? "#afafaf" : "#898989"
+    readonly property color handleDotsChosen: dark ? "#1e1e1e" : "#ffffff"
 
-    readonly property color menuFill: dark ? "#2d2c2b" : "#f6f6f6"
+    readonly property color menuFill: dark ? "#333231" : "#f7f7f7"
     readonly property color menuRim: dark ? "#33ffffff" : "#26000000"
     readonly property color menuLit: dark ? "#1affffff" : "#12000000"
-    readonly property color sheetFill: dark ? "#2e2c2b" : "#f6f6f6"
+    readonly property color sheetFill: dark ? "#343231" : "#f7f7f7"
     readonly property color dim: dark ? "#66000000" : "#33000000"
-    readonly property color field: dark ? "#1f1e1d" : "#ffffff"
+    readonly property color field: dark ? "#222120" : "#ffffff"
 }

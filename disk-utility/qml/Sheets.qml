@@ -469,7 +469,7 @@ Rectangle {
                 width: card.width - x - 19
                 height: 6
                 radius: 3
-                color: Look.dark ? "#4a4847" : "#dcdcdc"
+                color: Look.dark ? "#545250" : "#e0e0e0"
                 clip: true
                 Rectangle {
                     id: runner

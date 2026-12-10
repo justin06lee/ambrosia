@@ -146,6 +146,9 @@ export const size = {
  * same numbers in settings/qml/Look.qml). The Qt widget style (style/) draws
  * every other app's buttons, boxes and menus from these. They are the Mac's
  * own sizes, so like the window controls they needn't sit on the 2px grid.
+ * Its colors (controlColor, the window controls) were read off pictures of
+ * the Mac's screen, which hold its display's own values, and are given here
+ * as sRGB (ColorSync's conversion: docs/measuring.md).
  */
 export const controls = {
   /** A push button: its height, corner, and the room either side of its title. */
@@ -186,27 +189,27 @@ export const controls = {
 /** The control colors the palette has no role for. */
 export const controlColor = {
   /** A button's face, and pressed. */
-  face: { light: "oklch(0.18 0.006 85 / 0.106)", dark: white(0.075) },
-  facePressed: { light: "oklch(0.18 0.006 85 / 0.17)", dark: white(0.15) },
+  face: { light: "oklch(0.18 0.006 85 / 0.094)", dark: white(0.093) },
+  facePressed: { light: "oklch(0.18 0.006 85 / 0.149)", dark: white(0.172) },
   /** An empty checkbox, a slider's or progress bar's track. */
-  track: { light: "oklch(0.18 0.006 85 / 0.125)", dark: white(0.2) },
+  track: { light: "oklch(0.18 0.006 85 / 0.106)", dark: white(0.23) },
   /** A text field and its hairline. */
-  field: { light: "oklch(1 0 0)", dark: white(0.1) },
-  fieldBorder: { light: "oklch(0.18 0.006 85 / 0.16)", dark: white(0.14) },
+  field: { light: "oklch(1 0 0)", dark: white(0.118) },
+  fieldBorder: { light: "oklch(0.18 0.006 85 / 0.14)", dark: white(0.162) },
   /** A slider's knob. */
-  knob: { light: "oklch(1 0 0)", dark: "oklch(0.92 0 0)" },
+  knob: { light: "oklch(1 0 0)", dark: "oklch(0.928 0 0)" },
   /** A menu, its rim and its rules; a tooltip takes the same. */
-  menu: { light: "oklch(0.96 0 0)", dark: "oklch(0.265 0.004 85)" },
-  menuRim: { light: "oklch(0.86 0 0)", dark: "oklch(0.42 0.004 85)" },
-  menuRule: { light: "oklch(0.885 0 0)", dark: "oklch(0.36 0.004 85)" },
+  menu: { light: "oklch(0.967 0 0)", dark: "oklch(0.285 0.006 91.6)" },
+  menuRim: { light: "oklch(0.879 0 0)", dark: "oklch(0.457 0.003 84.6)" },
+  menuRule: { light: "oklch(0.901 0 0)", dark: "oklch(0.394 0.005 91.5)" },
   /** A scroll bar's thumb, at rest and under the pointer. */
   scroller: { light: "oklch(0.18 0.006 85 / 0.35)", dark: white(0.35) },
   scrollerHover: { light: "oklch(0.18 0.006 85 / 0.55)", dark: white(0.55) },
   /** A box's fill, over the window. */
-  box: { light: "oklch(0.18 0.006 85 / 0.035)", dark: white(0.04) },
+  box: { light: "oklch(0.18 0.006 85 / 0.03)", dark: white(0.052) },
   /** A chosen row where the keyboard isn't: in a list without the focus, or
    *  a window behind (Files' selectionInactive). */
-  rowUnfocused: { light: "oklch(0.893 0 0)", dark: "oklch(0.39 0.008 100)" },
+  rowUnfocused: { light: "oklch(0.907 0 0)", dark: "oklch(0.426 0.011 100.2)" },
 } as const;
 
 // Color ----------------------------------------------------------------------
@@ -312,21 +315,21 @@ export const accent = {
 };
 
 /** Close, minimize and zoom: macOS 26's own, measured in both modes (Terminal,
- *  2026-10-28), which are the same. Inactive windows show them in
+ *  2026-10-28), which are the same, as sRGB. Inactive windows show them in
  *  `fill.primary` on the window. */
 export const windowControls: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.678 0.166 23.4)", dark: "oklch(0.678 0.166 23.4)" },
-  minimize: { light: "oklch(0.851 0.152 91.8)", dark: "oklch(0.851 0.152 91.8)" },
-  zoom: { light: "oklch(0.74 0.159 144)", dark: "oklch(0.74 0.159 144)" },
+  close: { light: "oklch(0.7 0.166 22.7)", dark: "oklch(0.7 0.166 22.7)" },
+  minimize: { light: "oklch(0.866 0.168 94.2)", dark: "oklch(0.866 0.168 94.2)" },
+  zoom: { light: "oklch(0.764 0.169 143.5)", dark: "oklch(0.764 0.169 143.5)" },
 };
 
 /** The half point just inside each lit light's edge: a deeper shade of its
  *  own colour, measured at 2x (System Settings light, Terminal dark). Inactive
  *  lights keep a ring of black. */
 export const windowControlRims: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.612 0.211 27.1)", dark: "oklch(0.588 0.21 27.5)" },
-  minimize: { light: "oklch(0.813 0.165 88)", dark: "oklch(0.786 0.16 87.2)" },
-  zoom: { light: "oklch(0.671 0.195 143.2)", dark: "oklch(0.644 0.193 143.1)" },
+  close: { light: "oklch(0.627 0.222 26.7)", dark: "oklch(0.603 0.224 27.4)" },
+  minimize: { light: "oklch(0.833 0.17 89.4)", dark: "oklch(0.809 0.165 88.5)" },
+  zoom: { light: "oklch(0.694 0.22 142.7)", dark: "oklch(0.669 0.221 142.5)" },
 };
 
 /** The glyphs all three lights show while the pointer is over them, fitted to

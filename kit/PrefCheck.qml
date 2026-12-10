@@ -53,7 +53,7 @@ Item {
             visible: control.checked
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: control.front ? Theme.accent.fg : control.dark ? "#dddddd" : "#ffffff"
+                strokeColor: control.front ? Theme.accent.fg : control.dark ? "#e1e1e1" : "#ffffff"
                 strokeWidth: 1.9
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap

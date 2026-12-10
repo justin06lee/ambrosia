@@ -28,7 +28,7 @@ Rectangle {
     }
 
     width: 220
-    color: "#282624"
+    color: "#2d2b28"
 
     ListView {
         id: list
@@ -63,7 +63,7 @@ Rectangle {
                 height: 14
                 verticalAlignment: Text.AlignVCenter
                 text: row.modelData.heading ?? ""
-                color: "#757372"
+                color: "#807e7d"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 700
@@ -75,7 +75,7 @@ Rectangle {
                 width: parent.width
                 // One of the screen's dots.
                 height: 1 / Screen.devicePixelRatio
-                color: "#474544"
+                color: "#514f4d"
             }
 
             Rectangle {
@@ -88,7 +88,7 @@ Rectangle {
                 topRightRadius: row.joinedAbove ? 0 : 8
                 bottomLeftRadius: row.joinedBelow ? 0 : 8
                 bottomRightRadius: row.joinedBelow ? 0 : 8
-                color: sidebar.window.looksActive ? "#464544" : "#3d3d3d"
+                color: sidebar.window.looksActive ? "#504f4d" : "#464646"
             }
             Text {
                 visible: !row.heading
@@ -99,7 +99,7 @@ Rectangle {
                 // A sum that was converted: what it came to with its
                 // unit, over the same in the other.
                 text: row.heading ? "" : sidebar.written(row.modelData.entry.unit ? Calc.format(row.modelData.entry.value, 3) + " " + row.modelData.entry.unit : row.modelData.entry.asked)
-                color: "#9e9d9d"
+                color: "#a8a7a7"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 renderType: Text.NativeRendering
@@ -113,7 +113,7 @@ Rectangle {
                 text: row.heading ? "" : sidebar.written(row.modelData.entry.unit
                     ? (row.modelData.entry.money ? Calc.money(row.modelData.entry.other) : Calc.format(row.modelData.entry.other, 3)) + " " + row.modelData.entry.otherUnit
                     : Calc.format(row.modelData.entry.value, 3))
-                color: "#e9e9e9"
+                color: "#ececec"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
@@ -164,7 +164,7 @@ Rectangle {
             height: 30
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: "#9f9e9d"
+                strokeColor: "#a9a8a7"
                 strokeWidth: 2
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
@@ -176,7 +176,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 41
             text: "No History"
-            color: "#9f9e9d"
+            color: "#a9a8a7"
             font.family: Theme.uiFont
             font.pixelSize: 17
             font.weight: 600

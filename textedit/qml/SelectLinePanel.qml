@@ -29,7 +29,7 @@ Window {
     maximumWidth: 253
     minimumHeight: 62
     maximumHeight: 62
-    color: dark ? "#1c1c1c" : "#ececec"
+    color: dark ? "#1e1e1e" : "#efefef"
 
     function select() {
         if (panel.doc.selectLine(input.text))
@@ -57,9 +57,9 @@ Window {
         width: 140.5
         height: 24
         radius: 6
-        color: panel.dark ? "#171717" : "#ffffff"
+        color: panel.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: panel.dark ? "#2e2e2e" : "#c8c8c8"
+        border.color: panel.dark ? "#343434" : "#cfcfcf"
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3
@@ -79,7 +79,7 @@ Window {
             focus: true
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: panel.dark ? "#dcdcdc" : "#262626"
+            color: panel.dark ? "#e0e0e0" : "#2b2b2b"
             selectionColor: Theme.accent.bg
             selectedTextColor: Theme.accent.fg
             selectByMouse: true

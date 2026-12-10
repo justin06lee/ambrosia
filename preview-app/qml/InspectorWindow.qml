@@ -126,7 +126,7 @@ Window {
                         width: Look.lightSize
                         height: width
                         radius: width / 2
-                        color: lit ? Theme.windowControls.close : (Look.dark ? "#4b4b48" : "#d4d4d4")
+                        color: lit ? Theme.windowControls.close : (Look.dark ? "#555551" : "#d9d9d9")
                         border.width: 0.5
                         border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, Theme.dark ? 0.25 : 0.12)
                         TapHandler { enabled: parent.index === 0; onTapped: panel.close() }
@@ -243,7 +243,7 @@ Window {
                             width: Math.max(52, name.implicitWidth + 20)
                             height: 18
                             radius: 5
-                            color: panel.group === index ? (Look.dark ? "#636261" : "#ffffff") : "transparent"
+                            color: panel.group === index ? (Look.dark ? "#6e6d6c" : "#ffffff") : "transparent"
                             Words {
                                 id: name
                                 anchors.centerIn: parent

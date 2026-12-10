@@ -6,6 +6,9 @@ import Ambrosia
 // each tab, a selected row, the inspector and the quit alert, with the
 // window behind others, in Dark: the grays there are an inactive window's).
 // The light colors are not measured: that Mac stays in Dark.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -58,39 +61,39 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#282827" : "#f6f6f6"
-    readonly property color ground: dark ? "#212020" : "#ffffff"
-    readonly property color band: dark ? "#2b2a2a" : "#f4f5f5"
-    readonly property color headerRule: dark ? "#414140" : "#dcdcdc"
-    readonly property color columnRule: dark ? "#494948" : "#d6d6d6"
+    readonly property color toolbarFill: dark ? "#2d2d2c" : "#f7f7f7"
+    readonly property color ground: dark ? "#242323" : "#ffffff"
+    readonly property color band: dark ? "#313030" : "#f5f6f6"
+    readonly property color headerRule: dark ? "#4a4a49" : "#e0e0e0"
+    readonly property color columnRule: dark ? "#535352" : "#dbdbdb"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#3b3b3a" : "#ffffff"
+    readonly property color capsule: dark ? "#434342" : "#ffffff"
     readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#555453" : "#e2e2e2"
-    readonly property color tabChosen: dark ? "#4f4f4e" : "#e9e9e9"
+    readonly property color capsuleDivider: dark ? "#605f5d" : "#e6e6e6"
+    readonly property color tabChosen: dark ? "#595958" : "#ececec"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#dfdfdf" : "#4a4a4a"
-    readonly property color glyphInactive: dark ? "#6e6e6d" : "#b4b4b4"
-    readonly property color glyphOff: dark ? "#5c5c5b" : "#c6c6c6"
-    readonly property color title: dark ? "#e6e6e6" : "#262626"
-    readonly property color titleInactive: dark ? "#5f5f5d" : "#a8a8a8"
-    readonly property color subtitle: dark ? "#9a9a98" : "#7e7e7e"
-    readonly property color headText: dark ? "#ffffff" : "#262626"
-    readonly property color sortArrow: dark ? "#7a7a79" : "#8c8c8c"
-    readonly property color text: dark ? "#dddddd" : "#262626"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#797978" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#676766" : "#cdcdcd"
+    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
+    readonly property color subtitle: dark ? "#a4a4a2" : "#898989"
+    readonly property color headText: dark ? "#ffffff" : "#2b2b2b"
+    readonly property color sortArrow: dark ? "#858584" : "#979797"
+    readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
     // The chosen row behind other windows; in front it is the accent.
-    readonly property color chosenInactive: dark ? "#3d3d3d" : "#dcdcdc"
-    readonly property color boxFill: dark ? "#2a2929" : "#f6f6f6"
-    readonly property color boxRule: dark ? "#9c9c9c" : "#b9b9b9"
-    readonly property color statText: dark ? "#dfdede" : "#262626"
-    readonly property color graphTitle: dark ? "#9f9f9f" : "#6e6e6e"
-    readonly property color red: dark ? "#f74342" : "#ff3b30"
-    readonly property color blue: dark ? "#4acbfa" : "#2aa7e8"
-    readonly property color green: dark ? "#3ec95a" : "#34c759"
+    readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
+    readonly property color boxFill: dark ? "#302e2e" : "#f7f7f7"
+    readonly property color boxRule: dark ? "#a6a6a6" : "#c1c1c1"
+    readonly property color statText: dark ? "#e3e2e2" : "#2b2b2b"
+    readonly property color graphTitle: dark ? "#a9a9a9" : "#797979"
+    readonly property color red: dark ? "#ff4245" : "#ff3b30"
+    readonly property color blue: dark ? "#3cd3fe" : "#2aa7e8"
+    readonly property color green: dark ? "#2fd157" : "#34c759"
     readonly property color yellow: dark ? "#ffd60a" : "#f5c400"
-    readonly property color menu: dark ? "#2b2a29" : "#f4f4f4"
+    readonly property color menu: dark ? "#31302e" : "#f5f5f5"
     readonly property color menuRim: dark ? "#3affffff" : "#22000000"
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
@@ -102,14 +105,14 @@ QtObject {
     readonly property int inspectorHeight: 338
     readonly property int inspectorRadius: 16
     readonly property int titleBar: 32
-    readonly property color inspectorBar: dark ? "#292828" : "#f6f6f6"
-    readonly property color inspectorGround: dark ? "#222120" : "#ececec"
-    readonly property color inspectorBox: dark ? "#292827" : "#e6e6e6"
-    readonly property color inspectorBoxRim: dark ? "#434241" : "#d2d2d2"
-    readonly property color segments: dark ? "#323130" : "#dedede"
-    readonly property color segmentChosen: dark ? "#41403f" : "#ffffff"
+    readonly property color inspectorBar: dark ? "#2e2d2d" : "#f7f7f7"
+    readonly property color inspectorGround: dark ? "#262423" : "#efefef"
+    readonly property color inspectorBox: dark ? "#2e2d2c" : "#e9e9e9"
+    readonly property color inspectorBoxRim: dark ? "#4c4b4a" : "#d8d8d8"
+    readonly property color segments: dark ? "#393837" : "#e2e2e2"
+    readonly property color segmentChosen: dark ? "#4a4948" : "#ffffff"
     readonly property color link: dark ? "#419cff" : "#0068d9"
-    readonly property color well: dark ? "#1a1a19" : "#ffffff"
+    readonly property color well: dark ? "#1c1c1a" : "#ffffff"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;

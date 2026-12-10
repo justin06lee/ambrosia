@@ -7,6 +7,9 @@ import Ambrosia
 // sheets and the Info window, with the window behind others, in Dark: the
 // grays there are an inactive window's; the front window's are Font Book's,
 // which were). The light colors are not measured: that Mac stays in Dark.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -104,38 +107,38 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#282727" : "#f6f6f6"
-    readonly property color sidebarFill: dark ? "#292624" : "#f0f0f0"
-    readonly property color ground: dark ? "#21201f" : "#ffffff"
-    readonly property color hairline: dark ? "#31302f" : "#e2e2e2"
-    readonly property color rule: dark ? "#3c3b3a" : "#dedede"
+    readonly property color toolbarFill: dark ? "#2d2c2c" : "#f7f7f7"
+    readonly property color sidebarFill: dark ? "#2f2b28" : "#f2f2f2"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color hairline: dark ? "#383735" : "#e6e6e6"
+    readonly property color rule: dark ? "#454342" : "#e2e2e2"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#3c3a3a" : "#ffffff"
+    readonly property color capsule: dark ? "#454242" : "#ffffff"
     readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#dfdfdf" : "#4a4a4a"
-    readonly property color glyphInactive: dark ? "#6f6d6d" : "#b4b4b4"
-    readonly property color glyphOff: dark ? "#5a5958" : "#c6c6c6"
-    readonly property color glyphOffInactive: dark ? "#4b4a4a" : "#d4d4d4"
-    readonly property color toolLabel: dark ? "#b4b3b3" : "#6a6a6a"
-    readonly property color toolLabelInactive: dark ? "#5e5d5d" : "#b0b0b0"
-    readonly property color toolLabelOff: dark ? "#6a6969" : "#bcbcbc"
-    readonly property color toolLabelOffInactive: dark ? "#464646" : "#d0d0d0"
-    readonly property color title: dark ? "#e6e6e6" : "#262626"
-    readonly property color titleInactive: dark ? "#5e5d5d" : "#a8a8a8"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#7a7878" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color glyphOffInactive: dark ? "#555454" : "#d9d9d9"
+    readonly property color toolLabel: dark ? "#bcbbbb" : "#757575"
+    readonly property color toolLabelInactive: dark ? "#696868" : "#b9b9b9"
+    readonly property color toolLabelOff: dark ? "#757474" : "#c4c4c4"
+    readonly property color toolLabelOffInactive: dark ? "#505050" : "#d6d6d6"
+    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color titleInactive: dark ? "#696868" : "#b1b1b1"
     // What a page says.
-    readonly property color text: dark ? "#dfdede" : "#262626"
-    readonly property color note: dark ? "#9b9a9a" : "#7e7e7e"
-    readonly property color faint: dark ? "#666666" : "#a0a0a0"
-    readonly property color boxRim: dark ? "#9b9a9a" : "#a8a8a8"
-    readonly property color tableFill: dark ? "#2a2928" : "#f6f6f6"
-    readonly property color tableRim: dark ? "#757575" : "#c4c4c4"
+    readonly property color text: dark ? "#e3e2e2" : "#2b2b2b"
+    readonly property color note: dark ? "#a5a4a4" : "#898989"
+    readonly property color faint: dark ? "#717171" : "#aaaaaa"
+    readonly property color boxRim: dark ? "#a5a4a4" : "#b1b1b1"
+    readonly property color tableFill: dark ? "#302e2d" : "#f7f7f7"
+    readonly property color tableRim: dark ? "#808080" : "#cbcbcb"
     // The bar: a part is drawn in its color at half strength inside a line
     // of the color itself; room not in use is the table's fill.
     readonly property var partColors: dark
-        ? ({ blue: "#33a2f1", red: "#f73d33", orange: "#f98d2b", yellow: "#f7cd2e", green: "#3ec95a", purple: "#b65ce6", pink: "#f0508a", teal: "#45c2c9", other: "#a9a9a9" })
+        ? ({ blue: "#19adf8", red: "#ff3a30", orange: "#ff9500", yellow: "#fbd300", green: "#2fd157", purple: "#c163f0", pink: "#f85396", teal: "#39cbd1", other: "#b2b2b2" })
         : ({ blue: "#1a84e8", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#9a9a9a" })
     function partLine(name) {
         return name === "free" ? tableRim : partColors[name] ?? partColors.other;
@@ -148,25 +151,25 @@ QtObject {
         return Qt.rgba((line.r + under.r) / 2, (line.g + under.g) / 2, (line.b + under.b) / 2, 1);
     }
 
-    readonly property color sidebarHeading: dark ? "#8a8685" : "#8a8a8a"
-    readonly property color sidebarHeadingInactive: dark ? "#5b5856" : "#b0b0b0"
-    readonly property color sidebarText: dark ? "#dfdfdf" : "#262626"
-    readonly property color sidebarTextInactive: dark ? "#b7b4b2" : "#6a6a6a"
-    readonly property color sidebarDim: dark ? "#6e6a69" : "#a8a8a8"
-    readonly property color sidebarDimInactive: dark ? "#55514f" : "#c0c0c0"
-    readonly property color sidebarGlyph: dark ? "#b9b6b5" : "#6a6a6a"
-    readonly property color sidebarGlyphInactive: dark ? "#989694" : "#9a9a9a"
-    readonly property color sidebarChosen: dark ? "#3f3b3a" : "#dedede"
-    readonly property color sidebarChosenInactive: dark ? "#373432" : "#e4e4e4"
+    readonly property color sidebarHeading: dark ? "#959190" : "#959595"
+    readonly property color sidebarHeadingInactive: dark ? "#666360" : "#b9b9b9"
+    readonly property color sidebarText: dark ? "#e3e3e3" : "#2b2b2b"
+    readonly property color sidebarTextInactive: dark ? "#bfbcba" : "#757575"
+    readonly property color sidebarDim: dark ? "#7a7574" : "#b1b1b1"
+    readonly property color sidebarDimInactive: dark ? "#605b59" : "#c7c7c7"
+    readonly property color sidebarGlyph: dark ? "#c1bebd" : "#757575"
+    readonly property color sidebarGlyphInactive: dark ? "#a2a09e" : "#a4a4a4"
+    readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"
+    readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
 
-    readonly property color sheetFill: dark ? "#2e2c2b" : "#f6f6f6"
+    readonly property color sheetFill: dark ? "#343231" : "#f7f7f7"
     readonly property color sheetRim: dark ? "#33ffffff" : "#26000000"
     readonly property color dim: dark ? "#66000000" : "#33000000"
-    readonly property color field: dark ? "#1f1e1d" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3d3b3a" : "#d0d0d0"
-    readonly property color logFill: dark ? "#1f1e1d" : "#ffffff"
+    readonly property color field: dark ? "#222120" : "#ffffff"
+    readonly property color fieldRim: dark ? "#464342" : "#d6d6d6"
+    readonly property color logFill: dark ? "#222120" : "#ffffff"
 
-    readonly property color infoBar: dark ? "#2c2a29" : "#f6f6f6"
-    readonly property color infoGround: dark ? "#242322" : "#ffffff"
-    readonly property color infoBand: dark ? "#2e2d2c" : "#f4f5f5"
+    readonly property color infoBar: dark ? "#32302e" : "#f7f7f7"
+    readonly property color infoGround: dark ? "#282726" : "#ffffff"
+    readonly property color infoBand: dark ? "#343332" : "#f5f6f6"
 }

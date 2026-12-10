@@ -35,15 +35,15 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#22201f" : "#ececec"
-    readonly property color raised: dark ? "#323030" : "#dcdcdc"
-    readonly property color chosenFill: dark ? "#363433" : "#d6d6d6"
-    readonly property color field: dark ? "#181717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#2b2928" : "#c8c8c8"
-    readonly property color rule: dark ? "#3d3b3a" : "#d0d0d0"
-    readonly property color cellRim: dark ? "#595756" : "#bdbdbd"
+    readonly property color ground: dark ? "#262322" : "#efefef"
+    readonly property color raised: dark ? "#393737" : "#e0e0e0"
+    readonly property color chosenFill: dark ? "#3e3b3a" : "#dbdbdb"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#312e2d" : "#cfcfcf"
+    readonly property color rule: dark ? "#464342" : "#d6d6d6"
+    readonly property color cellRim: dark ? "#646261" : "#c5c5c5"
     readonly property color ink: colors.label.primary
-    readonly property color faint: dark ? "#9b9a9a" : "#6e6e6e"
+    readonly property color faint: dark ? "#a5a4a4" : "#797979"
 
     // What is kept from one time to the next, for every app: the way, the
     // kind of sliders, the list, and the colors kept.
@@ -441,7 +441,7 @@ Window {
                         anchors.centerIn: parent
                         width: 21
                         height: 20
-                        Rectangle { x: 6; y: 6; width: 15; height: 14; radius: 2.5; color: panel.dark ? "#4a4948" : "#8d8d8d"; border.width: 1; border.color: "white" }
+                        Rectangle { x: 6; y: 6; width: 15; height: 14; radius: 2.5; color: panel.dark ? "#545352" : "#989898"; border.width: 1; border.color: "white" }
                         Rectangle {
                             width: 15
                             height: 14
@@ -479,7 +479,7 @@ Window {
                                 }
                             }
                         }
-                        Rectangle { y: 13; width: 20; height: 7; radius: 1.5; color: panel.dark ? "#e4e4e4" : "#f6f6f6"; border.width: 0.5; border.color: "#b0b0b0" }
+                        Rectangle { y: 13; width: 20; height: 7; radius: 1.5; color: panel.dark ? "#e7e7e7" : "#f7f7f7"; border.width: 0.5; border.color: "#b0b0b0" }
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -704,7 +704,7 @@ Window {
                 width: 226
                 height: 24
                 radius: 12
-                color: panel.dark ? "#1b1b1a" : "#ffffff"
+                color: panel.dark ? "#1d1d1c" : "#ffffff"
                 border.width: 1
                 border.color: panel.fieldRim
                 Shape {
@@ -753,9 +753,9 @@ Window {
                 width: 226
                 height: 148
                 radius: 6
-                color: panel.dark ? "#252322" : "#f7f7f7"
+                color: panel.dark ? "#2a2726" : "#f8f8f8"
                 border.width: 1
-                border.color: panel.dark ? "#383635" : "#d4d4d4"
+                border.color: panel.dark ? "#403e3c" : "#d9d9d9"
 
                 ListView {
                     id: names

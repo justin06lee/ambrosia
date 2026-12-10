@@ -34,13 +34,13 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Print panel's colors (the Mac's with the warmth of what showed
     // through taken out; the light ones are ours).
-    readonly property color ground: dark ? "#262524" : "#ececec"
-    readonly property color rule: dark ? "#3f3e3c" : "#d6d6d6"
-    readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#363433" : "#c8c8c8"
-    readonly property color push: dark ? "#363533" : "#ffffff"
+    readonly property color ground: dark ? "#2b2a28" : "#efefef"
+    readonly property color rule: dark ? "#484744" : "#dbdbdb"
+    readonly property color field: dark ? "#1a1a19" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3e3b3a" : "#cfcfcf"
+    readonly property color push: dark ? "#3e3d3a" : "#ffffff"
     readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#9d9b9a" : "#6a6a6a"
+    readonly property color quiet: dark ? "#a7a5a4" : "#757575"
 
     // Where this app last saved (one file for every app, a part each).
     Settings {

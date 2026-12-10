@@ -320,10 +320,10 @@ bool is(const QTextCharFormat &format)
     return format.isAnchor() && !format.anchorHref().isEmpty();
 }
 
-// A Mac's linkColor as its TextEdit shows it (Dark as captured).
+// A Mac's linkColor (its sRGB values in both).
 QColor color(bool dark)
 {
-    return dark ? QColor(0x46, 0x91, 0xf8) : QColor(0x00, 0x68, 0xda);
+    return dark ? QColor(0x42, 0x9c, 0xff) : QColor(0x00, 0x68, 0xda);
 }
 
 // A link's characters as they are without it.

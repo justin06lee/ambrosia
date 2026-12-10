@@ -61,7 +61,7 @@ Rectangle {
         width: 260
         height: column.height + 32
         radius: 20
-        color: Theme.dark ? "#2e2e2b" : "#f6f6f6"
+        color: Theme.dark ? "#343431" : "#f7f7f7"
         border.width: 0.5
         border.color: Theme.dark ? "#33ffffff" : "#26000000"
         layer.enabled: true

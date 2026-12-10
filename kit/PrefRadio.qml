@@ -40,7 +40,7 @@ Item {
             width: 6
             height: 6
             radius: 3
-            color: control.front ? Theme.accent.fg : control.dark ? "#e2e2e2" : "#ffffff"
+            color: control.front ? Theme.accent.fg : control.dark ? "#e6e6e6" : "#ffffff"
         }
     }
     Text {

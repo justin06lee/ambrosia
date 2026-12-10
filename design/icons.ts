@@ -267,19 +267,20 @@ export const places: { names: string[]; glyph?: Glyph }[] = [
 
 /** A folder given a color (Dolphin's shortcut menu offers a row of them), as
  *  "folder-<name>": the folder with its blues moved to that hue. Files' tag
- *  colors where it has the color (files/src/main.cpp), a Mac's for the rest. */
+ *  colors where it has the color (files/src/main.cpp), a Mac's for the rest
+ *  (read off its screen and taken to sRGB). */
 export const folderTints: Record<string, string> = {
-  red: "#e6524c",
-  orange: "#ec9647",
-  yellow: "#f0c43c",
-  green: "#66c966",
-  cyan: "#4cc3d6",
-  blue: "#4089f2",
-  violet: "#c043dc",
-  magenta: "#e8589c",
-  brown: "#a98a66",
-  grey: "#98989d",
-  black: "#55555a",
+  red: "#ef5651",
+  orange: "#f39e41",
+  yellow: "#f5ca1b",
+  green: "#68d166",
+  cyan: "#43ccdd",
+  blue: "#3a94fa",
+  violet: "#cb45e7",
+  magenta: "#f15da8",
+  brown: "#b4946d",
+  grey: "#a2a2a7",
+  black: "#606065",
 };
 
 /** The Trash as the Dock draws it (shell/trash-*.svg), under the names a

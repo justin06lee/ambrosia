@@ -47,7 +47,7 @@ Rectangle {
         width: 260
         height: column.height + 36
         radius: 20
-        color: Theme.dark ? "#2e2e2b" : "#f6f6f6"
+        color: Theme.dark ? "#343431" : "#f7f7f7"
         border.width: 0.5
         border.color: Theme.dark ? "#33ffffff" : "#26000000"
         layer.enabled: true
@@ -80,9 +80,9 @@ Rectangle {
                     width: 64
                     height: 22
                     radius: 5
-                    color: Theme.dark ? "#1a1919" : "#ffffff"
+                    color: Theme.dark ? "#1c1a1a" : "#ffffff"
                     border.width: entry.activeFocus ? 3 : 0.5
-                    border.color: entry.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#3a3937" : "#c8c8c8")
+                    border.color: entry.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#42413f" : "#cfcfcf")
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Page"
                     TextInput {

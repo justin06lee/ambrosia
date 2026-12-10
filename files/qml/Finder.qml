@@ -5,6 +5,9 @@ import Ambrosia
 // Finder's measurements, taken from this Mac's Finder (macOS 26) at 2x and
 // given in points, and the window colors Files paints, measured the same
 // way. Text, accent and window-control colors come from the theme.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -188,68 +191,68 @@ QtObject {
     // their fill and rim the same in light and dark; Get Info's tokens.
     readonly property int tagDot: 10
     readonly property int tagStep: 5
-    readonly property var tagFill: ({ red: "#ef716c", orange: "#f3a969", yellow: "#f7d35f", green: "#85d384",
-                                      blue: "#62a2f9", purple: "#ce64e7", gray: "#b1b1b5" })
-    readonly property var tagRim: ({ red: "#e6524c", orange: "#ec9647", yellow: "#f0c43c", green: "#66c966",
-                                     blue: "#4089f2", purple: "#c043dc", gray: "#98989d" })
+    readonly property var tagFill: ({ red: "#f77874", orange: "#f9b16b", yellow: "#fbd857", green: "#8ada88",
+                                      blue: "#64acff", purple: "#d86bf0", gray: "#bababe" })
+    readonly property var tagRim: ({ red: "#ef5651", orange: "#f39e41", yellow: "#f5ca1b", green: "#68d166",
+                                     blue: "#3a94fa", purple: "#cb45e7", gray: "#a2a2a7" })
     // A token is its tag's color, darker in dark and lighter in light; a tag
     // without a color is grey.
     function tagToken(name) {
         const rim = tagRim[name];
         if (!rim)
-            return dark ? "#4a4a46" : "#e0e0e0";
+            return dark ? "#54544f" : "#e4e4e4";
         const c = Qt.color(rim);
         return dark ? Qt.rgba(c.r * 0.9, c.g * 0.9, c.b * 0.9, 1)
                     : Qt.rgba(c.r + 0.35 * (1 - c.r), c.g + 0.35 * (1 - c.g), c.b + 0.35 * (1 - c.b), 1);
     }
     function tagTokenText(name) {
-        return !tagRim[name] ? Theme.color.label.primary : dark ? "#ffffff" : "#1a1a1a";
+        return !tagRim[name] ? Theme.color.label.primary : dark ? "#ffffff" : "#1c1c1c";
     }
 
     // Window colors, light and dark
-    readonly property color content: dark ? "#282824" : "#ffffff"
-    readonly property color sidebar: dark ? "#191915" : "#f8f8f8"
+    readonly property color content: dark ? "#2d2d28" : "#ffffff"
+    readonly property color sidebar: dark ? "#1a1a15" : "#f9f9f9"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through. Set by eye: nothing
     // here could be measured from a Mac.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.8 : 0.82)
     readonly property color sidebarRim: dark ? "#1affffff" : "#ffffff"
-    readonly property color stripe: dark ? "#32322e" : "#f4f5f5"
-    readonly property color separator: dark ? "#454541" : "#dddddd"
-    readonly property color capsule: dark ? "#1d1d19" : "#f9f9f9"
+    readonly property color stripe: dark ? "#393934" : "#f5f6f6"
+    readonly property color separator: dark ? "#4f4f4a" : "#e1e1e1"
+    readonly property color capsule: dark ? "#20201a" : "#fafafa"
     readonly property color capsuleRim: dark ? "#1fffffff" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#3a3a36" : "#e0e0e0"
-    readonly property color lightInactive: dark ? "#4a4a46" : "#dcdcdc"
-    readonly property color selectionInactive: dark ? "#46463f" : "#dcdcdc"
-    readonly property color gallerySelected: dark ? "#5b5b58" : "#bdbdbd"
-    readonly property color previewPaneFill: dark ? "#181815" : "#f8f8f8"
-    readonly property color previewLink: dark ? "#5a9af7" : "#2a66d3" // Show More
-    readonly property color previewPaneRule: dark ? "#232323" : "#e6e6e6"
-    readonly property color lookFill: dark ? "#080808" : "#d5d5d5"
-    readonly property color lookRim: dark ? "#2a2a2a" : "#f0f0f0"
-    readonly property color lookControl: dark ? "#818181" : "#595959"
-    readonly property color lookButton: dark ? "#232323" : "#c2c2c2"
-    readonly property color lookButtonText: dark ? "#e9e9e9" : "#3b3b3b"
-    readonly property color lookPage: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color infoRule: dark ? "#3c3d39" : "#e6e6e6"
-    readonly property color infoPage: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color progressTrack: dark ? "#45453f" : "#e4e4e4"
-    readonly property color progressStopFill: dark ? "#8a8a86" : "#a9a9a9"
+    readonly property color segmentSelected: dark ? "#42423d" : "#e4e4e4"
+    readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
+    readonly property color selectionInactive: dark ? "#505047" : "#e0e0e0"
+    readonly property color gallerySelected: dark ? "#666662" : "#c5c5c5"
+    readonly property color previewPaneFill: dark ? "#191915" : "#f9f9f9"
+    readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
+    readonly property color previewPaneRule: dark ? "#272727" : "#e9e9e9"
+    readonly property color lookFill: dark ? "#060606" : "#dadada"
+    readonly property color lookRim: dark ? "#303030" : "#f2f2f2"
+    readonly property color lookControl: dark ? "#8c8c8c" : "#646464"
+    readonly property color lookButton: dark ? "#272727" : "#c9c9c9"
+    readonly property color lookButtonText: dark ? "#ececec" : "#434343"
+    readonly property color lookPage: dark ? "#212121" : "#ffffff"
+    readonly property color infoRule: dark ? "#444641" : "#e9e9e9"
+    readonly property color infoPage: dark ? "#212121" : "#ffffff"
+    readonly property color progressTrack: dark ? "#4f4f47" : "#e7e7e7"
+    readonly property color progressStopFill: dark ? "#959591" : "#b2b2b2"
     readonly property color searchFill: dark ? "#141414" : "#ffffff"
-    readonly property color suggestFill: dark ? "#5a5a58" : "#e2e2df"
-    readonly property color suggestRule: dark ? "#737371" : "#d2d2d2"
-    readonly property color tokenMode: dark ? "#6e6e6e" : "#b9b9b9"
-    readonly property color tokenText: dark ? "#4b4b4b" : "#dedede"
-    readonly property color clearFill: dark ? "#9b9b9b" : "#a6a6a6"
-    readonly property color scopePillFill: dark ? "#5a5a5a" : "#dadada"
-    readonly property color popupFill: dark ? "#3b3b39" : "#e6e6e6"
-    readonly property color menu: dark ? "#262624" : "#f2f2f2"
-    readonly property color menuRim: dark ? "#4e4e4c" : "#d3d3d3"
-    readonly property color menuRule: dark ? "#3f3f3d" : "#dadada"
+    readonly property color suggestFill: dark ? "#656563" : "#e6e6e3"
+    readonly property color suggestRule: dark ? "#7e7e7c" : "#d8d8d8"
+    readonly property color tokenMode: dark ? "#797979" : "#c1c1c1"
+    readonly property color tokenText: dark ? "#555555" : "#e2e2e2"
+    readonly property color clearFill: dark ? "#a5a5a5" : "#afafaf"
+    readonly property color scopePillFill: dark ? "#656565" : "#dfdfdf"
+    readonly property color popupFill: dark ? "#434341" : "#e9e9e9"
+    readonly property color menu: dark ? "#2b2b28" : "#f4f4f4"
+    readonly property color menuRim: dark ? "#585856" : "#d8d8d8"
+    readonly property color menuRule: dark ? "#484845" : "#dfdfdf"
     // The Mac's, measured in a window behind others in Dark (19 and 13
     // lighter than the window's ground); light is ours.
-    readonly property color tabTrough: dark ? "#3b3b37" : "#ebebeb"
-    readonly property color tabFront: dark ? "#353531" : "#f7f7f7"
-    readonly property color tabRim: dark ? "#4b4b47" : "#e0e0e0"
-    readonly property color tabRule: dark ? "#52524e" : "#cfcfcf"
+    readonly property color tabTrough: dark ? "#43433e" : "#eeeeee"
+    readonly property color tabFront: dark ? "#3d3d37" : "#f8f8f8"
+    readonly property color tabRim: dark ? "#555550" : "#e4e4e4"
+    readonly property color tabRule: dark ? "#5d5c58" : "#d5d5d5"
 }

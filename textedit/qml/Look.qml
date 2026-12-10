@@ -8,6 +8,9 @@ import TextEditor
 // behind the others, in Dark). The light colors are not measured (that Mac
 // stays in Dark): they are Files' and Settings', and the format bar's by
 // eye from them.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
     // The paper under the text is dark too: View ▸ Use Dark Background
@@ -56,22 +59,22 @@ QtObject {
     readonly property int richInset: 5
     readonly property int plainInset: 10
 
-    readonly property color bar: dark ? "#2b2928" : "#f4f4f4"
-    readonly property color barLine: dark ? "#313130" : "#dcdcdc"
-    readonly property color controlFill: dark ? "#454342" : "#e3e3e3"
-    readonly property color controlChosen: dark ? "#6a6867" : "#c4c4c4"
-    readonly property color controlPressed: dark ? "#585655" : "#d2d2d2"
-    readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldButton: dark ? "#333332" : "#e3e3e3"
-    readonly property color glyph: dark ? "#ececec" : "#2a2a2a"
-    readonly property color glyphDim: dark ? "#7f7d7d" : "#a2a2a2"
-    readonly property color controlText: dark ? "#e5e5e4" : "#262626"
-    readonly property color rulerFill: dark ? "#222120" : "#fafafa"
-    readonly property color rulerMark: dark ? "#585857" : "#b4b4b4"
-    readonly property color rulerEdge: dark ? "#383736" : "#dcdcdc"
-    readonly property color rulerNumber: dark ? "#dddddd" : "#3c3c3c"
-    readonly property color marker: dark ? "#9b9b9a" : "#7a7a7a"
-    readonly property color page: paperDark ? "#1c1c1c" : "#ffffff"
+    readonly property color bar: dark ? "#312e2d" : "#f5f5f5"
+    readonly property color barLine: dark ? "#383837" : "#e0e0e0"
+    readonly property color controlFill: dark ? "#4f4c4b" : "#e7e7e7"
+    readonly property color controlChosen: dark ? "#757372" : "#cbcbcb"
+    readonly property color controlPressed: dark ? "#636160" : "#d8d8d8"
+    readonly property color field: dark ? "#1a1a19" : "#ffffff"
+    readonly property color fieldButton: dark ? "#3a3a39" : "#e7e7e7"
+    readonly property color glyph: dark ? "#efefef" : "#303030"
+    readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
+    readonly property color controlText: dark ? "#e8e8e7" : "#2b2b2b"
+    readonly property color rulerFill: dark ? "#262423" : "#fbfbfb"
+    readonly property color rulerMark: dark ? "#636362" : "#bcbcbc"
+    readonly property color rulerEdge: dark ? "#403f3d" : "#e0e0e0"
+    readonly property color rulerNumber: dark ? "#e1e1e1" : "#444444"
+    readonly property color marker: dark ? "#a5a5a4" : "#858585"
+    readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
     // pages from the window's left edge, 5 apart, the paper's margins an
     // inch; nothing marks a page in Dark but a hairline box one out from
@@ -79,14 +82,14 @@ QtObject {
     // Mac's pages are white on gray (its colors here are ours, unmeasured).
     readonly property real pageGap: 5
     readonly property real pageMargin: 72
-    readonly property color desk: paperDark ? "#1c1c1c" : "#e4e4e4"
-    readonly property color pageLine: paperDark ? "#4b4b4b" : "#aaaaaa"
+    readonly property color desk: paperDark ? "#1e1e1e" : "#e7e7e7"
+    readonly property color pageLine: paperDark ? "#555555" : "#b3b3b3"
     readonly property color text: paperDark ? "#ffffff" : "#000000"
-    readonly property color title: dark ? "#e6e6e6" : "#262626"
-    readonly property color titleInactive: dark ? "#646261" : "#a8a8a8"
-    readonly property color titleNote: dark ? "#9a9a98" : "#7e7e7e"
+    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color titleInactive: dark ? "#6f6d6c" : "#b1b1b1"
+    readonly property color titleNote: dark ? "#a4a4a2" : "#898989"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color menu: dark ? "#2b2a29" : "#f4f4f4"
+    readonly property color menu: dark ? "#31302e" : "#f5f5f5"
     readonly property color menuRim: dark ? "#3affffff" : "#22000000"
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
@@ -94,7 +97,7 @@ QtObject {
     // Opaque, the accent color over the page: the selection is colored
     // twice over, by the TextEdit and under it (kit/selection.h).
     readonly property color selection: Qt.tint(page, Qt.alpha(Theme.accent.bg, paperDark ? 0.55 : 0.3))
-    readonly property color selectionInactive: paperDark ? "#464646" : "#d4d4d4"
+    readonly property color selectionInactive: paperDark ? "#505050" : "#d9d9d9"
 
     // The colors the text color well offers: black is the text's own
     // color (white in Dark, as a Mac's TextEdit shows it).
