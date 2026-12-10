@@ -1,0 +1,291 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
+import Ambrosia
+import Reminders
+import "reminders.mjs" as Logic
+
+// The sidebar, flush and as tall as the window: the smart lists as tiles
+// two across (which of them is the View menu's), each with its glyph, how
+// many reminders it holds and its name, in its color; under "My Lists" the
+// lists, each a disc in its color, its name and its count. The chosen one
+// is lit. Two clicks on a list change its name in place; a right click
+// offers its info, that and deleting it.
+Item {
+    id: sidebar
+
+    required property var window
+    readonly property bool front: window.looksActive
+
+    Rectangle {
+        anchors.fill: parent
+        topLeftRadius: sidebar.window.corner
+        bottomLeftRadius: sidebar.window.corner
+        color: Look.sidebarFill
+    }
+    // The window moves by the sidebar's top, as by its bar.
+    Item {
+        width: parent.width
+        height: Look.toolbar
+        DragHandler {
+            target: null
+            onActiveChanged: if (active) sidebar.window.startSystemMove()
+        }
+        TapHandler { onDoubleTapped: sidebar.window.toggleZoom() }
+    }
+
+    Flickable {
+        id: flick
+        y: Look.toolbar
+        width: parent.width
+        height: parent.height - y
+        contentHeight: column.y + column.height + 12
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Controls.ScrollBar.vertical: ScrollThumb {}
+
+        MouseArea {
+            width: flick.width
+            height: Math.max(flick.height, flick.contentHeight)
+            acceptedButtons: Qt.RightButton
+            onClicked: {
+                listMenu.about = "";
+                listMenu.open();
+            }
+        }
+
+        Item {
+            id: tiles
+            readonly property real wide: (width - Look.tileGap) / 2
+            readonly property int count: sidebar.window.smartShown.length
+            x: Look.tileInset
+            y: Look.tileTop
+            width: flick.width - 2 * Look.tileInset
+            height: count === 0 ? 0 : Math.ceil(count / 2) * (Look.tileHeight + Look.tileGap) - Look.tileGap
+
+            Repeater {
+                model: sidebar.window.smartShown
+                Rectangle {
+                    id: tile
+                    required property var modelData
+                    required property int index
+                    readonly property bool chosen: !sidebar.window.searching && sidebar.window.view === modelData.key
+                    readonly property color ink: Look.dark ? Look.tileInk : Look.shown(modelData.color === "" ? "#6E6E73" : modelData.color)
+
+                    x: (index % 2) * (tiles.wide + Look.tileGap)
+                    y: Math.floor(index / 2) * (Look.tileHeight + Look.tileGap)
+                    width: tiles.wide
+                    height: Look.tileHeight
+                    radius: Look.tileRadius
+                    color: Look.tile(modelData.key, modelData.color, chosen)
+                    border.width: chosen ? 1 : 0
+                    border.color: Look.dark ? "#3dffffff" : Qt.alpha(ink, 0.45)
+                    opacity: sidebar.front ? 1 : 0.8
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.name
+
+                    Glyph {
+                        id: mark
+                        x: Look.tilePad - 1
+                        y: Look.tilePad
+                        name: tile.modelData.glyph
+                        size: 21
+                        weight: 1.6
+                        color: tile.ink
+                    }
+                    // Today's leaf holds the day's number.
+                    Label {
+                        visible: tile.modelData.key === "today"
+                        x: mark.x
+                        y: mark.y + 8.6
+                        width: mark.size
+                        height: 9.5
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: new Date(sidebar.window.now).getDate()
+                        font.pixelSize: 8
+                        font.weight: 700
+                        color: tile.ink
+                    }
+                    Label {
+                        visible: tile.modelData.key !== "completed"
+                        x: parent.width - Look.tilePad - width
+                        y: 8
+                        text: sidebar.window.tally[tile.modelData.key] ?? 0
+                        font.pixelSize: 17
+                        font.weight: 700
+                        color: Look.dark ? Look.tileInk : Look.text
+                    }
+                    Label {
+                        x: Look.tilePad
+                        y: parent.height - 12 - baselineOffset
+                        width: parent.width - 2 * Look.tilePad
+                        elide: Text.ElideRight
+                        text: tile.modelData.name
+                        font.pixelSize: 13
+                        font.weight: 600
+                        color: Look.tileName
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            sidebar.window.show(tile.modelData.key);
+                            sidebar.window.takeKeys();
+                        }
+                    }
+                }
+            }
+        }
+
+        Column {
+            id: column
+            y: tiles.y + tiles.height + (tiles.count > 0 ? Look.headingGap : 4)
+            width: flick.width
+
+            Item {
+                width: parent.width
+                height: Look.heading
+                Label {
+                    x: Look.headingX
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "My Lists"
+                    style: Theme.text.footnote
+                    font.weight: 600
+                    color: Look.sidebarHeadingInk
+                    opacity: sidebar.front ? 1 : 0.7
+                }
+            }
+
+            Repeater {
+                model: sidebar.window.order
+
+                Item {
+                    id: row
+                    required property var modelData
+                    readonly property string key: "list:" + modelData.id
+                    readonly property bool chosen: !sidebar.window.searching && sidebar.window.view === key
+                    readonly property bool renaming: sidebar.window.renaming !== "" && sidebar.window.renaming === modelData.id
+
+                    width: column.width
+                    height: Look.listRow
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.name
+
+                    Rectangle {
+                        visible: row.chosen
+                        x: Look.sidebarInset
+                        y: 1
+                        width: parent.width - 2 * Look.sidebarInset
+                        height: parent.height - 2
+                        radius: 9
+                        color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
+                    }
+                    Rectangle {
+                        x: Look.listDiscX
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Look.listDisc
+                        height: Look.listDisc
+                        radius: Look.listDisc / 2
+                        color: Look.shown(row.modelData.color)
+                        opacity: sidebar.front ? 1 : 0.75
+                        Glyph {
+                            anchors.centerIn: parent
+                            name: "list"
+                            size: 15
+                            color: "white"
+                        }
+                    }
+                    Label {
+                        visible: !row.renaming
+                        x: Look.listTextX
+                        width: count.x - x - 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: row.modelData.name
+                        color: sidebar.front ? Look.text : Look.textInactive
+                    }
+                    Label {
+                        id: count
+                        visible: !row.renaming
+                        x: parent.width - Look.listCountEnd - width
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: sidebar.window.tally.lists[row.modelData.id] ?? 0
+                        color: Look.second
+                        opacity: sidebar.front ? 1 : 0.7
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            sidebar.window.show(row.key);
+                            sidebar.window.takeKeys();
+                            if (mouse.button === Qt.RightButton) {
+                                listMenu.about = row.modelData.id;
+                                listMenu.open();
+                            }
+                        }
+                        onDoubleClicked: sidebar.window.renaming = row.modelData.id
+                    }
+                    // The name, being changed.
+                    Loader {
+                        active: row.renaming
+                        x: Look.listTextX - 5
+                        width: parent.width - x - Look.sidebarInset - 4
+                        height: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        sourceComponent: Rectangle {
+                            radius: 5
+                            color: Look.field
+                            border.width: 2
+                            border.color: Theme.accent.bg
+                            TextInput {
+                                id: input
+                                x: 5
+                                width: parent.width - 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                clip: true
+                                text: row.modelData.name
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                color: Look.text
+                                selectionColor: Look.selection
+                                selectedTextColor: Look.text
+                                selectByMouse: true
+                                renderType: Text.NativeRendering
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: "List name"
+                                property bool done: false
+                                function finish(keep) {
+                                    if (done)
+                                        return;
+                                    done = true;
+                                    sidebar.window.renameList(row.modelData.id, keep ? text : "");
+                                    sidebar.window.takeKeys();
+                                }
+                                Component.onCompleted: {
+                                    forceActiveFocus();
+                                    selectAll();
+                                }
+                                Keys.onReturnPressed: finish(true)
+                                Keys.onEnterPressed: finish(true)
+                                Keys.onEscapePressed: finish(false)
+                                onActiveFocusChanged: if (!activeFocus && sidebar.window.active) finish(true)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Platform.Menu {
+        id: listMenu
+        // The list it is about, or none (a click on nothing).
+        property string about: ""
+        Platform.MenuItem { visible: listMenu.about !== ""; text: "Show List Info"; onTriggered: sidebar.window.listInfo(listMenu.about) }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = listMenu.about }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: "Delete"; enabled: sidebar.window.lists.length > 1; onTriggered: sidebar.window.deleteList(listMenu.about) }
+        Platform.MenuSeparator { visible: listMenu.about !== "" }
+        Platform.MenuItem { text: "Add List"; onTriggered: sidebar.window.newList() }
+    }
+}

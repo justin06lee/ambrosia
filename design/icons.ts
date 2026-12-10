@@ -176,6 +176,19 @@ export const appIcons: Record<string, AppIcon> = {
         .map(([y, width]) => `<rect x="78" y="${y}" width="${width}" height="11" rx="5.5" fill="#c4c4ca"/>`)
         .join(""),
   },
+  // A white tile, three things to do down it: a ring with its dot (blue,
+  // red, orange) and a line of writing beside each.
+  reminders: {
+    names: ["org.ambrosia.reminders", "gnome-todo", "org.gnome.Todo", "org.gnome.Endeavour", "endeavour", "reminders"],
+    tile: ["#ffffff", "#e6e6eb"],
+    art: [[82, "#1d7bf5"], [128, "#ff453a"], [174, "#ff9f0a"]]
+      .map(
+        ([y, color]) =>
+          `<circle cx="80" cy="${y}" r="15" fill="none" stroke="${color}" stroke-width="5.5"/><circle cx="80" cy="${y}" r="7.5" fill="${color}"/>` +
+          `<rect x="112" y="${Number(y) - 5.5}" width="${y === 128 ? 62 : 88}" height="11" rx="5.5" fill="#c4c4ca"/>`,
+      )
+      .join(""),
+  },
   // A drive with a stethoscope laid on it.
   "disk-utility": {
     names: [

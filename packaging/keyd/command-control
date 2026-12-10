@@ -12,3 +12,6 @@ space = C-M-A-space
 # Meta+Ctrl+C and Meta+Ctrl+V), not ⌘C and ⌘V.
 c = C-M-c
 v = C-M-v
+# ⌃⌘T is the app's (Reminders: Mark All Overdue to Today, taken as
+# Meta+Ctrl+T), not ⌘T.
+t = C-M-t

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Reminders
+GenericName=Reminders
+Comment=Lists of things to do, with the day and time each is due
+Icon=org.ambrosia.reminders
+Exec=ambrosia-reminders
+Categories=Qt;Office;Utility;
+Keywords=reminder;reminders;todo;to-do;task;tasks;list;due;
+StartupNotify=true
+StartupWMClass=org.ambrosia.reminders

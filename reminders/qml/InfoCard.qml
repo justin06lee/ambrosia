@@ -1,0 +1,307 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Reminders
+import "reminders.mjs" as Logic
+
+// What else there is to a reminder, on a card beside its row (from the
+// row's info button, or File ▸ Show Info): its title and notes, its flag,
+// the day and the time it is due, its priority and its list. Each change
+// is made as it is set; the words when the keys leave their field. A
+// click anywhere else, or Escape, puts the card away. (Ours, in a Mac's
+// manner: a Mac's own card could not be looked at.)
+Item {
+    id: card
+
+    required property var window
+    // The list pane: it says where the row is.
+    required property var rows
+    readonly property string key: window.info
+    readonly property var at: {
+        window.revision;
+        return key === "" ? null : window.find(key);
+    }
+    readonly property var reminder: at?.reminder ?? null
+    // (Each asks again with every change: the reminder is changed in
+    // place, so it is the same one before and after.)
+    readonly property var due: {
+        window.revision;
+        return reminder?.due ?? null;
+    }
+    readonly property bool flagged: {
+        window.revision;
+        return reminder?.flagged ?? false;
+    }
+    readonly property string priority: {
+        window.revision;
+        return Logic.priorityName(reminder?.priority ?? 0);
+    }
+    // The reminder the fields were filled for.
+    property string filled: ""
+
+    visible: key !== "" && reminder !== null
+
+    // (Asked of the window, not `reminder`: this runs as the key changes,
+    // before what hangs on the key has.)
+    function fill() {
+        const there = key === "" ? null : window.find(key);
+        titleField.text = there?.reminder.title ?? "";
+        notesField.text = there?.reminder.notes ?? "";
+    }
+    // The words typed are the reminder's (a title can't be none).
+    function commit() {
+        const there = filled === "" ? null : window.find(filled);
+        if (there === null)
+            return;
+        const title = titleField.text.trim(), notes = notesField.text.trim();
+        if (title !== "" && (title !== there.reminder.title || notes !== there.reminder.notes)) {
+            window.alter(filled, (reminder) => {
+                reminder.title = title;
+                reminder.notes = notes;
+            });
+        }
+    }
+    function close() {
+        window.info = "";
+        window.takeKeys();
+    }
+    onKeyChanged: {
+        commit();
+        filled = key;
+        if (key !== "") {
+            fill();
+            box.forceActiveFocus();
+        }
+    }
+    Connections {
+        target: card.window
+        // Changed from elsewhere (Undo, another program): shown as it is
+        // now, unless being typed.
+        function onRevisionChanged() {
+            if (card.visible && !titleField.activeFocus && !notesField.activeFocus)
+                card.fill();
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: card.close()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    FocusScope {
+        id: box
+
+        // Where the row's button is, down the card.
+        readonly property real arrowY: card.rows.rowTop(card.key) + Look.boxMid - y
+        readonly property bool arrowed: arrowY > 18 && arrowY < height - 18
+        x: Math.max(8, card.window.paneX + card.rows.width - Look.rowEnd - Look.rowButton - 10 - width)
+        y: Math.max(Look.toolbar + 6, Math.min(card.height - height - 12, card.rows.rowTop(card.key) + Look.boxMid - 38))
+        width: 300
+        height: column.height + 26
+
+        Keys.onEscapePressed: card.close()
+
+        // The arrow, at the row's button.
+        Rectangle {
+            visible: box.arrowed
+            x: box.width - 7
+            y: box.arrowY - 6
+            width: 12
+            height: 12
+            rotation: 45
+            color: Look.cardFill
+            border.width: 0.5
+            border.color: Look.rim
+        }
+        Rectangle {
+            id: face
+            anchors.fill: parent
+            radius: 14
+            color: Look.cardFill
+            border.width: 0.5
+            border.color: Look.rim
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: 0.28
+                shadowBlur: 1
+                shadowVerticalOffset: 6
+                blurMax: 40
+            }
+        }
+        // (The arrow's foot, over the card's rim.)
+        Rectangle {
+            visible: box.arrowed
+            x: box.width - 1.5
+            y: box.arrowY - 7.5
+            width: 1.5
+            height: 15
+            color: Look.cardFill
+        }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: box.forceActiveFocus() }
+
+        component Rule: Item {
+            width: column.width
+            height: 13
+            Rectangle { y: 6; width: parent.width; height: 0.5; color: Look.divider }
+        }
+        component Name: Label {
+            width: 68
+            horizontalAlignment: Text.AlignRight
+            font.pixelSize: 11
+            color: Look.second
+        }
+
+        Column {
+            id: column
+            x: 16
+            y: 13
+            width: parent.width - 32
+            spacing: 3
+
+            Item {
+                width: parent.width
+                height: 20
+                TextInput {
+                    id: titleField
+                    width: parent.width - 28
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: 600
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Title"
+                    Keys.onReturnPressed: box.forceActiveFocus()
+                    Keys.onEnterPressed: box.forceActiveFocus()
+                    onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                }
+                Item {
+                    x: parent.width - 22
+                    width: 22
+                    height: 20
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Flag"
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "flag"
+                        size: 16
+                        color: card.flagged ? Look.orange : Look.faint
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: card.window.toggleFlag(card.key) }
+                }
+            }
+            TextEdit {
+                id: notesField
+                width: parent.width
+                wrapMode: TextEdit.Wrap
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: Look.second
+                selectionColor: Look.selection
+                selectedTextColor: Look.text
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Notes"
+                onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                Label {
+                    visible: notesField.text === ""
+                    text: "Notes"
+                    font.pixelSize: 12
+                    color: Look.faint
+                }
+            }
+            Rule {}
+            Item {
+                width: parent.width
+                height: 22
+                Name { text: "remind me"; anchors.verticalCenter: parent.verticalCenter }
+                PrefCheck {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    box: 14
+                    size: 12
+                    text: "On a Day"
+                    checked: card.due !== null
+                    onToggled: card.window.setDue(card.key, card.due !== null ? null : { date: Logic.dayOf(Date.now()), time: "" })
+                }
+                StepField {
+                    visible: card.due !== null
+                    x: parent.width - width
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "date"
+                    value: card.due?.date ?? ""
+                    onEdited: (value) => card.window.setDue(card.key, { date: value, time: card.due?.time ?? "" })
+                }
+            }
+            Item {
+                width: parent.width
+                height: 22
+                PrefCheck {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    box: 14
+                    size: 12
+                    text: "At a Time"
+                    checked: card.due !== null && card.due.time !== ""
+                    onToggled: {
+                        const now = Date.now();
+                        // The coming hour, on the day it has (today with none).
+                        const next = String(Math.min(23, new Date(now).getHours() + 1)).padStart(2, "0") + ":00";
+                        if (card.due === null)
+                            card.window.setDue(card.key, { date: Logic.dayOf(now), time: next });
+                        else
+                            card.window.setDue(card.key, { date: card.due.date, time: card.due.time !== "" ? "" : next });
+                    }
+                }
+                StepField {
+                    visible: card.due !== null && card.due.time !== ""
+                    x: parent.width - width
+                    anchors.verticalCenter: parent.verticalCenter
+                    kind: "time"
+                    value: card.due?.time ?? ""
+                    onEdited: (value) => card.window.setDue(card.key, { date: card.due.date, time: value })
+                }
+            }
+            Rule {}
+            Item {
+                width: parent.width
+                height: 24
+                Name { text: "priority"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: [{ text: "None", value: "none" }, {}, { text: "Low", value: "low" }, { text: "Medium", value: "medium" }, { text: "High", value: "high" }]
+                    current: card.priority
+                    onChosen: (value) => card.window.setPriority(card.key, value)
+                }
+            }
+            Item {
+                width: parent.width
+                height: 24
+                Name { text: "list"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: card.window.order.map(list => ({ text: list.name, value: list.id }))
+                    current: card.at?.list.id ?? ""
+                    onChosen: (value) => card.window.moveTo(card.key, value)
+                }
+            }
+        }
+    }
+}

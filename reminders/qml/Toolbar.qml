@@ -1,0 +1,155 @@
+import QtQuick
+import Ambrosia
+import Reminders
+
+// The bar, 52 tall and one with the window: the lights; at the sidebar's
+// top right Add List and the button that shuts the sidebar; at the
+// window's right Add Reminder and the search field. The window moves by
+// what is left of it.
+Item {
+    id: toolbar
+
+    required property var window
+    readonly property bool front: window.looksActive
+
+    height: Look.toolbar
+
+    function focusSearch() {
+        field.forceActiveFocus();
+        field.selectAll();
+    }
+
+    Item {
+        x: toolbar.window.paneX
+        width: parent.width - x
+        height: Look.toolbar
+        DragHandler {
+            target: null
+            onActiveChanged: if (active) toolbar.window.startSystemMove()
+        }
+        TapHandler { onDoubleTapped: toolbar.window.toggleZoom() }
+    }
+
+    TrafficLights {
+        x: Look.lightsX
+        y: Look.lightsY
+        window: toolbar.window
+    }
+
+    // A round button on its own.
+    component Round: Capsule {
+        id: round
+        property alias glyph: button.glyph
+        property alias glyphSize: button.glyphSize
+        property alias usable: button.usable
+        property string name
+        signal clicked()
+        y: Look.controlY
+        width: Look.control
+        Accessible.role: Accessible.Button
+        Accessible.name: name
+        ToolButton {
+            id: button
+            window: toolbar.window
+            onClicked: round.clicked()
+        }
+    }
+
+    Round {
+        visible: toolbar.window.sidebarShown
+        x: toolbar.window.sidebarWidth - Look.sideCellEnd - 2 * Look.sideCell + (Look.sideCell - Look.control) / 2
+        glyph: "listPlus"
+        glyphSize: 23
+        name: "Add List"
+        onClicked: toolbar.window.newList()
+    }
+    Round {
+        x: toolbar.window.sidebarShown ? toolbar.window.sidebarWidth - Look.sideCellEnd - Look.sideCell + (Look.sideCell - Look.control) / 2
+                                       : Look.lightsX + 3 * Look.lightPitch + 6
+        glyph: "sidebar"
+        glyphSize: 23.5
+        name: toolbar.window.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+        onClicked: toolbar.window.toggleSidebar()
+    }
+
+    Round {
+        x: finder.x - Look.addCell + (Look.addCell - Look.control) / 2
+        glyph: "plus"
+        glyphSize: 20
+        name: "Add Reminder"
+        usable: toolbar.window.canAdd
+        onClicked: toolbar.window.newReminder()
+    }
+
+    Capsule {
+        id: finder
+        x: toolbar.width - Look.searchEnd - width
+        y: Look.searchY
+        width: Math.max(120, Math.min(Look.searchWidth, toolbar.width - toolbar.window.paneX - 150))
+        height: Look.searchHeight
+        Item {
+            width: finder.width
+            height: finder.height
+            Glyph {
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                name: "search"
+                size: 16
+                color: toolbar.front ? Look.second : Look.glyphInactive
+            }
+            TextInput {
+                id: field
+                x: 35
+                width: parent.width - x - 30
+                anchors.verticalCenter: parent.verticalCenter
+                clip: true
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: Look.text
+                selectionColor: Look.selection
+                selectedTextColor: Look.text
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Search"
+                onTextEdited: toolbar.window.query = text
+                Keys.onEscapePressed: {
+                    text = "";
+                    toolbar.window.query = "";
+                    toolbar.window.takeKeys();
+                }
+                Keys.onReturnPressed: toolbar.window.takeKeys()
+                Keys.onDownPressed: toolbar.window.takeKeys()
+                Label {
+                    visible: field.text === ""
+                    text: "Search"
+                    color: toolbar.front ? Look.second : Look.glyphInactive
+                }
+            }
+            Glyph {
+                x: parent.width - 27
+                anchors.verticalCenter: parent.verticalCenter
+                visible: field.text !== ""
+                name: "clear"
+                size: 16
+                color: Look.second
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    onClicked: {
+                        field.text = "";
+                        toolbar.window.query = "";
+                        field.forceActiveFocus();
+                    }
+                }
+            }
+        }
+    }
+    Connections {
+        target: toolbar.window
+        function onQueryChanged() {
+            if (toolbar.window.query === "" && field.text !== "")
+                field.text = "";
+        }
+    }
+}
