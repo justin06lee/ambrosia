@@ -1858,8 +1858,27 @@ package repo below), and they carry `shell/` and `session/` as they are.
     `todayNotify`/`todayAt` straight from the Prefs file
     (`~/.config/ambrosia/reminders.conf`, INI, group `reminders`). To
     try it: a list file with a DUE two minutes on, then
-    `ambrosia-reminders --watch` in the session. Not done: repeats,
-    drag to order, subtasks, tags, a count on the Dock's tile.
+    `ambrosia-reminders --watch` in the session. Since round 134 a
+    reminder **repeats** (`repeat`: none, daily, weekdays, weekends,
+    weekly, biweekly, monthly, quarterly, halfyearly, yearly, or
+    custom for an RRULE that is more; `rule` keeps the RRULE as it
+    came; only with a due date): `Logic.complete(list, reminder,
+    now)` (the window's tick and the banner's Complete) leaves a done
+    copy and moves the due date to `dueAgain` (the first time round
+    not yet passed). **The Dock's badge**: the watch says Today's
+    count at each look and at midnight as
+    `com.canonical.Unity.LauncherEntry.Update("application://org.ambrosia.reminders.desktop",
+    { count, count-visible })`; the shell's `Badges.qml` hears every
+    app's such signals through `busctl --user monitor --json=short`
+    (count and progress by app id; dropped when the sender leaves
+    the bus) and `Dock.qml` draws them (`DockItem.badge`,
+    `progress`). A shell hears only while it listens: the watch says
+    its count again shortly after it starts and when the
+    notifications' name (the shell's) comes onto the bus
+    (`badgeAgain`). To try another app's: a program that stays on the
+    bus while it says it (`/var/tmp/badge.py` pattern: Gio
+    `emit_signal`, then sleep). Not done: drag to order, subtasks,
+    tags, hourly or custom repeats made here.
   - **Calendar** (`calendar/`, round 132, 2026-12-10) is one window
     over `~/.local/share/ambrosia/calendars/`, one iCalendar file of
     VEVENTs for each calendar (`Store`, as Reminders'; `--store DIR`

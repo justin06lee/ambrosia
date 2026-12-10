@@ -30,7 +30,7 @@ sudo /usr/lib/ambrosia/boot-picture`). The shell
 works on real hardware: the menu bar with the focused app's own menus (its
 About, Settings… and Quit in the menu named for it, as on a Mac), Search
 (Super+Space: apps, settings, files and folders, sums), the Dock (drag to
-reorder, magnification, a live Trash, Downloads as a stack), the control center, notification
+reorder, magnification, a live Trash, Downloads as a stack, apps' counts on red badges), the control center, notification
 banners and Notification Center, and a Mac-first keyboard (Command where a
 Mac has it). Glass is a compositor effect of our own: each pane blurs and
 saturates what is behind it as its material asks, and bends it at the rim;
@@ -88,11 +88,16 @@ two clicks on a note open it in a window of its own; each note is a
 Markdown file, and one changed by another program shows at once.
 Reminders keeps lists of things to do: Today, Scheduled, All, Flagged and
 Completed as tiles over your own lists; a reminder has notes, the day and
-time it is due, a flag and a priority (its card, or Edit ▸ Mark Due Date
+time it is due, how it comes round again (daily to yearly: ticked, it is
+due the next time and leaves a done one behind), a flag and a priority
+(its card, or Edit ▸ Mark Due Date
 As: ⌘T today, ⌥⌘T tomorrow, ⌘K this weekend, ⌥⌘K next week); a click on
 its ring ticks it; every change can be undone; each list is an iCalendar
 file other programs can read. When a reminder falls due a banner says so
-and stays: Complete, In an Hour, or a click to open Reminders.
+and stays: Complete, In an Hour, or a click to open Reminders; its icon
+in the Dock wears the count of what is due today, on a red badge, as any
+app's does that says a count (and a bar for one that says how far along
+it is).
 Calendar shows events by day, week, month and year (⌘1 to ⌘4, ⌘T for
 today): two clicks on a day or an hour make one, a drag moves it or makes
 it longer, its card sets the rest (place, whole days or times, a repeat,

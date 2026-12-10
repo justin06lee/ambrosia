@@ -129,6 +129,108 @@ export function postponed(due, to, now) {
     return { date: day, time: due === null ? "" : due.time };
 }
 
+// ---- repeating ----
+
+// How a reminder with a due date comes round again, as a Mac's Reminders
+// names the ways, and the RRULE each is in a file.
+export const repeats = [
+    { text: "Never", value: "none" }, {},
+    { text: "Daily", value: "daily" }, { text: "Weekdays", value: "weekdays" }, { text: "Weekends", value: "weekends" },
+    { text: "Weekly", value: "weekly" }, { text: "Biweekly", value: "biweekly" }, { text: "Monthly", value: "monthly" },
+    { text: "Every 3 Months", value: "quarterly" }, { text: "Every 6 Months", value: "halfyearly" }, { text: "Yearly", value: "yearly" },
+];
+const rules = {
+    daily: "FREQ=DAILY", weekdays: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", weekends: "FREQ=WEEKLY;BYDAY=SA,SU", weekly: "FREQ=WEEKLY",
+    biweekly: "FREQ=WEEKLY;INTERVAL=2", monthly: "FREQ=MONTHLY", quarterly: "FREQ=MONTHLY;INTERVAL=3", halfyearly: "FREQ=MONTHLY;INTERVAL=6",
+    yearly: "FREQ=YEARLY",
+};
+const dayCodes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+
+export function repeatName(value) {
+    return value === "custom" ? "Custom" : repeats.find(item => item.value === value)?.text ?? "";
+}
+
+// An RRULE in one plain form: what says nothing more than the due date
+// does (every one week, the month's same date) is left out. Null where
+// it holds more than is followed here.
+function plainRule(value) {
+    const said = {};
+    for (const piece of String(value).split(";")) {
+        const cut = piece.indexOf("=");
+        if (cut > 0)
+            said[piece.slice(0, cut).trim().toUpperCase()] = piece.slice(cut + 1).trim().toUpperCase();
+    }
+    const freq = said.FREQ ?? "";
+    let text = "FREQ=" + freq;
+    for (const key of Object.keys(said)) {
+        const each = said[key];
+        if (key === "FREQ" || key === "WKST" || (key === "INTERVAL" && each === "1"))
+            continue;
+        if (key === "INTERVAL" && /^\d+$/.test(each)) {
+            continue;
+        } else if (key === "BYDAY" && freq === "WEEKLY") {
+            const days = each.split(",").map(day => dayCodes.indexOf(day.trim()));
+            if (days.some(day => day < 0))
+                return null;
+            // (One weekday alone is the due date's own.)
+            if (days.length > 1)
+                text += ";BYDAY=" + [1, 2, 3, 4, 5, 6, 0].filter(day => days.includes(day)).map(day => dayCodes[day]).join(",");
+        } else if (!((key === "BYMONTHDAY" && (freq === "MONTHLY" || freq === "YEARLY") && /^\d+$/.test(each))
+                     || (key === "BYMONTH" && freq === "YEARLY" && /^\d+$/.test(each)))) {
+            return null;
+        }
+    }
+    if (said.INTERVAL !== undefined && said.INTERVAL !== "1")
+        text += ";INTERVAL=" + said.INTERVAL;
+    return text;
+}
+
+// Which of the ways an RRULE is ("custom": none of them; it is kept).
+export function repeatOf(value) {
+    const plain = plainRule(value);
+    const found = plain === null ? undefined : Object.keys(rules).find(key => plainRule(rules[key]) === plain);
+    return found ?? "custom";
+}
+
+export function setRepeat(reminder, value) {
+    reminder.repeat = value;
+    reminder.rule = "";
+}
+
+// The day a reminder comes round after one day.
+function dayAfter(day, repeat) {
+    if (repeat === "daily")
+        return addDays(day, 1);
+    if (repeat === "weekdays" || repeat === "weekends") {
+        const wanted = repeat === "weekdays" ? [1, 2, 3, 4, 5] : [0, 6];
+        let next = addDays(day, 1);
+        while (!wanted.includes(weekdayOf(next)))
+            next = addDays(next, 1);
+        return next;
+    }
+    if (repeat === "weekly" || repeat === "biweekly")
+        return addDays(day, repeat === "weekly" ? 7 : 14);
+    const by = { monthly: 1, quarterly: 3, halfyearly: 6, yearly: 12 }[repeat];
+    const [year, month, date] = parts(day);
+    const index = year * 12 + month - 1 + by;
+    const toYear = Math.floor(index / 12), toMonth = index - toYear * 12 + 1;
+    // (A month without the date: its last day.)
+    const last = new Date(toYear, toMonth, 0).getDate();
+    return String(toYear).padStart(4, "0") + "-" + two(toMonth) + "-" + two(Math.min(date, last));
+}
+
+// When a repeating reminder done now is next due: the first time round
+// after the one it had that hasn't passed yet. Null where it doesn't
+// repeat in a way followed here.
+export function dueAgain(due, repeat, now) {
+    if (due === null || rules[repeat] === undefined)
+        return null;
+    let next = { date: dayAfter(due.date, repeat), time: due.time };
+    for (let tries = 0; tries < 4000 && (next.time === "" ? next.date < dayOf(now) : dueMoment(next) <= now); ++tries)
+        next = { date: dayAfter(next.date, repeat), time: due.time };
+    return next;
+}
+
 // ---- the file ----
 
 export const uid = Days.uid;
@@ -144,14 +246,14 @@ export function freshList(id, name, color, order) {
 
 export function freshReminder(now, more) {
     return Object.assign({
-        uid: uid(now), title: "", notes: "", due: null, dueKept: null, flagged: false, priority: 0, completed: 0,
+        uid: uid(now), title: "", notes: "", due: null, dueKept: null, repeat: "none", rule: "", flagged: false, priority: 0, completed: 0,
         status: "", created: now, modified: now, url: "", extra: [], parts: [],
     }, more ?? {});
 }
 
 const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
-                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED"];
+                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "RRULE"];
 
 export function colorOf(value) {
     return Days.colorOf(value, blue);
@@ -180,6 +282,7 @@ function todo(part, fallback) {
     };
     const dueProp = Cal.find(part, "DUE");
     const due = dueProp === null ? null : dueOf(dueProp);
+    const ruleProp = Cal.find(part, "RRULE");
     const status = text("STATUS").trim().toUpperCase();
     const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
     const done = status === "COMPLETED" || Cal.find(part, "COMPLETED") !== null || text("PERCENT-COMPLETE").trim() === "100";
@@ -192,6 +295,10 @@ function todo(part, fallback) {
         // The line as it came, written back while the date is unchanged
         // (its zone and all).
         dueKept: due === null ? null : { due: due, value: dueProp.value, params: dueProp.params },
+        // How it comes round again, and the rule as it came (written
+        // back until the way is changed).
+        repeat: ruleProp === null || due === null ? "none" : repeatOf(ruleProp.value),
+        rule: ruleProp === null ? "" : ruleProp.value,
         flagged: text("X-AMBROSIA-FLAGGED").trim().toUpperCase() === "TRUE",
         priority: priority >= 1 && priority <= 9 ? Math.floor(priority) : 0,
         completed: done ? (when("COMPLETED") || modified || 1) : 0,
@@ -243,6 +350,11 @@ function written(reminder) {
         else
             add("DUE", reminder.due.date.split("-").join("") + "T" + reminder.due.time.split(":").join("") + "00");
     }
+    // (Only with a due date is there anything to come round.)
+    if (reminder.due !== null && reminder.rule !== "")
+        add("RRULE", reminder.rule);
+    else if (reminder.due !== null && rules[reminder.repeat] !== undefined)
+        add("RRULE", rules[reminder.repeat]);
     if (reminder.completed !== 0) {
         add("STATUS", "COMPLETED");
         add("COMPLETED", Cal.stamp(reminder.completed));
@@ -379,7 +491,8 @@ export function sections(lists, view, now, options) {
         const first = reminder.notes.split("\n").find(line => line.trim() !== "");
         // Elsewhere than in its own list a reminder says which it is in.
         const where = inList === "" && smartView !== "all" ? list.name : "";
-        const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate);
+        const round = reminder.due === null || reminder.repeat === "none" ? "" : ", ↻ " + repeatName(reminder.repeat);
+        const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate) + round;
         return {
             key: keyOf(list, reminder), list: list.id, uid: reminder.uid, title: reminder.title, notes: reminder.notes, due: reminder.due,
             flagged: reminder.flagged, priority: reminder.priority, completed: reminder.completed !== 0, done: reminder.completed,
@@ -526,6 +639,22 @@ export function setCompleted(reminder, done, now) {
     if (done)
         reminder.status = "";
     touch(reminder, now);
+}
+
+// A reminder ticked: done. One that repeats stays, due the next time
+// round, and leaves a done copy of itself behind (given back).
+export function complete(list, reminder, now) {
+    const next = reminder.completed === 0 ? dueAgain(reminder.due, reminder.repeat, now) : null;
+    if (next === null) {
+        setCompleted(reminder, true, now);
+        return null;
+    }
+    const copy = Object.assign({}, reminder, { uid: uid(now), repeat: "none", rule: "", extra: reminder.extra.slice(), parts: reminder.parts.slice() });
+    setCompleted(copy, true, now);
+    insert(list, copy, reminder.uid);
+    reminder.due = next;
+    touch(reminder, now);
+    return copy;
 }
 
 // A reminder put into a list: after the one with `afterUid`, or last.

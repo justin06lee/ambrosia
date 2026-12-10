@@ -22,6 +22,12 @@ export function due(files, after, until, dayTime) {
     });
 }
 
+// The number on Reminders' icon in the Dock: what Today holds (due
+// today or before, not done), as a Mac's badge counts.
+export function badge(files, now) {
+    return Logic.counts(read(files), now).today;
+}
+
 export function next(files, now, dayTime) {
     return Logic.nextDue(read(files), now, dayTime);
 }
@@ -38,7 +44,13 @@ function changed(text, id, uid, now, deed) {
 
 // A list's file with the reminder done; nothing when it isn't there.
 export function completed(text, id, uid, now) {
-    return changed(text, id, uid, now, (reminder) => Logic.setCompleted(reminder, true, now));
+    const list = Logic.parseList(text, id, now);
+    const reminder = list.reminders.find(each => each.uid === uid);
+    if (reminder === undefined)
+        return "";
+    // (One that repeats comes due again.)
+    Logic.complete(list, reminder, now);
+    return Logic.writeList(list);
 }
 
 // The same with the reminder due an hour from now.

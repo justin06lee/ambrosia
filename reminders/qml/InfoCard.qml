@@ -28,6 +28,10 @@ Item {
         window.revision;
         return reminder?.due ?? null;
     }
+    readonly property string repeat: {
+        window.revision;
+        return reminder?.repeat ?? "none";
+    }
     readonly property bool flagged: {
         window.revision;
         return reminder?.flagged ?? false;
@@ -277,6 +281,24 @@ Item {
                     kind: "time"
                     value: card.due?.time ?? ""
                     onEdited: (value) => card.window.setDue(card.key, { date: card.due.date, time: value })
+                }
+            }
+            Item {
+                visible: card.due !== null
+                width: parent.width
+                height: 24
+                Name { text: "repeat"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: "Custom", value: "custom" }]) : Logic.repeats
+                    current: card.repeat
+                    onChosen: (value) => {
+                        if (value !== "custom" && value !== card.repeat)
+                            card.window.setRepeat(card.key, value);
+                    }
                 }
             }
             Rule {}

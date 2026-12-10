@@ -214,6 +214,8 @@ PanelWindow {
                     iconSource: Quickshell.iconPath(Apps.iconName(iconName), "application-x-executable")
                     art: dock.tileArt
                     plain: !dock.tileIcons.includes(iconName)
+                    badge: Badges.count(appId)
+                    progress: Badges.progress(appId)
                     running: model.IsWindow === true || (model.ChildCount ?? 0) > 0
                     attention: model.IsDemandingAttention === true
                     starting: model.IsStartup === true
@@ -479,6 +481,11 @@ PanelWindow {
         property real art: 1
         // An icon with no tile of its own: set on a plain one.
         property bool plain: false
+        // What the app says of itself (Badges.qml): a count on a red
+        // badge at the icon's corner (0: none), and how far along
+        // something is on a bar across its foot (-1: none).
+        property int badge: 0
+        property real progress: -1
         // Its place along the Dock, and how big the pointer's nearness makes it.
         property int slot: 0
         property real hop: 0
@@ -550,6 +557,46 @@ PanelWindow {
                 transform: Translate {
                     x: dock.side === "left" ? item.hop : dock.side === "right" ? -item.hop : 0
                     y: dock.vertical ? 0 : -item.hop
+                }
+            }
+            // The app's count, as a Mac's Dock shows one: white on red at
+            // the icon's top right corner, a little past it.
+            Rectangle {
+                visible: item.badge > 0
+                readonly property real tall: Math.round(dock.icon * 0.36)
+                x: parent.width - width + tall * 0.22
+                y: -tall * 0.18
+                width: Math.max(tall, count.implicitWidth + tall * 0.56)
+                height: tall
+                radius: tall / 2
+                color: Theme.color.palette.red
+                Label {
+                    id: count
+                    anchors.centerIn: parent
+                    text: Badges.text(item.badge)
+                    font.pixelSize: Math.max(9, Math.round(parent.tall * 0.62))
+                    font.weight: Font.Medium
+                    color: "white"
+                }
+            }
+            // How far along: a bar across the icon's foot.
+            Rectangle {
+                visible: item.progress >= 0
+                x: parent.width * 0.14
+                y: parent.height * 0.78
+                width: parent.width * 0.72
+                height: Math.max(4, Math.round(dock.icon * 0.085))
+                radius: height / 2
+                color: Qt.rgba(0, 0, 0, 0.55)
+                border.width: 0.5
+                border.color: Qt.rgba(1, 1, 1, 0.35)
+                Rectangle {
+                    x: 1
+                    y: 1
+                    width: Math.max(height, (parent.width - 2) * Math.max(0, item.progress))
+                    height: parent.height - 2
+                    radius: height / 2
+                    color: "white"
                 }
             }
             // A launching app bounces until its window appears.

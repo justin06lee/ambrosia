@@ -295,6 +295,11 @@ describe("what falls due", () => {
         // With no hour for a day's reminders they are not told of.
         expect(Watch.due(files(), at(8, 0), at(9, 0), "").map(each => each.title)).toEqual(["Standup"]);
     });
+    test("the Dock's count is what Today holds", () => {
+        // Standup, Dentist, Milk and Old; not what is done or has no day.
+        expect(Watch.badge(files(), at(10, 30))).toBe(4);
+        expect(Watch.badge(files(), at(10, 30, 9))).toBe(1);
+    });
     test("after a long rest, only the last week's", () => {
         expect(Watch.due(files(), 0, at(10, 0), "09:00").map(each => each.title)).toEqual(["Standup", "Milk"]);
     });
@@ -312,5 +317,58 @@ describe("what falls due", () => {
         expect(put.reminders[1].due).toEqual({ date: "2026-12-11", time: "00:30" });
         expect(put.reminders[1].completed).toBe(0);
         expect(Watch.completed(file.text, "home", "nothing", now)).toBe("");
+    });
+});
+
+describe("a reminder that repeats", () => {
+    const day = (date: string, time = "") => ({ date, time });
+    test("is read from its rule and written back as it came, or as the way chosen", () => {
+        const text = ["BEGIN:VCALENDAR", "BEGIN:VTODO", "UID:a", "SUMMARY:Water the plants", "DUE;VALUE=DATE:20261210",
+                      "RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TH", "END:VTODO", "BEGIN:VTODO", "UID:b", "SUMMARY:Rent", "DUE;VALUE=DATE:20261225",
+                      "RRULE:FREQ=MONTHLY;BYMONTHDAY=25;COUNT=12", "END:VTODO", "BEGIN:VTODO", "UID:c", "SUMMARY:No day", "RRULE:FREQ=DAILY", "END:VTODO",
+                      "END:VCALENDAR", ""].join("\r\n");
+        const read = R.parseList(text, "home", now);
+        expect(read.reminders.map(each => each.repeat)).toEqual(["weekly", "custom", "none"]);
+        const again = R.writeList(read);
+        expect(again).toContain("RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TH\r\n");
+        expect(again).toContain("RRULE:FREQ=MONTHLY;BYMONTHDAY=25;COUNT=12\r\n");
+        R.setRepeat(read.reminders[0], "weekdays");
+        R.setRepeat(read.reminders[1], "none");
+        const changed = R.writeList(read);
+        expect(changed).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\n");
+        expect(changed).not.toContain("COUNT=12");
+        expect(["FREQ=DAILY", "FREQ=WEEKLY;BYDAY=SU,SA", "FREQ=WEEKLY;INTERVAL=2;WKST=MO", "FREQ=MONTHLY;INTERVAL=3", "FREQ=MONTHLY;INTERVAL=6",
+                "FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25", "FREQ=HOURLY", "FREQ=WEEKLY;BYDAY=MO,WE", "FREQ=DAILY;UNTIL=20270101"].map(R.repeatOf)).toEqual(
+            ["daily", "weekends", "biweekly", "quarterly", "halfyearly", "yearly", "custom", "custom", "custom"]);
+    });
+    test("is next due the first time round that hasn't passed", () => {
+        // (Now is Thursday the 10th, 10:30.)
+        expect(R.dueAgain(day("2026-12-10"), "daily", now)).toEqual(day("2026-12-11"));
+        expect(R.dueAgain(day("2026-12-05"), "daily", now)).toEqual(day("2026-12-10"));
+        expect(R.dueAgain(day("2026-12-10", "09:00"), "daily", now)).toEqual(day("2026-12-11", "09:00"));
+        expect(R.dueAgain(day("2026-12-09", "15:00"), "daily", now)).toEqual(day("2026-12-10", "15:00"));
+        expect(R.dueAgain(day("2026-12-11"), "weekdays", now)).toEqual(day("2026-12-14"));
+        expect(R.dueAgain(day("2026-12-10"), "weekends", now)).toEqual(day("2026-12-12"));
+        expect(R.dueAgain(day("2026-12-10"), "biweekly", now)).toEqual(day("2026-12-24"));
+        expect(R.dueAgain(day("2027-01-31"), "monthly", now)).toEqual(day("2027-02-28"));
+        expect(R.dueAgain(day("2026-11-30"), "quarterly", now)).toEqual(day("2027-02-28"));
+        expect(R.dueAgain(day("2024-02-29"), "yearly", now)).toEqual(day("2027-02-28"));
+        expect(R.dueAgain(day("2026-12-10"), "custom", now)).toBe(null);
+        expect(R.dueAgain(null, "daily", now)).toBe(null);
+    });
+    test("ticked, stays for the next time and leaves a done one behind", () => {
+        const made = list("home", "Home", [reminder("Plants", { due: day("2026-12-10"), repeat: "weekly", flagged: true }), reminder("Milk")]);
+        const copy = R.complete(made, made.reminders[0], now);
+        expect(made.reminders.map(each => [each.title, each.completed !== 0, each.repeat, each.due?.date ?? ""])).toEqual(
+            [["Plants", false, "weekly", "2026-12-17"], ["Plants", true, "none", "2026-12-10"], ["Milk", false, "none", ""]]);
+        expect(copy.uid).not.toBe("plants");
+        expect(R.complete(made, made.reminders[2], now)).toBe(null);
+        expect(made.reminders[2].completed).toBe(now);
+        // Its row says how it comes round; the watch's Complete does the same.
+        const rows = R.sections([made], "list:home", now, {})[0].rows;
+        expect(rows[0].info).toBe("12/17/26, ↻ Weekly");
+        const put = R.parseList(Watch.completed(R.writeList(made), "home", "plants", now), "home", now);
+        expect(put.reminders.filter(each => each.title === "Plants").map(each => [each.completed !== 0, each.due.date])).toEqual(
+            [[false, "2026-12-24"], [true, "2026-12-17"], [true, "2026-12-10"]]);
     });
 });
