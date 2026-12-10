@@ -86,6 +86,11 @@ qt_add_qml_module(ambrosia-textedit
         qml/FindBar.qml
         qml/Alert.qml
         qml/LinkSheet.qml
+        qml/Sheet.qml
+        qml/SheetField.qml
+        qml/SheetStepper.qml
+        qml/SpacingSheet.qml
+        qml/ListSheet.qml
         qml/TablePanel.qml
         qml/PropertiesPanel.qml
         qml/SelectLinePanel.qml

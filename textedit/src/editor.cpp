@@ -43,13 +43,98 @@ const struct {
     {"upper-roman", QTextListFormat::ListUpperRoman},
 };
 
+// A list's marker beyond Qt's eight (a hyphen, a check, a diamond, a box:
+// AppKit's), what is written round a marker, and whether the item it is
+// under is written before it: kept on the list's format. Qt draws what
+// is round a number (its prefix, which here also holds the marker of the
+// item over it: Editor::numberLists) and the nearest mark it has for the
+// others; what is round a bullet is kept for the file.
+namespace Lists
+{
+enum Property {
+    Name = QTextFormat::UserProperty + 0x50,
+    // What is written before the marker, the list's own.
+    Prefix,
+    // After it, where that isn't the usual (a period after a number,
+    // nothing after a bullet).
+    Suffix,
+    Prepend,
+};
+}
+
 QTextListFormat::Style styleOf(const QString &marker)
 {
+    if (marker == QLatin1String("diamond") || marker == QLatin1String("box"))
+        return QTextListFormat::ListSquare;
     for (const auto &entry : listStyles) {
         if (marker == QLatin1String(entry.name))
             return entry.style;
     }
     return QTextListFormat::ListDisc;
+}
+
+bool numbered(const QString &marker)
+{
+    return marker == QLatin1String("decimal") || marker.endsWith(QLatin1String("-alpha")) || marker.endsWith(QLatin1String("-roman"));
+}
+
+QString bulletOf(const QString &marker)
+{
+    static const struct { const char *name; char16_t mark; } bullets[] = {
+        {"circle", u'\u25e6'}, {"square", u'\u25aa'}, {"hyphen", u'\u2043'}, {"check", u'\u2713'}, {"diamond", u'\u25c6'}, {"box", u'\u25ab'},
+    };
+    for (const auto &entry : bullets) {
+        if (marker == QLatin1String(entry.name))
+            return QString(QChar(entry.mark));
+    }
+    return QString(QChar(u'\u2022'));
+}
+
+QString markerOf(QTextListFormat::Style style);
+
+// A list's marker by its name in rtf.mjs.
+QString markerOf(const QTextListFormat &format)
+{
+    const QString named = format.stringProperty(Lists::Name);
+    return named.isEmpty() ? markerOf(format.style()) : named;
+}
+
+// A list's format given its marker and what goes with it; `said`: the
+// suffix is given (not the usual one).
+void dressList(QTextListFormat &format, const QString &marker, const QString &prefix, bool said, const QString &suffix, bool prepend)
+{
+    format.setStyle(styleOf(marker));
+    if (markerOf(format.style()) != marker)
+        format.setProperty(Lists::Name, marker);
+    else
+        format.clearProperty(Lists::Name);
+    if (prefix.isEmpty())
+        format.clearProperty(Lists::Prefix);
+    else
+        format.setProperty(Lists::Prefix, prefix);
+    const bool usual = !said || suffix == (numbered(marker) ? QStringLiteral(".") : QString());
+    if (usual) {
+        format.clearProperty(Lists::Suffix);
+        format.clearProperty(QTextFormat::ListNumberSuffix);
+    } else {
+        format.setProperty(Lists::Suffix, suffix);
+        format.setNumberSuffix(suffix);
+    }
+    if (prepend)
+        format.setProperty(Lists::Prepend, true);
+    else
+        format.clearProperty(Lists::Prepend);
+    format.setNumberPrefix(prefix);
+}
+
+// An item's marker as it reads: its number or mark with what is round it.
+QString itemWords(const QTextList *list, const QTextBlock &block)
+{
+    const QTextListFormat format = list->format();
+    const QString marker = markerOf(format);
+    if (numbered(marker))
+        return list->itemText(block);
+    return format.numberPrefix() + bulletOf(marker) + format.stringProperty(Lists::Suffix);
 }
 
 QString markerOf(QTextListFormat::Style style)
@@ -123,7 +208,49 @@ enum Property {
     // 0: no ligatures; 2: every one the font has. Not there: the font's.
     Ligature,
     Outline,
+    // A highlighter's, by its color scheme (rtf.mjs's schemes): the words
+    // show in the scheme's ink (Links::made, as a link shows in the link
+    // color), and the window draws the fill under them (Editor::marks).
+    Mark,
 };
+
+// The default scheme's ink: the accent color (Editor::setAccent).
+QColor accentInk(0x00, 0x7a, 0xff);
+
+bool isScheme(const QString &name)
+{
+    for (const char *scheme : {"default", "purple", "pink", "orange", "mint", "blue"}) {
+        if (name == QLatin1String(scheme))
+            return true;
+    }
+    return false;
+}
+
+// A highlight's colors, measured from AppKit's drawing of each scheme (in
+// sRGB): the words' ink, and the fill on a white page or a dark one. The
+// accent's own is its ink laid thin over the page, as the others are.
+struct Marker {
+    QColor ink, fill;
+};
+Marker marker(const QString &scheme, bool dark)
+{
+    static const struct { const char *name; QRgb ink, fill, inkDark, fillDark; } table[] = {
+        {"purple", 0xffcb35e0, 0xfff8e2fa, 0xffdb3af2, 0xff431e48}, {"pink", 0xffff2d55, 0xffffe3e8, 0xffff365e, 0xff4b222b},
+        {"orange", 0xffff8d29, 0xffffefe4, 0xffff912e, 0xff4b3422}, {"mint", 0xff02c8b3, 0xffe3f7f5, 0xff00dac3, 0xff1e433e},
+        {"blue", 0xff0088ff, 0xffe2efff, 0xff0091ff, 0xff1c334b},
+    };
+    for (const auto &entry : table) {
+        if (scheme == QLatin1String(entry.name))
+            return {QColor(dark ? entry.inkDark : entry.ink), QColor(dark ? entry.fillDark : entry.fill)};
+    }
+    const QColor ink = accentInk;
+    if (ink.rgb() == qRgb(0x00, 0x7a, 0xff))
+        return {ink, dark ? QColor(0x1d, 0x2e, 0x4b) : QColor(0xe2, 0xec, 0xff)};
+    const int page = dark ? 0x1e : 0xff;
+    const qreal share = dark ? 0.19 : 0.115;
+    const auto part = [&](int value) { return qRound(page + (value - page) * share); };
+    return {ink, QColor(part(ink.red()), part(ink.green()), part(ink.blue()))};
+}
 
 int script(const QTextCharFormat &format)
 {
@@ -219,6 +346,8 @@ QVariantMap runOf(const QString &text, const QTextCharFormat &format, const QTex
         more[QStringLiteral("ligature")] = format.intProperty(Type::Ligature);
     if (format.boolProperty(Type::Outline))
         more[QStringLiteral("outline")] = true;
+    if (format.hasProperty(Type::Mark))
+        more[QStringLiteral("highlight")] = format.stringProperty(Type::Mark);
     QVariantMap run{
         {QStringLiteral("text"), text},
         {QStringLiteral("family"), familyOf(format, document)},
@@ -268,6 +397,8 @@ QTextCharFormat formatOf(const QVariantMap &run, const QTextDocument *document)
         format.setProperty(Type::Ligature, run.value(QStringLiteral("ligature")).toInt() == 0 ? 0 : 2);
     if (run.value(QStringLiteral("outline")).toBool())
         format.setProperty(Type::Outline, true);
+    if (Type::isScheme(run.value(QStringLiteral("highlight")).toString()))
+        format.setProperty(Type::Mark, run.value(QStringLiteral("highlight")).toString());
     Type::lay(format, document);
     return format;
 }
@@ -280,17 +411,61 @@ QList<QTextOption::Tab> tabsOf(const QVariantList &positions)
     return tabs;
 }
 
-void setLineHeight(QTextBlockFormat &format, qreal spacing)
+// A paragraph's lines as Format ▸ Text ▸ Spacing… has them, and AppKit's
+// paragraph style: so many times a line's own height, at least and at
+// most so many points (alike: that exactly), and room between lines. All
+// are kept on the paragraph for the file. Qt has one of them at a time:
+// it draws the exact height, or else the multiple, or else the least, or
+// else the room between lines (a height "at most" alone draws nothing).
+namespace Para
 {
-    if (qAbs(spacing - 1) < 0.005)
-        format.setLineHeight(0, QTextBlockFormat::SingleHeight);
-    else
-        format.setLineHeight(spacing * 100, QTextBlockFormat::ProportionalHeight);
+enum Property {
+    Multiple = QTextFormat::UserProperty + 0x40,
+    Least,
+    Most,
+    Leading,
+};
+struct Lines {
+    qreal multiple = 1, least = 0, most = 0, leading = 0;
+};
+
+Lines linesOf(const QTextBlockFormat &format)
+{
+    Lines lines;
+    if (format.hasProperty(Multiple))
+        lines.multiple = format.doubleProperty(Multiple);
+    else if (format.lineHeightType() == QTextBlockFormat::ProportionalHeight && format.lineHeight() > 0)
+        lines.multiple = format.lineHeight() / 100;
+    lines.least = format.doubleProperty(Least);
+    lines.most = format.doubleProperty(Most);
+    lines.leading = format.doubleProperty(Leading);
+    return lines;
 }
 
-qreal lineHeightOf(const QTextBlockFormat &format)
+void setLines(QTextBlockFormat &format, const Lines &lines)
 {
-    return format.lineHeightType() == QTextBlockFormat::ProportionalHeight && format.lineHeight() > 0 ? format.lineHeight() / 100 : 1;
+    const bool times = qAbs(lines.multiple - 1) >= 0.005;
+    const auto keep = [&format](int property, bool said, qreal value) {
+        if (said)
+            format.setProperty(property, value);
+        else
+            format.clearProperty(property);
+    };
+    keep(Multiple, times, lines.multiple);
+    keep(Least, lines.least > 0, lines.least);
+    keep(Most, lines.most > 0, lines.most);
+    keep(Leading, !qFuzzyIsNull(lines.leading), lines.leading);
+    if (lines.least > 0 && lines.most > 0 && lines.most <= lines.least)
+        format.setLineHeight(lines.most, QTextBlockFormat::FixedHeight);
+    else if (times)
+        format.setLineHeight(lines.multiple * 100, QTextBlockFormat::ProportionalHeight);
+    else if (lines.least > 0)
+        format.setLineHeight(lines.least, QTextBlockFormat::MinimumHeight);
+    else if (lines.leading > 0)
+        format.setLineHeight(lines.leading, QTextBlockFormat::LineDistanceHeight);
+    else
+        format.setLineHeight(0, QTextBlockFormat::SingleHeight);
+}
 }
 
 // A color with its lightness turned over and its hue kept.
@@ -326,35 +501,42 @@ QColor color(bool dark)
     return dark ? QColor(0x42, 0x9c, 0xff) : QColor(0x00, 0x68, 0xda);
 }
 
-// A link's characters as they are without it.
+// A link's characters as they are without it; a highlighter's words (which
+// show in its ink the same way) in their own color, still highlighted.
 QTextCharFormat own(QTextCharFormat format)
 {
-    if (!is(format))
+    const bool link = is(format);
+    if (!link && !(format.hasProperty(Type::Mark) && format.boolProperty(Dressed)))
         return format;
     if (format.hasProperty(Color))
         format.setForeground(format.brushProperty(Color));
     else
         format.clearProperty(QTextFormat::ForegroundBrush);
-    format.setFontUnderline(format.boolProperty(Underline));
+    if (link)
+        format.setFontUnderline(format.boolProperty(Underline));
     for (const int property : {int(Color), int(Underline), int(Dressed), int(QTextFormat::IsAnchor), int(QTextFormat::AnchorHref),
                                int(QTextFormat::AnchorName)})
         format.clearProperty(property);
     return format;
 }
 
-// Characters made a link to `href` (none: left as they are).
+// Characters (as `own` gives them) made a link to `href` (none: no link),
+// and shown in their highlighter's ink where they have one.
 QTextCharFormat made(QTextCharFormat format, const QString &href, bool dark)
 {
-    if (href.isEmpty())
+    const QString mark = format.stringProperty(Type::Mark);
+    if (href.isEmpty() && mark.isEmpty())
         return format;
     if (format.hasProperty(QTextFormat::ForegroundBrush))
         format.setProperty(Color, format.foreground());
-    format.setProperty(Underline, format.fontUnderline());
     format.setProperty(Dressed, true);
-    format.setAnchor(true);
-    format.setAnchorHref(href);
-    format.setForeground(color(dark));
-    format.setFontUnderline(true);
+    if (!href.isEmpty()) {
+        format.setProperty(Underline, format.fontUnderline());
+        format.setAnchor(true);
+        format.setAnchorHref(href);
+        format.setFontUnderline(true);
+    }
+    format.setForeground(mark.isEmpty() ? color(dark) : Type::marker(mark, dark).ink);
     return format;
 }
 
@@ -427,13 +609,15 @@ void Editor::recolor(bool dark)
     const auto turn = [&](QTextCharFormat &format) {
         bool any = false;
         const bool link = Links::is(format);
+        const QString mark = format.boolProperty(Links::Dressed) ? format.stringProperty(Type::Mark) : QString();
         for (const int property : {int(QTextFormat::ForegroundBrush), int(QTextFormat::BackgroundBrush), int(Links::Color)}) {
             if (!format.hasProperty(property))
                 continue;
-            // A link shows in the link color of the appearance; its
-            // characters' own, kept beside, is turned like any other.
-            if (link && property == QTextFormat::ForegroundBrush) {
-                format.setForeground(Links::color(dark));
+            // A link shows in the link color of the appearance (a
+            // highlighter's words in its ink there); its characters'
+            // own, kept beside, is turned like any other.
+            if ((link || !mark.isEmpty()) && property == QTextFormat::ForegroundBrush) {
+                format.setForeground(mark.isEmpty() ? Links::color(dark) : Type::marker(mark, dark).ink);
                 any = true;
                 continue;
             }
@@ -747,7 +931,7 @@ void Editor::settle()
                     const QTextFragment fragment = it.fragment();
                     const int start = qMax(fragment.position(), typedAt), end = qMin(fragment.position() + fragment.length(), m_cursor);
                     if (start < end && Links::of(fragment.charFormat()) == m_typedLink)
-                        pieces.append({start, end, Links::own(fragment.charFormat())});
+                        pieces.append({start, end, Links::made(Links::own(fragment.charFormat()), QString(), m_dark)});
                 }
             }
         }
@@ -772,12 +956,14 @@ void Editor::settle()
             QTextCursor(block).setBlockFormat(plain);
         }
         // Nor is a paragraph a link by itself (Return typed in one).
+        // (Nor highlighted.)
         QTextCharFormat format = block.charFormat();
-        if (!format.hasProperty(QTextFormat::BackgroundBrush) && !Links::is(format))
+        if (!format.hasProperty(QTextFormat::BackgroundBrush) && !Links::is(format) && !format.hasProperty(Type::Mark))
             continue;
         join();
         format = Links::own(format);
         format.clearProperty(QTextFormat::BackgroundBrush);
+        format.clearProperty(Type::Mark);
         QTextCursor(block).setBlockCharFormat(format);
     }
     for (const Piece &piece : std::as_const(pieces)) {
@@ -788,6 +974,9 @@ void Editor::settle()
     }
     // An empty paragraph beside a table keeps its line (tables.cpp).
     tidyTables(join);
+    // A list under an item, written with that item's marker first, has
+    // the marker as it now is.
+    numberLists(join);
     if (joined)
         cursor.endEditBlock();
     m_loading = false;
@@ -858,7 +1047,8 @@ QColor Editor::highlight() const
 }
 
 QString Editor::alignment() const { return alignmentName(blockFormat().alignment()); }
-qreal Editor::spacing() const { return lineHeightOf(blockFormat()); }
+qreal Editor::spacing() const { return Para::linesOf(blockFormat()).multiple; }
+QString Editor::mark() const { return charFormat().stringProperty(Type::Mark); }
 qreal Editor::leftIndent() const { return blockFormat().leftMargin(); }
 qreal Editor::firstIndent() const { return blockFormat().textIndent(); }
 qreal Editor::rightIndent() const { return blockFormat().rightMargin(); }
@@ -869,7 +1059,7 @@ QString Editor::listMarker() const
     if (!document)
         return {};
     const QTextList *list = document->findBlock(m_start != m_end ? m_start : m_cursor).textList();
-    return list ? markerOf(list->format().style()) : QString();
+    return list ? markerOf(list->format()) : QString();
 }
 
 QVariantList Editor::tabs() const
@@ -906,6 +1096,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
         if (block.isValid() && block.length() <= 1) {
             QTextCharFormat own = Links::own(format);
             own.clearProperty(QTextFormat::BackgroundBrush);
+            own.clearProperty(Type::Mark);
             m_loading = true;
             QTextCursor(block).setBlockCharFormat(own);
             m_loading = false;
@@ -943,6 +1134,7 @@ void Editor::changeChars(const std::function<void(QTextCharFormat &)> &change)
         change(format);
         Type::lay(format, document);
         format.clearProperty(QTextFormat::BackgroundBrush);
+        format.clearProperty(Type::Mark);
         QTextCursor(block).setBlockCharFormat(format);
     }
     cursor.endEditBlock();
@@ -1071,7 +1263,121 @@ void Editor::setSpacing(qreal spacing)
         return;
     if (spacing < 0.5 || spacing > 10)
         return;
-    changeBlocks([spacing](QTextBlockFormat &format) { setLineHeight(format, spacing); });
+    changeBlocks([spacing](QTextBlockFormat &format) {
+        Para::Lines lines = Para::linesOf(format);
+        lines.multiple = spacing;
+        Para::setLines(format, lines);
+    });
+}
+
+// Format ▸ Text ▸ Spacing…: the paragraph's lines (Para) and the room
+// before and after it, in points.
+QVariantMap Editor::lineOptions() const
+{
+    const QTextBlockFormat format = blockFormat();
+    const Para::Lines lines = Para::linesOf(format);
+    return {{QStringLiteral("multiple"), lines.multiple}, {QStringLiteral("least"), lines.least}, {QStringLiteral("most"), lines.most},
+            {QStringLiteral("leading"), lines.leading}, {QStringLiteral("before"), format.topMargin()}, {QStringLiteral("after"), format.bottomMargin()}};
+}
+
+void Editor::setLineOptions(const QVariantMap &options)
+{
+    if (m_readOnly)
+        return;
+    Para::Lines lines;
+    lines.multiple = qBound(0.5, options.value(QStringLiteral("multiple"), 1.0).toDouble(), 100.0);
+    lines.least = qBound(0.0, options.value(QStringLiteral("least")).toDouble(), 1000.0);
+    lines.most = qBound(0.0, options.value(QStringLiteral("most")).toDouble(), 1000.0);
+    lines.leading = qBound(-1000.0, options.value(QStringLiteral("leading")).toDouble(), 1000.0);
+    const qreal before = qBound(0.0, options.value(QStringLiteral("before")).toDouble(), 1000.0);
+    const qreal after = qBound(0.0, options.value(QStringLiteral("after")).toDouble(), 1000.0);
+    changeBlocks([&](QTextBlockFormat &format) {
+        Para::setLines(format, lines);
+        format.setTopMargin(before);
+        format.setBottomMargin(after);
+    });
+}
+
+// Format ▸ Font ▸ Highlight: a highlighter's color scheme on the
+// selection (or on what is typed next); none takes it off.
+void Editor::setMark(const QString &scheme)
+{
+    if (m_readOnly)
+        return;
+    const QString mark = Type::isScheme(scheme) ? scheme : QString();
+    changeChars([&mark](QTextCharFormat &format) {
+        if (mark.isEmpty())
+            format.clearProperty(Type::Mark);
+        else
+            format.setProperty(Type::Mark, mark);
+    });
+}
+
+QColor Editor::accent() const { return Type::accentInk; }
+
+void Editor::setAccent(const QColor &accent)
+{
+    if (!accent.isValid() || accent.rgb() == Type::accentInk.rgb())
+        return;
+    Type::accentInk = QColor(accent.rgb());
+    // (What is highlighted in the accent's scheme shows in the new one.)
+    if (text_())
+        recolor(m_dark);
+    Q_EMIT formatChanged();
+}
+
+// Where the highlighter's fills go, for the stretch of the document
+// between `top` and `bottom`: for each line's part of each highlighted
+// run { x, y, width, height, color }, as AppKit draws one: the words' own
+// box and 1.7 points more each side, the line's whole height.
+QVariantList Editor::marks(qreal top, qreal bottom) const
+{
+    QVariantList out;
+    const QTextDocument *document = text_();
+    if (!document)
+        return out;
+    const QAbstractTextDocumentLayout *layout = document->documentLayout();
+    const int first = layout->hitTest(QPointF(document->documentMargin() + 1, qMax(0.0, top)), Qt::FuzzyHit);
+    for (QTextBlock block = document->findBlock(qMax(0, first)); block.isValid(); block = block.next()) {
+        const QRectF bounds = layout->blockBoundingRect(block);
+        if (bounds.top() > bottom && !QTextCursor(block).currentTable())
+            break;
+        const QTextLayout *lines = block.layout();
+        if (!lines || lines->lineCount() == 0 || bounds.bottom() < top)
+            continue;
+        int from = -1, to = -1;
+        QString scheme;
+        const auto flush = [&] {
+            for (int i = 0; from >= 0 && i < lines->lineCount(); ++i) {
+                const QTextLine line = lines->lineAt(i);
+                const int a = qMax(from, line.textStart()), b = qMin(to, line.textStart() + line.textLength());
+                if (a >= b)
+                    continue;
+                const qreal x0 = line.cursorToX(a), x1 = line.cursorToX(b);
+                out << QVariantMap{{QStringLiteral("x"), bounds.left() + qMin(x0, x1) - 1.7}, {QStringLiteral("y"), bounds.top() + line.y()},
+                                   {QStringLiteral("width"), qAbs(x1 - x0) + 3.4}, {QStringLiteral("height"), line.height()},
+                                   {QStringLiteral("color"), Type::marker(scheme, m_dark).fill}};
+            }
+            from = to = -1;
+        };
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid())
+                continue;
+            const QString mark = fragment.charFormat().stringProperty(Type::Mark);
+            const int start = fragment.position() - block.position();
+            if (mark != scheme || start != to)
+                flush();
+            scheme = mark;
+            if (mark.isEmpty())
+                continue;
+            if (from < 0)
+                from = start;
+            to = start + fragment.length();
+        }
+        flush();
+    }
+    return out;
 }
 
 void Editor::setIndents(qreal left, qreal first, qreal right)
@@ -1168,7 +1474,8 @@ QTextBlockFormat copiedRuler;
 bool rulerCopied = false;
 const int rulerProperties[] = {QTextFormat::BlockAlignment, QTextFormat::BlockLeftMargin, QTextFormat::BlockRightMargin, QTextFormat::TextIndent,
                                QTextFormat::TabPositions, QTextFormat::LineHeight, QTextFormat::LineHeightType, QTextFormat::LayoutDirection,
-                               QTextFormat::BlockTopMargin, QTextFormat::BlockBottomMargin};
+                               QTextFormat::BlockTopMargin, QTextFormat::BlockBottomMargin,
+                               Para::Multiple, Para::Least, Para::Most, Para::Leading};
 }
 
 void Editor::copyStyle()
@@ -1409,13 +1716,15 @@ void Editor::setList(const QString &marker)
             }
         }
     } else if (QTextList *list = document->findBlock(from).textList()) {
-        // In a list already: the whole list changes its marker.
+        // In a list already: the whole list changes its marker (and
+        // keeps what is written round it, where it said).
         QTextListFormat format = list->format();
-        format.setStyle(styleOf(marker));
+        dressList(format, marker, format.stringProperty(Lists::Prefix), format.hasProperty(Lists::Suffix), format.stringProperty(Lists::Suffix),
+                  format.boolProperty(Lists::Prepend));
         list->setFormat(format);
     } else {
         QTextListFormat format;
-        format.setStyle(styleOf(marker));
+        dressList(format, marker, QString(), false, QString(), false);
         format.setIndent(1);
         cursor.setPosition(from);
         cursor.setPosition(to, QTextCursor::KeepAnchor);
@@ -1426,8 +1735,106 @@ void Editor::setList(const QString &marker)
         cursor.mergeBlockFormat(flat);
         cursor.createList(format);
     }
+    numberLists([] {});
     cursor.endEditBlock();
     m_changed.start();
+}
+
+// Format ▸ List…: the list the selection begins in: { marker ("": no
+// list), prefix, suffix, start, prepend, level (from 0) }.
+QVariantMap Editor::listOptions() const
+{
+    const QTextDocument *document = text_();
+    const QTextList *list = document ? document->findBlock(m_start != m_end ? m_start : m_cursor).textList() : nullptr;
+    if (!list)
+        return {{QStringLiteral("marker"), QString()}, {QStringLiteral("prefix"), QString()}, {QStringLiteral("suffix"), QString()},
+                {QStringLiteral("start"), 1}, {QStringLiteral("prepend"), false}, {QStringLiteral("level"), 0}};
+    const QTextListFormat format = list->format();
+    const QString marker = markerOf(format);
+    return {{QStringLiteral("marker"), marker}, {QStringLiteral("prefix"), format.stringProperty(Lists::Prefix)},
+            {QStringLiteral("suffix"), format.hasProperty(Lists::Suffix) ? format.stringProperty(Lists::Suffix)
+                                                                         : numbered(marker) ? QStringLiteral(".") : QString()},
+            {QStringLiteral("start"), format.start()}, {QStringLiteral("prepend"), format.boolProperty(Lists::Prepend)},
+            {QStringLiteral("level"), qMax(0, format.indent() - 1)}};
+}
+
+// The same given: the selection's paragraphs made a list so (the whole
+// list, where the selection begins in one); no marker: no list.
+void Editor::setListOptions(const QVariantMap &options)
+{
+    if (m_readOnly)
+        return;
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    const QString marker = options.value(QStringLiteral("marker")).toString();
+    if (marker.isEmpty()) {
+        setList(QString());
+        return;
+    }
+    const int from = m_start != m_end ? m_start : m_cursor;
+    const int to = m_start != m_end ? m_end - 1 : m_cursor;
+    const auto dress = [&](QTextListFormat &format) {
+        dressList(format, marker, options.value(QStringLiteral("prefix")).toString(), true, options.value(QStringLiteral("suffix")).toString(),
+                  options.value(QStringLiteral("prepend")).toBool());
+        format.setStart(qBound(1, options.value(QStringLiteral("start"), 1).toInt(), 10000));
+        if (format.boolProperty(Lists::Prepend))
+            m_prepends = true;
+    };
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    if (QTextList *list = document->findBlock(from).textList()) {
+        QTextListFormat format = list->format();
+        dress(format);
+        list->setFormat(format);
+    } else {
+        QTextListFormat format;
+        dress(format);
+        format.setIndent(1);
+        cursor.setPosition(from);
+        cursor.setPosition(to, QTextCursor::KeepAnchor);
+        QTextBlockFormat flat;
+        flat.setLeftMargin(0);
+        flat.setTextIndent(0);
+        cursor.mergeBlockFormat(flat);
+        cursor.createList(format);
+    }
+    numberLists([] {});
+    cursor.endEditBlock();
+    m_changed.start();
+}
+
+// A list whose items are written with the marker of the item they are
+// under first ("Prepend enclosing list marker": 2.1, 2.2 under 2.) has
+// that marker as its numbers' prefix, which Qt draws; said anew whenever
+// the lists may have changed. `before`: called before any change.
+void Editor::numberLists(const std::function<void()> &before)
+{
+    QTextDocument *document = text_();
+    if (!document || !m_prepends)
+        return;
+    // The marker of the item last seen at each depth.
+    QHash<int, QString> over;
+    QSet<QTextList *> seen;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        QTextList *list = block.textList();
+        if (!list)
+            continue;
+        QTextListFormat format = list->format();
+        const int depth = format.indent();
+        if (!seen.contains(list)) {
+            seen.insert(list);
+            const QString prefix = (format.boolProperty(Lists::Prepend) ? over.value(depth - 1) : QString()) + format.stringProperty(Lists::Prefix);
+            if (format.numberPrefix() != prefix) {
+                before();
+                format.setNumberPrefix(prefix);
+                list->setFormat(format);
+            }
+        }
+        over[depth] = itemWords(list, block);
+        for (auto it = over.begin(); it != over.end();)
+            it = it.key() > depth ? over.erase(it) : std::next(it);
+    }
 }
 
 bool Editor::returnInList()
@@ -1489,6 +1896,7 @@ bool Editor::indentList(int by)
             QTextCursor(block).createList(format);
         }
     }
+    numberLists([] {});
     cursor.endEditBlock();
     m_changed.start();
     return true;
@@ -1625,8 +2033,15 @@ QVariantMap Editor::model() const
             {QStringLiteral("right"), format.rightMargin()},
             {QStringLiteral("before"), format.topMargin()},
             {QStringLiteral("after"), format.bottomMargin()},
-            {QStringLiteral("spacing"), lineHeightOf(format)},
+            {QStringLiteral("spacing"), Para::linesOf(format).multiple},
         };
+        const Para::Lines lines = Para::linesOf(format);
+        if (lines.least > 0)
+            paragraph[QStringLiteral("lineMin")] = lines.least;
+        if (lines.most > 0)
+            paragraph[QStringLiteral("lineMax")] = lines.most;
+        if (!qFuzzyIsNull(lines.leading))
+            paragraph[QStringLiteral("leading")] = lines.leading;
         if (format.pageBreakPolicy() & QTextFormat::PageBreak_AlwaysBefore)
             paragraph[QStringLiteral("page")] = true;
         if (format.hasProperty(QTextFormat::LayoutDirection) && format.layoutDirection() != Qt::LayoutDirectionAuto)
@@ -1642,8 +2057,16 @@ QVariantMap Editor::model() const
             if (!ids.contains(list))
                 ids.insert(list, level > 0 && lastId > 0 ? lastId : nextId++);
             lastId = ids.value(list);
-            QVariantMap item{{QStringLiteral("marker"), markerOf(list->format().style())},
+            QVariantMap item{{QStringLiteral("marker"), markerOf(list->format())},
                              {QStringLiteral("level"), level}, {QStringLiteral("id"), lastId}};
+            // (What is written round its marker, where it isn't the
+            // usual, and whether the item it is under comes first.)
+            if (list->format().hasProperty(Lists::Prefix))
+                item[QStringLiteral("prefix")] = list->format().stringProperty(Lists::Prefix);
+            if (list->format().hasProperty(Lists::Suffix))
+                item[QStringLiteral("suffix")] = list->format().stringProperty(Lists::Suffix);
+            if (list->format().boolProperty(Lists::Prepend) && level > 0)
+                item[QStringLiteral("prepend")] = true;
             // (Its first number, where that isn't 1: a Word document's
             // list that goes on from another's count.)
             if (list->format().start() != 1)
@@ -1730,6 +2153,7 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
     m_loading = true;
     m_pendingAt = -1;
     m_trueColors.clear();
+    m_prepends = false;
     document->setUndoRedoEnabled(false);
     document->clear();
     QTextCursor cursor(document);
@@ -1747,7 +2171,12 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
         format.setRightMargin(paragraph.value(QStringLiteral("right")).toDouble());
         format.setTopMargin(paragraph.value(QStringLiteral("before")).toDouble());
         format.setBottomMargin(paragraph.value(QStringLiteral("after")).toDouble());
-        setLineHeight(format, paragraph.value(QStringLiteral("spacing"), 1.0).toDouble());
+        Para::Lines lines;
+        lines.multiple = paragraph.value(QStringLiteral("spacing"), 1.0).toDouble();
+        lines.least = paragraph.value(QStringLiteral("lineMin")).toDouble();
+        lines.most = paragraph.value(QStringLiteral("lineMax")).toDouble();
+        lines.leading = paragraph.value(QStringLiteral("leading")).toDouble();
+        Para::setLines(format, lines);
         format.setTabPositions(tabsOf(paragraph.value(QStringLiteral("tabs")).toList()));
         if (paragraph.value(QStringLiteral("page")).toBool() && !paragraph.contains(QStringLiteral("cell")))
             format.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
@@ -1759,6 +2188,7 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
         // see settle().)
         QTextCharFormat opening = runs.isEmpty() ? QTextCharFormat() : dressed(formatOf(runs.first().toMap(), document));
         opening.clearProperty(QTextFormat::BackgroundBrush);
+        opening.clearProperty(Type::Mark);
         if (cell) {
             cursor.setBlockFormat(format);
             QTextCharFormat both = cell->format();
@@ -1802,7 +2232,11 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
                 into->add(cursor.block());
             } else {
                 QTextListFormat listFormat;
-                listFormat.setStyle(styleOf(list.value(QStringLiteral("marker")).toString()));
+                dressList(listFormat, list.value(QStringLiteral("marker")).toString(), list.value(QStringLiteral("prefix")).toString(),
+                          list.contains(QStringLiteral("suffix")), list.value(QStringLiteral("suffix")).toString(),
+                          list.value(QStringLiteral("prepend")).toBool());
+                if (listFormat.boolProperty(Lists::Prepend))
+                    m_prepends = true;
                 listFormat.setIndent(level + 1);
                 if (list.contains(QStringLiteral("start")))
                     listFormat.setStart(list.value(QStringLiteral("start")).toInt());
@@ -1884,6 +2318,7 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
     // (Once the edit is over: until then Qt doesn't list the tables just
     // put in, and an empty paragraph beside one would get no line.)
     tidyTables([] {});
+    numberLists([] {});
     document->setUndoRedoEnabled(true);
     document->setModified(false);
     m_loading = false;
@@ -1993,8 +2428,6 @@ int Editor::replaceAll(const QString &what, const QString &with)
 // Mac's link color on white.
 void Editor::truly(QTextDocument *copy) const
 {
-    if (!m_dark)
-        return;
     struct Piece {
         int from, to;
         QTextCharFormat format;
@@ -2006,10 +2439,19 @@ void Editor::truly(QTextDocument *copy) const
             QTextCharFormat format = fragment.charFormat();
             bool any = false;
             for (const int property : {int(QTextFormat::ForegroundBrush), int(QTextFormat::BackgroundBrush)}) {
-                if (!format.hasProperty(property))
+                if (!m_dark || !format.hasProperty(property))
                     continue;
                 const bool link = property == QTextFormat::ForegroundBrush && Links::is(format);
                 format.setProperty(property, QBrush(link ? Links::color(false) : stored(format.brushProperty(property).color())));
+                any = true;
+            }
+            // A highlighter's: its ink on white, and its fill, which in a
+            // window is drawn under the text, as the words' own ground.
+            if (format.hasProperty(Type::Mark) && format.boolProperty(Links::Dressed)) {
+                const Type::Marker marker = Type::marker(format.stringProperty(Type::Mark), false);
+                format.setForeground(marker.ink);
+                if (!format.hasProperty(QTextFormat::BackgroundBrush))
+                    format.setBackground(marker.fill);
                 any = true;
             }
             if (any)

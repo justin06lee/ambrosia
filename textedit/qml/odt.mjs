@@ -29,7 +29,7 @@
 // other attachment is left out, as in a Word document.
 
 import { xml as tree, child, children, find, escaped, closeUp, sided, sideOf } from "./xml.mjs";
-import { properties } from "./rtf.mjs";
+import { properties, unmarked, numbered as counted, roundOf as listRound } from "./rtf.mjs";
 
 const attachmentChar = String.fromCharCode(0xfffc);
 const lineEnd = String.fromCharCode(0x2028);
@@ -96,6 +96,9 @@ const listStep = 40;
 function bullet(text) {
     if (["o", "◦", "○", "⚬"].includes(text))
         return "circle";
+    const other = { "⁃": "hyphen", "✓": "check", "◆": "diamond", "▫": "box" }[text];
+    if (other)
+        return other;
     // (And the square of the symbol fonts, kept in the private use area.)
     if (["▪", "■", "□", "◾", "◼", "§"].includes(text) || text.charCodeAt(0) === 0xf0a7 || text.charCodeAt(0) === 0xf06e)
         return "square";
@@ -222,12 +225,22 @@ function paraProps(node) {
         out.after = Math.max(0, after);
     if (first !== undefined)
         out.first = first;
-    // Line heights by lines; one said as a measure is left single.
+    // Line heights by lines; one said as a measure is that exactly, or
+    // (under its own name) the least; then the room between lines.
     const height = a["fo:line-height"];
     if (height !== undefined) {
         const share = /%\s*$/.test(height) ? parseFloat(height) / 100 : 0;
         out.spacing = share > 0 ? hundredth(share) : 1;
+        out.lineMin = out.lineMax = share > 0 ? 0 : Math.max(0, hundredth(length(height) ?? 0));
     }
+    const least = length(a["style:line-height-at-least"]);
+    if (least !== undefined) {
+        out.lineMin = Math.max(0, hundredth(least));
+        out.lineMax = 0;
+    }
+    const apartLines = length(a["style:line-spacing"]);
+    if (apartLines !== undefined)
+        out.leading = hundredth(apartLines);
     const stops = child(node, "style:tab-stops");
     if (stops)
         out.tabs = children(stops, "style:tab-stop").map(stop => length(stop.a["style:position"])).filter(at => at !== undefined);
@@ -359,8 +372,12 @@ export function parse(parts) {
                     } else if (level.n === "text:list-level-style-number") {
                         const format = level.a["style:num-format"] ?? "";
                         const start = Number(level.a["text:start-value"] ?? "1");
+                        // (And what is written round the number, and how
+                        // many levels' numbers it shows.)
                         levels[depth] = { marker: format === "" ? null : numberFormats[format] ?? "decimal",
-                                          start: isFinite(start) && start >= 0 ? Math.round(start) : 1 };
+                                          start: isFinite(start) && start >= 0 ? Math.round(start) : 1,
+                                          prefix: level.a["style:num-prefix"] ?? "", suffix: level.a["style:num-suffix"] ?? "",
+                                          shown: Number(level.a["text:display-levels"] ?? "1") || 1 };
                     }
                 }
                 listStyles[style.a["style:name"] ?? ""] = levels;
@@ -479,6 +496,12 @@ export function parse(parts) {
             const out = { align, left: list ? 0 : hundredth(para.left + under), first: list ? 0 : para.first, right: para.right,
                           before: para.before, after: para.after, spacing: para.spacing, tabs: tabs.slice(),
                           list: list ? Object.assign({}, list) : null, runs: [], style: base.style, tight: para.tight === true };
+            if (para.lineMin > 0)
+                out.lineMin = para.lineMin;
+            if (para.lineMax > 0)
+                out.lineMax = para.lineMax;
+            if (para.leading)
+                out.leading = para.leading;
             if (rtl)
                 out.direction = "rtl";
             return out;
@@ -668,8 +691,16 @@ export function parse(parts) {
                     if (!marked && of.marker) {
                         const list = { marker: of.marker, level: now.level, id: now.id };
                         const start = now.restart ?? of.start ?? 1;
-                        if (start !== 1 && !["disc", "circle", "square"].includes(of.marker))
-                            list.start = start;
+                        if (counted(of.marker)) {
+                            if (of.prefix)
+                                list.prefix = of.prefix;
+                            if (of.suffix !== undefined && of.suffix !== ".")
+                                list.suffix = of.suffix;
+                            if (of.shown > 1 && now.level > 0)
+                                list.prepend = true;
+                            if (start !== 1)
+                                list.start = start;
+                        }
                         readParagraph(c, into, list, 0);
                     } else {
                         readParagraph(c, into, null, listStep * (now.level + 1));
@@ -898,12 +929,15 @@ const inches = (value) => (Math.round((value || 0) / 72 * 10000) / 10000) + "in"
 const pointsOf = (value) => (Math.round((value || 0) * 100) / 100) + "pt";
 
 const formatNames = { decimal: "1", "lower-alpha": "a", "upper-alpha": "A", "lower-roman": "i", "upper-roman": "I" };
-const bullets = { disc: "•", circle: "◦", square: "▪" };
+const bullets = { disc: "•", circle: "◦", square: "▪", hyphen: "⁃", check: "✓", diamond: "◆", box: "▫" };
+const quoted = (text) => escaped(text).replace(/"/g, "&quot;");
 
 /** A model as an OpenDocument text: { parts: each part's text under its
  *  path in the zip, media: [{ name, path }], the attachments (pictures)
  *  to put in it and where }. */
 export function write(model) {
+    // (OpenDocument has no highlighter of a Mac's kind: its colors instead.)
+    model = unmarked(model);
     const media = [];
     const fonts = [];
     const fontName = (family) => {
@@ -956,7 +990,7 @@ export function write(model) {
     const listIndex = (id) => {
         let at = lists.findIndex(list => list.id === id);
         if (at < 0)
-            at = lists.push({ id, levels: [], starts: [], written: 0 }) - 1;
+            at = lists.push({ id, levels: [], starts: [], round: [], written: 0 }) - 1;
         return at;
     };
     for (const paragraph of model.paragraphs) {
@@ -967,6 +1001,8 @@ export function write(model) {
             levels[l] = l === paragraph.list.level ? paragraph.list.marker : levels[l] ?? paragraph.list.marker;
         if (paragraph.list.start !== undefined && list.starts[paragraph.list.level] === undefined)
             list.starts[paragraph.list.level] = paragraph.list.start;
+        if (list.round[paragraph.list.level] === undefined)
+            list.round[paragraph.list.level] = listRound(paragraph);
     }
 
     let drawn = 0;
@@ -1046,6 +1082,12 @@ export function write(model) {
             pr += " fo:break-before=\"page\"";
         if (paragraph.spacing && paragraph.spacing !== 1)
             pr += ` fo:line-height="${Math.round(paragraph.spacing * 100)}%"`;
+        else if (paragraph.lineMin > 0 && paragraph.lineMax === paragraph.lineMin)
+            pr += ` fo:line-height="${pointsOf(paragraph.lineMin)}"`;
+        else if (paragraph.lineMin > 0)
+            pr += ` style:line-height-at-least="${pointsOf(paragraph.lineMin)}"`;
+        if (paragraph.leading > 0 && !(paragraph.lineMin > 0) && (!paragraph.spacing || paragraph.spacing === 1))
+            pr += ` style:line-spacing="${pointsOf(paragraph.leading)}"`;
         // (Tab stops from the text's edge: the settings part says so.)
         const stops = paragraph.list ? [] : paragraph.tabs ?? [];
         const tabs = stops.length > 0 ? "<style:tab-stops>" + stops.map(tab => `<style:tab-stop style:position="${inches(tab)}"/>`).join("") + "</style:tab-stops>" : "";
@@ -1230,11 +1272,19 @@ export function write(model) {
     const listStyles = lists.map((list, i) => `<text:list-style style:name="L${i + 1}">`
         + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(depth => {
             const marker = list.levels[depth] ?? (numbered(list.levels[0]) ? list.levels[0] : ["disc", "circle", "square"][depth % 3]);
+            // (What is round its number; and with the level over it
+            // written first, how many levels' numbers show.)
+            const round = list.round[depth] ?? {};
+            let shown = 1;
+            for (let l = depth; l > 0 && list.round[l]?.prepend; --l)
+                shown += 1;
             const place = "<style:list-level-properties text:list-level-position-and-space-mode=\"label-alignment\">"
                 + `<style:list-level-label-alignment text:label-followed-by="listtab" text:list-tab-stop-position="${inches(36 * (depth + 1))}" fo:text-indent="-0.25in" fo:margin-left="${inches(36 * (depth + 1))}"/>`
                 + "</style:list-level-properties>";
             return numbered(marker)
-                ? `<text:list-level-style-number text:level="${depth + 1}" style:num-suffix="." style:num-format="${formatNames[marker]}"`
+                ? `<text:list-level-style-number text:level="${depth + 1}"` + (round.prefix ? ` style:num-prefix="${quoted(round.prefix)}"` : "")
+                    + ((round.suffix ?? ".") !== "" ? ` style:num-suffix="${quoted(round.suffix ?? ".")}"` : "") + ` style:num-format="${formatNames[marker]}"`
+                    + (shown > 1 ? ` text:display-levels="${shown}"` : "")
                     + ((list.starts[depth] ?? 1) !== 1 ? ` text:start-value="${list.starts[depth]}"` : "") + `>${place}</text:list-level-style-number>`
                 : `<text:list-level-style-bullet text:level="${depth + 1}" text:bullet-char="${bullets[marker] ?? "•"}">${place}</text:list-level-style-bullet>`;
         }).join("") + "</text:list-style>").join("");

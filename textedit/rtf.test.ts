@@ -363,3 +363,99 @@ test("Prevent Editing and the view's zoom are kept as Cocoa keeps them", () => {
     expect(plain).not.toContain("readonlydoc");
     expect(plain).not.toContain("viewscale");
 });
+
+// Round 140: what the Format menu's Highlight, Spacing… and List… set, as
+// Cocoa writes each (asked of AppKit with no window: the strings are its).
+const doc = (body: string) => "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n{\\fonttbl\\f0\\fswiss\\fcharset0 Helvetica;}\n{\\colortbl;\\red255\\green255\\blue255;}\n" + body + "}";
+
+test("a highlighter's: on, off, and its color scheme, as Cocoa writes them", () => {
+    const plain = Rtf.parse(doc("\\pard\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Hello \\AppleHighlight-1 world\\AppleHighlight0  again"));
+    expect(plain.paragraphs[0].runs.map((r: any) => [r.text, r.highlight])).toEqual([["Hello ", undefined], ["world", "default"], [" again", undefined]]);
+    const pink = Rtf.parse(doc("\\pard\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Hello \\AppleHighlight-1 \\AppleHilightClrSch-2 world\\AppleHighlight0 \\AppleHilightClrSch0  again"));
+    expect(pink.paragraphs[0].runs.map((r: any) => r.highlight)).toEqual([undefined, "pink", undefined]);
+    expect(Rtf.write(plain)).toContain("Hello \\AppleHighlight-1 world\\AppleHighlight0  again");
+    expect(Rtf.write(pink)).toContain("Hello \\AppleHighlight-1 \\AppleHilightClrSch-2 world\\AppleHighlight0 \\AppleHilightClrSch0  again");
+    expect(Rtf.parse(Rtf.write(pink))).toEqual(pink);
+    // One scheme right after another: the highlight stays on.
+    const two = JSON.parse(JSON.stringify(pink));
+    two.paragraphs[0].runs[2].highlight = "mint";
+    expect(Rtf.write(two)).toContain("world\\AppleHilightClrSch-4  again");
+    expect(Rtf.parse(Rtf.write(two))).toEqual(two);
+    expect(Rtf.schemes).toEqual(["default", "purple", "pink", "orange", "mint", "blue"]);
+});
+
+test("a highlight's colors, and a model without them for the formats that have no highlighter", () => {
+    expect(Rtf.highlightColors("pink", false)).toEqual({ ink: "#ff2d55", fill: "#ffe3e8" });
+    expect(Rtf.highlightColors("pink", true)).toEqual({ ink: "#ff365e", fill: "#4b222b" });
+    expect(Rtf.highlightColors("default", false)).toEqual({ ink: "#007aff", fill: "#e2ecff" });
+    // Another accent: its own ink, thin over the page.
+    const green = Rtf.highlightColors("default", false, "#28cd41");
+    expect(green.ink).toBe("#28cd41");
+    expect(green.fill).toMatch(/^#e[0-9a-f]f[0-9a-f]e[0-9a-f]$/);
+    const model = Rtf.parse(doc("\\pard\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Hello \\AppleHighlight-1 \\AppleHilightClrSch-2 world\\AppleHighlight0 \\AppleHilightClrSch0  again"));
+    const flat = Rtf.unmarked(model);
+    expect(flat.paragraphs[0].runs[1]).toMatchObject({ text: "world", color: "#ff2d55", background: "#ffe3e8" });
+    expect(flat.paragraphs[0].runs[1].highlight).toBeUndefined();
+    expect(model.paragraphs[0].runs[1].highlight).toBe("pink");
+});
+
+test("a line's height: so many times, at least, exactly, at most, and the room between lines", () => {
+    const lines = (words: string) => {
+        const p = Rtf.parse(doc("\\pard" + words + "\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Words here")).paragraphs[0];
+        return [p.spacing, p.lineMin ?? 0, p.lineMax ?? 0, p.leading ?? 0, p.before, p.after];
+    };
+    expect(lines("\\sl360\\slmult1")).toEqual([1.5, 0, 0, 0, 0, 0]);
+    expect(lines("\\sl-400")).toEqual([1, 20, 20, 0, 0, 0]);
+    expect(lines("\\sl400")).toEqual([1, 20, 0, 0, 0, 0]);
+    expect(lines("\\sl0\\slmaximum600")).toEqual([1, 0, 30, 0, 0, 0]);
+    expect(lines("\\sl400\\slmaximum600")).toEqual([1, 20, 30, 0, 0, 0]);
+    expect(lines("\\slleading80")).toEqual([1, 0, 0, 4, 0, 0]);
+    expect(lines("\\sl288\\slmult1\\slminimum280\\slmaximum800\\slleading60\\sb120\\sa160")).toEqual([1.2, 14, 40, 3, 6, 8]);
+    // Written as Cocoa does, each of them.
+    for (const words of ["\\sl360\\slmult1", "\\sl-400", "\\sl400", "\\sl0\\slmaximum600", "\\sl400\\slmaximum600", "\\slleading80",
+                         "\\sl288\\slmult1\\slminimum280\\slmaximum800\\slleading60\\sb120\\sa160"]) {
+        const model = Rtf.parse(doc("\\pard" + words + "\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Words here"));
+        expect(Rtf.write(model)).toContain("\\pard" + words + "\\pardirnatural\\partightenfactor0\n");
+        expect(Rtf.parse(Rtf.write(model))).toEqual(model);
+    }
+    // A paragraph with none of them says none.
+    const none = Rtf.parse(doc("\\pard\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Words")).paragraphs[0];
+    expect(Object.keys(none)).not.toContain("lineMin");
+    expect(Object.keys(none)).not.toContain("leading");
+});
+
+test("a list's marker with what is written round it, its first number, and the item it is under first", () => {
+    const table = "{\\*\\listtable{\\list\\listtemplateid1\\listhybrid{\\listlevel\\levelnfc0\\levelnfcn0\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat5\\levelspace360\\levelindent0{\\*\\levelmarker (\\{decimal\\})}{\\leveltext\\leveltemplateid1\\'03(\\'00);}{\\levelnumbers\\'02;}\\fi-360\\li720\\lin720 }{\\listname ;}\\listid1}}\n"
+        + "{\\*\\listoverridetable{\\listoverride\\listid1\\listoverridecount0\\ls1}}\n";
+    const model = Rtf.parse(doc(table + "\\pard\\pardirnatural\\partightenfactor0\n\\ls1\\ilvl0\n\\f0\\fs24 \\cf0 {\\listtext\t(5)\t}one\\\n{\\listtext\t(6)\t}two"));
+    expect(model.paragraphs[0].list).toEqual({ marker: "decimal", level: 0, id: 1, prefix: "(", suffix: ")", start: 5 });
+    const written = Rtf.write(model);
+    expect(written).toContain("\\levelstartat5\\levelspace360\\levelindent0{\\*\\levelmarker (\\{decimal\\})}{\\leveltext\\leveltemplateid1\\'03(\\'00);}{\\levelnumbers\\'02;}");
+    expect(written).toContain("{\\listtext\\tab (5)\\tab }");
+    expect(written).toContain("{\\listtext\\tab (6)\\tab }two");
+    expect(Rtf.parse(written)).toEqual(model);
+    // The usual period after a number, and nothing round a bullet, are not said.
+    const usual = JSON.parse(JSON.stringify(model));
+    for (const p of usual.paragraphs)
+        p.list = { marker: "decimal", level: 0, id: 1 };
+    expect(Rtf.write(usual)).toContain("{\\*\\levelmarker \\{decimal\\}.}{\\leveltext\\leveltemplateid1\\'02\\'00.;}{\\levelnumbers\\'01;}");
+    expect(Rtf.parse(Rtf.write(usual)).paragraphs[0].list).toEqual({ marker: "decimal", level: 0, id: 1 });
+    // A bullet between brackets (Cocoa writes the same with \\uc0 before the character).
+    for (const p of usual.paragraphs)
+        p.list = { marker: "hyphen", level: 0, id: 1, prefix: "<", suffix: ">" };
+    expect(Rtf.write(usual)).toContain("\\levelnfc23\\levelnfcn23");
+    expect(Rtf.write(usual)).toContain("{\\*\\levelmarker <\\{hyphen\\}>}{\\leveltext\\leveltemplateid1\\'03<\\u8259?>;}{\\levelnumbers;}");
+    expect(Rtf.parse(Rtf.write(usual)).paragraphs[0].list).toEqual({ marker: "hyphen", level: 0, id: 1, prefix: "<", suffix: ">" });
+    // Under an item, with that item's marker first.
+    const nested = JSON.parse(JSON.stringify(model));
+    nested.paragraphs[0].list = { marker: "upper-alpha", level: 0, id: 1 };
+    nested.paragraphs[1].list = { marker: "decimal", level: 1, id: 1, prepend: true };
+    const out = Rtf.write(nested);
+    expect(out).toContain("{\\*\\levelmarker \\{decimal\\}.}\\levelprepend{\\leveltext");
+    expect(out).toContain("{\\listtext\\tab A.\\tab }");
+    expect(out).toContain("{\\listtext\\tab A.1.\\tab }two");
+    expect(Rtf.parse(out).paragraphs.map((p: any) => p.list)).toEqual(nested.paragraphs.map((p: any) => p.list));
+    expect(Rtf.itemText({ marker: "lower-roman", prefix: "[", suffix: "]" }, 4)).toBe("[iv]");
+    expect(Rtf.itemText({ marker: "check" }, 2)).toBe("✓");
+    expect(Rtf.numbered("check")).toBe(false);
+});

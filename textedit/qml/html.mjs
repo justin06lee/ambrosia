@@ -32,7 +32,7 @@
 // through several fonts Cocoa puts the fonts inside the link; we put the
 // link inside each font.)
 
-import { markers, properties, attachmentChar } from "./rtf.mjs";
+import { markers, properties, attachmentChar, unmarked } from "./rtf.mjs";
 
 const voids = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 const rawText = new Set(["script", "style", "textarea", "title", "xmp"]);
@@ -459,6 +459,8 @@ export function parse(source, base, options) {
                 tabs: [], list: box.list ? Object.assign({}, box.list) : null, runs: [] };
         if (look.rtl)
             now.direction = "rtl";
+        if (look.line > 0)
+            now.lineMin = now.lineMax = look.line;
         if (box.list || box.item) {
             // (A list sets its items' indents itself, as rtf.mjs has it; what
             // an item holds after its first paragraph stands under it.)
@@ -684,8 +686,15 @@ export function parse(source, base, options) {
             const low = v.toLowerCase(), plain = /^[0-9.]+$/.test(low) ? parseFloat(low) : low.endsWith("%") ? parseFloat(low) / 100 : undefined;
             const length = plain === undefined ? lengthOf(low, look.size) : undefined;
             const ratio = low === "normal" ? 1.2 : plain ?? (length !== undefined ? length / look.size : undefined);
-            if (ratio !== undefined && ratio > 0)
+            // (A measure of its own is the line's height, that exactly:
+            // what Cocoa writes for a paragraph's least.)
+            if (length !== undefined && length > 0 && /(px|pt)$/.test(low)) {
+                look.line = Math.round(length * 100) / 100;
+                look.spacing = 1;
+            } else if (ratio !== undefined && ratio > 0) {
                 look.spacing = Math.max(0.5, Math.min(5, Math.round(ratio / 1.2 * 100) / 100));
+                look.line = 0;
+            }
         }
         if ((v = css["list-style-type"]) !== undefined && listTypes[v.toLowerCase()] !== undefined)
             look.marker = listTypes[v.toLowerCase()];
@@ -1058,6 +1067,8 @@ const doctypes = {
  *  name it ("utf-8"); `preserve` to keep runs of spaces and tabs as they
  *  are; `title`. */
 export function write(model, options) {
+    // (A highlight as its colors.)
+    model = unmarked(model);
     const type = doctypes[options?.type] ? options.type : "strict";
     const styling = options?.styling === "inline" || options?.styling === "none" ? options.styling : "embedded";
     const charset = options?.charset ?? "utf-8";
@@ -1100,6 +1111,8 @@ export function write(model, options) {
             css += `; text-indent: ${px(paragraph.first)}`;
         if (paragraph.spacing && paragraph.spacing !== 1)
             css += `; line-height: ${Math.round(paragraph.spacing * 1.2 * 100) / 100}`;
+        else if (paragraph.lineMin > 0)
+            css += `; line-height: ${px(paragraph.lineMin)}`;
         // (With fonts as elements the paragraph says none, unless it is empty.)
         if (!fonted || empty(paragraph)) {
             css += `; ${fontOf(base)}`;

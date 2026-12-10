@@ -12,10 +12,19 @@
 //       align: "left" | "center" | "right" | "justify",
 //       left, first, right, before, after,     points; `first` from `left`
 //       spacing,                               line height, 1 being single
+//       lineMin, lineMax,                      a line's height at least and at
+//                                              most, points (alike: exactly)
+//       leading,                               room between lines, points
 //       tabs: [points…],
 //       list: null | { marker, level, id },    level from 0; marker as markers
 //                                              (and `start`, a numbered one's
-//                                              first number where it isn't 1)
+//                                              first number where it isn't 1;
+//                                              `prefix` and `suffix`, what is
+//                                              written round the marker where
+//                                              it isn't the usual: nothing, and
+//                                              a period after a number;
+//                                              `prepend`: true where the item
+//                                              it is under is written first)
 //       runs: [ { text, family, size, bold, italic, underline, strike,
 //                 color, background,            "#rrggbb" or "" for none
 //                 script,                       "", "super" or "sub"
@@ -25,6 +34,7 @@
 //                                               not the font's own pairs either
 //                 ligature,                     0: none, 2: every one
 //                 outline,                      true: drawn as its outline
+//                 highlight,                    a highlighter's: one of schemes
 //                 attachment, width, height,    a file beside the text
 //                 link } ],                     an address its text leads to
 //       cell: { table, row, column,            in a table: which (from 1), where
@@ -55,8 +65,9 @@
 // the file says (a reader goes by the file, not by these). A link (RTF's
 // HYPERLINK field) is its runs' `link`, the address; its color and
 // underline are the reader's to draw, the runs keep their own. A run's
-// keys from `level` on, a paragraph's `page` and `direction` and the
-// document's last three are only there where they say something. A page
+// keys from `level` on, a paragraph's `lineMin`, `lineMax`, `leading`,
+// `page` and `direction` and the document's last three are only there
+// where they say something. A page
 // break (Cocoa keeps one as a character inside a paragraph, RTF as \page)
 // is the paragraph after it beginning a new page. A table's cell is
 // its paragraphs, one after another, each with the same `cell` (only
@@ -70,7 +81,32 @@
 // What stands in the text where an attachment is.
 export const attachmentChar = "\ufffc";
 
-export const markers = ["disc", "circle", "square", "decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"];
+export const markers = ["disc", "circle", "square", "decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman",
+                        "hyphen", "check", "diamond", "box"];
+
+// A highlighter's color schemes, as AppKit has them (the first is the
+// accent color's; \AppleHilightClrSch counts the others down from -1).
+export const schemes = ["default", "purple", "pink", "orange", "mint", "blue"];
+
+/** What a highlight draws with, as "#rrggbb": the words' `ink`, and the
+ *  `fill` under them on a white page or (dark) a dark one. `accent`: the
+ *  default scheme's ink. Measured from AppKit's drawing, in sRGB. */
+export function highlightColors(scheme, dark, accent) {
+    const table = {
+        purple: ["#cb35e0", "#f8e2fa", "#db3af2", "#431e48"], pink: ["#ff2d55", "#ffe3e8", "#ff365e", "#4b222b"],
+        orange: ["#ff8d29", "#ffefe4", "#ff912e", "#4b3422"], mint: ["#02c8b3", "#e3f7f5", "#00dac3", "#1e433e"],
+        blue: ["#0088ff", "#e2efff", "#0091ff", "#1c334b"],
+    }[scheme];
+    if (table)
+        return { ink: table[dark ? 2 : 0], fill: table[dark ? 3 : 1] };
+    const ink = /^#[0-9a-f]{6}$/i.test(accent ?? "") ? accent.toLowerCase() : "#007aff";
+    if (ink === "#007aff")
+        return { ink, fill: dark ? "#1d2e4b" : "#e2ecff" };
+    // (Another accent: its ink laid thin over the page, as the others are.)
+    const page = dark ? 0x1e : 0xff, share = dark ? 0.19 : 0.115;
+    const part = (at) => Math.round(page + (parseInt(ink.slice(1 + 2 * at, 3 + 2 * at), 16) - page) * share);
+    return { ink, fill: hex(part(0), part(1), part(2)) };
+}
 
 // Bytes 0x80 to 0x9f of Windows-1252; the rest are Latin-1.
 const cp1252 = [0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152, 0x8d, 0x17d, 0x8f,
@@ -145,8 +181,9 @@ export function parse(source, decode) {
     let defaultFont = null;
 
     const freshChar = () => ({ f: null, fs: 24, milli: 0, b: false, i: false, ul: false, strike: false, cf: 0, cb: 0, script: "",
-                               level: 1, rise: 0, expand: 0, unkerned: false, lig: 1, stroke: 0 });
-    const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, tabs: [], ls: 0, ilvl: 0, intbl: false, dir: "" });
+                               level: 1, rise: 0, expand: 0, unkerned: false, lig: 1, stroke: 0, hl: false, scheme: 0 });
+    const freshPara = () => ({ align: "left", li: 0, fi: 0, ri: 0, sb: 0, sa: 0, sl: 0, slmult: 0, slmin: 0, slmax: 0, lead: 0, tabs: [], ls: 0, ilvl: 0,
+                               intbl: false, dir: "" });
     // A table as it is read: a row's cells as they are set out before or
     // after its text (\trowd … \cellx), the cell being set out and which
     // of its edges; the paragraphs of the cell being read, the cells of
@@ -229,13 +266,16 @@ export function parse(source, decode) {
             made.ligature = c.lig;
         if (c.stroke > 0)
             made.outline = true;
+        if (c.hl)
+            made.highlight = schemes[c.scheme] ?? "default";
         return made;
     }
     function same(a, b) {
         return a.family === b.family && a.size === b.size && a.bold === b.bold && a.italic === b.italic && a.underline === b.underline
             && a.strike === b.strike && a.color === b.color && a.background === b.background && a.script === b.script
             && (a.link ?? "") === (b.link ?? "") && (a.level ?? 1) === (b.level ?? 1) && (a.rise ?? 0) === (b.rise ?? 0)
-            && a.kern === b.kern && (a.ligature ?? 1) === (b.ligature ?? 1) && !!a.outline === !!b.outline;
+            && a.kern === b.kern && (a.ligature ?? 1) === (b.ligature ?? 1) && !!a.outline === !!b.outline
+            && (a.highlight ?? "") === (b.highlight ?? "");
     }
     function emit(text) {
         switch (state.dest) {
@@ -308,13 +348,22 @@ export function parse(source, decode) {
         runs.push(made);
         graphicEnded = true;
     }
+    // What is written round a level's marker, where it isn't the usual.
+    function affixesOf(level, marker) {
+        const found = /^([^{]*)\{[a-z-]+\}(.*)$/.exec(level?.marker ?? "");
+        const out = {};
+        if (!found)
+            return out;
+        if (found[1] !== "")
+            out.prefix = found[1];
+        if (found[2] !== (numbered(marker) ? "." : ""))
+            out.suffix = found[2];
+        return out;
+    }
     function markerOf(level) {
         const named = /\{([a-z-]+)\}/.exec(level?.marker ?? "")?.[1];
         if (markers.includes(named))
             return named;
-        // What Qt has no mark for comes as the nearest it has.
-        if (named === "box" || named === "diamond")
-            return "square";
         if (named)
             return /decimal|octal|hex/.test(named) ? "decimal" : /alpha/.test(named) ? "lower-alpha" : /roman/.test(named) ? "lower-roman" : "disc";
         return numberFormats[level?.nfc] ?? "disc";
@@ -415,6 +464,19 @@ export function parse(source, decode) {
             spacing: p.slmult === 1 && p.sl !== 0 ? Math.round(Math.abs(p.sl) / 240 * 100) / 100 : 1,
             tabs: p.tabs.map(t => t / 20), list: null, runs,
         };
+        // A line's height in points: \sl by itself is the least (below
+        // nothing: that height exactly), as Cocoa and Word both write.
+        let least = p.slmin / 20, most = p.slmax / 20;
+        if (p.slmult !== 1 && p.sl > 0)
+            least = p.sl / 20;
+        else if (p.slmult !== 1 && p.sl < 0)
+            least = most = -p.sl / 20;
+        if (least > 0)
+            made.lineMin = least;
+        if (most > 0)
+            made.lineMax = most;
+        if (p.lead !== 0)
+            made.leading = p.lead / 20;
         if (broke && !p.intbl)
             made.page = true;
         broke = false;
@@ -423,7 +485,11 @@ export function parse(source, decode) {
         if (p.ls > 0) {
             const id = overrides[p.ls] ?? p.ls;
             const of = lists.find(l => l.id === id);
-            made.list = { marker: markerOf(of?.levels[p.ilvl] ?? of?.levels[0]), level: p.ilvl, id: p.ls };
+            const level = of?.levels[p.ilvl] ?? of?.levels[0];
+            made.list = { marker: markerOf(level), level: p.ilvl, id: p.ls };
+            Object.assign(made.list, affixesOf(level, made.list.marker));
+            if (level?.prepend && p.ilvl > 0)
+                made.list.prepend = true;
             const start = of?.levels[p.ilvl]?.start ?? 1;
             if (start !== 1 && numbered(made.list.marker))
                 made.list.start = start;
@@ -589,6 +655,8 @@ export function parse(source, decode) {
                 level.nfc = value;
             } else if (name === "levelstartat" && level) {
                 level.start = value;
+            } else if (name === "levelprepend" && level) {
+                level.prepend = true;
             } else if (name === "listid" && list) {
                 list.id = value;
             }
@@ -661,6 +729,8 @@ export function parse(source, decode) {
         case "kerning": c.unkerned = given && value === 0; break;
         case "CocoaLigature": c.lig = value === 0 ? 0 : value === 2 ? 2 : 1; break;
         case "strokewidth": c.stroke = value; break;
+        case "AppleHighlight": c.hl = given && value !== 0; break;
+        case "AppleHilightClrSch": c.scheme = value < 0 && -value < schemes.length ? -value : 0; break;
         case "rtlpar": p.dir = "rtl"; break;
         case "ltrpar": p.dir = "ltr"; break;
         case "pardirnatural": p.dir = ""; break;
@@ -675,6 +745,9 @@ export function parse(source, decode) {
         case "sa": p.sa = value; break;
         case "sl": p.sl = value; break;
         case "slmult": p.slmult = value; break;
+        case "slminimum": p.slmin = value; break;
+        case "slmaximum": p.slmax = value; break;
+        case "slleading": p.lead = value; break;
         case "tx": p.tabs = p.tabs.concat([value]); break;
         case "ls": p.ls = value; break;
         case "ilvl": p.ilvl = value; break;
@@ -921,6 +994,39 @@ function fontClass(family) {
     return /helvetica|arial|sans|inter|verdana|tahoma|grotesk|gothic|system/i.test(family) ? "fswiss" : "fnil";
 }
 
+/** A model with each highlight as plain colors (its ink, and its fill on
+ *  a white page), for a format that has no highlighter: the paragraphs
+ *  that have one are copies, the model given is left as it was. */
+export function unmarked(model) {
+    const paragraphs = model.paragraphs.map(paragraph => {
+        if (!paragraph.runs.some(run => run.highlight))
+            return paragraph;
+        return Object.assign({}, paragraph, { runs: paragraph.runs.map(run => {
+            if (!run.highlight)
+                return run;
+            const colors = highlightColors(run.highlight, false);
+            const plain = Object.assign({}, run, { color: colors.ink, background: run.background || colors.fill });
+            delete plain.highlight;
+            return plain;
+        }) });
+    });
+    return Object.assign({}, model, { paragraphs });
+}
+
+/** What a model's list items say of the marker's surroundings, by level,
+ *  for a writer: each level's first item's. */
+export function roundOf(paragraph) {
+    const list = paragraph.list;
+    return { marker: list.marker, prefix: list.prefix, suffix: list.suffix, prepend: !!list.prepend && list.level > 0 };
+}
+
+/** A list item's marker as it is written, with what its list has round
+ *  it: 3 is "3.", "(c)", "•". */
+export function itemText(list, n) {
+    const bare = ordinal(list.marker, n), counted = numbered(list.marker);
+    return (list.prefix ?? "") + (counted ? bare.slice(0, -1) : bare) + (list.suffix ?? (counted ? "." : ""));
+}
+
 /** A list item's number as its marker writes it: 3 is "3.", "c.", "iii.". */
 export function ordinal(marker, n) {
     const letters = (n) => {
@@ -944,11 +1050,15 @@ export function ordinal(marker, n) {
     case "upper-roman": return roman(n).toUpperCase() + ".";
     case "circle": return "◦";
     case "square": return "▪";
+    case "hyphen": return "⁃";
+    case "check": return "✓";
+    case "diamond": return "◆";
+    case "box": return "▫";
     default: return "•";
     }
 }
 
-const numbered = (marker) => !["disc", "circle", "square"].includes(marker);
+export const numbered = (marker) => ["decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"].includes(marker);
 
 /** The names of the files a model's text holds, in its order, each once. */
 export function attachments(model) {
@@ -985,7 +1095,7 @@ export function write(model) {
     const listIndex = (id) => {
         let at = lists.findIndex(l => l.id === id);
         if (at < 0)
-            at = lists.push({ id, levels: [], starts: [] }) - 1;
+            at = lists.push({ id, levels: [], starts: [], round: [] }) - 1;
         return at;
     };
     for (const paragraph of model.paragraphs) {
@@ -996,7 +1106,16 @@ export function write(model) {
             levels[l] = l === paragraph.list.level ? paragraph.list.marker : levels[l] ?? paragraph.list.marker;
         if (paragraph.list.start !== undefined && list.starts[paragraph.list.level] === undefined)
             list.starts[paragraph.list.level] = paragraph.list.start;
+        // (What is written round a level's marker: its first item's.)
+        if (list.round[paragraph.list.level] === undefined)
+            list.round[paragraph.list.level] = roundOf(paragraph);
     }
+    // An item's marker as its text has it: with the marker of the item
+    // it is under before it, where its level says so.
+    const itemWords = (list, counts, depth) => {
+        const round = list.round[depth] ?? { marker: list.levels[depth] };
+        return (round.prepend && depth > 0 ? itemWords(list, counts, depth - 1) : "") + itemText(round, counts[depth] ?? 1);
+    };
 
     let body = "";
     let para = "";
@@ -1015,7 +1134,7 @@ export function write(model) {
             counts[depth] = (counts[depth] ?? (lists[at].starts[depth] ?? 1) - 1) + 1;
             counts.length = depth + 1;
             item = `\\ls${at + 1}\\ilvl${depth}`;
-            item += ` {\\listtext\\tab ${escaped(ordinal(paragraph.list.marker, counts[depth]))}\\tab }`;
+            item += ` {\\listtext\\tab ${escaped(itemWords(lists[at], counts, depth))}\\tab }`;
         } else {
             for (const tab of paragraph.tabs ?? [])
                 settings += "\\tx" + twips(tab);
@@ -1026,12 +1145,25 @@ export function write(model) {
         }
         if (paragraph.right)
             settings += "\\ri" + twips(paragraph.right);
+        // A line's height as Cocoa writes it: so many times its own, with
+        // the least and the most it may be; or those alone (\sl: the
+        // least; below nothing: that exactly); then the room between lines.
+        const least = paragraph.lineMin ?? 0, most = paragraph.lineMax ?? 0;
+        if (paragraph.spacing && paragraph.spacing !== 1)
+            settings += `\\sl${Math.round(paragraph.spacing * 240)}\\slmult1` + (least > 0 ? "\\slminimum" + twips(least) : "")
+                + (most > 0 ? "\\slmaximum" + twips(most) : "");
+        else if (least > 0 && most === least)
+            settings += "\\sl-" + twips(least);
+        else if (least > 0)
+            settings += "\\sl" + twips(least) + (most > 0 ? "\\slmaximum" + twips(most) : "");
+        else if (most > 0)
+            settings += "\\sl0\\slmaximum" + twips(most);
+        if (paragraph.leading)
+            settings += "\\slleading" + twips(paragraph.leading);
         if (paragraph.before)
             settings += "\\sb" + twips(paragraph.before);
         if (paragraph.after)
             settings += "\\sa" + twips(paragraph.after);
-        if (paragraph.spacing && paragraph.spacing !== 1)
-            settings += `\\sl${Math.round(paragraph.spacing * 240)}\\slmult1`;
         // (Its direction as Cocoa says it: nothing for left to right,
         // \pardirnatural where it is the text's own.)
         const aligned = { center: "\\qc", right: "\\qr", justify: "\\qj" }[paragraph.align];
@@ -1102,10 +1234,22 @@ export function write(model) {
                 words += "\\CocoaLigature" + ligature;
             if ((char?.outline ?? false) !== !!run.outline)
                 words += run.outline ? "\\outl\\strokewidth60" : "\\outl0\\strokewidth0";
+            // A highlighter's, as Cocoa writes one: on and its color scheme
+            // (none: the accent color's), each a word by itself.
+            const highlight = schemes.includes(run.highlight) ? run.highlight : "";
+            let marked = "";
+            if ((char?.highlight ?? "") !== highlight) {
+                const scheme = schemes.indexOf(highlight), was = schemes.indexOf(char?.highlight ?? "");
+                if ((highlight !== "") !== ((char?.highlight ?? "") !== ""))
+                    marked += highlight !== "" ? "\\AppleHighlight-1 " : "\\AppleHighlight0 ";
+                if (Math.max(0, scheme) !== Math.max(0, was))
+                    marked += `\\AppleHilightClrSch${scheme > 0 ? -scheme : 0} `;
+            }
             char = { f, size: run.size, bold: !!run.bold, italic: !!run.italic, underline: !!run.underline, strike: !!run.strike,
-                     script, level, kern, rise, ligature, outline: !!run.outline, cf, cb };
+                     script, level, kern, rise, ligature, outline: !!run.outline, cf, cb, highlight };
             if (words !== "")
                 body += words + " ";
+            body += marked;
             if (run.attachment) {
                 // As Cocoa writes one: the file's name, its size, and the
                 // mark (byte 0xac) that stands for it in the text.
@@ -1203,14 +1347,17 @@ export function write(model) {
     out += "{\\colortbl;\\red255\\green255\\blue255;" + colors.map(c => `\\red${part(c, 0)}\\green${part(c, 1)}\\blue${part(c, 2)};`).join("") + "}\n";
     out += "{\\*\\expandedcolortbl;;" + colors.map(c => "\\cssrgb" + [0, 1, 2].map(at => "\\c" + Math.round(part(c, at) / 255 * 100000)).join("") + ";").join("") + "}\n";
     if (lists.length > 0) {
+        const byte = (n) => "\\'" + Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0");
         out += "{\\*\\listtable" + lists.map((list, at) => "{\\list\\listtemplateid" + (at + 1) + "\\listhybrid" + list.levels.map((marker, depth) => {
             const count = numbered(marker);
             const nfc = Object.keys(numberFormats).find(k => numberFormats[k] === marker) ?? 23;
             const inset = 720 * (depth + 1);
+            const round = list.round[depth] ?? {};
+            const before = round.prefix ?? "", after = round.suffix ?? (count ? "." : "");
             return `{\\listlevel\\levelnfc${nfc}\\levelnfcn${nfc}\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat${list.starts[depth] ?? 1}\\levelspace360\\levelindent0`
-                + `{\\*\\levelmarker \\{${marker}\\}${count ? "." : ""}}`
-                + (count ? `{\\leveltext\\leveltemplateid${at * 100 + depth + 1}\\'02\\'0${depth}.;}{\\levelnumbers\\'01;}`
-                         : `{\\leveltext\\leveltemplateid${at * 100 + depth + 1}\\'01${escaped(ordinal(marker, 1))};}{\\levelnumbers;}`)
+                + `{\\*\\levelmarker ${escaped(before)}\\{${marker}\\}${escaped(after)}}` + (round.prepend ? "\\levelprepend" : "")
+                + (count ? `{\\leveltext\\leveltemplateid${at * 100 + depth + 1}${byte(before.length + 1 + after.length)}${escaped(before)}\\'0${depth}${escaped(after)};}{\\levelnumbers${byte(before.length + 1)};}`
+                         : `{\\leveltext\\leveltemplateid${at * 100 + depth + 1}${byte(before.length + 1 + after.length)}${escaped(before)}${escaped(ordinal(marker, 1))}${escaped(after)};}{\\levelnumbers;}`)
                 + `\\fi-360\\li${inset}\\lin${inset} }`;
         }).join("") + `{\\listname ;}\\listid${at + 1}}`).join("\n") + "}\n";
         out += "{\\*\\listoverridetable" + lists.map((_, at) => `{\\listoverride\\listid${at + 1}\\listoverridecount0\\ls${at + 1}}`).join("") + "}\n";

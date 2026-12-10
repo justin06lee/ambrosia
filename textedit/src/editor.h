@@ -80,6 +80,12 @@ class Editor : public QObject, public QTextObjectInterface
     // Not valid: the text's own color, no highlight.
     Q_PROPERTY(QColor color READ color NOTIFY formatChanged)
     Q_PROPERTY(QColor highlight READ highlight NOTIFY formatChanged)
+    // A highlighter's (Format ▸ Font ▸ Highlight), by its color scheme:
+    // "default" (the accent color's), "purple", "pink", "orange", "mint",
+    // "blue"; nothing: none. Its words show in the scheme's ink; the
+    // fills under them are the window's to draw, where marks() says.
+    Q_PROPERTY(QString mark READ mark NOTIFY formatChanged)
+    Q_PROPERTY(QColor accent READ accent WRITE setAccent NOTIFY formatChanged)
     // The paragraph's: "left", "center", "right" or "justify"; the list's
     // marker (rtf.mjs's names) or nothing; line height, 1 being single;
     // indents from the text's left and right edges, the first line's from
@@ -153,6 +159,9 @@ public:
     qreal size() const;
     QColor color() const;
     QColor highlight() const;
+    QString mark() const;
+    QColor accent() const;
+    void setAccent(const QColor &accent);
     QString alignment() const;
     QString listMarker() const;
     qreal spacing() const;
@@ -255,6 +264,17 @@ public:
     Q_INVOKABLE void setAlignment(const QString &alignment);
     Q_INVOKABLE void setSpacing(qreal spacing);
     Q_INVOKABLE void setList(const QString &marker);
+    Q_INVOKABLE void setMark(const QString &scheme);
+    Q_INVOKABLE QVariantList marks(qreal top, qreal bottom) const;
+    // Format ▸ Text ▸ Spacing…: { multiple, least, most, leading, before,
+    // after }, a line's height so many times its own and at least and at
+    // most so many points (alike: exactly), the room between lines and
+    // before and after the paragraph.
+    Q_INVOKABLE QVariantMap lineOptions() const;
+    Q_INVOKABLE void setLineOptions(const QVariantMap &options);
+    // Format ▸ List…: { marker, prefix, suffix, start, prepend, level }.
+    Q_INVOKABLE QVariantMap listOptions() const;
+    Q_INVOKABLE void setListOptions(const QVariantMap &options);
     Q_INVOKABLE void setIndents(qreal left, qreal first, qreal right);
     Q_INVOKABLE void setTabs(const QVariantList &tabs);
     // What the Format menu's Font and Text rows do beyond these, as
@@ -326,6 +346,7 @@ private:
     void changeCells(const std::function<void(QTextCharFormat &)> &change);
     void layTables();
     bool tidyTables(const std::function<void()> &before);
+    void numberLists(const std::function<void()> &before);
 
     QTextDocument *text_() const;
     QTextCharFormat charFormat() const;
@@ -387,6 +408,9 @@ private:
     QTimer m_changed;
     QVariantList m_tableCells;
     bool m_laying = false;
+    // The document has a list written with the marker of the item it is
+    // under first (numberLists looks only then).
+    bool m_prepends = false;
     // The TextEdit the document is of, and whether it had a selection when
     // it last drew one (kit/tableredraw.h).
     QPointer<QObject> m_textEdit;

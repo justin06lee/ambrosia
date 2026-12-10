@@ -33,7 +33,7 @@
 // attachment is left out: a .docx has no place for a file beside the text.
 
 import { xml as tree, child, children, find, escaped, closeUp, sided, sideOf } from "./xml.mjs";
-import { properties } from "./rtf.mjs";
+import { properties, unmarked, numbered as counted, roundOf as listRound } from "./rtf.mjs";
 
 const attachmentChar = "\ufffc";
 
@@ -170,6 +170,9 @@ const hasSymbols = (text) => {
 function bullet(text) {
     if (text === "o" || text === "◦" || text === "○")
         return "circle";
+    const other = { "⁃": "hyphen", "✓": "check", "◆": "diamond", "▫": "box" }[text];
+    if (other)
+        return other;
     if (["\uf0a7", "§", "▪", "■", "\uf06e", "□", "\uf0a8", "◾", "◼"].includes(text))
         return "square";
     return "disc";
@@ -269,9 +272,12 @@ function paraProps(pPr) {
             else if (after !== undefined)
                 out.after = after;
             // Line heights by lines; one said in points is left single.
+            // (In points: that exactly, or at the least.)
             if (a["w:line"] !== undefined) {
-                const lines = Number(a["w:line"]) / 240;
-                out.spacing = (a["w:lineRule"] ?? "auto") === "auto" && lines > 0 ? Math.round(lines * 100) / 100 : 1;
+                const lines = Number(a["w:line"]) / 240, rule = a["w:lineRule"] ?? "auto", high = Number(a["w:line"]) / 20;
+                out.spacing = rule === "auto" && lines > 0 ? Math.round(lines * 100) / 100 : 1;
+                out.lineMin = rule !== "auto" && high > 0 ? high : 0;
+                out.lineMax = rule === "exact" && high > 0 ? high : 0;
             }
             break;
         }
@@ -470,6 +476,32 @@ export function parse(parts) {
             return null;
         return format === "bullet" ? bullet(val(level, "w:lvlText") ?? "") : numberFormats[format] ?? "decimal";
     };
+    // What a numbered level writes round its number (Word's "%2)" is the
+    // second level's number and a bracket), and whether the level over
+    // it is written first ("%1.%2.").
+    const roundOf = (id, depth) => {
+        const list = lists[id];
+        const words = (at) => {
+            const level = list && (list.over[at] ?? list.levels[at]);
+            return level ? val(level, "w:lvlText") ?? "" : "";
+        };
+        const found = /^([\s\S]*)%\d([\s\S]*)$/.exec(words(depth));
+        const out = {};
+        if (!found)
+            return out;
+        let before = found[1];
+        if (/%\d/.test(before)) {
+            if (Number(depth) > 0)
+                out.prepend = true;
+            const over = words(String(Number(depth) - 1));
+            before = over !== "" && before.startsWith(over) ? before.slice(over.length) : "";
+        }
+        if (before !== "")
+            out.prefix = before;
+        if (found[2] !== ".")
+            out.suffix = found[2];
+        return out;
+    };
     // The number a list's level begins at: the list's own word, or its
     // level's.
     const startOf = (id, depth) => {
@@ -518,8 +550,11 @@ export function parse(parts) {
             if (marker) {
                 list = { marker, level: depth, id: para.list };
                 const start = startOf(String(para.list), String(depth));
-                if (start !== 1 && !["disc", "circle", "square"].includes(marker))
-                    list.start = start;
+                if (counted(marker)) {
+                    Object.assign(list, roundOf(String(para.list), String(depth)));
+                    if (start !== 1)
+                        list.start = start;
+                }
             }
         }
         // (A list sets its items' indents itself, as rtf.mjs has it.)
@@ -532,6 +567,10 @@ export function parse(parts) {
                           before: para.before, after: para.after, spacing: para.spacing, tabs: list ? [] : para.tabs.slice(),
                           list: list ? Object.assign({}, list) : null, runs: [],
                           style: direct.style ?? styles.usual.paragraph ?? "", tight: para.tight === true };
+            if (para.lineMin > 0)
+                out.lineMin = para.lineMin;
+            if (para.lineMax > 0)
+                out.lineMax = para.lineMax;
             if (para.rtl === true)
                 out.direction = "rtl";
             return out;
@@ -912,7 +951,7 @@ const twips = (value) => Math.round((value || 0) * 20);
 const hexOf = (color) => color.slice(1).toUpperCase();
 
 const wordNames = { decimal: "decimal", "lower-alpha": "lowerLetter", "upper-alpha": "upperLetter", "lower-roman": "lowerRoman", "upper-roman": "upperRoman" };
-const bullets = { disc: "•", circle: "◦", square: "▪" };
+const bullets = { disc: "•", circle: "◦", square: "▪", hyphen: "⁃", check: "✓", diamond: "◆", box: "▫" };
 
 const head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n";
 const spaces = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
@@ -924,6 +963,8 @@ const pageText = 9360;
  *  in the zip, media: [{ name, path }], the attachments (pictures) to put
  *  in it and where }. */
 export function write(model) {
+    // (Word has no highlighter of a Mac's kind: its colors instead.)
+    model = unmarked(model);
     const rels = [{ type: "styles", target: "styles.xml" }];
     const relate = (type, target, external) => {
         let at = rels.findIndex(rel => rel.type === type && rel.target === target);
@@ -936,7 +977,7 @@ export function write(model) {
     const listIndex = (id) => {
         let at = lists.findIndex(list => list.id === id);
         if (at < 0)
-            at = lists.push({ id, levels: [], starts: [] }) - 1;
+            at = lists.push({ id, levels: [], starts: [], round: [] }) - 1;
         return at;
     };
     for (const paragraph of model.paragraphs) {
@@ -947,6 +988,8 @@ export function write(model) {
             levels[l] = l === paragraph.list.level ? paragraph.list.marker : levels[l] ?? paragraph.list.marker;
         if (paragraph.list.start !== undefined && list.starts[paragraph.list.level] === undefined)
             list.starts[paragraph.list.level] = paragraph.list.start;
+        if (list.round[paragraph.list.level] === undefined)
+            list.round[paragraph.list.level] = listRound(paragraph);
     }
     if (lists.length > 0)
         relate("numbering", "numbering.xml");
@@ -1031,7 +1074,12 @@ export function write(model) {
         const rtl = paragraph.direction === "rtl";
         if (rtl)
             pr += "<w:bidi/>";
-        pr += `<w:spacing w:before="${twips(paragraph.before)}" w:after="${twips(paragraph.after)}" w:line="${Math.round((paragraph.spacing || 1) * 240)}" w:lineRule="auto"/>`;
+        // (A line's height in lines; or, with none said, in points: that
+        // exactly or at the least. Word has no more than one of them.)
+        const least = paragraph.lineMin ?? 0, single = !paragraph.spacing || paragraph.spacing === 1;
+        pr += `<w:spacing w:before="${twips(paragraph.before)}" w:after="${twips(paragraph.after)}" `
+            + (single && least > 0 ? `w:line="${twips(least)}" w:lineRule="${paragraph.lineMax === least ? "exact" : "atLeast"}"/>`
+                                   : `w:line="${Math.round((paragraph.spacing || 1) * 240)}" w:lineRule="auto"/>`);
         if (!paragraph.list && (paragraph.left || paragraph.right || paragraph.first)) {
             pr += `<w:ind w:left="${twips(paragraph.left)}" w:right="${twips(paragraph.right)}"`
                 + (paragraph.first < 0 ? ` w:hanging="${twips(-paragraph.first)}"` : paragraph.first > 0 ? ` w:firstLine="${twips(paragraph.first)}"` : "") + "/>";
@@ -1195,12 +1243,18 @@ export function write(model) {
         + "</w:styles>";
     if (lists.length > 0) {
         const numberedBy = (marker) => wordNames[marker] !== undefined;
+        // A numbered level's words: what is round its number, after the
+        // level over it where it says so.
+        const levelWords = (list, depth) => {
+            const round = list.round[depth] ?? {};
+            return (round.prepend && depth > 0 ? levelWords(list, depth - 1) : "") + (round.prefix ?? "") + "%" + (depth + 1) + (round.suffix ?? ".");
+        };
         parts["word/numbering.xml"] = head + `<w:numbering ${spaces}>`
             + lists.map((list, i) => `<w:abstractNum w:abstractNumId="${i}"><w:multiLevelType w:val="hybridMultilevel"/>`
                 + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(depth => {
                     const marker = list.levels[depth] ?? (numberedBy(list.levels[0]) ? list.levels[0] : ["disc", "circle", "square"][depth % 3]);
                     return `<w:lvl w:ilvl="${depth}"><w:start w:val="${list.starts[depth] ?? 1}"/><w:numFmt w:val="${wordNames[marker] ?? "bullet"}"/>`
-                        + `<w:lvlText w:val="${numberedBy(marker) ? "%" + (depth + 1) + "." : bullets[marker] ?? "•"}"/><w:lvlJc w:val="left"/>`
+                        + `<w:lvlText w:val="${numberedBy(marker) ? escaped(levelWords(list, depth)) : bullets[marker] ?? "•"}"/><w:lvlJc w:val="left"/>`
                         + `<w:pPr><w:ind w:left="${720 * (depth + 1)}" w:hanging="360"/></w:pPr></w:lvl>`;
                 }).join("") + "</w:abstractNum>").join("")
             + lists.map((list, i) => `<w:num w:numId="${i + 1}"><w:abstractNumId w:val="${i}"/></w:num>`).join("")

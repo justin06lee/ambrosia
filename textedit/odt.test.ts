@@ -313,7 +313,8 @@ test("written: the parts an .odt is made of, its kind first", () => {
     // Each look is written once, as a style of its own.
     expect(content.match(/<style:style style:name="T\d+" style:family="text">/g)!.length).toBeLessThan(content.match(/<text:span /g)!.length - 5);
     expect(content).toContain('<text:list-level-style-bullet text:level="1" text:bullet-char="•">');
-    expect(content).toContain('<text:list-level-style-number text:level="1" style:num-suffix="." style:num-format="1">');
+    // (Cocoa's sample numbers its list with no period after: none here.)
+    expect(content).toContain('<text:list-level-style-number text:level="1" style:num-format="1">');
     expect(content).toContain("<text:line-break/>");
     // Tab stops are from the text's edge: the settings say so to LibreOffice.
     expect(written.parts["settings.xml"]).toContain('config:name="TabsRelativeToIndent" config:type="boolean">false<');
@@ -396,4 +397,37 @@ test("a document's properties: meta.xml read and written as Cocoa has them, a co
         + "<dc:subject>The subject; with \\ marks</dc:subject><meta:initial-creator>Ada Author</meta:initial-creator><meta:keyword>first</meta:keyword>");
     expect(Odt.parse(written.parts).info).toEqual(model.info);
     expect(Odt.parse(Odt.write(rtf("cocoa-plain")).parts).info).toBeUndefined();
+});
+
+// Round 140: what Format ▸ Text ▸ Spacing… and Format ▸ List… set, and a
+// highlighter's, through this format.
+const round140 = () => {
+    const doc = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n{\\fonttbl\\f0\\fswiss\\fcharset0 Helvetica;}\n{\\colortbl;\\red255\\green255\\blue255;}\n"
+        + "{\\*\\listtable{\\list\\listtemplateid1\\listhybrid{\\listlevel\\levelnfc0\\levelnfcn0\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat5\\levelspace360\\levelindent0{\\*\\levelmarker (\\{decimal\\})}{\\leveltext\\leveltemplateid1\\'03(\\'00);}{\\levelnumbers\\'02;}\\fi-360\\li720\\lin720 }"
+        + "{\\listlevel\\levelnfc4\\levelnfcn4\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat1\\levelspace360\\levelindent0{\\*\\levelmarker \\{lower-alpha\\})}\\levelprepend{\\leveltext\\leveltemplateid2\\'02\\'01);}{\\levelnumbers\\'01;}\\fi-360\\li1440\\lin1440 }{\\listname ;}\\listid1}}\n"
+        + "{\\*\\listoverridetable{\\listoverride\\listid1\\listoverridecount0\\ls1}}\n"
+        + "\\pard\\sl-400\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Exactly \\AppleHighlight-1 \\AppleHilightClrSch-2 pink\\AppleHighlight0 \\AppleHilightClrSch0 \\\n"
+        + "\\pard\\sl400\\pardirnatural\\partightenfactor0\n\\cf0 At least\\\n"
+        + "\\pard\\slleading80\\pardirnatural\\partightenfactor0\n\\cf0 Apart\\\n"
+        + "\\pard\\pardirnatural\\partightenfactor0\n\\ls1\\ilvl0\\cf0 {\\listtext\t(5)\t}one\\\n"
+        + "\\ls1\\ilvl1{\\listtext\t(5)a)\t}two}";
+    return Rtf.parse(doc);
+};
+
+test("round 140 in an OpenDocument text: a line's height, the room between lines, what is round a list's number, a highlight as colors", () => {
+    const model = round140();
+    const written = Odt.write(model);
+    const content = written.parts["content.xml"];
+    expect(content).toContain('fo:line-height="20pt"');
+    expect(content).toContain('style:line-height-at-least="20pt"');
+    expect(content).toContain('style:line-spacing="4pt"');
+    expect(content).toContain('<text:list-level-style-number text:level="1" style:num-prefix="(" style:num-suffix=")" style:num-format="1" text:start-value="5">');
+    expect(content).toContain('<text:list-level-style-number text:level="2" style:num-suffix=")" style:num-format="a" text:display-levels="2">');
+    const back = Odt.parse(written.parts);
+    const [exact, least, apart, one, two] = back.paragraphs;
+    expect([exact.lineMin, exact.lineMax, least.lineMin, least.lineMax, apart.leading]).toEqual([20, 20, 20, undefined, 4]);
+    expect(one.list).toMatchObject({ marker: "decimal", level: 0, prefix: "(", suffix: ")", start: 5 });
+    expect(two.list).toMatchObject({ marker: "lower-alpha", level: 1, suffix: ")", prepend: true });
+    const pink = exact.runs.find((r: any) => r.text === "pink");
+    expect(pink).toMatchObject({ color: "#ff2d55", background: "#ffe3e8" });
 });

@@ -369,3 +369,38 @@ test("a document's properties: docProps read and written as Cocoa has them (no p
     expect(Docx.parse(written.parts).info).toEqual(info);
     expect(Docx.parse(Docx.write(rtf("cocoa-plain")).parts).info).toBeUndefined();
 });
+
+// Round 140: what Format ▸ Text ▸ Spacing… and Format ▸ List… set, and a
+// highlighter's, through this format.
+const round140 = () => {
+    const doc = "{\\rtf1\\ansi\\ansicpg1252\\cocoartf2822\n{\\fonttbl\\f0\\fswiss\\fcharset0 Helvetica;}\n{\\colortbl;\\red255\\green255\\blue255;}\n"
+        + "{\\*\\listtable{\\list\\listtemplateid1\\listhybrid{\\listlevel\\levelnfc0\\levelnfcn0\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat5\\levelspace360\\levelindent0{\\*\\levelmarker (\\{decimal\\})}{\\leveltext\\leveltemplateid1\\'03(\\'00);}{\\levelnumbers\\'02;}\\fi-360\\li720\\lin720 }"
+        + "{\\listlevel\\levelnfc4\\levelnfcn4\\leveljc0\\leveljcn0\\levelfollow0\\levelstartat1\\levelspace360\\levelindent0{\\*\\levelmarker \\{lower-alpha\\})}\\levelprepend{\\leveltext\\leveltemplateid2\\'02\\'01);}{\\levelnumbers\\'01;}\\fi-360\\li1440\\lin1440 }{\\listname ;}\\listid1}}\n"
+        + "{\\*\\listoverridetable{\\listoverride\\listid1\\listoverridecount0\\ls1}}\n"
+        + "\\pard\\sl-400\\pardirnatural\\partightenfactor0\n\n\\f0\\fs24 \\cf0 Exactly \\AppleHighlight-1 \\AppleHilightClrSch-2 pink\\AppleHighlight0 \\AppleHilightClrSch0 \\\n"
+        + "\\pard\\sl400\\pardirnatural\\partightenfactor0\n\\cf0 At least\\\n"
+        + "\\pard\\slleading80\\pardirnatural\\partightenfactor0\n\\cf0 Apart\\\n"
+        + "\\pard\\pardirnatural\\partightenfactor0\n\\ls1\\ilvl0\\cf0 {\\listtext\t(5)\t}one\\\n"
+        + "\\ls1\\ilvl1{\\listtext\t(5)a)\t}two}";
+    return Rtf.parse(doc);
+};
+
+test("round 140 in a Word document: a line's height exactly or at least, what is round a list's number, a highlight as colors", () => {
+    const model = round140();
+    const { written, model: back } = again(model);
+    const text = written.parts["word/document.xml"], numbering = written.parts["word/numbering.xml"];
+    expect(text).toContain('w:line="400" w:lineRule="exact"');
+    expect(text).toContain('w:line="400" w:lineRule="atLeast"');
+    expect(numbering).toContain('<w:start w:val="5"/><w:numFmt w:val="decimal"/><w:lvlText w:val="(%1)"/>');
+    expect(numbering).toContain('<w:numFmt w:val="lowerLetter"/><w:lvlText w:val="(%1)%2)"/>');
+    const [exact, least, apart, one, two] = back.paragraphs;
+    expect([exact.lineMin, exact.lineMax, least.lineMin, least.lineMax]).toEqual([20, 20, 20, undefined]);
+    // (Word has no room between lines beside a line's height: left out.)
+    expect(apart.leading).toBeUndefined();
+    expect(one.list).toMatchObject({ marker: "decimal", level: 0, prefix: "(", suffix: ")", start: 5 });
+    expect(two.list).toMatchObject({ marker: "lower-alpha", level: 1, suffix: ")", prepend: true });
+    expect(two.list.prefix).toBeUndefined();
+    const pink = exact.runs.find((r: any) => r.text === "pink");
+    expect(pink).toMatchObject({ color: "#ff2d55", background: "#ffe3e8" });
+    expect(pink.highlight).toBeUndefined();
+});
