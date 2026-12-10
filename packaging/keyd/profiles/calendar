@@ -1,0 +1,5 @@
+# keyd bindings for while Calendar has the keyboard: ⌘ with the left and
+# right arrows is Calendar's own (the day, week, month or year before and
+# after), not text's.
+cmd.left = C-left
+cmd.right = C-right

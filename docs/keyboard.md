@@ -97,7 +97,7 @@ In every app but a terminal:
 | ⌘T, ⌥⌘T, ⌘K, ⌥⌘K, ⌥⇧⌘T, ⌃⌘T | in Reminders, Mark Due Date As: today, tomorrow, this weekend, next week, none; every overdue one to today (keyd's ⌃⌘ layer names T) | Ctrl+T, Ctrl+Alt+T, Ctrl+K, Ctrl+Alt+K, Ctrl+Alt+Shift+T, Meta+Ctrl+T |
 | Return, Tab, Esc, ↑ ↓, ⌫ | in Reminders: Return types the chosen reminder's title, and in a title keeps it and starts the next; Tab goes to its notes; Esc ends; the arrows choose; Delete removes the chosen one | the same keys |
 | ⌘1, ⌘2, ⌘3, ⌘4 | in Calendar: by Day, Week, Month, Year | Ctrl+1 to Ctrl+4 |
-| ⌘←, ⌘→, ⌘T, ⇧⌘T | in Calendar: the day, week, month or year before and after; today; Go to Date… | Ctrl+Left, Ctrl+Right, Ctrl+T, Ctrl+Shift+T |
+| ⌘←, ⌘→, ⌘T, ⇧⌘T | in Calendar: the day, week, month or year before and after; today; Go to Date… (keyd gives Calendar ⌘ with the arrows as Ctrl, `profiles/calendar`: in one of its fields they move by a word, not to the line's ends) | Ctrl+Left, Ctrl+Right, Ctrl+T, Ctrl+Shift+T |
 | ⌘N, ⌥⌘N, ⌘E, ⌘I, ⌘D, ⌘F | in Calendar: a new event, a new calendar, the chosen event's card with its title to type, its card, the same event once more, Search | Ctrl+N, Ctrl+Alt+N, Ctrl+E, Ctrl+I, Ctrl+D, Ctrl+F |
 | Return, Tab, ⇧Tab, Esc, ⌫ | in Calendar: Return opens the chosen event's card; Tab and ⇧Tab choose the next and the one before; Esc puts the card away, then chooses nothing; ⌫ deletes the chosen event (one that repeats: asked which) | the same keys |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |

@@ -5,8 +5,9 @@ import org.kde.taskmanager as TaskManager
 
 // The Mac-first keyboard's per-app half (design/DECISIONS.md, docs/keyboard.md).
 // keyd turns ⌘ into the Ctrl every app documents; a terminal wants Ctrl+Shift
-// for the same shortcuts, and Files keeps ⌘ with the arrows for itself. This
-// tells the system which kind of app has the keyboard: one word down
+// for the same shortcuts, and Files and Calendar keep ⌘ with the arrows for
+// themselves. This tells the system which kind of app has the keyboard: one
+// word down
 // /run/ambrosia-keys, where ambrosia-keys.service applies the keyd bindings
 // filed under it (/usr/share/ambrosia/keys, /etc/ambrosia/keys). With keyd
 // off (the Linux-first keyboard) there is no pipe and nothing happens.
@@ -16,7 +17,7 @@ Scope {
     // An app is a terminal when its desktop file says so. The apps named in
     // ~/.config/ambrosia/keys.json get the layer named there instead:
     // { "org.wezfurlong.wezterm": "terminal", "org.kde.kate": "default" }.
-    readonly property var builtin: ({ "org.ambrosia.files": "files" })
+    readonly property var builtin: ({ "org.ambrosia.files": "files", "org.ambrosia.calendar": "calendar" })
     property var named: ({})
     FileView {
         path: Quickshell.env("HOME") + "/.config/ambrosia/keys.json"

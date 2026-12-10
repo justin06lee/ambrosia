@@ -225,13 +225,18 @@ Window {
             return;
         card = "";
         view = next;
+        if (chosen !== "" && chosenEvent === null)
+            chosen = "";
     }
+    // (Nothing stays chosen out of sight: Delete would take it unseen.)
     function go(by) {
         card = "";
+        chosen = "";
         day = Logic.stepped(view, day, by);
     }
     function goTo(to, next) {
         card = "";
+        chosen = "";
         day = to;
         if (next !== undefined)
             view = next;
