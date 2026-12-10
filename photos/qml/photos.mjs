@@ -1,0 +1,123 @@
+// What Photos says and where it puts things, apart from any window: how a
+// day, a time and a stretch of days are written, how many pictures go
+// across a grid, where an arrow key leads, how a picture fits its view.
+// The pictures themselves, and what is kept about them, are the Library's
+// (src/library.h).
+
+export const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const short = months.map(name => name.slice(0, 3));
+
+// 1234567 as "1,234,567".
+export function grouped(count) {
+    return String(Math.round(count)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+// "1 Photo", "1,234 Photos".
+export function countText(count) {
+    return grouped(count) + (count === 1 ? " Photo" : " Photos");
+}
+
+// "December 10, 2026".
+export function dayTitle(stamp) {
+    const when = new Date(stamp);
+    return months[when.getMonth()] + " " + when.getDate() + ", " + when.getFullYear();
+}
+
+// "3:41 PM", or "15:41" where the clock has twenty-four hours.
+export function timeText(stamp, hour24) {
+    const when = new Date(stamp);
+    const minutes = String(when.getMinutes()).padStart(2, "0");
+    if (hour24)
+        return String(when.getHours()).padStart(2, "0") + ":" + minutes;
+    const hours = when.getHours() % 12 === 0 ? 12 : when.getHours() % 12;
+    return hours + ":" + minutes + (when.getHours() < 12 ? " AM" : " PM");
+}
+
+// The days a view's pictures were taken on, from the first to the last:
+// "Dec 10, 2026", "Dec 8 – 10, 2026", "Nov 28 – Dec 3, 2026",
+// "Dec 30, 2025 – Jan 2, 2026".
+export function rangeTitle(first, last) {
+    const a = new Date(Math.min(first, last)), b = new Date(Math.max(first, last));
+    const day = when => short[when.getMonth()] + " " + when.getDate();
+    if (a.getFullYear() !== b.getFullYear())
+        return day(a) + ", " + a.getFullYear() + " – " + day(b) + ", " + b.getFullYear();
+    if (a.getMonth() !== b.getMonth())
+        return day(a) + " – " + day(b) + ", " + b.getFullYear();
+    if (a.getDate() !== b.getDate())
+        return day(a) + " – " + b.getDate() + ", " + b.getFullYear();
+    return day(a) + ", " + a.getFullYear();
+}
+
+// A picture's size in millions of pixels: "12 MP", "0.3 MP".
+export function megapixels(width, height) {
+    const millions = width * height / 1e6;
+    if (millions <= 0)
+        return "";
+    return (millions >= 1 ? String(Math.round(millions)) : (Math.round(millions * 10) / 10).toFixed(1)) + " MP";
+}
+
+// How wide a grid's pictures are at each step of the slider, about.
+export const zooms = [56, 84, 120, 168, 236, 340];
+
+// A grid `width` across at a step of the slider, its pictures `gap`
+// apart: how many go across, and how wide each whole-pixel cell is (a
+// cell is a picture and the gap after it), with what is left over put
+// before the first.
+export function layout(width, zoom, gap) {
+    const want = zooms[Math.max(0, Math.min(zooms.length - 1, zoom))];
+    const columns = Math.max(1, Math.round((width + gap) / (want + gap)));
+    const cell = Math.max(1, Math.floor((width + gap) / columns));
+    return { columns: columns, cell: cell, size: cell - gap, left: Math.floor((width + gap - columns * cell) / 2) };
+}
+
+// The thumbnails kept come in three sizes, by their shorter side: the
+// smallest that is no smaller than a cell's pixels.
+export function tier(pixels) {
+    return pixels <= 256 ? 256 : pixels <= 512 ? 512 : 1024;
+}
+
+// Where an arrow leads from a row of `count` laid `columns` across:
+// "left", "right", "up", "down", "home", "end". At an edge it stays.
+export function step(row, key, columns, count) {
+    if (count <= 0)
+        return -1;
+    if (row < 0)
+        return key === "left" || key === "up" || key === "end" ? count - 1 : 0;
+    switch (key) {
+    case "left": return Math.max(0, row - 1);
+    case "right": return Math.min(count - 1, row + 1);
+    case "up": return row - columns >= 0 ? row - columns : row;
+    case "down": return row + columns < count ? row + columns : (Math.floor(row / columns) < Math.floor((count - 1) / columns) ? count - 1 : row);
+    case "home": return 0;
+    case "end": return count - 1;
+    }
+    return row;
+}
+
+// A picture `width` by `height` in a view: as large as fits, and no
+// larger than it is.
+export function fit(width, height, viewWidth, viewHeight) {
+    if (width <= 0 || height <= 0 || viewWidth <= 0 || viewHeight <= 0)
+        return { width: 0, height: 0 };
+    const scale = Math.min(1, viewWidth / width, viewHeight / height);
+    return { width: width * scale, height: height * scale };
+}
+
+// A name no album has yet: "Untitled Album", then "Untitled Album 2".
+export function freshName(taken, wanted) {
+    if (!taken.includes(wanted))
+        return wanted;
+    for (let n = 2; ; ++n) {
+        if (!taken.includes(wanted + " " + n))
+            return wanted + " " + n;
+    }
+}
+
+// The slider's place (0 to 1) for a zoom between 1 and `most`, and back:
+// each step along it multiplies, as a Mac's does.
+export function zoomAt(place, most) {
+    return Math.pow(Math.max(1, most), Math.max(0, Math.min(1, place)));
+}
+export function placeOf(zoom, most) {
+    return most <= 1 ? 0 : Math.max(0, Math.min(1, Math.log(Math.max(1, zoom)) / Math.log(most)));
+}

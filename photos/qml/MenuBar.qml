@@ -1,0 +1,174 @@
+import QtQuick
+import Qt.labs.platform as Platform
+import Photos
+
+// The window's menus, exported to Ambrosia's menu bar over DBusMenu with
+// their shortcuts (as Calendar's MenuBar.qml): a Mac's Photos' rows (read
+// from its menus' file), those with something behind them here. Ctrl is
+// Command here; the window's own shortcuts take the keys (Shortcuts.qml),
+// and its act runs each once.
+Platform.MenuBar {
+    id: bar
+
+    required property var photos
+    readonly property int some: photos.targetCount
+    readonly property var field: photos.field
+    function count(one, many) {
+        return some <= 1 ? one : many.replace("%", some);
+    }
+
+    // The menu named for the app. Ambrosia's menu bar shows its rows in its
+    // own menu of that name, over Hide and Quit (shell/AppMenu.qml), as a
+    // Mac's app menu has them; elsewhere it is one more menu.
+    Platform.Menu {
+        // Ambrosia's menu bar holds this one open while anything of its own
+        // is (the app menu, Window, the control center): the window stays lit.
+        onAboutToShow: bar.photos.shellOpen = true
+        onAboutToHide: bar.photos.shellOpen = false
+        title: "Photos"
+        Platform.MenuItem { text: "About Photos"; onTriggered: About.show("Photos", "org.ambrosia.photos") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: bar.photos.act("settings", bar.photos.showSettings) }
+    }
+
+    component Menu: Platform.Menu {
+        onAboutToShow: bar.photos.menusOpen += 1
+        onAboutToHide: bar.photos.menusOpen = Math.max(0, bar.photos.menusOpen - 1)
+    }
+
+    Menu {
+        title: "File"
+        Platform.MenuItem {
+            text: bar.some > 0 && !bar.photos.viewing ? "New Album with Selection (" + bar.count("1 Photo", "% Photos") + ")" : "New Album"
+            shortcut: "Ctrl+N"
+            onTriggered: bar.photos.act("new", bar.photos.newAlbum)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+Shift+I"; onTriggered: bar.photos.act("import", bar.photos.importFiles) }
+        Platform.MenuItem {
+            text: bar.some === 0 ? "Export…" : bar.count("Export 1 Photo…", "Export % Photos…")
+            shortcut: "Ctrl+Shift+E"
+            enabled: bar.some > 0
+            onTriggered: bar.photos.act("export", bar.photos.exportPicked)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.photos.act("close", bar.photos.closeFront) }
+    }
+    Menu {
+        title: "Edit"
+        // In a field, its words; elsewhere the chosen pictures.
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.field !== null && bar.field.canUndo; onTriggered: bar.field.undo() }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.field !== null && bar.field.canRedo; onTriggered: bar.field.redo() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && bar.field.selectedText !== ""; onTriggered: bar.field.cut() }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.some > 0
+            onTriggered: bar.field !== null ? bar.field.copy() : bar.photos.act("copy", bar.photos.copyPicked)
+        }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            enabled: bar.field !== null || (!bar.photos.viewing && !bar.photos.cards)
+            onTriggered: bar.field !== null ? bar.field.selectAll() : bar.photos.act("all", bar.photos.pickAll)
+        }
+        Platform.MenuItem {
+            text: "Deselect All"
+            shortcut: "Ctrl+Alt+A"
+            enabled: bar.field === null && bar.photos.pickedCount > 0 && !bar.photos.viewing
+            onTriggered: bar.photos.act("none", bar.photos.clearPicked)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.photos.act("search", bar.photos.search) }
+    }
+    Menu {
+        title: "Image"
+        Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("left", () => bar.photos.rotate(true)) }
+        Platform.MenuItem { text: "Rotate Right"; shortcut: "Ctrl+Alt+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("right", () => bar.photos.rotate(false)) }
+        Platform.MenuSeparator {}
+        // (Space, with no field in use: the window's keys have it.)
+        Platform.MenuItem {
+            text: bar.photos.viewing ? "Close Viewer" : "Open Viewer"
+            enabled: bar.photos.viewing || (bar.photos.cursor >= 0 && !bar.photos.cards)
+            onTriggered: bar.photos.toggleViewer()
+        }
+        Platform.MenuSeparator {}
+        // (A period, likewise.)
+        Platform.MenuItem {
+            text: bar.photos.targetFavorite ? bar.count("Unfavorite Photo", "Unfavorite % Photos") : bar.count("Favorite Photo", "Favorite % Photos")
+            enabled: bar.some > 0
+            onTriggered: bar.photos.toggleFavorite()
+        }
+        Platform.MenuSeparator {}
+        Platform.Menu {
+            id: addMenu
+            title: "Add to"
+            enabled: bar.some > 0
+            Instantiator {
+                model: Library.albums
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: bar.photos.addTo(modelData.id)
+                }
+                onObjectAdded: (index, object) => addMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => addMenu.removeItem(object)
+            }
+            Platform.MenuSeparator { visible: Library.albums.length > 0 }
+            Platform.MenuItem { text: "New Album"; onTriggered: bar.photos.newAlbum() }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.photos.source === "hidden" ? bar.count("Unhide Photo", "Unhide % Photos") : bar.count("Hide Photo", "Hide % Photos")
+            shortcut: "Ctrl+L"
+            enabled: bar.some > 0
+            onTriggered: bar.photos.act("hide", () => bar.photos.setHidden(bar.photos.source !== "hidden"))
+        }
+        // (Delete, with no field in use: the window's keys have it. In an
+        // album it takes a picture out of the album; with Command, or
+        // from here, it goes to the Trash.)
+        Platform.MenuItem {
+            text: bar.count("Delete Photo", "Delete % Photos")
+            enabled: bar.some > 0
+            onTriggered: bar.photos.deletePicked(true)
+        }
+    }
+    Menu {
+        title: "View"
+        Platform.MenuItem {
+            text: "Aspect Ratio Grid"
+            shortcut: "Alt+T"
+            checkable: true
+            checked: Prefs.whole
+            onTriggered: bar.photos.act("whole", () => Prefs.whole = !Prefs.whole)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("in", bar.photos.zoomIn) }
+        Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("out", bar.photos.zoomOut) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.photos.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+            shortcut: "Meta+Ctrl+S"
+            onTriggered: bar.photos.act("sidebar", bar.photos.toggleSidebar)
+        }
+        Platform.MenuSeparator {}
+        // Full screen and back, as the green light and ⌃⌘F (the session's key):
+        // the last of View, where a Mac has it.
+        Platform.MenuItem {
+            text: bar.photos.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"
+            shortcut: "Meta+Ctrl+F"
+            onTriggered: bar.photos.visibility === Window.FullScreen ? bar.photos.showNormal() : bar.photos.showFullScreen()
+        }
+    }
+    Menu {
+        title: "Window"
+        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.photos.act("minimize", bar.photos.showMinimized) }
+        Platform.MenuItem { text: "Zoom"; onTriggered: bar.photos.toggleZoom() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Info"; shortcut: "Ctrl+I"; onTriggered: bar.photos.act("info", bar.photos.showInfo) }
+    }
+}

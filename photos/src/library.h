@@ -1,0 +1,231 @@
+#pragma once
+
+#include <QAbstractListModel>
+#include <QFileSystemWatcher>
+#include <QHash>
+#include <QList>
+#include <QSet>
+#include <QStringList>
+#include <QTimer>
+#include <QUrl>
+#include <QVariantList>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+#include <atomic>
+#include <memory>
+
+class QQmlEngine;
+class QJSEngine;
+class Shelf;
+
+// One picture of the library: a file under the pictures folder.
+struct Photo {
+    QString path;
+    qint64 taken = 0;    // when it was taken (ms since 1970): the camera's word, else the file's
+    qint64 added = 0;    // when the file came to be here
+    qint64 modified = 0; // the file's own time, in ms: with its size, how a change is seen
+    qint64 size = 0;
+    int width = 0;       // as shown (turned as the camera was held)
+    int height = 0;
+    bool operator==(const Photo &other) const = default;
+};
+
+// The library: every picture under the pictures folder (~/Pictures, or
+// the folder Settings names), found by a walk on another thread and
+// watched for changes; and what is kept about them, which no file of
+// theirs holds: the favorites, the hidden, titles, and the albums (each a
+// list of pictures). Nothing is copied or moved to be in it: the files
+// stay where they are, and a picture deleted here goes to the Trash.
+// What was read of each file (its date, its size in pixels) is cached, so
+// a later start reads only what is new.
+class Library : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+    // Goes up with every change to what is shown.
+    Q_PROPERTY(int revision READ revision NOTIFY changed)
+    // The first walk of a session is under way.
+    Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
+    Q_PROPERTY(QString root READ root NOTIFY rootChanged)
+    // [{ id, name, count, cover }]: cover is a picture's key for the
+    // thumbnails ("" in an album with nothing in it).
+    Q_PROPERTY(QVariantList albums READ albums NOTIFY changed)
+    // The folders under the pictures folder with pictures in them or in
+    // the folders inside them: [{ path, name, depth, count }].
+    Q_PROPERTY(QVariantList folders READ folders NOTIFY changed)
+
+public:
+    // `own`: kept beside the pictures, in a hidden folder there, and not
+    // with the user's own (a test's library, or a grab's).
+    Library(const QString &root, bool own);
+    ~Library() override;
+    static Library *create(QQmlEngine *, QJSEngine *);
+    static Library *instance() { return s_instance; }
+
+    int revision() const { return m_revision; }
+    bool scanning() const { return m_scanning; }
+    QString root() const { return m_root; }
+    QVariantList albums() const;
+    QVariantList folders() const;
+    // Where thumbnails are kept.
+    QString cache() const { return m_cache; }
+
+    // How many pictures a sidebar row holds ("library", "favorites",
+    // "recents", "screenshots", "hidden", "album:ID", "folder:PATH").
+    Q_INVOKABLE int countOf(const QString &source) const;
+    // Another folder's pictures from now on (Settings).
+    Q_INVOKABLE void setRoot(const QString &path);
+    Q_INVOKABLE void rescan();
+
+    Q_INVOKABLE void setFavorite(const QStringList &paths, bool on);
+    Q_INVOKABLE void setHidden(const QStringList &paths, bool on);
+    Q_INVOKABLE bool isFavorite(const QString &path) const { return m_favorites.contains(path); }
+    Q_INVOKABLE bool isHidden(const QString &path) const { return m_hidden.contains(path); }
+    Q_INVOKABLE QString title(const QString &path) const { return m_titles.value(path); }
+    Q_INVOKABLE void setTitle(const QString &path, const QString &title);
+
+    // A new album holding these: its id.
+    Q_INVOKABLE QString newAlbum(const QString &name, const QStringList &paths);
+    Q_INVOKABLE void renameAlbum(const QString &id, const QString &name);
+    Q_INVOKABLE void deleteAlbum(const QString &id);
+    Q_INVOKABLE void addToAlbum(const QString &id, const QStringList &paths);
+    Q_INVOKABLE void removeFromAlbum(const QString &id, const QStringList &paths);
+    Q_INVOKABLE QString albumName(const QString &id) const;
+
+    // To the Trash: how many went.
+    Q_INVOKABLE int trash(const QStringList &paths);
+    // A quarter turn each, where they lie: how many turned.
+    Q_INVOKABLE int rotate(const QStringList &paths, bool left);
+    // The files themselves on the clipboard (and one alone as a picture).
+    Q_INVOKABLE void copy(const QStringList &paths);
+    // Import: copies of these files, and of the pictures in these
+    // folders, into Imports in the pictures folder (not those already
+    // under it). `brought` says how many came.
+    Q_INVOKABLE void bringIn(const QList<QUrl> &files);
+    // Export: copies of these in that folder; how many were written.
+    Q_INVOKABLE int sendOut(const QStringList &paths, const QUrl &folder);
+    // For the Info window: name, folder, title, taken, dated, width,
+    // height, megapixels, bytes, kind, and the camera's values (shot.h).
+    Q_INVOKABLE QVariantMap info(const QString &path) const;
+
+    // For the shelves.
+    const QList<Photo> &photos() const { return m_photos; }
+    int indexOf(const QString &path) const { return m_rows.value(path, -1); }
+    bool holds(const QString &source, const Photo &photo) const;
+    static QString keyOf(const Photo &photo);
+    void enlist(Shelf *shelf) { m_shelves.append(shelf); }
+    void delist(Shelf *shelf) { m_shelves.removeAll(shelf); }
+
+Q_SIGNALS:
+    void changed();
+    void scanningChanged();
+    void rootChanged();
+    void brought(int count);
+
+private:
+    struct Album {
+        QString id;
+        QString name;
+        QStringList photos;
+    };
+
+    void load();
+    void save() const;
+    void loadIndex();
+    void saveIndex() const;
+    void take(const QList<Photo> &found, const QStringList &folders, bool done);
+    // Everything shown may have changed (all: the pictures themselves;
+    // else only what is said of these paths).
+    void tell(bool all, const QStringList &paths = {});
+    const Album *album(const QString &id) const;
+    Album *album(const QString &id);
+
+    static Library *s_instance;
+    QString m_root;
+    QString m_kept;  // library.json
+    QString m_cache; // thumbnails and the index
+    QList<Photo> m_photos;
+    QHash<QString, int> m_rows;
+    QSet<QString> m_favorites, m_hidden;
+    QHash<QString, QString> m_titles;
+    QList<Album> m_albums;
+    QList<Shelf *> m_shelves;
+    int m_revision = 0;
+    bool m_scanning = false;
+    bool m_walking = false;
+    bool m_again = false;
+    bool m_indexStale = false;
+    // The walk's number: one that was overtaken says nothing.
+    std::shared_ptr<std::atomic<int>> m_walk = std::make_shared<std::atomic<int>>(0);
+    QFileSystemWatcher m_watcher;
+    QTimer m_settle;
+};
+
+// The pictures one view shows, oldest first: those of a sidebar row
+// (source, as Library::countOf names them) that a search's words fit.
+// A model for a grid: each row a picture's path, its key for thumbnails,
+// when it was taken, its shape, whether it is a favorite.
+class Shelf : public QAbstractListModel
+{
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(QString source READ source WRITE setSource NOTIFY sourceChanged)
+    Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged)
+    Q_PROPERTY(int count READ count NOTIFY countChanged)
+    // Goes up whenever the rows were made again.
+    Q_PROPERTY(int revision READ revision NOTIFY refilled)
+
+public:
+    enum Role { PathRole = Qt::UserRole + 1, KeyRole, StampRole, RatioRole, FavoriteRole, NameRole };
+
+    explicit Shelf(QObject *parent = nullptr);
+    ~Shelf() override;
+
+    QString source() const { return m_source; }
+    void setSource(const QString &source);
+    QString query() const { return m_query; }
+    void setQuery(const QString &query);
+    int count() const { return int(m_rows.size()); }
+    int revision() const { return m_revision; }
+
+    int rowCount(const QModelIndex &parent = {}) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    // { path, key, stamp, ratio, favorite, name, width, height }, or
+    // nothing past the ends.
+    Q_INVOKABLE QVariantMap get(int row) const;
+    Q_INVOKABLE QString pathAt(int row) const;
+    Q_INVOKABLE double stampAt(int row) const;
+    Q_INVOKABLE int rowOf(const QString &path) const { return m_at.value(path, -1); }
+    // The first picture taken at or after a time (the last, past them all).
+    Q_INVOKABLE int rowFrom(double stamp) const;
+    Q_INVOKABLE QStringList paths(int from, int to) const;
+    // The months and the years the pictures fall in, oldest first:
+    // [{ key ("2026-12" or "2026"), year, month, count, row, stamp,
+    //    cover (a picture's key: a favorite's where there is one) }].
+    Q_INVOKABLE QVariantList months() const { return groups(true); }
+    Q_INVOKABLE QVariantList years() const { return groups(false); }
+
+    // From the Library.
+    void refill();
+    void retell(const QStringList &paths);
+
+Q_SIGNALS:
+    void sourceChanged();
+    void queryChanged();
+    void countChanged();
+    void refilled();
+
+private:
+    QVariantList groups(bool byMonth) const;
+    const Photo *photo(int row) const;
+
+    QString m_source = QStringLiteral("library");
+    QString m_query;
+    QList<int> m_rows; // into the Library's pictures
+    QHash<QString, int> m_at;
+    int m_revision = 0;
+};

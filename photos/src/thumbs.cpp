@@ -1,0 +1,134 @@
+#include "thumbs.h"
+
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QImageReader>
+#include <QPainter>
+#include <QRunnable>
+#include <QThread>
+
+#include <algorithm>
+
+namespace
+{
+// The picture at path, turned as its camera says, its shorter side no
+// longer than `side` (0: within `within`, or whole).
+QImage read(const QString &path, int side, const QSize &within)
+{
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QSize whole = reader.size();
+    double scale = 1;
+    if (whole.isValid() && !whole.isEmpty()) {
+        if (side > 0) {
+            scale = double(side) / std::min(whole.width(), whole.height());
+        } else if (within.isValid() && !within.isEmpty()) {
+            QSize shown = whole;
+            if (reader.transformation() & QImageIOHandler::TransformationRotate90)
+                shown.transpose();
+            scale = std::min(double(within.width()) / shown.width(), double(within.height()) / shown.height());
+        }
+        // (At the size wanted: a JPEG is decoded at an eighth of the work.)
+        if (scale < 1)
+            reader.setScaledSize(QSize(std::max(1, qRound(whole.width() * scale)), std::max(1, qRound(whole.height() * scale))));
+    }
+    QImage picture = reader.read();
+    if (!picture.isNull() && side > 0 && std::min(picture.width(), picture.height()) > side * 1.2) {
+        // (A reader that knew no size beforehand.)
+        picture = picture.width() < picture.height() ? picture.scaledToWidth(side, Qt::SmoothTransformation)
+                                                     : picture.scaledToHeight(side, Qt::SmoothTransformation);
+    }
+    return picture;
+}
+
+class Response : public QQuickImageResponse, public QRunnable
+{
+public:
+    Response(const QString &id, const QSize &asked, const QString &cache)
+        : m_id(id)
+        , m_asked(asked)
+        , m_cache(cache)
+    {
+        setAutoDelete(false);
+    }
+
+    QQuickTextureFactory *textureFactory() const override { return QQuickTextureFactory::textureFactoryForImage(m_picture); }
+    QString errorString() const override { return m_error; }
+    void cancel() override { m_cancelled = true; }
+
+    void run() override
+    {
+        if (!m_cancelled)
+            make();
+        // (Nothing of this is touched after: the engine may delete it.)
+        Q_EMIT finished();
+    }
+
+private:
+    void make()
+    {
+        const int side = m_id.section(QLatin1Char('/'), 0, 0).toInt();
+        const QString time = m_id.section(QLatin1Char('/'), 1, 1);
+        const QString path = QString::fromUtf8(QByteArray::fromBase64(m_id.section(QLatin1Char('/'), 2).toLatin1(), QByteArray::Base64UrlEncoding));
+        if (path.isEmpty() || !QFileInfo(path).isFile()) {
+            m_error = QStringLiteral("No such picture");
+            return;
+        }
+        if (side <= 0) {
+            m_picture = read(path, 0, m_asked);
+            if (m_picture.isNull())
+                m_error = QStringLiteral("The picture can't be read");
+            return;
+        }
+        const QString folder = m_cache + QStringLiteral("/thumbs/") + QString::number(side);
+        const QString kept = folder + QLatin1Char('/')
+            + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex()) + QLatin1Char('-') + time
+            + QStringLiteral(".jpg");
+        if (m_picture.load(kept))
+            return;
+        m_picture = read(path, side, {});
+        if (m_picture.isNull()) {
+            m_error = QStringLiteral("The picture can't be read");
+            return;
+        }
+        // (A JPEG holds nothing see-through: such a picture lies on white.)
+        if (m_picture.hasAlphaChannel()) {
+            QImage flat(m_picture.size(), QImage::Format_RGB32);
+            flat.fill(Qt::white);
+            QPainter painter(&flat);
+            painter.drawImage(0, 0, m_picture);
+            painter.end();
+            m_picture = flat;
+        }
+        QDir().mkpath(folder);
+        const QString making = kept + QStringLiteral(".") + QString::number(quintptr(QThread::currentThreadId())) + QStringLiteral(".tmp");
+        if (m_picture.save(making, "JPEG", 86) && !QFile::rename(making, kept))
+            QFile::remove(making);
+    }
+
+    QString m_id;
+    QSize m_asked;
+    QString m_cache;
+    QImage m_picture;
+    QString m_error;
+    std::atomic<bool> m_cancelled = false;
+};
+}
+
+Thumbs::Thumbs(const QString &cache)
+    : m_cache(cache)
+{
+    m_pool.setMaxThreadCount(std::clamp(QThread::idealThreadCount() - 1, 2, 6));
+    // (A large photograph is more than Qt allows a picture by default.)
+    QImageReader::setAllocationLimit(2048);
+}
+
+QQuickImageResponse *Thumbs::requestImageResponse(const QString &id, const QSize &requestedSize)
+{
+    auto *response = new Response(id, requestedSize, m_cache);
+    m_pool.start(response, ++m_asked);
+    return response;
+}

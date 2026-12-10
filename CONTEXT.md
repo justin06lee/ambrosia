@@ -143,7 +143,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
    other names, as Xcursor files from 24 to 96 and as SVGs for KWin) and
    **app icons** (`design/icons.ts`, `tools/gen/targets/icons.ts`: Terminal,
    a text editor, picture and document viewers, Calculator, an archiver,
-   the store, Screenshot, a system monitor, system information, Font Book, Disk Utility, Notes, Reminders and Calendar, under the icon names
+   the store, Screenshot, a system monitor, system information, Font Book, Disk Utility, Notes, Reminders, Calendar and Photos, under the icon names
    Konsole, Kate, Gwenview, Okular, KCalc, Ark, Discover, Spectacle and
    Info Center ask for; KDE's settings and Dolphin wear Settings' and
    Files', our Preview the picture viewer's, our TextEdit the text
@@ -1937,6 +1937,48 @@ package repo below), and they carry `shell/` and `session/` as they are.
     plain name by itself). Not done: reminders shown among events,
     CalDAV, time zones, Export, more than one alert set from the card,
     the event clipboard shared with other programs.
+  - **Photos** (`photos/`, round 135, 2026-12-11) shows the pictures
+    under one folder (`~/Pictures`; `Prefs.library` in
+    `~/.config/ambrosia/photos.conf` names another, read by
+    `src/main.cpp` at launch and set live by `Library.setRoot`;
+    `--library DIR` for a test keeps everything in `DIR/.photos`).
+    Nothing is copied: a picture is its file. **`Library`**
+    (`src/library.cpp`, a QML singleton made in main) walks the
+    folder on the global thread pool (`rescan`: a walk number in a
+    shared atomic, so an overtaken walk says nothing; results come
+    back by `QMetaObject::invokeMethod(qApp, …)` every 400 ms while
+    new files are read, then once at the end), reads each new or
+    changed file once (`QImageReader` size and turn, `Shot::taken`
+    for a JPEG's date; else the file's time) and keeps that in
+    `~/.cache/ambrosia/photos/index.json` (shown at once at the next
+    start); it watches every folder and rescans 700 ms after a
+    change, and when the window comes to the front. Kept about
+    pictures, by path, in `~/.local/share/ambrosia/photos/library.json`:
+    favorites, hidden, titles, albums (lists of paths). **`Shelf`**
+    (a QML element, a list model) is what one view shows: `source`
+    ("library", "favorites", "recents", "screenshots", "hidden",
+    "album:ID", "folder:PATH": a folder holds what is inside its
+    folders too) and `query`; the Library tells every shelf of a
+    change (`refill`: a model reset only when the rows differ;
+    `retell` for a favorite). The grid keeps its place over a reset
+    by the path it was at (`PhotoGrid` `heldPath`), or stays at its
+    end. **Thumbnails**: `image://photo/SIZE/TIME/PATH64`
+    (`src/thumbs.cpp`, an async provider on its own pool, the newest
+    asking served first): SIZE 256/512/1024 is the shorter side, made
+    once into `…/photos/thumbs/SIZE/sha1(path)-TIME.jpg`; 0 is the
+    picture itself within the size asked (the viewer lays it over the
+    1024 one when read). TIME is the file's time, so a changed file
+    is another URL (Qt's own cache never shows a stale one).
+    **Rotate**: `Shot::turn` changes a JPEG's orientation note in
+    place; without one, `jpegtran -perfect`, else read and written
+    again; the file's time is then set a second on from what it was,
+    so an undated picture keeps its place. The choice is
+    `PhotosWindow.picked` (an object by path, changed in place:
+    bindings read `pickRevision`); deeds go to `targets()` (the open
+    picture, else the chosen). Close closes the Info panel when it is
+    in front (`closeFront`: the panel carries the window's menus).
+    The tile is `iris` in `design/icons.ts`. Not done: videos,
+    editing, drag out, slideshow, Share, clearing stale thumbnails.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

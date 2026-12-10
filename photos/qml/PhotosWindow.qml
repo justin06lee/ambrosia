@@ -1,0 +1,828 @@
+import QtCore
+import QtQuick
+import QtQuick.Effects
+import QtQuick.Window
+import Qt.labs.platform as Platform
+import Ambrosia
+import Photos
+import "photos.mjs" as Logic
+
+// Photos' window, in the frame Calendar's and Reminders' were measured to
+// (Look.qml): a bar 52 tall over everything, the sidebar down the left,
+// and beside it the pictures of the row chosen there: a grid, a hair
+// apart, running to the window's top under the bar; for the library also
+// by months and by years, on cards; and one picture large, when it is
+// opened. Frameless: it draws its own corners and lights (KWin draws the
+// shadow; App.decorate asks for it) and is moved by its bar and resized by
+// its edges. The pictures are the files under the pictures folder, found
+// and kept track of by the Library (src/library.h); what the window says
+// and where it puts things is photos.mjs's.
+Window {
+    id: win
+
+    // What is shown: a sidebar row's pictures ("library", "favorites",
+    // "recents", "screenshots", "hidden", "album:ID", "folder:PATH"); the
+    // library by "years", "months" or "all"; how large a grid's pictures
+    // are (a step of the slider).
+    property string source: "library"
+    property string view: "all"
+    property int zoom: 2
+    property string query: ""
+    readonly property bool searching: query.trim() !== ""
+    property bool sidebarShown: true
+    // The chosen pictures, by path (changed in place: bindings read
+    // pickRevision); the row the keys move from, and the one a Shift
+    // click reaches from.
+    property var picked: ({})
+    property int pickedCount: 0
+    property int pickRevision: 0
+    property int cursor: -1
+    property int anchor: -1
+    // The row open large (-1: none), and its path (the rows may change
+    // under it).
+    property int showing: -1
+    property string showingPath: ""
+    readonly property bool viewing: showing >= 0
+    // The album whose name is being changed in the sidebar.
+    property string renaming: ""
+    // The library by years or by months: cards, not a grid.
+    readonly property bool cards: source === "library" && !searching && !viewing && (view === "years" || view === "months")
+
+    readonly property string sourceName: {
+        Library.revision;
+        switch (source) {
+        case "library": return "Library";
+        case "favorites": return "Favorites";
+        case "recents": return "Recently Saved";
+        case "screenshots": return "Screenshots";
+        case "hidden": return "Hidden";
+        }
+        if (source.startsWith("album:"))
+            return Library.albumName(source.slice(6));
+        return source.slice(source.lastIndexOf("/") + 1);
+    }
+    // Over the pictures' top: the days in view (the library's), a row's
+    // name, or how many a search found.
+    readonly property string heading: {
+        shelf.revision;
+        Library.revision;
+        if (viewing || cards || shelf.count === 0)
+            return "";
+        if (searching)
+            return Logic.countText(shelf.count);
+        if (source === "library")
+            return Logic.rangeTitle(shelf.stampAt(grid.firstRow), shelf.stampAt(grid.lastRow));
+        return sourceName;
+    }
+    // What a deed is done to: the picture open large, else the chosen.
+    readonly property int targetCount: viewing ? 1 : pickedCount
+    readonly property bool targetFavorite: {
+        Library.revision;
+        pickRevision;
+        const all = targets();
+        return all.length > 0 && all.every(path => Library.isFavorite(path));
+    }
+
+    // A window keeps its active look while one of its menus is open, as on
+    // a Mac; --active draws it active for grabs.
+    property int menusOpen: 0
+    // Something of Ambrosia's own is open over the screen (the app menu,
+    // the control center): its menu bar says so through the menu named for
+    // the app (MenuBar.qml).
+    property bool shellOpen: false
+    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
+    readonly property int corner: maximized ? 0 : Look.windowRadius
+    // How far the sidebar is out (it slides), and where the rest starts.
+    property real sidebarOut: sidebarShown ? 1 : 0
+    Behavior on sidebarOut { enabled: win.ready; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    readonly property real paneX: Math.round(Look.sidebarWidth * sidebarOut)
+    onActiveChanged: {
+        if (active) {
+            menusOpen = 0;
+            // (What changed while it was away shows.)
+            Library.rescan();
+        }
+    }
+
+    Shelf {
+        id: shelf
+        // A search looks through the whole library.
+        source: win.searching ? "library" : win.source
+        query: win.query.trim()
+        // The rows were made again: what is chosen and what is open are
+        // found among them, or let go.
+        onRefilled: win.settle()
+    }
+
+    // ---- choosing ----
+
+    function clearPicked() {
+        picked = ({});
+        pickedCount = 0;
+        cursor = -1;
+        anchor = -1;
+        ++pickRevision;
+    }
+    function pickOnly(row) {
+        const path = shelf.pathAt(row);
+        if (path === "")
+            return clearPicked();
+        const next = {};
+        next[path] = true;
+        picked = next;
+        pickedCount = 1;
+        cursor = row;
+        anchor = row;
+        ++pickRevision;
+    }
+    function toggle(row) {
+        const path = shelf.pathAt(row);
+        if (path === "")
+            return;
+        if (picked[path]) {
+            delete picked[path];
+            --pickedCount;
+        } else {
+            picked[path] = true;
+            ++pickedCount;
+        }
+        cursor = row;
+        anchor = row;
+        ++pickRevision;
+    }
+    // With Shift: all from where the choosing started to here.
+    function pickTo(row) {
+        const next = {};
+        let count = 0;
+        for (const path of shelf.paths(anchor >= 0 ? anchor : row, row)) {
+            next[path] = true;
+            ++count;
+        }
+        picked = next;
+        pickedCount = count;
+        if (anchor < 0)
+            anchor = row;
+        cursor = row;
+        ++pickRevision;
+    }
+    function pickAll() {
+        if (viewing || cards)
+            return;
+        const next = {};
+        const all = shelf.paths(0, shelf.count - 1);
+        for (const path of all)
+            next[path] = true;
+        picked = next;
+        pickedCount = all.length;
+        ++pickRevision;
+    }
+    function click(row, modifiers) {
+        takeKeys();
+        if (row < 0)
+            return clearPicked();
+        if (modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+            toggle(row);
+        else if (modifiers & Qt.ShiftModifier)
+            pickTo(row);
+        else
+            pickOnly(row);
+    }
+    function isPicked(path) {
+        return picked[path] === true;
+    }
+    // The chosen, in the order they lie in.
+    function pickedPaths() {
+        return Object.keys(picked).map(path => ({ path: path, row: shelf.rowOf(path) })).filter(each => each.row >= 0)
+            .sort((a, b) => a.row - b.row).map(each => each.path);
+    }
+    function targets() {
+        return viewing ? [shelf.pathAt(showing)].filter(path => path !== "") : pickedPaths();
+    }
+    function settle() {
+        const kept = {};
+        let count = 0, first = -1;
+        for (const path of Object.keys(picked)) {
+            const row = shelf.rowOf(path);
+            if (row < 0)
+                continue;
+            kept[path] = true;
+            ++count;
+            if (first < 0 || row < first)
+                first = row;
+        }
+        picked = kept;
+        pickedCount = count;
+        cursor = count > 0 ? first : -1;
+        anchor = cursor;
+        ++pickRevision;
+        if (viewing) {
+            // The picture open large: itself where it still is, else the
+            // one that took its place, else the grid.
+            const row = shelf.rowOf(showingPath);
+            if (row >= 0)
+                showing = row;
+            else if (shelf.count === 0)
+                showing = -1;
+            else
+                showing = Math.min(showing, shelf.count - 1);
+            showingPath = shelf.pathAt(showing);
+        }
+    }
+    onShowingChanged: showingPath = showing >= 0 ? shelf.pathAt(showing) : ""
+    // A search shows what it finds in the grid.
+    onQueryChanged: {
+        if (searching && viewing)
+            showing = -1;
+    }
+
+    // ---- moving about ----
+
+    function go(next) {
+        showing = -1;
+        clearPicked();
+        if (searching)
+            toolbar.closeSearch();
+        source = next;
+        takeKeys();
+    }
+    function show(next) {
+        showing = -1;
+        if (searching)
+            toolbar.closeSearch();
+        if (source !== "library") {
+            clearPicked();
+            source = "library";
+        }
+        // (A card is not chosen: nothing stays chosen behind the cards.)
+        if (next !== "all")
+            clearPicked();
+        view = next;
+        takeKeys();
+    }
+    // From a year's card to its months, from a month's to its days.
+    function openGroup(group) {
+        if (view === "years") {
+            view = "months";
+            Qt.callLater(cardsView.goTo, String(group.year));
+        } else {
+            view = "all";
+            Qt.callLater(grid.toTop, group.row);
+        }
+    }
+    function move(key, extend) {
+        if (viewing) {
+            if (key === "left")
+                stepViewer(-1);
+            else if (key === "right")
+                stepViewer(1);
+            return;
+        }
+        if (cards)
+            return;
+        const next = Logic.step(cursor, key, grid.columns, shelf.count);
+        if (next < 0)
+            return;
+        extend ? pickTo(next) : pickOnly(next);
+        grid.reveal(next);
+    }
+    function open(row) {
+        if (row < 0 || row >= shelf.count)
+            return;
+        pickOnly(row);
+        showing = row;
+        takeKeys();
+    }
+    function closeViewer() {
+        if (!viewing)
+            return;
+        const row = showing;
+        showing = -1;
+        pickOnly(row);
+        Qt.callLater(grid.reveal, row);
+        takeKeys();
+    }
+    function toggleViewer() {
+        if (viewing)
+            closeViewer();
+        else if (!cards && cursor >= 0)
+            open(cursor);
+    }
+    function stepViewer(by) {
+        const next = showing + by;
+        if (next >= 0 && next < shelf.count)
+            showing = next;
+    }
+    function zoomIn() {
+        if (viewing)
+            viewer.zoomBy(1.5);
+        else
+            zoom = Math.min(Logic.zooms.length - 1, zoom + 1);
+    }
+    function zoomOut() {
+        if (viewing)
+            viewer.zoomBy(1 / 1.5);
+        else
+            zoom = Math.max(0, zoom - 1);
+    }
+
+    // ---- deeds ----
+
+    function say(title, detail) {
+        alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+    }
+    function toggleFavorite() {
+        const all = targets();
+        if (all.length > 0)
+            Library.setFavorite(all, !all.every(path => Library.isFavorite(path)));
+    }
+    function rotate(left) {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        const turned = Library.rotate(all, left);
+        if (turned < all.length) {
+            say(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turned) + " photos couldn’t be rotated.",
+                "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change.");
+        }
+    }
+    function setHidden(hide) {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        Library.setHidden(all, hide);
+    }
+    // Delete: out of an album, when one is shown; else to the Trash, asked
+    // first. With Command, to the Trash from anywhere.
+    function deletePicked(always) {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        if (!always && !searching && source.startsWith("album:")) {
+            Library.removeFromAlbum(source.slice(6), all);
+            return;
+        }
+        alert.ask(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?",
+                  all.length === 1 ? "Its file will be moved to the Trash." : "Their files will be moved to the Trash.",
+                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role !== "delete")
+                          return;
+                      const gone = Library.trash(all);
+                      if (gone < all.length) {
+                          say(all.length - gone === 1 ? "A photo couldn’t be moved to the Trash." : (all.length - gone) + " photos couldn’t be moved to the Trash.",
+                              "Their files can’t be changed, or lie where there is no Trash.");
+                      }
+                  });
+    }
+    function newAlbum() {
+        const all = viewing ? [] : pickedPaths();
+        const id = Library.newAlbum(Logic.freshName(Library.albums.map(album => album.name), "Untitled Album"), all);
+        sidebarShown = true;
+        go("album:" + id);
+        renaming = id;
+    }
+    function addTo(id) {
+        const all = targets();
+        if (all.length > 0)
+            Library.addToAlbum(id, all);
+    }
+    function renameAlbum(id, name) {
+        renaming = "";
+        if (name.trim() !== "")
+            Library.renameAlbum(id, name);
+    }
+    function deleteAlbum(id) {
+        alert.ask("Are you sure you want to delete the album “" + Library.albumName(id) + "”?",
+                  "The photos in it stay in your library.",
+                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role !== "delete")
+                          return;
+                      if (source === "album:" + id)
+                          go("library");
+                      Library.deleteAlbum(id);
+                  });
+    }
+    function copyPicked() {
+        Library.copy(targets());
+    }
+    function reveal() {
+        const all = targets();
+        if (all.length > 0)
+            App.reveal(all[0]);
+    }
+    function bringIn(files) {
+        if (files.length > 0)
+            Library.bringIn(files);
+    }
+    function importFiles() {
+        importer.open();
+    }
+    function exportPicked() {
+        if (targetCount > 0)
+            exporter.open();
+    }
+    function showInfo() {
+        info.visible ? info.close() : info.show();
+    }
+    function menuAt(row) {
+        if (row >= 0 && !isPicked(shelf.pathAt(row)))
+            pickOnly(row);
+        if (row >= 0)
+            photoMenu.open();
+    }
+
+    // Each key is also a menu item's shortcut: run once.
+    property var lastAct: ({ name: "", at: 0 })
+    function act(name, run) {
+        const stamp = Date.now();
+        if (lastAct.name === name && stamp - lastAct.at < 150)
+            return;
+        lastAct = { name: name, at: stamp };
+        run();
+    }
+    function showSettings() {
+        Preferences.show("Photos", "SettingsWindow");
+    }
+    // Close: the Info panel while it is in front (it carries these menus
+    // and keys), else the window, and Photos with it.
+    function closeFront() {
+        if (info.visible && info.active)
+            info.close();
+        else
+            close();
+    }
+    function search() {
+        toolbar.focusSearch();
+    }
+    function takeKeys() {
+        if (!alert.visible)
+            keys.forceActiveFocus();
+    }
+    function toggleZoom() {
+        maximized ? showNormal() : showMaximized();
+    }
+    function toggleSidebar() {
+        sidebarShown = !sidebarShown;
+    }
+    // The field that has the keys, or had them when a menu took them: for
+    // Undo, Cut, Copy and Paste (none: null).
+    property var field: null
+    onActiveFocusItemChanged: {
+        const item = activeFocusItem;
+        if (item !== null)
+            field = item.cut !== undefined && item.selectAll !== undefined ? item : null;
+    }
+
+    width: Look.width
+    height: Math.min(Look.height, Screen.height - 150)
+    minimumWidth: Look.minWidth
+    minimumHeight: Look.minHeight
+    visible: false
+    color: "transparent"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    // It opens where it was last, as large (../kit/placing.h).
+    property string frameName: "main"
+    title: "Photos"
+
+    readonly property Appearance appearance: Appearance {}
+    MenuBar { photos: win }
+
+    Connections {
+        target: Library
+        // An import came in: its pictures show, in the folder they went to.
+        function onBrought(count) {
+            if (count > 0)
+                win.go("folder:" + Library.root + "/Imports");
+            else
+                win.say("No photos were imported.", "The files chosen are in the library already, or aren’t pictures Photos can show.");
+        }
+    }
+
+    Platform.FileDialog {
+        id: importer
+        title: "Import"
+        fileMode: Platform.FileDialog.OpenFiles
+        nameFilters: ["Pictures (*.jpg *.jpeg *.png *.heic *.heif *.webp *.gif *.tif *.tiff *.bmp *.avif)", "All files (*)"]
+        onAccepted: win.bringIn(files)
+    }
+    Platform.FolderDialog {
+        id: exporter
+        title: "Export"
+        acceptLabel: "Export"
+        onAccepted: {
+            const all = win.targets();
+            const written = Library.sendOut(all, folder);
+            if (written < all.length) {
+                win.say(all.length - written === 1 ? "A photo couldn’t be exported." : (all.length - written) + " photos couldn’t be exported.",
+                        "The folder chosen can’t be written to.");
+            }
+        }
+    }
+
+    // A picture's shortcut menu (a row's is the sidebar's).
+    Platform.Menu {
+        id: photoMenu
+        Platform.MenuItem { text: "Get Info"; onTriggered: info.show() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: win.targetFavorite ? "Unfavorite" : "Favorite"; onTriggered: win.toggleFavorite() }
+        Platform.MenuItem { text: "Rotate Left"; onTriggered: win.rotate(true) }
+        Platform.MenuItem { text: "Rotate Right"; onTriggered: win.rotate(false) }
+        Platform.MenuSeparator {}
+        Platform.Menu {
+            id: addMenu
+            title: "Add to"
+            Instantiator {
+                model: Library.albums
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: win.addTo(modelData.id)
+                }
+                onObjectAdded: (index, object) => addMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => addMenu.removeItem(object)
+            }
+            Platform.MenuSeparator { visible: Library.albums.length > 0 }
+            Platform.MenuItem { text: "New Album"; onTriggered: win.newAlbum() }
+        }
+        Platform.MenuItem {
+            visible: win.source.startsWith("album:") && !win.searching
+            text: "Remove from Album"
+            onTriggered: win.deletePicked(false)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Copy"; onTriggered: win.copyPicked() }
+        Platform.MenuItem { text: win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"; onTriggered: win.exportPicked() }
+        Platform.MenuItem { text: "Show in Files"; onTriggered: win.reveal() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: win.source === "hidden" ? (win.targetCount === 1 ? "Unhide Photo" : "Unhide " + win.targetCount + " Photos")
+                                          : (win.targetCount === 1 ? "Hide Photo" : "Hide " + win.targetCount + " Photos")
+            onTriggered: win.setHidden(win.source !== "hidden")
+        }
+        Platform.MenuItem {
+            text: win.targetCount === 1 ? "Delete Photo" : "Delete " + win.targetCount + " Photos"
+            onTriggered: win.deletePicked(true)
+        }
+    }
+
+    // What is kept from one launch to the next.
+    Settings {
+        id: kept
+        category: "window"
+        property bool sidebar: true
+        property string view: "all"
+        property int zoom: 2
+    }
+    property bool ready: false
+    onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
+    onViewChanged: if (ready) kept.view = view
+    onZoomChanged: if (ready) kept.zoom = zoom
+
+    Component.onCompleted: {
+        sidebarShown = kept.sidebar;
+        const asked = App.askedView();
+        view = ["years", "months", "all"].includes(asked) ? asked : ["years", "months", "all"].includes(kept.view) ? kept.view : "all";
+        zoom = Math.max(0, Math.min(Logic.zooms.length - 1, kept.zoom));
+        bringIn(App.takeFiles());
+        ready = true;
+        takeKeys();
+    }
+    onVisibleChanged: {
+        if (visible) {
+            App.decorate(win, Look.windowRadius);
+            Qt.callLater(App.shown, win);
+        }
+    }
+
+    InfoWindow {
+        id: info
+        window: win
+    }
+
+    Item {
+        id: frame
+        anchors.fill: parent
+
+        Shortcuts { window: win }
+
+        // The keys with no field: the arrows move the choice (with Shift
+        // it grows), Space and Return open the chosen picture large and
+        // close it again, Delete takes the chosen away, a period makes
+        // them favorites.
+        Item {
+            id: keys
+            focus: true
+            Keys.onPressed: (event) => {
+                const extend = (event.modifiers & Qt.ShiftModifier) !== 0;
+                const command = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                switch (event.key) {
+                case Qt.Key_Left: win.move("left", extend); break;
+                case Qt.Key_Right: win.move("right", extend); break;
+                case Qt.Key_Up: win.move("up", extend); break;
+                case Qt.Key_Down: win.move("down", extend); break;
+                case Qt.Key_Home: win.move("home", extend); break;
+                case Qt.Key_End: win.move("end", extend); break;
+                case Qt.Key_Space:
+                case Qt.Key_Return:
+                case Qt.Key_Enter: win.toggleViewer(); break;
+                case Qt.Key_Delete:
+                case Qt.Key_Backspace: win.deletePicked(command); break;
+                case Qt.Key_Escape:
+                    if (win.viewing)
+                        win.closeViewer();
+                    else
+                        win.clearPicked();
+                    break;
+                case Qt.Key_Period: win.toggleFavorite(); break;
+                case Qt.Key_Z:
+                    if (command || !win.viewing)
+                        return;
+                    viewer.toggleActual();
+                    break;
+                default: return;
+                }
+                event.accepted = true;
+            }
+        }
+
+        Sidebar {
+            id: sidebar
+            visible: win.sidebarOut > 0
+            x: win.paneX - width
+            width: Look.sidebarWidth
+            height: parent.height
+            window: win
+        }
+
+        // Beside the sidebar: the pictures, cut to the window's corners
+        // (not when drawn off-screen, where a mask draws nothing: a grab's
+        // are square).
+        Item {
+            id: body
+            x: win.paneX
+            width: parent.width - x
+            height: parent.height
+            layer.enabled: !win.maximized && !App.offscreen
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: bodyShape
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
+
+            Rectangle { anchors.fill: parent; color: Look.ground }
+
+            PhotoGrid {
+                id: grid
+                anchors.fill: parent
+                visible: !win.cards && viewer.opacity < 1
+                window: win
+                shelf: shelf
+            }
+            Cards {
+                id: cardsView
+                anchors.fill: parent
+                visible: win.cards
+                window: win
+                shelf: shelf
+            }
+
+            // With nothing to show: why.
+            Column {
+                visible: shelf.count === 0 && !win.viewing
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 80, 360)
+                spacing: 6
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: win.searching ? "No Results" : Library.scanning ? "Looking for Photos…" : win.source === "library" ? "No Photos" : "No Photos in “" + win.sourceName + "”"
+                    font.pixelSize: 20
+                    font.weight: 700
+                    color: Look.second
+                }
+                Label {
+                    width: parent.width
+                    visible: !win.searching && !Library.scanning && win.source === "library"
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    text: "The pictures in your Pictures folder show here. To bring in others, drop them on this window or choose File ▸ Import."
+                    color: Look.faint
+                }
+            }
+
+            // Over the pictures' top the ground, thinned out downwards:
+            // the lights, the bar's controls and the title stay readable
+            // over any picture.
+            Rectangle {
+                width: parent.width
+                height: Look.scrim
+                opacity: win.viewing ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: 160 } }
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.alpha(Look.ground, 0.94) }
+                    GradientStop { position: 0.46; color: Qt.alpha(Look.ground, 0.72) }
+                    GradientStop { position: 1; color: Qt.alpha(Look.ground, 0) }
+                }
+            }
+            Label {
+                x: Look.titleX
+                y: Look.titleY
+                width: parent.width - 2 * Look.titleX
+                elide: Text.ElideRight
+                text: win.heading
+                font.pixelSize: Look.titleSize
+                font.weight: 700
+                color: Look.title
+                opacity: win.heading !== "" ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 160 } }
+            }
+
+            Viewer {
+                id: viewer
+                anchors.fill: parent
+                visible: opacity > 0
+                opacity: win.viewing ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                window: win
+                shelf: shelf
+            }
+        }
+        Item {
+            id: bodyShape
+            width: body.width
+            height: body.height
+            visible: false
+            layer.enabled: true
+            Rectangle {
+                anchors.fill: parent
+                topLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
+                bottomLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
+                topRightRadius: Look.windowRadius
+                bottomRightRadius: Look.windowRadius
+                color: "black"
+            }
+        }
+
+        // Pictures dropped on the window are imported.
+        DropArea {
+            anchors.fill: parent
+            onDropped: (drop) => {
+                if (drop.hasUrls) {
+                    win.bringIn(drop.urls);
+                    drop.accept();
+                }
+            }
+        }
+
+        Toolbar {
+            id: toolbar
+            width: parent.width
+            window: win
+            viewer: viewer
+        }
+
+        Alert {
+            id: alert
+            anchors.fill: parent
+            window: win
+        }
+
+        // The window's rim, over everything.
+        Rectangle {
+            anchors.fill: parent
+            radius: win.corner
+            color: "transparent"
+            border.width: 0.5
+            border.color: Look.rim
+        }
+
+        // Resizing by the edges and corners.
+        Repeater {
+            model: win.maximized ? [] : [
+                { edges: Qt.LeftEdge, x: 0, y: 8, w: 5, h: -16, shape: Qt.SizeHorCursor },
+                { edges: Qt.RightEdge, x: -5, y: 8, w: 5, h: -16, shape: Qt.SizeHorCursor },
+                { edges: Qt.TopEdge, x: 8, y: 0, w: -16, h: 5, shape: Qt.SizeVerCursor },
+                { edges: Qt.BottomEdge, x: 8, y: -5, w: -16, h: 5, shape: Qt.SizeVerCursor },
+                { edges: Qt.TopEdge | Qt.LeftEdge, x: 0, y: 0, w: 10, h: 10, shape: Qt.SizeFDiagCursor },
+                { edges: Qt.TopEdge | Qt.RightEdge, x: -10, y: 0, w: 10, h: 10, shape: Qt.SizeBDiagCursor },
+                { edges: Qt.BottomEdge | Qt.LeftEdge, x: 0, y: -10, w: 10, h: 10, shape: Qt.SizeBDiagCursor },
+                { edges: Qt.BottomEdge | Qt.RightEdge, x: -10, y: -10, w: 10, h: 10, shape: Qt.SizeFDiagCursor },
+            ]
+            Item {
+                required property var modelData
+                x: modelData.x < 0 ? frame.width + modelData.x : modelData.x
+                y: modelData.y < 0 ? frame.height + modelData.y : modelData.y
+                width: modelData.w < 0 ? frame.width + modelData.w : modelData.w
+                height: modelData.h < 0 ? frame.height + modelData.h : modelData.h
+                HoverHandler { cursorShape: parent.modelData.shape }
+                DragHandler {
+                    target: null
+                    onActiveChanged: if (active) win.startSystemResize(parent.modelData.edges)
+                }
+            }
+        }
+    }
+}

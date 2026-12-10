@@ -17,14 +17,15 @@
 # ambrosia-notes Notes: notes and checklists in folders, kept as Markdown files (notes/, built with CMake)
 # ambrosia-reminders Reminders: lists of things to do, each kept as an iCalendar file (reminders/, built with CMake)
 # ambrosia-calendar Calendar: events by day, week, month and year, each calendar kept as an iCalendar file (calendar/, built with CMake)
+# ambrosia-photos Photos: the pictures in the Pictures folder by year, month and day, with favorites and albums (photos/, built with CMake)
 # ambrosia-desktop everything a fresh install needs, the ISO installs this
 
 pkgbase=ambrosia
-pkgname=(ambrosia-keyring ambrosia-theme ambrosia-decoration ambrosia-style ambrosia-input ambrosia-glass ambrosia-shell ambrosia-files ambrosia-settings ambrosia-calculator ambrosia-preview ambrosia-textedit ambrosia-activity-monitor ambrosia-fontbook ambrosia-disk-utility ambrosia-notes ambrosia-reminders ambrosia-calendar ambrosia-desktop)
+pkgname=(ambrosia-keyring ambrosia-theme ambrosia-decoration ambrosia-style ambrosia-input ambrosia-glass ambrosia-shell ambrosia-files ambrosia-settings ambrosia-calculator ambrosia-preview ambrosia-textedit ambrosia-activity-monitor ambrosia-fontbook ambrosia-disk-utility ambrosia-notes ambrosia-reminders ambrosia-calendar ambrosia-photos ambrosia-desktop)
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="A Linux desktop that looks and moves as one thing"
-# x86_64 for ambrosia-files, ambrosia-settings, ambrosia-calculator, ambrosia-preview, ambrosia-textedit, ambrosia-activity-monitor, ambrosia-fontbook, ambrosia-disk-utility, ambrosia-notes, ambrosia-reminders, ambrosia-calendar, ambrosia-decoration, ambrosia-style, ambrosia-input and ambrosia-glass; the rest are arch=(any).
+# x86_64 for ambrosia-files, ambrosia-settings, ambrosia-calculator, ambrosia-preview, ambrosia-textedit, ambrosia-activity-monitor, ambrosia-fontbook, ambrosia-disk-utility, ambrosia-notes, ambrosia-reminders, ambrosia-calendar, ambrosia-photos, ambrosia-decoration, ambrosia-style, ambrosia-input and ambrosia-glass; the rest are arch=(any).
 arch=(x86_64)
 url="https://github.com/justin06lee/ambrosia"
 license=(LicenseRef-TBD)
@@ -71,6 +72,8 @@ build() {
   cmake --build "$srcdir/build-reminders"
   cmake -S calendar -B "$srcdir/build-calendar" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build "$srcdir/build-calendar"
+  cmake -S photos -B "$srcdir/build-photos" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build "$srcdir/build-photos"
   cmake -S style -B "$srcdir/build-style" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
   cmake --build "$srcdir/build-style"
   cmake -S input -B "$srcdir/build-input" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
@@ -390,11 +393,25 @@ package_ambrosia-calendar() {
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-calendar"
 }
 
+package_ambrosia-photos() {
+  pkgdesc="Photos, Ambrosia's: the pictures in your Pictures folder by year, month and day, with favorites and albums"
+  # ambrosia-theme: the Ambrosia QML Theme module and the
+  # org.ambrosia.photos icon. The pictures stay where they are; what is
+  # said of them (favorites, hidden, titles, albums) is one file,
+  # ~/.local/share/ambrosia/photos/library.json, and thumbnails are kept
+  # under ~/.cache/ambrosia/photos. libexif reads what a camera wrote in
+  # a JPEG; libjpeg-turbo's jpegtran turns one without decoding it. The
+  # QML is in the binary.
+  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font libexif libjpeg-turbo)
+  optdepends=('kimageformats: HEIF, AVIF, JPEG XL and camera raw pictures')
+  DESTDIR="$pkgdir" cmake --install "$srcdir/build-photos"
+}
+
 package_ambrosia-desktop() {
   pkgdesc="The Ambrosia desktop: the shell plus the system services and apps a new install needs"
   arch=(any)
   depends=(
-    ambrosia-shell ambrosia-keyring ambrosia-files ambrosia-settings ambrosia-calculator ambrosia-preview ambrosia-textedit ambrosia-activity-monitor ambrosia-fontbook ambrosia-disk-utility ambrosia-notes ambrosia-reminders ambrosia-calendar ambrosia-style ambrosia-input
+    ambrosia-shell ambrosia-keyring ambrosia-files ambrosia-settings ambrosia-calculator ambrosia-preview ambrosia-textedit ambrosia-activity-monitor ambrosia-fontbook ambrosia-disk-utility ambrosia-notes ambrosia-reminders ambrosia-calendar ambrosia-photos ambrosia-style ambrosia-input
     # Low Power Mode (Battery), and printing (Printers & Scanners): ipp-usb
     # for the printers that plug in, started when one does.
     power-profiles-daemon cups avahi nss-mdns ipp-usb

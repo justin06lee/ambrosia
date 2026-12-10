@@ -107,6 +107,12 @@ event up and put it down on the day clicked on; each calendar is an
 iCalendar file, and a .ics file opened with Calendar becomes one. An
 event's alert comes as a banner that stays (Snooze, or a click to open
 Calendar on its day), and Calendar's tile in the Dock says today's date.
+Photos shows the pictures in your Pictures folder where they lie: all of
+them as a grid, oldest first, or by months and by years; two clicks or
+Space open one large (the arrows go on, Z zooms). A period makes a
+favorite, ⌘R turns a picture, ⌘L hides it, ⌘N makes an album of what is
+chosen, ⌘I says what took it and how; ⇧⌘I brings pictures in from
+elsewhere and ⇧⌘E copies the chosen out.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each
@@ -301,6 +307,9 @@ reminders/     Reminders (ambrosia-reminders): the window in QML, the files by s
 calendar/      Calendar (ambrosia-calendar): the window and its four views in QML, the files by src/store.cpp,
                events, repeats and where each view puts them in qml/calendar.mjs (over kit/ical.mjs and kit/days.mjs),
                which calendar.test.ts runs under bun
+photos/        Photos (ambrosia-photos): the window, grid, cards and viewer in QML, the pictures found and kept
+               track of by src/library.cpp, a camera's notes by src/shot.cpp (libexif), thumbnails by src/thumbs.cpp,
+               dates, layout and keys in qml/photos.mjs, which photos.test.ts runs under bun
 docs/GAPS.md   what still tells Ambrosia from a Mac, biggest first, and the rounds closing it
 docs/finder/   the Files plan: research, stack, v1 scope, performance targets
 docs/settings/ the Settings plan: the panes, their backends, the order of work

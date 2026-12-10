@@ -89,6 +89,32 @@ export const calendarDay = (day: number): AppIcon => ({
   art: `<rect x="62" y="50" width="132" height="30" rx="15" fill="#ff453a"/>` + dayNumber(day),
 });
 
+/** Photos' mark: a camera's iris, six blades round a six-sided opening,
+ *  each blade its own color (a blade runs from a corner of the opening
+ *  out to the rim, a sixth of a turn on, and back along the opening's
+ *  side), the opening dark. Ours: no one's flower or pinwheel. */
+const iris = (() => {
+  const at = (r: number, degrees: number) => {
+    const a = (degrees * Math.PI) / 180;
+    return `${(128 + r * Math.cos(a)).toFixed(1)} ${(128 + r * Math.sin(a)).toFixed(1)}`;
+  };
+  const rim = 86;
+  const opening = 34;
+  const lean = 54;
+  // The opening itself: dark, as a lens seen from the front.
+  const hole = `<path d="M${[0, 1, 2, 3, 4, 5].map((i) => at(opening - 4, -90 + i * 60)).join("L")}Z" fill="#2c2c2e"/>`;
+  const blades = ["#ff453a", "#ff9f0a", "#ffd60a", "#30d158", "#1d7bf5", "#bf5af2"]
+    .map((color, i) => {
+      const a = -90 + i * 60;
+      return (
+        `<path d="M${at(opening, a)}L${at(rim, a + lean)}A${rim} ${rim} 0 0 1 ${at(rim, a + lean + 60)}L${at(opening, a + 60)}Z" ` +
+        `fill="${color}" stroke="${white}" stroke-width="5" stroke-linejoin="round"/>`
+      );
+    })
+    .join("");
+  return blades + hole;
+})();
+
 export const appIcons: Record<string, AppIcon> = {
   // A prompt and the place to type.
   terminal: {
@@ -224,6 +250,13 @@ export const appIcons: Record<string, AppIcon> = {
           `<rect x="112" y="${Number(y) - 5.5}" width="${y === 128 ? 62 : 88}" height="11" rx="5.5" fill="#c4c4ca"/>`,
       )
       .join(""),
+  },
+  // A white tile with a camera's iris on it, each blade its own color.
+  // (Not the bare name "photos": KDE would give it for photos-amarok.)
+  photos: {
+    names: ["org.ambrosia.photos", "shotwell", "org.gnome.Shotwell", "org.gnome.Photos", "gnome-photos", "digikam", "org.kde.digikam"],
+    tile: ["#ffffff", "#e6e6eb"],
+    art: iris,
   },
   // A white tile: a red bar at its head, as a pad's binding, and a day's
   // number under it, drawn as strokes so no font is needed (the 17th

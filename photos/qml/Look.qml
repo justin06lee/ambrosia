@@ -1,0 +1,115 @@
+pragma Singleton
+import QtQuick
+import Ambrosia
+
+// Photos' sizes and colors. A Mac's Photos window was not measured (what
+// it shows is its owner's): the frame is the one measured for Calendar
+// and Reminders on macOS 27 (the bar 52, the lights, the capsules and
+// circles, a sidebar's rows 32), and the rest is ours in a Mac's manner:
+// the pictures run to the window's top under the bar, a hair apart;
+// what a card or a title lies on is a tone, not a line. The colors are
+// ours, warm as the other apps'.
+QtObject {
+    readonly property bool dark: Theme.dark
+
+    readonly property int windowRadius: 26
+    readonly property int width: 1100
+    readonly property int height: 720
+    readonly property int minWidth: 720
+    readonly property int minHeight: 460
+
+    // The bar, as Calendar's: 52 tall; the lights 14 across from 19, 19
+    // down; a capsule 36 from 8 down, a circle 38 from 7 down. After the
+    // lights the sidebar's button (it moves with the sidebar's edge, as a
+    // Mac's), then Back while a picture is open, then the slider; in the
+    // middle the three views on a capsule, the chosen on a pill inset 2;
+    // at the right Info, Favorite and Rotate on one capsule, and Search, a
+    // circle ending 7 from the edge.
+    readonly property int toolbar: 52
+    readonly property int control: 36
+    readonly property int controlY: 8
+    readonly property int lightsX: 19
+    readonly property int lightsY: 19
+    readonly property int lightSize: 14
+    readonly property int lightPitch: 23
+    readonly property real listButtonX: 91.5
+    readonly property int circle: 38
+    readonly property int circleY: 7
+    readonly property int listButtonEnd: 4
+    readonly property int barGap: 8
+    readonly property int slider: 132
+    readonly property int sliderTrack: 64
+    readonly property int sliderKnob: 16
+    readonly property int segment: 84
+    readonly property int searchEnd: 7
+    readonly property int searchWidth: 210
+
+    // The sidebar: 220 wide; rows 32 from under the bar; a section's name
+    // 11 semibold from 15 on a row 28; a row's glyph 16 from 17.5 in the
+    // accent, its name from 41; the chosen row a rounded fill inset 10. A
+    // folder inside another starts 14 further in.
+    readonly property int sidebarWidth: 220
+    readonly property int listRow: 32
+    readonly property int listHead: 28
+    readonly property int listHeadX: 15
+    readonly property real listGlyphX: 17.5
+    readonly property int listGlyph: 16
+    readonly property int listTextX: 41
+    readonly property int listInset: 10
+    readonly property int listIndent: 14
+
+    // The pictures: 2 apart and 2 from the edges; over their top a title,
+    // 22 bold from 16 across, 60 down, on the ground thinned out
+    // downwards: at their start the pictures begin 46 under the bar, clear
+    // of it. The years' and months' cards: 12
+    // apart, 16 from the edges, corners of 14, their names 20 bold from
+    // 14 across and 12 down.
+    readonly property int gap: 2
+    readonly property int titleX: 16
+    readonly property int titleY: 60
+    readonly property int titleSize: 22
+    readonly property int titleRoom: 46
+    readonly property int scrim: 112
+    readonly property int cardGap: 12
+    readonly property int cardEdge: 16
+    readonly property int cardRadius: 14
+    readonly property int cardWant: 330
+    readonly property int ring: 3
+    readonly property int foot: 56
+
+    readonly property color ground: dark ? "#1f1e1d" : "#ffffff"
+    readonly property color tile: dark ? "#2b2a29" : "#ededec"
+    readonly property color sidebarFill: dark ? "#2d2a28" : "#f0f0ef"
+    readonly property color sidebarChosen: dark ? "#433d3c" : "#e2e2e2"
+    readonly property color sidebarChosenInactive: dark ? "#3a3634" : "#e7e7e7"
+    readonly property color sidebarHead: dark ? "#959190" : "#959595"
+    readonly property color rim: dark ? "#33ffffff" : "#26000000"
+
+    readonly property color capsule: dark ? "#454342" : "#ffffff"
+    readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
+    readonly property color pill: dark ? "#5a5958" : "#e6e6e6"
+    readonly property color pressed: dark ? "#22ffffff" : "#14000000"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color segmentInk: dark ? "#c9c8c7" : "#5c5c5c"
+    readonly property color segmentInkInactive: dark ? "#7a7978" : "#b4b4b4"
+    readonly property color segmentChosenInactive: dark ? "#8e8d8c" : "#9a9a9a"
+    readonly property color track: dark ? "#6b6968" : "#d2d2d2"
+    readonly property color knob: dark ? "#e8e8e8" : "#ffffff"
+
+    readonly property color title: dark ? "#f0f0f0" : "#1d1d1d"
+    readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
+    readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
+    readonly property color second: dark ? "#a2a2a2" : "#898989"
+    readonly property color faint: dark ? "#797979" : "#aaaaaa"
+    readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color red: dark ? "#ff4245" : "#ff3b30"
+
+    // The Info window: a card's ground, a well in it, its lines.
+    readonly property color cardFill: dark ? "#2f2d2c" : "#f6f6f6"
+    readonly property color well: dark ? "#3b3938" : "#e9e9e8"
+    readonly property color wellLine: dark ? "#4c4a49" : "#d8d8d7"
+    readonly property color field: dark ? "#1e1d1c" : "#ffffff"
+    readonly property color fieldRim: dark ? "#29ffffff" : "#24000000"
+}
