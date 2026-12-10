@@ -86,7 +86,7 @@ FocusScope {
         const row = list.indexAt(drag.x, drag.y + hits.y + list.contentY);
         dropRow = row >= 0 && model.isDirAt(row) && !(finder.dragging && finder.selected[row]) ? row : -1;
         finder.springOver(dropRow >= 0 ? model.urlAt(dropRow) : "");
-        drag.accept(Qt.MoveAction);
+        drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
     }
     // A folder sprung open under the drag: the row is another folder's now.
     Connections {
@@ -475,7 +475,7 @@ FocusScope {
         onDropped: (drop) => {
             const row = pane.dropRow;
             pane.dropRow = -1;
-            drop.accept(pane.finder.dropOn(drop.urls, row >= 0 ? pane.model.urlAt(row) : pane.finder.url));
+            drop.accept(pane.finder.dropOn(drop.urls, row >= 0 ? pane.model.urlAt(row) : pane.finder.url, drop.supportedActions));
         }
     }
     // Into this folder: Finder rings the whole list.

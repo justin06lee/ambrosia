@@ -931,16 +931,22 @@ Window {
     }
     // Items dropped on a folder (dir): moved within a disk, copied across
     // disks or with Option held, as Finder does; on the Trash, trashed.
-    // Returns the action taken, for the drag's source.
-    function dropOn(urls, dir) {
+    // A drag that offers only copies (`offered`: what its source allows;
+    // Photos' pictures, a browser's) is copied wherever it lands, and the
+    // Trash takes none of it. Returns the action taken, for the drag's
+    // source.
+    function dropOn(urls, dir, offered) {
         urls = Array.from(urls);
         if (urls.length === 0)
             return Qt.IgnoreAction;
+        const mayMove = offered === undefined || (offered & Qt.MoveAction) !== 0;
         if (dir.toString().startsWith("trash:")) {
+            if (!mayMove)
+                return Qt.IgnoreAction;
             run(FileOps.trash(urls));
             return Qt.MoveAction;
         }
-        const copy = (App.modifiers() & Qt.AltModifier) || !FileOps.dropMoves(urls, dir);
+        const copy = !mayMove || (App.modifiers() & Qt.AltModifier) || !FileOps.dropMoves(urls, dir);
         // Items dropped in the folder they're in stay where they are.
         if (!copy) {
             const into = dir.toString().replace(/\/+$/, "");

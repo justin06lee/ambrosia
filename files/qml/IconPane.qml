@@ -28,7 +28,7 @@ FocusScope {
         const cell = grid.indexAt(drag.x, drag.y + hits.y + grid.contentY);
         dropCell = cell >= 0 && model.isDirAt(cell) && !(finder.dragging && finder.selected[cell]) ? cell : -1;
         finder.springOver(dropCell >= 0 ? model.urlAt(dropCell) : "");
-        drag.accept(Qt.MoveAction);
+        drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
     }
     // A folder sprung open under the drag: the cell is another folder's now.
     Connections {
@@ -263,7 +263,7 @@ FocusScope {
         onDropped: (drop) => {
             const cell = pane.dropCell;
             pane.dropCell = -1;
-            drop.accept(pane.finder.dropOn(drop.urls, cell >= 0 ? pane.model.urlAt(cell) : pane.finder.url));
+            drop.accept(pane.finder.dropOn(drop.urls, cell >= 0 ? pane.model.urlAt(cell) : pane.finder.url, drop.supportedActions));
         }
     }
     Rectangle {

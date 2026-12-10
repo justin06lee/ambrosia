@@ -56,6 +56,8 @@ qt_add_qml_module(ambrosia-photos
         qml/PhotoGrid.qml
         qml/Cards.qml
         qml/Viewer.qml
+        qml/Slideshow.qml
+        qml/Carried.qml
         qml/InfoWindow.qml
         qml/Alert.qml
         qml/PushButton.qml

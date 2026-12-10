@@ -16,6 +16,9 @@ class Thumbs : public QQuickAsyncImageProvider
 {
 public:
     explicit Thumbs(const QString &cache);
+    // The name a picture's thumbnail is kept by, in the folder of its size:
+    // by its path and its file's time (the Library sweeps out the others).
+    static QString nameOf(const QString &path, const QString &time);
     QQuickImageResponse *requestImageResponse(const QString &id, const QSize &requestedSize) override;
 
 private:

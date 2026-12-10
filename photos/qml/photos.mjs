@@ -94,6 +94,63 @@ export function step(row, key, columns, count) {
     return row;
 }
 
+// The pictures a rectangle dragged over a grid crosses: `count` of them
+// laid `columns` across, each in the corner of a cell `cell` wide and
+// tall, itself `size` across (the rest is the gap after it). The corners
+// are measured from the first picture's. A run [first, last] for each
+// line of pictures crossed.
+export function banded(x0, y0, x1, y1, columns, cell, size, count) {
+    const left = Math.min(x0, x1), right = Math.max(x0, x1), top = Math.min(y0, y1), bottom = Math.max(y0, y1);
+    // The first whose picture reaches past the near edge, the last that
+    // starts before the far one.
+    const firstColumn = Math.max(0, Math.floor((left - size) / cell) + 1);
+    const lastColumn = Math.min(columns - 1, Math.floor(right / cell));
+    const firstLine = Math.max(0, Math.floor((top - size) / cell) + 1);
+    const lastLine = Math.min(Math.ceil(count / columns) - 1, Math.floor(bottom / cell));
+    const runs = [];
+    if (firstColumn > lastColumn)
+        return runs;
+    for (let line = firstLine; line <= lastLine; ++line) {
+        const first = line * columns + firstColumn, last = Math.min(count - 1, line * columns + lastColumn);
+        if (first <= last)
+            runs.push([first, last]);
+    }
+    return runs;
+}
+
+// What is chosen while a rectangle is dragged: the pictures it crosses;
+// with Shift held, those and what was chosen before; with Command, what
+// was chosen before with the crossed ones turned over. `before` and the
+// answer are objects by path.
+export function bandChoice(before, crossed, mode) {
+    const next = {};
+    let count = 0;
+    if (mode === "add" || mode === "toggle") {
+        for (const path of Object.keys(before)) {
+            next[path] = true;
+            ++count;
+        }
+    }
+    for (const path of crossed) {
+        if (mode === "toggle" && before[path] === true) {
+            delete next[path];
+            --count;
+        } else if (next[path] !== true) {
+            next[path] = true;
+            ++count;
+        }
+    }
+    return { picked: next, count: count };
+}
+
+// The slide after (or before) the one at `at` of `count`: round again
+// from the first after the last.
+export function slideAfter(at, by, count) {
+    if (count <= 0)
+        return -1;
+    return ((at + by) % count + count) % count;
+}
+
 // A picture `width` by `height` in a view: as large as fits, and no
 // larger than it is.
 export function fit(width, height, viewWidth, viewHeight) {

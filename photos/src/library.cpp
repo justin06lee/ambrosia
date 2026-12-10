@@ -1,5 +1,6 @@
 #include "library.h"
 #include "shot.h"
+#include "thumbs.h"
 
 #include <QClipboard>
 #include <QCoreApplication>
@@ -400,6 +401,11 @@ void Library::take(const QList<Photo> &found, const QStringList &folders, bool d
         m_scanning = false;
         Q_EMIT scanningChanged();
     }
+    // (Once a session, and whenever the pictures changed.)
+    if (m_indexStale || !m_swept) {
+        m_swept = true;
+        sweep();
+    }
     if (m_indexStale) {
         m_indexStale = false;
         saveIndex();
@@ -416,6 +422,30 @@ void Library::take(const QList<Photo> &found, const QStringList &folders, bool d
         m_again = false;
         rescan();
     }
+}
+
+void Library::sweep() const
+{
+    const QList<Photo> photos = m_photos;
+    const QString kept = m_cache + QStringLiteral("/thumbs");
+    QThreadPool::globalInstance()->start([photos, kept] {
+        QSet<QString> wanted;
+        wanted.reserve(photos.size());
+        for (const Photo &photo : photos)
+            wanted.insert(Thumbs::nameOf(photo.path, QString::number(photo.modified)));
+        // (One being written is left alone; one left half-written is not.)
+        const QDateTime stale = QDateTime::currentDateTime().addSecs(-600);
+        const QStringList sizes = QDir(kept).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QString &size : sizes) {
+            QDirIterator all(kept + QLatin1Char('/') + size, QDir::Files);
+            while (all.hasNext()) {
+                const QFileInfo info = all.nextFileInfo();
+                const bool making = info.suffix() == QLatin1String("tmp");
+                if (making ? info.lastModified() < stale : !wanted.contains(info.fileName()))
+                    QFile::remove(info.filePath());
+            }
+        }
+    });
 }
 
 void Library::setRoot(const QString &path)
@@ -746,6 +776,15 @@ void Library::copy(const QStringList &paths)
             mime->setImageData(picture);
     }
     QGuiApplication::clipboard()->setMimeData(mime);
+}
+
+QStringList Library::addresses(const QStringList &paths) const
+{
+    QStringList all;
+    all.reserve(paths.size());
+    for (const QString &path : paths)
+        all.append(QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded));
+    return all;
 }
 
 void Library::bringIn(const QList<QUrl> &files)

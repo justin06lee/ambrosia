@@ -7,6 +7,8 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QLocale>
@@ -108,6 +110,42 @@ void App::reveal(const QString &path)
                                                        folder ? QStringLiteral("ShowFolders") : QStringLiteral("ShowItems"));
     call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void App::stayAwake(bool on)
+{
+    if (on == m_awake)
+        return;
+    m_awake = on;
+    const auto saver = [](const QString &method) {
+        return QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"),
+                                              QStringLiteral("org.freedesktop.ScreenSaver"), method);
+    };
+    const auto release = [saver](uint cookie) {
+        QDBusMessage call = saver(QStringLiteral("UnInhibit"));
+        call << cookie;
+        QDBusConnection::sessionBus().asyncCall(call);
+    };
+    if (!on) {
+        // (Not answered yet: the answer lets go of it, below.)
+        if (m_awakeCookie != 0)
+            release(m_awakeCookie);
+        m_awakeCookie = 0;
+        return;
+    }
+    QDBusMessage call = saver(QStringLiteral("Inhibit"));
+    call << QStringLiteral("org.ambrosia.photos") << QStringLiteral("Playing a slideshow");
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, release](QDBusPendingCallWatcher *done) {
+        const QDBusPendingReply<uint> reply = *done;
+        done->deleteLater();
+        if (reply.isError())
+            return;
+        if (m_awake && m_awakeCookie == 0)
+            m_awakeCookie = reply.value();
+        else
+            release(reply.value());
+    });
 }
 
 void App::Show(const QStringList &files, const QString &token)

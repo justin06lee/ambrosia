@@ -112,7 +112,10 @@ them as a grid, oldest first, or by months and by years; two clicks or
 Space open one large (the arrows go on, Z zooms). A period makes a
 favorite, ⌘R turns a picture, ⌘L hides it, ⌘N makes an album of what is
 chosen, ⌘I says what took it and how; ⇧⌘I brings pictures in from
-elsewhere and ⇧⌘E copies the chosen out.
+elsewhere and ⇧⌘E copies the chosen out. Pictures drag out of it as
+copies (to Files, the desktop, another app) and onto an album; a drag
+from between them draws a rectangle that chooses; File ▸ Play Slideshow
+shows them over the whole screen, one dissolving into the next.
 TextEdit, Notes and Preview save and export on a small Save sheet over the
 window, as a Mac's (Files' whole panel is one click from it); Preview
 exports a picture or a PDF's page as JPEG, PNG, TIFF or PDF, with each

@@ -19,6 +19,10 @@ var glyphs = {
     plus: { stroke: "M12 4.8v14.4M4.8 12h14.4", width: 1.9 },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     clear: { fill: circle(12, 12, 8.5) + "M8.9 9.9l1-1 2.1 2.1 2.1-2.1 1 1-2.1 2.1 2.1 2.1-1 1-2.1-2.1-2.1 2.1-1-1 2.1-2.1z" },
+    // A slideshow's controls.
+    play: { fill: "M8.6 5.5v13a.9.9 0 0 0 1.4.8l10.2-6.5a.9.9 0 0 0 0-1.6L10 4.7a.9.9 0 0 0-1.4.8z" },
+    pause: { fill: rect(6.4, 5, 4.2, 14, 1.3) + rect(13.4, 5, 4.2, 14, 1.3) },
+    close: { stroke: "M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2", width: 2.1 },
     chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 2.2 },
     chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
     sidebar: { stroke: rect(2.5, 4.5, 19, 15, 3.4) + "M9.2 4.5v15M5.2 8.6h1.6M5.2 11.4h1.6" },

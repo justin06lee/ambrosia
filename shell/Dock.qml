@@ -305,12 +305,14 @@ PanelWindow {
                 ])
 
                 // Files dragged onto it go to the trash; it darkens and shows
-                // its name while they're over it.
+                // its name while they're over it. Not what is offered only
+                // as a copy (a picture out of Photos, a browser's): that
+                // isn't the dragger's to throw away.
                 DropArea {
                     id: dropArea
                     anchors.fill: parent
                     onEntered: drag => {
-                        if (!drag.hasUrls) {
+                        if (!drag.hasUrls || !(drag.supportedActions & Qt.MoveAction)) {
                             drag.accepted = false;
                             return;
                         }
@@ -320,7 +322,7 @@ PanelWindow {
                     onExited: if (tip.over === trash) tip.over = null
                     onDropped: drop => {
                         if (tip.over === trash) tip.over = null;
-                        if (!drop.hasUrls) return;
+                        if (!drop.hasUrls || !(drop.supportedActions & Qt.MoveAction)) return;
                         Session.trash(Array.from(drop.urls, url => url.toString()));
                         drop.accept(Qt.MoveAction);
                     }

@@ -84,9 +84,7 @@ private:
             return;
         }
         const QString folder = m_cache + QStringLiteral("/thumbs/") + QString::number(side);
-        const QString kept = folder + QLatin1Char('/')
-            + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex()) + QLatin1Char('-') + time
-            + QStringLiteral(".jpg");
+        const QString kept = folder + QLatin1Char('/') + Thumbs::nameOf(path, time);
         if (m_picture.load(kept)) {
             fit();
             return;
@@ -137,6 +135,12 @@ Thumbs::Thumbs(const QString &cache)
     m_pool.setMaxThreadCount(std::clamp(QThread::idealThreadCount() - 1, 2, 6));
     // (A large photograph is more than Qt allows a picture by default.)
     QImageReader::setAllocationLimit(2048);
+}
+
+QString Thumbs::nameOf(const QString &path, const QString &time)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex()) + QLatin1Char('-') + time
+        + QStringLiteral(".jpg");
 }
 
 QQuickImageResponse *Thumbs::requestImageResponse(const QString &id, const QSize &requestedSize)

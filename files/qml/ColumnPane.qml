@@ -494,7 +494,7 @@ FocusScope {
                 const at = list.indexAt(drag.x, drag.y + y + list.contentY);
                 row = at >= 0 && folder.isDirAt(at) && !(owner.finder.dragging && owner.finder.selectedSet[folder.urlAt(at).toString()]) ? at : -1;
                 owner.finder.springOver(row >= 0 ? folder.urlAt(row) : "");
-                drag.accept(Qt.MoveAction);
+                drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
             }
             onEntered: (drag) => over(drag)
             onPositionChanged: (drag) => over(drag)
@@ -505,7 +505,7 @@ FocusScope {
             onDropped: (drop) => {
                 const at = row;
                 row = -1;
-                drop.accept(owner.finder.dropOn(drop.urls, at >= 0 ? folder.urlAt(at) : Qt.url(col.url)));
+                drop.accept(owner.finder.dropOn(drop.urls, at >= 0 ? folder.urlAt(at) : Qt.url(col.url), drop.supportedActions));
             }
         }
         Rectangle {

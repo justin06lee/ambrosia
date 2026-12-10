@@ -30,7 +30,8 @@ Item {
         if (at < 0)
             return;
         grid.positionViewAtIndex(at, GridView.Beginning);
-        grid.contentY = Math.max(-grid.topMargin, grid.contentY - Look.toolbar - 8);
+        // (The grid's own measure starts at originY, not always 0.)
+        grid.contentY = Math.max(grid.originY - grid.topMargin, grid.contentY - Look.toolbar - 8);
     }
     property bool settled: false
     onGroupsChanged: {
