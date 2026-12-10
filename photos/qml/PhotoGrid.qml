@@ -20,7 +20,8 @@ Item {
     readonly property var lay: Logic.layout(width - 2 * Look.gap, window.zoom, Look.gap)
     readonly property int columns: lay.columns
     // The thumbnails asked for: no smaller than a cell's pixels.
-    readonly property int tier: Logic.tier(lay.size * Screen.devicePixelRatio)
+    readonly property int pixels: Math.ceil(lay.size * Screen.devicePixelRatio)
+    readonly property int tier: Logic.tier(pixels)
     // The first and last picture in view under the bar.
     readonly property int firstRow: Math.max(0, Math.min(grid.count - 1, Math.floor(Math.max(0, grid.contentY + Look.toolbar) / lay.cell) * columns))
     readonly property int lastRow: Math.max(0, Math.min(grid.count - 1, (Math.floor(Math.max(0, grid.contentY + grid.height - 1) / lay.cell) + 1) * columns - 1))
@@ -132,6 +133,8 @@ Item {
                 Image {
                     anchors.fill: parent
                     source: "image://photo/" + pane.tier + "/" + cell.key
+                    // (Handed over at the cell's size: src/thumbs.cpp.)
+                    sourceSize: Qt.size(pane.pixels, pane.pixels)
                     asynchronous: true
                     fillMode: Image.PreserveAspectCrop
                     retainWhileLoading: true

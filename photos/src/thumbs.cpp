@@ -87,8 +87,10 @@ private:
         const QString kept = folder + QLatin1Char('/')
             + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex()) + QLatin1Char('-') + time
             + QStringLiteral(".jpg");
-        if (m_picture.load(kept))
+        if (m_picture.load(kept)) {
+            fit();
             return;
+        }
         m_picture = read(path, side, {});
         if (m_picture.isNull()) {
             m_error = QStringLiteral("The picture can't be read");
@@ -107,6 +109,17 @@ private:
         const QString making = kept + QStringLiteral(".") + QString::number(quintptr(QThread::currentThreadId())) + QStringLiteral(".tmp");
         if (m_picture.save(making, "JPEG", 86) && !QFile::rename(making, kept))
             QFile::remove(making);
+        fit();
+    }
+
+    // A thumbnail asked for a cell smaller than it: handed over no
+    // larger than covers the cell (a grid of small cells holds a
+    // quarter of the memory, or less).
+    void fit()
+    {
+        const int cell = std::max(m_asked.width(), m_asked.height());
+        if (cell > 0 && std::min(m_picture.width(), m_picture.height()) > cell * 1.15)
+            m_picture = m_picture.scaled(cell, cell, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
     }
 
     QString m_id;
