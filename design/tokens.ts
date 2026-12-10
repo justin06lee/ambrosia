@@ -353,21 +353,26 @@ export interface Material {
 }
 
 export const material = {
+  // Liquid glass: what is behind shows through, softened, and the pane's
+  // lens (glass.refraction) bends it at the rim. Where a pane carries
+  // text its tint keeps the text readable over any picture; where it
+  // carries none (the Dock, heads-up displays: clear) it is nearly all
+  // glass. The numbers are the design's own, to be set against a Mac's.
   thin: {
-    blur: 20, saturate: 1.6,
+    blur: 8, saturate: 1.6,
     tint: { light: neutral(0.99, 0.38, 0.003), dark: neutral(0.22, 0.38) },
   },
   regular: {
-    blur: 28, saturate: 1.8,
-    tint: { light: neutral(0.99, 0.55, 0.003), dark: neutral(0.22, 0.5) },
+    blur: 12, saturate: 1.8,
+    tint: { light: neutral(0.99, 0.5, 0.003), dark: neutral(0.22, 0.46) },
   },
   thick: {
-    blur: 36, saturate: 1.8,
-    tint: { light: neutral(0.99, 0.72, 0.003), dark: neutral(0.24, 0.68) },
+    blur: 20, saturate: 1.8,
+    tint: { light: neutral(0.99, 0.68, 0.003), dark: neutral(0.24, 0.64) },
   },
   clear: {
-    blur: 4, saturate: 1.2,
-    tint: { light: white(0.12), dark: white(0.14) },
+    blur: 5, saturate: 1.3,
+    tint: { light: white(0.14), dark: white(0.1) },
   },
   /** Blur only, for surfaces whose content carries the glass (control center). */
   backdrop: {
@@ -380,7 +385,16 @@ export const glass = {
   rim: { light: white(0.65), dark: white(0.16) },
   edge: { light: neutral(0.18, 0.12, 0.006), dark: "oklch(0 0 0 / 0.5)" },
   noise: 0.02,
-  refraction: { edge: 14, strength: 0.55, dispersion: 0.015, specularAngle: -45, specular: 0.6 },
+  /** The lens (compositor shader only). A rounded pane is a slab of glass
+   *  `depth` thick lying on what is behind it, its rim rounded down to
+   *  nothing over `bevel` pixels along a convex squircle (the profile Apple
+   *  favors). Light bends at that surface by Snell's law for glass of
+   *  `index` and goes on through the glass's height: what shows in the rim
+   *  lies further in. Red bends by an index `dispersion` lower, blue by as
+   *  much higher. A pane whose corners are rounder than `bevel` gets all of
+   *  it; a less round one a bevel as wide as its corner and a depth in
+   *  proportion; a square one is a flat sheet (tools/gen/lens.ts). */
+  refraction: { bevel: 20, depth: 36, index: 1.5, dispersion: 0.04, specularAngle: -45, specular: 0.6 },
 };
 
 /** [x, y, blur, spread, opacity of the mode's shadow ink] */

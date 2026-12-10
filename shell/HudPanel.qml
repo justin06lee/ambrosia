@@ -18,7 +18,7 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "regular"
+        material: "clear"
         radius: height / 2
         shadow: Theme.color.shadow.panel
         ring: true

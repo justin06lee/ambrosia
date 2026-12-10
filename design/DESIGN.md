@@ -113,15 +113,21 @@ onto it: destructive and error → red, warning → orange, success → green.
 
 ## Materials
 
-Glass is the signature of the system, so it has rules:
+Glass is the signature of the system, and it is liquid glass: what is behind
+a pane shows through it, softened, and bends at its rim. So it has rules:
 
 | Material | Blur | Saturate | Tint (light / dark) | Used for |
 |---|---|---|---|---|
-| thin | 20 | 1.6 | 38% / 38% | Menu bar, OSDs (volume, brightness), control center modules |
-| regular | 28 | 1.8 | 55% / 50% | Dock, sidebars, notifications |
-| thick | 36 | 1.8 | 72% / 68% | Menus, popovers, launcher, anything with dense text |
-| clear | 4 | 1.2 | 12% / 14% | Controls that float over glass or media |
+| thin | 8 | 1.6 | 38% / 38% | Menu bar, control center modules |
+| regular | 12 | 1.8 | 50% / 46% | Notifications, anything with a few words on it |
+| thick | 20 | 1.8 | 68% / 64% | Menus, popovers, launcher, anything with dense text |
+| clear | 5 | 1.3 | 14% / 10% white | The Dock, OSDs (volume, brightness): glass that carries no text |
 | backdrop | 10 | 1.0 | none | Control center: blur only, the modules carry the glass |
+
+A pane that carries text keeps a tint that holds the text readable over any
+picture (the tint doesn't adapt to what is behind it, as Apple's does). A pane
+that carries none is nearly all glass. These numbers are the design's own, not
+yet set against a Mac's.
 
 Every glass surface also gets:
 
@@ -131,10 +137,19 @@ Every glass surface also gets:
   background.
 - **Noise**: about 2% grain, to stop banding in the blur.
 
-**Refraction** (compositor shader only): within 14px of a glass edge, the
-background is displaced outward with strength 0.55 and very slight dispersion
-(0.015), and a specular highlight is lit from −45°. Shell surfaces get the full
-effect. App windows get blur and tint only.
+**The lens** (compositor shader only). A rounded pane is a slab of glass 36px
+thick lying on what is behind it, its rim rounded down to nothing over 20px
+along a convex squircle. Light bends at that surface by Snell's law (index
+1.5) and travels on through the glass's height, so what shows in the rim lies
+further in: about 19px at the edge, 5px at 8px in, nothing past the bevel.
+Red bends by an index 0.04 lower and blue by as much higher, which leaves a
+hairline of color at hard edges. The bevel throws back the room's light where
+it stands steep (Fresnel): a soft bright band two or three pixels wide,
+strongest on the side facing the light at −45°, less on the far side. A pane
+less round than the bevel gets a bevel as wide as its corner and a depth in
+proportion (a menu: 12px and 21.6px); a small round control is a dome; a
+square-cornered pane (the menu bar, a full-screen backdrop) is a flat sheet.
+Shell surfaces get the lens. App windows get blur and tint only.
 
 **Fallbacks:** with blur unavailable (software rendering, Reduce Transparency
 on), every material becomes its opaque `bg.sidebar` or `bg.elevated` color.

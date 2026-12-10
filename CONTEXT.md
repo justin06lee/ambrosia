@@ -1138,15 +1138,27 @@ package repo below), and they carry `shell/` and `session/` as they are.
     and `mv` over, or let pacman. A changed effect needs KWin started again
     (it is linked never to unload: clients' glass objects call into it
     until KWin ends).
-  - **The rim** (the design's refraction) is in the last pass only
-    (`shaders/onscreen.frag`): the picture read further out along the
-    outline's normal. The effect captures a pane's own rectangle and no
-    more, so past the edge it reads the edge (clamped): a margin round the
-    pane would need repaints KWin doesn't promise there (its
-    `BackgroundEffectItem` is cut to the window), and the cache would go
-    stale. To see a bend, photograph the same screen before and after and
-    compare a row through an edge with `tools/px.py`: it is a few levels
-    behind a light blur and none behind a heavy one.
+  - **The lens** (round 124; it was "the rim", a slight outward bend) is
+    in the last pass only (`shaders/onscreen.frag`): a rounded pane is a
+    slab of glass with a convex squircle bevel, and each pixel in the
+    bevel reads the picture further *in* by Snell's law through the
+    glass's height (`lensShift`), each color with its own index, with
+    Fresnel's share of the room's light over it (`lensShine`). The same
+    arithmetic is `tools/gen/lens.ts`, tested (`lens.test.ts` also holds
+    the shader to the same lines). Reading inward is why it needs no
+    margin: the effect captures a pane's own rectangle and no more (a
+    margin round the pane would need repaints KWin doesn't promise there,
+    its `BackgroundEffectItem` is cut to the window). The lens fits the
+    pane: bevel ≤ corner radius and ≤ half the pane, depth in proportion,
+    none for a square-cornered pane (in the shader, from `box` and
+    `cornerRadius`). **GLSL's reserved words bite silently**: a variable
+    named `half` or `flat` fails the compile, the effect stays down, KWin's
+    own blur draws instead and nothing is logged; `tools/glass-try.sh`
+    then lists `blur` among the effects (it must not be there).
+    A lens shows only where the glass is clear enough to see through and
+    what is behind it has things in it: try with
+    `GLASS_WALLPAPER=picture.png tools/glass-try.sh out.png`, not on the
+    house wallpaper (a smooth gradient) and not behind a heavy blur.
   - **KWin's own windows and pictures of windows** (round 40). A window
     of KWin's (⌘Tab's strip, the tiling preview) names its pane by a
     property of its `QWindow`, `ambrosia_glass_pane` (x, y, width, height,

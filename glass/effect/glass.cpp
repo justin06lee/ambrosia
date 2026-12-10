@@ -118,7 +118,8 @@ GlassEffect::GlassEffect()
         m_onscreenPass.cornerRadiusLocation = m_onscreenPass.shader->uniformLocation("cornerRadius");
         m_onscreenPass.opacityLocation = m_onscreenPass.shader->uniformLocation("opacity");
         m_onscreenPass.noiseLocation = m_onscreenPass.shader->uniformLocation("noise");
-        m_onscreenPass.rimLocation = m_onscreenPass.shader->uniformLocation("rim");
+        m_onscreenPass.lensLocation = m_onscreenPass.shader->uniformLocation("lens");
+        m_onscreenPass.lightLocation = m_onscreenPass.shader->uniformLocation("light");
         m_onscreenPass.texelLocation = m_onscreenPass.shader->uniformLocation("texel");
     }
 
@@ -820,12 +821,13 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         // (a box far wider than anything drawn).
         QVector4D box(0, 0, 1.0e6, 1.0e6);
         QVector4D corners;
-        // Only a pane has a rim to bend at: another app's blur is a blur.
-        QVector3D rim;
+        // Only a pane is a lens: another app's blur is a blur.
+        QVector4D lens;
         if (sheet.pane) {
-            // The colors' bends differ by the dispersion, as a share of the bend.
-            const Tokens::Refraction &refraction = Tokens::refraction;
-            rim = QVector3D(refraction.edge * viewport.scale() * std::min(data.xScale(), data.yScale()), refraction.strength, refraction.dispersion / refraction.strength);
+            // The design's lens, in this view's pixels (the shader fits
+            // it to the pane's corner and size).
+            const qreal scale = viewport.scale() * std::min(data.xScale(), data.yScale());
+            lens = QVector4D(Tokens::lens.bevel * scale, Tokens::lens.depth * scale, Tokens::lens.index, Tokens::lens.dispersion);
 
             const RectF outline = RectF{
                 w->pos().x() + sheet.box.x() * data.xScale() + data.xTranslation(),
@@ -860,7 +862,8 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         m_onscreenPass.shader->setUniform(m_onscreenPass.cornerRadiusLocation, corners);
         m_onscreenPass.shader->setUniform(m_onscreenPass.opacityLocation, modulation);
         m_onscreenPass.shader->setUniform(m_onscreenPass.noiseLocation, Tokens::noise);
-        m_onscreenPass.shader->setUniform(m_onscreenPass.rimLocation, rim);
+        m_onscreenPass.shader->setUniform(m_onscreenPass.lensLocation, lens);
+        m_onscreenPass.shader->setUniform(m_onscreenPass.lightLocation, QVector3D(Tokens::light.x, Tokens::light.y, Tokens::light.strength));
         m_onscreenPass.shader->setUniform(m_onscreenPass.texelLocation, QVector2D(1.0 / scaledBackgroundRect.width(), 1.0 / scaledBackgroundRect.height()));
 
         read->colorAttachment()->bind();

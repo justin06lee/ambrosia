@@ -1,5 +1,5 @@
 // The materials as a C++ header for our KWin effect (glass/effect): how each
-// one blurs and saturates what is behind it, and how the rim bends it. The
+// one blurs and saturates what is behind it, and the lens a pane is. The
 // order is the protocol's (glass/protocol/ambrosia-glass-v1.xml, enum
 // material): a pane names its material by that number.
 
@@ -45,14 +45,26 @@ inline constexpr int materialCount = ${GLASS_MATERIALS.length};
 inline constexpr int fallbackMaterial = ${GLASS_MATERIALS.indexOf("regular")};
 inline constexpr int menuMaterial = ${GLASS_MATERIALS.indexOf("thick")};
 
-// The rim: within \`edge\` pixels of a pane's edge the background is bent
-// outward by \`strength\`, its colors a little apart (\`dispersion\`).
-struct Refraction {
-    float edge;
-    float strength;
+// The lens a rounded pane is: a slab of glass \`depth\` pixels thick whose
+// rim rounds down over \`bevel\` pixels; light bends in it as in glass of
+// \`index\`, red and blue by \`dispersion\` less and more
+// (shaders/onscreen.frag, lensShift).
+struct Lens {
+    float bevel;
+    float depth;
+    float index;
     float dispersion;
 };
-inline constexpr Refraction refraction = {${f(r.edge)}, ${f(r.strength)}, ${f(r.dispersion)}};
+inline constexpr Lens lens = {${f(r.bevel)}, ${f(r.depth)}, ${f(r.index)}, ${f(r.dispersion)}};
+
+// The room's light, which the lens's bevel throws back: toward it on the
+// screen (x right, y down) and how bright the rim shows it.
+struct Light {
+    float x;
+    float y;
+    float strength;
+};
+inline constexpr Light light = {${f(Number(Math.cos(((r.specularAngle - 90) * Math.PI) / 180).toFixed(4)))}, ${f(Number(Math.sin(((r.specularAngle - 90) * Math.PI) / 180).toFixed(4)))}, ${f(r.specular)}};
 
 // Grain over the blur, against banding: a share of full white.
 inline constexpr float noise = ${f(t.glass.noise)};
