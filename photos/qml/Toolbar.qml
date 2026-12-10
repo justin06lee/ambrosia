@@ -1,0 +1,376 @@
+import QtQuick
+import Ambrosia
+import Photos
+import "photos.mjs" as Logic
+
+// The bar, 52 tall and over the pictures: the lights; the sidebar's button
+// (it moves with the sidebar's edge, as a Mac's); Back, while a picture is
+// open; the slider that sets how large the pictures are (a grid's, or the
+// open picture's zoom); in the middle the library's three views, the
+// chosen on a pill that slides, or the open picture's day and time; at the
+// right Info, Favorite and Rotate on one capsule, and Search, a circle
+// that opens into a field. The window moves by what is left of it.
+Item {
+    id: toolbar
+
+    required property var window
+    required property var viewer
+    readonly property bool front: window.looksActive
+    readonly property real out: window.sidebarOut
+    // Search is a field while it is being typed in or holds words.
+    property bool searchOpen: false
+    // Back is there while a picture is open: it comes and goes.
+    property real backOut: window.viewing ? 1 : 0
+    Behavior on backOut { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+    height: Look.toolbar
+
+    function focusSearch() {
+        searchOpen = true;
+        field.forceActiveFocus();
+        field.selectAll();
+    }
+    function closeSearch() {
+        field.text = "";
+        window.query = "";
+        searchOpen = false;
+        window.takeKeys();
+    }
+
+    Item {
+        width: parent.width
+        height: Look.toolbar
+        DragHandler {
+            target: null
+            onActiveChanged: if (active) toolbar.window.startSystemMove()
+        }
+        TapHandler { onDoubleTapped: toolbar.window.toggleZoom() }
+    }
+
+    TrafficLights {
+        x: Look.lightsX
+        y: Look.lightsY
+        window: toolbar.window
+    }
+
+    // The sidebar's button: lit while the sidebar is out.
+    Capsule {
+        id: listButton
+        x: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.circle - Look.listButtonX) * toolbar.out
+        y: Look.circleY
+        width: Look.circle
+        height: Look.circle
+        Accessible.role: Accessible.Button
+        Accessible.name: toolbar.window.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+        Item {
+            width: Look.circle
+            height: Look.circle
+            ToolButton {
+                x: 1
+                y: 1
+                window: toolbar.window
+                glyph: "sidebar"
+                glyphSize: 20
+                onClicked: toolbar.window.toggleSidebar()
+            }
+        }
+    }
+    // Back to the grid.
+    Capsule {
+        id: back
+        x: listButton.x + Look.circle + Look.barGap + Look.listButtonEnd * toolbar.out
+        y: Look.circleY
+        width: Look.circle
+        height: Look.circle
+        visible: toolbar.backOut > 0
+        opacity: toolbar.backOut
+        scale: 0.8 + 0.2 * toolbar.backOut
+        Accessible.role: Accessible.Button
+        Accessible.name: "Back"
+        Item {
+            width: Look.circle
+            height: Look.circle
+            ToolButton {
+                x: 1
+                y: 1
+                window: toolbar.window
+                glyph: "chevronLeft"
+                glyphSize: 18
+                onClicked: toolbar.window.closeViewer()
+            }
+        }
+    }
+
+    // How large: a small picture, the slider, a large one.
+    Capsule {
+        id: sizer
+        readonly property bool usable: !toolbar.window.cards
+        readonly property real place: toolbar.window.viewing ? toolbar.viewer.place : toolbar.window.zoom / (Logic.zooms.length - 1)
+        readonly property real trackX: (width - Look.sliderTrack) / 2
+        function set(place) {
+            const at = Math.max(0, Math.min(1, place));
+            if (toolbar.window.viewing)
+                toolbar.viewer.setPlace(at);
+            else
+                toolbar.window.zoom = Math.round(at * (Logic.zooms.length - 1));
+        }
+        x: back.x + (Look.circle + Look.barGap) * toolbar.backOut
+        y: Look.controlY
+        width: Look.slider
+        Accessible.role: Accessible.Slider
+        Accessible.name: "Zoom"
+        Item {
+            width: sizer.width
+            height: Look.control
+            Glyph {
+                x: 9
+                anchors.verticalCenter: parent.verticalCenter
+                name: "small"
+                size: 16
+                color: !sizer.usable ? Look.glyphOff : toolbar.front ? Look.glyph : Look.glyphInactive
+                MouseArea { anchors.fill: parent; anchors.margins: -6; enabled: sizer.usable; onClicked: toolbar.window.zoomOut() }
+            }
+            Glyph {
+                x: parent.width - 9 - width
+                anchors.verticalCenter: parent.verticalCenter
+                name: "large"
+                size: 16
+                color: !sizer.usable ? Look.glyphOff : toolbar.front ? Look.glyph : Look.glyphInactive
+                MouseArea { anchors.fill: parent; anchors.margins: -6; enabled: sizer.usable; onClicked: toolbar.window.zoomIn() }
+            }
+            Rectangle {
+                x: sizer.trackX
+                anchors.verticalCenter: parent.verticalCenter
+                width: Look.sliderTrack
+                height: 4
+                radius: 2
+                color: Look.track
+                opacity: sizer.usable ? 1 : 0.5
+            }
+            Rectangle {
+                id: knob
+                x: sizer.trackX + sizer.place * (Look.sliderTrack - Look.sliderKnob)
+                anchors.verticalCenter: parent.verticalCenter
+                width: Look.sliderKnob
+                height: Look.sliderKnob
+                radius: height / 2
+                color: Look.knob
+                border.width: 0.5
+                border.color: "#30000000"
+                opacity: !sizer.usable ? 0.4 : toolbar.front ? 1 : 0.6
+                // (A step of a grid's slides; a drag is followed as it goes.)
+                Behavior on x { enabled: !slide.pressed; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            }
+            MouseArea {
+                id: slide
+                x: sizer.trackX - 4
+                width: Look.sliderTrack + 8
+                height: parent.height
+                enabled: sizer.usable
+                preventStealing: true
+                function at(mouseX) {
+                    return (mouseX - 4 - Look.sliderKnob / 2) / (Look.sliderTrack - Look.sliderKnob);
+                }
+                onPressed: (mouse) => sizer.set(at(mouse.x))
+                onPositionChanged: (mouse) => { if (pressed) sizer.set(at(mouse.x)); }
+                onReleased: toolbar.window.takeKeys()
+            }
+        }
+    }
+
+    // The library's views.
+    Capsule {
+        id: switcher
+        readonly property var views: [{ key: "years", name: "Years" }, { key: "months", name: "Months" }, { key: "all", name: "All Photos" }]
+        readonly property int at: Math.max(0, views.findIndex(each => each.key === toolbar.window.view))
+        // (Not while a search is on, nor where the field would lie over it.)
+        readonly property bool shown: toolbar.window.source === "library" && !toolbar.window.viewing && !toolbar.window.searching
+            && (!toolbar.searchOpen || toolbar.width - (x + width) >= Look.searchEnd + Look.searchWidth + Look.barGap + actions.width + 12)
+        x: Math.max(sizer.x + sizer.width + 12, Math.round((toolbar.width - width) / 2))
+        y: Look.circleY
+        width: 3 * Look.segment
+        height: Look.circle
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Accessible.role: Accessible.PageTabList
+        Accessible.name: "View"
+        Item {
+            width: switcher.width
+            height: switcher.height
+            Rectangle {
+                x: 2 + switcher.at * Look.segment
+                y: 2
+                width: Look.segment - 4
+                height: parent.height - 4
+                radius: height / 2
+                color: Look.pill
+                Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            }
+            Repeater {
+                model: switcher.views
+                Item {
+                    id: part
+                    required property var modelData
+                    required property int index
+                    readonly property bool chosen: switcher.at === index
+                    x: index * Look.segment
+                    width: Look.segment
+                    height: switcher.height
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData.name
+                    Accessible.selected: chosen
+                    Label {
+                        anchors.centerIn: parent
+                        text: part.modelData.name
+                        font.weight: part.chosen ? 600 : 400
+                        color: toolbar.front ? (part.chosen ? Look.glyph : Look.segmentInk) : (part.chosen ? Look.segmentChosenInactive : Look.segmentInkInactive)
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: switcher.shown
+                        onClicked: toolbar.window.show(part.modelData.key)
+                    }
+                }
+            }
+        }
+    }
+    // The open picture's day, and its time under it.
+    Column {
+        readonly property var photo: toolbar.viewer.photo
+        readonly property real room: actions.x - 12 - (sizer.x + sizer.width + 12)
+        x: sizer.x + sizer.width + 12 + Math.max(0, (room - width) / 2)
+        y: 10
+        width: Math.min(room, Math.max(day.implicitWidth, time.implicitWidth))
+        visible: opacity > 0
+        opacity: toolbar.window.viewing && photo.stamp !== undefined ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Label {
+            id: day
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, parent.width)
+            elide: Text.ElideRight
+            text: parent.photo.stamp !== undefined ? Logic.dayTitle(parent.photo.stamp) : ""
+            font.weight: 700
+            color: toolbar.front ? Look.title : Look.textInactive
+        }
+        Label {
+            id: time
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: parent.photo.stamp !== undefined ? Logic.timeText(parent.photo.stamp, App.hour24) : ""
+            font.pixelSize: 11
+            color: toolbar.front ? Look.second : Look.faint
+        }
+    }
+
+    // What is done to the chosen pictures, or to the one open.
+    Capsule {
+        id: actions
+        readonly property bool some: toolbar.window.targetCount > 0
+        x: finder.x - Look.barGap - width
+        y: Look.controlY
+        width: 3 * Look.control
+        ToolButton {
+            window: toolbar.window
+            glyph: "info"
+            usable: actions.some
+            Accessible.role: Accessible.Button
+            Accessible.name: "Info"
+            onClicked: toolbar.window.showInfo()
+        }
+        ToolButton {
+            window: toolbar.window
+            glyph: toolbar.window.targetFavorite ? "heartFill" : "heart"
+            usable: actions.some
+            Accessible.role: Accessible.Button
+            Accessible.name: toolbar.window.targetFavorite ? "Unfavorite" : "Favorite"
+            onClicked: toolbar.window.toggleFavorite()
+        }
+        ToolButton {
+            window: toolbar.window
+            glyph: "rotate"
+            usable: actions.some
+            Accessible.role: Accessible.Button
+            Accessible.name: "Rotate"
+            onClicked: toolbar.window.rotate(true)
+        }
+    }
+
+    // Search: a circle; a field while it is used.
+    Capsule {
+        id: finder
+        readonly property bool wide: toolbar.searchOpen
+        x: toolbar.width - Look.searchEnd - width
+        y: Look.circleY
+        width: wide ? Look.searchWidth : Look.circle
+        height: Look.circle
+        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Item {
+            width: finder.width
+            height: finder.height
+            clip: true
+            Glyph {
+                x: 11
+                anchors.verticalCenter: parent.verticalCenter
+                name: "search"
+                size: 16
+                color: toolbar.front ? (finder.wide ? Look.second : Look.glyph) : Look.glyphInactive
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: !finder.wide
+                Accessible.role: Accessible.Button
+                Accessible.name: "Search"
+                onClicked: toolbar.focusSearch()
+            }
+            TextInput {
+                id: field
+                visible: finder.wide
+                x: 35
+                width: parent.width - x - 30
+                anchors.verticalCenter: parent.verticalCenter
+                clip: true
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: Look.text
+                selectionColor: Look.selection
+                selectedTextColor: Look.text
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Search"
+                onTextEdited: toolbar.window.query = text
+                Keys.onEscapePressed: toolbar.closeSearch()
+                Keys.onReturnPressed: toolbar.window.takeKeys()
+                Keys.onDownPressed: toolbar.window.takeKeys()
+                // Left with nothing in it, it is a circle again.
+                onActiveFocusChanged: {
+                    if (!activeFocus && text === "" && toolbar.window.active)
+                        toolbar.searchOpen = false;
+                }
+                Label {
+                    visible: field.text === ""
+                    text: "Search"
+                    color: toolbar.front ? Look.second : Look.glyphInactive
+                }
+            }
+            Glyph {
+                x: parent.width - 27
+                anchors.verticalCenter: parent.verticalCenter
+                visible: finder.wide && field.text !== ""
+                name: "clear"
+                size: 16
+                color: Look.second
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    onClicked: {
+                        field.text = "";
+                        toolbar.window.query = "";
+                        field.forceActiveFocus();
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,211 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
+import Ambrosia
+import Photos
+
+// The sidebar, down the window's left side: the library and what is
+// picked out of it (the favorites, what came lately, what was on the
+// screen, the hidden: each only while it holds something), the albums
+// (two clicks change a name in place), and the folders the pictures lie
+// in. A row's glyph is in the accent; the chosen row lies on a rounded
+// fill.
+Rectangle {
+    id: sidebar
+
+    required property var window
+    readonly property bool front: window.looksActive
+    // The rows, top to bottom: { head } a section's name; else { source,
+    // name, glyph, depth, album }.
+    readonly property var rows: {
+        Library.revision;
+        const rows = [{ head: "Photos" }, { source: "library", name: "Library", glyph: "library" }];
+        if (Library.countOf("favorites") > 0)
+            rows.push({ source: "favorites", name: "Favorites", glyph: "heart" });
+        if (Library.countOf("recents") > 0)
+            rows.push({ source: "recents", name: "Recently Saved", glyph: "recents" });
+        if (Library.countOf("screenshots") > 0)
+            rows.push({ source: "screenshots", name: "Screenshots", glyph: "screenshots" });
+        if (Library.countOf("hidden") > 0)
+            rows.push({ source: "hidden", name: "Hidden", glyph: "hidden" });
+        const albums = Library.albums;
+        if (albums.length > 0)
+            rows.push({ head: "Albums" });
+        for (const album of albums)
+            rows.push({ source: "album:" + album.id, name: album.name, glyph: "album", album: album.id });
+        const folders = Library.folders;
+        if (folders.length > 0)
+            rows.push({ head: "Folders" });
+        for (const folder of folders)
+            rows.push({ source: "folder:" + folder.path, name: folder.name, glyph: "folder", depth: folder.depth, folder: folder.path });
+        return rows;
+    }
+
+    color: Look.sidebarFill
+    topLeftRadius: window.corner
+    bottomLeftRadius: window.corner
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (mouse) => {
+            sidebar.window.takeKeys();
+            if (mouse.button === Qt.RightButton) {
+                menu.about = null;
+                menu.open();
+            }
+        }
+    }
+
+    Flickable {
+        id: flick
+        y: Look.toolbar
+        width: parent.width
+        height: parent.height - y
+        contentHeight: column.height + 12
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Controls.ScrollBar.vertical: ScrollThumb {}
+
+        Column {
+            id: column
+            width: flick.width
+
+            Repeater {
+                model: sidebar.rows
+
+                Item {
+                    id: row
+                    required property var modelData
+                    readonly property bool head: modelData.head !== undefined
+                    readonly property bool chosen: !head && sidebar.window.source === modelData.source && !sidebar.window.searching
+                    readonly property bool renaming: !head && modelData.album !== undefined && sidebar.window.renaming === modelData.album
+                    readonly property real inset: (modelData.depth ?? 0) * Look.listIndent
+
+                    width: column.width
+                    height: head ? Look.listHead : Look.listRow
+                    Accessible.role: head ? Accessible.StaticText : Accessible.ListItem
+                    Accessible.name: head ? modelData.head : modelData.name
+
+                    Label {
+                        visible: row.head
+                        x: Look.listHeadX
+                        y: parent.height - height - 5
+                        text: row.modelData.head ?? ""
+                        style: Theme.text.footnote
+                        font.weight: 600
+                        color: Look.sidebarHead
+                        opacity: sidebar.front ? 1 : 0.7
+                    }
+
+                    Rectangle {
+                        visible: row.chosen
+                        x: Look.listInset
+                        y: 1
+                        width: parent.width - 2 * Look.listInset
+                        height: parent.height - 2
+                        radius: 8
+                        color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !row.head
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            if (sidebar.window.source !== row.modelData.source || sidebar.window.searching || sidebar.window.viewing)
+                                sidebar.window.go(row.modelData.source);
+                            else
+                                sidebar.window.takeKeys();
+                            if (mouse.button === Qt.RightButton) {
+                                menu.about = row.modelData;
+                                menu.open();
+                            }
+                        }
+                        onDoubleClicked: {
+                            if (row.modelData.album !== undefined)
+                                sidebar.window.renaming = row.modelData.album;
+                        }
+                    }
+                    Glyph {
+                        visible: !row.head
+                        x: Look.listGlyphX + row.inset
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: row.modelData.glyph ?? ""
+                        size: Look.listGlyph
+                        color: sidebar.front ? Theme.accent.bg : Look.glyphInactive
+                    }
+                    Label {
+                        visible: !row.head && !row.renaming
+                        x: Look.listTextX + row.inset
+                        width: parent.width - x - Look.listInset - 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: row.modelData.name ?? ""
+                        color: sidebar.front ? Look.text : Look.textInactive
+                    }
+                    // The name, being changed.
+                    Loader {
+                        active: row.renaming
+                        x: Look.listTextX - 5
+                        width: parent.width - x - Look.listInset - 4
+                        height: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        sourceComponent: Rectangle {
+                            radius: 5
+                            color: Look.field
+                            border.width: 2
+                            border.color: Theme.accent.bg
+                            TextInput {
+                                id: input
+                                x: 5
+                                width: parent.width - 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                clip: true
+                                text: row.modelData.name
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                color: Look.text
+                                selectionColor: Look.selection
+                                selectedTextColor: Look.text
+                                selectByMouse: true
+                                renderType: Text.NativeRendering
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: "Album name"
+                                property bool done: false
+                                function finish(keep) {
+                                    if (done)
+                                        return;
+                                    done = true;
+                                    sidebar.window.renameAlbum(row.modelData.album, keep ? text : "");
+                                    sidebar.window.takeKeys();
+                                }
+                                Component.onCompleted: {
+                                    forceActiveFocus();
+                                    selectAll();
+                                }
+                                Keys.onReturnPressed: finish(true)
+                                Keys.onEnterPressed: finish(true)
+                                Keys.onEscapePressed: finish(false)
+                                // (Not when the whole window lost the keys.)
+                                onActiveFocusChanged: if (!activeFocus && sidebar.window.active) finish(true)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Platform.Menu {
+        id: menu
+        // The row it is about (null: the sidebar itself).
+        property var about: null
+        readonly property bool album: about !== null && about.album !== undefined
+        readonly property bool folder: about !== null && about.folder !== undefined
+        Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: sidebar.window.renaming = menu.about.album }
+        Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: sidebar.window.deleteAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: App.reveal(menu.about.folder) }
+        Platform.MenuSeparator { visible: menu.album || menu.folder }
+        Platform.MenuItem { text: "New Album"; onTriggered: sidebar.window.newAlbum() }
+    }
+}

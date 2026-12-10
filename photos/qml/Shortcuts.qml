@@ -1,0 +1,39 @@
+import QtQuick
+import Photos
+
+// The window's keys. Ctrl is Command here (the session's keyboard); each
+// is also a menu item's shortcut, so the window runs it once (act). While
+// a field has the keys, the keys a field knows (Copy, Select All) are its
+// own. The keys with no Command (the arrows, Space, Delete, a period) are
+// the window's own (PhotosWindow.qml).
+Item {
+    id: keys
+
+    required property var window
+
+    component Key: Shortcut {
+        property string name
+        property var run
+        onActivated: keys.window.act(name, run)
+        onActivatedAmbiguously: keys.window.act(name, run)
+    }
+    Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newAlbum() }
+    Key { sequences: ["Ctrl+Shift+I", "Meta+Shift+I"]; name: "import"; run: () => keys.window.importFiles() }
+    Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "export"; run: () => keys.window.exportPicked() }
+    Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
+    Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyPicked() }
+    Key { sequences: ["Ctrl+A", "Meta+A"]; name: "all"; run: () => keys.window.pickAll() }
+    Key { sequences: ["Ctrl+Alt+A", "Meta+Alt+A"]; name: "none"; run: () => keys.window.clearPicked() }
+    Key { sequences: ["Ctrl+R", "Meta+R"]; name: "left"; run: () => keys.window.rotate(true) }
+    Key { sequences: ["Ctrl+Alt+R", "Meta+Alt+R"]; name: "right"; run: () => keys.window.rotate(false) }
+    Key { sequences: ["Ctrl+L", "Meta+L"]; name: "hide"; run: () => keys.window.setHidden(keys.window.source !== "hidden") }
+    Key { sequences: ["Alt+T"]; name: "whole"; run: () => Prefs.whole = !Prefs.whole }
+    Key { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; name: "in"; run: () => keys.window.zoomIn() }
+    Key { sequences: ["Ctrl+-", "Meta+-"]; name: "out"; run: () => keys.window.zoomOut() }
+    Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
+    Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.closeFront() }
+    Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
+    Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }
+    Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: () => keys.window.showSettings() }
+    Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
+}

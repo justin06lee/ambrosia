@@ -101,6 +101,10 @@ In every app but a terminal:
 | ⌘N, ⌥⌘N, ⌘E, ⌘I, ⌘D, ⌘F | in Calendar: a new event, a new calendar, the chosen event's card with its title to type, its card, the same event once more, Search | Ctrl+N, Ctrl+Alt+N, Ctrl+E, Ctrl+I, Ctrl+D, Ctrl+F |
 | ⌘X, ⌘C, ⌘V | in Calendar, with no field in use: the chosen event cut or copied (one time round of an event that repeats), and put down on the day last clicked on (none: today where it is in view) at its own time | Ctrl+X, Ctrl+C, Ctrl+V |
 | Return, Tab, ⇧Tab, Esc, ⌫ | in Calendar: Return opens the chosen event's card; Tab and ⇧Tab choose the next and the one before; Esc puts the card away, then chooses nothing; ⌫ deletes the chosen event (one that repeats: asked which) | the same keys |
+| ⌘N, ⇧⌘I, ⇧⌘E, ⌘I | in Photos: a new album (of what is chosen), Import…, Export…, Info | Ctrl+N, Ctrl+Shift+I, Ctrl+Shift+E, Ctrl+I |
+| ⌘R, ⌥⌘R, ⌘L, ⌘A, ⌥⌘A, ⌘C, ⌘F | in Photos: Rotate Left and Right, Hide, Select All, Deselect All, Copy (the files), Search | Ctrl+R, Ctrl+Alt+R, Ctrl+L, Ctrl+A, Ctrl+Alt+A, Ctrl+C, Ctrl+F |
+| ⌘+, ⌘−, ⌥T, ⌃⌘S | in Photos: larger and smaller pictures (an open picture zoomed), Aspect Ratio Grid, the sidebar | Ctrl++, Ctrl+-, Alt+T, Meta+Ctrl+S |
+| ← → ↑ ↓, Space, Return, Esc, a period, ⌫, ⌘⌫, Z | in Photos: the arrows move the choice (⇧ grows it; with a picture open, the one before and after); Space or Return open the chosen picture large and close it; Esc goes back, then chooses nothing; a period makes favorites; ⌫ deletes (in an album: takes out of it; with ⌘ always to the Trash); Z shows an open picture at its true size and back | the same keys |
 | ⌘I | Show Inspector, in Preview: the panel that says what the picture or PDF is | Ctrl+I |
 | ⌘K | Crop, in Preview: the picture cut to the part selected by a drag | Ctrl+K |
 | ⌘K | Add Link…, in Notes: the selection made a link, or the link the insertion point is in changed; Link…, in TextEdit: the same, on a Mac's Link Destination sheet | Ctrl+K |

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Photos
+GenericName=Photo Library
+Comment=Your pictures by year, month and day, with favorites and albums
+Icon=org.ambrosia.photos
+Exec=ambrosia-photos %F
+Categories=Qt;Graphics;Photography;Viewer;
+Keywords=photos;pictures;images;album;gallery;camera;library;
+StartupNotify=true
+StartupWMClass=org.ambrosia.photos
