@@ -1461,6 +1461,31 @@ package repo below), and they carry `shell/` and `session/` as they are.
     flag is `Look.paperDark`; `Look.dark` stays the window's. zsh
     doesn't split `$g` into arguments: pass a window's geometry to
     `nvshot.sh` as literal numbers (a hung screenshot otherwise).
+    TextEdit's Page Setup… and Styles… (round 141): a document's
+    paper is the window's `paperSize` (points, wider than tall when
+    on its side), given to the model by `whole()` and taken from a
+    file in `load` (`paperOf`; an RTF that names none is US Letter,
+    as Cocoa); `paper` is what pages are laid out on (`paperSize`
+    over `pageScale`), and everything paged goes by `win.paper` and
+    `win.pageMargin`, never `Look.pageMargin` (that is the inch they
+    start from). The panel is the kit's `PageSetupPanel.qml`, a
+    window like the Print panel, made by the window that asks (only
+    TextEdit's build lists it; another app that wants it adds it to
+    its CMakeLists beside PrintPanel.qml). A Print job may name its
+    `paper`. AppKit's Page Setup can be asked of `NSPageLayout`
+    `beginSheet` on a window never ordered in
+    (`~/.cache/amb-measure/pagesetup.swift`); a Mac's TextEdit in
+    the background has Page Setup… off, so its behavior can't be
+    watched. A style (Styles…) is a model run without its words, in
+    the file's colors (`Editor::styleOf`); it is put on text through
+    `applyStyle`, which goes by `changeChars` (links, attachments
+    and the highlight's ink stay right) and takes a ruler in the
+    same edit block; a ruler kept in Prefs is `{ props, tabs, said }`
+    with Qt's property numbers as keys (whole numbers and measures
+    told apart in `rulerHere`/`applyRuler`: JSON makes them all
+    doubles). The Styles sheet keeps its mode and favorite while the
+    program runs; its Add Style sheet is a second Sheet over it
+    (both count in `asking`).
     TextEdit's highlighter, Spacing… and List… (round 140): a
     highlight is `Type::Mark` on the characters (a scheme's name);
     its ink is the foreground Qt draws, put on and taken off by

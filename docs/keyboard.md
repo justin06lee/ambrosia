@@ -78,6 +78,7 @@ In every app but a terminal:
 | ⌥⌘C | Convert, in Calculator | Ctrl+Alt+C |
 | ⌥⌘T | a table, in Notes (Terminal's stand-in no longer opens by it: `session/startambrosia` drops Konsole's Ctrl+Alt+T from the session's copy of its entries) | Ctrl+Alt+T |
 | ⌥⌘P | Show Properties, in TextEdit: the Document Properties panel (author, organization, copyright, title, subject, keywords, comment); again to hide it | Ctrl+Alt+P |
+| ⇧⌘P | Page Setup…, in TextEdit: the document's paper, which way up it is, and its scale | Ctrl+Shift+P |
 | ⌘L | Select Line…, in TextEdit: its panel; a paragraph's number ("12"), a stretch ("3-5"), or so many after or before the cursor ("+2", "-2") | Ctrl+L |
 | ⌘R | Hide Ruler and Show Ruler, in TextEdit: the ruler (the format bar over it stays) | Ctrl+R |
 | ⌥⌘C, ⌥⌘V | Copy Style and Paste Style, in TextEdit: the characters' whole look where the selection begins, given to another selection | Ctrl+Alt+C, Ctrl+Alt+V |

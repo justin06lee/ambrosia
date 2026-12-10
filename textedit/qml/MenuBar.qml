@@ -134,6 +134,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.doc.propertiesShown ? "Hide Properties" : "Show Properties"; shortcut: "Ctrl+Alt+P"; onTriggered: bar.doc.act("properties", bar.doc.showProperties) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Page Setup…"; shortcut: "Ctrl+Shift+P"; onTriggered: bar.doc.act("pageSetup", bar.doc.pageSetup) }
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.doc.act("print", bar.doc.printOut) }
     }
     Menu {
@@ -195,9 +196,9 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Bold"; shortcut: "Ctrl+B"; enabled: bar.styled; onTriggered: bar.doc.act("bold", () => bar.doc.format("bold")) }
             Platform.MenuItem { text: "Italic"; shortcut: "Ctrl+I"; enabled: bar.styled; onTriggered: bar.doc.act("italic", () => bar.doc.format("italic")) }
             Platform.MenuItem { text: "Underline"; shortcut: "Ctrl+U"; enabled: bar.styled; onTriggered: bar.doc.act("underline", () => bar.doc.format("underline")) }
-            // (A Mac has Outline before it and Styles… after: Qt Quick
-            // draws no outline, and Styles… isn't built.)
+            // (A Mac has Outline before it: Qt Quick draws no outline.)
             Platform.MenuItem { text: "Highlight"; enabled: bar.styled; onTriggered: bar.doc.highlight() }
+            Platform.MenuItem { text: "Styles…"; enabled: bar.styled; onTriggered: bar.doc.showStyles() }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Bigger"; shortcut: "Ctrl++"; enabled: bar.styled; onTriggered: bar.doc.act("bigger", () => bar.doc.format("bigger")) }
             Platform.MenuItem { text: "Smaller"; shortcut: "Ctrl+-"; enabled: bar.styled; onTriggered: bar.doc.act("smaller", () => bar.doc.format("smaller")) }

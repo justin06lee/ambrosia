@@ -26,6 +26,13 @@ var glyphs = {
     equal: { stroke: "M6 9.5h12M6 14.5h12", width: 1.8 },
     atLeast: { stroke: "M7 5.5l10 4.5-10 4.5M7 18.5h10", width: 1.8 },
     atMost: { stroke: "M17 5.5L7 10l10 4.5M7 18.5h10", width: 1.8 },
+    // The Styles sheet's steps through a document's styles: to the first,
+    // back, the one where the selection is, on, to the last.
+    stepFirst: { stroke: "M5 6.5v11M19.5 12H9M13.5 7.5L9 12l4.5 4.5", width: 1.8 },
+    stepBack: { stroke: "M18.5 12H6M10.5 7.5L6 12l4.5 4.5", width: 1.8 },
+    stepHere: { fill: "M8.5 8.5h7v7h-7z" },
+    stepOn: { stroke: "M5.5 12H18M13.5 7.5L18 12l-4.5 4.5", width: 1.8 },
+    stepLast: { stroke: "M19 6.5v11M4.5 12H15M10.5 7.5L15 12l-4.5 4.5", width: 1.8 },
     // The Table panel's four ways a cell's text stands upright: against
     // the line it goes to, an arrow.
     uprightTop: { stroke: "M5 4.5h14M12 20V9M8 12.5l4-4 4 4", width: 1.8 },

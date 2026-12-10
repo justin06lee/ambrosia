@@ -924,6 +924,11 @@ export function parse(parts) {
                               keywords: words(core, "cp:keywords"), comment: words(core, "dc:description"), company: words(app, "ep:Company") });
     if (info)
         out.info = info;
+    // The paper (the last section's, which is the document's): on its
+    // side when it is written wider than tall.
+    const sheet = child(child(body, "w:sectPr"), "w:pgSz");
+    if (sheet && Number(sheet.a["w:w"]) > 0 && Number(sheet.a["w:h"]) > 0)
+        out.paper = { width: Number(sheet.a["w:w"]) / 20, height: Number(sheet.a["w:h"]) / 20 };
     return out;
 }
 
@@ -1228,8 +1233,10 @@ export function write(model) {
         + said("dc:description", info.comment) + "</cp:coreProperties>";
     parts["docProps/app.xml"] = head + "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>TextEdit</Application>"
         + said("Company", info.company) + "</Properties>";
+    // (A model that names no paper is on US Letter.)
+    const paper = model.paper ?? { width: 612, height: 792 };
     parts["word/document.xml"] = head + `<w:document ${spaces}><w:body>` + body
-        + `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+        + `<w:sectPr><w:pgSz w:w="${twips(paper.width)}" w:h="${twips(paper.height)}"${paper.width > paper.height ? " w:orient=\"landscape\"" : ""}/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     parts["word/_rels/document.xml.rels"] = head + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
         + rels.map((rel, i) => `<Relationship Id="rId${i + 1}" Type="${relKinds}${rel.type}" Target="${escaped(rel.target)}"${rel.external ? " TargetMode=\"External\"" : ""}/>`).join("")
         + "</Relationships>";

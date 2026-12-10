@@ -63,7 +63,7 @@ styles, lists, links, tables, pictures and notes; the first change asks
 before one is modified in place, as on a Mac), a web page (.html) as
 formatted text with its pictures, saved the way a Mac's writes one, a document's properties (File ▸ Show
 Properties, ⌥⌘P), File ▸ Open Recent, a Mac's Format menu (Kern, Ligatures, Baseline, Copy and Paste Style and Ruler,
-Writing Direction, Hide Ruler, a highlighter, the Spacing and List Options sheets), Insert ▸ Page Break, Select Line… (⌘L), a Mac's View menu (zoom by ⌘0, ⇧⌘. and ⇧⌘,; a white
+Writing Direction, Hide Ruler, a highlighter, the Spacing and List Options sheets, Styles… with favorites), a paper of its own (File ▸ Page Setup…, ⇧⌘P: size, way up and scale), Insert ▸ Page Break, Select Line… (⌘L), a Mac's View menu (zoom by ⌘0, ⇧⌘. and ⇧⌘,; a white
 page in Dark), Format ▸ Prevent Editing, File ▸ Revert To, with links (⌘K), tables (Format ▸ Table… and a Mac's Table
 panel: rows and columns, merged cells, borders, fills) and with pictures
 and other files in the

@@ -39,6 +39,7 @@ set_source_files_properties(../kit/Fonts.qml PROPERTIES QT_RESOURCE_ALIAS Fonts.
 # The Print panel (../kit; printing.h is what it asks of CUPS).
 set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
+set_source_files_properties(../kit/PageSetupPanel.qml PROPERTIES QT_RESOURCE_ALIAS PageSetupPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/SavePanel.qml PROPERTIES QT_RESOURCE_ALIAS SavePanel.qml)
 set_source_files_properties(../kit/Saving.qml PROPERTIES QT_RESOURCE_ALIAS Saving.qml QT_QML_SINGLETON_TYPE TRUE)
@@ -70,6 +71,7 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/Fonts.qml
         ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
+        ../kit/PageSetupPanel.qml
         ../kit/Printing.qml
         ../kit/SavePanel.qml
         ../kit/Saving.qml
@@ -91,6 +93,8 @@ qt_add_qml_module(ambrosia-textedit
         qml/SheetStepper.qml
         qml/SpacingSheet.qml
         qml/ListSheet.qml
+        qml/StylesSheet.qml
+        qml/AddStyleSheet.qml
         qml/TablePanel.qml
         qml/PropertiesPanel.qml
         qml/SelectLinePanel.qml
