@@ -6,8 +6,8 @@ import Reminders
 // Reminders' Settings, from the Reminders menu or ⌘,: the kit's window
 // with its one page. Only what our Reminders does is here: the list a new
 // reminder goes to when the view names none (in Today, Scheduled,
-// Flagged). The Mac's own Settings were not measured: the row is laid
-// out as Notes'.
+// Flagged), and the hour a day's reminders are told of (or never). The
+// Mac's own Settings were not measured: the rows are laid out as Notes'.
 PreferencesWindow {
     id: settings
 
@@ -28,13 +28,30 @@ PreferencesWindow {
     Component {
         id: general
         Item {
-            implicitHeight: 72
+            implicitHeight: 104
             Name { text: "Default list:"; mid: 32 }
             PrefPopup {
                 x: 205; y: 20; width: 170
                 items: Prefs.listNames
                 current: Prefs.listNames.some(item => item.value === Prefs.defaultList) ? Prefs.defaultList : Prefs.listNames[0]?.value
                 onChosen: (value) => Prefs.defaultList = value
+            }
+            // When a reminder for a day, with no time, is told of.
+            Name { text: "Today Notification:"; mid: 64 }
+            PrefCheck {
+                id: today
+                x: 205; y: 56
+                text: ""
+                checked: Prefs.todayNotify
+                onToggled: Prefs.todayNotify = !Prefs.todayNotify
+            }
+            StepField {
+                x: 229; y: 54
+                kind: "time"
+                value: Prefs.todayAt
+                opacity: Prefs.todayNotify ? 1 : 0.45
+                enabled: Prefs.todayNotify
+                onEdited: (value) => Prefs.todayAt = value
             }
         }
     }

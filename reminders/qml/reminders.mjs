@@ -534,6 +534,47 @@ export function sections(lists, view, now, options) {
     }
 }
 
+// ---- what falls due (the watch's: watch.mjs) ----
+
+// When a reminder is told of: at its time; one for a day, at `dayTime`
+// that day ("09:00"; none: never). 0 for never.
+export function alertMoment(due, dayTime) {
+    if (due.time !== "")
+        return dueMoment(due);
+    return dayTime === "" ? 0 : dueMoment({ date: due.date, time: dayTime });
+}
+
+// What fell due after one moment and up to another, earliest first:
+// [{ key, list, title, notes, at }]. Not what is done.
+export function fallingDue(lists, after, until, dayTime) {
+    const found = [];
+    for (const list of lists) {
+        for (const reminder of list.reminders) {
+            if (reminder.due === null || reminder.completed !== 0)
+                continue;
+            const at = alertMoment(reminder.due, dayTime);
+            if (at > after && at <= until)
+                found.push({ key: keyOf(list, reminder), list: list.name, title: reminder.title, notes: reminder.notes, at: at });
+        }
+    }
+    return found.sort((a, b) => a.at - b.at);
+}
+
+// The next moment after `now` that something falls due; 0 for none.
+export function nextDue(lists, now, dayTime) {
+    let next = 0;
+    for (const list of lists) {
+        for (const reminder of list.reminders) {
+            if (reminder.due === null || reminder.completed !== 0)
+                continue;
+            const at = alertMoment(reminder.due, dayTime);
+            if (at > now && (next === 0 || at < next))
+                next = at;
+        }
+    }
+    return next;
+}
+
 // ---- changes (to the lists given; the window writes them) ----
 
 export function touch(reminder, now) {

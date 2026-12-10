@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import * as Cal from "./qml/ical.mjs";
 import * as R from "./qml/reminders.mjs";
+import * as Watch from "./qml/watch.mjs";
 
 // Thursday 10 December 2026, 10:30 in the morning, here.
 const now = new Date(2026, 11, 10, 10, 30, 0).getTime();
@@ -272,5 +273,44 @@ describe("changes", () => {
         expect([0, 1, 3, 5, 9].map(R.priorityName)).toEqual(["none", "high", "high", "medium", "low"]);
         expect(["none", "low", "medium", "high"].map(R.priorityValue)).toEqual([0, 9, 5, 1]);
         expect([0, 9, 5, 1].map(R.priorityMarks)).toEqual(["", "!", "!!", "!!!"]);
+    });
+});
+
+describe("what falls due", () => {
+    const at = (h: number, m: number, day = 10) => new Date(2026, 11, day, h, m, 0).getTime();
+    const files = () => [{ id: "home", stamp: 0, text: R.writeList(list("home", "Home", [
+        reminder("Standup", { due: { date: "2026-12-10", time: "09:00" } }),
+        reminder("Dentist", { due: { date: "2026-12-10", time: "15:00" }, notes: "\nBring the card" }),
+        reminder("Milk", { due: { date: "2026-12-10", time: "" } }),
+        reminder("Done", { due: { date: "2026-12-10", time: "14:00" }, completed: now }),
+        reminder("Old", { due: { date: "2026-11-20", time: "08:00" } }),
+        reminder("Someday"),
+    ])) }];
+    test("a time at its moment, a day at the day's hour, each once", () => {
+        expect(Watch.due(files(), at(8, 0), at(9, 0), "09:00")).toEqual([
+            { key: "home/standup", title: "Standup", body: "Home" }, { key: "home/milk", title: "Milk", body: "Home" },
+        ]);
+        expect(Watch.due(files(), at(9, 0), at(14, 59), "09:00")).toEqual([]);
+        expect(Watch.due(files(), at(14, 59), at(15, 0), "09:00")).toEqual([{ key: "home/dentist", title: "Dentist", body: "Bring the card" }]);
+        // With no hour for a day's reminders they are not told of.
+        expect(Watch.due(files(), at(8, 0), at(9, 0), "").map(each => each.title)).toEqual(["Standup"]);
+    });
+    test("after a long rest, only the last week's", () => {
+        expect(Watch.due(files(), 0, at(10, 0), "09:00").map(each => each.title)).toEqual(["Standup", "Milk"]);
+    });
+    test("the next moment something falls due", () => {
+        expect(Watch.next(files(), at(8, 0), "10:00")).toBe(at(9, 0));
+        expect(Watch.next(files(), at(9, 0), "10:00")).toBe(at(10, 0));
+        expect(Watch.next(files(), at(9, 0), "")).toBe(at(15, 0));
+        expect(Watch.next(files(), at(15, 0), "09:00")).toBe(0);
+    });
+    test("done from the banner, or put off an hour", () => {
+        const [file] = files();
+        const done = R.parseList(Watch.completed(file.text, "home", "dentist", at(15, 1)), "home", 0);
+        expect(done.reminders[1].completed).toBe(at(15, 1));
+        const put = R.parseList(Watch.later(file.text, "home", "dentist", at(23, 30)), "home", 0);
+        expect(put.reminders[1].due).toEqual({ date: "2026-12-11", time: "00:30" });
+        expect(put.reminders[1].completed).toBe(0);
+        expect(Watch.completed(file.text, "home", "nothing", now)).toBe("");
     });
 });

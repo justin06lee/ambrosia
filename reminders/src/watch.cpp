@@ -1,0 +1,145 @@
+#include "watch.h"
+
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDateTime>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QVariantMap>
+
+namespace
+{
+const QString service = QStringLiteral("org.freedesktop.Notifications");
+const QString path = QStringLiteral("/org/freedesktop/Notifications");
+// At least this often, whatever is due when.
+const int longest = 10 * 60 * 1000;
+
+QString statePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/reminders-watch.conf");
+}
+}
+
+Watcher::Watcher(const QString &root, QObject *parent)
+    : QObject(parent)
+    , m_store(root)
+    , m_state(statePath(), QSettings::IniFormat)
+{
+    // The model, from the program's own resources (where the window's
+    // QML finds it too).
+    for (const QString &prefix : {QStringLiteral(":/qt/qml/Reminders/qml/"), QStringLiteral(":/Reminders/qml/")}) {
+        m_module = m_engine.importModule(prefix + QStringLiteral("watch.mjs"));
+        if (ready())
+            break;
+    }
+    if (!ready()) {
+        qWarning("Reminders: the watch couldn't read its model: %s", qPrintable(m_module.toString()));
+        return;
+    }
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    bus.connect(service, path, service, QStringLiteral("ActionInvoked"), this, SLOT(acted(uint, QString)));
+    bus.connect(service, path, service, QStringLiteral("NotificationClosed"), this, SLOT(closed(uint, uint)));
+    m_timer.setSingleShot(true);
+    connect(&m_timer, &QTimer::timeout, this, &Watcher::check);
+    connect(&m_store, &Store::changed, this, &Watcher::check);
+    check();
+}
+
+QJSValue Watcher::ask(const QString &name, const QJSValueList &arguments)
+{
+    QJSValue answer = m_module.property(name).call(arguments);
+    if (answer.isError())
+        qWarning("Reminders: the watch's %s failed: %s", qPrintable(name), qPrintable(answer.toString()));
+    return answer;
+}
+
+QJSValue Watcher::files()
+{
+    return m_engine.toScriptValue(m_store.read());
+}
+
+QString Watcher::dayTime() const
+{
+    // What the Settings window keeps (qml/Prefs.qml).
+    const QSettings prefs(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/reminders.conf"),
+                          QSettings::IniFormat);
+    if (!prefs.value(QStringLiteral("reminders/todayNotify"), true).toBool())
+        return {};
+    return prefs.value(QStringLiteral("reminders/todayAt"), QStringLiteral("09:00")).toString();
+}
+
+void Watcher::check()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    // The first time, nothing is old news; a clock set back loses nothing.
+    const qint64 last = qMin(now, m_state.value(QStringLiteral("last"), now).toLongLong());
+    const QString hour = dayTime();
+    const QJSValue read = files();
+    const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour});
+    bool told = !due.isError();
+    const int count = told ? due.property(QStringLiteral("length")).toInt() : 0;
+    for (int i = 0; i < count; ++i) {
+        const QJSValue each = due.property(quint32(i));
+        const uint id = notify(each.property(QStringLiteral("title")).toString(), each.property(QStringLiteral("body")).toString());
+        // No one to show it (the shell isn't up yet): asked again soon.
+        if (id == 0) {
+            told = false;
+            break;
+        }
+        m_shown.insert(id, each.property(QStringLiteral("key")).toString());
+    }
+    if (told) {
+        m_state.setValue(QStringLiteral("last"), now);
+        m_state.sync();
+    }
+    const QJSValue next = ask(QStringLiteral("next"), {read, double(now), hour});
+    const double when = next.isNumber() ? next.toNumber() : 0;
+    const int wait = !told ? 20000 : when > 0 ? int(qBound(1000.0, when - double(now) + 500, double(longest))) : longest;
+    m_timer.start(wait);
+}
+
+uint Watcher::notify(const QString &title, const QString &body)
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, QStringLiteral("Notify"));
+    const QStringList actions{QStringLiteral("default"), QString(), QStringLiteral("complete"), QStringLiteral("Complete"), QStringLiteral("later"),
+                              QStringLiteral("In an Hour")};
+    const QVariantMap hints{{QStringLiteral("desktop-entry"), QStringLiteral("org.ambrosia.reminders")}};
+    // 0: it stays until it is answered, as a Mac's reminder does.
+    call << QStringLiteral("Reminders") << uint(0) << QStringLiteral("org.ambrosia.reminders") << title << body << actions << hints << int(0);
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
+        return 0;
+    return reply.arguments().constFirst().toUInt();
+}
+
+void Watcher::acted(uint id, const QString &action)
+{
+    const QString key = m_shown.value(id);
+    if (key.isEmpty())
+        return;
+    if (action == QLatin1String("default")) {
+        // Reminders, in front (a second one hands over to the first).
+        if (!QProcess::startDetached(QStringLiteral("ambrosia-reminders"), {}))
+            qWarning("Reminders: couldn’t open Reminders");
+        return;
+    }
+    const qsizetype cut = key.indexOf(QLatin1Char('/'));
+    const QString list = key.left(cut), uid = key.mid(cut + 1);
+    const QVariantList all = m_store.read();
+    for (const QVariant &each : all) {
+        const QVariantMap file = each.toMap();
+        if (file.value(QStringLiteral("id")).toString() != list)
+            continue;
+        const QJSValue text = ask(action == QLatin1String("complete") ? QStringLiteral("completed") : QStringLiteral("later"),
+                                  {file.value(QStringLiteral("text")).toString(), list, uid, double(QDateTime::currentMSecsSinceEpoch())});
+        // (Written, the Store says so, and what is due is looked at again.)
+        if (text.isString() && !text.toString().isEmpty() && !m_store.write(list, text.toString()))
+            qWarning("Reminders: couldn’t write the list %s", qPrintable(list));
+        break;
+    }
+}
+
+void Watcher::closed(uint id, uint)
+{
+    m_shown.remove(id);
+}

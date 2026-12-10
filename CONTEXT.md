@@ -1846,8 +1846,20 @@ package repo below), and they carry `shell/` and `session/` as they are.
     with no title goes. Ticked, one stays 1.6 s (`keep`). The Mac's
     sizes are in `Look.qml`; its colors are not measured (the Mac's
     window stood under a sheet): to be read again once Justin has
-    pressed Continue in his Reminders. Not done: banners when due (a
-    session service, next), repeats, drag to order, subtasks, tags.
+    pressed Continue in his Reminders. **The watch** (round 131,
+    `src/watch.cpp`) is the same program with `--watch`: no window, a
+    QCoreApplication and a plain QJSEngine that imports
+    `:/qt/qml/Reminders/qml/watch.mjs` (the model, from the binary's
+    resources), started by `ambrosia-reminders-watch.service`. It tells
+    of what fell due in (last, now] by org.freedesktop.Notifications
+    (timeout 0: the banner stays; actions `complete`, `later`,
+    `default`), keeps `last` in
+    `~/.local/state/ambrosia/reminders-watch.conf`, and reads
+    `todayNotify`/`todayAt` straight from the Prefs file
+    (`~/.config/ambrosia/reminders.conf`, INI, group `reminders`). To
+    try it: a list file with a DUE two minutes on, then
+    `ambrosia-reminders --watch` in the session. Not done: repeats,
+    drag to order, subtasks, tags, a count on the Dock's tile.
   - **Terminal is Konsole, dressed** (round 52, `session/konsole/`,
     `session/xdg/konsolerc`). Its menus and toolbars come from two XML
     files built into its library (zstd frames in

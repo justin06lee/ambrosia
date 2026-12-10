@@ -4,6 +4,7 @@
 #include "../../kit/scrolling.h"
 #include "app.h"
 #include "store.h"
+#include "watch.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -13,8 +14,31 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 
+// Reminders with no window: the watch (watch.h). One to a session.
+static int watch(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    QCoreApplication::setApplicationName(QStringLiteral("ambrosia-reminders"));
+    QCoreApplication::setOrganizationName(QStringLiteral("ambrosia"));
+    QString root;
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (qstrcmp(argv[i], "--store") == 0)
+            root = QDir(QString::fromLocal8Bit(argv[i + 1])).absolutePath();
+    }
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    // (One on a directory of its own, for tests, stands apart.)
+    if (root.isEmpty() && (!bus.isConnected() || !bus.registerService(QStringLiteral("org.ambrosia.reminders.watch"))))
+        return 0;
+    Watcher watcher(root);
+    return watcher.ready() ? app.exec() : 1;
+}
+
 int main(int argc, char *argv[])
 {
+    for (int i = 1; i < argc; ++i) {
+        if (qstrcmp(argv[i], "--watch") == 0)
+            return watch(argc, argv);
+    }
     // Inter Variable has a real Bold: never let Qt fake one over it.
     qputenv("QT_NO_SYNTHESIZED_BOLD", "1");
     // A QApplication: the pop-up menus are the platform's.
