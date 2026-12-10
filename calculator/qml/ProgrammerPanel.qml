@@ -14,7 +14,7 @@ Item {
     // The window: `base`, `charMode`, `binaryShown`, `looksActive`, the
     // value's `bitList`, and `setBase`, `toggleBit`.
     required property var window
-    readonly property color ink: window.looksActive ? "#ffffff" : "#e3e3e3"
+    readonly property color ink: window.looksActive ? "#ffffff" : "#e7e7e7"
     // Where each four begins.
     readonly property var starts: [10, 71, 133, 195, 257, 318, 380, 442]
 
@@ -30,7 +30,7 @@ Item {
         signal picked(string name)
         height: 24
         radius: 6
-        color: "#303030"
+        color: "#373737"
         width: row.width
         Row {
             id: row
@@ -46,7 +46,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 6
-                        color: "#4a4a4a"
+                        color: "#545454"
                         visible: cell.on
                     }
                     // A rule between two that are both unchosen.
@@ -55,7 +55,7 @@ Item {
                         y: 6
                         width: 1
                         height: 12
-                        color: "#555454"
+                        color: "#605f5f"
                     }
                     Text {
                         anchors.centerIn: parent
@@ -89,7 +89,7 @@ Item {
         width: hide.implicitWidth + 22
         height: 24
         radius: 6
-        color: hideArea.pressed ? "#4a4a4a" : "#303030"
+        color: hideArea.pressed ? "#545454" : "#373737"
         Accessible.role: Accessible.Button
         Accessible.name: hide.text
         Text {
@@ -133,7 +133,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: panel.window.bitList[index] ? "1" : "0"
-                color: "#9a9a9a"
+                color: "#a4a4a4"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
@@ -157,7 +157,7 @@ Item {
                 height: 13
                 verticalAlignment: Text.AlignVCenter
                 text: modelData.text
-                color: "#dddddd"
+                color: "#e1e1e1"
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 500

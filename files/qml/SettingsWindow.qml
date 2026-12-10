@@ -278,7 +278,7 @@ PreferencesWindow {
                                     width: 268
                                     height: 22
                                     radius: 4
-                                    color: page.dark ? "#1e1e1e" : "#ffffff"
+                                    color: page.dark ? "#212121" : "#ffffff"
                                     border.width: 2
                                     border.color: Theme.accent.highlight
 
@@ -481,7 +481,7 @@ PreferencesWindow {
                 width: 8 * 17 + 7 * 7 + 20
                 height: 31
                 radius: 8
-                color: page.dark ? "#2e2c2b" : "#f4f4f4"
+                color: page.dark ? "#343231" : "#f5f5f5"
                 border.width: 1
                 border.color: page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
 

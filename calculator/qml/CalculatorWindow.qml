@@ -37,7 +37,7 @@ Window {
     readonly property int keyPitch: 54
     readonly property real keysX: 10.5
     readonly property real keysY: 133.5
-    readonly property color face: "#212020"
+    readonly property color face: "#242323"
 
     // "basic", "scientific" or "programmer": kept, as a Mac's view is
     // (changed by setMode: each has its own kind of sum).
@@ -538,7 +538,7 @@ Window {
                     width: Theme.size.windowControls.diameter
                     height: width
                     radius: width / 2
-                    color: lit ? modelData.color : "#4a4a46"
+                    color: lit ? modelData.color : "#54544f"
                     border.width: 0.5
                     border.color: lit ? modelData.rim : "#40000000"
 
@@ -611,7 +611,7 @@ Window {
                 verticalAlignment: Text.AlignBottom
                 elide: Text.ElideLeft
                 text: win.shown.top
-                color: "#9c9a9a"
+                color: "#a6a4a4"
                 font.family: Theme.uiFont
                 font.pixelSize: win.programmer ? 20 : 21
                 fontSizeMode: Text.HorizontalFit
@@ -628,7 +628,7 @@ Window {
                 width: Math.max(11, chip.implicitWidth + 4)
                 height: 19
                 radius: 3
-                color: "#484747"
+                color: "#525151"
                 Text {
                     id: chip
                     anchors.centerIn: parent
@@ -645,7 +645,7 @@ Window {
                 x: 16
                 y: 127 + win.extra - height - 4
                 text: "Rad"
-                color: "#9c9a9a"
+                color: "#a6a4a4"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
@@ -701,7 +701,7 @@ Window {
                     Rectangle {
                         width: parent.width
                         height: 1
-                        color: "#3a3a39"
+                        color: "#424241"
                     }
                     Text {
                         width: parent.width
@@ -743,7 +743,7 @@ Window {
                 y: 132
                 width: parent.width - 20
                 height: 1
-                color: "#363535"
+                color: "#3e3d3d"
             }
             Loader {
                 y: 137
@@ -836,7 +836,7 @@ Window {
                 width: 260
                 height: 138
                 radius: 26
-                color: "#2f2e2d"
+                color: "#363433"
                 border.width: 0.5
                 border.color: "#33ffffff"
                 Text {
@@ -871,7 +871,7 @@ Window {
                         width: 112
                         height: 30
                         radius: 15
-                        color: answerArea.pressed ? "#5e5c5b" : "#4a4847"
+                        color: answerArea.pressed ? "#696766" : "#545250"
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.text
                         Text {

@@ -500,7 +500,7 @@ Item {
                         name: "check"
                         size: 12
                         weight: 2.6
-                        color: Look.dark ? "#1c1c1c" : "#ffffff"
+                        color: Look.dark ? "#1e1e1e" : "#ffffff"
                     }
                     MouseArea {
                         anchors.fill: parent

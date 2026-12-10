@@ -6,6 +6,9 @@ import Ambrosia
 // (macOS 26) through the accessibility API and its 2x pictures, in points
 // (docs/settings/FRAME.md), and the window colors it paints, light and
 // dark. Text, accent and window-control colors come from the theme.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -114,48 +117,48 @@ QtObject {
 
     // Colors, light and dark (the dark ones are as this Mac paints them,
     // tinted a little warm by its wallpaper).
-    readonly property color window: dark ? "#272724" : "#ffffff"
-    readonly property color sidebar: dark ? "#191916" : "#f8f8f8"
+    readonly property color window: dark ? "#2c2c28" : "#ffffff"
+    readonly property color sidebar: dark ? "#1a1a16" : "#f9f9f9"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through. Set by eye, as Files'.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.8 : 0.82)
     readonly property color sidebarRim: dark ? "#1affffff" : "#ffffff"
-    readonly property color search: dark ? "#2f2f2e" : "#e4e4e4"
-    readonly property color selectionInactive: dark ? "#464646" : "#dcdcdc"
+    readonly property color search: dark ? "#363634" : "#e7e7e7"
+    readonly property color selectionInactive: dark ? "#505050" : "#e0e0e0"
     // Under a sheet the sidebar's labels fade to this, its icons and search
     // to the second, and the selection is this gray (dark measured on the
     // Mac, light a guess).
     readonly property real sheetFade: 0.12
     readonly property real sheetFadeIcon: 0.2
-    readonly property color selectionUnderSheet: dark ? "#2d2d2b" : "#ebebeb"
-    readonly property color box: dark ? "#2d2d2b" : "#f7f7f7"
-    readonly property color hairline: dark ? "#373735" : "#ebebeb"
-    readonly property color capsule: dark ? "#1c1c1a" : "#f9f9f9"
+    readonly property color selectionUnderSheet: dark ? "#333331" : "#eeeeee"
+    readonly property color box: dark ? "#333331" : "#f8f8f8"
+    readonly property color hairline: dark ? "#3f3f3c" : "#eeeeee"
+    readonly property color capsule: dark ? "#1e1e1b" : "#fafafa"
     readonly property color capsuleRim: dark ? "#1fffffff" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#30302e" : "#ececec"
-    readonly property color lightInactive: dark ? "#4a4a46" : "#dcdcdc"
+    readonly property color capsuleDivider: dark ? "#373734" : "#efefef"
+    readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
-    // White over what's under it, in the dark: #3d3d3b on a box, #363734 on a sheet.
-    readonly property color face: dark ? "#13ffffff" : "#e4e4e4"
-    readonly property color facePressed: dark ? "#26ffffff" : "#d3d3d3"
+    // White over what's under it, in the dark: #464643 on a box, #3e3f3b on a sheet.
+    readonly property color face: dark ? "#18ffffff" : "#e7e7e7"
+    readonly property color facePressed: dark ? "#2cffffff" : "#d8d8d8"
     // A push button's corners, not a capsule's.
     readonly property int pushRadius: 7
-    readonly property color track: dark ? "#424240" : "#dfdfdf"
-    readonly property color switchOff: dark ? "#414140" : "#dddddd"
+    readonly property color track: dark ? "#4b4b49" : "#e3e3e3"
+    readonly property color switchOff: dark ? "#4a4a49" : "#e1e1e1"
     // On, under a sheet (the window drawn inactive): gray, not the accent;
     // dark measured through the sheet's dim, light a guess.
-    readonly property color switchInactive: dark ? "#4c4c4a" : "#c4c4c4"
-    readonly property color knob: dark ? "#e6e6e6" : "#ffffff"
-    readonly property color connected: dark ? "#68ce67" : Theme.color.palette.green // Wi-Fi's dot
-    readonly property color notConnected: dark ? "#eb534e" : Theme.color.palette.red // Network's
+    readonly property color switchInactive: dark ? "#565654" : "#cbcbcb"
+    readonly property color knob: dark ? "#e9e9e9" : "#ffffff"
+    readonly property color connected: dark ? "#6ad667" : Theme.color.palette.green // Wi-Fi's dot
+    readonly property color notConnected: dark ? "#f45754" : Theme.color.palette.red // Network's
     readonly property color connecting: Theme.color.palette.yellow
     // Displays: the band of displays across the top and the rule under it;
     // a scale tile's window.
-    readonly property color band: dark ? "#282828" : window
-    readonly property color bandRule: dark ? "#3e3e3e" : "#e0e0e0"
+    readonly property color band: dark ? "#2d2d2d" : window
+    readonly property color bandRule: dark ? "#474747" : "#e4e4e4"
     // Wallpaper: the rim round the chosen tile. Light measured on the Mac;
     // dark, not captured, is a guess.
-    readonly property color tileRing: dark ? "#55ffffff" : "#d9d9d9"
+    readonly property color tileRing: dark ? "#55ffffff" : "#dedede"
     readonly property int tileRadius: 6
     // A sheet: its fill, the dark line round it, the lighter rim inside
     // that, and the rule over its buttons. Dark measured on the Mac's
@@ -163,32 +166,32 @@ QtObject {
     // A sheet taller than the window allows (Wi-Fi's Advanced…) runs from
     // the toolbar's foot to this far above the window's, its page scrolling.
     readonly property int sheetBelow: 41
-    readonly property color sheet: dark ? "#262724" : "#ffffff"
-    readonly property color sheetOutline: dark ? "#030302" : "#33000000"
-    readonly property color sheetRim: dark ? "#515250" : "#ffffff"
-    readonly property color sheetRule: dark ? "#30302d" : "#e0e0e0"
+    readonly property color sheet: dark ? "#2b2c28" : "#ffffff"
+    readonly property color sheetOutline: dark ? "#020202" : "#33000000"
+    readonly property color sheetRim: dark ? "#5b5c5a" : "#ffffff"
+    readonly property color sheetRule: dark ? "#373733" : "#e4e4e4"
     readonly property color tileWindow: dark ? "#141414" : "#ffffff"
-    readonly property color helpFace: dark ? "#373734" : "#ececec"
-    readonly property color menu: dark ? "#262624" : "#f2f2f2"
-    readonly property color menuRim: dark ? "#4e4e4c" : "#d3d3d3"
-    readonly property color menuRule: dark ? "#3f3f3d" : "#dadada"
+    readonly property color helpFace: dark ? "#3f3f3b" : "#efefef"
+    readonly property color menu: dark ? "#2b2b28" : "#f4f4f4"
+    readonly property color menuRim: dark ? "#585856" : "#d8d8d8"
+    readonly property color menuRule: dark ? "#484845" : "#dfdfdf"
     // A table across the foot of a box (Sound's devices): its fill, the rule
     // under its header, a row chosen while the table hasn't the focus.
-    readonly property color tableFill: dark ? "#383836" : "#efefef"
-    readonly property color tableRule: dark ? "#41413f" : "#e5e5e5"
-    readonly property color tableChosen: dark ? "#61615f" : "#dfdfdf"
+    readonly property color tableFill: dark ? "#40403d" : "#f1f1f1"
+    readonly property color tableRule: dark ? "#4a4a48" : "#e8e8e8"
+    readonly property color tableChosen: dark ? "#6c6c6a" : "#e3e3e3"
 
     // The pane icons' colors: each a rounded square lit from above, as
     // System Settings' are (top, bottom).
     readonly property var tints: ({
-        blue: ["#62a6f8", "#3b86f7"],
-        green: ["#8ad98b", "#66c566"],
-        gray: ["#b0afb4", "#8f8e93"],
-        black: ["#333333", "#050505"],
-        cyan: ["#7dd3f4", "#57bde4"],
-        red: ["#ed716d", "#eb4c47"],
-        orange: ["#f9b05a", "#f7922a"],
-        pink: ["#ed6b80", "#eb445b"],
-        indigo: ["#877df7", "#6055ed"],
+        blue: ["#64b0fe", "#3292ff"],
+        green: ["#8fdf8f", "#69cd67"],
+        gray: ["#b9b8bd", "#9a999e"],
+        black: ["#3a3a3a", "#040404"],
+        cyan: ["#7fdaf8", "#53c6eb"],
+        red: ["#f57875", "#f44f4b"],
+        orange: ["#feb757", "#fd9a00"],
+        pink: ["#f5728b", "#f44564"],
+        indigo: ["#9187ff", "#695ef7"],
     })
 }

@@ -96,7 +96,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.badge !== undefined ? "badge" : row.modelData.glyph
                                 size: 19
-                                color: sidebar.window.looksActive ? (Look.dark ? "#b9b6b5" : "#6a6a6a") : Look.sidebarTextInactive
+                                color: sidebar.window.looksActive ? (Look.dark ? "#c1bebd" : "#757575") : Look.sidebarTextInactive
                             }
                             Text {
                                 visible: row.modelData.badge !== undefined
@@ -108,7 +108,7 @@ Item {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 7
                                 font.weight: 700
-                                color: sidebar.window.looksActive ? (Look.dark ? "#b9b6b5" : "#6a6a6a") : Look.sidebarTextInactive
+                                color: sidebar.window.looksActive ? (Look.dark ? "#c1bebd" : "#757575") : Look.sidebarTextInactive
                             }
                             Label {
                                 visible: !row.renaming

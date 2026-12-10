@@ -5,7 +5,7 @@ import Ambrosia
 // One round key (a pill when it is wider than tall, as the scientific
 // view's are). `kind` says which face it wears: a digit's dark gray, a
 // function's lighter gray (delete, AC, %), an operator's orange, a
-// scientific key's darker gray (#413f3f measured behind another window;
+// scientific key's darker gray (#4a4848 measured behind another window;
 // taken for the one in front too). With the window behind another, all
 // are gray, as a Mac's. A label may hold <sup>, <sub> and <i>. One that
 // can't be pressed now (a digit the base hasn't) is darker, its label gray.
@@ -28,14 +28,14 @@ Rectangle {
     property real textSize: 0
     signal pressed()
 
-    readonly property color face: kind === "operator" ? (lit ? Theme.color.palette.orange : "#4e4e4e")
-        : kind === "function" ? (lit ? "#5d5b5b" : "#4e4e4e") : kind === "science" ? "#413f3f" : "#474545"
+    readonly property color face: kind === "operator" ? (lit ? Theme.color.palette.orange : "#585858")
+        : kind === "function" ? (lit ? "#686666" : "#585858") : kind === "science" ? "#4a4848" : "#514f4f"
     readonly property bool down: usable && (area.pressed || flashed || held)
 
     width: 47
     height: 47
     radius: Math.min(width, height) / 2
-    color: !usable ? "#383737" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
+    color: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
     Behavior on color {
         ColorAnimation { duration: 80 }
     }
@@ -47,7 +47,7 @@ Rectangle {
         anchors.verticalCenterOffset: key.kind === "operator" && key.textSize === 0 ? -1.5 : 0
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
-        color: key.usable ? "white" : "#7d7c7c"
+        color: key.usable ? "white" : "#888787"
         font.family: Theme.uiFont
         font.pixelSize: key.textSize > 0 ? key.textSize : key.kind === "operator" ? 27 : key.kind === "science" ? 16 : key.label.length > 1 ? 17 : 21
         // (A word on an operator's key, RPN Mode's "enter", is set as the others' are.)

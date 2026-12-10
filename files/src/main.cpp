@@ -70,10 +70,10 @@ public:
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override
     {
         static const QHash<QString, QColor> tags = {
-            {QStringLiteral("red"), QColor(0xe6524c)},    {QStringLiteral("orange"), QColor(0xec9647)},
-            {QStringLiteral("yellow"), QColor(0xf0c43c)}, {QStringLiteral("green"), QColor(0x66c966)},
-            {QStringLiteral("blue"), QColor(0x4089f2)},   {QStringLiteral("purple"), QColor(0xc043dc)},
-            {QStringLiteral("gray"), QColor(0x98989d)},
+            {QStringLiteral("red"), QColor(0xef5651)},    {QStringLiteral("orange"), QColor(0xf39e41)},
+            {QStringLiteral("yellow"), QColor(0xf5ca1b)}, {QStringLiteral("green"), QColor(0x68d166)},
+            {QStringLiteral("blue"), QColor(0x3a94fa)},   {QStringLiteral("purple"), QColor(0xcb45e7)},
+            {QStringLiteral("gray"), QColor(0xa2a2a7)},
         };
         QFile file(QStringLiteral(":/qt/qml/Files/art/folder.svg"));
         file.open(QIODevice::ReadOnly);

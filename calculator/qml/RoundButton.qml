@@ -14,7 +14,7 @@ Rectangle {
     property bool onSidebar: false
     signal clicked()
 
-    readonly property color ink: lit ? "#dfdfdf" : "#757372"
+    readonly property color ink: lit ? "#e3e3e3" : "#807e7d"
     readonly property var strokes: ({
         sidebar: "M6 5.5h12a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 16V8A2.5 2.5 0 0 1 6 5.5ZM9.6 5.5v13M5.7 8.9h1.8M5.7 11.4h1.8",
         mode: "M8.7 3.6h6.6a2.2 2.2 0 0 1 2.2 2.2v12.4a2.2 2.2 0 0 1-2.2 2.2H8.7a2.2 2.2 0 0 1-2.2-2.2V5.8a2.2 2.2 0 0 1 2.2-2.2Z",
@@ -28,7 +28,7 @@ Rectangle {
     height: 36
     radius: 18
     color: area.pressed ? Qt.lighter(fill, 1.35) : fill
-    readonly property color fill: onSidebar ? (lit ? "#44413f" : "#3b3937") : (lit ? "#3d3c3b" : "#343332")
+    readonly property color fill: onSidebar ? (lit ? "#4e4a48" : "#43413f") : (lit ? "#464443" : "#3b3a39")
     Accessible.role: Accessible.Button
 
     Shape {

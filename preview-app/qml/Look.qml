@@ -6,6 +6,9 @@ import Ambrosia
 // a picture and a three-page PDF, each in a window behind the others, in
 // Dark: the grays there are an inactive window's). The light colors are
 // Files' and Settings', not measured: that Mac stays in Dark.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -52,25 +55,25 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#2a2828" : "#f6f6f6"
-    readonly property color sidebarFill: dark ? "#292624" : "#f0f0f0"
-    readonly property color ground: dark ? "#222120" : "#ebebeb"
-    readonly property color hairline: dark ? "#313130" : "#dadada"
+    readonly property color toolbarFill: dark ? "#302d2d" : "#f7f7f7"
+    readonly property color sidebarFill: dark ? "#2f2b28" : "#f2f2f2"
+    readonly property color ground: dark ? "#262423" : "#eeeeee"
+    readonly property color hairline: dark ? "#383837" : "#dfdfdf"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#3d3c3b" : "#ffffff"
+    readonly property color capsule: dark ? "#464443" : "#ffffff"
     readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#555453" : "#e2e2e2"
+    readonly property color capsuleDivider: dark ? "#605f5d" : "#e6e6e6"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
-    readonly property color glyph: dark ? "#dfdfdf" : "#4a4a4a"
-    readonly property color glyphInactive: dark ? "#6d6c6b" : "#b4b4b4"
-    readonly property color glyphOff: dark ? "#5a5958" : "#c6c6c6"
-    readonly property color title: dark ? "#e6e6e6" : "#262626"
-    readonly property color titleInactive: dark ? "#5f5f5d" : "#a8a8a8"
-    readonly property color subtitle: dark ? "#9a9a98" : "#7e7e7e"
-    readonly property color thumbLabelColor: dark ? "#767371" : "#8a8a8a"
-    readonly property color menu: dark ? "#2b2a29" : "#f4f4f4"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
+    readonly property color subtitle: dark ? "#a4a4a2" : "#898989"
+    readonly property color thumbLabelColor: dark ? "#827e7c" : "#959595"
+    readonly property color menu: dark ? "#31302e" : "#f5f5f5"
     readonly property color menuRim: dark ? "#3affffff" : "#22000000"
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
@@ -79,9 +82,9 @@ QtObject {
     readonly property color foundCurrent: "#b3ff9d0a"
 
     // The selected thumbnail's highlight: the accent in the window in
-    // front, a grayed share of it behind (#3b4963 measured, of blue).
+    // front, a grayed share of it behind (#425370 measured, of blue).
     function highlight(active) {
         const accent = Theme.accent.bg;
-        return active ? accent : Qt.rgba(accent.r * 0.25 + (dark ? 0.19 : 0.62), accent.g * 0.25 + (dark ? 0.155 : 0.6), accent.b * 0.25 + (dark ? 0.14 : 0.58), 1);
+        return active ? accent : Qt.rgba(accent.r * 0.25 + (dark ? 0.215 : 0.62), accent.g * 0.25 + (dark ? 0.195 : 0.6), accent.b * 0.25 + (dark ? 0.19 : 0.58), 1);
     }
 }

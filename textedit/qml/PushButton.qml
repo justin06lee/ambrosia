@@ -17,7 +17,7 @@ Rectangle {
     implicitHeight: small ? 20 : 24
     radius: small ? 5.5 : 7
     color: primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
-                   : (tap.pressed ? (Theme.dark ? "#26ffffff" : "#d3d3d3") : (Theme.dark ? "#13ffffff" : "#e4e4e4"))
+                   : (tap.pressed ? (Theme.dark ? "#2cffffff" : "#d8d8d8") : (Theme.dark ? "#18ffffff" : "#e7e7e7"))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text

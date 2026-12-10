@@ -19,11 +19,11 @@ Item {
     readonly property string folder: "file://" + Preferences.wallpaperFolder()
     readonly property var colors: [
         { color: "#000000", name: qsTr("Black") },
-        { color: "#6867aa", name: qsTr("Blue Violet") },
-        { color: "#51accc", name: qsTr("Cyan") },
-        { color: "#d1747b", name: qsTr("Dusty Rose") },
-        { color: "#4553ce", name: qsTr("Electric Blue") },
-        { color: "#f7dccc", name: qsTr("Gold") },
+        { color: "#7272b7", name: qsTr("Blue Violet") },
+        { color: "#4fb6d5", name: qsTr("Cyan") },
+        { color: "#db7d85", name: qsTr("Dusty Rose") },
+        { color: "#4a5dda", name: qsTr("Electric Blue") },
+        { color: "#fae0d1", name: qsTr("Gold") },
     ]
     readonly property string currentName: {
         if (isNectar)

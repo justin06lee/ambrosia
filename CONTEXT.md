@@ -1021,6 +1021,31 @@ package repo below), and they carry `shell/` and `session/` as they are.
 
 ## Gotchas
 
+- **A picture of the Mac's screen holds its display's values, not sRGB.**
+  `screencapture` writes what went to the display and tags the picture with
+  the display's profile ("LG ULTRAFINE" on this Mac): a mid gray reads up
+  to 11 of 255 darker than what the app asked for, a strong color less
+  pure (the text view's `#1e1e1e` reads `#1c1c1c`, system green `#30d158`
+  reads `#3ec95a`, sRGB red reads 246, 33, 27). Ours is drawn as sRGB on a
+  different display, so **a color read off a capture is converted before
+  it is written down**: `tools/tosrgb.py HEX…` on the Mac (ColorSync
+  through `sips`; `--back` for the other way), or a whole picture with
+  `sips -m "/System/Library/ColorSync/Profiles/sRGB Profile.icc" in.png
+  --out out.png`. Round 129 converted everything measured until then: the
+  apps' Look files and `files/qml/Finder.qml` (both arms: the light ones
+  that weren't measured are Files' and Settings', so they moved with
+  them), Calculator, the kit's panels, Files' tag colors, the measured
+  tokens (window lights, `controlColor`). A white laid over a ground at
+  some strength was measured as what the two show together, so its
+  strength changed too (a control's face in Dark 7.5% to 9.3%). **Not
+  converted, on purpose**: Apple's documented system colors (`#ff453a`,
+  `#ffd60a`, `#0a84ff`…: a Look file's color that equals one is nominal
+  already), palettes (TextEdit's crayons, the Colors panel), colors of file
+  formats, art, Terminal's profiles (stored values), and **the glass's
+  laws** (its arithmetic is on the display's values: `glass/MEASURE.md`).
+  A sign a value is still the display's: a system color near, not at, its
+  documented value with red no higher than 247.
+
 - **A QML Canvas reads pixels back in the screen's units and a frame
   late.** `getImageData(0, 0, w, h)` takes device pixels (the top-left
   quarter at 2×), and after `drawImage(anImageItem)` it returned the frame

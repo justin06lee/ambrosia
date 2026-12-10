@@ -201,7 +201,7 @@ Considered and passed over:
 > **Seen 2026-11-25:** this Mac has since moved to macOS 27.2.1, whose
 > Finder draws its sidebar flush again: the window's whole left side, top
 > to bottom, the lights inside it, a little lighter than the content
-> (`#292624` beside `#222120` in dark, behind another window). Files stays
+> (`#292624` beside `#222120` in dark, behind another window, as the display's own values: `#2f2b28` and `#262423` in sRGB). Files stays
 > with 26's floating panel, which is what was decided; whether to follow 27
 > is Justin's to say. The panel is real glass since that day (GAPS, round
 > 41).

@@ -29,7 +29,7 @@ Rectangle {
     implicitWidth: label.implicitWidth + 48
     height: small ? 20 : 24
     radius: small ? 5 : 6
-    color: dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.06)
+    color: dark ? Qt.rgba(1, 1, 1, 0.093) : Qt.rgba(0, 0, 0, 0.06)
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: text

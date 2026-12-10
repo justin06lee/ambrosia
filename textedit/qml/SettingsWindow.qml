@@ -29,7 +29,7 @@ Window {
     readonly property color ground: dark ? Qt.darker(colors.bg.window, 1.2) : colors.bg.window
     readonly property color boxFill: dark ? colors.bg.window : Qt.rgba(0, 0, 0, 0.03)
     readonly property color boxEdge: dark ? Qt.rgba(1, 1, 1, 0.065) : Qt.rgba(0, 0, 0, 0.08)
-    readonly property color face: dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color face: dark ? Qt.rgba(1, 1, 1, 0.093) : Qt.rgba(0, 0, 0, 0.06)
     property int tab: 0
 
     title: "Settings"
@@ -93,7 +93,7 @@ Window {
                 width: 6
                 height: 6
                 radius: 3
-                color: settings.active ? Theme.accent.fg : settings.dark ? "#dddddd" : "#ffffff"
+                color: settings.active ? Theme.accent.fg : settings.dark ? "#e1e1e1" : "#ffffff"
             }
         }
         Text {
@@ -122,7 +122,7 @@ Window {
         width: 47
         height: 22
         radius: 5
-        color: settings.dark ? "#191818" : "#ffffff"
+        color: settings.dark ? "#1a1919" : "#ffffff"
         border.width: input.activeFocus ? 2 : settings.dark ? 0 : 0.5
         border.color: input.activeFocus ? Theme.accent.bg : Qt.rgba(0, 0, 0, 0.15)
         TextInput {
@@ -163,7 +163,7 @@ Window {
         width: 274.5
         height: 22
         radius: 5
-        color: settings.dark ? "#191818" : "#ffffff"
+        color: settings.dark ? "#1a1919" : "#ffffff"
         border.width: typed.activeFocus ? 2 : settings.dark ? 0 : 0.5
         border.color: typed.activeFocus ? Theme.accent.bg : Qt.rgba(0, 0, 0, 0.15)
         TextInput {

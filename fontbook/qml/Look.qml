@@ -7,6 +7,9 @@ import Ambrosia
 // font file's preview, with the window behind others, in Dark: the grays
 // there are an inactive window's). The light colors are not measured: that
 // Mac stays in Dark.
+// The colors are sRGB: read off pictures of the Mac's screen, which hold
+// its display's own values, and taken from those (CONTEXT.md, "Colors
+// read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
 
@@ -74,56 +77,56 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int previewBar: 45
 
-    readonly property color toolbarFill: dark ? "#282827" : "#f6f6f6"
-    readonly property color sidebarFill: dark ? "#292624" : "#f0f0f0"
-    readonly property color sidebarRule: dark ? "#3d3b3a" : "#dcdcdc"
-    readonly property color ground: dark ? "#21201f" : "#ffffff"
-    readonly property color hairline: dark ? "#31302f" : "#e2e2e2"
-    readonly property color cardFill: dark ? "#292929" : "#f5f5f5"
-    readonly property color cardRim: dark ? "#3e3e3e" : "#e0e0e0"
-    readonly property color sampleFill: dark ? "#262423" : "#f7f7f7"
-    readonly property color sampleRim: dark ? "#403e3d" : "#e0e0e0"
-    readonly property color band: dark ? "#2b2a2a" : "#f4f5f5"
-    readonly property color headerRule: dark ? "#464443" : "#dcdcdc"
+    readonly property color toolbarFill: dark ? "#2d2d2c" : "#f7f7f7"
+    readonly property color sidebarFill: dark ? "#2f2b28" : "#f2f2f2"
+    readonly property color sidebarRule: dark ? "#464342" : "#e0e0e0"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color hairline: dark ? "#383735" : "#e6e6e6"
+    readonly property color cardFill: dark ? "#2e2e2e" : "#f6f6f6"
+    readonly property color cardRim: dark ? "#474747" : "#e4e4e4"
+    readonly property color sampleFill: dark ? "#2b2827" : "#f8f8f8"
+    readonly property color sampleRim: dark ? "#494745" : "#e4e4e4"
+    readonly property color band: dark ? "#313030" : "#f5f6f6"
+    readonly property color headerRule: dark ? "#504d4c" : "#e0e0e0"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#3c3b3a" : "#ffffff"
+    readonly property color capsule: dark ? "#454342" : "#ffffff"
     readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#555453" : "#e2e2e2"
-    readonly property color segmentChosen: dark ? "#504f4e" : "#e9e9e9"
+    readonly property color capsuleDivider: dark ? "#605f5d" : "#e6e6e6"
+    readonly property color segmentChosen: dark ? "#5a5958" : "#ececec"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
-    readonly property color track: dark ? "#4f4e4d" : "#dcdcdc"
-    readonly property color trackFilled: dark ? "#676766" : "#b4b4b4"
-    readonly property color trackFilledActive: dark ? "#a0a09f" : "#8a8a8a"
-    readonly property color knob: dark ? "#f7f7f7" : "#ffffff"
+    readonly property color track: dark ? "#595857" : "#e0e0e0"
+    readonly property color trackFilled: dark ? "#727271" : "#bcbcbc"
+    readonly property color trackFilledActive: dark ? "#aaaaa9" : "#959595"
+    readonly property color knob: dark ? "#f8f8f8" : "#ffffff"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
-    readonly property color glyph: dark ? "#dfdfdf" : "#4a4a4a"
-    readonly property color glyphInactive: dark ? "#6d6c6b" : "#b4b4b4"
-    readonly property color glyphOff: dark ? "#5a5958" : "#c6c6c6"
-    readonly property color title: dark ? "#e6e6e6" : "#262626"
-    readonly property color titleInactive: dark ? "#5f5f5d" : "#a8a8a8"
-    readonly property color subtitle: dark ? "#9a9a98" : "#7e7e7e"
+    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
+    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
+    readonly property color subtitle: dark ? "#a4a4a2" : "#898989"
     // What a view says: a name, what stands under it, a heading.
-    readonly property color text: dark ? "#dedede" : "#262626"
-    readonly property color textInactive: dark ? "#9f9f9e" : "#5a5a5a"
-    readonly property color note: dark ? "#979594" : "#7e7e7e"
-    readonly property color heading: dark ? "#767271" : "#8a8a8a"
-    readonly property color sidebarHeading: dark ? "#8a8685" : "#8a8a8a"
-    readonly property color sidebarHeadingInactive: dark ? "#5c5857" : "#b0b0b0"
-    readonly property color sidebarText: dark ? "#dfdfdf" : "#262626"
-    readonly property color sidebarTextInactive: dark ? "#706c6b" : "#9a9a9a"
-    readonly property color sidebarChosen: dark ? "#3f3b3a" : "#dedede"
-    readonly property color sidebarChosenInactive: dark ? "#373332" : "#e4e4e4"
-    readonly property color chosenInactive: dark ? "#3d3d3d" : "#dcdcdc"
-    readonly property color menu: dark ? "#2b2a29" : "#f4f4f4"
+    readonly property color text: dark ? "#e2e2e2" : "#2b2b2b"
+    readonly property color textInactive: dark ? "#a9a9a8" : "#656565"
+    readonly property color note: dark ? "#a19f9e" : "#898989"
+    readonly property color heading: dark ? "#827d7c" : "#959595"
+    readonly property color sidebarHeading: dark ? "#959190" : "#959595"
+    readonly property color sidebarHeadingInactive: dark ? "#676362" : "#b9b9b9"
+    readonly property color sidebarText: dark ? "#e3e3e3" : "#2b2b2b"
+    readonly property color sidebarTextInactive: dark ? "#7c7776" : "#a4a4a4"
+    readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"
+    readonly property color sidebarChosenInactive: dark ? "#3f3a39" : "#e7e7e7"
+    readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
+    readonly property color menu: dark ? "#31302e" : "#f5f5f5"
     readonly property color menuRim: dark ? "#3affffff" : "#22000000"
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
-    readonly property color previewBarFill: dark ? "#292827" : "#f6f6f6"
-    readonly property color previewGround: dark ? "#252322" : "#ececec"
-    readonly property color previewRule: dark ? "#3a3938" : "#d6d6d6"
-    readonly property color popUp: dark ? "#353332" : "#ffffff"
-    readonly property color popUpOff: dark ? "#2d2b2a" : "#f0f0f0"
+    readonly property color previewBarFill: dark ? "#2e2d2c" : "#f7f7f7"
+    readonly property color previewGround: dark ? "#2a2726" : "#efefef"
+    readonly property color previewRule: dark ? "#424140" : "#dbdbdb"
+    readonly property color popUp: dark ? "#3d3a39" : "#ffffff"
+    readonly property color popUpOff: dark ? "#33312f" : "#f2f2f2"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;

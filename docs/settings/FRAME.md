@@ -48,8 +48,10 @@ x, y, w, h) beside a 2x screenshot of each pane, on the Mac only.
 
 - Scroll area x 223 – 723. Groups ("boxes") are x 243, 460 wide (20 margin),
   radius about 10, filled a step off the window, 10 apart: in light the
-  window is white and the boxes #f7f7f7 with #ebebeb hairlines; in dark
-  #272724, #2d2d2b and #373735 (light measured 2026-10-28 in daytime Auto
+  window is white and the boxes #f8f8f8 with #eeeeee hairlines; in dark
+  #2c2c28, #333331 and #3f3f3c (colors here are sRGB: read off a capture,
+  which holds the display's own values, and converted with
+  `tools/tosrgb.py`; light measured 2026-10-28 in daytime Auto
   mode, `out/settings/mac/light/`).
 - Inside a box: 10 pt padding; rows separated by a hairline from x 253 to 693.
   Control rows pitch about 38.5 (label 13 pt, centred); navigation rows 42
@@ -63,8 +65,8 @@ x, y, w, h) beside a 2x screenshot of each pane, on the Mac only.
 - Controls sit right-aligned at x 693:
   - switch 36 × 16 (on = accent);
   - push button 24 tall, corners 7, its title 13 from each side (a sheet's Cancel
-    and OK one width); the face is white at 7.5% in dark, so #3d3d3b on a box and
-    #363734 on a sheet;
+    and OK one width); the face is white at 9.4% in dark, so #464643 on a box and
+    #3e3f3b on a sheet;
   - pop-up button 24 tall: the value then an up/down chevron capsule;
   - slider: thin track, 20 × 16 white capsule knob, optional tick marks below,
     speaker glyphs at the ends for volume;
@@ -76,9 +78,9 @@ x, y, w, h) beside a 2x screenshot of each pane, on the Mac only.
 - Pop-ups have no face: the value in plain text, then 12.5 on a 20 × 20 circle
   with the up/down chevrons, 3.5 from the right (remeasured 2026-10-30 on
   Sound's Alert sound and Wi-Fi's Other…; the first pass had 16 × 20, 4). Switch knob 20 × 12, 2 in; slider
-  track 6, knob 20 × 16. Faces: #e4e4e4 light, #3d3d3b dark. The window's
+  track 6, knob 20 × 16. Faces: #e7e7e7 light, #464643 dark. The window's
   corner radius is 26, the sidebar panel's 18. The sidebar selection is the
-  accent while the window is key, grey (#464646 dark) when it isn't.
+  accent while the window is key, grey (#505050 dark) when it isn't.
 
 ## Panes not built yet
 

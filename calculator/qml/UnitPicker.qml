@@ -100,7 +100,7 @@ Window {
                 width: parent.width
                 height: 444
                 radius: 14
-                color: "#2a2928"
+                color: "#302e2d"
                 border.width: 0.5
                 border.color: "#38ffffff"
             }
@@ -112,7 +112,7 @@ Window {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeWidth: -1
-                    fillColor: "#2a2928"
+                    fillColor: "#302e2d"
                     PathSvg { path: "M0 0 L28 0 Q24 0.4 21.5 3.6 L15.8 11.4 Q14 13.4 12.2 11.4 L6.5 3.6 Q4 0.4 0 0 Z" }
                 }
             }
@@ -125,7 +125,7 @@ Window {
             width: 310
             height: 24
             radius: 12
-            color: "#1d1c1b"
+            color: "#201e1d"
             border.width: 0.5
             border.color: "#30ffffff"
 
@@ -136,7 +136,7 @@ Window {
                 height: 13
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeColor: "#9d9c9b"
+                    strokeColor: "#a7a6a5"
                     strokeWidth: 1.4
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
@@ -151,7 +151,7 @@ Window {
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 color: "white"
-                selectionColor: "#7a4a1c"
+                selectionColor: "#885310"
                 selectedTextColor: "white"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -165,7 +165,7 @@ Window {
                     visible: search.text === ""
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Search all units"
-                    color: "#9d9c9b"
+                    color: "#a7a6a5"
                     font: search.font
                 }
             }
@@ -200,7 +200,7 @@ Window {
                     width: parent.width
                     height: 25
                     radius: 12.5
-                    color: "#4d4c4b"
+                    color: "#575655"
                 }
                 Text {
                     id: kindName
@@ -209,7 +209,7 @@ Window {
                     height: 25
                     verticalAlignment: Text.AlignVCenter
                     text: kind.modelData.name
-                    color: kind.shown ? "white" : "#ff9230"
+                    color: kind.shown ? "white" : "#ff9a10"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 700
@@ -230,7 +230,7 @@ Window {
             y: 91
             width: parent.width
             height: 1
-            color: "#3d3c3b"
+            color: "#464443"
         }
 
         // That kind's units, or the ones found.
@@ -258,7 +258,7 @@ Window {
                     width: parent.width - 16
                     height: 38
                     radius: 8
-                    color: "#3a3938"
+                    color: "#424140"
                 }
                 // The one in use: a tick before it.
                 Shape {
@@ -269,7 +269,7 @@ Window {
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeColor: "#ff9230"
+                        strokeColor: "#ff9a10"
                         strokeWidth: 1.8
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
@@ -283,7 +283,7 @@ Window {
                     y: 19 - baselineOffset
                     elide: Text.ElideRight
                     text: row.modelData.name
-                    color: row.inUse ? "#ff9230" : "white"
+                    color: row.inUse ? "#ff9a10" : "white"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 500
@@ -292,7 +292,7 @@ Window {
                     x: 34
                     y: 33 - baselineOffset
                     text: row.modelData.symbol
-                    color: row.inUse ? "#ff9230" : "#6f6e6d"
+                    color: row.inUse ? "#ff9a10" : "#7a7978"
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     font.weight: 500
@@ -303,7 +303,7 @@ Window {
                     y: parent.height - 0.5
                     width: parent.width - 34 - 17
                     height: 0.5
-                    color: "#474645"
+                    color: "#51504e"
                 }
                 MouseArea {
                     id: rowArea
@@ -317,7 +317,7 @@ Window {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 240
             text: "No Results"
-            color: "#9f9e9d"
+            color: "#a9a8a7"
             font.family: Theme.uiFont
             font.pixelSize: 17
             font.weight: 600
@@ -333,13 +333,13 @@ Window {
             Rectangle {
                 width: parent.width
                 height: 0.5
-                color: "#3d3c3b"
+                color: "#464443"
             }
             Text {
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
                 text: "European Central Bank"
-                color: "#8d8c8b"
+                color: "#989796"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 700
@@ -349,7 +349,7 @@ Window {
                 x: parent.width - 16 - width
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.updated(App.ratesAt, picker.now)
-                color: "#8d8c8b"
+                color: "#989796"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 renderType: Text.NativeRendering

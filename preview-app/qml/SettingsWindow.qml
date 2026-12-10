@@ -71,7 +71,7 @@ PreferencesWindow {
                 width: 58
                 height: 24
                 radius: 6
-                color: reset.pressed ? (settings.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.12)) : settings.dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.06)
+                color: reset.pressed ? (settings.dark ? Qt.rgba(1, 1, 1, 0.162) : Qt.rgba(0, 0, 0, 0.12)) : settings.dark ? Qt.rgba(1, 1, 1, 0.093) : Qt.rgba(0, 0, 0, 0.06)
                 opacity: Prefs.ground !== "" ? 1 : 0.5
                 Accessible.role: Accessible.Button
                 Accessible.name: "Reset"

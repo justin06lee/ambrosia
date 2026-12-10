@@ -38,20 +38,20 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Mac's colors with the warmth of what showed through taken out;
     // the light ones are ours.
-    readonly property color ground: dark ? "#262524" : "#ececec"
-    readonly property color side: dark ? "#2b2a29" : "#e3e3e3"
-    readonly property color box: dark ? "#2c2b2a" : "#f5f5f5"
-    readonly property color boxRim: dark ? "#333231" : "#dcdcdc"
-    readonly property color rule: dark ? "#454442" : "#d6d6d6"
-    readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#363433" : "#c8c8c8"
-    readonly property color knob: dark ? "#3c3b39" : "#ffffff"
-    readonly property color knobLow: dark ? "#343331" : "#f1f1f1"
-    readonly property color push: dark ? "#363533" : "#ffffff"
-    readonly property color pushOff: dark ? "#2e2d2b" : "#e9e9e9"
-    readonly property color thumb: dark ? "#5e5c5a" : "#b0b0b0"
+    readonly property color ground: dark ? "#2b2a28" : "#efefef"
+    readonly property color side: dark ? "#31302e" : "#e7e7e7"
+    readonly property color box: dark ? "#32312f" : "#f6f6f6"
+    readonly property color boxRim: dark ? "#3a3938" : "#e0e0e0"
+    readonly property color rule: dark ? "#4f4d4b" : "#dbdbdb"
+    readonly property color field: dark ? "#1a1a19" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3e3b3a" : "#cfcfcf"
+    readonly property color knob: dark ? "#454341" : "#ffffff"
+    readonly property color knobLow: dark ? "#3b3a38" : "#f3f3f3"
+    readonly property color push: dark ? "#3e3d3a" : "#ffffff"
+    readonly property color pushOff: dark ? "#343331" : "#ececec"
+    readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#a3a2a1" : "#6a6a6a"
+    readonly property color quiet: dark ? "#adacab" : "#757575"
 
     // What is kept from one time to the next, for every app.
     Settings {
@@ -581,7 +581,7 @@ Window {
                                     width: which.implicitWidth + 28
                                     height: 30
                                     radius: 15
-                                    color: "#e8e7e6"
+                                    color: "#ebeae9"
                                     opacity: leaf.prints ? 1 : 0.5
                                     Words {
                                         id: which
@@ -654,7 +654,7 @@ Window {
                         anchors.fill: parent
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            strokeColor: panel.dark ? "#a8a6a5" : "#4a4a4a"
+                            strokeColor: panel.dark ? "#b1afae" : "#545454"
                             strokeWidth: 1.5
                             fillColor: "transparent"
                             capStyle: ShapePath.RoundCap
@@ -725,7 +725,7 @@ Window {
                         width: 36
                         height: 16
                         radius: 8
-                        color: !panel.colored ? (panel.dark ? "#414140" : "#dddddd") : panel.active ? Theme.accent.bg : (panel.dark ? "#4c4c4a" : "#c4c4c4")
+                        color: !panel.colored ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
                         activeFocusOnTab: true
                         Accessible.role: Accessible.CheckBox
                         Accessible.name: "Print in Color"
@@ -738,7 +738,7 @@ Window {
                             width: 20
                             height: 12
                             radius: 6
-                            color: panel.dark ? "#e6e6e6" : "#ffffff"
+                            color: panel.dark ? "#e9e9e9" : "#ffffff"
                             Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         }
                         MouseArea { anchors.fill: parent; onClicked: panel.colored = !panel.colored }
@@ -831,7 +831,7 @@ Window {
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "PDF"
                 Words { x: (50 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF" }
-                Rectangle { x: 50; y: 4; width: 0.5; height: 16; color: panel.dark ? "#5a5856" : "#c8c8c8" }
+                Rectangle { x: 50; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
                     x: 53
                     y: 6

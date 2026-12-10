@@ -44,7 +44,7 @@ Rectangle {
         width: 350
         height: 135
         radius: 16
-        color: Theme.dark ? "#24201e" : "#f6f6f6"
+        color: Theme.dark ? "#292321" : "#f7f7f7"
         border.width: 0.5
         border.color: Theme.dark ? "#33ffffff" : "#26000000"
         layer.enabled: true
@@ -69,9 +69,9 @@ Rectangle {
             width: 310
             height: 47
             radius: 6
-            color: Theme.dark ? "#181717" : "#ffffff"
+            color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
-            border.color: Theme.dark ? "#2e2a29" : "#24000000"
+            border.color: Theme.dark ? "#35302e" : "#24000000"
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent

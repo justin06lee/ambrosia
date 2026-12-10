@@ -33,10 +33,10 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#2f2e2c" : "#f1f1f1"
-    readonly property color field: dark ? "#1a1919" : "#ffffff"
-    readonly property color fieldRim: dark ? "#373634" : "#c8c8c8"
-    readonly property color push: dark ? "#3f3e3c" : "#ffffff"
+    readonly property color ground: dark ? "#363432" : "#f3f3f3"
+    readonly property color field: dark ? "#1c1a1a" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3b" : "#cfcfcf"
+    readonly property color push: dark ? "#484744" : "#ffffff"
     readonly property color ink: colors.label.primary
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
