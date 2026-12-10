@@ -7,6 +7,9 @@
 # The wallpaper is black left of the middle and white right of it, so the
 # picture can be measured: tools/blur.py measure out.png row 5 X0 X1 for the
 # menu bar (thin), a row just inside the Dock's top for the Dock (regular).
+# GLASS_WALLPAPER=picture.png puts that picture there instead (to see the
+# lens a pane is: it shows on a picture with things in it, not on one edge).
+# GLASS_DARK=1 starts the shell in Dark.
 # Prints the card KWin drew with and the effects it loaded: ambrosia_glass
 # should be among them and blur should not.
 set -eu
@@ -27,10 +30,18 @@ cp "$build/libambrosiaglass.so" "$root/glass/qml/qmldir" "$N/qml/org/ambrosia/gl
 # The shell finds its wallpapers beside itself: the test picture under
 # both names. -L: the shell borrows files by symlink.
 cp -rL "$root/shell" "$N/shell"
-python3 "$root/tools/blur.py" picture "$N/wallpapers/nectar-day.png" $((w / 2)) "$w" "$h"
+if [ -n "${GLASS_WALLPAPER:-}" ]; then
+  cp "$GLASS_WALLPAPER" "$N/wallpapers/nectar-day.png"
+else
+  python3 "$root/tools/blur.py" picture "$N/wallpapers/nectar-day.png" $((w / 2)) "$w" "$h"
+fi
 cp "$N/wallpapers/nectar-day.png" "$N/wallpapers/nectar-night.png"
 printf '[Plugins]\nambrosia_glassEnabled=true\nblurEnabled=true\n' >"$N/config/kwinrc"
-printf '{ "welcome": false }\n' >"$N/config/ambrosia/settings.json"
+if [ -n "${GLASS_DARK:-}" ]; then
+  printf '{ "welcome": false, "appearance": "dark", "dark": true }\n' >"$N/config/ambrosia/settings.json"
+else
+  printf '{ "welcome": false }\n' >"$N/config/ambrosia/settings.json"
+fi
 
 export XDG_CONFIG_HOME="$N/config" XDG_SESSION_DESKTOP=ambrosia XDG_CONFIG_DIRS=/etc/xdg/ambrosia:/etc/xdg
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}

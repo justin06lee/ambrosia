@@ -140,7 +140,8 @@ private:
         int cornerRadiusLocation;
         int opacityLocation;
         int noiseLocation;
-        int rimLocation;
+        int lensLocation;
+        int lightLocation;
         int texelLocation;
     } m_onscreenPass;
 
