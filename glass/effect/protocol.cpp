@@ -137,7 +137,7 @@ void GlassProtocol::announce(bool up)
 {
     if (up && !m_global) {
         wl_display *display = *KWin::waylandServer()->display();
-        m_global = wl_global_create(display, &ambrosia_glass_manager_v1_interface, 2, nullptr, managerBind);
+        m_global = wl_global_create(display, &ambrosia_glass_manager_v1_interface, 3, nullptr, managerBind);
     } else if (!up && m_global) {
         // Clients are told it has gone now; it is taken down a while later,
         // once any of them still binding it has been answered.

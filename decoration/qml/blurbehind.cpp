@@ -73,6 +73,21 @@ void BlurBehind::setMaterial(const QString &material)
     update();
 }
 
+bool BlurBehind::whole() const
+{
+    return m_whole;
+}
+
+void BlurBehind::setWhole(bool whole)
+{
+    if (m_whole == whole) {
+        return;
+    }
+    m_whole = whole;
+    Q_EMIT wholeChanged();
+    update();
+}
+
 void BlurBehind::classBegin()
 {
 }
@@ -111,8 +126,8 @@ void BlurBehind::update()
     outline.addRoundedRect(rect, radius, radius);
     KWindowEffects::enableBlurBehind(m_window, true, QRegion(outline.toFillPolygon().toPolygon()));
     // For Ambrosia's glass effect, which draws the pane to its true corner:
-    // x, y, width, height, radius, material.
-    m_window->setProperty("ambrosia_glass_pane", QVariantList{rect.x(), rect.y(), rect.width(), rect.height(), radius, m_material});
+    // x, y, width, height, radius, material, whole.
+    m_window->setProperty("ambrosia_glass_pane", QVariantList{rect.x(), rect.y(), rect.width(), rect.height(), radius, m_material, m_whole});
 }
 
 }

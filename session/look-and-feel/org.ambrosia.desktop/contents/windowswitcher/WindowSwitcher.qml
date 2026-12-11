@@ -106,10 +106,16 @@ KWin.TabBoxSwitcher {
 
             // KWin blurs behind its own windows only where it is told to
             // (the shell's glass asks as a Wayland client; this can't).
-            AmbrosiaKWin.BlurBehind { item: strip; radius: strip.radius; material: "thick" }
+            AmbrosiaKWin.BlurBehind {
+                item: strip
+                radius: strip.radius
+                material: Theme.dark ? "regular_dark" : "regular"
+                whole: true
+            }
 
             SwitcherStrip {
                 id: strip
+                compositorWhole: true
 
                 function step(by) {
                     if (count > 0) tabBox.currentIndex = (tabBox.currentIndex + by + count) % count;

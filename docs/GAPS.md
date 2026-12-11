@@ -239,7 +239,21 @@ it is a copy.
    another app's blur gets regular's Light saturation whatever the
    appearance. An older effect still in a running KWin (tenet's, until
    the next login) is told what it knows and the shell lays the tints
-   over it as before.
+   over it as before. **Overhauled for true macOS 26/27 Liquid Glass
+   optics (2026-12-11):** `glass/effect/glass.cpp` now binds the unblurred
+   background (`sharpUnit`, `framebuffers[0]`) alongside the Kawase blur so
+   `onscreen.frag` blends crisp micro-AA refracted imagery and subtle grazing
+   dispersion into the curved meniscus lip before melting into the interior
+   blur; corners use continuous-curvature superellipse SDF + analytical
+   normals (`sdfGlass`, `outwardGlass`); the shader draws directional
+   top-left / bottom-right specular rim lighting and an inner meniscus depth
+   trough directly on native whole glass panes (and `Glass.qml` hides its
+   flat SVG ring when native glass is active); `noise` dropped from `0.02`
+   to `0.003`; protocol v3 adds `thin_dark` and `thick_dark` laws so
+   Control Center, menus, Spotlight and the menu bar also render as optical
+   glass rather than opaque flat tints; `BlurBehind` gains `whole: true` for
+   KWin-internal windows. Verified in Dark and Light on tenet's NVIDIA GPU
+   (`tools/glass-try.sh`).
 
 ### Every few minutes: windows and motion
 
@@ -321,6 +335,11 @@ it is a copy.
    and the strip reads it as it opens). Seen in the test VM
    (2026-12-11): Reminders' count on its icon in the strip, TextEdit's
    two windows forward over Reminders and Calculator, Q closing both.
+   Redesigned (2026-12-11) as a full-height Liquid Glass capsule pill
+   (`radius: implicitHeight / 2`, `regular` / `regular_dark` drawn whole
+   via `BlurBehind.whole: true`) with a tight nested specular-rimmed glass
+   squircle halo around the active app and semibold shadowed label, verified
+   on tenet's NVIDIA GPU in Dark and Light.
    Short of a Mac's: H while it's up does nothing (nothing in KWin's
    switcher reaches the effect that hides); a badge is as it was when
    the strip opened; ⌘Tab let go on the app already in front brings

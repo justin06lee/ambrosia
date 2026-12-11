@@ -339,14 +339,20 @@ Item {
         }
     }
 
-    // A module: a capsule of thin glass with a lit rim.
+    // A module: a capsule of liquid glass — native shader rim + refraction
+    // when Ambrosia's compositor effect is active, clean tint+border fallback otherwise.
     component Module: Rectangle {
         radius: Theme.radius.module
-        color: Theme.color.material.thin.tint
-        border.width: 1
+        color: modulePane.whole ? "transparent" : Theme.color.material.thin.tint
+        border.width: modulePane.whole ? 0 : 1
         border.color: Theme.color.glass.rim
 
-        GlassPane { anchors.fill: parent; material: "thin"; radius: parent.radius }
+        GlassPane {
+            id: modulePane
+            anchors.fill: parent
+            material: Theme.dark && whole ? "thin_dark" : "thin"
+            radius: parent.radius
+        }
     }
 
     // A round toggle: on is a solid circle, accent with a white glyph in light
