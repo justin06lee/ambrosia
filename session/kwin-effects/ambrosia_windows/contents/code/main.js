@@ -237,8 +237,38 @@ registerShortcut("Ambrosia Show Without Motion", "Bring the Next Windows Back at
     quietStart(300);
 });
 
+// An app chosen in ⌘Tab comes forward whole, as on a Mac: every window of it
+// that is out on this desktop, in the order they lay, the chosen one on
+// top. (KWin's switcher lists one window an app and brings only that one.)
+// Nothing here can raise a window without giving it the keyboard, so each
+// is brought forward in turn, as the Dock does it.
+function forward(front) {
+    const app = appOf(front);
+    const rest = effects.stackingOrder.filter(other => other != front && hides(other)
+        && appOf(other) == app && !other.minimized && other.onCurrentDesktop);
+    if (rest.length == 0) {
+        return;
+    }
+    busy = true;
+    for (const other of rest) {
+        effects.activeWindow = other;
+    }
+    effects.activeWindow = front;
+    busy = false;
+}
+
+// When the switcher last closed, and whether it was walking one app's
+// windows (⌘`: KWin's modes 2 and 3), which brings only the window chosen.
+let switched = 0;
+let withinApp = false;
+effects.tabBoxAdded.connect(mode => {
+    withinApp = mode >= 2;
+});
+
 // ⌘Tab brings its window forward the moment it closes.
 effects.tabBoxClosed.connect(() => {
+    switched = withinApp ? 0 : Date.now();
+    withinApp = false;
     forget();
     if (hidden.length > 0) {
         quietStart(150);
@@ -257,8 +287,13 @@ effects.windowActivated.connect(window => {
     forget();
     const app = appOf(window);
     const rest = hidden.filter(other => appOf(other) == app);
+    // Chosen in ⌘Tab a moment ago: its other windows come with it.
+    const chosen = Date.now() - switched < 200;
+    switched = 0;
     if (rest.length > 0) {
         bringBack(rest, window);
+    } else if (chosen) {
+        forward(window);
     }
 });
 

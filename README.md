@@ -265,7 +265,7 @@ session/       the Ambrosia session: start script, systemd units, KWin and KDE d
                what plays one of the sound theme's sounds by name (sound),
                the look-and-feel package with ⌘Tab's app switcher (a KWin switcher layout)
 decoration/    the KWin window frame every app gets: a KDecoration3 plugin built on the tokens;
-               qml/ is a small QML module for our QML inside KWin (the blur behind ⌘Tab, apps' names)
+               qml/ is a small QML module for our QML inside KWin (the blur behind ⌘Tab, apps' names and badges)
 input/         the session's input method (ambrosia-input, plain C on libwayland): KWin starts it, and the
                shell types into the app in front through it (the emoji picker's choice)
 glass/         glass (ambrosia-glass): protocol/ is how a surface names its panes of glass;
