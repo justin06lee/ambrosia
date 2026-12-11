@@ -126,7 +126,8 @@ KWin.TabBoxSwitcher {
                 progressOf: entry => saidBy(entry.windowId)?.progress ?? -1
                 icon: Kirigami.Icon {
                     anchors.fill: parent
-                    source: parent ? parent.entry.icon : ""
+                    // (A row on its way out has no entry any more.)
+                    source: parent && parent.entry ? parent.entry.icon : ""
                 }
                 function quitCurrent() {
                     // KWin's own close shuts the one window in its list.

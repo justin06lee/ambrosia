@@ -10,8 +10,9 @@ import org.kde.taskmanager as TaskManager
 Singleton {
     id: apps
 
-    // One row per app: the Dock's pinned apps in order, then the others
-    // that have windows. Rows for apps with windows are groups of them.
+    // One row per app: the Dock's pinned apps in order, then its recent
+    // ones, then any other that has windows. Rows for apps with windows
+    // are groups of them.
     readonly property TaskManager.TasksModel tasks: tasksModel
 
     // The focused app, for the menu bar; empty when no window has focus.
@@ -297,6 +298,136 @@ Singleton {
     function isPinned(id) {
         return Settings.dock.indexOf(id) >= 0;
     }
+
+    // The Dock's recent apps, as a Mac's "Show suggested and recent apps
+    // in Dock": apps not kept in the Dock that are open or were lately,
+    // after a line of their own. Three at most, unless more are open; an
+    // app newly opened takes the place of the one closed longest ago.
+    // Their ids, oldest first, kept across logins.
+    property var recentApps: []
+    property bool recentsRead: false
+    // The kept apps and the recent ones that are installed, as the Dock
+    // shows them (a row each, in this order, before any other open app).
+    readonly property var pinned: {
+        DesktopEntries.applications.values; // re-read once the entries are scanned
+        return Settings.dock.filter(id => DesktopEntries.byId(id));
+    }
+    readonly property var recents: {
+        DesktopEntries.applications.values;
+        return Settings.dockRecents ? recentApps.filter(id => !isPinned(id) && DesktopEntries.byId(id)) : [];
+    }
+    function isRecent(id) {
+        return recents.indexOf(id) >= 0;
+    }
+    // Out of the recent apps (Remove from Dock, or dragged off it).
+    function forget(id) {
+        keepRecents(recentApps.filter(recent => recent !== id));
+    }
+    function keepRecents(list) {
+        if (JSON.stringify(list) === JSON.stringify(recentApps))
+            return;
+        recentApps = list;
+        recentFile.setText(JSON.stringify(list));
+    }
+    // How many of the first rows are kept apps: the line before the recent
+    // ones stands after them (set by arrange()).
+    property int keptRows: 0
+    function rowId(row) {
+        return (get(tasksModel.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "");
+    }
+    // Puts the rows in the Dock's order: the kept apps, then the recent
+    // ones, then any other. The task model leaves an open app's row where
+    // it was when the app stopped being kept or became recent again, and
+    // the line between the two parts wants them apart. With recent apps
+    // off nothing is moved (an open app taken off the Dock stays in its
+    // place until it closes, as on a Mac).
+    function arrange() {
+        let at = 0;
+        const place = ids => {
+            for (const id of ids) {
+                let found = -1;
+                for (let row = at; row < tasksModel.count; row++) {
+                    if (rowId(row) === id) {
+                        found = row;
+                        break;
+                    }
+                }
+                if (found < 0)
+                    continue;
+                if (found !== at && (!Settings.dockRecents || !tasksModel.move(found, at)))
+                    return false;
+                at++;
+            }
+            return true;
+        };
+        const kept = place(pinned);
+        keptRows = at;
+        if (kept)
+            place(recents);
+    }
+    // Reads which apps are open: one not kept in the Dock joins the recent
+    // ones, and past three the ones closed longest ago leave.
+    function noteOpen() {
+        noteRecents();
+        arrange();
+    }
+    function noteRecents() {
+        if (!recentsRead || !Settings.dockRecents)
+            return;
+        const open = [];
+        for (let row = 0; row < tasksModel.count; row++) {
+            const index = tasksModel.makeModelIndex(row);
+            if (get(index, TaskManager.AbstractTasksModel.IsWindow) !== true && !(get(index, TaskManager.AbstractTasksModel.ChildCount) > 0))
+                continue;
+            // Only an app the task model knows by its desktop file: its
+            // windows then take the launcher's place.
+            const id = (get(index, TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "");
+            if (id && !isPinned(id) && DesktopEntries.byId(id) && !open.includes(id))
+                open.push(id);
+        }
+        const list = recentApps.filter(id => !isPinned(id));
+        for (const id of open) {
+            if (!list.includes(id))
+                list.push(id);
+        }
+        while (list.length > 3) {
+            const closed = list.findIndex(id => !open.includes(id));
+            if (closed < 0)
+                break;
+            list.splice(closed, 1);
+        }
+        keepRecents(list);
+    }
+    Timer {
+        id: noteSoon
+        interval: 400
+        onTriggered: apps.noteOpen()
+    }
+    Connections {
+        target: Settings
+        function onDockChanged() { noteSoon.restart(); }
+        function onDockRecentsChanged() { noteSoon.restart(); }
+    }
+    FileView {
+        id: recentFile
+        path: Quickshell.statePath("dock-recents.json")
+        printErrors: false
+        onLoaded: {
+            let saved = [];
+            try {
+                saved = JSON.parse(text()) ?? [];
+            } catch (error) {
+                saved = [];
+            }
+            apps.recentApps = Array.isArray(saved) ? saved.filter(id => typeof id === "string" && id !== "").slice(0, 12) : [];
+            apps.recentsRead = true;
+            noteSoon.restart();
+        }
+        onLoadFailed: {
+            apps.recentsRead = true;
+            noteSoon.restart();
+        }
+    }
     function pin(id) {
         if (!isPinned(id)) Settings.dock = Settings.dock.concat([id]);
     }
@@ -326,16 +457,27 @@ Singleton {
         filterByScreen: false
         filterByActivity: false
         // Re-read when the desktop files are (re)scanned.
-        launcherList: {
-            DesktopEntries.applications.values;
-            return Settings.dock.filter(id => DesktopEntries.byId(id)).map(id => `applications:${id}.desktop`);
-        }
+        // The kept apps, then the recent ones: a launcher each, which an
+        // open app's windows take the place of.
+        launcherList: apps.pinned.concat(apps.recents).map(id => `applications:${id}.desktop`)
 
         onActiveTaskChanged: apps.update()
-        onDataChanged: apps.update()
-        onRowsInserted: apps.update()
-        onRowsRemoved: apps.update()
-        onModelReset: apps.update()
+        onDataChanged: {
+            apps.update();
+            noteSoon.start();
+        }
+        onRowsInserted: {
+            apps.update();
+            noteSoon.restart();
+        }
+        onRowsRemoved: {
+            apps.update();
+            noteSoon.restart();
+        }
+        onModelReset: {
+            apps.update();
+            noteSoon.restart();
+        }
         onLayoutChanged: apps.update()
     }
 
