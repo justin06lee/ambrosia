@@ -110,7 +110,7 @@ test("a pane whose owner lays the tint over it shows the same, where nothing is 
   // KWin's own windows (the window strip, the outline) and a client at the
   // protocol's version 1 draw the tint themselves: under it the compositor
   // draws the law less the tint.
-  for (const name of ["regular", "regular_dark", "clear", "clear_dark"] as const) {
+  for (const name of ["regular", "regular_dark", "clear", "clear_dark", "thin", "thin_dark", "thick", "thick_dark"] as const) {
     for (const side of [60, 120]) {
       for (const v of [30, 128, 220]) expect(Math.abs(gray(name, v, side) - glassShows(name, [v, v, v], side, true)[0]), `${name} ${v}`).toBeLessThan(1.5);
     }

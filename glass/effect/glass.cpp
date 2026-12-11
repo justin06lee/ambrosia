@@ -44,6 +44,7 @@
 #include <QTimer>
 #include <QWindow>
 #include <cmath>
+#include <string_view>
 
 #include <KDecoration3/Decoration>
 
@@ -59,12 +60,13 @@ static const QString s_blur = QStringLiteral("blur");
 
 static const char s_ownPane[] = "ambrosia_glass_pane";
 
-/// The pane one of KWin's own windows names: x, y, width, height, radius
-/// and a material's name (decoration/qml's BlurBehind writes it).
+/// The pane one of KWin's own windows names: x, y, width, height, radius,
+/// material's name, and optionally whether it is drawn whole (decoration/qml's
+/// BlurBehind writes it).
 static std::optional<Pane> ownPane(const QWindow *window)
 {
     const QVariantList named = window->property(s_ownPane).toList();
-    if (named.size() != 6) {
+    if (named.size() != 6 && named.size() != 7) {
         return std::nullopt;
     }
     Pane pane;
@@ -81,6 +83,7 @@ static std::optional<Pane> ownPane(const QWindow *window)
             pane.material = i;
         }
     }
+    pane.whole = named.size() >= 7 ? named[6].toBool() : false;
     return pane;
 }
 
@@ -122,6 +125,10 @@ GlassEffect::GlassEffect()
         m_onscreenPass.toneLocation = m_onscreenPass.shader->uniformLocation("tone");
         m_onscreenPass.lightLocation = m_onscreenPass.shader->uniformLocation("light");
         m_onscreenPass.texelLocation = m_onscreenPass.shader->uniformLocation("texel");
+        m_onscreenPass.texUnitLocation = m_onscreenPass.shader->uniformLocation("texUnit");
+        m_onscreenPass.sharpUnitLocation = m_onscreenPass.shader->uniformLocation("sharpUnit");
+        m_onscreenPass.rimLocation = m_onscreenPass.shader->uniformLocation("rim");
+        m_onscreenPass.scaleLocation = m_onscreenPass.shader->uniformLocation("scale");
     }
 
     m_downsamplePass.shader = ShaderManager::instance()->generateShaderFromFile(ShaderTrait::MapTexture,
@@ -837,11 +844,14 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
             const float along = std::clamp((side - Tokens::toneSmall) / (Tokens::toneLarge - Tokens::toneSmall), 0.0f, 1.0f);
             tone = QVector3D(law.gain, law.kneeSmall + (law.kneeLarge - law.kneeSmall) * along, law.lift);
         }
+        const bool isBackdrop = std::string_view(material.name) == "backdrop";
         if (sheet.pane) {
             // The design's lens, in this view's pixels (the shader fits
-            // it to the pane's corner and size).
+            // it to the pane's corner and size). Backdrop is blur-only, no lens.
             const qreal scale = viewport.scale() * std::min(data.xScale(), data.yScale());
-            lens = QVector4D(Tokens::lens.bevel * scale, Tokens::lens.depth * scale, Tokens::lens.index, Tokens::lens.whole * scale);
+            if (!isBackdrop) {
+                lens = QVector4D(Tokens::lens.bevel * scale, Tokens::lens.depth * scale, Tokens::lens.index, Tokens::lens.whole * scale);
+            }
 
             const RectF outline = RectF{
                 w->pos().x() + sheet.box.x() * data.xScale() + data.xTranslation(),
@@ -868,6 +878,18 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
             corners = cornerRadius.scaled(viewport.scale()).rounded().toVector();
         }
 
+        const bool isDark = std::string_view(material.name).ends_with("_dark");
+        const float paneScale = float(viewport.scale() * std::min(data.xScale(), data.yScale()));
+        // Rim optical parameters for rounded liquid glass panes:
+        // x: directional specular rim strength, y: inner meniscus depth trough,
+        // z: dark appearance flag, w: grazing edge dispersion strength.
+        // Only drawn by the shader when the pane is native whole glass (so legacy
+        // v1/tinted clients drawing their own QML rim never double-draw) and never
+        // on blur-only backdrops.
+        const QVector4D rim = (sheet.pane && sheet.whole && !isBackdrop)
+            ? QVector4D(isDark ? 0.46f : 0.78f, isDark ? 0.11f : 0.05f, isDark ? 1.0f : 0.0f, 1.0f)
+            : QVector4D(0.0f, 0.0f, isDark ? 1.0f : 0.0f, 0.0f);
+
         m_onscreenPass.shader->setUniform(m_onscreenPass.mvpMatrixLocation, projectionMatrix);
         m_onscreenPass.shader->setUniform(m_onscreenPass.colorMatrixLocation, m_colorMatrices[sheet.material]);
         m_onscreenPass.shader->setUniform(m_onscreenPass.halfpixelLocation, halfpixel);
@@ -880,7 +902,14 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         m_onscreenPass.shader->setUniform(m_onscreenPass.toneLocation, tone);
         m_onscreenPass.shader->setUniform(m_onscreenPass.lightLocation, QVector3D(Tokens::light.x, Tokens::light.y, Tokens::light.strength));
         m_onscreenPass.shader->setUniform(m_onscreenPass.texelLocation, QVector2D(1.0 / scaledBackgroundRect.width(), 1.0 / scaledBackgroundRect.height()));
+        m_onscreenPass.shader->setUniform(m_onscreenPass.texUnitLocation, 0);
+        m_onscreenPass.shader->setUniform(m_onscreenPass.sharpUnitLocation, 1);
+        m_onscreenPass.shader->setUniform(m_onscreenPass.rimLocation, rim);
+        m_onscreenPass.shader->setUniform(m_onscreenPass.scaleLocation, paneScale);
 
+        glActiveTexture(GL_TEXTURE1);
+        renderInfo.framebuffers[0]->colorAttachment()->bind();
+        glActiveTexture(GL_TEXTURE0);
         read->colorAttachment()->bind();
 
         glEnable(GL_BLEND);

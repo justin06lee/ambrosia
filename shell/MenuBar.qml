@@ -442,9 +442,13 @@ PanelWindow {
         id: glass
         anchors.fill: parent
         visible: Settings.menuBarBackground
-        color: Theme.color.material.thin.tint
+        color: barPane.whole ? "transparent" : Theme.color.material.thin.tint
 
-        GlassPane { anchors.fill: parent; material: "thin" }
+        GlassPane {
+            id: barPane
+            anchors.fill: parent
+            material: Theme.dark && whole ? "thin_dark" : "thin"
+        }
 
         // The hairline under the bar.
         Rectangle {

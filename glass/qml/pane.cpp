@@ -21,11 +21,13 @@ namespace Ambrosia
 {
 
 // The protocol's materials, in its order.
-static const char *const s_materials[] = {"thin", "regular", "thick", "clear", "backdrop", "regular_dark", "clear_dark"};
-// How many of them a compositor at version 1 knows, and the version from
-// which it draws a material whole (the protocol's description).
+static const char *const s_materials[] = {"thin", "regular", "thick", "clear", "backdrop", "regular_dark", "clear_dark", "thin_dark", "thick_dark"};
+// How many of them each protocol version knows, and the version from which
+// the compositor draws a material whole (the protocol's description).
 static const int s_known1 = 6;
+static const int s_known2 = 7;
 static const uint32_t s_whole = 2;
+static const uint32_t s_maxVersion = 3;
 static const int s_regular = 1;
 
 // The compositor's ambrosia_glass_manager_v1, if it has one. Found on Qt's
@@ -66,7 +68,7 @@ private:
             .global = [](void *data, wl_registry *registry, uint32_t name, const char *interface, uint32_t version) {
                 auto self = static_cast<GlassConnection *>(data);
                 if (!self->m_manager && std::strcmp(interface, ambrosia_glass_manager_v1_interface.name) == 0) {
-                    self->m_version = std::min(version, s_whole);
+                    self->m_version = std::min(version, s_maxVersion);
                     self->m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(registry, name, &ambrosia_glass_manager_v1_interface, self->m_version));
                     self->m_name = name;
                     Q_EMIT self->managerChanged();
@@ -111,7 +113,7 @@ private:
         wl_registry_destroy(registry);
         wl_event_queue_destroy(queue);
         if (found[0] && !m_manager) {
-            m_version = std::min(found[1], s_whole);
+            m_version = std::min(found[1], s_maxVersion);
             m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(m_registry, found[0], &ambrosia_glass_manager_v1_interface, m_version));
             m_name = found[0];
         }
@@ -332,7 +334,8 @@ int GlassPane::materialNumber() const
     QByteArray name = m_material.toLatin1();
     // A compositor at version 1 takes a name it doesn't know for regular:
     // it is told the material's plain name instead.
-    const int known = whole() ? int(std::size(s_materials)) : s_known1;
+    const uint32_t ver = GlassConnection::self()->version();
+    const int known = ver >= 3 ? int(std::size(s_materials)) : ver >= 2 ? s_known2 : s_known1;
     for (int pass = 0; pass < 2; ++pass) {
         for (int i = 0; i < known; ++i) {
             if (name == s_materials[i]) {

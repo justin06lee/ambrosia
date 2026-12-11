@@ -20,8 +20,10 @@ class BlurBehind : public QObject, public QQmlParserStatus
     Q_INTERFACES(QQmlParserStatus)
     Q_PROPERTY(QQuickItem *item READ item WRITE setItem NOTIFY itemChanged)
     Q_PROPERTY(qreal radius READ radius WRITE setRadius NOTIFY radiusChanged)
-    // One of the design's materials by name: thin, regular, thick, clear.
+    // One of the design's materials by name: thin, regular, thick, clear (or *_dark).
     Q_PROPERTY(QString material READ material WRITE setMaterial NOTIFY materialChanged)
+    // True when Ambrosia's glass effect draws the material whole (no QML tint on top).
+    Q_PROPERTY(bool whole READ whole WRITE setWhole NOTIFY wholeChanged)
 
 public:
     explicit BlurBehind(QObject *parent = nullptr);
@@ -33,6 +35,8 @@ public:
     void setRadius(qreal radius);
     QString material() const;
     void setMaterial(const QString &material);
+    bool whole() const;
+    void setWhole(bool whole);
 
     void classBegin() override;
     void componentComplete() override;
@@ -41,6 +45,7 @@ Q_SIGNALS:
     void itemChanged();
     void radiusChanged();
     void materialChanged();
+    void wholeChanged();
 
 private:
     void update();
@@ -50,6 +55,7 @@ private:
     QPointer<QWindow> m_window;
     qreal m_radius = 0;
     QString m_material = QStringLiteral("regular");
+    bool m_whole = false;
     bool m_complete = false;
 };
 

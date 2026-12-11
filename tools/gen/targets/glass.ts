@@ -11,7 +11,7 @@ import { HEADER } from "./shared";
 /** The materials in the protocol's order: the design's, then the dark
  *  names of those the compositor draws by a law (the shell names such a one
  *  by its dark name where the session is dark; clear's from version 2). */
-export const GLASS_MATERIALS = ["thin", "regular", "thick", "clear", "backdrop", "regular_dark", "clear_dark"] as const;
+export const GLASS_MATERIALS = ["thin", "regular", "thick", "clear", "backdrop", "regular_dark", "clear_dark", "thin_dark", "thick_dark"] as const;
 
 /** A law: what is behind times `gain` less `knee` times its lightness,
  *  plus `lift`; the knee under a small pane and under a large one. */

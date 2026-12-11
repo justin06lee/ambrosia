@@ -24,6 +24,11 @@ Item {
     property QtObject shadow: null
     // A lit rim all the way round (the Dock's) instead of along the top.
     property bool ring: false
+    // True for KWin-internal windows (like ⌘Tab) whose BlurBehind tells
+    // Ambrosia's glass effect to draw the material whole without a Wayland GlassPane.
+    property bool compositorWhole: false
+
+    readonly property bool nativeGlass: (pane.whole || compositorWhole) && Theme.material[glass.material].whole
 
     readonly property int shadowRoom: 64
     readonly property real corner: Math.max(0, Math.min(radius, width / 2, height / 2))
@@ -104,23 +109,26 @@ Item {
         anchors.fill: parent
         radius: glass.corner
         color: glass.tint
-        visible: !(pane.whole && Theme.material[glass.material].whole)
+        visible: !glass.nativeGlass
     }
 
+    // Fallback rim when Ambrosia's native Liquid Glass compositor shader isn't
+    // drawing the directional specular bevel itself (qmlshot, web, stock blur).
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
+        visible: !glass.nativeGlass
 
-        // The rim: light caught along the top edge, or all the way round.
+        // Subtle ambient rim along the top edge (or faint all-around ring).
         ShapePath {
             strokeColor: "transparent"
-            fillColor: glass.rim
+            fillColor: Qt.alpha(glass.rim, glass.rim.a * (glass.ring ? 0.35 : 0.75))
             fillRule: ShapePath.OddEvenFill
             PathSvg { path: glass.ring ? glass.ringPath : glass.topPath }
         }
 
-        // The specular ring: brightest at the top left, gone through the
-        // middle, a little light again at the bottom right (CSS 135deg).
+        // Directional specular ring: gleaming top-left curve, tapering cleanly
+        // through the straight sides, counter-reflecting at the bottom-right.
         ShapePath {
             strokeColor: "transparent"
             fillRule: ShapePath.OddEvenFill
@@ -129,16 +137,16 @@ Item {
                 y1: glass.height / 2 - (glass.width + glass.height) / 4
                 x2: glass.width / 2 + (glass.width + glass.height) / 4
                 y2: glass.height / 2 + (glass.width + glass.height) / 4
-                GradientStop { position: 0; color: glass.rim }
-                GradientStop { position: 0.35; color: Qt.alpha(glass.rim, 0) }
-                GradientStop { position: 0.7; color: Qt.alpha(glass.rim, 0) }
-                GradientStop { position: 1; color: Qt.alpha(glass.rim, glass.rim.a * 0.45) }
+                GradientStop { position: 0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * 1.6)) }
+                GradientStop { position: 0.32; color: Qt.alpha(glass.rim, 0) }
+                GradientStop { position: 0.68; color: Qt.alpha(glass.rim, 0) }
+                GradientStop { position: 1; color: Qt.alpha(glass.rim, glass.rim.a * 0.95) }
             }
             PathSvg { path: glass.ringPath }
         }
     }
 
-    // The edge: a hairline between the glass and what's behind it.
+    // The edge: hairline separation only for non-compositor fallback.
     Rectangle {
         anchors.fill: parent
         anchors.margins: -0.5
@@ -146,5 +154,6 @@ Item {
         color: "transparent"
         border.width: 0.5
         border.color: Theme.color.glass.edge
+        visible: !glass.nativeGlass
     }
 }

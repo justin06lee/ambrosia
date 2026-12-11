@@ -116,7 +116,7 @@ export const size = {
    *  (`pad`), the strip's own margin, the row the chosen app's name gets,
    *  and how small icons may get when there are many. By eye from macOS 26,
    *  not measured yet. */
-  switcher: { icon: 104, pad: 10, margin: 14, label: 26, minimum: 40 },
+  switcher: { icon: 96, pad: 10, margin: 16, label: 24, minimum: 40 },
   /** Mission Control: the spaces bar while it shows names only (`bar`), a
    *  space's picture once it is opened (`space`, its height) and the room
    *  round it, the ring round the window the pointer is on, and the capsule
@@ -392,8 +392,12 @@ export const material = {
   // is set for the Dock's height. The tints are those laws as nearly as a
   // tint can say them. Thin and thick are ours (Apple has no such styles).
   thin: {
-    blur: 8, saturate: 1.6,
-    tint: { light: neutral(0.99, 0.38, 0.003), dark: neutral(0.22, 0.38) },
+    blur: 10, saturate: 1.65,
+    tint: { light: neutral(0.96, 0.42, 0.002), dark: neutral(0.28, 0.24, 0) },
+    law: {
+      light: { saturate: 1.65, gain: 0.56, lift: 0.39 },
+      dark: { saturate: 1.35, gain: 0.82, knee: [0.18, 0.3], lift: 0.08 },
+    },
   },
   regular: {
     blur: 13, saturate: 2.13,
@@ -404,11 +408,15 @@ export const material = {
     },
   },
   thick: {
-    blur: 20, saturate: 1.8,
-    tint: { light: neutral(0.99, 0.68, 0.003), dark: neutral(0.24, 0.64) },
+    blur: 16, saturate: 1.9,
+    tint: { light: neutral(0.96, 0.62, 0.002), dark: neutral(0.22, 0.44, 0) },
+    law: {
+      light: { saturate: 1.9, gain: 0.36, lift: 0.6 },
+      dark: { saturate: 1.35, gain: 0.84, knee: [0.34, 0.56], lift: 0.075 },
+    },
   },
   clear: {
-    blur: 15, saturate: 1.32,
+    blur: 12, saturate: 1.32,
     tint: { light: neutral(0.895, 0.32, 0), dark: neutral(0.456, 0.29, 0) },
     law: {
       light: { saturate: 1.32, gain: 0.672, lift: 0.281 },
@@ -417,15 +425,15 @@ export const material = {
   },
   /** Blur only, for surfaces whose content carries the glass (control center). */
   backdrop: {
-    blur: 10, saturate: 1,
+    blur: 12, saturate: 1,
     tint: { light: white(0), dark: white(0) },
   },
 } satisfies Record<string, Material>;
 
 export const glass = {
-  rim: { light: white(0.65), dark: white(0.16) },
-  edge: { light: neutral(0.18, 0.12, 0.006), dark: "oklch(0 0 0 / 0.5)" },
-  noise: 0.02,
+  rim: { light: white(0.72), dark: white(0.22) },
+  edge: { light: neutral(0.18, 0.12, 0.006), dark: "oklch(0 0 0 / 0.45)" },
+  noise: 0.003,
   /** Where a law's knee goes by the pane's size (regular in Dark): its
    *  first figure up to `small` pixels on the pane's smaller side, its
    *  second from `large`, as measured on a Mac. */
@@ -441,9 +449,10 @@ export const glass = {
    *  edge of a large pane, a third of that 8 in, nothing by 30. A pane
    *  whose half-height is `whole` or more has all of the depth, a smaller
    *  one a depth in proportion; however round its corners, as a Mac's. A
-   *  square-cornered one is a flat sheet. No color is split (a Mac's glass
-   *  splits none), and the bevel throws little light back (tools/gen/lens.ts). */
-  refraction: { bevel: 88, depth: 67, index: 1.5, whole: 43, specularAngle: -45, specular: 0.25 },
+   *  square-cornered one is a flat sheet. The shader blends crisp background
+   *  sampling and subtle dispersion inside the outer curved lip, plus
+   *  directional specular rim lighting and inner meniscus depth. */
+  refraction: { bevel: 88, depth: 67, index: 1.5, whole: 43, specularAngle: -45, specular: 0.18 },
 };
 
 /** [x, y, blur, spread, opacity of the mode's shadow ink] */

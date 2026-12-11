@@ -20,7 +20,7 @@
     the surface asks for by another protocol.
   </description>
 
-  <interface name="ambrosia_glass_manager_v1" version="2">
+  <interface name="ambrosia_glass_manager_v1" version="3">
     <description summary="makes glass objects for surfaces"/>
 
     <request name="destroy" type="destructor">
@@ -40,7 +40,7 @@
     </request>
   </interface>
 
-  <interface name="ambrosia_glass_v1" version="2">
+  <interface name="ambrosia_glass_v1" version="3">
     <description summary="the panes of glass in one surface">
       The list of panes is double-buffered state: clear and add_pane build
       the next list, and it replaces the current one when the surface is
@@ -59,6 +59,8 @@
       <entry name="backdrop" value="4" summary="a blur only, behind content that carries its own glass"/>
       <entry name="regular_dark" value="5" summary="regular, where the session is dark: its own saturation and tone"/>
       <entry name="clear_dark" value="6" since="2" summary="clear, where the session is dark: its own gain and lift"/>
+      <entry name="thin_dark" value="7" since="3" summary="thin, where the session is dark: its own law"/>
+      <entry name="thick_dark" value="8" since="3" summary="thick, where the session is dark: its own law"/>
     </enum>
 
     <request name="destroy" type="destructor">
