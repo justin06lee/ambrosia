@@ -33,6 +33,9 @@ Singleton {
     property alias dockAutohide: adapter.dockAutohide
     property alias dockBounce: adapter.dockBounce
     property alias dockIndicators: adapter.dockIndicators
+    // After the kept apps, a line and the apps open or used lately that
+    // aren't kept (Apps.recents), as a Mac's Dock shows them.
+    property alias dockRecents: adapter.dockRecents
     // The menu bar: "always", "fullscreen" (hidden only under a full-screen
     // window) or "never"; its glass or none; the status items not shown, by
     // owner; those of Focus, Sound and Now Playing shown even when idle; and
@@ -139,6 +142,7 @@ Singleton {
             property bool welcome: false
             // How many of migrate()'s steps this file has been through.
             property int migrated: 0
+            property bool dockRecents: true
         }
     }
 

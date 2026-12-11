@@ -709,7 +709,21 @@ package repo below), and they carry `shell/` and `session/` as they are.
    **Dock**: drag an app to reorder, a running app's tile in to keep it, a
    pin out (Remove) to drop it; magnification follows `dockMagnification`
    (it did already). Files in the first place stays there, as Finder does:
-   it isn't dragged or removed and nothing drops ahead of it. Checked
+   it isn't dragged or removed and nothing drops ahead of it. **Recent
+   apps** (round 143, 2026-12-11): `Apps.recents` (ids in the shell's
+   state file `dock-recents.json`; `Settings.dockRecents`) are launchers
+   after the kept ones in `launcherList`, so a closed one keeps a row;
+   the Dock's line stands before row `Apps.keptRows`. Plasma's task
+   model does NOT re-sort a running app's row when it stops being a
+   launcher or becomes one again: `Apps.arrange()` moves rows with
+   `tasksModel.move(row, to)` after every change (400 ms, `noteSoon`),
+   and only with the setting on. A row in the Dock is now a Grid (line +
+   `DockItem`): `appRepeater.itemAt(row)` is that Grid, with `appId` and
+   `anchored` as aliases; a `Grid` with `columns: 2` keeps the spacing
+   for an empty second column, hence one column where there is no line.
+   To try in the VM: `/var/tmp/setk.py key=json…`, `pin.py`, `unpin.py`
+   (as mina; they rewrite settings.json by rename) and the recents file
+   under `~/.local/state/quickshell/by-shell/*/`. Checked
    headless on tenet (a copy of the shell showing
    the center in a layer window, `scratch/shell/mkview.sh`: menus and the
    center never map on a headless KWin) and in the VM (the clock opens it;

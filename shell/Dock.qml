@@ -90,16 +90,23 @@ PanelWindow {
     // distance from there is what magnifies it, so that the Dock's growing
     // doesn't feed back into it. An icon past the apps is past the separator.
     readonly property int appCount: appRepeater.count
-    readonly property real restLength: (appCount + 2) * (icon + gap) + 1 + 2 * pad
+    // The apps that aren't kept come after a line of their own, as a Mac's
+    // recent apps do (Apps.recents, and whatever else is open): the row
+    // that line stands before, or -1 with none to show or the setting off.
+    readonly property int lineSlot: Settings.dockRecents && Apps.keptRows > 0 && Apps.keptRows < appCount
+        ? Apps.keptRows : -1
+    readonly property real restLength: (appCount + 2) * (icon + gap) + 1 + 2 * pad + (lineSlot >= 0 ? 1 + gap : 0)
     function restMiddle(slot) {
-        return (length - restLength) / 2 + pad + slot * (icon + gap) + icon / 2 + (slot >= appCount ? 1 + gap : 0);
+        return (length - restLength) / 2 + pad + slot * (icon + gap) + icon / 2
+            + (lineSlot >= 0 && slot >= lineSlot ? 1 + gap : 0) + (slot >= appCount ? 1 + gap : 0);
     }
 
     // An app dragged along the Dock, as on a Mac: the slot it came from,
     // the one it would land in (the others make room), and whether it's been
     // pulled out far enough to come off. Dropped in a new place it's kept
-    // there (a running app's tile becomes a pin); a pin pulled out is
-    // removed. The pins are saved in order in Settings.dock.
+    // there (a running or recent app's tile becomes a pin); a pin pulled
+    // out is removed, and so is a recent app that isn't open. The pins are
+    // saved in order in Settings.dock.
     property int dragFrom: -1
     property int dragTo: -1
     property bool dragOut: false
@@ -120,7 +127,8 @@ PanelWindow {
         const id = ids[from];
         if (!id) return;
         if (out) {
-            Apps.unpin(id);
+            if (Apps.isPinned(id)) Apps.unpin(id);
+            else Apps.forget(id);
             return;
         }
         if (to === from || to < 0) return;
@@ -188,10 +196,35 @@ PanelWindow {
                 id: appRepeater
                 model: Apps.tasks
 
-                DockItem {
-                    id: appItem
+                // A row: its icon and, before the first app that isn't
+                // kept, the line the recent apps come after.
+                Grid {
+                    id: cell
                     required property var model
                     required property int index
+                    readonly property alias appId: appItem.appId
+                    readonly property alias anchored: appItem.anchored
+
+                    // (A Grid of two columns keeps the gap for the second
+                    // even when it is empty.)
+                    columns: dock.vertical || !line.visible ? 1 : 2
+                    spacing: dock.gap
+                    horizontalItemAlignment: Grid.AlignHCenter
+                    verticalItemAlignment: Grid.AlignVCenter
+                    z: appItem.z
+
+                    Rectangle {
+                        id: line
+                        visible: cell.index === dock.lineSlot
+                        width: dock.vertical ? dock.icon - 4 : 1
+                        height: dock.vertical ? 1 : dock.icon - 4
+                        color: Theme.color.separator
+                    }
+
+                DockItem {
+                    id: appItem
+                    readonly property var model: cell.model
+                    readonly property int index: cell.index
                     readonly property var entry: Apps.entryFor(model.AppId, model.AppName)
                     readonly property string iconName: entry?.icon ?? ""
                     readonly property string appId: entry?.id ?? (model.AppId ?? "").replace(/\.desktop$/, "")
@@ -202,7 +235,7 @@ PanelWindow {
 
                     slot: index
                     draggable: !anchored
-                    removable: !anchored && Apps.isPinned(appId)
+                    removable: !anchored && (Apps.isPinned(appId) || (Apps.isRecent(appId) && !running))
                     onDragMoved: (along, across) => {
                         const first = appRepeater.itemAt(0)?.anchored ? 1 : 0;
                         dock.dragFrom = index;
@@ -232,6 +265,10 @@ PanelWindow {
                                 text: "Keep in Dock", checked: Apps.isPinned(id),
                                 action: () => Apps.isPinned(id) ? Apps.unpin(id) : Apps.pin(id),
                             });
+                            // A recent app that isn't open is there by the
+                            // Dock's own doing, and can be sent away.
+                            if (!appItem.running && !Apps.isPinned(id) && Apps.isRecent(id))
+                                items.push({ text: "Remove from Dock", action: () => Apps.forget(id) });
                         }
                         if (appItem.running) {
                             items.push({ separator: true });
@@ -256,8 +293,15 @@ PanelWindow {
                     }
                     onXChanged: publishSoon.restart()
                     onYChanged: publishSoon.restart()
+                    // (Its own place is within its row: the row is what moves.)
+                    Connections {
+                        target: cell
+                        function onXChanged() { publishSoon.restart(); }
+                        function onYChanged() { publishSoon.restart(); }
+                    }
                     onRunningChanged: publishSoon.restart()
                     Component.onCompleted: publishSoon.restart()
+                }
                 }
             }
 

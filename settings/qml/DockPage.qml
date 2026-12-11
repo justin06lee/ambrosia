@@ -108,6 +108,13 @@ Page {
                 onToggled: Preferences.dockIndicators = !Preferences.dockIndicators
             }
         }
+        FormRow {
+            label: qsTr("Show suggested and recent apps in Dock")
+            Switch {
+                checked: Preferences.all.dockRecents ?? true
+                onToggled: Preferences.set("dockRecents", !checked)
+            }
+        }
     }
     Box {
         FormRow {
