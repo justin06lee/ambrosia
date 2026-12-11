@@ -9,8 +9,10 @@ import Ambrosia
 // on a Mac. KWin's own switcher does the keys (hold, Tab on, let go to
 // switch) and gives the list; the session's kwinrc has it show one window an
 // app and names this layout (KWin looks for it in the look-and-feel package
-// first). While it is up: ← and → move, Q closes the chosen app's window,
-// the pointer chooses what it moves over, a click switches.
+// first). While it is up: ← and → move, Q quits the chosen app (every window
+// of it is asked to close), the pointer chooses what it moves over, a click
+// switches. An app's icon wears what the Dock's does: its count on a red
+// badge and how far along something is.
 KWin.TabBoxSwitcher {
     id: tabBox
 
@@ -49,6 +51,26 @@ KWin.TabBoxSwitcher {
         return Theme.tileIcons.includes(tabBox.ask("icon", file) || file);
     }
 
+    // What apps say of themselves just now, by desktop file's name (the
+    // shell hears them and keeps it; our module reads that). {} from a
+    // module without it.
+    function badges() {
+        const apps = AmbrosiaKWin.Apps;
+        return apps && typeof apps.badges === "function" ? apps.badges() : {};
+    }
+
+    // Every window of the app a row stands for: a Mac's Q quits the app.
+    // KWin's list has one window an app; the rest are told by their class,
+    // as hiding an app tells them (the session's ambrosia_windows effect).
+    function quit(windows, windowId) {
+        const window = windowOf(windows, windowId);
+        if (!window) return false;
+        const app = window.resourceClass;
+        windows.filter(other => other.resourceClass === app && !other.deleted && (other.normalWindow || other.dialog))
+            .forEach(other => other.closeWindow());
+        return true;
+    }
+
     Instantiator {
         active: tabBox.visible
 
@@ -59,7 +81,15 @@ KWin.TabBoxSwitcher {
             // made: the list says nothing when it changes, and a binding
             // that read it would be warned about each time.)
             property var windows: []
-            Component.onCompleted: windows = KWin.Workspace.windows
+            // What the apps say of themselves as this opens.
+            property var said: ({})
+            Component.onCompleted: {
+                windows = KWin.Workspace.windows;
+                said = tabBox.badges();
+            }
+            function saidBy(windowId) {
+                return said[tabBox.windowOf(windows, windowId)?.desktopFileName ?? ""];
+            }
 
             visible: true
             flags: Qt.ToolTip | Qt.FramelessWindowHint
@@ -92,9 +122,15 @@ KWin.TabBoxSwitcher {
                 maxWidth: tabBox.screenGeometry.width * 0.9
                 nameOf: entry => tabBox.appName(windows, entry.windowId, entry.caption)
                 tiledOf: entry => tabBox.tiled(windows, entry.windowId)
+                badgeOf: entry => saidBy(entry.windowId)?.count ?? 0
+                progressOf: entry => saidBy(entry.windowId)?.progress ?? -1
                 icon: Kirigami.Icon {
                     anchors.fill: parent
                     source: parent ? parent.entry.icon : ""
+                }
+                function quitCurrent() {
+                    // KWin's own close shuts the one window in its list.
+                    if (!tabBox.quit(windows, currentEntry?.windowId)) tabBox.model.close(tabBox.currentIndex);
                 }
                 onPointed: index => tabBox.currentIndex = index
                 onChosen: index => tabBox.model.activate(index)
@@ -102,7 +138,7 @@ KWin.TabBoxSwitcher {
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Left) step(-1);
                     else if (event.key === Qt.Key_Right) step(1);
-                    else if (event.key === Qt.Key_Q) tabBox.model.close(tabBox.currentIndex);
+                    else if (event.key === Qt.Key_Q) strip.quitCurrent();
                 }
             }
 

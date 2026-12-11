@@ -20,6 +20,12 @@ Item {
     // Whether a row's icon is drawn on a tile of its own (ours are); one
     // that isn't is set on a plain tile.
     property var tiledOf: entry => true
+    // What a row's app says of itself: its count (0: none) and how far
+    // along something is (0 to 1; under 0: nothing), as the Dock shows them.
+    property var badgeOf: entry => 0
+    property var progressOf: entry => -1
+    // The chosen row, as its delegate has it (null with no rows).
+    property var currentEntry: null
     signal chosen(int index)
     signal pointed(int index)
 
@@ -59,6 +65,8 @@ Item {
                 required property int index
                 required property var model
                 readonly property bool current: index === strip.currentIndex
+                onCurrentChanged: if (current) strip.currentEntry = app.model
+                Component.onCompleted: if (current) strip.currentEntry = app.model
 
                 width: strip.cell
                 height: strip.cell + Theme.size.switcher.label
@@ -84,6 +92,20 @@ Item {
                         readonly property var entry: app.model
                         anchors.fill: parent
                         sourceComponent: strip.icon
+                    }
+                }
+
+                Item {
+                    x: strip.pad
+                    y: strip.pad
+
+                    IconProgress {
+                        progress: strip.progressOf(app.model)
+                        icon: strip.iconSize
+                    }
+                    Badge {
+                        count: strip.badgeOf(app.model)
+                        icon: strip.iconSize
                     }
                 }
 

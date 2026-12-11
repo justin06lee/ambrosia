@@ -5,7 +5,8 @@ import "../../../session/look-and-feel/org.ambrosia.desktop/contents/windowswitc
 // ⌘Tab's strip with a few apps, and with more than fit at full size, over
 // something like a wallpaper. The icons are the theme's own, as files; in
 // KWin they come from each window. One app's icon isn't ours (a plain disc
-// stands for it): it sits on a plain tile.
+// stands for it): it sits on a plain tile. Two wear a count and one a bar
+// for how far along it is.
 Rectangle {
     id: sheet
 
@@ -37,6 +38,9 @@ Rectangle {
         model: ListModel {}
         Component.onCompleted: sheet.apps(apps).forEach(app => model.append(app))
         tiledOf: entry => entry.file !== ""
+        // What two of them say of themselves, as the Dock shows it too.
+        badgeOf: entry => entry.file === "kate" ? 3 : entry.file === "org.ambrosia.settings" ? 128 : 0
+        progressOf: entry => entry.file === "gwenview" ? 0.4 : -1
         icon: Item {
             anchors.fill: parent
             readonly property string file: parent ? parent.entry.file : ""

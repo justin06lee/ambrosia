@@ -308,6 +308,29 @@ package repo below), and they carry `shell/` and `session/` as they are.
    same day (round 10) and work. In KWin's QML don't chain `?.` into a
    call (`a?.b?.(x)` threw "of null"): test for the function plainly, as
    `ask()` does.
+   **The whole app forward, Q, badges** (round 142, 2026-12-11): KWin's
+   switcher lists one window an app and activates only that one, so the
+   session's `ambrosia_windows` effect brings the rest (`forward`, on
+   `windowActivated` within 200 ms of `tabBoxClosed`; `tabBoxAdded`'s
+   mode 2 or 3 is ⌘` and gathers nothing). An effect has no raise:
+   `effects.activeWindow = w` in turn, the chosen one last, `busy` set
+   meanwhile. Q is `WindowSwitcher.quit` (every window of the chosen
+   one's `resourceClass` gets `closeWindow()`); the chosen row is
+   `SwitcherStrip.currentEntry`. Badges: KWin's QML has no D-Bus and its
+   switcher is made at the first ⌘Tab, so the shell (`Badges.keep`)
+   writes what shows to `$XDG_RUNTIME_DIR/ambrosia-badges.json` and
+   `Apps.badges()` in org.ambrosia.kwin reads it as the strip opens;
+   `shell/Badge.qml` and `IconProgress.qml` draw for the Dock and the
+   strip alike (symlinks in the switcher's folder). Nothing in the
+   switcher's QML reaches a scripted effect, which is why H there is
+   still nothing. **Trying an effect in the test VM**: mina now has
+   `~/.config/environment.d/kwin.conf` (`KWIN_EFFECTS_FORCE_ANIMATIONS=1`);
+   without it `isEffectLoaded ambrosia_windows` says false and nothing
+   of hide, Show Desktop or this can be seen there. `loadEffect` by hand
+   said false even for the unchanged effect: reboot the VM instead.
+   Holding ⌘Tab there: `vmui.sh kdown leftmeta sleep 0.3 key tab sleep 6
+   kup leftmeta` in the background and the picture taken meanwhile (the
+   keys let go when ui.py ends).
    **A right-click on the desktop opens a menu** (round 9, 2026-11-18;
    `shell/Wallpaper.qml`): New Folder (makes "untitled folder", or
    "untitled folder 2"…, in ~/Desktop and asks Files to show it, since

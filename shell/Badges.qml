@@ -28,9 +28,34 @@ Singleton {
         const said = entries[appId];
         return said !== undefined && said.progressVisible ? Math.max(0, Math.min(1, said.progress)) : -1;
     }
-    // A count as a badge writes it: past 9999 a Mac says no number.
-    function text(count) {
-        return count > 9999 ? "••••" : String(count);
+    // What shows now, kept in a file for whoever draws apps' icons outside
+    // the shell: ⌘Tab's strip is KWin's, and reads it as it opens (through
+    // org.ambrosia.kwin's Apps). { "org.ambrosia.reminders": { "count": 3,
+    // "progress": -1 } }, only the apps with something to show.
+    function shown() {
+        const now = {};
+        for (const id of Object.keys(entries)) {
+            const each = { count: count(id), progress: progress(id) };
+            if (each.count > 0 || each.progress >= 0)
+                now[id] = each;
+        }
+        return now;
+    }
+    property string kept: ""
+    function keep() {
+        const now = JSON.stringify(shown());
+        if (now === kept)
+            return;
+        kept = now;
+        file.setText(now);
+    }
+    onEntriesChanged: keep()
+    // A file left by a shell that ended badly says nothing of this one.
+    Component.onCompleted: keep()
+    FileView {
+        id: file
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/ambrosia-badges.json"
+        printErrors: false
     }
 
     // {"type":"signal","sender":":1.52","member":"Update","payload":{"type":"sa{sv}",

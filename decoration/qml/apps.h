@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariantMap>
 
 namespace Ambrosia
 {
@@ -22,6 +23,12 @@ public:
 
     // The name of its icon (the file's Icon=), or "".
     Q_INVOKABLE QString icon(const QString &desktopFile) const;
+
+    // What apps say of themselves just now, by desktop file's name: each a
+    // map with "count" (a Mac's red badge; 0 for none) and "progress" (0 to
+    // 1; under 0 for none). The shell hears them say it and keeps what
+    // shows in a file (shell/Badges.qml); this reads that file.
+    Q_INVOKABLE QVariantMap badges() const;
 };
 
 }

@@ -45,7 +45,7 @@ Everywhere:
 |---|---|---|
 | ⌘ + any key not below | the app's Ctrl shortcut: ⌘C ⌘V ⌘X ⌘Z ⇧⌘Z ⌘A ⌘S ⌘F ⌘N ⌘T ⌘W ⌘Q ⌘, … | Ctrl + the key |
 | ⌘Space | Search | Super+Space (the shell's shortcut) |
-| ⌘Tab, ⇧⌘Tab | switch apps, forward and back, on a strip of their icons; while it's up ` steps back, ← → move, Q closes the chosen app's window | Alt+Tab, Alt held until ⌘ is let go (KWin's switcher, our layout) |
+| ⌘Tab, ⇧⌘Tab | switch apps, forward and back, on a strip of their icons; while it's up ` steps back, ← → move, Q quits the chosen app (every window of it is asked to close) | Alt+Tab, Alt held until ⌘ is let go (KWin's switcher, our layout) |
 | ⌘` , ⇧⌘` | the app's next window, and the one before | Alt+` |
 | ⌘M | minimize the window | Super+PgDn (KWin's Minimize) |
 | ⌘H, ⌥⌘H | hide the app in front, every window of it at once and with no motion; hide every other app. They come back the same way when the app does (the Dock, ⌘Tab), or with the app menu's Show All | Super+Ctrl+Alt+H, Super+Ctrl+Alt+Shift+H (the session's KWin effect, `ambrosia_windows`, holds both) |
@@ -163,9 +163,11 @@ folder, ⌘↓ open, ⌘[ back, ⌘] forward): they go on as plain Ctrl.
   like Finder, has no Quit; the windows it has open when you log out are
   there again, tabs and all, when you log in.
 - **⌘Tab walks apps, one window each** (KWin's switcher set to one window
-  an app, drawn by the look-and-feel's `windowswitcher`): switching brings
-  that window forward, not all of the app's as a Mac does, and Q while it is
-  up closes that window rather than quitting the app. An app's name there
+  an app, drawn by the look-and-feel's `windowswitcher`): since round 142
+  switching brings every window of the app forward, the listed one on
+  top, as a Mac does (the session's windows effect brings the rest), and Q
+  while it is up closes every window of the app; H there does nothing
+  yet. An icon in the strip wears the app's badge. An app's name there
   is its desktop entry's, the Mac name where it has one (Terminal for
   Konsole; seen in the test VM, 2026-11-28).
   A hidden app is minimized windows to KWin: the Dock shows it no
