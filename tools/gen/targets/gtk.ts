@@ -7,7 +7,7 @@
 
 import * as t from "../../../design/tokens";
 import type { Mode } from "../../../design/tokens";
-import { toCss, type RGBA } from "../color";
+import { rgba, toCss, toHex, type RGBA } from "../color";
 import type { Resolved, ResolvedMode } from "../resolve";
 import { HEADER, fontStack, pt, svgPath, windowGlyphPolygons } from "./shared";
 import { checkGlyphs, controlVars, controls } from "./gtkcontrols";
@@ -108,14 +108,18 @@ export const titlebuttonGlyphs = (gtk: "gtk-3.0" | "gtk-4.0"): Record<string, st
   // the light: four times the size, so it stays sharp on a dense screen,
   // and with the opacity in the file.
   const px = four ? canvas * GTK4_GLYPH_SCALE : canvas;
-  const fill = four ? `fill="#000" fill-opacity="${t.windowGlyphs.opacity}"` : `fill="#000"`;
+  const glyphKey = (name: "close" | "minimize" | "maximize") => (name === "maximize" ? "zoom" : name);
   return {
     ...Object.fromEntries(
-      (["close", "minimize", "maximize"] as const).map((name) => [
-        `assets/${name}.svg`,
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${o} ${o} ${canvas} ${canvas}">` +
-          `<path d="${svgPath(glyphs[name === "maximize" ? "zoom" : name])}" ${fill}/></svg>\n`,
-      ]),
+      (["close", "minimize", "maximize"] as const).map((name) => {
+        const key = glyphKey(name);
+        const fill = `fill="${toHex(rgba(t.windowControlGlyphs[key].dark))}"`;
+        return [
+          `assets/${name}.svg`,
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${o} ${o} ${canvas} ${canvas}">` +
+            `<path d="${svgPath(glyphs[key])}" ${fill}/></svg>\n`,
+        ];
+      }),
     ),
     ...checkGlyphs(),
   };
@@ -156,13 +160,13 @@ ${buttons} {
 }
 ${spacing}
 ${buttons} image { opacity: 0; color: #000;${group ? ` -gtk-icon-size: ${d}px; min-width: ${d}px; min-height: ${d}px;` : ` margin: ${-(GTK3_ICON - d) / 2}px;`} }
-${buttons}.close { background-color: ${toCss(c.close)}; box-shadow: inset 0 0 0 0.5px ${toCss(c.closeRim)}; }
-${buttons}.minimize { background-color: ${toCss(c.minimize)}; box-shadow: inset 0 0 0 0.5px ${toCss(c.minimizeRim)}; }
-${buttons}.maximize { background-color: ${toCss(c.zoom)}; box-shadow: inset 0 0 0 0.5px ${toCss(c.zoomRim)}; }
+${buttons}.close { background-color: ${toCss(c.close)}; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.52), inset 0 -1px 0.5px rgba(255, 255, 255, 0.48), inset 0 0 0 0.5px ${toCss(c.closeRim)}; }
+${buttons}.minimize { background-color: ${toCss(c.minimize)}; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.52), inset 0 -1px 0.5px rgba(255, 255, 255, 0.48), inset 0 0 0 0.5px ${toCss(c.minimizeRim)}; }
+${buttons}.maximize { background-color: ${toCss(c.zoom)}; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.52), inset 0 -1px 0.5px rgba(255, 255, 255, 0.48), inset 0 0 0 0.5px ${toCss(c.zoomRim)}; }
 ${buttons}:backdrop, ${buttons}:disabled { background-color: ${toCss(c.inactive)}; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, ${rim}); }
-${each(glyphOn, ".close image")} { opacity: ${t.windowGlyphs.opacity}; -gtk-icon-source: url("assets/close.svg"); }
-${each(glyphOn, ".minimize image")} { opacity: ${t.windowGlyphs.opacity}; -gtk-icon-source: url("assets/minimize.svg"); }
-${each(glyphOn, ".maximize image")} { opacity: ${t.windowGlyphs.opacity}; -gtk-icon-source: url("assets/maximize.svg"); }
+${each(glyphOn, ".close image")} { opacity: 1; -gtk-icon-source: url("assets/close.svg"); }
+${each(glyphOn, ".minimize image")} { opacity: 1; -gtk-icon-source: url("assets/minimize.svg"); }
+${each(glyphOn, ".maximize image")} { opacity: 1; -gtk-icon-source: url("assets/maximize.svg"); }
 ${buttons}:backdrop:hover.close { background-color: ${toCss(c.close)}; }
 ${buttons}:backdrop:hover.minimize { background-color: ${toCss(c.minimize)}; }
 ${buttons}:backdrop:hover.maximize { background-color: ${toCss(c.zoom)}; }
@@ -187,7 +191,7 @@ function titlebuttons4(m: ResolvedMode, mode: Mode): string {
   const every = ["close", "minimize", "maximize"]
     .flatMap((cls) => ["", ":hover", ":active", ":checked", ":backdrop", ":focus-visible"].map((s) => `${B}.${cls}${s}`))
     .join(", ");
-  const light = (cls: string, fill: RGBA, edge: RGBA) => `${B}.${cls} > image { background-color: ${toCss(fill)}; box-shadow: inset 0 0 0 0.5px ${toCss(edge)}; }
+  const light = (cls: string, fill: RGBA, edge: RGBA) => `${B}.${cls} > image { background-color: ${toCss(fill)}; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.52), inset 0 -1px 0.5px rgba(255, 255, 255, 0.48), inset 0 0 0 0.5px ${toCss(edge)}; }
 windowcontrols:hover > button.${cls} > image { background-color: ${toCss(fill)}; background-image: url("assets/${cls}.svg"); }`;
   return `
 /* Window controls: traffic lights. */

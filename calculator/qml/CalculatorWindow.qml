@@ -526,9 +526,9 @@ Window {
 
             Repeater {
                 model: [
-                    { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, act: () => win.close() },
-                    { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, act: () => win.showMinimized() },
-                    { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: "", off: true, act: () => {} },
+                    { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
+                    { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
+                    { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: "", glyphColor: Theme.windowControls.zoomGlyph, off: true, act: () => {} },
                 ]
 
                 Rectangle {
@@ -542,13 +542,43 @@ Window {
                     border.width: 0.5
                     border.color: lit ? modelData.rim : "#40000000"
 
+                    // macOS 27.2.1 Liquid Glass 1 pt top/bottom specular meniscus arc.
+                    Rectangle {
+                        visible: light.lit
+                        anchors.fill: parent
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.64) }
+                            GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, 0.0) }
+                            GradientStop { position: 0.82; color: Qt.rgba(1, 1, 1, 0.0) }
+                            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.60) }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1.0
+                            radius: width / 2
+                            color: light.modelData.color
+                            // Subtle lower-half internal glass caustic bounce.
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: width / 2
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.0) }
+                                    GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.0) }
+                                    GradientStop { position: 0.90; color: Qt.rgba(1, 1, 1, 0.14) }
+                                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.08) }
+                                }
+                            }
+                        }
+                    }
+
                     Shape {
                         anchors.fill: parent
                         visible: overLights.hovered && !light.modelData.off
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeWidth: -1
-                            fillColor: Qt.rgba(0, 0, 0, Theme.windowGlyphs.opacity)
+                            fillColor: light.modelData.glyphColor
                             PathSvg { path: light.modelData.glyph }
                         }
                     }

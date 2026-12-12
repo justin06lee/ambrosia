@@ -314,22 +314,32 @@ export const accent = {
   highlight: 0.28,
 };
 
-/** Close, minimize and zoom: macOS 26's own, measured in both modes (Terminal,
- *  2026-10-28), which are the same, as sRGB. Inactive windows show them in
- *  `fill.primary` on the window. */
+/** Close, minimize and zoom: macOS 27.2.1's Liquid Glass jewel tones, measured
+ *  directly at 2x (close rgb(233,87,80), minimize rgb(248,182,52), zoom
+ *  rgb(53,181,45)). Inactive windows show them in `fill.primary` on the window. */
 export const windowControls: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.7 0.166 22.7)", dark: "oklch(0.7 0.166 22.7)" },
-  minimize: { light: "oklch(0.866 0.168 94.2)", dark: "oklch(0.866 0.168 94.2)" },
-  zoom: { light: "oklch(0.764 0.169 143.5)", dark: "oklch(0.764 0.169 143.5)" },
+  close: { light: "oklch(0.649 0.182 26.2)", dark: "oklch(0.649 0.182 26.2)" },
+  minimize: { light: "oklch(0.817 0.155 79.4)", dark: "oklch(0.817 0.155 79.4)" },
+  zoom: { light: "oklch(0.678 0.204 142.2)", dark: "oklch(0.678 0.204 142.2)" },
 };
 
-/** The half point just inside each lit light's edge: a deeper shade of its
- *  own colour, measured at 2x (System Settings light, Terminal dark). Inactive
- *  lights keep a ring of black. */
+/** The half point just inside each lit light's side edge: a slightly deeper
+ *  shade of its own jewel tone, measured at 2x on macOS 27.2.1 (while top and
+ *  bottom catch a bright Liquid Glass specular rim). Inactive lights keep a
+ *  ring of black. */
 export const windowControlRims: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.627 0.222 26.7)", dark: "oklch(0.603 0.224 27.4)" },
-  minimize: { light: "oklch(0.833 0.17 89.4)", dark: "oklch(0.809 0.165 88.5)" },
-  zoom: { light: "oklch(0.694 0.22 142.7)", dark: "oklch(0.669 0.221 142.5)" },
+  close: { light: "oklch(0.625 0.185 26.5)", dark: "oklch(0.625 0.185 26.5)" },
+  minimize: { light: "oklch(0.790 0.152 79.4)", dark: "oklch(0.790 0.152 79.4)" },
+  zoom: { light: "oklch(0.645 0.200 142.2)", dark: "oklch(0.645 0.200 142.2)" },
+};
+
+/** Hover glyph colors inside each lit light: deep jewel-tinted dark tones
+ *  measured directly at 2x on macOS 27.2.1 (crimson #8A0000, rust-amber
+ *  #AC2900, forest green #004700). */
+export const windowControlGlyphs: Record<"close" | "minimize" | "zoom", Pair<string>> = {
+  close: { light: "oklch(0.398 0.163 29.2)", dark: "oklch(0.398 0.163 29.2)" },
+  minimize: { light: "oklch(0.490 0.184 34.8)", dark: "oklch(0.490 0.184 34.8)" },
+  zoom: { light: "oklch(0.345 0.118 142.5)", dark: "oklch(0.345 0.118 142.5)" },
 };
 
 /** The glyphs all three lights show while the pointer is over them, fitted to

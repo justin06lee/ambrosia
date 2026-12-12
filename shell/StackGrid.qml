@@ -26,9 +26,10 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "thick"
-        radius: Theme.radius.panel
-        shadow: Theme.color.shadow.panel
+        material: "regular"
+        radius: 18
+        shadow: Theme.color.shadow.popover
+        ring: true
     }
 
     // Clicks between the icons stay here.

@@ -31,6 +31,9 @@ function mode(r: Resolved, name: Mode): string {
     .closeRim = ${argb(c.closeRim)},
     .minimizeRim = ${argb(c.minimizeRim)},
     .zoomRim = ${argb(c.zoomRim)},
+    .closeGlyph = ${argb(c.closeGlyph)},
+    .minimizeGlyph = ${argb(c.minimizeGlyph)},
+    .zoomGlyph = ${argb(c.zoomGlyph)},
     .rim = ${argb(m.glass.rim)},
     .edge = ${argb(m.glass.edge)},
     .shadow = ${shadow("window")},
@@ -62,6 +65,7 @@ struct Mode {
     unsigned window, title, titleInactive;
     unsigned close, minimize, zoom, inactive;
     unsigned closeRim, minimizeRim, zoomRim;
+    unsigned closeGlyph, minimizeGlyph, zoomGlyph;
     unsigned rim, edge;
     Shadow shadow, shadowInactive;
 };

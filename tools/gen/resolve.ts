@@ -25,8 +25,11 @@ export interface ResolvedMode extends Resolve<ModeColors> {
   material: Record<keyof typeof t.material, { blur: number; saturate: number; tint: RGBA }>;
   glass: { rim: RGBA; edge: RGBA };
   shadows: Record<string, { layers: ShadowLayer[]; color: RGBA }>;
-  /** Close, minimize, zoom, and all three on an inactive window. */
-  windowControls: Record<keyof typeof t.windowControls | `${keyof typeof t.windowControls}Rim` | "inactive", RGBA>;
+  /** Close, minimize, zoom, their rims and hover glyph inks, and all three on an inactive window. */
+  windowControls: Record<
+    keyof typeof t.windowControls | `${keyof typeof t.windowControls}Rim` | `${keyof typeof t.windowControls}Glyph` | "inactive",
+    RGBA
+  >;
 }
 
 export interface Resolved {
@@ -81,6 +84,9 @@ function resolveMode(mode: Mode): ResolvedMode {
       closeRim: rgba(t.windowControlRims.close[mode]),
       minimizeRim: rgba(t.windowControlRims.minimize[mode]),
       zoomRim: rgba(t.windowControlRims.zoom[mode]),
+      closeGlyph: rgba(t.windowControlGlyphs.close[mode]),
+      minimizeGlyph: rgba(t.windowControlGlyphs.minimize[mode]),
+      zoomGlyph: rgba(t.windowControlGlyphs.zoom[mode]),
       inactive: over(rgba(c.fill.primary), { ...rgba(c.bg.window), a: 1 }),
     },
   };
