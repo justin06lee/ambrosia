@@ -120,12 +120,15 @@ top left corner the glass is 3% lighter over white. The corners are of
 continuous curvature: a radius of 20 begins to turn 15 points from the
 corner's end, where a circle's would at 20.
 
+## Live Dock, ⌘Tab and key-window rim (2026-12-12)
+
+Captured live on macOS 27.2.1 over dark, gradient, horizontal-bar and rainbow-stripe test scenes:
+
+- **Blur:** The live Dock blurs at σ ≈ 2 pt and ⌘Tab at σ ≈ 4 pt (both far crisper than `NSGlassEffectView` `.clear`'s 10–20 pt). Refraction bends the blurred image smoothly with no unblurred ring and no chromatic dispersion; `clear` is set to `blur: 3.5`.
+- **Dark optical law (Dock & ⌘Tab):** Both follow the exact same law — `saturate: 1.50, gain: 0.84, knee: 0.20, lift: 0.05` (fits black `20→29`, white `244→171`, orange `250/167/60→215/127/13`, green `73/202/108→30/169/68`, purple `163/88/241→153/69/241`, and gold `217/176/105→178/134/60` to **0.53 / 255 RMS**).
+- **Active specular rim:** Symmetric top and bottom, following `out2.y²` (1.0 at top & bottom, 0.5 at all four 45° corners, 0 on vertical sides, with a subtle 0.5 pt dark outer cut-glass edge on vertical sides). Radial profile is a crisp 1 pt edge (`0.78 * exp(-d * 2.4)`) plus a 6 pt inner bevel tail (`0.22 * exp(-d * 0.42)`). In Dark mode it preserves color via saturation boost (`1 + 0.28 r`) plus low-luminance lift (`0.36 (1 - L)^1.5 r`), fitting black, white, orange, green, purple and gold edge pixels to **1.48 / 255 RMS**.
+- **Continuous corners & ⌘Tab geometry:** Continuous superellipse (`expn = 2.4`, turn-in `1.48 r`) matches ⌘Tab's measured 44 pt corners to 0.3 pt; ⌘Tab is 176 pt tall with 104 pt icons dead-centered vertically (`36 pt` top/bottom), 134 pt pitch, 22 pt side margins, and a tight frosted selection squircle (`rgba(255,255,255,0.26)` in Dark) hugging the visible icon art.
+
 ## Not measured
 
-The Dock, a menu, a banner and Control Center themselves (the Dock hides,
-and the others need the pointer): they may differ from `NSGlassEffectView`.
-The glass of a window in front (its rim may light up). Clear glass under a
-pane smaller than 40. Motion. AppKit's older materials within a window
-(`NSVisualEffectView`: menu, popover, HUD, sidebar...) are plain tints
-there (menu shows black as 34 and white as 102 in Dark) and say nothing of
-what a menu is on macOS 27.
+A menu, a banner and Control Center themselves (still on `NSGlassEffectView` `.regular` / `thin` / `thick`). Motion. AppKit's older materials within a window (`NSVisualEffectView`) are plain tints and say nothing of macOS 27's own glass.

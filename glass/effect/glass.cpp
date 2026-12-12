@@ -126,7 +126,6 @@ GlassEffect::GlassEffect()
         m_onscreenPass.lightLocation = m_onscreenPass.shader->uniformLocation("light");
         m_onscreenPass.texelLocation = m_onscreenPass.shader->uniformLocation("texel");
         m_onscreenPass.texUnitLocation = m_onscreenPass.shader->uniformLocation("texUnit");
-        m_onscreenPass.sharpUnitLocation = m_onscreenPass.shader->uniformLocation("sharpUnit");
         m_onscreenPass.rimLocation = m_onscreenPass.shader->uniformLocation("rim");
         m_onscreenPass.scaleLocation = m_onscreenPass.shader->uniformLocation("scale");
     }
@@ -879,15 +878,13 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         }
 
         const bool isDark = std::string_view(material.name).ends_with("_dark");
+        const bool isClear = std::string_view(material.name).starts_with("clear");
         const float paneScale = float(viewport.scale() * std::min(data.xScale(), data.yScale()));
-        // Rim optical parameters for rounded liquid glass panes:
-        // x: directional specular rim strength, y: inner meniscus depth trough,
-        // z: dark appearance flag, w: grazing edge dispersion strength.
-        // Only drawn by the shader when the pane is native whole glass (so legacy
-        // v1/tinted clients drawing their own QML rim never double-draw) and never
-        // on blur-only backdrops.
+        // Rim optical parameters measured on macOS 27.2.1 (Dock, ⌘Tab, NSGlassEffectView):
+        // x: specular rim strength (stronger on clear Dock/⌘Tab, gentler on regular cards),
+        // y: light-mode additive lift, z: dark appearance flag, w: side cut-glass edge darkening.
         const QVector4D rim = (sheet.pane && sheet.whole && !isBackdrop)
-            ? QVector4D(isDark ? 0.46f : 0.78f, isDark ? 0.11f : 0.05f, isDark ? 1.0f : 0.0f, 1.0f)
+            ? QVector4D(isClear ? 0.92f : 0.62f, isClear ? 0.42f : 0.16f, isDark ? 1.0f : 0.0f, 0.35f)
             : QVector4D(0.0f, 0.0f, isDark ? 1.0f : 0.0f, 0.0f);
 
         m_onscreenPass.shader->setUniform(m_onscreenPass.mvpMatrixLocation, projectionMatrix);
@@ -903,13 +900,9 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         m_onscreenPass.shader->setUniform(m_onscreenPass.lightLocation, QVector3D(Tokens::light.x, Tokens::light.y, Tokens::light.strength));
         m_onscreenPass.shader->setUniform(m_onscreenPass.texelLocation, QVector2D(1.0 / scaledBackgroundRect.width(), 1.0 / scaledBackgroundRect.height()));
         m_onscreenPass.shader->setUniform(m_onscreenPass.texUnitLocation, 0);
-        m_onscreenPass.shader->setUniform(m_onscreenPass.sharpUnitLocation, 1);
         m_onscreenPass.shader->setUniform(m_onscreenPass.rimLocation, rim);
         m_onscreenPass.shader->setUniform(m_onscreenPass.scaleLocation, paneScale);
 
-        glActiveTexture(GL_TEXTURE1);
-        renderInfo.framebuffers[0]->colorAttachment()->bind();
-        glActiveTexture(GL_TEXTURE0);
         read->colorAttachment()->bind();
 
         glEnable(GL_BLEND);
