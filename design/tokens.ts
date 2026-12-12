@@ -116,7 +116,7 @@ export const size = {
    *  (`pad`), the strip's own margin, the row the chosen app's name gets,
    *  and how small icons may get when there are many. By eye from macOS 26,
    *  not measured yet. */
-  switcher: { icon: 104, pad: 8, margin: 22, label: 24, minimum: 40 },
+  switcher: { icon: 104, pad: 8, margin: 28, label: 24, minimum: 40 },
   /** Mission Control: the spaces bar while it shows names only (`bar`), a
    *  space's picture once it is opened (`space`, its height) and the room
    *  round it, the ring round the window the pointer is on, and the capsule
@@ -416,7 +416,7 @@ export const material = {
     },
   },
   clear: {
-    blur: 3.5, saturate: 1.5,
+    blur: 4.5, saturate: 1.5,
     tint: { light: neutral(0.895, 0.32, 0), dark: neutral(0.28, 0.28, 0) },
     law: {
       light: { saturate: 1.38, gain: 0.672, lift: 0.281 },

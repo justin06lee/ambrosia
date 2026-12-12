@@ -844,12 +844,16 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
             tone = QVector3D(law.gain, law.kneeSmall + (law.kneeLarge - law.kneeSmall) * along, law.lift);
         }
         const bool isBackdrop = std::string_view(material.name) == "backdrop";
+        const bool isClear = std::string_view(material.name).starts_with("clear");
         if (sheet.pane) {
             // The design's lens, in this view's pixels (the shader fits
             // it to the pane's corner and size). Backdrop is blur-only, no lens.
+            // Live macOS 27.2.1 ⌘Tab & Dock (clear) use a shallower ~12-pt lip
+            // bevel (~0.30x of NSGlassEffectView's 43-pt bevel).
             const qreal scale = viewport.scale() * std::min(data.xScale(), data.yScale());
+            const qreal bevelScale = isClear ? 0.30 : 1.0;
             if (!isBackdrop) {
-                lens = QVector4D(Tokens::lens.bevel * scale, Tokens::lens.depth * scale, Tokens::lens.index, Tokens::lens.whole * scale);
+                lens = QVector4D(Tokens::lens.bevel * scale * bevelScale, Tokens::lens.depth * scale * bevelScale, Tokens::lens.index, Tokens::lens.whole * scale);
             }
 
             const RectF outline = RectF{
@@ -878,13 +882,12 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         }
 
         const bool isDark = std::string_view(material.name).ends_with("_dark");
-        const bool isClear = std::string_view(material.name).starts_with("clear");
         const float paneScale = float(viewport.scale() * std::min(data.xScale(), data.yScale()));
         // Rim optical parameters measured on macOS 27.2.1 (Dock, ⌘Tab, NSGlassEffectView):
         // x: specular rim strength (stronger on clear Dock/⌘Tab, gentler on regular cards),
         // y: light-mode additive lift, z: dark appearance flag, w: side cut-glass edge darkening.
         const QVector4D rim = (sheet.pane && sheet.whole && !isBackdrop)
-            ? QVector4D(isClear ? 0.92f : 0.62f, isClear ? 0.42f : 0.16f, isDark ? 1.0f : 0.0f, 0.35f)
+            ? QVector4D(isClear ? 0.80f : 0.62f, isClear ? 0.42f : 0.16f, isDark ? 1.0f : 0.0f, 0.35f)
             : QVector4D(0.0f, 0.0f, isDark ? 1.0f : 0.0f, 0.0f);
 
         m_onscreenPass.shader->setUniform(m_onscreenPass.mvpMatrixLocation, projectionMatrix);

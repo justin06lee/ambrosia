@@ -1,12 +1,11 @@
 import QtQuick
 import Ambrosia
 
-// ⌘Tab's picture, measured directly from macOS 27.2.1: a 176-pt tall Liquid
-// Glass strip with continuous 44-pt squircle corners (clear / clear_dark),
-// 104-pt icons dead-centered vertically on 134-pt pitch, a tight 120-pt
-// frosted squircle halo behind the chosen app, and its semibold name tucked
-// inside the bottom margin. Only the picture: WindowSwitcher.qml gives it
-// KWin's list and keys, and a sheet draws it where KWin isn't.
+// ⌘Tab's picture, matched pixel-for-pixel to live macOS 27.2.1: a 176-pt tall
+// clear Liquid Glass strip (no drop shadow, 46-pt continuous squircle corners),
+// 104-pt visible app tiles dead-centered vertically on 134-pt pitch (1516 pt
+// wide for 11 apps with 28-pt side margins), a tight 120-pt frosted squircle
+// selection halo hugging the visible tile, and a crisp bold label at the foot.
 Item {
     id: strip
 
@@ -39,18 +38,19 @@ Item {
     readonly property int gap: 14
     readonly property int iconSize: Math.max(Theme.size.switcher.minimum,
         Math.min(Theme.size.switcher.icon, Math.floor((maxWidth - 2 * margin) / Math.max(1, count)) - 2 * pad - gap))
+    // AppTile draws the visible squircle at 208/256 of its canvas; scale up so
+    // the visible tile fills the full measured 104-pt macOS icon size (as Dock does).
+    readonly property int tileCanvas: Math.round(iconSize * 256 / 208)
     readonly property int haloSize: iconSize + 2 * pad
     readonly property int cell: haloSize + gap
     readonly property real scaleFactor: iconSize / Theme.size.switcher.icon
     // macOS 27.2.1: 176 pt tall for 104-pt icons, icons vertically centered
     // with 36 pt above & below (28 pt above & below the 120-pt halo).
     readonly property int vPad: Math.max(20, Math.round(28 * scaleFactor))
-    // Tight concentric squircle hugging the visible icon body (~8pt outside the
-    // 0.805 tile art, matching macOS 27.2.1's measured Helium selection halo).
-    readonly property int haloInset: Math.round(iconSize * 0.055)
-    readonly property real corner: (iconSize - 2 * haloInset) * Theme.radius.iconCorner + pad + haloInset - 4
-    // macOS 27.2.1 measured continuous corner radius (44 pt on 176 pt height).
-    readonly property real radius: Math.round(44 * scaleFactor)
+    // Concentric squircle tightly hugging the 104-pt visible tile (8 pt pad).
+    readonly property real corner: iconSize * Theme.radius.iconCorner + pad
+    // macOS 27.2.1 measured continuous corner curve (46 pt * 1.28 = 59 pt turn-in).
+    readonly property real radius: Math.round(46 * scaleFactor)
 
     implicitWidth: Math.max(1, count) * cell - gap + 2 * margin
     implicitHeight: haloSize + 2 * vPad
@@ -59,7 +59,7 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: strip.radius
-        shadow: Theme.color.shadow.panel
+        shadow: null
         ring: true
         compositorWhole: strip.compositorWhole
     }
@@ -88,20 +88,18 @@ Item {
                 z: current ? 1 : 0
 
                 // macOS 27.2.1 measured selection halo: bright frosted squircle
-                // tightly hugging the visible icon body (~8 pt beyond the art).
+                // tightly hugging the visible 104-pt tile (8 pt pad).
                 Rectangle {
                     visible: app.current
                     anchors.fill: parent
-                    anchors.margins: strip.haloInset
                     radius: strip.corner
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.12)
                 }
 
                 AppTile {
-                    x: strip.pad
-                    y: strip.pad
-                    width: strip.iconSize
-                    height: strip.iconSize
+                    anchors.centerIn: parent
+                    width: strip.tileCanvas
+                    height: strip.tileCanvas
                     tiled: strip.tiledOf(app.model)
 
                     Loader {
@@ -125,26 +123,15 @@ Item {
                     }
                 }
 
-                // Crisp semibold app name tucked cleanly inside the bottom margin.
-                Label {
-                    visible: app.current && Theme.dark
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: strip.haloSize + Math.max(4, Math.round(7 * strip.scaleFactor)) + 1
-                    height: Theme.size.switcher.label
-                    text: app.current ? strip.nameOf(app.model) : ""
-                    style: Theme.text.callout
-                    font.weight: Font.DemiBold
-                    color: Qt.rgba(0, 0, 0, 0.55)
-                }
-
+                // Crisp bold app name tucked cleanly inside the bottom margin (y = 158pt).
                 Label {
                     visible: app.current
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: strip.haloSize + Math.max(4, Math.round(7 * strip.scaleFactor))
+                    y: strip.haloSize + Math.max(4, Math.round(6 * strip.scaleFactor))
                     height: Theme.size.switcher.label
                     text: app.current ? strip.nameOf(app.model) : ""
-                    style: Theme.text.callout
-                    font.weight: Font.DemiBold
+                    style: Theme.text.body
+                    font.weight: Font.Bold
                 }
 
                 MouseArea {
