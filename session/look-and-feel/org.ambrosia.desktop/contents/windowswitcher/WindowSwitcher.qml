@@ -109,7 +109,7 @@ KWin.TabBoxSwitcher {
             AmbrosiaKWin.BlurBehind {
                 item: strip
                 radius: strip.radius
-                material: Theme.dark ? "regular_dark" : "regular"
+                material: Theme.dark ? "clear_dark" : "clear"
                 whole: true
             }
 

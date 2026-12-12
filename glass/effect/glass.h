@@ -148,7 +148,6 @@ private:
         int lightLocation;
         int texelLocation;
         int texUnitLocation;
-        int sharpUnitLocation;
         int rimLocation;
         int scaleLocation;
     } m_onscreenPass;
