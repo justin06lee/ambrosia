@@ -1,13 +1,13 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Ambrosia
 import Settings
 import org.ambrosia.glass
 
-// The floating sidebar (macOS 26's System Settings): an inset, rounded
-// glass panel holding the traffic lights, the search field and the panes
-// in their groups. A click shows a pane, or opens the KDE module standing
-// in for one we haven't built.
+// The flush Liquid Glass sidebar (macOS 27.2.1 System Settings): full-height
+// translucent glass pane along the window's left edge with a crisp 1px hairline
+// divider, holding the traffic lights, the search pill and the pane groups.
 Item {
     id: sidebar
 
@@ -15,6 +15,7 @@ Item {
     readonly property alias search: search
     // Positions inside the panel, from the window's.
     readonly property int inset: Look.sidebarInset
+    readonly property bool flush: inset === 0
 
     // Glass where the compositor has our effect (org.ambrosia.glass), and
     // see-through only in the window in front, as a Mac's sidebar is: the
@@ -22,14 +23,19 @@ Item {
     readonly property bool glassy: pane.available
     readonly property bool clear: glassy && sidebar.settings.looksActive
     readonly property int room: 24
+    property color fillTint: clear ? Look.sidebarGlass : Look.sidebar
 
-    // The panel's shadow on the window around it, cut away under the panel
-    // itself: glass is only as dark as its tint.
+    Behavior on fillTint {
+        ColorAnimation { duration: 120 }
+    }
+
+    // Floating-mode shadow (unused when flush).
     Item {
         id: cast
+        visible: !sidebar.flush
         anchors.fill: parent
         anchors.margins: -sidebar.room
-        layer.enabled: true
+        layer.enabled: !sidebar.flush
         layer.effect: MultiEffect {
             maskEnabled: true
             maskInverted: true
@@ -59,7 +65,7 @@ Item {
         id: outline
         anchors.fill: cast
         visible: false
-        layer.enabled: true
+        layer.enabled: !sidebar.flush
 
         Rectangle {
             x: sidebar.room
@@ -70,25 +76,54 @@ Item {
         }
     }
 
+    // When flush, extend the GlassPane by windowRadius to the right under the
+    // opaque content Backing so the visible glass has rounded left corners and
+    // a razor-sharp vertical right edge along the hairline divider.
     GlassPane {
         id: pane
-        anchors.fill: parent
-        radius: Look.sidebarRadius
+        x: 0
+        y: 0
+        width: sidebar.flush ? sidebar.width + Look.windowRadius : sidebar.width
+        height: sidebar.height
+        radius: sidebar.flush ? Look.windowRadius : Look.sidebarRadius
         material: "regular"
-        visible: panel.color.a < 1
+        visible: sidebar.fillTint.a < 1
     }
 
+    // Flush sidebar fill: rounded on the left corners, square on the right.
+    Shape {
+        visible: sidebar.flush
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: "transparent"
+            fillColor: sidebar.fillTint
+            PathSvg {
+                readonly property real r: Look.windowRadius
+                readonly property real w: sidebar.width
+                readonly property real h: sidebar.height
+                path: w < 4 || h < 4 ? ""
+                    : `M${r} 0H${w}V${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`
+            }
+        }
+    }
+    Rectangle {
+        visible: sidebar.flush
+        anchors.right: parent.right
+        width: 1
+        height: parent.height
+        color: Look.sidebarRim
+    }
+
+    // Floating sidebar fill (unused when flush).
     Rectangle {
         id: panel
+        visible: !sidebar.flush
         anchors.fill: parent
         radius: Look.sidebarRadius
-        color: sidebar.clear ? Look.sidebarGlass : Look.sidebar
+        color: sidebar.fillTint
         border.width: 0.5
         border.color: Look.sidebarRim
-
-        Behavior on color {
-            ColorAnimation { duration: 120 }
-        }
     }
 
     TrafficLights {

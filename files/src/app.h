@@ -31,7 +31,7 @@ class App : public QObject
     Q_PROPERTY(QStringList expand READ expand CONSTANT)
     Q_PROPERTY(QString select READ select CONSTANT)
     Q_PROPERTY(bool active READ active CONSTANT)
-    // "floating" (the inset glass panel) or "flush" (the stub along the edge).
+    // "flush" (macOS 27.2.1 full-height Liquid Glass panel, default) or "floating" (inset glass panel).
     Q_PROPERTY(QString sidebar READ sidebar CONSTANT)
     // How many Finder windows are open (Window ▸ Merge All Windows).
     Q_PROPERTY(int windowCount READ windowCount NOTIFY windowsChanged)

@@ -11,14 +11,14 @@ import Ambrosia
 QtObject {
     readonly property bool dark: Theme.dark
 
-    // The window
-    readonly property int windowRadius: 26
+    // The window (measured live at 2x Retina on macOS 27.2.1)
+    readonly property int windowRadius: 16
     readonly property int minWidth: 520
     readonly property int minHeight: 300
 
-    // The floating sidebar
+    // The sidebar: flush 176 pt (sidebarInset + sidebarWidth) matching macOS 27.2.1 Finder.
     readonly property int sidebarInset: 8
-    readonly property int sidebarWidth: 171
+    readonly property int sidebarWidth: 168
     readonly property int sidebarRadius: windowRadius - sidebarInset
     readonly property int sidebarFirstRow: 44   // top of the first row, from the sidebar's top
     readonly property int sidebarRow: 32
@@ -209,23 +209,24 @@ QtObject {
         return !tagRim[name] ? Theme.color.label.primary : dark ? "#ffffff" : "#1c1c1c";
     }
 
-    // Window colors, light and dark
-    readonly property color content: dark ? "#2d2d28" : "#ffffff"
-    readonly property color sidebar: dark ? "#1a1a15" : "#f9f9f9"
+    // Window colors, light and dark (neutral dark measured live at 2x Retina on
+    // macOS 27.2.1 Finder: content rgb(33,32,32), sidebar rgb(41,37,36),
+    // divider rgb(67,63,62), capsule rgb(60,59,59), selected segment rgb(76,75,75)).
+    readonly property color content: dark ? "#212020" : "#ffffff"
+    readonly property color sidebar: dark ? "#292524" : "#f9f9f9"
     // The sidebar as glass (the window in front, where the compositor has
-    // our effect): its color over what shows through. Set by eye: nothing
-    // here could be measured from a Mac.
-    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.8 : 0.82)
+    // our effect): its color over what shows through.
+    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.82)
     readonly property color sidebarRim: dark ? "#1affffff" : "#ffffff"
-    readonly property color stripe: dark ? "#393934" : "#f5f6f6"
-    readonly property color separator: dark ? "#4f4f4a" : "#e1e1e1"
-    readonly property color capsule: dark ? "#20201a" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#1fffffff" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#42423d" : "#e4e4e4"
+    readonly property color stripe: dark ? "#292828" : "#f5f6f6"
+    readonly property color separator: dark ? "#433f3e" : "#e1e1e1"
+    readonly property color capsule: dark ? "#20ffffff" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#38ffffff" : "#ffffff"
+    readonly property color segmentSelected: dark ? "#34ffffff" : "#e4e4e4"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
-    readonly property color selectionInactive: dark ? "#505047" : "#e0e0e0"
-    readonly property color gallerySelected: dark ? "#666662" : "#c5c5c5"
-    readonly property color previewPaneFill: dark ? "#191915" : "#f9f9f9"
+    readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
+    readonly property color gallerySelected: dark ? "#5e5d5d" : "#c5c5c5"
+    readonly property color previewPaneFill: dark ? "#252424" : "#f9f9f9"
     readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
     readonly property color previewPaneRule: dark ? "#272727" : "#e9e9e9"
     readonly property color lookFill: dark ? "#060606" : "#dadada"

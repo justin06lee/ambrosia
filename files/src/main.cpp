@@ -140,7 +140,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption expand(QStringLiteral("expand"), QStringLiteral("Folders in the first one to open in place, comma-separated paths (for grabs)."), QStringLiteral("paths"));
     const QCommandLineOption select(QStringLiteral("select"), QStringLiteral("The item to select in the first folder (for grabs)."), QStringLiteral("name"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw the first window as the active one (for grabs, where no window has the keyboard)."));
-    const QCommandLineOption sidebar(QStringLiteral("sidebar"), QStringLiteral("The sidebar: floating (the default) or flush."), QStringLiteral("style"));
+    const QCommandLineOption sidebar(QStringLiteral("sidebar"), QStringLiteral("The sidebar: flush (the default) or floating."), QStringLiteral("style"));
     const QCommandLineOption unarchive(QStringLiteral("unarchive"),
                                        QStringLiteral("Expand the archives named beside themselves, with no window (Archive Utility)."));
     const QCommandLineOption panel(QStringLiteral("panel"), QStringLiteral("The first window as another app's panel: open, folder or save (to look it over)."), QStringLiteral("kind"));
@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
     // The sidebar, from the command line or ~/.config/ambrosia/files.conf.
     const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files.conf"),
                              QSettings::IniFormat);
-    options.sidebar = parser.isSet(sidebar) ? parser.value(sidebar) : settings.value(QStringLiteral("sidebar"), QStringLiteral("floating")).toString();
+    options.sidebar = parser.isSet(sidebar) ? parser.value(sidebar) : settings.value(QStringLiteral("sidebar"), QStringLiteral("flush")).toString();
     if (const QStringList wh = parser.value(size).split(QLatin1Char('x')); wh.size() == 2)
         options.size = QSize(wh[0].toInt(), wh[1].toInt());
     const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty();

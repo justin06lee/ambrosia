@@ -18,6 +18,8 @@ Rectangle {
     height: Look.searchHeight
     radius: height / 2
     color: Look.search
+    border.width: 0.5
+    border.color: Theme.dark ? "#44ffffff" : "#18000000"
 
     // The focus ring.
     Rectangle {

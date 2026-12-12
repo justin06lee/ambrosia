@@ -162,6 +162,7 @@ Window {
             radius: Look.windowRadius
             hole: Qt.rect(sidebar.x, sidebar.y, sidebar.width, sidebar.height)
             holeRadius: Look.sidebarRadius
+            flushLeft: sidebar.flush
         }
 
         // The window moves by its toolbar's empty space and the sidebar's.

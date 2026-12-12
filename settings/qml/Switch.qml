@@ -33,10 +33,10 @@ Item {
         Behavior on color { enabled: control.animated; ColorAnimation { duration: Theme.fade.fast } }
     }
     Rectangle {
-        y: 2
-        x: control.checked ? control.width - width - 2 : 2
+        y: 1.5
+        x: control.checked ? control.width - width - 1.5 : 1.5
         width: control.large ? Look.switchLargeKnob : Look.switchKnob
-        height: control.height - 4
+        height: control.height - 3
         radius: height / 2
         color: Look.knob
         Behavior on x { enabled: control.animated; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
