@@ -4,11 +4,13 @@
 #include <KDecoration3/DecoratedWindow>
 
 #include <QCursor>
+#include <QLinearGradient>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPolygonF>
 #include <QProcess>
+#include <QRadialGradient>
 #include <QTimer>
 
 namespace Ambrosia {
@@ -125,25 +127,51 @@ void Button::paint(QPainter *painter, const QRectF &)
     painter->setPen(Qt::NoPen);
     painter->setBrush(QColor::fromRgba(color));
     painter->drawEllipse(r);
-    if (lit && isPressed()) {
-        painter->setBrush(QColor(0, 0, 0, 46));
-        painter->drawEllipse(r);
-    }
-    // Half a pixel just inside the edge, as Files draws it: a deeper shade of
-    // a lit light, black on an inactive one.
+    // Half a pixel just inside the edge: subtle deeper side rim while lit,
+    // black on an inactive light.
     const unsigned rim = type() == DecorationButtonType::Close ? t.closeRim : type() == DecorationButtonType::Minimize ? t.minimizeRim : t.zoomRim;
     painter->setBrush(Qt::NoBrush);
     painter->setPen(QPen(lit ? QColor::fromRgba(rim) : QColor(0, 0, 0, deco->isDark() ? 64 : 31), 0.5));
     painter->drawEllipse(r.adjusted(0.25, 0.25, -0.25, -0.25));
 
+    if (lit) {
+        // Subtle lower-half internal glass caustic bounce (measured at 2x on macOS 27.2.1).
+        QRadialGradient caustic(QPointF(r.center().x(), r.top() + r.height() * 0.78), r.width() * 0.45);
+        caustic.setColorAt(0.0, QColor(255, 255, 255, 42));
+        caustic.setColorAt(1.0, QColor(255, 255, 255, 0));
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(caustic);
+        painter->drawEllipse(r.adjusted(1.0, 1.0, -1.0, -1.0));
+
+        // macOS 27.2.1 Liquid Glass traffic light specular rim: crisp 1 pt
+        // bright white top & bottom meniscus arc that fades to zero at the
+        // left and right sides (measured at 2x on macOS 27.2.1).
+        QLinearGradient meniscus(r.topLeft(), r.bottomLeft());
+        meniscus.setColorAt(0.0, QColor(255, 255, 255, 165));
+        meniscus.setColorAt(0.18, QColor(255, 255, 255, 0));
+        meniscus.setColorAt(0.82, QColor(255, 255, 255, 0));
+        meniscus.setColorAt(1.0, QColor(255, 255, 255, 155));
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(QBrush(meniscus), 1.0));
+        painter->drawEllipse(r.adjusted(0.5, 0.5, -0.5, -0.5));
+        if (isPressed()) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor(0, 0, 0, 46));
+            painter->drawEllipse(r);
+        }
+    }
+
     if (hovered) {
-        // The tokens' glyph, filled on the light's own box.
+        // The tokens' glyph, filled in each light's jewel-tinted dark ink.
         const double *glyph = type() == DecorationButtonType::Close ? Tokens::closeGlyph
             : type() == DecorationButtonType::Minimize               ? Tokens::minimizeGlyph
                                                                      : Tokens::zoomGlyph;
+        const unsigned glyphColor = type() == DecorationButtonType::Close ? t.closeGlyph
+            : type() == DecorationButtonType::Minimize                     ? t.minimizeGlyph
+                                                                           : t.zoomGlyph;
         painter->translate(r.topLeft());
         painter->scale(r.width() / Tokens::diameter, r.height() / Tokens::diameter);
-        painter->fillPath(polygons(glyph), QColor::fromRgbF(0, 0, 0, Tokens::glyphOpacity));
+        painter->fillPath(polygons(glyph), QColor::fromRgba(glyphColor));
     }
     painter->restore();
 }

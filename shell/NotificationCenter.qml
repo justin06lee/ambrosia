@@ -200,8 +200,9 @@ Item {
         Glass {
             anchors.fill: parent
             material: "regular"
-            radius: Theme.radius.panel
-            shadow: Theme.color.shadow.panel
+            radius: 18
+            shadow: Theme.color.shadow.popover
+            ring: true
         }
         MouseArea {
             anchors.fill: parent
@@ -303,7 +304,8 @@ Item {
             anchors.fill: parent
             material: "regular"
             radius: height / 2
-            shadow: Theme.color.shadow.panel
+            shadow: Theme.color.shadow.popover
+            ring: true
         }
         Rectangle {
             anchors.fill: parent

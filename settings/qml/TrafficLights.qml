@@ -22,10 +22,10 @@ Row {
 
     Repeater {
         model: [
-            { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, off: !lights.closable,
+            { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, off: !lights.closable,
               act: () => lights.window.close() },
-            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, act: () => lights.window.showMinimized() },
-            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable,
+            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
+            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable,
               act: () => App.zoom(lights.window) },
         ]
 
@@ -41,6 +41,34 @@ Row {
             border.width: 0.5
             border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Theme.dark ? 0.25 : 0.12)
 
+            // macOS 27.2.1 Liquid Glass 1 pt top/bottom specular meniscus arc.
+            Rectangle {
+                visible: light.lit
+                anchors.fill: parent
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.64) }
+                    GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 0.82; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.60) }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1.0
+                    radius: width / 2
+                    color: light.modelData.color
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.0) }
+                            GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.0) }
+                            GradientStop { position: 0.90; color: Qt.rgba(1, 1, 1, 0.14) }
+                            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.08) }
+                        }
+                    }
+                }
+            }
             Shape {
                 // The tokens' glyph, filled on the light's own box (the KWin frame draws the same).
                 anchors.fill: parent
@@ -50,7 +78,7 @@ Row {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeWidth: -1
-                    fillColor: Qt.rgba(0, 0, 0, Theme.windowGlyphs.opacity)
+                    fillColor: light.modelData.glyphColor
                     PathSvg { path: light.modelData.glyph }
                 }
             }
