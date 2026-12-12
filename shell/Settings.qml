@@ -122,7 +122,7 @@ Singleton {
             property bool dockBounce: true
             property bool dockIndicators: true
             property string menuBarAutohide: "fullscreen"
-            property bool menuBarBackground: true
+            property bool menuBarBackground: false
             property list<string> menuBarHidden: ["bluetooth"]
             property list<string> menuBarAlways: []
             // Apps' status items seen so far, as "id\ttitle", for Settings

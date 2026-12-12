@@ -82,7 +82,7 @@ Page {
         FormRow {
             label: qsTr("Show menu bar background")
             Switch {
-                checked: Preferences.all.menuBarBackground ?? true
+                checked: Preferences.all.menuBarBackground ?? false
                 onToggled: Preferences.set("menuBarBackground", !checked)
             }
         }
