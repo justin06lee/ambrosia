@@ -24,9 +24,13 @@ PanelWindow {
     readonly property real proportion: icon / Theme.size.dock.icon
     readonly property int pad: Math.round(Theme.size.dock.padding * proportion)
     readonly property int gap: Math.round(Theme.size.dock.gap * proportion)
-    readonly property real corner: Theme.radius.dock * proportion
+    // macOS 27.2.1 measured Dock continuous corner: turn-in R = 36.5 pt
+    // (24 * 1.52 = 36.5 pt at expn = 2.64).
+    readonly property real corner: 24 * proportion
     readonly property int margin: Theme.size.dock.margin
     readonly property int thickness: icon + 2 * pad
+    readonly property int dividerLength: thickness - Math.round(22 * proportion)
+    readonly property color dividerColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.22)
 
     readonly property string side: Settings.dockPosition
     readonly property bool vertical: side !== "bottom"
@@ -140,9 +144,9 @@ PanelWindow {
 
     // Icons drawn on a whole Dock tile, as macOS draws its own (the Trash,
     // and every app icon of ours: the theme says which names those are), are
-    // shown that much bigger than the icon size: an app icon's body is 0.805
-    // of the tile.
-    readonly property real tileArt: 1 / 0.805
+    // shown that much bigger than the icon size: an app icon's body is 208/256
+    // of the tile canvas.
+    readonly property real tileArt: 256 / 208
     readonly property var tileIcons: Theme.tileIcons
 
     // What's in the trash, watched, so the Trash fills and empties with it.
@@ -216,9 +220,9 @@ PanelWindow {
                     Rectangle {
                         id: line
                         visible: cell.index === dock.lineSlot
-                        width: dock.vertical ? dock.icon - 4 : 1
-                        height: dock.vertical ? 1 : dock.icon - 4
-                        color: Theme.color.separator
+                        width: dock.vertical ? dock.dividerLength : 1
+                        height: dock.vertical ? 1 : dock.dividerLength
+                        color: dock.dividerColor
                     }
 
                 DockItem {
@@ -306,9 +310,9 @@ PanelWindow {
             }
 
             Rectangle {
-                width: dock.vertical ? dock.icon - 4 : 1
-                height: dock.vertical ? 1 : dock.icon - 4
-                color: Theme.color.separator
+                width: dock.vertical ? dock.dividerLength : 1
+                height: dock.vertical ? 1 : dock.dividerLength
+                color: dock.dividerColor
             }
 
             // Downloads: a stack. Clicked, its newest things open as a grid
@@ -417,16 +421,16 @@ PanelWindow {
             followX.enabled = followY.enabled = true;
         }
 
-        // How far the icon it's on reaches past the Dock.
-        readonly property real reach: Theme.space.s3 + ((at?.zoom ?? 1) - 1) * dock.icon
+        // How far the icon it's on reaches past the Dock (macOS 27.2.1: 10 pt above Dock top).
+        readonly property real reach: 10 + ((at?.zoom ?? 1) - 1) * dock.icon
         readonly property real settle: shown ? 0 : 4
         x: dock.side === "left" ? body.x + body.width + reach - settle
             : dock.side === "right" ? body.x - width - reach + settle
             : at ? at.mapToItem(dock.contentItem, at.width / 2, 0).x - width / 2 : 0
         y: !dock.vertical ? body.y - height - reach + settle
             : at ? at.mapToItem(dock.contentItem, 0, at.height / 2).y - height / 2 : 0
-        width: tipLabel.implicitWidth + 2 * 10
-        height: tipLabel.implicitHeight + 2 * 3
+        width: Math.max(height, Math.round(tipLabel.implicitWidth + 28))
+        height: 26
         opacity: shown ? 1 : 0
         visible: opacity > 0
 
@@ -434,46 +438,53 @@ PanelWindow {
         Behavior on y { id: followY; SpringAnimation { spring: 8; damping: 0.5 } }
         Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
 
-        Repeater {
-            model: Theme.color.shadow.popover.layers
-
-            RectangularShadow {
-                required property var modelData
-                x: modelData.x
-                y: modelData.y
-                width: tip.width
-                height: tip.height
-                radius: Theme.radius.tooltip
-                blur: modelData.blur
-                color: Qt.alpha(Theme.color.shadow.popover.color, modelData.opacity)
-            }
-        }
-
-        Rectangle {
+        // macOS 27.2.1 Liquid Glass capsule tooltip (26 pt tall, full pill radius).
+        Glass {
             anchors.fill: parent
-            radius: Theme.radius.tooltip
-            color: Theme.color.bg.elevated
-            border.width: 0.5
-            border.color: Theme.color.glass.edge
+            material: "clear"
+            radius: tip.height / 2
+            shadow: null
+            ring: true
         }
 
-        // The point, towards the Dock: under the middle, or at its side.
-        Rectangle {
-            x: dock.side === "left" ? -width / 2 + 0.5
-                : dock.side === "right" ? tip.width - width / 2 - 0.5
-                : (tip.width - width) / 2
-            y: dock.vertical ? (tip.height - height) / 2 : tip.height - height / 2 - 0.5
-            width: 9
-            height: 9
-            rotation: dock.side === "left" ? 135 : dock.side === "right" ? -45 : 45
-            bottomRightRadius: 2
-            color: Theme.color.bg.elevated
+        // Subtle curved pointer toward the Dock (5 pt tall), seamless against capsule.
+        Shape {
+            visible: tip.shown
+            x: dock.side === "left" ? -5
+                : dock.side === "right" ? tip.width
+                : (tip.width - 12) / 2
+            y: dock.vertical ? (tip.height - 12) / 2 : tip.height - 1
+            width: dock.vertical ? 5 : 12
+            height: dock.vertical ? 12 : 5.5
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: "transparent"
+                fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.62)
+                PathSvg {
+                    path: dock.side === "left" ? "M5 0 C3.5 3.5 1 5 0 6 C1 7 3.5 8.5 5 12 Z"
+                        : dock.side === "right" ? "M0 0 C1.5 3.5 4 5 5 6 C4 7 1.5 8.5 0 12 Z"
+                        : "M0 0 C3.5 1.5 5 4 6 5.5 C7 4 8.5 1.5 12 0 Z"
+                }
+            }
+            ShapePath {
+                strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16)
+                strokeWidth: 0.75
+                fillColor: "transparent"
+                PathSvg {
+                    path: dock.side === "left" ? "M5 0 C3.5 3.5 1 5 0 6 C1 7 3.5 8.5 5 12"
+                        : dock.side === "right" ? "M0 0 C1.5 3.5 4 5 5 6 C4 7 1.5 8.5 0 12"
+                        : "M0 0.5 C3.5 2 5 4.2 6 5.5 C7 4.2 8.5 2 12 0.5"
+                }
+            }
         }
 
         Label {
             id: tipLabel
             anchors.centerIn: parent
             text: tip.at?.name ?? ""
+            font.pixelSize: 14
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.88)
         }
     }
 
@@ -662,16 +673,20 @@ PanelWindow {
             }
         }
 
+        // Running-app dot: macOS 27.2.1 4 pt circle, 4 pt from Dock outer edge,
+        // translucent white so the vibrant Liquid Glass color shines through.
         Rectangle {
             visible: item.running && Settings.dockIndicators
-            x: dock.side === "left" ? -(dock.pad + width) / 2
-                : dock.side === "right" ? parent.width + (dock.pad - width) / 2
+            readonly property real edgeInset: Math.round(4 * dock.proportion)
+            x: dock.side === "left" ? -dock.pad + edgeInset
+                : dock.side === "right" ? parent.width + dock.pad - edgeInset - width
                 : (parent.width - width) / 2
-            y: dock.vertical ? (parent.height - height) / 2 : parent.height + (dock.pad - height) / 2
+            y: dock.vertical ? (parent.height - height) / 2 : parent.height + dock.pad - edgeInset - height
             width: Theme.size.dock.indicator
             height: width
             radius: width / 2
-            color: item.attention ? Theme.color.palette.orange : Theme.color.label.secondary
+            color: item.attention ? Theme.color.palette.orange
+                : Theme.dark ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(0, 0, 0, 0.45)
         }
 
         MouseArea {
