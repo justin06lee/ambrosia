@@ -238,7 +238,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "ambrosia-search"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: panel; radius: Theme.radius.panel }
+    BackgroundEffect.blurRegion: Region { item: panel; radius: panel.corner }
 
     onOpenChanged: {
         query = "";
@@ -257,16 +257,31 @@ PanelWindow {
 
     Item {
         id: panel
+        readonly property bool expanded: search.results.length > 0
+        // macOS 27.2.1 Spotlight: full Liquid Glass pill (radius = height/2) when
+        // compact, 21 pt continuous squircle corners when expanded with results.
+        readonly property real corner: expanded ? 21 : fieldRow.height / 2
         x: (parent.width - width) / 2
         y: parent.height * 0.22
         width: 640
-        height: fieldRow.height + (search.results.length > 0 ? list.height + 1 + 2 * Theme.space.s1_5 : 0)
+        height: fieldRow.height + (expanded ? list.height + 1 + 2 * Theme.space.s2 : 0)
 
         Glass {
             anchors.fill: parent
-            material: "thick"
-            radius: Theme.radius.panel
-            shadow: Theme.color.shadow.window
+            material: panel.expanded ? "regular" : "thick"
+            radius: panel.corner
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+
+        // Crisp 0.5pt outer cut-glass dark rim on the circular compact pill.
+        Rectangle {
+            visible: !panel.expanded
+            anchors.fill: parent
+            radius: panel.corner
+            color: "transparent"
+            border.width: 0.5
+            border.color: Theme.dark ? Qt.rgba(0, 0, 0, 0.42) : Qt.rgba(0, 0, 0, 0.14)
         }
 
         MouseArea {
@@ -276,22 +291,29 @@ PanelWindow {
         Item {
             id: fieldRow
             width: parent.width
-            height: 52
+            height: 57
 
             Icon {
                 id: magnifier
-                x: Theme.space.s4
+                x: 20
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 22
-                color: Theme.color.label.secondary
+                size: 24
+                weight: 1.85
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Theme.color.label.secondary
             }
 
             TextInput {
                 id: field
-                anchors { left: magnifier.right; right: parent.right; leftMargin: Theme.space.s3; rightMargin: Theme.space.s4; verticalCenter: parent.verticalCenter }
+                anchors {
+                    left: magnifier.right
+                    right: topHitTile.visible ? topHitTile.left : parent.right
+                    leftMargin: 12
+                    rightMargin: topHitTile.visible ? 12 : 20
+                    verticalCenter: parent.verticalCenter
+                }
                 font.family: Theme.uiFont
-                font.pixelSize: Theme.text.title2.size + 3
+                font.pixelSize: Theme.text.title2.size + 4
                 font.weight: Font.Normal
                 color: Theme.color.label.primary
                 selectionColor: Theme.accent.highlight
@@ -323,25 +345,43 @@ PanelWindow {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === ""
-                    text: "Search"
+                    text: "Spotlight Search"
                     font.pixelSize: field.font.pixelSize
                     font.weight: Font.Normal
-                    color: Theme.color.label.tertiary
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Theme.color.label.tertiary
+                }
+            }
+
+            // Top-hit icon on the right end of the search bar, as macOS 27 Spotlight shows.
+            AppTile {
+                id: topHitTile
+                readonly property var hit: search.results[search.current] ?? null
+                visible: hit !== null
+                anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
+                width: 30
+                height: 30
+                tiled: !hit || !hit.app || Theme.tileIcons.includes(hit.icon)
+                IconImage {
+                    anchors.fill: parent
+                    source: !topHitTile.hit ? "" : topHitTile.hit.picture ? "file://" + topHitTile.hit.picture
+                        : Quickshell.iconPath(Apps.iconName(topHitTile.hit.icon), topHitTile.hit.fallback
+                            ?? (topHitTile.hit.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
                 }
             }
         }
 
         Rectangle {
-            visible: search.results.length > 0
+            visible: panel.expanded
             anchors.top: fieldRow.bottom
-            width: parent.width
+            x: 16
+            width: parent.width - 32
             height: 1
-            color: Theme.color.separator
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
         }
 
         Column {
             id: list
-            anchors { top: fieldRow.bottom; topMargin: 1 + Theme.space.s1_5; left: parent.left; right: parent.right; leftMargin: Theme.space.s1_5; rightMargin: Theme.space.s1_5 }
+            anchors { top: fieldRow.bottom; topMargin: 1 + Theme.space.s2; left: parent.left; right: parent.right; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
 
             Repeater {
                 model: search.results
@@ -356,7 +396,7 @@ PanelWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.radius.control
+                        radius: 10
                         color: Theme.accent.bg
                         visible: result.highlighted
                     }
