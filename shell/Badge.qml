@@ -14,8 +14,8 @@ Item {
     property int count: 0
     // The side of the visible icon tile it sits on.
     property real icon: Theme.size.dock.icon
-    // Badge diameter as a share of icon size (macOS 27.2.1: 0.39 on Dock, 0.48 on ⌘Tab).
-    property real ratio: 0.39
+    // Badge diameter as a share of icon size (macOS 27.2.1: 0.48 on both Dock and ⌘Tab).
+    property real ratio: 0.48
 
     readonly property real tall: Math.round(icon * ratio)
 
