@@ -123,12 +123,13 @@ Item {
                     }
                 }
 
-                // Crisp bold app name tucked cleanly inside the bottom margin (y = 158pt).
+                // Crisp bold app name aligned to macOS 27.2.1's exact baseline
+                // (cap top dy=154pt, baseline dy=164pt on 176pt strip).
                 Label {
                     visible: app.current
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: strip.haloSize + Math.max(4, Math.round(6 * strip.scaleFactor))
-                    height: Theme.size.switcher.label
+                    y: strip.haloSize
+                    height: Math.round(22 * strip.scaleFactor)
                     text: app.current ? strip.nameOf(app.model) : ""
                     style: Theme.text.body
                     font.weight: Font.Bold
