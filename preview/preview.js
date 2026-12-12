@@ -6,16 +6,23 @@ const root = document.documentElement;
 const ACCENTS = ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"];
 const params = new URLSearchParams(location.search);
 
-// Superellipse (n = 5) app-icon mask, in objectBoundingBox units.
+// Continuous-curvature superellipse app-icon mask (R = 0.300, expn = 2.45),
+// in objectBoundingBox units, fitted to live macOS 27.2.1.
 {
-  const n = 5;
+  const r = 0.3, p = 2 / 2.45, steps = 24;
   const points = [];
-  for (let i = 0; i < 360; i += 2) {
-    const t = (i * Math.PI) / 180;
-    const c = Math.cos(t), s = Math.sin(t);
-    const x = 0.5 + 0.5 * Math.sign(c) * Math.abs(c) ** (2 / n);
-    const y = 0.5 + 0.5 * Math.sign(s) * Math.abs(s) ** (2 / n);
-    points.push(`${x.toFixed(4)} ${y.toFixed(4)}`);
+  const corners = [
+    [1 - r, r, (c, s) => [r * s, -r * c]],
+    [1 - r, 1 - r, (c, s) => [r * c, r * s]],
+    [r, 1 - r, (c, s) => [-r * s, r * c]],
+    [r, r, (c, s) => [-r * c, -r * s]],
+  ];
+  for (const [cx, cy, off] of corners) {
+    for (let i = 0; i <= steps; i++) {
+      const u = (i / steps) * (Math.PI / 2);
+      const [dx, dy] = off(Math.cos(u) ** p, Math.sin(u) ** p);
+      points.push(`${(cx + dx).toFixed(4)} ${(cy + dy).toFixed(4)}`);
+    }
   }
   const d = `M${points.join("L")}Z`;
   document.getElementById("squircle-path").setAttribute("d", d);

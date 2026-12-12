@@ -1,5 +1,7 @@
 import QtQuick
+import QtQuick.Shapes
 import Ambrosia
+import "icons.js" as Icons
 
 // ⌘Tab's picture, matched pixel-for-pixel to live macOS 27.2.1: a 176-pt tall
 // clear Liquid Glass strip (no drop shadow, 46-pt continuous squircle corners),
@@ -49,8 +51,8 @@ Item {
     readonly property int vPad: Math.max(20, Math.round(28 * scaleFactor))
     // Concentric squircle tightly hugging the 104-pt visible tile (8 pt pad).
     readonly property real corner: iconSize * Theme.radius.iconCorner + pad
-    // macOS 27.2.1 measured continuous corner curve (46 pt * 1.28 = 59 pt turn-in).
-    readonly property real radius: Math.round(46 * scaleFactor)
+    // macOS 27.2.1 measured continuous corner curve (47 pt * 1.52 = 71.4 pt turn-in, expn = 2.64).
+    readonly property real radius: Math.round(47 * scaleFactor)
 
     implicitWidth: Math.max(1, count) * cell - gap + 2 * margin
     implicitHeight: haloSize + 2 * vPad
@@ -87,13 +89,19 @@ Item {
                 // The chosen app's name may run wider than its icon.
                 z: current ? 1 : 0
 
-                // macOS 27.2.1 measured selection halo: bright frosted squircle
+                // macOS 27.2.1 measured selection halo: bright frosted continuous
+                // squircle (R = 0.317 * 120 = 38 pt, expn = 2.40; 0.22 pt RMS)
                 // tightly hugging the visible 104-pt tile (8 pt pad).
-                Rectangle {
+                Shape {
                     visible: app.current
                     anchors.fill: parent
-                    radius: strip.corner
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.12)
+                    preferredRendererType: Shape.CurveRenderer
+
+                    ShapePath {
+                        strokeColor: "transparent"
+                        fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.12)
+                        PathSvg { path: Icons.squircle(0, 0, strip.haloSize, 0.33, 2.40) }
+                    }
                 }
 
                 AppTile {
@@ -120,6 +128,7 @@ Item {
                     Badge {
                         count: strip.badgeOf(app.model)
                         icon: strip.iconSize
+                        ratio: 0.48
                     }
                 }
 

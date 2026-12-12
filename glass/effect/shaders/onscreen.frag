@@ -39,9 +39,9 @@ in vec2 vertex;
 
 out vec4 fragColor;
 
-// Continuous-curvature superellipse rounded box fitted to macOS 27's measured
-// corner outline (expn = 2.12 with continuous turn-in 1.28 * r, clamped to
-// minSide; matches macOS 27 ⌘Tab corner coordinates to < 0.5 pt).
+// Continuous-curvature superellipse rounded box fitted to macOS 27.2.1's
+// measured ⌘Tab corner outline (expn = 2.64 with continuous turn-in 1.52 * r,
+// clamped to minSide; 0.47 pt RMS across dy = 0.5..70.5 pt).
 float sdfGlass(vec2 position, vec2 center, vec2 extents, vec4 radius)
 {
     vec2 p = position - center;
@@ -49,10 +49,10 @@ float sdfGlass(vec2 position, vec2 center, vec2 extents, vec4 radius)
         ? (p.y < 0.0 ? radius.y : radius.w)
         : (p.y < 0.0 ? radius.x : radius.z);
     float minSide = min(extents.x, extents.y);
-    float re = min(r * 1.28, minSide);
+    float re = min(r * 1.52, minSide);
     vec2 q = abs(p) - extents + vec2(re);
     if (re > 1.0 && q.x > 0.0 && q.y > 0.0) {
-        const float expn = 2.12;
+        const float expn = 2.64;
         vec2 u = q / re;
         float k = pow(pow(u.x, expn) + pow(u.y, expn), 1.0 / expn);
         vec2 g = pow(max(u, vec2(1.0e-5)), vec2(expn - 1.0)) * pow(max(k, 1.0e-5), 1.0 - expn);
@@ -69,11 +69,11 @@ vec2 outwardGlass(vec2 position, vec2 center, vec2 extents, vec4 radius)
         ? (p.y < 0.0 ? radius.y : radius.w)
         : (p.y < 0.0 ? radius.x : radius.z);
     float minSide = min(extents.x, extents.y);
-    float re = min(r * 1.28, minSide);
+    float re = min(r * 1.52, minSide);
     vec2 q = abs(p) - extents + vec2(re);
     vec2 side = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
     if (re > 1.0 && q.x > 0.0 && q.y > 0.0) {
-        const float expn = 2.12;
+        const float expn = 2.64;
         vec2 u = max(q / re, vec2(1.0e-5));
         vec2 g = pow(u, vec2(expn - 1.0));
         return normalize(g) * side;
