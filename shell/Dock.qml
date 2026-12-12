@@ -179,7 +179,7 @@ PanelWindow {
             anchors.fill: parent
             material: "clear"
             radius: dock.corner
-            shadow: Theme.color.shadow.panel
+            shadow: null
             ring: true
         }
 
