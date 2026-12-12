@@ -78,7 +78,7 @@ export const minRadius = 4;
 export const size = {
   menubar: { height: 28, itemPadding: 10, icon: 16 },
   dock: { icon: 52, padding: 16, gap: 16, margin: 6, indicator: 4, badge: 18 },
-  controlCenter: { unit: 60, gap: 12, padding: 14, columns: 4, toggle: 36, track: 6 },
+  controlCenter: { unit: 60, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
   /** What the volume and brightness keys show: a capsule as wide as the
    *  control center's modules, under the menu bar's right end. */
   hud: { width: 276, height: 44, padding: 16, glyph: 18, gap: 12 },
@@ -396,7 +396,7 @@ export const material = {
     tint: { light: neutral(0.96, 0.42, 0.002), dark: neutral(0.28, 0.24, 0) },
     law: {
       light: { saturate: 1.65, gain: 0.56, lift: 0.39 },
-      dark: { saturate: 1.35, gain: 0.82, knee: [0.18, 0.3], lift: 0.08 },
+      dark: { saturate: 1.4, gain: 0.81, knee: [0.22, 0.22], lift: 0.15 },
     },
   },
   regular: {
