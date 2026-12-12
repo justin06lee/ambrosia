@@ -241,17 +241,19 @@ it is a copy.
    the next login) is told what it knows and the shell lays the tints
    over it as before. **Matched to live macOS 27.2.1 Dock, ⌘Tab and active
    key-window glass (2026-12-12, `glass/MEASURE.md`):** `clear` / `clear_dark`
-   uses the live Dock & ⌘Tab optical law (`blur: 3.5`, `saturate: 1.50,
-   gain: 0.84, knee: 0.20, lift: 0.05`, 0.53/255 RMS across black, white,
-   orange, green, purple and gold); `onscreen.frag` uses pure blurred Snell
+   uses the live Dock & ⌘Tab optical law (`blur: 4.5`, `0.30×` shallower
+   ~12 pt lip bevel, `saturate: 1.50, gain: 0.84, knee: 0.20, lift: 0.05`,
+   0.53/255 RMS across black, white, orange, green, purple and gold; no drop
+   shadow on Dock or ⌘Tab); `onscreen.frag` uses pure blurred Snell
    refraction (no unblurred ring, no dispersion), continuous superellipse
-   corners (`expn = 2.4`, `1.48 r` turn-in, 0.3 pt accuracy), and macOS 27's
+   corners (`expn = 2.12`, `1.28 r` turn-in, `< 1 pt` accuracy), and macOS 27's
    measured symmetric vertical specular rim (`out2.y²`, 1 pt crisp edge +
    6 pt bevel tail, color-preserving saturation & low-luminance lift fitting
    1.48/255 RMS, plus 0.5 pt vertical cut-glass edge); `noise` is `0.003`;
    protocol v3 adds `thin_dark` and `thick_dark` laws; `BlurBehind` gains
-   `whole: true`. Side-by-side verified against live macOS 27.2.1 on tenet's
-   NVIDIA GPU (`tools/glass-try.sh`, Dark and Light).
+   `whole: true`. Pixel-aligned diff against live macOS 27.2.1 on tenet's
+   NVIDIA GPU measures **0 px box error** and **6.75 / 255 MAE** across the
+   full 1500 pt glass strip.
 
 ### Every few minutes: windows and motion
 
@@ -333,12 +335,14 @@ it is a copy.
    and the strip reads it as it opens). Seen in the test VM
    (2026-12-11): Reminders' count on its icon in the strip, TextEdit's
    two windows forward over Reminders and Calculator, Q closing both.
-   Matched directly to live macOS 27.2.1 ⌘Tab (2026-12-12): 176-pt tall
-   `clear` / `clear_dark` Liquid Glass strip (`BlurBehind.whole: true`)
-   with 44-pt continuous superellipse corners, 104-pt icons dead-centered
-   vertically on 134-pt pitch, tight frosted selection squircle hugging the
-   visible icon art, and semibold label tucked cleanly at the foot; verified
-   side-by-side against live macOS 27.2.1 on tenet's NVIDIA GPU in Dark and Light.
+   Matched directly to live macOS 27.2.1 ⌘Tab (2026-12-12): 1516 × 176 pt
+   (11 apps, 28 pt margins) `clear` / `clear_dark` Liquid Glass strip
+   (`BlurBehind.whole: true`, no drop shadow) with 46-pt continuous
+   superellipse corners, 104-pt visible app tiles (`256/208` canvas scaling)
+   dead-centered vertically on 134-pt pitch, tight 120-pt frosted selection
+   squircle, and bold label tucked cleanly at the foot; pixel-aligned diff
+   verified against live macOS 27.2.1 on tenet's NVIDIA GPU (0 px box error,
+   6.75/255 glass MAE).
    Short of a Mac's: H while it's up does nothing (nothing in KWin's
    switcher reaches the effect that hides); a badge is as it was when
    the strip opened; ⌘Tab let go on the app already in front brings
