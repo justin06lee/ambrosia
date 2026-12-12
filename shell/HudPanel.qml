@@ -1,9 +1,9 @@
 import QtQuick
 import Ambrosia
 
-// What the volume and brightness keys show: a glass capsule with a glyph and
-// how far up its level is, or one line of text (the sound output that took
-// over). Only the picture: Hud.qml puts it on screen and says what it shows.
+// What the volume and brightness keys show, matched to live macOS 27.2.1:
+// a 306x66 clear Liquid Glass capsule with a 22pt glyph and 16 segmented
+// rounded ticks, or one line of text (the sound output that took over).
 Item {
     id: panel
 
@@ -13,14 +13,17 @@ Item {
     // Shown in place of the level when there is any.
     property string text: ""
 
+    readonly property int segments: 16
+    readonly property int litSegments: Math.round(Math.max(0, Math.min(1, panel.level)) * segments)
+
     implicitWidth: Theme.size.hud.width
     implicitHeight: Theme.size.hud.height
 
     Glass {
         anchors.fill: parent
-        material: "regular"
+        material: "clear"
         radius: height / 2
-        shadow: Theme.color.shadow.panel
+        shadow: null
         ring: true
     }
 
@@ -30,28 +33,34 @@ Item {
         anchors { left: parent.left; leftMargin: Theme.size.hud.padding; verticalCenter: parent.verticalCenter }
         name: panel.glyph
         size: Theme.size.hud.glyph
+        weight: 1.85
+        color: Theme.dark ? "#ffffff" : Theme.color.label.primary
     }
 
-    // The same track as the control center's sliders, with no knob: it only
-    // reports.
-    Rectangle {
+    // 16 segmented pill ticks, as live macOS 27.2.1 draws them.
+    Row {
+        id: ticks
         visible: panel.text === ""
         anchors {
             left: mark.right; leftMargin: Theme.size.hud.gap
-            right: parent.right; rightMargin: Theme.size.hud.padding + Theme.space.s0_5
+            right: parent.right; rightMargin: 24
             verticalCenter: parent.verticalCenter
         }
-        height: Theme.size.controlCenter.track
-        radius: height / 2
-        color: Theme.color.fill.primary
+        spacing: 2
 
-        Rectangle {
-            width: parent.width * Math.max(0, Math.min(1, panel.level))
-            height: parent.height
-            radius: Math.min(width, height) / 2
-            color: Theme.color.label.primary
+        Repeater {
+            model: panel.segments
 
-            Behavior on width { NumberAnimation { duration: Theme.fade.fast; easing.type: Easing.OutCubic } }
+            Rectangle {
+                required property int index
+                readonly property bool lit: index < panel.litSegments
+                width: (ticks.width - (panel.segments - 1) * ticks.spacing) / panel.segments
+                height: 4
+                radius: 2
+                color: lit
+                    ? (Theme.dark ? "#ffffff" : Theme.color.label.primary)
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16))
+            }
         }
     }
 

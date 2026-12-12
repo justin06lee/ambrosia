@@ -79,9 +79,9 @@ export const size = {
   menubar: { height: 28, itemPadding: 10, icon: 16 },
   dock: { icon: 52, padding: 16, gap: 16, margin: 6, indicator: 4, badge: 18 },
   controlCenter: { unit: 60, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
-  /** What the volume and brightness keys show: a capsule as wide as the
-   *  control center's modules, under the menu bar's right end. */
-  hud: { width: 276, height: 44, padding: 16, glyph: 18, gap: 12 },
+  /** What the volume and brightness keys show: a 306x66 clear Liquid Glass
+   *  capsule with 16 segmented ticks, matched to live macOS 27.2.1. */
+  hud: { width: 306, height: 66, padding: 18, glyph: 22, gap: 22 },
   /** A screenshot just taken, floating in the screen's bottom right corner:
    *  the box the picture is fitted in, how far from the screen's edges, its
    *  white edge and its corners. By eye, not measured yet. */

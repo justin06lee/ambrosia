@@ -29,7 +29,7 @@ Item {
     signal activated
     signal closeClicked
 
-    readonly property int bodyHeight: Math.max(row.implicitHeight + 2 * Theme.space.s3, 64)
+    readonly property int bodyHeight: Math.max(row.implicitHeight + 2 * 12, 58)
     implicitWidth: 344
     implicitHeight: bodyHeight + (buttons.length && !blank ? actions.height + Theme.space.s3 : 0)
 
@@ -49,11 +49,12 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "regular"
-        radius: Theme.radius.panel
+        material: "thick"
+        radius: 18
         // A blank card peeks out from under another: no shadow of its own,
         // which would fill the cut round its corners.
-        shadow: card.blank ? null : Theme.color.shadow.panel
+        shadow: card.blank ? null : Theme.color.shadow.popover
+        ring: true
     }
 
     MouseArea {
@@ -66,60 +67,61 @@ Item {
     Row {
         id: row
         visible: !card.blank
-        x: Theme.space.s3
-        y: Theme.space.s3
-        width: parent.width - Theme.space.s3 - Theme.space.s4
-        spacing: Theme.space.s3
+        x: 14
+        y: Math.round((card.bodyHeight - height) / 2)
+        width: parent.width - 14 - 16
+        spacing: 12
 
-        AppTile {
-            width: 36
-            height: 36
-            tiled: !card.iconPlain
-            IconImage {
-                anchors.fill: parent
-                source: card.iconSource
+        // 32 pt visible squircle tile (scaled 256/208 for the tile canvas), vertically centered.
+        Item {
+            width: 32
+            height: 32
+            anchors.verticalCenter: parent.verticalCenter
+
+            AppTile {
+                anchors.centerIn: parent
+                width: Math.round(32 * 256 / 208)
+                height: width
+                tiled: !card.iconPlain
+                IconImage {
+                    anchors.fill: parent
+                    source: card.iconSource
+                }
             }
         }
 
         Column {
-            width: row.width - 36 - row.spacing
+            width: row.width - 32 - row.spacing
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
 
             Item {
                 width: parent.width
-                height: appLabel.implicitHeight
+                height: titleLabel.implicitHeight
 
                 Label {
-                    id: appLabel
+                    id: titleLabel
                     width: parent.width - timeLabel.implicitWidth - Theme.space.s2
-                    text: card.appName.toUpperCase()
-                    style: Theme.text.footnote
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 0.4
-                    color: Theme.color.label.secondary
+                    text: Settings.notificationPreviews ? (card.summary || card.appName) : (card.appName || "Notification")
+                    style: Theme.text.headline
                     elide: Text.ElideRight
+                    textFormat: Text.PlainText
                 }
                 Label {
                     id: timeLabel
-                    anchors.right: parent.right
+                    anchors { right: parent.right; verticalCenter: titleLabel.verticalCenter }
                     text: card.ago(card.time, card.now)
                     style: Theme.text.caption
-                    color: Theme.color.label.secondary
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.65) : Theme.color.label.secondary
                 }
-            }
-            Label {
-                width: parent.width
-                text: Settings.notificationPreviews ? card.summary : "Notification"
-                style: Theme.text.headline
-                elide: Text.ElideRight
-                textFormat: Text.PlainText
             }
             Label {
                 width: parent.width
                 visible: text !== ""
-                text: Settings.notificationPreviews ? card.body : ""
-                color: Theme.color.label.secondary
+                text: Settings.notificationPreviews ? card.body : "Notification"
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Theme.color.label.primary
                 wrapMode: Text.Wrap
-                maximumLineCount: 3
+                maximumLineCount: 4
                 elide: Text.ElideRight
                 textFormat: Text.StyledText
             }
