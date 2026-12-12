@@ -19,10 +19,10 @@ export type Gtk = 3 | 4;
 
 const C = t.controls;
 
-/** A switch that is off (Settings' Look.switchOff). */
+/** A switch that is off (measured live on macOS 27.2.1: rgb(60, 59, 59) in Dark). */
 const SWITCH_OFF: Record<Mode, RGBA> = {
   light: { r: 0xdd, g: 0xdd, b: 0xdd, a: 1 },
-  dark: { r: 0x41, g: 0x41, b: 0x40, a: 1 },
+  dark: { r: 0x3c, g: 0x3b, b: 0x3b, a: 1 },
 };
 
 /** The colors the rules below name, for one mode. */
@@ -302,7 +302,7 @@ switch:hover, switch:backdrop { background-color: ${k.switchOff}; }
 switch:checked, switch:checked:hover, switch:checked:backdrop { background-color: ${k.accent}; }
 switch:disabled { opacity: ${C.disabled}; }
 switch ${g4 ? "> " : ""}slider, switch:hover ${g4 ? "> " : ""}slider, switch:checked ${g4 ? "> " : ""}slider, switch:backdrop ${g4 ? "> " : ""}slider {
-  min-width: ${sw.knob}px; min-height: ${sw.knob}px; margin: 0; border: none; border-radius: 9999px;
+  min-width: ${sw.knobWidth}px; min-height: ${sw.knob}px; margin: 0; border: none; border-radius: 9999px;
   background-color: ${k.knob}; background-image: none; box-shadow: 0 0.5px 1.5px ${k.knobShadow};
 }
 ${g4 ? "switch > image { min-width: 0; min-height: 0; color: transparent; }" : "switch image { color: transparent; -gtk-icon-source: none; min-width: 0; min-height: 0; }"}

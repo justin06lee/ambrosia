@@ -65,11 +65,11 @@ test("the controls take their sizes from the tokens", () => {
     expect(css).toContain(`border-radius: ${c.push.radius}px`);
     expect(css).toContain(`min-width: ${c.check.size}px; min-height: ${c.check.size}px`);
     expect(css).toContain(`min-width: ${c.slider.knobWidth}px; min-height: ${c.slider.knobHeight}px`);
-    expect(css).toContain(`min-width: ${t.size.switch.knob}px; min-height: ${t.size.switch.knob}px`);
+    expect(css).toContain(`min-width: ${t.size.switch.knobWidth}px; min-height: ${t.size.switch.knob}px`);
   }
-  // A switch comes to the token's size: two knobs wide inside its padding.
+  // A switch comes to the token's size: two pill knobs wide inside its padding.
   const pad = (t.size.switch.height - t.size.switch.knob) / 2;
-  expect(2 * t.size.switch.knob + 2 * pad).toBe(t.size.switch.width);
+  expect(2 * t.size.switch.knobWidth + 2 * pad).toBe(t.size.switch.width);
 });
 
 test("a mark's pieces are all wound the same way, so they fill as one shape", () => {

@@ -1318,6 +1318,7 @@ Window {
             radius: win.full ? 0 : Finder.windowRadius
             hole: Qt.rect(sidebar.x, sidebar.y, sidebar.width, sidebar.height)
             holeRadius: Finder.sidebarRadius
+            flushLeft: sidebar.flush
             open: !(pane.item?.underSidebar ?? false)
         }
 
@@ -1354,13 +1355,11 @@ Window {
             onActiveChanged: if (active) win.startSystemMove()
         }
 
-        // The sidebar: the floating inset glass panel (macOS 26's Finder)
-        // or, with --sidebar flush, the flush one along the window's edge, a
-        // stub for now. Both take the window and fill this space, over
-        // what scrolls under them.
+        // The sidebar: flush Liquid Glass panel along the window's left edge
+        // (macOS 27.2.1 Finder), or floating inset with --sidebar floating.
         Loader {
             id: sidebar
-            readonly property bool flush: App.sidebar === "flush"
+            readonly property bool flush: App.sidebar !== "floating"
             active: win.sidebarShown
             visible: win.sidebarShown
             z: 1

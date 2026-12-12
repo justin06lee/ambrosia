@@ -1,29 +1,55 @@
 import QtQuick
+import QtQuick.Shapes
 import Ambrosia
 import Files
+import org.ambrosia.glass
 
-// The flush sidebar, the other variant behind the same interface as
-// Sidebar: a full-height pane along the window's left edge, split from the
-// folder by a hairline, as Ambrosia's behind-window glass would draw it
-// (design/DECISIONS.md). A stub, chosen with --sidebar flush or
-// sidebar=flush in ~/.config/ambrosia/files.conf: it has no blur yet and
-// isn't measured against anything.
+// The flush Liquid Glass sidebar (macOS 27.2.1 Finder): a full-height
+// translucent glass pane along the window's left edge, split from the folder
+// by a crisp 1px vertical hairline divider.
 Item {
     id: sidebar
 
     required property var finder
 
-    // Rounded where the window is, square against the folder.
-    Rectangle {
-        anchors.fill: parent
-        radius: Finder.windowRadius
-        color: Finder.sidebar
+    readonly property bool glassy: pane.available
+    readonly property bool clear: glassy && sidebar.finder.looksActive
+    property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
+
+    Behavior on fillTint {
+        ColorAnimation { duration: 120 }
     }
-    Rectangle {
-        x: Finder.windowRadius
-        width: parent.width - x
-        height: parent.height
-        color: Finder.sidebar
+
+    // Extend the GlassPane by windowRadius to the right under the opaque
+    // content Backing so the visible glass has rounded left corners and a
+    // razor-sharp vertical right edge along the divider.
+    GlassPane {
+        id: pane
+        x: 0
+        y: 0
+        width: sidebar.width + Finder.windowRadius
+        height: sidebar.height
+        radius: Finder.windowRadius
+        material: "regular"
+        visible: sidebar.fillTint.a < 1
+    }
+
+    // Rounded where the window is, square against the folder.
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeColor: "transparent"
+            fillColor: sidebar.fillTint
+            PathSvg {
+                readonly property real r: sidebar.finder.full ? 0 : Finder.windowRadius
+                readonly property real w: sidebar.width
+                readonly property real h: sidebar.height
+                path: w < 4 || h < 4 ? ""
+                    : r <= 0 ? `M0 0H${w}V${h}H0Z`
+                    : `M${r} 0H${w}V${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`
+            }
+        }
     }
     Rectangle {
         anchors.right: parent.right
@@ -33,6 +59,7 @@ Item {
     }
 
     TrafficLights {
+        visible: !sidebar.finder.isPanel
         x: Finder.lightsX
         y: Finder.lightsY
         window: sidebar.finder.window

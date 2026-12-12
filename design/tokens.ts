@@ -135,7 +135,7 @@ export const size = {
   sidebar: { width: 220, row: 28, rowInset: 10 },
   control: { small: 22, regular: 28, large: 36 },
   row: { compact: 24, regular: 28, large: 44 },
-  switch: { width: 36, height: 20, knob: 16 },
+  switch: { width: 36, height: 16, knobWidth: 16, knob: 12 },
   focusRing: { width: 3, offset: 1 },
   scrollbar: { thin: 7, hover: 11, inset: 2 },
   hitTarget: 24,
@@ -176,7 +176,7 @@ export const controls = {
    *  have corners of 10; other apps put lists edge to edge inside theirs, so
    *  8 here. `padding` is what the box adds to the app's own margins,
    *  `title` how far in its heading starts and `titleGap` the room under it. */
-  box: { radius: 8, padding: 4, title: 10, titleGap: 6 },
+  box: { radius: 12, padding: 4, title: 10, titleGap: 6 },
   /** A row of a list, a tree or a table and its highlight's corner (Files'
    *  rowRadius); a table's header (Settings' tableHeader). */
   row: { height: 24, radius: 6, header: 28 },

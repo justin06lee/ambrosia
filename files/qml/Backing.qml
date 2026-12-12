@@ -14,12 +14,21 @@ Shape {
     property real holeRadius: 0
     // Closed, it is the whole window again.
     property bool open: true
+    // Flush left sidebar: the window's opaque content starts at hole.width
+    // with square left corners and rounded right corners.
+    property bool flushLeft: false
 
     function rounded(x, y, w, h, r) {
         r = Math.max(0, Math.min(r, w / 2, h / 2));
         return `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}`
             + `A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}`
             + `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+    }
+
+    function rightRounded(x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
+        return `M${x} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}`
+            + `A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x}Z`;
     }
 
     preferredRendererType: Shape.CurveRenderer
@@ -30,11 +39,15 @@ Shape {
         fillRule: ShapePath.OddEvenFill
         PathSvg {
             path: backing.width < 4 || backing.height < 4 ? ""
-                : backing.rounded(0, 0, backing.width, backing.height, backing.radius)
-                    + (backing.open && backing.hole.width > 4 && backing.hole.height > 4
-                        ? backing.rounded(backing.hole.x + 1, backing.hole.y + 1, backing.hole.width - 2,
-                                          backing.hole.height - 2, backing.holeRadius - 1)
-                        : "")
+                : backing.flushLeft && backing.open && backing.hole.width > 4
+                    ? backing.rightRounded(backing.hole.x + backing.hole.width, 0,
+                                           backing.width - (backing.hole.x + backing.hole.width),
+                                           backing.height, backing.radius)
+                    : backing.rounded(0, 0, backing.width, backing.height, backing.radius)
+                        + (backing.open && backing.hole.width > 4 && backing.hole.height > 4
+                            ? backing.rounded(backing.hole.x + 1, backing.hole.y + 1, backing.hole.width - 2,
+                                              backing.hole.height - 2, backing.holeRadius - 1)
+                            : "")
         }
     }
 }
