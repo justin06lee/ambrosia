@@ -65,10 +65,6 @@ Item {
         anchors.fill: parent
         opacity: cc.open ? 1 : 0
 
-        // What is behind the modules, only blurred: they carry the glass.
-        // First, so the modules' own panes lie over it.
-        GlassPane { anchors.fill: parent; material: "backdrop"; radius: Theme.radius.controlCenter }
-
         Behavior on opacity {
             NumberAnimation {
                 id: fade
@@ -120,10 +116,12 @@ Item {
             y: position.y
             width: cc.span(2)
             height: cc.span(2)
+            radius: 26
 
-            // The album art, or a honey-to-pink tile without one.
+            // The album art (only shown when a player is active, matching macOS 27.2.1).
             Item {
                 id: art
+                visible: nowPlaying.player !== null
                 x: Theme.space.s4
                 y: Theme.space.s4
                 width: 36
@@ -231,6 +229,7 @@ Item {
             position: cc.cell(3, 2)
             icon: "contrast"
             on: Settings.dark
+            monochromeOn: true
             onToggled: Appearance.setDark(!Settings.dark)
         }
 
@@ -339,19 +338,25 @@ Item {
         }
     }
 
-    // A module: a capsule of liquid glass — native shader rim + refraction
-    // when Ambrosia's compositor effect is active, clean tint+border fallback otherwise.
-    component Module: Rectangle {
-        radius: Theme.radius.module
-        color: modulePane.whole ? "transparent" : Theme.color.material.thin.tint
-        border.width: modulePane.whole ? 0 : 1
-        border.color: Theme.color.glass.rim
+    // Soft floating elevation for Control Center modules, passed to Glass.shadow
+    // so Glass's hole-cutout keeps the shadow strictly outside the glass pane.
+    readonly property QtObject moduleShadow: QtObject {
+        readonly property color color: "#000000"
+        readonly property var layers: [{ x: 0, y: 4, blur: 18, spread: 0, opacity: Theme.dark ? 0.14 : 0.12 }]
+    }
 
-        GlassPane {
-            id: modulePane
+    // A module: a floating Liquid Glass capsule with hole-cutout drop shadow
+    // and native compositor specular rim + refraction (no container backdrop).
+    component Module: Item {
+        id: mod
+        property real radius: Theme.radius.module
+
+        Glass {
             anchors.fill: parent
-            material: Theme.dark && whole ? "thin_dark" : "thin"
-            radius: parent.radius
+            material: "thin"
+            radius: mod.radius
+            shadow: cc.moduleShadow
+            ring: true
         }
     }
 
@@ -410,7 +415,7 @@ Item {
         }
         Toggle {
             id: pillToggle
-            x: Theme.space.s3
+            x: 14
             anchors.verticalCenter: parent.verticalCenter
             icon: pill.icon
             on: pill.on
@@ -430,21 +435,70 @@ Item {
                 visible: text !== ""
                 text: pill.detail
                 style: Theme.text.caption
-                color: Theme.color.label.secondary
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.78) : Theme.color.label.secondary
                 elide: Text.ElideRight
             }
         }
     }
 
-    // A one-cell round control.
-    component Circle: Toggle {
+    // A one-cell round Liquid Glass control: floating thin glass when off,
+    // solid white disc with black/accent glyph when on (matching macOS 27.2.1).
+    component Circle: Item {
+        id: circ
         property point position
+        property string icon
+        property bool on
+        property bool monochromeOn: false
         signal toggled
+
+        readonly property bool showOn: on && cc.lit
         x: position.x
         y: position.y
         width: cc.unit
-        glyph: 22
-        onClicked: toggled()
+        height: cc.unit
+        scale: circArea.pressed ? 0.92 : 1
+        Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
+
+        Glass {
+            anchors.fill: parent
+            visible: !circ.showOn
+            material: "thin"
+            radius: circ.width / 2
+            shadow: cc.moduleShadow
+            ring: true
+        }
+
+        RectangularShadow {
+            visible: circ.showOn
+            x: 0
+            y: 4
+            width: circ.width
+            height: circ.height
+            radius: circ.width / 2
+            blur: 18
+            color: Qt.rgba(0, 0, 0, Theme.dark ? 0.14 : 0.12)
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            visible: circ.showOn
+            radius: circ.width / 2
+            color: Theme.dark ? "#ffffff" : Theme.accent.bg
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            name: circ.icon
+            size: 22
+            color: circ.showOn
+                ? (Theme.dark ? (circ.monochromeOn ? "#000000" : Theme.accent.bg) : Theme.accent.fg)
+                : Theme.color.label.primary
+        }
+        MouseArea {
+            id: circArea
+            anchors.fill: parent
+            onClicked: circ.toggled()
+        }
     }
 
     component Transport: Item {
@@ -462,7 +516,7 @@ Item {
             anchors.centerIn: parent
             name: transportButton.icon
             size: transportButton.size
-            color: transportArea.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary
+            color: Theme.color.label.primary
         }
         MouseArea {
             id: transportArea
@@ -532,13 +586,13 @@ Item {
                         width: parent.width
                         height: Theme.size.controlCenter.track
                         radius: height / 2
-                        color: Theme.color.fill.primary
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.14)
 
                         Rectangle {
                             width: parent.width * Math.max(0, Math.min(1, barModule.value))
                             height: parent.height
                             radius: Math.min(width, height) / 2
-                            color: Theme.color.label.primary
+                            color: "#ffffff"
                         }
                     }
 

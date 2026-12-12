@@ -41,7 +41,8 @@ out vec4 fragColor;
 
 // Continuous-curvature superellipse rounded box fitted to macOS 27.2.1's
 // measured ⌘Tab corner outline (expn = 2.64 with continuous turn-in 1.52 * r,
-// clamped to minSide; 0.47 pt RMS across dy = 0.5..70.5 pt).
+// clamped to minSide; 0.47 pt RMS across dy = 0.5..70.5 pt). Full circles and
+// pill capsules (r >= minSide - 0.5) use true circular arcs (expn = 2.0).
 float sdfGlass(vec2 position, vec2 center, vec2 extents, vec4 radius)
 {
     vec2 p = position - center;
@@ -49,9 +50,10 @@ float sdfGlass(vec2 position, vec2 center, vec2 extents, vec4 radius)
         ? (p.y < 0.0 ? radius.y : radius.w)
         : (p.y < 0.0 ? radius.x : radius.z);
     float minSide = min(extents.x, extents.y);
-    float re = min(r * 1.52, minSide);
+    bool pill = r >= minSide - 0.5;
+    float re = pill ? minSide : min(r * 1.52, minSide);
     vec2 q = abs(p) - extents + vec2(re);
-    if (re > 1.0 && q.x > 0.0 && q.y > 0.0) {
+    if (!pill && re > 1.0 && q.x > 0.0 && q.y > 0.0) {
         const float expn = 2.64;
         vec2 u = q / re;
         float k = pow(pow(u.x, expn) + pow(u.y, expn), 1.0 / expn);
@@ -69,10 +71,11 @@ vec2 outwardGlass(vec2 position, vec2 center, vec2 extents, vec4 radius)
         ? (p.y < 0.0 ? radius.y : radius.w)
         : (p.y < 0.0 ? radius.x : radius.z);
     float minSide = min(extents.x, extents.y);
-    float re = min(r * 1.52, minSide);
+    bool pill = r >= minSide - 0.5;
+    float re = pill ? minSide : min(r * 1.52, minSide);
     vec2 q = abs(p) - extents + vec2(re);
     vec2 side = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-    if (re > 1.0 && q.x > 0.0 && q.y > 0.0) {
+    if (!pill && re > 1.0 && q.x > 0.0 && q.y > 0.0) {
         const float expn = 2.64;
         vec2 u = max(q / re, vec2(1.0e-5));
         vec2 g = pow(u, vec2(expn - 1.0));
