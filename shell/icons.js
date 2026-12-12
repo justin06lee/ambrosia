@@ -13,19 +13,29 @@ function rect(x, y, w, h, r) {
         `h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 }
 
-// The app icon outline: a superellipse (n = 5) in the square at x, y of side
-// s, as preview.js draws it.
-function squircle(x, y, s) {
-    const n = 5;
-    let d = "";
-    for (let i = 0; i < 360; i += 2) {
-        const t = i * Math.PI / 180;
-        const c = Math.cos(t), sn = Math.sin(t);
-        const px = x + s * (0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 2 / n));
-        const py = y + s * (0.5 + 0.5 * Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n));
-        d += (i === 0 ? "M" : "L") + px.toFixed(2) + " " + py.toFixed(2);
+// The app icon outline: a continuous-curvature superellipse rounded square
+// fitted to live macOS 27.2.1 (turn-in R = 0.300 * s, expn = 2.45; 0.14 pt RMS),
+// as tools/gen/targets/shared.ts and preview.js draw it.
+function squircle(x, y, s, ratio, expn) {
+    const r = s * (ratio !== undefined ? ratio : 0.3);
+    const p = 2 / (expn !== undefined ? expn : 2.45);
+    const steps = 24;
+    const pts = [];
+    const corners = [
+        [x + s - r, y + r, (c, sn) => [r * sn, -r * c]],
+        [x + s - r, y + s - r, (c, sn) => [r * c, r * sn]],
+        [x + r, y + s - r, (c, sn) => [-r * sn, r * c]],
+        [x + r, y + r, (c, sn) => [-r * c, -r * sn]],
+    ];
+    for (let k = 0; k < 4; k++) {
+        const cx = corners[k][0], cy = corners[k][1], off = corners[k][2];
+        for (let i = 0; i <= steps; i++) {
+            const u = (i / steps) * (Math.PI / 2);
+            const d = off(Math.pow(Math.cos(u), p), Math.pow(Math.sin(u), p));
+            pts.push((cx + d[0]).toFixed(2) + " " + (cy + d[1]).toFixed(2));
+        }
     }
-    return d + "Z";
+    return "M" + pts.join("L") + "Z";
 }
 
 var glyphs = {

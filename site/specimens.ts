@@ -120,13 +120,23 @@ function space() {
   ];
 }
 
-function superellipse(size: number, n = 5) {
+function superellipse(size: number, ratio = 0.3, expn = 2.45) {
+  const r = size * ratio;
+  const p = 2 / expn;
+  const steps = 24;
   const pts: string[] = [];
-  for (let i = 0; i < 360; i += 2) {
-    const a = (i * Math.PI) / 180;
-    const c = Math.cos(a);
-    const sn = Math.sin(a);
-    pts.push(`${(size / 2 + (size / 2) * Math.sign(c) * Math.abs(c) ** (2 / n)).toFixed(2)} ${(size / 2 + (size / 2) * Math.sign(sn) * Math.abs(sn) ** (2 / n)).toFixed(2)}`);
+  const corners: [number, number, (c: number, sn: number) => [number, number]][] = [
+    [size - r, r, (c, sn) => [r * sn, -r * c]],
+    [size - r, size - r, (c, sn) => [r * c, r * sn]],
+    [r, size - r, (c, sn) => [-r * sn, r * c]],
+    [r, r, (c, sn) => [-r * c, -r * sn]],
+  ];
+  for (const [cx, cy, off] of corners) {
+    for (let i = 0; i <= steps; i++) {
+      const u = (i / steps) * (Math.PI / 2);
+      const [dx, dy] = off(Math.cos(u) ** p, Math.sin(u) ** p);
+      pts.push(`${(cx + dx).toFixed(2)} ${(cy + dy).toFixed(2)}`);
+    }
   }
   return `M${pts.join("L")}Z`;
 }
