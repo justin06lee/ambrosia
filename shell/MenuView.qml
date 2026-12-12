@@ -32,8 +32,15 @@ Item {
     // The highlighted row, by mouse or keyboard; -1 for none.
     property int current: -1
 
-    readonly property int padding: Theme.space.s1_5
+    // macOS 27.2.1 measured menu geometry: 5pt inset, 24pt row height,
+    // 11pt separator height, 9pt continuous corner (13.7pt turn-in), 8pt highlight pill.
+    readonly property int padding: 5
     readonly property int minWidth: 236
+    readonly property int rowHeight: 24
+    readonly property int separatorHeight: 11
+    // Reserve a shared leading gutter when rows have checkmarks or marks
+    // (icons in macOS 27 menus indent only their own row).
+    readonly property bool hasGutter: rows.anyCheck
 
     // The field: a capsule the menu's width, and the gap under it.
     readonly property int fieldHeight: 24
@@ -107,9 +114,10 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "thick"
-        radius: Theme.radius.popover
+        material: "regular"
+        radius: 10
         shadow: Theme.color.shadow.popover
+        ring: true
     }
 
     // Clicks between rows land on the menu, not on the Overlay behind it.
@@ -182,6 +190,7 @@ Item {
     Column {
         id: rows
         property real widest: 0
+        property bool anyCheck: false
         x: menu.padding
         y: menu.padding + menu.fieldRoom
         width: menu.width - 2 * menu.padding
@@ -197,7 +206,14 @@ Item {
 
         function measure() {
             let widest = 0;
-            for (let i = 0; i < repeater.count; i++) widest = Math.max(widest, repeater.itemAt(i)?.implicitWidth ?? 0);
+            let check = false;
+            for (let i = 0; i < repeater.count; i++) {
+                const r = repeater.itemAt(i);
+                if (!r || r.lifted) continue;
+                widest = Math.max(widest, r.implicitWidth ?? 0);
+                if (r.checked || r.hasMark) check = true;
+            }
+            rows.anyCheck = check;
             rows.widest = widest;
             Qt.callLater(rows.tidy);
         }
@@ -230,8 +246,11 @@ Item {
         readonly property bool separator: modelData.isSeparator === true || modelData.separator === true
         readonly property bool hasSubmenu: modelData.hasChildren === true || typeof modelData.submenu === "function"
         readonly property bool checked: modelData.checked === true || modelData.checkState === Qt.Checked
+        readonly property bool hasMark: !checked && !separator && (modelData.mark ?? "") !== ""
+        readonly property bool hasIcon: !checked && !separator && (modelData.icon ?? "") !== ""
         readonly property bool highlighted: menu.current === index && enabled && !separator
         readonly property bool heading: modelData.heading === true
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon) ? 28 : 12)
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.
@@ -242,8 +261,8 @@ Item {
         enabled: modelData.enabled !== false
         visible: !collapsed && !lifted
         width: rows.width
-        height: collapsed || lifted ? 0 : separator ? 2 * Theme.space.s1_5 + 1 : Theme.size.row.compact
-        implicitWidth: separator || lifted ? 0 : 26 + label.implicitWidth + Theme.space.s3
+        height: collapsed || lifted ? 0 : separator ? menu.separatorHeight : menu.rowHeight
+        implicitWidth: separator || lifted ? 0 : textLeft + label.implicitWidth + 12
             + (shortcut.text ? Theme.space.s6 + shortcut.implicitWidth : 0)
             + (hasSubmenu ? Theme.space.s6 + 12 : 0)
         onImplicitWidthChanged: rows.measure()
@@ -274,16 +293,16 @@ Item {
         Rectangle {
             visible: row.separator
             anchors.verticalCenter: parent.verticalCenter
-            x: Theme.space.s3
+            x: 12
             width: parent.width - 2 * x
             height: 1
-            color: Theme.color.separator
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(0, 0, 0, 0.12)
         }
 
         Rectangle {
             visible: !row.separator
             anchors.fill: parent
-            radius: Theme.radius.row
+            radius: 8
             color: Theme.accent.bg
             opacity: row.highlighted ? 1 : 0
         }
@@ -292,7 +311,16 @@ Item {
             visible: row.checked
             name: "check"
             size: 14
-            x: 7
+            x: 9
+            anchors.verticalCenter: parent.verticalCenter
+            color: label.color
+        }
+
+        Icon {
+            visible: row.hasIcon
+            name: row.modelData.icon ?? ""
+            size: 14
+            x: 9
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
         }
@@ -300,8 +328,8 @@ Item {
         // A sign of a row's own in the check mark's place (a window in
         // the Dock has a diamond).
         Label {
-            visible: !row.checked && !row.separator && (row.modelData.mark ?? "") !== ""
-            x: 7 + (14 - width) / 2
+            visible: row.hasMark
+            x: 9 + (14 - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             text: row.modelData.mark ?? ""
             font.pixelSize: 9
@@ -311,7 +339,7 @@ Item {
         Label {
             id: label
             visible: !row.separator
-            x: row.heading ? Theme.space.s3 : 26
+            x: row.textLeft
             anchors.verticalCenter: parent.verticalCenter
             text: row.modelData.text ?? ""
             style: row.heading ? Theme.text.caption : Theme.text.body
@@ -333,9 +361,11 @@ Item {
         Icon {
             visible: row.hasSubmenu
             name: "right"
-            size: 12
-            anchors { right: parent.right; rightMargin: Theme.space.s3; verticalCenter: parent.verticalCenter }
-            color: row.highlighted ? Theme.accent.fg : Theme.color.label.tertiary
+            size: 13
+            weight: 1.75
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            color: row.highlighted ? Theme.accent.fg : Theme.color.label.primary
+            opacity: row.highlighted ? 1 : 0.85
         }
 
         // Takes the press, so it doesn't reach the Overlay's click-outside.
