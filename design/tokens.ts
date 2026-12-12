@@ -412,7 +412,7 @@ export const material = {
     tint: { light: neutral(0.96, 0.62, 0.002), dark: neutral(0.22, 0.44, 0) },
     law: {
       light: { saturate: 1.9, gain: 0.36, lift: 0.6 },
-      dark: { saturate: 1.35, gain: 0.84, knee: [0.34, 0.56], lift: 0.075 },
+      dark: { saturate: 1.35, gain: 0.84, knee: [0.44, 0.56], lift: 0.075 },
     },
   },
   clear: {
