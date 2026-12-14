@@ -92,19 +92,19 @@ QtObject {
     readonly property int indent: 30
     readonly property int fold: 22
 
-    readonly property color sidebarFill: dark ? "#221f1e" : "#f0f0ef"
+    readonly property color sidebarFill: dark ? "#292726" : "#f4f4f4"
     readonly property color pageFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hairline: dark ? "#2a2a28" : "#e6e6e6"
-    readonly property color divider: dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#2e2b2a" : "#ffffff"
-    readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color pressed: dark ? "#22ffffff" : "#14000000"
-    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color hairline: dark ? "#2e2e2d" : "#e5e5e5"
+    readonly property color divider: dark ? "#363635" : "#e5e5e5"
+    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
+    readonly property color pressed: dark ? "#22ffffff" : "#12000000"
+    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
 
-    readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
+    readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
     readonly property color second: dark ? "#a2a2a2" : "#898989"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"

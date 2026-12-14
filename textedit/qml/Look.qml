@@ -18,7 +18,7 @@ QtObject {
     // text is on white as in Light; the bars and the ruler stay dark.
     readonly property bool paperDark: dark && Prefs.darkBackground
 
-    readonly property int windowRadius: 15
+    readonly property int windowRadius: 16
     // A new document's window, plain and rich, and how much of a rich
     // one isn't its text (RTF's \vieww and \viewh say the rest).
     readonly property int plainWidth: 673
@@ -59,16 +59,16 @@ QtObject {
     readonly property int richInset: 5
     readonly property int plainInset: 10
 
-    readonly property color bar: dark ? "#312e2d" : "#f5f5f5"
-    readonly property color barLine: dark ? "#383837" : "#e0e0e0"
-    readonly property color controlFill: dark ? "#4f4c4b" : "#e7e7e7"
-    readonly property color controlChosen: dark ? "#757372" : "#cbcbcb"
-    readonly property color controlPressed: dark ? "#636160" : "#d8d8d8"
-    readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldButton: dark ? "#3a3a39" : "#e7e7e7"
-    readonly property color glyph: dark ? "#efefef" : "#303030"
+    readonly property color bar: dark ? "#292827" : "#f7f7f7"
+    readonly property color barLine: dark ? "#363635" : "#e2e2e2"
+    readonly property color controlFill: dark ? "#3d3c3b" : "#ebebeb"
+    readonly property color controlChosen: dark ? "#5a5958" : "#d6d6d6"
+    readonly property color controlPressed: dark ? "#4d4c4b" : "#dedede"
+    readonly property color field: dark ? "#1c1c1b" : "#ffffff"
+    readonly property color fieldButton: dark ? "#383837" : "#eaeaea"
+    readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
-    readonly property color controlText: dark ? "#e8e8e7" : "#2b2b2b"
+    readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
     readonly property color rulerFill: dark ? "#262423" : "#fbfbfb"
     readonly property color rulerMark: dark ? "#636362" : "#bcbcbc"
     readonly property color rulerEdge: dark ? "#403f3d" : "#e0e0e0"

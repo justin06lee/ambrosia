@@ -59,7 +59,7 @@ Item {
         visible: toolbar.window.sidebarShown
         x: toolbar.window.sidebarWidth - Look.sideCellEnd - 2 * Look.sideCell + (Look.sideCell - Look.control) / 2
         glyph: "listPlus"
-        glyphSize: 23
+        glyphSize: 19
         name: "Add List"
         onClicked: toolbar.window.newList()
     }
@@ -67,7 +67,7 @@ Item {
         x: toolbar.window.sidebarShown ? toolbar.window.sidebarWidth - Look.sideCellEnd - Look.sideCell + (Look.sideCell - Look.control) / 2
                                        : Look.lightsX + 3 * Look.lightPitch + 6
         glyph: "sidebar"
-        glyphSize: 23.5
+        glyphSize: 19
         name: toolbar.window.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
         onClicked: toolbar.window.toggleSidebar()
     }
@@ -75,7 +75,7 @@ Item {
     Round {
         x: finder.x - Look.addCell + (Look.addCell - Look.control) / 2
         glyph: "plus"
-        glyphSize: 20
+        glyphSize: 18
         name: "Add Reminder"
         usable: toolbar.window.canAdd
         onClicked: toolbar.window.newReminder()
