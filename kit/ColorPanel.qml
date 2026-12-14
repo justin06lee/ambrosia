@@ -26,8 +26,10 @@ Window {
     property real hue: 0.6
     property real saturation: 0.78
     property real brightness: 0.9
+    property real colorAlpha: 1.0
+    property bool showsAlpha: true
     // (`value`: a window's own `color` is its ground.)
-    readonly property color value: Qt.hsva(hue, saturation, brightness, 1)
+    readonly property color value: Qt.hsva(hue, saturation, brightness, showsAlpha ? colorAlpha : 1)
     signal picked(color color)
     // Asked to take a color off the screen (the app's part: KWin's picker).
     signal dropper()
@@ -35,13 +37,13 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#262322" : "#efefef"
-    readonly property color raised: dark ? "#393737" : "#e0e0e0"
-    readonly property color chosenFill: dark ? "#3e3b3a" : "#dbdbdb"
+    readonly property color ground: dark ? "#262322" : "#ffffff"
+    readonly property color raised: dark ? "#393737" : "#f0f0f0"
+    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
     readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#312e2d" : "#cfcfcf"
-    readonly property color rule: dark ? "#464342" : "#d6d6d6"
-    readonly property color cellRim: dark ? "#646261" : "#c5c5c5"
+    readonly property color fieldRim: dark ? "#312e2d" : "#dcdcdc"
+    readonly property color rule: dark ? "#464342" : "#e5e5e5"
+    readonly property color cellRim: dark ? "#646261" : "#c8c8c8"
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
 
@@ -91,6 +93,8 @@ Window {
             hue = c.hsvHue;
         saturation = c.hsvSaturation;
         brightness = c.hsvValue;
+        if (showsAlpha)
+            colorAlpha = c.a;
         if (tell)
             picked(panel.value);
     }
@@ -98,6 +102,10 @@ Window {
         hue = Math.max(0, Math.min(1, h));
         saturation = Math.max(0, Math.min(1, s));
         brightness = Math.max(0, Math.min(1, v));
+        picked(panel.value);
+    }
+    function setAlpha(a) {
+        colorAlpha = Math.max(0, Math.min(1, a));
         picked(panel.value);
     }
     // One part of the color in the kind of sliders chosen: its name, where
@@ -126,15 +134,16 @@ Window {
         return (two(color.r) + two(color.g) + two(color.b)).toUpperCase();
     }
 
-    // The page of each way is this tall (a Mac's, less its strip).
-    readonly property real pageHeight: mode === "wheel" ? 262 : mode === "palettes" ? 248 : 238
-    readonly property real tall: 36 + pageHeight + 0.5 + 12 + 55 + 21
+    // The page of each way is this tall (macOS 26 layout + Opacity slider).
+    readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
+    readonly property real opacityHeight: showsAlpha ? 52 : 0
+    readonly property real tall: 42 + pageHeight + opacityHeight + 1 + 12 + 56 + 18
     title: "Colors"
     flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
-    width: 266
+    width: 256
     height: tall
-    minimumWidth: 266
-    maximumWidth: 266
+    minimumWidth: 256
+    maximumWidth: 256
     minimumHeight: tall
     maximumHeight: tall
     color: ground
@@ -163,25 +172,32 @@ Window {
         property var stops: []
         property color knob: "white"
         property string name
+        property bool verticalThumb: false
+        property bool centerTick: false
         signal moved(real value)
-        height: 21
+        height: verticalThumb ? 20 : 21
         Accessible.role: Accessible.Slider
         Accessible.name: name
         Canvas {
             id: paint
-            anchors.fill: parent
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+            height: bar.verticalThumb ? 12 : parent.height
             property var stops: bar.stops
             onStopsChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.reset();
-                const r = height / 2;
+                const r = bar.verticalThumb ? 4 : height / 2;
                 ctx.beginPath();
                 ctx.moveTo(r, 0);
                 ctx.lineTo(width - r, 0);
-                ctx.arc(width - r, r, r, -Math.PI / 2, Math.PI / 2, false);
+                ctx.arcTo(width, 0, width, r, r);
+                ctx.lineTo(width, height - r);
+                ctx.arcTo(width, height, width - r, height, r);
                 ctx.lineTo(r, height);
-                ctx.arc(r, r, r, Math.PI / 2, Math.PI * 1.5, false);
+                ctx.arcTo(0, height, 0, height - r, r);
+                ctx.lineTo(0, r);
+                ctx.arcTo(0, 0, r, 0, r);
                 ctx.closePath();
                 const fill = ctx.createLinearGradient(r, 0, width - r, 0);
                 for (let at = 0; at < stops.length; ++at)
@@ -191,19 +207,32 @@ Window {
             }
         }
         Rectangle {
-            anchors.fill: parent
-            radius: height / 2
+            anchors.fill: paint
+            radius: bar.verticalThumb ? 4 : height / 2
             color: "transparent"
             border.width: 0.5
             border.color: panel.dark ? "#26ffffff" : "#26000000"
         }
+        // Center 50% tick mark matching macOS 26 Brightness bar.
+        Rectangle {
+            visible: bar.centerTick
+            x: Math.round(bar.width / 2) - 1
+            y: paint.y
+            width: 2
+            height: 4
+            color: panel.dark ? "#d0ffffff" : "#b0000000"
+        }
         Rectangle {
             x: bar.value * (bar.width - width)
-            width: bar.height
-            height: bar.height
-            radius: height / 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: bar.verticalThumb ? 10 : bar.height
+            height: bar.verticalThumb ? 20 : bar.height
+            radius: bar.verticalThumb ? 5 : height / 2
             color: "white"
+            border.width: bar.verticalThumb ? 0.5 : 0
+            border.color: "#38000000"
             Rectangle {
+                visible: !bar.verticalThumb
                 anchors.fill: parent
                 anchors.margins: 2
                 radius: height / 2
@@ -214,7 +243,8 @@ Window {
             anchors.fill: parent
             preventStealing: true
             function at(mouse) {
-                bar.moved(Math.max(0, Math.min(1, (mouse.x - bar.height / 2) / (bar.width - bar.height))));
+                const thumbW = bar.verticalThumb ? 10 : bar.height;
+                bar.moved(Math.max(0, Math.min(1, (mouse.x - thumbW / 2) / (bar.width - thumbW))));
             }
             onPressed: (mouse) => at(mouse)
             onPositionChanged: (mouse) => at(mouse)
@@ -347,6 +377,10 @@ Window {
         id: keys
         anchors.fill: parent
         focus: true
+        Rectangle {
+            anchors.fill: parent
+            color: panel.ground
+        }
         Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
         Keys.onPressed: (event) => {
             if (panel.claims(event)) {
@@ -359,7 +393,8 @@ Window {
         Row {
             id: strip
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 4
+            y: 6
+            spacing: 4
 
             Repeater {
                 model: ["wheel", "sliders", "palettes", "pencils"]
@@ -367,9 +402,9 @@ Window {
                 Rectangle {
                     id: way
                     required property string modelData
-                    width: 44
-                    height: 25
-                    radius: 8
+                    width: 46
+                    height: 28
+                    radius: 9
                     color: panel.mode === modelData ? panel.chosenFill : "transparent"
                     Accessible.role: Accessible.PageTab
                     Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", pencils: "Pencils" })[modelData]
@@ -489,10 +524,17 @@ Window {
             }
         }
 
+        Rectangle {
+            y: 40
+            width: parent.width
+            height: 1
+            color: panel.rule
+        }
+
         // The page.
         Item {
             id: page
-            y: 36
+            y: 42
             width: parent.width
             height: panel.pageHeight
 
@@ -502,8 +544,8 @@ Window {
             Item {
                 id: wheel
                 visible: panel.mode === "wheel"
-                x: 44.5
-                y: 30.5
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 22
                 width: 177
                 height: 177
                 readonly property real r: width / 2
@@ -535,12 +577,19 @@ Window {
                         PathAngleArc { centerX: wheel.r; centerY: wheel.r; radiusX: wheel.r; radiusY: wheel.r; startAngle: 0; sweepAngle: 360 }
                     }
                 }
-                // Brightness darkens the whole of it.
+                // Brightness darkens the whole of it + subtle macOS hairline rim.
                 Rectangle {
                     anchors.fill: parent
                     radius: wheel.r
                     color: "black"
                     opacity: 1 - panel.brightness
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: wheel.r
+                    color: "transparent"
+                    border.width: 0.5
+                    border.color: panel.dark ? "#28ffffff" : "#22000000"
                 }
                 // Where the color is.
                 Item {
@@ -577,9 +626,10 @@ Window {
             Bar {
                 visible: panel.mode === "wheel"
                 x: 20
-                y: 228.5
-                width: 226
-                height: 22
+                y: 224
+                width: panel.width - 40
+                verticalThumb: true
+                centerTick: true
                 name: "Brightness"
                 value: 1 - panel.brightness
                 stops: [Qt.hsva(panel.hue, panel.saturation, 1, 1), "#000000"]
@@ -896,37 +946,117 @@ Window {
             }
         }
 
-        Rectangle {
+        // macOS 26 Opacity slider row (label + track with ticks + vertical pill thumb + percentage box).
+        Item {
+            id: opacityRow
+            visible: panel.showsAlpha
             x: 20
-            y: 36 + panel.pageHeight
-            width: 226
+            y: 40 + panel.pageHeight
+            width: panel.width - 40
+            height: 46
+
+            Words {
+                x: 0
+                y: 0
+                text: "Opacity"
+                font.pixelSize: 13
+                color: panel.ink
+            }
+
+            // Track + ticks + vertical white pill thumb
+            Item {
+                id: opTrackArea
+                x: 0
+                y: 20
+                width: parent.width - 62
+                height: 24
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                    height: 4
+                    radius: 2
+                    color: panel.dark ? "#484746" : "#c7c7cc"
+                }
+                // 0%, 50%, 100% tick dots underneath track matching macOS 26 Colors panel
+                Repeater {
+                    model: [0.0, 0.5, 1.0]
+                    Rectangle {
+                        required property real modelData
+                        x: Math.round(4 + modelData * (opTrackArea.width - 10))
+                        y: 19
+                        width: 2
+                        height: 2
+                        radius: 1
+                        color: panel.dark ? "#6c6c70" : "#aeaeb2"
+                    }
+                }
+                Rectangle {
+                    x: panel.colorAlpha * (opTrackArea.width - width)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 10
+                    height: 20
+                    radius: 5
+                    color: "#ffffff"
+                    border.width: 0.5
+                    border.color: "#38000000"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    preventStealing: true
+                    function update(mouse) {
+                        panel.setAlpha((mouse.x - 5) / (opTrackArea.width - 10));
+                    }
+                    onPressed: (mouse) => update(mouse)
+                    onPositionChanged: (mouse) => update(mouse)
+                }
+            }
+
+            Figure {
+                anchors { right: parent.right; verticalCenter: opTrackArea.verticalCenter }
+                width: 54
+                height: 24
+                name: "Opacity"
+                value: Math.round(panel.colorAlpha * 100) + "%"
+                onEntered: (text) => {
+                    const n = parseFloat(text.replace("%", ""));
+                    if (!isNaN(n)) panel.setAlpha(n / 100);
+                }
+                onStepped: (by) => panel.setAlpha(panel.colorAlpha + by / 100)
+            }
+        }
+
+        Rectangle {
+            x: 16
+            y: 42 + panel.pageHeight + panel.opacityHeight
+            width: panel.width - 32
             height: 1
             color: panel.rule
         }
 
-        // The color itself; a place to keep colors in.
+        // The color itself (32x32 rounded well) + eyedropper beside it + 3x10 rounded swatch grid.
         Item {
             id: bottom
-            y: 36 + panel.pageHeight + 12.5
+            y: 42 + panel.pageHeight + panel.opacityHeight + 12
             width: parent.width
-            height: 55
+            height: 56
 
             Rectangle {
-                x: 20
+                x: 18
+                y: 2
                 width: 32
-                height: 28
-                radius: 6
+                height: 32
+                radius: 8
                 color: panel.value
                 border.width: 1
-                border.color: Qt.lighter(panel.value, 1.3)
+                border.color: panel.dark ? "#40ffffff" : "#22000000"
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "Current color"
             }
-            // The eyedropper: a color off the screen.
+            // The eyedropper: sits beside the color well, matching macOS 26 Colors panel.
             Item {
                 visible: panel.canDrop
-                x: 26
-                y: 34
+                x: 54
+                y: 8
                 width: 20
                 height: 20
                 Accessible.role: Accessible.Button
@@ -955,18 +1085,16 @@ Window {
                     id: cell
                     required property string modelData
                     required property int index
-                    x: 57 + (index % 10) * 19
-                    y: Math.floor(index / 10) * 19
-                    width: 17
-                    height: 17
-                    radius: 4
+                    x: 80 + (index % 10) * 16.5
+                    y: 2 + Math.floor(index / 10) * 17
+                    width: 14.5
+                    height: 14.5
+                    radius: 3
                     color: modelData === "" ? "transparent" : modelData
                     border.width: 1
-                    border.color: modelData === "" ? panel.cellRim : Qt.lighter(modelData, 1.25)
+                    border.color: modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000")
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData === "" ? "Empty swatch" : "Swatch " + modelData
-                    // A click on an empty one keeps the color there; on a full
-                    // one takes its color; the other button empties it.
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton

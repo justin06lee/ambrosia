@@ -30,19 +30,19 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color left: dark ? "#2b2a28" : "#efefef"
+    readonly property color left: dark ? "#2a2928" : "#f2f2f2"
     readonly property color right: dark ? "#20201e" : "#ffffff"
-    readonly property color barFill: dark ? "#2a2a27" : "#f5f5f5"
-    readonly property color divider: dark ? "#494847" : "#d8d8d8"
+    readonly property color barFill: right
+    readonly property color divider: dark ? "#3e3d3c" : "#e6e6e6"
     readonly property color tile: dark ? "#201e1e" : "#ffffff"
-    readonly property color chosenFamily: dark ? "#383735" : "#e0e0e0"
-    readonly property color chosenFace: dark ? "#464646" : "#e0e0e0"
+    readonly property color chosenFamily: dark ? "#3c3b39" : "#e3e3e3"
+    readonly property color chosenFace: dark ? "#464646" : "#e3e3e3"
     readonly property color field: dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3b3b37" : "#cfcfcf"
-    readonly property color capsule: dark ? "#3f3f3c" : "#e6e6e6"
+    readonly property color fieldRim: dark ? "#3b3b37" : "#dcdcdc"
+    readonly property color capsule: dark ? "#383836" : "#f0f0f0"
     readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#adacab" : "#545454"
-    readonly property color faint: dark ? "#7a7978" : "#959595"
+    readonly property color quiet: dark ? "#c8c7c6" : "#1d1d1f"
+    readonly property color faint: dark ? "#868584" : "#9c9c9e"
 
     property string wanted: ""
     property bool searching: false
@@ -177,6 +177,10 @@ Window {
         id: keys
         anchors.fill: parent
         focus: true
+        Rectangle {
+            anchors.fill: parent
+            color: panel.right
+        }
         Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
         Keys.onPressed: (event) => {
             if (panel.claims(event)) {
@@ -185,22 +189,30 @@ Window {
             }
         }
 
-        // The families.
+        // The families: macOS 26 floating rounded sidebar card (#f2f2f2 / #2a2928).
         Rectangle {
-            width: 234.5
-            height: parent.height
+            id: sidebarCard
+            x: 8
+            y: 8
+            width: 230
+            height: parent.height - 16
+            radius: 10
             color: panel.left
+            border.width: 0.5
+            border.color: panel.dark ? "#1affffff" : "#0e000000"
+            clip: true
 
             Words {
-                x: 16
-                y: 19 - height / 2
+                x: 14
+                y: 16 - height / 2
                 text: "All Fonts"
-                font.weight: 700
+                font.pixelSize: 12
+                font.weight: 600
                 color: panel.faint
             }
             ListView {
                 id: names
-                y: 38
+                y: 30
                 width: parent.width
                 height: parent.height - y
                 clip: true
@@ -224,14 +236,14 @@ Window {
                     readonly property bool heading: modelData.family === ""
                     readonly property bool chosen: !heading && modelData.family === panel.family
                     width: names.width
-                    height: heading ? 45 : 32
+                    height: heading ? 28 : 34
                     Accessible.role: heading ? Accessible.Heading : Accessible.ListItem
                     Accessible.name: heading ? modelData.letter : modelData.family
 
                     Words {
                         visible: row.heading
-                        x: 16
-                        y: 26 - height / 2
+                        x: 14
+                        y: 16 - height / 2
                         text: row.modelData.letter
                         font.pixelSize: 11
                         font.weight: 700
@@ -239,23 +251,23 @@ Window {
                     }
                     Rectangle {
                         visible: row.chosen
-                        x: 12.5
-                        y: 0.5
-                        width: 193
-                        height: 31
+                        x: 8
+                        y: 1
+                        width: parent.width - 16
+                        height: 32
                         radius: 8
                         color: panel.chosenFamily
                     }
                     Rectangle {
                         visible: !row.heading
                         x: 13
-                        y: 3
+                        y: 4
                         width: 26
                         height: 26
                         radius: 6
                         color: panel.tile
                         border.width: panel.dark ? 0 : 0.5
-                        border.color: panel.fieldRim
+                        border.color: "#10000000"
                         Text {
                             anchors.centerIn: parent
                             text: "Aa"
@@ -266,12 +278,12 @@ Window {
                     }
                     Words {
                         visible: !row.heading
-                        x: 45
-                        width: 152
+                        x: 47
+                        width: parent.width - 58
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData.family
-                        font.weight: row.chosen ? 700 : 400
+                        font.weight: row.chosen ? 600 : 400
                         color: row.chosen ? panel.ink : panel.quiet
                     }
                     MouseArea {
@@ -282,16 +294,10 @@ Window {
                 }
             }
         }
-        Rectangle {
-            x: 234.5
-            width: 0.5
-            height: parent.height
-            color: panel.divider
-        }
 
-        // The bar: the size, and the search.
+        // The bar: the size, and the search (over pure #ffffff right ground).
         Rectangle {
-            x: 235
+            x: 246
             width: parent.width - x
             height: 38
             color: panel.barFill
@@ -460,10 +466,22 @@ Window {
             }
         }
 
-        // The family's typefaces.
+        // The family's typefaces (or centered empty prompt matching macOS 26).
+        Words {
+            visible: panel.faces.length === 0
+            x: 246
+            y: 38
+            width: parent.width - x
+            height: parent.height - y
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            text: "Please select a font."
+            font.pixelSize: 14
+            color: panel.faint
+        }
         ListView {
             id: styles
-            x: 235
+            x: 246
             y: 38
             width: parent.width - x
             height: parent.height - y
