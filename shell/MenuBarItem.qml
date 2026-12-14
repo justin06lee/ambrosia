@@ -20,10 +20,13 @@ Item {
     property real iconOpacity: 1
     property bool bold
     property bool active: Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen
+    property bool reorderable: false
     property real padding: pictured ? 7 : Theme.size.menubar.itemPadding
     property real leftPadding: padding
     signal pressed
     signal middlePressed
+    signal reordered(int delta)
+    signal draggedOff
 
     implicitHeight: 24
     implicitWidth: (pictured ? iconSize : label.implicitWidth) + leftPadding + padding
@@ -77,10 +80,37 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        property bool cmdDragging: false
+        property real dragStartX: 0
+        property real dragStartY: 0
+
         onPressed: mouse => {
+            cmdDragging = false;
+            if (item.reorderable && mouse.button === Qt.LeftButton
+                    && (mouse.modifiers & (Qt.MetaModifier | Qt.ControlModifier))) {
+                cmdDragging = true;
+                dragStartX = mouse.x;
+                dragStartY = mouse.y;
+                Popups.close();
+                return;
+            }
             if (mouse.button === Qt.MiddleButton) item.middlePressed();
             else if (item.menu) QsWindow.window.openFor(item, true);
             else if (mouse.button === Qt.LeftButton) item.pressed();
+        }
+        onPositionChanged: mouse => {
+            if (!cmdDragging) return;
+            const dx = mouse.x - dragStartX;
+            if (Math.abs(dx) >= 22) {
+                item.reordered(dx > 0 ? 1 : -1);
+                dragStartX = mouse.x;
+            }
+        }
+        onReleased: mouse => {
+            if (!cmdDragging) return;
+            cmdDragging = false;
+            if (mouse.y - dragStartY > 36)
+                item.draggedOff();
         }
         // With a menu open, the title under the pointer opens its own.
         onEntered: {
