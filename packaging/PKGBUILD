@@ -246,7 +246,7 @@ package_ambrosia-shell() {
   install -Dm644 session/kwin-outline/outline.qml -t "$pkgdir/usr/share/kwin/outline/ambrosia/"
   install -Dm644 dist/kde/kdeglobals session/xdg/kwinrc session/xdg/kwinrulesrc session/xdg/breezerc session/xdg/mimeapps.list \
     session/xdg/kcminputrc session/xdg/konsolerc session/xdg/klaunchrc session/xdg/plasmashellrc \
-    session/xdg/plasmaparc session/xdg/ksmserverrc -t "$pkgdir/etc/xdg/ambrosia/"
+    session/xdg/plasmaparc session/xdg/ksmserverrc session/xdg/kded6rc -t "$pkgdir/etc/xdg/ambrosia/"
   # Open and Save in every app are Files' panels (the desktop portal).
   install -Dm644 session/xdg/xdg-desktop-portal/portals.conf -t "$pkgdir/etc/xdg/ambrosia/xdg-desktop-portal/"
   # Konsole as the session's Terminal: two profiles and their colors after a
@@ -431,8 +431,8 @@ package_ambrosia-desktop() {
     # X11 windows can name their menu: KWin has no gtk_shell1, so Wayland
     # GTK windows keep theirs; GTK 4 has no modules.
     appmenu-gtk-module
-    # The apps a new install starts with, and Discover to get more.
-    firefox ark discover packagekit-qt6 flatpak
+    # The apps a new install starts with, Discover to get more, and CJK font coverage.
+    firefox ark discover packagekit-qt6 flatpak noto-fonts-cjk
   )
   # Not a dependency: an installed system gets it by asking
   # (/usr/lib/ambrosia/boot-picture), a new one from the installer.

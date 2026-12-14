@@ -1,0 +1,3 @@
+# Suppress KDE's yearly donation notification popup by default in Ambrosia.
+[Module-donationmessage]
+autoload=false
