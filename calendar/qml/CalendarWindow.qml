@@ -879,8 +879,8 @@ Window {
                 height: Look.nav
                 radius: height / 2
                 color: Look.navFill
-                border.width: 0.5
-                border.color: Look.capsuleRim
+                border.width: Look.dark ? 0.5 : 0
+                border.color: Look.dark ? Look.capsuleRim : "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: name
                 Rectangle { anchors.fill: parent; radius: parent.radius; color: Look.pressed; visible: press.pressed }

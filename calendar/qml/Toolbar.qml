@@ -106,11 +106,24 @@ Item {
         Item {
             width: switcher.width
             height: switcher.height
+            // Subtle 14 pt vertical dividers between unselected segments (as macOS 26 Calendar).
+            Repeater {
+                model: 3
+                Rectangle {
+                    required property int index
+                    visible: switcher.at !== index && switcher.at !== index + 1
+                    x: (index + 1) * Look.segment
+                    y: (switcher.height - 14) / 2
+                    width: 0.5
+                    height: 14
+                    color: Look.divider
+                }
+            }
             Rectangle {
-                x: 2 + switcher.at * Look.segment
-                y: 2
-                width: Look.segment - 4
-                height: parent.height - 4
+                x: 4 + switcher.at * Look.segment
+                y: 5
+                width: Look.segment - 8
+                height: parent.height - 10
                 radius: height / 2
                 color: Look.pill
                 Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -131,7 +144,7 @@ Item {
                     Label {
                         anchors.centerIn: parent
                         text: part.modelData.name
-                        font.weight: part.chosen ? 600 : 400
+                        font.weight: part.chosen ? 500 : 400
                         color: toolbar.front ? (part.chosen ? Look.glyph : Look.segmentInk) : (part.chosen ? Look.segmentChosenInactive : Look.segmentInkInactive)
                     }
                     MouseArea {
