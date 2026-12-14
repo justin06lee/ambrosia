@@ -107,34 +107,35 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#2d2c2c" : "#f7f7f7"
-    readonly property color sidebarFill: dark ? "#2f2b28" : "#f2f2f2"
-    readonly property color ground: dark ? "#242322" : "#ffffff"
-    readonly property color hairline: dark ? "#383735" : "#e6e6e6"
-    readonly property color rule: dark ? "#454342" : "#e2e2e2"
-    readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#454242" : "#ffffff"
-    readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color pressed: dark ? "#22ffffff" : "#14000000"
+    readonly property color toolbarFill: dark ? "#212120" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#2a2928" : "#f9f9f9"
+    readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
+    readonly property color ground: dark ? "#212120" : "#ffffff"
+    readonly property color hairline: dark ? "#343433" : "#e5e5e5"
+    readonly property color rule: dark ? "#424140" : "#e5e5e5"
+    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
+    readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7a7878" : "#bcbcbc"
-    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color glyphOff: dark ? "#656463" : "#bdbdbd"
     readonly property color glyphOffInactive: dark ? "#555454" : "#d9d9d9"
-    readonly property color toolLabel: dark ? "#bcbbbb" : "#757575"
+    readonly property color toolLabel: dark ? "#bcbbbb" : "#4a4a4a"
     readonly property color toolLabelInactive: dark ? "#696868" : "#b9b9b9"
-    readonly property color toolLabelOff: dark ? "#757474" : "#c4c4c4"
+    readonly property color toolLabelOff: dark ? "#757474" : "#b8b8b8"
     readonly property color toolLabelOffInactive: dark ? "#505050" : "#d6d6d6"
-    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color title: dark ? "#ececec" : "#1d1d1d"
     readonly property color titleInactive: dark ? "#696868" : "#b1b1b1"
     // What a page says.
-    readonly property color text: dark ? "#e3e2e2" : "#2b2b2b"
-    readonly property color note: dark ? "#a5a4a4" : "#898989"
+    readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
+    readonly property color note: dark ? "#a5a4a4" : "#707070"
     readonly property color faint: dark ? "#717171" : "#aaaaaa"
-    readonly property color boxRim: dark ? "#a5a4a4" : "#b1b1b1"
-    readonly property color tableFill: dark ? "#302e2d" : "#f7f7f7"
-    readonly property color tableRim: dark ? "#808080" : "#cbcbcb"
+    readonly property color boxRim: dark ? "#8e8d8b" : "#9c9c9c"
+    readonly property color tableFill: dark ? "#282726" : "#ffffff"
+    readonly property color tableRim: dark ? "#6e6e6c" : "#cccccc"
     // The bar: a part is drawn in its color at half strength inside a line
     // of the color itself; room not in use is the table's fill.
     readonly property var partColors: dark
@@ -159,7 +160,7 @@ QtObject {
     readonly property color sidebarDimInactive: dark ? "#605b59" : "#c7c7c7"
     readonly property color sidebarGlyph: dark ? "#c1bebd" : "#757575"
     readonly property color sidebarGlyphInactive: dark ? "#a2a09e" : "#a4a4a4"
-    readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"
+    readonly property color sidebarChosen: Theme.accent.bg
     readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
 
     readonly property color sheetFill: dark ? "#343231" : "#f7f7f7"
