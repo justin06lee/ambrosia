@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mail
+Comment=Read, organize, and send email
+Icon=org.ambrosia.mail
+Exec=ambrosia-mail %U
+Categories=Network;Email;
+MimeType=x-scheme-handler/mailto;message/rfc822;
+StartupNotify=true
+SingleMainWindow=true

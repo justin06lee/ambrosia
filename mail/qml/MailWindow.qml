@@ -1,0 +1,531 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import Mail
+
+// Native Ambrosia Mail 3-pane window pixel-matched to macOS 26.6.2 Mail (/tmp/air-mail.png).
+Window {
+    id: win
+
+    property string mailbox: "inbox"
+    property string category: "primary"   // "primary" | "transactions" | "updates" | "promotions"
+    property bool unreadOnly: false
+    property string searchQuery: ""
+    property bool searchOpen: false
+    property string selectedId: ""
+    property int rev: 0
+
+    readonly property bool looksActive: active || App.active
+    readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
+    readonly property int corner: maximized ? 0 : Look.windowRadius
+
+    readonly property var listed: (rev, MailStore.filtered(mailbox, category, searchQuery, unreadOnly))
+    readonly property var currentMsg: (rev, selectedId !== "" ? MailStore.messageById(selectedId) : ({}))
+    readonly property int unreadCount: (rev, MailStore.countFor(mailbox, true))
+
+    function mailboxTitle() {
+        const names = { inbox: "Inbox", drafts: "All Drafts", sent: "Sent", flagged: "Flagged", archive: "Archive", junk: "Junk", trash: "Trash", unread: "Unread" };
+        if (mailbox.startsWith("account:")) return mailbox.slice(8);
+        return names[mailbox] || "Mail";
+    }
+    function categoryTitle() {
+        const names = { primary: "Primary", transactions: "Transactions", updates: "Updates", promotions: "Promotions" };
+        return names[category] || "All";
+    }
+    function openCompose(toAddr, subj, bodyText, dId) {
+        composeSheet.openWith(toAddr, subj, bodyText, dId);
+    }
+    function openAddAccount() { accountSheet.visible = true; }
+    function selectMessage(id) {
+        selectedId = id;
+        if (id !== "")
+            MailStore.markRead(id, true);
+    }
+    function replySelected(all) {
+        if (!currentMsg.id) return;
+        const subj = currentMsg.subject.startsWith("Re:") ? currentMsg.subject : ("Re: " + currentMsg.subject);
+        openCompose(currentMsg.from || currentMsg.sender, subj, "\n\nOn " + currentMsg.dateLabel + ", " + currentMsg.sender + " wrote:\n> " + currentMsg.body, "");
+    }
+    function forwardSelected() {
+        if (!currentMsg.id) return;
+        const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
+        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "");
+    }
+    function deleteSelected() {
+        if (selectedId === "") return;
+        const id = selectedId;
+        selectedId = "";
+        MailStore.deleteMessage(id);
+    }
+
+    title: mailboxTitle()
+    width: Look.windowWidth
+    height: Look.windowHeight
+    minimumWidth: 880
+    minimumHeight: 520
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
+
+    property bool decorated: false
+    function ensureShown() {
+        if (visible && !decorated) {
+            decorated = true;
+            App.decorate(win, Look.windowRadius);
+            App.shown(win);
+            if (App.initialMailto !== "")
+                openCompose(App.initialMailto.replace(/^mailto:/, ""), "", "", "");
+        }
+    }
+    onVisibleChanged: ensureShown()
+    Component.onCompleted: ensureShown()
+
+    MenuBar { win: win }
+
+    Connections {
+        target: MailStore
+        function onChanged() { win.rev += 1; }
+    }
+    Connections {
+        target: App
+        function onRaiseRequested() { App.activate(win); }
+        function onComposeMailto(uri) { win.openCompose(uri.replace(/^mailto:/, ""), "", "", ""); }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: win.corner
+        color: Look.canvas
+        border.width: win.maximized ? 0 : 0.5
+        border.color: Look.dark ? "#28ffffff" : "#18000000"
+        clip: true
+
+        // Pane 1: Floating rounded Liquid Glass Sidebar
+        Sidebar {
+            id: sidebar
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            window: win
+            mailbox: win.mailbox
+            rev: win.rev
+            onSelectMailbox: key => { win.mailbox = key; win.selectedId = ""; }
+            onAddAccountRequested: win.openAddAccount()
+        }
+
+        // Pane 2: Message List (392 pt wide, matching macOS 26.6.2 Mail hairline at x=608 pt!)
+        Item {
+            id: listPane
+            anchors { left: sidebar.right; top: parent.top; bottom: parent.bottom }
+            width: Look.listWidth
+
+            // Header row: Bold Mailbox title + subtitle + [Filter | More] Liquid Glass pill
+            Item {
+                id: listHeader
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 56
+
+                DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+
+                Column {
+                    x: 12; y: 12
+                    spacing: 1
+                    Text {
+                        text: win.mailboxTitle()
+                        font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
+                        color: Look.ink
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        text: (win.mailbox === "inbox" ? (win.categoryTitle() + " · ") : "")
+                            + win.listed.length + (win.listed.length === 1 ? " message" : " messages")
+                            + (win.unreadCount > 0 ? (", " + win.unreadCount + " unread") : "")
+                        font.family: Theme.uiFont; font.pixelSize: 11
+                        color: Look.secondary
+                        renderType: Text.NativeRendering
+                    }
+                }
+
+                // Floating [Filter | ⋯] capsule top-right of list header
+                Capsule {
+                    anchors { right: parent.right; rightMargin: 12; top: parent.top; topMargin: 10 }
+                    width: 72
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 10
+                        Item {
+                            width: 24; height: 24
+                            Glyph { anchors.centerIn: parent; name: "filter"; width: 15; height: 15; color: win.unreadOnly ? Look.accent : Look.ink }
+                            MouseArea { anchors.fill: parent; onClicked: win.unreadOnly = !win.unreadOnly }
+                        }
+                        Item {
+                            width: 24; height: 24
+                            Glyph { anchors.centerIn: parent; name: "more"; filled: true; width: 15; height: 15; color: Look.ink }
+                            MouseArea { anchors.fill: parent; onClicked: MailStore.syncAll() }
+                        }
+                    }
+                }
+            }
+
+            // macOS 26 Category Pills Row (Primary / Transactions / Updates / Promotions)
+            Row {
+                id: catRow
+                visible: win.mailbox === "inbox"
+                x: 12
+                y: 58
+                spacing: 8
+                height: 30
+
+                Repeater {
+                    model: [
+                        { key: "primary",      label: "Primary",      icon: "person" },
+                        { key: "transactions", label: "Transactions", icon: "cart" },
+                        { key: "updates",      label: "Updates",      icon: "bubble" },
+                        { key: "promotions",   label: "Promotions",   icon: "promo" },
+                    ]
+                    Rectangle {
+                        id: cPill
+                        required property var modelData
+                        readonly property bool sel: win.category === modelData.key
+                        width: sel ? 182 : 48
+                        height: 30
+                        radius: 15
+                        color: sel ? Look.accent : Look.pillFill
+
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Glyph {
+                                name: cPill.modelData.icon
+                                width: 15; height: 15
+                                color: cPill.sel ? "#ffffff" : Look.ink
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: cPill.sel
+                                text: cPill.modelData.label
+                                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                                color: "#ffffff"
+                                anchors.verticalCenter: parent.verticalCenter
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: win.category = cPill.modelData.key }
+                    }
+                }
+            }
+
+            // Scrollable Message List
+            ListView {
+                id: msgList
+                anchors {
+                    left: parent.left; right: parent.right
+                    top: win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom
+                    topMargin: 10
+                    bottom: parent.bottom
+                }
+                clip: true
+                model: win.listed
+
+                Text {
+                    visible: win.listed.length === 0
+                    anchors.centerIn: parent
+                    text: "No Messages"
+                    font.family: Theme.uiFont; font.pixelSize: 15
+                    color: Look.tertiary
+                    renderType: Text.NativeRendering
+                }
+
+                delegate: Item {
+                    id: mRow
+                    required property var modelData
+                    readonly property bool sel: win.selectedId === modelData.id
+                    readonly property bool unread: !modelData.read
+
+                    width: msgList.width
+                    height: 82
+
+                    Rectangle {
+                        anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 }
+                        radius: 10
+                        color: mRow.sel ? Look.selectedMsg : (mHover.containsMouse ? Look.hoverRow : "transparent")
+                    }
+
+                    // Blue unread dot (8x8) matching macOS 26 Mail
+                    Rectangle {
+                        visible: mRow.unread
+                        x: 14; y: 14
+                        width: 8; height: 8; radius: 4
+                        color: Look.accent
+                    }
+
+                    // Sender + Date row
+                    Text {
+                        x: 28; y: 9
+                        width: parent.width - 104
+                        elide: Text.ElideRight
+                        text: mRow.modelData.sender
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                        color: Look.ink
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        anchors { right: parent.right; rightMargin: 16 }
+                        y: 10
+                        text: mRow.modelData.dateLabel
+                        font.family: Theme.uiFont; font.pixelSize: 12
+                        color: Look.secondary
+                        renderType: Text.NativeRendering
+                    }
+
+                    // Subject
+                    Text {
+                        x: 28; y: 27
+                        width: parent.width - 54
+                        elide: Text.ElideRight
+                        text: mRow.modelData.subject
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                        color: Look.ink
+                        renderType: Text.NativeRendering
+                    }
+                    // Flag indicator
+                    Glyph {
+                        visible: mRow.modelData.flagged
+                        anchors { right: parent.right; rightMargin: 16 }
+                        y: 28
+                        name: "flag"; filled: true; width: 12; height: 12; color: "#ff9500"
+                    }
+
+                    // 2-line preview excerpt
+                    Text {
+                        x: 28; y: 44
+                        width: parent.width - 44
+                        maximumLineCount: 2
+                        wrapMode: Text.Wrap
+                        elide: Text.ElideRight
+                        text: mRow.modelData.preview
+                        font.family: Theme.uiFont; font.pixelSize: 12
+                        color: Look.secondary
+                        renderType: Text.NativeRendering
+                    }
+
+                    Rectangle {
+                        anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 14; bottom: parent.bottom }
+                        height: 1
+                        color: Look.hairline
+                        visible: !mRow.sel
+                    }
+
+                    MouseArea {
+                        id: mHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: win.selectMessage(mRow.modelData.id)
+                        onDoubleClicked: {
+                            if (win.mailbox === "drafts")
+                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Crisp 1 pt vertical hairline between Pane 2 & Pane 3 (at x=608 pt!)
+        Rectangle {
+            id: paneRule
+            anchors { left: listPane.right; top: parent.top; bottom: parent.bottom }
+            width: 1
+            color: Look.hairline
+        }
+
+        // Pane 3: Floating Liquid Glass Toolbar + Reading Pane
+        Item {
+            id: readingPane
+            anchors { left: paneRule.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+            // Top floating Liquid Glass toolbar matching /tmp/air-mail.png!
+            Item {
+                id: topBar
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 56
+                DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+
+                component TBtn: Item {
+                    property string glyph: ""
+                    property bool on: true
+                    property color tint: Look.ink
+                    signal act()
+                    width: 34; height: 34
+                    anchors.verticalCenter: parent.verticalCenter
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 3; radius: 14
+                        color: tm.containsMouse && on ? (Look.dark ? "#1effffff" : "#10000000") : "transparent"
+                    }
+                    Glyph {
+                        anchors.centerIn: parent; name: glyph; width: 16; height: 16
+                        color: on ? tint : Look.tertiary
+                    }
+                    MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; enabled: on; onClicked: act() }
+                }
+
+                // [Compose] floating circle capsule
+                Capsule {
+                    x: 12; y: 10; width: 36
+                    TBtn { anchors.centerIn: parent; glyph: "compose"; onAct: win.openCompose("", "", "", "") }
+                }
+
+                // Center action capsules: [Reply | Reply All | Forward], [Archive | Delete | Junk], [Flag]
+                Row {
+                    id: actionCaps
+                    anchors { right: searchCap.left; rightMargin: 10; top: parent.top; topMargin: 10 }
+                    spacing: 10
+                    readonly property bool hasSel: win.selectedId !== ""
+
+                    Capsule {
+                        width: 106
+                        Row {
+                            anchors.centerIn: parent; spacing: 0
+                            TBtn { glyph: "reply";    on: actionCaps.hasSel; onAct: win.replySelected(false) }
+                            TBtn { glyph: "replyall"; on: actionCaps.hasSel; onAct: win.replySelected(true) }
+                            TBtn { glyph: "forward";  on: actionCaps.hasSel; onAct: win.forwardSelected() }
+                        }
+                    }
+                    Capsule {
+                        width: 106
+                        Row {
+                            anchors.centerIn: parent; spacing: 0
+                            TBtn { glyph: "archive"; on: actionCaps.hasSel; onAct: { MailStore.moveMessage(win.selectedId, "archive"); win.selectedId = ""; } }
+                            TBtn { glyph: "trash";   on: actionCaps.hasSel; onAct: win.deleteSelected() }
+                            TBtn { glyph: "junk";    on: actionCaps.hasSel; onAct: { MailStore.moveMessage(win.selectedId, "junk"); win.selectedId = ""; } }
+                        }
+                    }
+                    Capsule {
+                        width: 48
+                        Row {
+                            anchors.centerIn: parent; spacing: 0
+                            TBtn {
+                                glyph: "flag"
+                                on: actionCaps.hasSel
+                                tint: win.currentMsg.flagged ? "#ff9500" : Look.ink
+                                onAct: MailStore.toggleFlag(win.selectedId)
+                            }
+                        }
+                    }
+                }
+
+                // [Search] floating circle/pill capsule top-right
+                Capsule {
+                    id: searchCap
+                    anchors { right: parent.right; rightMargin: 12; top: parent.top; topMargin: 10 }
+                    width: win.searchOpen ? 180 : 36
+                    Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+                    Glyph {
+                        x: 10; anchors.verticalCenter: parent.verticalCenter
+                        name: "search"; width: 16; height: 16; color: Look.ink
+                    }
+                    TextInput {
+                        id: searchInput
+                        visible: win.searchOpen
+                        anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                        onTextChanged: win.searchQuery = text
+                        Keys.onEscapePressed: { text = ""; win.searchOpen = false; }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !win.searchOpen
+                        onClicked: { win.searchOpen = true; Qt.callLater(() => searchInput.forceActiveFocus()); }
+                    }
+                }
+            }
+
+            // Empty reading pane state matching macOS 26.6.2 Mail ("No Message Selected")
+            Text {
+                visible: !win.currentMsg.id
+                anchors.centerIn: parent
+                text: "No Message Selected"
+                font.family: Theme.uiFont
+                font.pixelSize: 22
+                color: Look.tertiary
+                renderType: Text.NativeRendering
+            }
+
+            // Active message view
+            Flickable {
+                visible: !!win.currentMsg.id
+                anchors { left: parent.left; right: parent.right; top: topBar.bottom; bottom: parent.bottom; margins: 24; topMargin: 8 }
+                contentHeight: msgCol.implicitHeight + 32
+                clip: true
+
+                Column {
+                    id: msgCol
+                    width: parent.width
+                    spacing: 14
+
+                    Row {
+                        width: parent.width
+                        spacing: 12
+
+                        Rectangle {
+                            width: 40; height: 40; radius: 20
+                            color: Look.accent
+                            Text {
+                                anchors.centerIn: parent
+                                text: (win.currentMsg.sender || "M").slice(0, 2).toUpperCase()
+                                font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
+                                color: "#ffffff"
+                                renderType: Text.NativeRendering
+                            }
+                        }
+
+                        Column {
+                            width: parent.width - 130
+                            spacing: 2
+                            Text {
+                                text: win.currentMsg.sender || ""
+                                font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
+                                color: Look.ink
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                text: win.currentMsg.subject || ""
+                                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                                color: Look.ink
+                                wrapMode: Text.Wrap
+                                width: parent.width
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                text: "To: " + (win.currentMsg.to || "")
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                        }
+
+                        Text {
+                            text: win.currentMsg.dateLabel || ""
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: Look.secondary
+                            renderType: Text.NativeRendering
+                        }
+                    }
+
+                    Rectangle { width: parent.width; height: 1; color: Look.hairline }
+
+                    TextEdit {
+                        width: parent.width
+                        readOnly: true
+                        selectByMouse: true
+                        wrapMode: TextEdit.Wrap
+                        text: win.currentMsg.body || ""
+                        font.family: Theme.uiFont; font.pixelSize: 14
+                        color: Look.ink
+                        selectionColor: Look.accentSoft
+                    }
+                }
+            }
+        }
+
+        ComposeSheet { id: composeSheet; visible: false }
+        AccountSheet { id: accountSheet; visible: false }
+    }
+}

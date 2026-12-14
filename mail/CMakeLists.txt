@@ -1,0 +1,55 @@
+cmake_minimum_required(VERSION 3.25)
+project(ambrosia-mail VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus)
+find_package(KF6WindowSystem REQUIRED)
+qt_standard_project_setup(REQUIRES 6.8)
+
+qt_add_executable(ambrosia-mail
+    src/main.cpp
+    src/shadow.cpp src/shadow.h
+)
+target_compile_definitions(ambrosia-mail PRIVATE MAIL_VERSION="${PROJECT_VERSION}")
+set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
+set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_qml_module(ambrosia-mail
+    URI Mail
+    VERSION 1.0
+    SOURCES
+        src/app.h src/app.cpp
+        src/store.h src/store.cpp
+    QML_FILES
+        ../kit/AboutWindow.qml
+        ../kit/About.qml
+        qml/Main.qml
+        qml/MailWindow.qml
+        qml/Look.qml
+        qml/Capsule.qml
+        qml/TrafficLights.qml
+        qml/Sidebar.qml
+        qml/Glyph.qml
+        qml/MenuBar.qml
+        qml/ComposeSheet.qml
+        qml/AccountSheet.qml
+)
+
+target_include_directories(ambrosia-mail PRIVATE src ../kit)
+target_link_libraries(ambrosia-mail PRIVATE
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus KF6::WindowSystem
+)
+find_package(Qt6 QUIET COMPONENTS GuiPrivate)
+if(TARGET Qt6::GuiPrivate)
+    target_link_libraries(ambrosia-mail PRIVATE Qt6::GuiPrivate)
+endif()
+
+include(GNUInstallDirs)
+install(TARGETS ambrosia-mail RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES org.ambrosia.mail.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
