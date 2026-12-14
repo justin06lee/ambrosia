@@ -31,6 +31,21 @@ Singleton {
             + ' /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$1" "" >/dev/null 2>&1 && break; set -- "$1" yes; done',
             "sh", "file://" + path.split("/").map(encodeURIComponent).join("/"), "no"]);
     }
+    // Opens Get Info (InfoWindow) in Files via FileManager1.ShowItemProperties.
+    function info(paths) {
+        if (!paths || paths.length === 0) return;
+        const urls = paths.map(p => "file://" + p.split("/").map(encodeURIComponent).join("/"));
+        Quickshell.execDetached(["sh", "-c",
+            'for name in org.ambrosia.files org.freedesktop.FileManager1; do'
+            + ' busctl --user --auto-start=yes call "$name" /org/freedesktop/FileManager1'
+            + ' org.freedesktop.FileManager1 ShowItemProperties ass "$#" "$@" "" >/dev/null 2>&1 && break; done',
+            "sh"].concat(urls));
+    }
+    // Quick Look preview of a file (Space on the Desktop).
+    function quickLook(path) {
+        if (!path) return;
+        run(["ambrosia-preview", path]);
+    }
     // Moves files (URLs) to the trash. While Files runs it does the moving,
     // so Edit > Undo there can put them back; KIO's own move (kioclient)
     // can't be undone. Either way they land with the Trash's thump: Files
