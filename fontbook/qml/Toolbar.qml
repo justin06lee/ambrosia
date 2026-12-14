@@ -27,15 +27,26 @@ Item {
         y: Look.lightsY
         window: toolbar.window
     }
+    // Inside the floating sidebar card when open (as macOS 26 Font Book), or a floating capsule when closed.
+    ToolButton {
+        visible: toolbar.window.sidebarShown
+        x: Look.sidebarButtonX - 2
+        y: (Look.toolbar - Look.control) / 2
+        window: toolbar.window
+        glyph: "sidebar"
+        glyphSize: 19
+        onClicked: toolbar.window.sidebarShown = false
+    }
     Capsule {
+        visible: !toolbar.window.sidebarShown
         x: Look.sidebarButtonX
         y: (Look.toolbar - Look.control) / 2
         width: Look.control
         ToolButton {
             window: toolbar.window
             glyph: "sidebar"
-            glyphSize: 20
-            onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
+            glyphSize: 19
+            onClicked: toolbar.window.sidebarShown = true
         }
     }
     Capsule {

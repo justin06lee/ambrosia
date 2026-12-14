@@ -51,6 +51,16 @@ Item {
             width: grid.cellWidth
             height: grid.cellHeight
 
+            // Soft floating shadow under Light-mode specimen cards (as macOS 26 Font Book).
+            Rectangle {
+                visible: !Look.dark
+                x: -2
+                y: 1
+                width: pane.card + 4
+                height: pane.card + 4
+                radius: Look.cardRadius * pane.card / Look.card + 2
+                color: "#06000000"
+            }
             Rectangle {
                 id: face
                 width: pane.card
