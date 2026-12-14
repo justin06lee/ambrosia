@@ -1,0 +1,65 @@
+#pragma once
+
+#include <QObject>
+#include <QQmlEngine>
+#include <QQuickWindow>
+#include <QStringList>
+
+class App : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+    Q_CLASSINFO("D-Bus Interface", "org.ambrosia.Music")
+
+    Q_PROPERTY(QString version READ version CONSTANT)
+    Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
+    Q_PROPERTY(bool active READ active CONSTANT)
+    Q_PROPERTY(QString grab READ grab CONSTANT)
+    Q_PROPERTY(QString userName READ userName CONSTANT)
+    Q_PROPERTY(QString userInitials READ userInitials CONSTANT)
+
+public:
+    struct Options {
+        QString appearance;
+        QString grab;
+        bool active = false;
+        QStringList files;
+    };
+
+    explicit App(const Options &options, QObject *parent = nullptr);
+    static App *create(QQmlEngine *, QJSEngine *) {
+        QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+        return s_instance;
+    }
+
+    QString version() const;
+    bool dark() const { return m_dark; }
+    bool active() const { return m_options.active; }
+    QString grab() const { return m_options.grab; }
+    QString userName() const { return m_userName; }
+    QString userInitials() const { return m_userInitials; }
+
+    Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
+    Q_INVOKABLE void shown(QQuickWindow *window);
+    Q_INVOKABLE void activate(QQuickWindow *window);
+    Q_INVOKABLE void chooseFiles();
+    Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
+    Q_INVOKABLE QString formatTime(qint64 ms) const;
+
+public Q_SLOTS:
+    Q_SCRIPTABLE void Show(const QStringList &files, const QString &token);
+
+Q_SIGNALS:
+    void darkChanged();
+    void raiseRequested();
+    void filesChosen(const QStringList &files);
+
+private:
+    void updateDark();
+    static App *s_instance;
+    Options m_options;
+    bool m_dark = false;
+    bool m_choosing = false;
+    QString m_userName;
+    QString m_userInitials;
+};

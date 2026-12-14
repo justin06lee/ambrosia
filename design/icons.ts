@@ -258,6 +258,25 @@ export const appIcons: Record<string, AppIcon> = {
     tile: ["#ffffff", "#e6e6eb"],
     art: iris,
   },
+  // Crimson-pink tile with a crisp white beamed double eighth-note (Music).
+  music: {
+    names: ["org.ambrosia.music", "rhythmbox", "org.gnome.Music", "elisa", "org.kde.elisa", "lollypop", "clementine", "strawberry"],
+    tile: ["#fc5b73", "#fa233b"],
+    art:
+      `<path d="M103 166 V84 L179 68 V148" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M103 84 L179 68 V90 L103 106 Z" fill="#ffffff"/>` +
+      `<ellipse cx="88" cy="171" rx="22" ry="17" transform="rotate(-14 88 171)" fill="#ffffff"/>` +
+      `<ellipse cx="164" cy="154" rx="22" ry="17" transform="rotate(-14 164 154)" fill="#ffffff"/>`,
+  },
+  // Sky-to-royal blue tile with a crisp white folded envelope (Mail).
+  mail: {
+    names: ["org.ambrosia.mail", "thunderbird", "org.mozilla.Thunderbird", "kmail", "org.kde.kmail2", "geary", "org.gnome.Geary"],
+    tile: ["#2aa7ff", "#0066f5"],
+    art:
+      `<rect x="54" y="78" width="148" height="100" rx="14" fill="#ffffff"/>` +
+      `<path d="M58 84 L128 136 L198 84" fill="none" stroke="#1882fa" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M60 172 L106 130 M196 172 L150 130" fill="none" stroke="#1882fa" stroke-width="6" stroke-linecap="round" opacity="0.45"/>`,
+  },
   // A white tile: a red bar at its head, as a pad's binding, and a day's
   // number under it, drawn as strokes so no font is needed (the 17th
   // where no one says which day it is: `calendarDay`).

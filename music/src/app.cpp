@@ -1,0 +1,142 @@
+#include "app.h"
+#include "shadow.h"
+#include "../../kit/placing.h"
+
+#include <KWindowShadow>
+#include <KWindowSystem>
+
+#include <QCoreApplication>
+#include <QFileDialog>
+#include <QGuiApplication>
+#include <QImage>
+#include <QPalette>
+#include <QQuickWindow>
+#include <QStandardPaths>
+#include <QStyleHints>
+#include <QTimer>
+
+#include <pwd.h>
+#include <unistd.h>
+
+App *App::s_instance = nullptr;
+
+App::App(const Options &options, QObject *parent)
+    : QObject(parent)
+    , m_options(options)
+{
+    s_instance = this;
+    if (passwd *pw = getpwuid(getuid())) {
+        const QString gecos = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
+        m_userName = gecos.isEmpty() ? QString::fromLocal8Bit(pw->pw_name) : gecos;
+    }
+    if (m_userName.isEmpty())
+        m_userName = qEnvironmentVariable("USER", QStringLiteral("User"));
+    const QStringList parts = m_userName.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (parts.size() >= 2)
+        m_userInitials = (parts.first().left(1) + parts.last().left(1)).toUpper();
+    else
+        m_userInitials = m_userName.left(2).toUpper();
+
+    updateDark();
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
+}
+
+QString App::version() const
+{
+    return QStringLiteral(MUSIC_VERSION);
+}
+
+void App::updateDark()
+{
+    bool next = false;
+    if (m_options.appearance == QLatin1String("dark"))
+        next = true;
+    else if (m_options.appearance == QLatin1String("light"))
+        next = false;
+    else
+        next = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+    if (next != m_dark) {
+        m_dark = next;
+        Q_EMIT darkChanged();
+    }
+}
+
+void App::decorate(QQuickWindow *window, int radius)
+{
+    if (!window)
+        return;
+    if (auto *shadow = makeShadow(window, radius, window->effectiveDevicePixelRatio())) {
+        shadow->setWindow(window);
+        shadow->create();
+    }
+}
+
+void App::shown(QQuickWindow *window)
+{
+    if (!window || m_options.grab.isEmpty())
+        return;
+    QTimer::singleShot(450, window, [this, window]() {
+        finishGrab(window, m_options.grab);
+    });
+}
+
+void App::finishGrab(QQuickWindow *window, const QString &path)
+{
+    if (!window || path.isEmpty())
+        return;
+    const QImage shot = window->grabWindow();
+    shot.save(path);
+    QCoreApplication::quit();
+}
+
+void App::activate(QQuickWindow *window)
+{
+    if (!window)
+        return;
+    window->show();
+    window->raise();
+    window->requestActivate();
+}
+
+void App::chooseFiles()
+{
+    if (m_choosing)
+        return;
+    m_choosing = true;
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import Music"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setNameFilter(QStringLiteral("Audio Files (*.mp3 *.flac *.m4a *.aac *.ogg *.opus *.wav)"));
+    const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+    if (!music.isEmpty())
+        dialog->setDirectory(music);
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        m_choosing = false;
+        if (result == QDialog::Accepted) {
+            const QStringList chosen = dialog->selectedFiles();
+            if (!chosen.isEmpty())
+                Q_EMIT filesChosen(chosen);
+        }
+    });
+    dialog->open();
+}
+
+QString App::formatTime(qint64 ms) const
+{
+    if (ms < 0)
+        ms = 0;
+    const qint64 secs = ms / 1000;
+    const qint64 mins = secs / 60;
+    const qint64 rem = secs % 60;
+    return QStringLiteral("%1:%2").arg(mins).arg(rem, 2, 10, QLatin1Char('0'));
+}
+
+void App::Show(const QStringList &files, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT raiseRequested();
+    if (!files.isEmpty())
+        Q_EMIT filesChosen(files);
+}

@@ -1,0 +1,43 @@
+import QtQuick
+import Qt.labs.platform as Platform
+import Music
+
+Platform.MenuBar {
+    id: bar
+    required property var win
+
+    Platform.Menu {
+        title: "Music"
+        Platform.MenuItem { text: "About Music"; onTriggered: About.open("org.ambrosia.music", "Music", App.version, "Your music library, organized and played.") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Quit Music"; shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
+    }
+    Platform.Menu {
+        title: "File"
+        Platform.MenuItem { text: "New Playlist"; shortcut: "Ctrl+N"; onTriggered: bar.win.createNewPlaylist() }
+        Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
+        Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
+    }
+    Platform.Menu {
+        title: "Controls"
+        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: "Space"; onTriggered: Library.togglePlay() }
+        Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; onTriggered: Library.next() }
+        Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; onTriggered: Library.previous() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Increase Volume"; shortcut: "Ctrl+Up"; onTriggered: Library.volume = Math.min(1, Library.volume + 0.1) }
+        Platform.MenuItem { text: "Decrease Volume"; shortcut: "Ctrl+Down"; onTriggered: Library.volume = Math.max(0, Library.volume - 0.1) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Shuffle"; checkable: true; checked: Library.shuffle; onTriggered: Library.shuffle = !Library.shuffle }
+        Platform.MenuItem { text: "Repeat: " + Library.repeatMode; onTriggered: Library.cycleRepeat() }
+    }
+    Platform.Menu {
+        title: "View"
+        Platform.MenuItem { text: "Home"; shortcut: "Ctrl+1"; onTriggered: bar.win.go("home", "") }
+        Platform.MenuItem { text: "Recently Added"; shortcut: "Ctrl+2"; onTriggered: bar.win.go("recent", "") }
+        Platform.MenuItem { text: "Albums"; shortcut: "Ctrl+3"; onTriggered: bar.win.go("albums", "") }
+        Platform.MenuItem { text: "Songs"; shortcut: "Ctrl+4"; onTriggered: bar.win.go("songs", "") }
+        Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.win.go("search", "") }
+    }
+}

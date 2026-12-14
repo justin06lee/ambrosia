@@ -1,0 +1,592 @@
+#include "library.h"
+
+#include <QCryptographicHash>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRandomGenerator>
+#include <QStandardPaths>
+#include <QUrl>
+#include <QUuid>
+
+#include <taglib/attachedpictureframe.h>
+#include <taglib/fileref.h>
+#include <taglib/flacfile.h>
+#include <taglib/id3v2tag.h>
+#include <taglib/mp4file.h>
+#include <taglib/mpegfile.h>
+#include <taglib/tag.h>
+
+#include <algorithm>
+
+Library *Library::s_instance = nullptr;
+
+static bool isAudioSuffix(const QString &ext)
+{
+    static const QStringList exts = {
+        QStringLiteral("mp3"), QStringLiteral("flac"), QStringLiteral("m4a"),
+        QStringLiteral("aac"), QStringLiteral("ogg"),  QStringLiteral("opus"),
+        QStringLiteral("wav"),
+    };
+    return exts.contains(ext.toLower());
+}
+
+Library::Library(const QString &root, QObject *parent)
+    : QObject(parent)
+    , m_root(root)
+{
+    s_instance = this;
+    m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/art");
+    QDir().mkpath(m_cacheDir);
+    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(dataDir);
+    m_playlistFile = dataDir + QStringLiteral("/playlists.json");
+
+    m_audio = new QAudioOutput(this);
+    m_audio->setVolume(0.8f);
+    m_player = new QMediaPlayer(this);
+    m_player->setAudioOutput(m_audio);
+
+    connect(m_player, &QMediaPlayer::positionChanged, this, &Library::positionChanged);
+    connect(m_player, &QMediaPlayer::durationChanged, this, &Library::playbackChanged);
+    connect(m_player, &QMediaPlayer::playbackStateChanged, this, &Library::playbackChanged);
+    connect(m_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus st) {
+        if (st == QMediaPlayer::EndOfMedia) {
+            if (m_repeatMode == QLatin1String("one")) {
+                m_player->setPosition(0);
+                m_player->play();
+            } else {
+                next();
+            }
+        }
+    });
+
+    loadPlaylists();
+    rescan();
+}
+
+QString Library::extractArtwork(const QString &filePath, const QString &albumKey)
+{
+    const QByteArray hash = QCryptographicHash::hash(albumKey.toUtf8(), QCryptographicHash::Sha1).toHex();
+    const QString cached = m_cacheDir + QLatin1Char('/') + QString::fromLatin1(hash) + QStringLiteral(".img");
+    if (QFileInfo::exists(cached))
+        return QUrl::fromLocalFile(cached).toString();
+
+    const QByteArray native = QFile::encodeName(filePath);
+    const QString ext = QFileInfo(filePath).suffix().toLower();
+    QByteArray imgBytes;
+
+    if (ext == QLatin1String("mp3")) {
+        TagLib::MPEG::File f(native.constData());
+        if (f.isValid() && f.ID3v2Tag()) {
+            const auto frames = f.ID3v2Tag()->frameListMap()["APIC"];
+            if (!frames.isEmpty()) {
+                if (auto *pic = dynamic_cast<TagLib::ID3v2::AttachedPictureFrame *>(frames.front()))
+                    imgBytes = QByteArray(pic->picture().data(), int(pic->picture().size()));
+            }
+        }
+    } else if (ext == QLatin1String("flac")) {
+        TagLib::FLAC::File f(native.constData());
+        if (f.isValid() && !f.pictureList().isEmpty()) {
+            const auto *pic = f.pictureList().front();
+            imgBytes = QByteArray(pic->data().data(), int(pic->data().size()));
+        }
+    } else if (ext == QLatin1String("m4a") || ext == QLatin1String("aac")) {
+        TagLib::MP4::File f(native.constData());
+        if (f.isValid() && f.tag() && f.tag()->contains("covr")) {
+            const auto covers = f.tag()->item("covr").toCoverArtList();
+            if (!covers.isEmpty())
+                imgBytes = QByteArray(covers.front().data().data(), int(covers.front().data().size()));
+        }
+    }
+
+    if (!imgBytes.isEmpty()) {
+        QFile out(cached);
+        if (out.open(QIODevice::WriteOnly)) {
+            out.write(imgBytes);
+            out.close();
+            return QUrl::fromLocalFile(cached).toString();
+        }
+    }
+    // Check folder cover.jpg / folder.png beside the audio file.
+    const QDir dir = QFileInfo(filePath).dir();
+    for (const QString &cand : {QStringLiteral("cover.jpg"), QStringLiteral("cover.png"),
+                                QStringLiteral("folder.jpg"), QStringLiteral("folder.png"),
+                                QStringLiteral("artwork.jpg"), QStringLiteral("artwork.png")}) {
+        if (dir.exists(cand))
+            return QUrl::fromLocalFile(dir.filePath(cand)).toString();
+    }
+    return {};
+}
+
+QVariantMap Library::readTrack(const QString &filePath)
+{
+    const QFileInfo fi(filePath);
+    QString title = fi.completeBaseName();
+    QString artist = QStringLiteral("Unknown Artist");
+    QString album = QStringLiteral("Unknown Album");
+    QString genre;
+    int trackNum = 0;
+    int year = 0;
+    qint64 durationMs = 0;
+
+    const QByteArray native = QFile::encodeName(filePath);
+    TagLib::FileRef ref(native.constData());
+    if (!ref.isNull() && ref.tag()) {
+        auto *t = ref.tag();
+        if (!t->title().isEmpty())
+            title = QString::fromStdString(t->title().to8Bit(true));
+        if (!t->artist().isEmpty())
+            artist = QString::fromStdString(t->artist().to8Bit(true));
+        if (!t->album().isEmpty())
+            album = QString::fromStdString(t->album().to8Bit(true));
+        if (!t->genre().isEmpty())
+            genre = QString::fromStdString(t->genre().to8Bit(true));
+        trackNum = int(t->track());
+        year = int(t->year());
+    }
+    if (!ref.isNull() && ref.audioProperties())
+        durationMs = qint64(ref.audioProperties()->lengthInMilliseconds());
+
+    const QString albumKey = artist + QStringLiteral(" — ") + album;
+    const QString art = extractArtwork(filePath, albumKey);
+
+    QVariantMap m;
+    m[QStringLiteral("path")] = filePath;
+    m[QStringLiteral("title")] = title;
+    m[QStringLiteral("artist")] = artist;
+    m[QStringLiteral("album")] = album;
+    m[QStringLiteral("albumKey")] = albumKey;
+    m[QStringLiteral("genre")] = genre;
+    m[QStringLiteral("track")] = trackNum;
+    m[QStringLiteral("year")] = year;
+    m[QStringLiteral("duration")] = durationMs;
+    m[QStringLiteral("added")] = fi.lastModified().toMSecsSinceEpoch();
+    m[QStringLiteral("art")] = art;
+    return m;
+}
+
+void Library::rescan()
+{
+    QVariantList found;
+    QDirIterator it(m_root, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString p = it.next();
+        if (isAudioSuffix(QFileInfo(p).suffix()))
+            found.append(readTrack(p));
+    }
+    std::sort(found.begin(), found.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("added")).toLongLong() >
+               b.toMap().value(QStringLiteral("added")).toLongLong();
+    });
+    m_tracks = found;
+    rebuildAggregates();
+    Q_EMIT libraryChanged();
+}
+
+void Library::rebuildAggregates()
+{
+    QMap<QString, QVariantMap> albumMap;
+    QMap<QString, QVariantMap> artistMap;
+
+    for (const QVariant &v : m_tracks) {
+        const QVariantMap t = v.toMap();
+        const QString key = t.value(QStringLiteral("albumKey")).toString();
+        const QString artist = t.value(QStringLiteral("artist")).toString();
+        const QString art = t.value(QStringLiteral("art")).toString();
+        const qint64 added = t.value(QStringLiteral("added")).toLongLong();
+
+        if (!albumMap.contains(key)) {
+            QVariantMap a;
+            a[QStringLiteral("key")] = key;
+            a[QStringLiteral("album")] = t.value(QStringLiteral("album"));
+            a[QStringLiteral("artist")] = artist;
+            a[QStringLiteral("year")] = t.value(QStringLiteral("year"));
+            a[QStringLiteral("art")] = art;
+            a[QStringLiteral("added")] = added;
+            a[QStringLiteral("count")] = 1;
+            albumMap[key] = a;
+        } else {
+            QVariantMap &a = albumMap[key];
+            a[QStringLiteral("count")] = a.value(QStringLiteral("count")).toInt() + 1;
+            if (a.value(QStringLiteral("art")).toString().isEmpty() && !art.isEmpty())
+                a[QStringLiteral("art")] = art;
+            if (added > a.value(QStringLiteral("added")).toLongLong())
+                a[QStringLiteral("added")] = added;
+        }
+
+        if (!artistMap.contains(artist)) {
+            QVariantMap ar;
+            ar[QStringLiteral("artist")] = artist;
+            ar[QStringLiteral("art")] = art;
+            ar[QStringLiteral("count")] = 1;
+            artistMap[artist] = ar;
+        } else {
+            QVariantMap &ar = artistMap[artist];
+            ar[QStringLiteral("count")] = ar.value(QStringLiteral("count")).toInt() + 1;
+            if (ar.value(QStringLiteral("art")).toString().isEmpty() && !art.isEmpty())
+                ar[QStringLiteral("art")] = art;
+        }
+    }
+
+    m_albums.clear();
+    for (const auto &a : albumMap)
+        m_albums.append(a);
+    std::sort(m_albums.begin(), m_albums.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("added")).toLongLong() >
+               b.toMap().value(QStringLiteral("added")).toLongLong();
+    });
+
+    m_artists.clear();
+    for (const auto &ar : artistMap)
+        m_artists.append(ar);
+    std::sort(m_artists.begin(), m_artists.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("artist")).toString().compare(
+                   b.toMap().value(QStringLiteral("artist")).toString(), Qt::CaseInsensitive) < 0;
+    });
+}
+
+void Library::importFiles(const QStringList &paths)
+{
+    QString firstImported;
+    for (const QString &src : paths) {
+        const QFileInfo fi(src);
+        if (!fi.exists() || !isAudioSuffix(fi.suffix()))
+            continue;
+        QString dst = m_root + QLatin1Char('/') + fi.fileName();
+        if (QDir::cleanPath(src) != QDir::cleanPath(dst) && !QFileInfo::exists(dst))
+            QFile::copy(src, dst);
+        else
+            dst = src;
+        if (firstImported.isEmpty())
+            firstImported = dst;
+    }
+    rescan();
+    if (!firstImported.isEmpty())
+        playTrackPath(firstImported);
+}
+
+QVariantMap Library::currentTrack() const
+{
+    if (m_queueIndex >= 0 && m_queueIndex < m_queue.size())
+        return m_queue.at(m_queueIndex).toMap();
+    return {};
+}
+
+bool Library::playing() const
+{
+    return m_player->playbackState() == QMediaPlayer::PlayingState;
+}
+
+qint64 Library::duration() const
+{
+    const qint64 d = m_player->duration();
+    if (d > 0)
+        return d;
+    return currentTrack().value(QStringLiteral("duration")).toLongLong();
+}
+
+void Library::setVolume(qreal v)
+{
+    const float clamped = float(std::clamp(v, 0.0, 1.0));
+    if (qAbs(m_audio->volume() - clamped) > 0.001f) {
+        m_audio->setVolume(clamped);
+        Q_EMIT volumeChanged();
+    }
+}
+
+void Library::setMuted(bool m)
+{
+    if (m_audio->isMuted() != m) {
+        m_audio->setMuted(m);
+        Q_EMIT volumeChanged();
+    }
+}
+
+void Library::setShuffle(bool s)
+{
+    if (m_shuffle != s) {
+        m_shuffle = s;
+        Q_EMIT playbackChanged();
+    }
+}
+
+void Library::setRepeatMode(const QString &mode)
+{
+    if (m_repeatMode != mode) {
+        m_repeatMode = mode;
+        Q_EMIT playbackChanged();
+    }
+}
+
+void Library::cycleRepeat()
+{
+    if (m_repeatMode == QLatin1String("off"))
+        setRepeatMode(QStringLiteral("all"));
+    else if (m_repeatMode == QLatin1String("all"))
+        setRepeatMode(QStringLiteral("one"));
+    else
+        setRepeatMode(QStringLiteral("off"));
+}
+
+void Library::loadCurrent()
+{
+    if (m_queueIndex < 0 || m_queueIndex >= m_queue.size()) {
+        m_player->stop();
+        Q_EMIT playbackChanged();
+        return;
+    }
+    const QString path = m_queue.at(m_queueIndex).toMap().value(QStringLiteral("path")).toString();
+    m_player->setSource(QUrl::fromLocalFile(path));
+    m_player->play();
+    Q_EMIT playbackChanged();
+}
+
+void Library::playFromList(const QVariantList &list, int startIndex)
+{
+    if (list.isEmpty())
+        return;
+    m_queue = list;
+    m_queueIndex = std::clamp(startIndex, 0, int(list.size()) - 1);
+    loadCurrent();
+}
+
+void Library::playTrackPath(const QString &path)
+{
+    for (int i = 0; i < m_tracks.size(); ++i) {
+        if (m_tracks.at(i).toMap().value(QStringLiteral("path")).toString() == path) {
+            playFromList(m_tracks, i);
+            return;
+        }
+    }
+    if (QFileInfo::exists(path))
+        playFromList({readTrack(path)}, 0);
+}
+
+void Library::playQueueAt(int index)
+{
+    if (index >= 0 && index < m_queue.size()) {
+        m_queueIndex = index;
+        loadCurrent();
+    }
+}
+
+void Library::togglePlay()
+{
+    if (m_queue.isEmpty()) {
+        if (!m_tracks.isEmpty())
+            playFromList(m_tracks, 0);
+        return;
+    }
+    if (playing())
+        m_player->pause();
+    else
+        m_player->play();
+}
+
+void Library::next()
+{
+    if (m_queue.isEmpty())
+        return;
+    if (m_shuffle && m_queue.size() > 1) {
+        int nextIdx = m_queueIndex;
+        while (nextIdx == m_queueIndex)
+            nextIdx = int(QRandomGenerator::global()->bounded(int(m_queue.size())));
+        m_queueIndex = nextIdx;
+        loadCurrent();
+        return;
+    }
+    if (m_queueIndex + 1 < m_queue.size()) {
+        m_queueIndex++;
+        loadCurrent();
+    } else if (m_repeatMode == QLatin1String("all")) {
+        m_queueIndex = 0;
+        loadCurrent();
+    } else {
+        m_player->stop();
+        Q_EMIT playbackChanged();
+    }
+}
+
+void Library::previous()
+{
+    if (m_queue.isEmpty())
+        return;
+    if (m_player->position() > 3000) {
+        m_player->setPosition(0);
+        return;
+    }
+    if (m_queueIndex > 0) {
+        m_queueIndex--;
+        loadCurrent();
+    } else if (m_repeatMode == QLatin1String("all")) {
+        m_queueIndex = int(m_queue.size()) - 1;
+        loadCurrent();
+    } else {
+        m_player->setPosition(0);
+    }
+}
+
+void Library::seek(qint64 ms)
+{
+    m_player->setPosition(std::max<qint64>(0, ms));
+    Q_EMIT positionChanged();
+}
+
+QVariantList Library::tracksForAlbum(const QString &albumKey) const
+{
+    QVariantList out;
+    for (const QVariant &v : m_tracks) {
+        if (v.toMap().value(QStringLiteral("albumKey")).toString() == albumKey)
+            out.append(v);
+    }
+    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+        const int ta = a.toMap().value(QStringLiteral("track")).toInt();
+        const int tb = b.toMap().value(QStringLiteral("track")).toInt();
+        if (ta != tb)
+            return ta < tb;
+        return a.toMap().value(QStringLiteral("title")).toString().compare(
+                   b.toMap().value(QStringLiteral("title")).toString(), Qt::CaseInsensitive) < 0;
+    });
+    return out;
+}
+
+QVariantList Library::tracksForArtist(const QString &artist) const
+{
+    QVariantList out;
+    for (const QVariant &v : m_tracks) {
+        if (v.toMap().value(QStringLiteral("artist")).toString() == artist)
+            out.append(v);
+    }
+    return out;
+}
+
+QVariantList Library::tracksForPlaylist(const QString &playlistId) const
+{
+    QStringList wanted;
+    for (const QVariant &p : m_playlists) {
+        const QVariantMap pm = p.toMap();
+        if (pm.value(QStringLiteral("id")).toString() == playlistId) {
+            wanted = pm.value(QStringLiteral("tracks")).toStringList();
+            break;
+        }
+    }
+    QMap<QString, QVariantMap> byPath;
+    for (const QVariant &v : m_tracks) {
+        const QVariantMap tm = v.toMap();
+        byPath[tm.value(QStringLiteral("path")).toString()] = tm;
+    }
+    QVariantList out;
+    for (const QString &path : wanted) {
+        if (byPath.contains(path))
+            out.append(byPath.value(path));
+    }
+    return out;
+}
+
+QVariantList Library::searchTracks(const QString &query) const
+{
+    const QString q = query.trimmed().toLower();
+    if (q.isEmpty())
+        return m_tracks;
+    QVariantList out;
+    for (const QVariant &v : m_tracks) {
+        const QVariantMap t = v.toMap();
+        if (t.value(QStringLiteral("title")).toString().toLower().contains(q) ||
+            t.value(QStringLiteral("artist")).toString().toLower().contains(q) ||
+            t.value(QStringLiteral("album")).toString().toLower().contains(q) ||
+            t.value(QStringLiteral("genre")).toString().toLower().contains(q)) {
+            out.append(v);
+        }
+    }
+    return out;
+}
+
+void Library::loadPlaylists()
+{
+    QFile f(m_playlistFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isArray())
+        return;
+    m_playlists.clear();
+    for (const QJsonValue &v : doc.array()) {
+        if (v.isObject())
+            m_playlists.append(v.toObject().toVariantMap());
+    }
+}
+
+void Library::savePlaylists() const
+{
+    QJsonArray arr;
+    for (const QVariant &v : m_playlists)
+        arr.append(QJsonObject::fromVariantMap(v.toMap()));
+    QFile f(m_playlistFile);
+    if (f.open(QIODevice::WriteOnly))
+        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+}
+
+QString Library::createPlaylist(const QString &name)
+{
+    const QString clean = name.trimmed().isEmpty() ? QStringLiteral("Untitled Playlist") : name.trimmed();
+    const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QVariantMap p;
+    p[QStringLiteral("id")] = id;
+    p[QStringLiteral("name")] = clean;
+    p[QStringLiteral("tracks")] = QStringList{};
+    m_playlists.append(p);
+    savePlaylists();
+    Q_EMIT playlistsChanged();
+    return id;
+}
+
+void Library::deletePlaylist(const QString &id)
+{
+    for (int i = 0; i < m_playlists.size(); ++i) {
+        if (m_playlists.at(i).toMap().value(QStringLiteral("id")).toString() == id) {
+            m_playlists.removeAt(i);
+            savePlaylists();
+            Q_EMIT playlistsChanged();
+            return;
+        }
+    }
+}
+
+void Library::addToPlaylist(const QString &id, const QString &trackPath)
+{
+    for (int i = 0; i < m_playlists.size(); ++i) {
+        QVariantMap pm = m_playlists.at(i).toMap();
+        if (pm.value(QStringLiteral("id")).toString() == id) {
+            QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
+            if (!list.contains(trackPath)) {
+                list.append(trackPath);
+                pm[QStringLiteral("tracks")] = list;
+                m_playlists[i] = pm;
+                savePlaylists();
+                Q_EMIT playlistsChanged();
+            }
+            return;
+        }
+    }
+}
+
+void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
+{
+    for (int i = 0; i < m_playlists.size(); ++i) {
+        QVariantMap pm = m_playlists.at(i).toMap();
+        if (pm.value(QStringLiteral("id")).toString() == id) {
+            QStringList list = pm.value(QStringLiteral("tracks")).toStringList();
+            list.removeAll(trackPath);
+            pm[QStringLiteral("tracks")] = list;
+            m_playlists[i] = pm;
+            savePlaylists();
+            Q_EMIT playlistsChanged();
+            return;
+        }
+    }
+}
