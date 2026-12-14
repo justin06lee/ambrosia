@@ -31,6 +31,19 @@ Item {
     property var lifted: ({})
     // The highlighted row, by mouse or keyboard; -1 for none.
     property int current: -1
+    // Highlighted row name when this menu is opened as a Help search preview.
+    property string spotlightText: ""
+    property real spotlightY: -1
+    onSpotlightTextChanged: rows.measure()
+    onCurrentChanged: {
+        if (!search) return;
+        const row = current >= 0 ? repeater.itemAt(current) : null;
+        const data = row?.modelData;
+        if (data && Array.isArray(data.menuPath) && data.menuPath.length > 0)
+            Popups.helpHover(data.menuPath, String(data.text ?? ""));
+        else
+            Popups.clearHelpPreview();
+    }
 
     // macOS 27.2.1 measured menu geometry: 5pt inset, 24pt row height,
     // 11pt separator height, 9pt continuous corner (13.7pt turn-in), 8pt highlight pill.
@@ -234,6 +247,17 @@ Item {
                     afterItem = true;
                 }
             }
+            let cy = 0;
+            let spotY = -1;
+            for (let i = 0; i < repeater.count; i++) {
+                const r = repeater.itemAt(i);
+                if (!r || r.lifted || r.collapsed) continue;
+                if (spotY < 0 && menu.spotlightText !== "" && !r.separator
+                        && String(r.modelData.text ?? "").trim() === menu.spotlightText)
+                    spotY = rows.y + cy + r.height / 2;
+                cy += r.height;
+            }
+            menu.spotlightY = spotY;
         }
     }
 
@@ -248,7 +272,9 @@ Item {
         readonly property bool checked: modelData.checked === true || modelData.checkState === Qt.Checked
         readonly property bool hasMark: !checked && !separator && (modelData.mark ?? "") !== ""
         readonly property bool hasIcon: !checked && !separator && (modelData.icon ?? "") !== ""
-        readonly property bool highlighted: menu.current === index && enabled && !separator
+        readonly property bool spotlighted: menu.spotlightText !== "" && !separator
+            && String(modelData.text ?? "").trim() === menu.spotlightText
+        readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator
         readonly property bool heading: modelData.heading === true
         readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon) ? 28 : 12)
         property bool collapsed: false

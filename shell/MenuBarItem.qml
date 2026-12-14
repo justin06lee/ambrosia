@@ -19,9 +19,11 @@ Item {
     property real iconSize: Theme.size.menubar.icon
     property real iconOpacity: 1
     property bool bold
-    property bool active: Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen
+    property bool badge: false
+    property bool active: (Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
+        || (Popups.helpPreview !== null && Popups.helpPreview.owner === owner && Popups.screen === QsWindow.window?.screen)
     property bool reorderable: false
-    property real padding: pictured ? 7 : Theme.size.menubar.itemPadding
+    property real padding: (pictured || badge) ? 7 : Theme.size.menubar.itemPadding
     property real leftPadding: padding
     signal pressed
     signal middlePressed
@@ -29,7 +31,7 @@ Item {
     signal draggedOff
 
     implicitHeight: 24
-    implicitWidth: (pictured ? iconSize : label.implicitWidth) + leftPadding + padding
+    implicitWidth: (badge ? 20 : pictured ? iconSize : label.implicitWidth) + leftPadding + padding
 
     Rectangle {
         anchors.fill: parent
@@ -45,12 +47,33 @@ Item {
 
     Label {
         id: label
-        visible: !item.pictured
+        visible: !item.pictured && !item.badge
         x: item.leftPadding
         anchors.verticalCenter: parent.verticalCenter
         text: item.text
         style: item.bold ? Theme.text.headline : Theme.text.body
         font.features: ({ "tnum": 1 })
+    }
+
+    // macOS-style Input Source outline badge (e.g. US, 한, あ).
+    Rectangle {
+        visible: item.badge
+        anchors.centerIn: parent
+        width: 20
+        height: 15
+        radius: 3
+        color: "transparent"
+        border.width: 1.2
+        border.color: Theme.color.label.primary
+
+        Text {
+            anchors.centerIn: parent
+            text: item.text
+            font.family: Theme.uiFont
+            font.pixelSize: item.text.length <= 1 ? 10 : 9
+            font.weight: Font.DemiBold
+            color: Theme.color.label.primary
+        }
     }
 
     Icon {

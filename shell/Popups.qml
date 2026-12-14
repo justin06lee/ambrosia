@@ -24,6 +24,11 @@ Singleton {
     // What is typed into the open menu's field, where it has one (Help's:
     // a level with `search`); the menu's rows are made from it.
     property string query: ""
+    onQueryChanged: if (query.trim() === "") helpPreview = null
+    // When hovering/selecting a Help search result, the target menu opens
+    // simultaneously with an animated blue pointer arrow at `targetText`.
+    property var helpPreview: null
+    signal helpHover(var path, string text)
 
     // The open confirmation: { title, text, accept, action }.
     property var confirmation: null
@@ -75,10 +80,20 @@ Singleton {
         level.y = y;
         searchOpen = false;
         query = "";
+        helpPreview = null;
         popups.screen = screen;
         popups.owner = owner;
         levels = [level];
         kind = "menu";
+    }
+    function setHelpPreview(owner, source, x, y, targetText) {
+        const level = levelFor(source);
+        level.x = x;
+        level.y = y;
+        helpPreview = { owner: owner, level: level, targetText: targetText };
+    }
+    function clearHelpPreview() {
+        helpPreview = null;
     }
     // Opens a submenu beside the row that holds it, closing deeper ones.
     function openSubmenu(depth, source, x, y, fromKeyboard) {
@@ -203,6 +218,7 @@ Singleton {
         kind = "";
         owner = "";
         levels = [];
+        helpPreview = null;
         confirmation = null;
         stack = null;
         tile = null;
