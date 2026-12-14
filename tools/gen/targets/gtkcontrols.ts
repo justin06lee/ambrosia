@@ -251,7 +251,7 @@ entry:backdrop, spinbutton:backdrop:not(.vertical) { background-color: ${k.field
 entry:disabled, spinbutton:disabled:not(.vertical) { background-color: ${k.box}; border-color: ${k.fieldBorder}; color: ${k.fg3}; }
 entry image, entry image:hover { color: ${k.fg2}; }
 entry.flat, entry.flat:focus { background-color: transparent; border-color: transparent; box-shadow: none; }`}
-entry.search { border-radius: ${field.radius + 1}px; }
+entry.search { border-radius: 9999px; }
 
 /* A stepper: the field with its two buttons inside. */
 ${g4 ? "spinbutton" : "spinbutton:not(.vertical)"} { padding: 0; }
