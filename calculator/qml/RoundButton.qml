@@ -1,37 +1,78 @@
 import QtQuick
 import QtQuick.Shapes
 
-// One of the round buttons at the top of a Mac's Calculator, 36 across: a
-// glyph of ours on a fill a shade off what it lies on. `glyph` is
-// "sidebar", "mode" (a calculator) or "trash".
-Rectangle {
+// One of the Liquid Glass round/pill buttons at the top of macOS 26.6.2
+// Calculator (36 tall, 36 or 39 wide): dark glass well (#1c1c1c) with a
+// subtle drop shadow ring and a 1 pt 45-degree diagonal specular rim.
+// `glyph` is "sidebar", "mode" (a calculator) or "trash".
+Item {
     id: button
 
     property string glyph
     // The window is in front.
     property bool lit: true
-    // It lies on the sidebar (a lighter fill there).
+    // It lies on the sidebar (a slightly warmer fill there).
     property bool onSidebar: false
     signal clicked()
 
-    readonly property color ink: lit ? "#e3e3e3" : "#807e7d"
-    readonly property var strokes: ({
-        sidebar: "M6 5.5h12a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 16V8A2.5 2.5 0 0 1 6 5.5ZM9.6 5.5v13M5.7 8.9h1.8M5.7 11.4h1.8",
-        mode: "M8.7 3.6h6.6a2.2 2.2 0 0 1 2.2 2.2v12.4a2.2 2.2 0 0 1-2.2 2.2H8.7a2.2 2.2 0 0 1-2.2-2.2V5.8a2.2 2.2 0 0 1 2.2-2.2Z",
-        trash: "M5 7h14M10 7V5.3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V7M6.7 7l.8 11.1a2 2 0 0 0 2 1.9h5a2 2 0 0 0 2-1.9L17.3 7M10.3 10.4v6M13.7 10.4v6",
-    })
-    // A calculator's display and its nine keys, filled.
-    readonly property string modeFill: "M9 5.9h6a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H9a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 1 .5-.5Z"
-        + [9.4, 12, 14.6].map(x => [11.6, 14.4, 17.2].map(y => "M" + (x - 0.85) + " " + y + "a.85.85 0 1 0 1.7 0a.85.85 0 1 0-1.7 0Z").join("")).join("")
+    readonly property color ink: lit ? "#e8e8e8" : "#807e7d"
+    readonly property color baseFill: onSidebar ? (lit ? "#242220" : "#222120") : (lit ? "#1c1c1c" : "#20201f")
+    readonly property color fillColor: area.pressed ? Qt.lighter(baseFill, 1.55) : baseFill
+    readonly property color rimPeak: lit ? "#3a3a36" : "#2c2c2a"
+    readonly property real cornerRadius: Math.min(width, height) / 2
 
     width: 36
     height: 36
-    radius: 18
-    color: area.pressed ? Qt.lighter(fill, 1.35) : fill
-    readonly property color fill: onSidebar ? (lit ? "#4e4a48" : "#43413f") : (lit ? "#464443" : "#3b3a39")
     Accessible.role: Accessible.Button
 
+    readonly property string pillPath: {
+        const w = width, h = height, r = cornerRadius;
+        if (Math.abs(w - h) < 0.5)
+            return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
+        return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
+    }
+
+    // Subtle recessed outer shadow halo matching Liquid Glass floating toolbar buttons.
+    Rectangle {
+        x: -2
+        y: -1
+        width: parent.width + 4
+        height: parent.height + 4
+        radius: Math.min(width, height) / 2
+        color: "#22000000"
+    }
+
+    // 45-degree diagonal Liquid Glass specular rim.
     Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: LinearGradient {
+                x1: 0
+                y1: 0
+                x2: button.width
+                y2: button.height
+                GradientStop { position: 0.0; color: button.rimPeak }
+                GradientStop { position: 0.42; color: button.fillColor }
+                GradientStop { position: 0.58; color: button.fillColor }
+                GradientStop { position: 1.0; color: button.rimPeak }
+            }
+            PathSvg { path: button.pillPath }
+        }
+    }
+
+    // Inner dark Liquid Glass well inset by 1 pt.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: Math.max(0, button.cornerRadius - 1)
+        color: button.fillColor
+    }
+
+    // Sidebar icon (measured 19.5 × 15 pt, 3 dashes in left pane) & Trash icon.
+    Shape {
+        visible: button.glyph !== "mode"
         anchors.centerIn: parent
         width: 24
         height: 24
@@ -42,14 +83,59 @@ Rectangle {
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: button.strokes[button.glyph] ?? "" }
-        }
-        ShapePath {
-            strokeWidth: -1
-            fillColor: button.glyph === "mode" ? button.ink : "transparent"
-            PathSvg { path: button.glyph === "mode" ? button.modeFill : "" }
+            PathSvg {
+                path: button.glyph === "sidebar"
+                    ? "M5.6 5.5h12.8a2.3 2.3 0 0 1 2.3 2.3v8.4a2.3 2.3 0 0 1-2.3 2.3H5.6A2.3 2.3 0 0 1 3.3 16.2V7.8A2.3 2.3 0 0 1 5.6 5.5ZM9.6 5.5v13.0M5.4 9.2h1.9M5.4 11.5h1.9M5.4 13.8h1.9"
+                    : button.glyph === "trash"
+                    ? "M5 7h14M10 7V5.3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V7M6.7 7l.8 11.1a2 2 0 0 0 2 1.9h5a2 2 0 0 0 2-1.9L17.3 7M10.3 10.4v6M13.7 10.4v6"
+                    : ""
+            }
         }
     }
+
+    // Mode (Calculator) icon: hollow top display over solid keypad body with 3×3 dark holes
+    // (measured 12 × 16.5 pt on macOS 26.6.2 Calculator).
+    Item {
+        visible: button.glyph === "mode"
+        anchors.centerIn: parent
+        width: 12
+        height: 16.5
+        // Outer rounded calculator shell (hollow top, filled bottom).
+        Rectangle {
+            anchors.fill: parent
+            radius: 2.2
+            color: "transparent"
+            border.width: 1.4
+            border.color: button.ink
+        }
+        // Solid lower keypad body.
+        Rectangle {
+            x: 0.7
+            y: 5.5
+            width: parent.width - 1.4
+            height: parent.height - 6.2
+            bottomLeftRadius: 1.6
+            bottomRightRadius: 1.6
+            color: button.ink
+            // 3×3 dark button dots cut out of the solid keypad.
+            Grid {
+                anchors.centerIn: parent
+                columns: 3
+                columnSpacing: 1.6
+                rowSpacing: 1.6
+                Repeater {
+                    model: 9
+                    Rectangle {
+                        width: 1.5
+                        height: 1.5
+                        radius: 0.75
+                        color: button.fillColor
+                    }
+                }
+            }
+        }
+    }
+
     MouseArea {
         id: area
         anchors.fill: parent
