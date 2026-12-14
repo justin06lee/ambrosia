@@ -325,9 +325,17 @@ PanelWindow {
                 glyph: "download"
                 glyphColor: Theme.accent.text
                 onClicked: dock.openStack(downloads, folder)
-                onMenuRequested: dock.openMenu(downloads, [
-                    { text: "Open in Files", action: () => Session.open(downloads.folder) },
-                ])
+                onMenuRequested: {
+                    const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
+                    dock.openMenu(downloads, [
+                        { text: "Sort by", heading: true },
+                        sort("Name", "name"),
+                        sort("Date Added", "date"),
+                        sort("Kind", "kind"),
+                        { separator: true },
+                        { text: "Open in Files", action: () => Session.open(downloads.folder) },
+                    ]);
+                }
             }
 
             DockItem {

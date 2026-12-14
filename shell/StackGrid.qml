@@ -1,25 +1,65 @@
 import QtQuick
 import Ambrosia
 
-// A Dock stack, opened: the folder's newest things as a grid of icons with
-// their names, on glass, and a button that opens the folder itself. Only the
-// picture: Stack.qml reads the folder and opens what is clicked.
+// A Dock stack, opened: the folder's items as a Liquid Glass grid of icons
+// with middle-ellided 2-line names, drag-out support, right-click actions,
+// and an "Open in Files" pill button.
 Item {
     id: grid
 
-    // Rows of { name, icon: a picture's URL, spare: one to show if that fails }.
+    // Rows of { name, path, url, icon, spare }.
     property var items: []
-    // Still reading the folder: say nothing about it being empty yet.
     property bool loading: false
     signal opened(int index)
     signal folderOpened
+    signal itemMenuRequested(int index, real gx, real gy)
 
     readonly property int columns: Theme.size.stack.columns
     readonly property int cell: Theme.size.stack.cell
     readonly property int pad: Theme.size.stack.padding
-    // An icon, and two lines of name under it.
     readonly property int cellHeight: Theme.size.stack.icon + Theme.space.s2 + 2 * Theme.text.caption.line + Theme.space.s3
     readonly property int shownRows: Math.max(1, Math.min(Theme.size.stack.rows, Math.ceil(items.length / columns)))
+
+    FontMetrics {
+        id: nameMetrics
+        font.family: Theme.uiFont
+        font.pixelSize: Theme.text.caption.size
+    }
+    function middleLabel(raw, maxW) {
+        if (!raw || maxW <= 0) return "";
+        if (nameMetrics.advanceWidth(raw) <= maxW) return raw;
+        let breakAt = raw.length, lastSpace = -1;
+        for (let i = 0; i < raw.length; i++) {
+            if (raw[i] === " ") lastSpace = i;
+            if (nameMetrics.advanceWidth(raw.slice(0, i + 1)) > maxW) {
+                breakAt = lastSpace > 0 ? lastSpace : Math.max(1, i);
+                break;
+            }
+        }
+        const line1 = raw.slice(0, breakAt).replace(/\s+$/, "");
+        const rest = raw.slice(breakAt).replace(/^\s+/, "");
+        if (!rest || nameMetrics.advanceWidth(rest) <= maxW)
+            return line1 + (rest ? "\n" + rest : "");
+        const ell = "…";
+        const budget = maxW - nameMetrics.advanceWidth(ell) - 2;
+        if (budget <= 0) return line1 + "\n" + ell;
+        const tailBudget = Math.max(budget * 0.52, Math.min(budget * 0.72, nameMetrics.advanceWidth(".jpeg") + 18));
+        const headBudget = Math.max(8, budget - tailBudget);
+        let tail = "";
+        for (let i = rest.length - 1; i >= 0; i--) {
+            const next = rest[i] + tail;
+            if (nameMetrics.advanceWidth(next) > tailBudget) break;
+            tail = next;
+        }
+        let head = "";
+        const lim = rest.length - tail.length;
+        for (let i = 0; i < lim; i++) {
+            const next = head + rest[i];
+            if (nameMetrics.advanceWidth(next) > headBudget) break;
+            head = next;
+        }
+        return line1 + "\n" + head.replace(/\s+$/, "") + ell + tail.replace(/^\s+/, "");
+    }
 
     implicitWidth: columns * cell + 2 * pad
     implicitHeight: pad + shownRows * cellHeight + Theme.space.s2 + button.height + pad
@@ -27,7 +67,7 @@ Item {
     Glass {
         anchors.fill: parent
         material: "regular"
-        radius: 18
+        radius: 20
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -61,7 +101,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2
-                radius: Theme.radius.control
+                radius: 10
                 color: area.pressed ? Theme.color.fill.primary : Theme.color.fill.secondary
                 visible: area.containsMouse
             }
@@ -76,7 +116,6 @@ Item {
                 sourceSize: Qt.size(2 * width, 2 * height)
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
-                // A picture that can't be read wears its kind's icon.
                 onStatusChanged: if (status === Image.Error && thing.modelData.spare) source = thing.modelData.spare
             }
 
@@ -87,20 +126,45 @@ Item {
                 height: 2 * Theme.text.caption.line
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignTop
-                wrapMode: Text.WrapAnywhere
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 lineHeight: Theme.text.caption.line
                 lineHeightMode: Text.FixedHeight
-                text: thing.modelData.name
+                text: grid.middleLabel(thing.modelData.name, width)
                 style: Theme.text.caption
+            }
+
+            // Drag straight out of the Dock stack into any app window.
+            Item {
+                id: dragCarrier
+                Drag.active: area.drag.active
+                Drag.dragType: Drag.Automatic
+                Drag.supportedActions: Qt.MoveAction | Qt.CopyAction
+                Drag.mimeData: ({ "text/uri-list": thing.modelData.url || "" })
+                Drag.hotSpot.x: thing.width / 2
+                Drag.hotSpot.y: Theme.size.stack.icon / 2
+                Drag.onDragFinished: { x = 0; y = 0; }
             }
 
             MouseArea {
                 id: area
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: grid.opened(thing.index)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                drag.target: (pressedButtons & Qt.LeftButton) ? dragCarrier : null
+                onPressed: mouse => {
+                    if (mouse.button === Qt.LeftButton)
+                        thing.grabToImage(res => dragCarrier.Drag.imageSource = res.url);
+                }
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        const pt = thing.mapToItem(null, mouse.x, mouse.y);
+                        grid.itemMenuRequested(thing.index, pt.x, pt.y - Theme.size.menubar.height);
+                        return;
+                    }
+                    grid.opened(thing.index);
+                }
             }
         }
     }

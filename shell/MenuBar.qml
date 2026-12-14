@@ -77,6 +77,27 @@ PanelWindow {
     function always(owner) {
         return Settings.menuBarAlways.includes(owner);
     }
+    // ⌘-dragged status item reordering / dragging off the bar to hide (as on macOS).
+    readonly property var defaultStatusOrder: ["battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+    readonly property var statusOrder: {
+        const base = Array.from(Settings.menuBarOrder || []);
+        const out = base.filter(k => defaultStatusOrder.includes(k));
+        for (const k of defaultStatusOrder) if (!out.includes(k)) out.push(k);
+        return out;
+    }
+    function moveStatusItem(key, delta) {
+        const list = statusOrder.slice();
+        const at = list.indexOf(key);
+        const to = at + delta;
+        if (at < 0 || to < 0 || to >= list.length) return;
+        list.splice(at, 1);
+        list.splice(to, 0, key);
+        Settings.menuBarOrder = list;
+    }
+    function hideStatusItem(key) {
+        if (!Settings.menuBarHidden.includes(key))
+            Settings.menuBarHidden = Settings.menuBarHidden.concat([key]);
+    }
 
     Loader {
         id: appMenu
@@ -521,37 +542,45 @@ PanelWindow {
                 }
             }
         }
-        MenuBarItem {
-            owner: "battery"; icon: "battery"; menu: bar.batteryMenu
-            visible: UPower.displayDevice.isLaptopBattery && bar.shows("battery")
-        }
-        MenuBarItem {
-            owner: "wifi"; icon: "wifi"; menu: bar.wifiMenu
-            visible: bar.wifiDevice !== null && bar.shows("wifi")
-            iconOpacity: Networking.wifiEnabled && bar.wifiDevice?.connected ? 1 : 0.4
-        }
-        MenuBarItem {
-            owner: "bluetooth"; icon: "bluetooth"; menu: bar.bluetoothMenu
-            visible: !!Bluetooth.defaultAdapter && bar.shows("bluetooth")
-            iconOpacity: Bluetooth.defaultAdapter?.enabled ? 1 : 0.4
-        }
-        MenuBarItem {
-            owner: "nowplaying"; icon: bar.player?.isPlaying ? "pause" : "play"; menu: bar.nowPlayingMenu
-            visible: bar.shows("nowplaying") && (bar.always("nowplaying") || bar.player !== null)
-        }
-        MenuBarItem {
-            owner: "sound"; icon: Pipewire.defaultAudioSink?.audio?.muted ? "speakerOff" : "speaker"; menu: bar.soundMenu
-            visible: bar.shows("sound") && (bar.always("sound") || Pipewire.nodes.values.some(node => node.isStream && node.audio))
-        }
-        MenuBarItem {
-            owner: "focus"; icon: "moon"; menu: bar.focusMenu
-            visible: bar.shows("focus") && (bar.always("focus") || Settings.doNotDisturb)
-        }
-        MenuBarItem {
-            owner: "search"; icon: "search"
-            visible: bar.shows("search")
-            active: Popups.searchOpen
-            onPressed: Popups.toggleSearch(bar.screen)
+        // Reorderable macOS status items (⌘-drag left/right to reorder, ⌘-drag down to hide).
+        Repeater {
+            model: bar.statusOrder
+            MenuBarItem {
+                required property string modelData
+                owner: modelData
+                reorderable: true
+                icon: modelData === "battery" ? "battery"
+                    : modelData === "wifi" ? "wifi"
+                    : modelData === "bluetooth" ? "bluetooth"
+                    : modelData === "nowplaying" ? (bar.player?.isPlaying ? "pause" : "play")
+                    : modelData === "sound" ? (Pipewire.defaultAudioSink?.audio?.muted ? "speakerOff" : "speaker")
+                    : modelData === "focus" ? "moon"
+                    : "search"
+                menu: modelData === "battery" ? bar.batteryMenu
+                    : modelData === "wifi" ? bar.wifiMenu
+                    : modelData === "bluetooth" ? bar.bluetoothMenu
+                    : modelData === "nowplaying" ? bar.nowPlayingMenu
+                    : modelData === "sound" ? bar.soundMenu
+                    : modelData === "focus" ? bar.focusMenu
+                    : null
+                visible: {
+                    if (!bar.shows(modelData)) return false;
+                    if (modelData === "battery") return UPower.displayDevice.isLaptopBattery;
+                    if (modelData === "wifi") return bar.wifiDevice !== null;
+                    if (modelData === "bluetooth") return !!Bluetooth.defaultAdapter;
+                    if (modelData === "nowplaying") return bar.always("nowplaying") || bar.player !== null;
+                    if (modelData === "sound") return bar.always("sound") || Pipewire.nodes.values.some(node => node.isStream && node.audio);
+                    if (modelData === "focus") return bar.always("focus") || Settings.doNotDisturb;
+                    return true;
+                }
+                iconOpacity: modelData === "wifi" ? (Networking.wifiEnabled && bar.wifiDevice?.connected ? 1 : 0.4)
+                    : modelData === "bluetooth" ? (Bluetooth.defaultAdapter?.enabled ? 1 : 0.4) : 1
+                active: modelData === "search" ? Popups.searchOpen
+                    : (Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
+                onPressed: if (modelData === "search") Popups.toggleSearch(bar.screen)
+                onReordered: delta => bar.moveStatusItem(modelData, delta)
+                onDraggedOff: bar.hideStatusItem(modelData)
+            }
         }
         MenuBarItem {
             owner: "controlCenter"; icon: "controls"
