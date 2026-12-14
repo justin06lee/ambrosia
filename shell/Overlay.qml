@@ -56,6 +56,7 @@ PopupWindow {
             if (forceQuit.visible) list.push(forceQuit.blurArea);
             if (emoji.visible) list.push(emoji.blurArea);
             if (stack.visible) list.push(stack.blurArea);
+            if (tilePopover.visible) list.push(tilePopover.blurArea);
             return list;
         }
     }
@@ -212,6 +213,14 @@ PopupWindow {
             confirmation: Popups.confirmation
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -parent.height / 6
+        }
+
+        TilePopover {
+            id: tilePopover
+            visible: overlay.active && Popups.kind === "tile"
+            request: Popups.tile
+            x: !request ? 0 : Math.max(Theme.space.s2, Math.min(area.width - width - Theme.space.s2, request.x - 24))
+            y: !request ? 0 : Math.max(Theme.space.s1, Math.min(area.height - height - Theme.space.s2, request.y))
         }
     }
 }

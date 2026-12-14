@@ -40,7 +40,7 @@ Item {
                 dialog.accept();
         }
     }
-    readonly property Region blurArea: Region { item: dialog; radius: Theme.radius.panel }
+    readonly property Region blurArea: Region { item: dialog; radius: 26 }
     // Held, with its answer on the way.
     property bool waiting: false
 
@@ -83,13 +83,13 @@ Item {
     }
     transform: Translate { id: nudge }
 
-    width: 280
+    width: 260
     height: content.implicitHeight + 2 * Theme.space.s5
 
     Glass {
         anchors.fill: parent
         material: "regular"
-        radius: 18
+        radius: 26
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -180,15 +180,15 @@ Item {
         Rectangle {
             visible: dialog.confirmation?.password === true
             width: parent.width
-            height: Theme.size.control.regular
-            radius: Theme.radius.control
-            color: Theme.color.bg.control
-            border.width: password.activeFocus ? Theme.size.focusRing.width : 1
+            height: 28
+            radius: 14
+            color: Theme.dark ? "#1e1e1e" : "#ffffff"
+            border.width: password.activeFocus ? 2.5 : 0.5
             border.color: password.activeFocus ? Theme.accent.highlight : Theme.color.border
 
             TextInput {
                 id: password
-                anchors { fill: parent; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
+                anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: dialog.confirmation?.shown ? TextInput.Normal : TextInput.Password
                 enabled: !dialog.waiting

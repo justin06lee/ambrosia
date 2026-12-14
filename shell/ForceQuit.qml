@@ -10,19 +10,25 @@ import Ambrosia
 Item {
     id: panel
 
-    readonly property Region blurArea: Region { item: panel; radius: Theme.radius.panel }
-    // The apps with a window, as { row, name, icon }, read when this opens.
+    readonly property Region blurArea: Region { item: panel; radius: 26 }
+    // The apps with a window, as { row, name, icon, appId }, read when this opens.
     property var running: []
     property int current: 0
+    readonly property bool isFiles: {
+        const app = running[current];
+        if (!app) return false;
+        return app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
+    }
 
     function refresh() {
         const list = [];
         for (let row = 0; row < Apps.tasks.rowCount(); row++) {
             if (Apps.windowsOf(row).length === 0) continue;
             const index = Apps.tasks.makeModelIndex(row);
+            const appId = Apps.get(index, TaskManager.AbstractTasksModel.AppId) || "";
             const name = Apps.get(index, TaskManager.AbstractTasksModel.AppName) || Apps.get(index, Qt.DisplayRole) || "";
-            const entry = Apps.entryFor(Apps.get(index, TaskManager.AbstractTasksModel.AppId), name);
-            list.push({ row: row, name: entry?.name || name, icon: entry?.icon ?? "" });
+            const entry = Apps.entryFor(appId, name);
+            list.push({ row: row, appId: appId, name: entry?.name || name, icon: entry?.icon ?? "" });
         }
         running = list;
         current = 0;
@@ -33,6 +39,12 @@ Item {
     function accept() {
         const app = running[current];
         if (!app) return;
+        if (isFiles) {
+            Apps.forceQuit(app.row);
+            Quickshell.execDetached(["ambrosia-files"]);
+            Popups.close();
+            return;
+        }
         Popups.confirm(Popups.screen, {
             title: `Do you want to force “${app.name}” to quit?`,
             text: "You will lose any unsaved changes.",
@@ -43,13 +55,13 @@ Item {
 
     onVisibleChanged: if (visible) refresh()
 
-    width: 320
+    width: 340
     height: content.implicitHeight + 2 * Theme.space.s5
 
     Glass {
         anchors.fill: parent
         material: "regular"
-        radius: 18
+        radius: 26
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -82,9 +94,9 @@ Item {
         Rectangle {
             width: parent.width
             height: Math.max(rows.implicitHeight, 3 * 28) + 2 * Theme.space.s1
-            radius: Theme.radius.control
-            color: Theme.color.bg.control
-            border.width: 1
+            radius: 10
+            color: Theme.dark ? "#22000000" : "#0a000000"
+            border.width: 0.5
             border.color: Theme.color.border
 
             Label {
@@ -147,8 +159,8 @@ Item {
             PushButton {
                 id: quit
                 anchors.right: parent.right
-                width: 110
-                text: "Force Quit"
+                width: 112
+                text: panel.isFiles ? "Relaunch" : "Force Quit"
                 primary: true
                 enabled: panel.running.length > 0
                 onClicked: panel.accept()
