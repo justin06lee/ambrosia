@@ -19,15 +19,15 @@ QtObject {
     readonly property int minWidth: 620
     readonly property int minHeight: 320
 
-    // The bar: 52 tall, its round buttons 36 across from 9 down, 7.5 from
-    // a column's edge and 8 from each other. The lights 14 across from 19.
+    // The bar: 52 tall, its round buttons 36 across from 8 down, 8 from
+    // a column's edge and 8 from each other. The lights 14 across from (19, 19).
     readonly property int toolbar: 52
     readonly property int control: 36
-    readonly property int controlY: 9
-    readonly property real edge: 7.5
+    readonly property int controlY: 8
+    readonly property real edge: 8
     readonly property int gap: 8
     readonly property int lightsX: 19
-    readonly property int lightsY: 20
+    readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
 
@@ -91,29 +91,29 @@ QtObject {
     readonly property real formatTextX: 36.5
     readonly property real formatCheckX: 22
 
-    readonly property color sidebarFill: dark ? "#2d2b28" : "#f0f0ef"
-    readonly property color listFill: dark ? "#242323" : "#fcfcfc"
-    readonly property color listBar: dark ? "#2e2d2c" : "#f5f5f5"
+    readonly property color sidebarFill: dark ? "#292726" : "#f2f2f2"
+    readonly property color listFill: dark ? "#212121" : "#ffffff"
+    readonly property color listBar: dark ? "#212121" : "#ffffff"
     readonly property color noteFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color noteBar: dark ? "#2c2c2b" : "#f7f7f7"
-    readonly property color hairline: dark ? "#383737" : "#e6e6e6"
-    readonly property color divider: dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color rule: dark ? "#454343" : "#e7e7e7"
-    readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color capsule: dark ? "#454241" : "#ffffff"
-    readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color pressed: dark ? "#22ffffff" : "#14000000"
-    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
-    readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
-    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
-    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
-    readonly property color titleInactive: dark ? "#6d6c6b" : "#b1b1b1"
-    readonly property color subtitle: dark ? "#a5a4a4" : "#898989"
+    readonly property color noteBar: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color hairline: dark ? "#343433" : "#dcdcdc"
+    readonly property color divider: dark ? "#353534" : "#e6e6e6"
+    readonly property color rule: dark ? "#40403f" : "#ebebeb"
+    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
+    readonly property color pressed: dark ? "#22ffffff" : "#12000000"
+    readonly property color glyph: dark ? "#e8e8e8" : "#2d2d2d"
+    readonly property color glyphInactive: dark ? "#7b7776" : "#b8b8b8"
+    readonly property color glyphOff: dark ? "#656463" : "#cccccc"
+    readonly property color title: dark ? "#ececec" : "#1e1e1e"
+    readonly property color titleInactive: dark ? "#6d6c6b" : "#aeaeae"
+    readonly property color subtitle: dark ? "#9e9e9e" : "#808080"
 
     // Notes' own color: the insertion point, a ticked item, the chosen
     // folder's glyph, and the chosen note while the list has the keys.
     readonly property color tint: dark ? "#ffd60a" : "#e3ac00"
-    readonly property color chosenNote: dark ? "#9c7d00" : "#fbdc6c"
+    readonly property color chosenNote: dark ? "#9c7d00" : "#fae49b"
     readonly property color chosenNoteQuiet: dark ? "#504f4f" : "#e2e2e2"
     readonly property color chosenNoteInactive: dark ? "#464646" : "#e9e9e9"
     readonly property color selection: dark ? "#66ffd60a" : "#80ffd60a"

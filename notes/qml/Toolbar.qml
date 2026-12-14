@@ -53,11 +53,15 @@ Item {
         }
     }
 
+    // Wide windows keep the Liquid Glass search pill open on the right, as macOS 26 Notes does.
+    readonly property bool searchExpanded: toolbar.window.searching || toolbar.width >= 820
+    readonly property real searchWidth: Math.min(200, Math.max(148, (toolbar.width - toolbar.noteX) * 0.36))
+
     Round {
         visible: toolbar.window.sidebarShown
         x: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
         glyph: "folderPlus"
-        glyphSize: 25
+        glyphSize: 20
         name: "New Folder"
         onClicked: toolbar.window.newFolder()
     }
@@ -65,7 +69,7 @@ Item {
         id: shut
         x: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
         glyph: "sidebar"
-        glyphSize: 23.5
+        glyphSize: 19
         name: toolbar.window.sidebarShown ? "Hide Folders" : "Show Folders"
         onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
     }
@@ -99,26 +103,35 @@ Item {
         id: options
         x: toolbar.listX + Look.listWidth - Look.edge - Look.control
         glyph: "more"
-        glyphSize: 20
+        glyphSize: 18
         name: "View Options"
         Item { id: underOptions; y: Look.control + 4; width: 1; height: 1 }
         onClicked: optionsMenu.open(underOptions)
+    }
+
+    // Subtle macOS 26 vertical pipe between list actions and compose button.
+    Rectangle {
+        x: toolbar.noteX - 1
+        y: Look.controlY + 7
+        width: 1
+        height: Look.control - 14
+        color: Look.divider
     }
 
     Round {
         id: compose
         x: toolbar.noteX + Look.composeX
         glyph: "compose"
-        glyphSize: 21.5
+        glyphSize: 18
         name: "New Note"
         onClicked: toolbar.window.newNote()
     }
 
     Capsule {
         id: group
-        x: compose.x + Look.control + Look.groupAfterCompose
+        x: Math.max(compose.x + Look.control + 12, Math.round(compose.x + Look.control + (more.x - (compose.x + Look.control) - width) / 2))
         y: Look.controlY
-        visible: x + width < more.x - 8
+        visible: compose.x + Look.control + 12 + width < more.x - 10
         // Aa, as the Mac writes it.
         Item {
             width: Look.groupCell
@@ -137,7 +150,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 text: "Aa"
-                font.pixelSize: 17
+                font.pixelSize: 16
                 font.weight: 500
                 color: !toolbar.window.editable ? Look.glyphOff : toolbar.front ? Look.glyph : Look.glyphInactive
             }
@@ -152,7 +165,7 @@ Item {
             width: Look.groupCell
             window: toolbar.window
             glyph: "checklist"
-            glyphSize: 23.5
+            glyphSize: 19
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Checklist"
@@ -162,7 +175,7 @@ Item {
             width: Look.groupCell
             window: toolbar.window
             glyph: "table"
-            glyphSize: 23.5
+            glyphSize: 19
             usable: toolbar.window.editable && !toolbar.window.inTable
             Accessible.role: Accessible.Button
             Accessible.name: "Table"
@@ -172,10 +185,10 @@ Item {
 
     Round {
         id: more
-        visible: !toolbar.window.searching
-        x: search.x - Look.gap - Look.control
+        visible: !toolbar.window.searching || toolbar.width >= 820
+        x: (toolbar.searchExpanded ? finder.x : search.x) - Look.gap - Look.control
         glyph: "more"
-        glyphSize: 20
+        glyphSize: 18
         name: "More"
         usable: toolbar.window.open !== null
         Item { id: underMore; y: Look.control + 4; width: 1; height: 1 }
@@ -183,21 +196,21 @@ Item {
     }
     Round {
         id: search
-        visible: !toolbar.window.searching
+        visible: !toolbar.searchExpanded
         x: toolbar.width - Look.edge - Look.control
         glyph: "search"
-        glyphSize: 21.5
+        glyphSize: 18
         name: "Search"
         onClicked: toolbar.focusSearch()
     }
 
-    // The search button opened into its field.
+    // Floating Liquid Glass search pill (always visible on wide windows, as macOS 26 Notes).
     Capsule {
         id: finder
-        visible: toolbar.window.searching
+        visible: toolbar.searchExpanded
         x: Math.max(compose.x + Look.control + 12, toolbar.width - Look.edge - width)
         y: Look.controlY
-        width: Math.min(240, toolbar.width - Look.edge - compose.x - Look.control - 12)
+        width: toolbar.window.searching ? Math.min(260, toolbar.width - Look.edge - compose.x - Look.control - 12) : toolbar.searchWidth
         Item {
             width: finder.width
             height: Look.control
@@ -205,13 +218,13 @@ Item {
                 x: 11
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 16
+                size: 15
                 color: Look.subtitle
             }
             TextInput {
                 id: field
-                x: 33
-                width: parent.width - x - 30
+                x: 31
+                width: parent.width - x - 28
                 anchors.verticalCenter: parent.verticalCenter
                 clip: true
                 font.family: Theme.uiFont
@@ -223,15 +236,19 @@ Item {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Search"
-                onTextEdited: toolbar.window.query = text
+                onActiveFocusChanged: {
+                    if (activeFocus)
+                        toolbar.window.searching = true;
+                    else if (text === "")
+                        toolbar.window.endSearch();
+                }
+                onTextEdited: {
+                    toolbar.window.searching = true;
+                    toolbar.window.query = text;
+                }
                 Keys.onEscapePressed: toolbar.window.endSearch()
                 Keys.onDownPressed: toolbar.window.focusList()
                 Keys.onReturnPressed: toolbar.window.focusList()
-                onActiveFocusChanged: {
-                    // Left with nothing typed: a button again.
-                    if (!activeFocus && text === "")
-                        toolbar.window.endSearch();
-                }
                 Label {
                     visible: field.text === ""
                     text: "Search"
