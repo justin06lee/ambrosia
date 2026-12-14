@@ -132,7 +132,7 @@ package_ambrosia-theme() {
   # volume), its other names as links, and what plays one by name for the
   # shell and Files.
   install -d "$pkgdir/usr/share/sounds"
-  cp -a sounds/ambrosia "$pkgdir/usr/share/sounds/ambrosia"
+  cp -a sounds/. "$pkgdir/usr/share/sounds/"
   install -Dm755 "$_root/session/sound" -t "$pkgdir/usr/lib/ambrosia/"
   # The picture while the computer starts (a Plymouth theme; it shows once
   # ambrosia-desktop's boot-picture has switched it on).

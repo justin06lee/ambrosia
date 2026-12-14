@@ -7,7 +7,7 @@
 // The same recipe always gives the same bytes: the noise is seeded by the
 // sound's name.
 
-import { sounds, type Grains, type Layer, type Noise, type Sound, type Tone } from "../../../design/sounds";
+import { alertSounds, sounds, type Grains, type Layer, type Noise, type Sound, type Tone } from "../../../design/sounds";
 
 export const SOUND_THEME = "ambrosia";
 export const RATE = 48000;
@@ -158,6 +158,8 @@ Example=bell
 OutputProfile=stereo
 `;
 
+const alertAlso = sounds.bell?.also ?? [];
+
 /** The theme's files under dist/, and the links for each sound's other names. */
 export function soundTheme(): { files: Record<string, string | Uint8Array>; links: Record<string, string> } {
   const dir = `sounds/${SOUND_THEME}`;
@@ -166,6 +168,21 @@ export function soundTheme(): { files: Record<string, string | Uint8Array>; link
   for (const [name, sound] of Object.entries(sounds)) {
     files[`${dir}/stereo/${name}.wav`] = wav(synthesize(name, sound));
     for (const other of sound.also ?? []) links[`${dir}/stereo/${other}.wav`] = `${name}.wav`;
+  }
+  for (const [slug, alert] of Object.entries(alertSounds)) {
+    const adir = `sounds/${SOUND_THEME}-${slug}`;
+    files[`${adir}/index.theme`] = `[Sound Theme]
+Name=${alert.title}
+Comment=Ambrosia alert sound: ${alert.says}
+Inherits=${SOUND_THEME}
+Directories=stereo
+Example=bell
+
+[stereo]
+OutputProfile=stereo
+`;
+    files[`${adir}/stereo/bell.wav`] = wav(synthesize(`alert-${slug}`, alert));
+    for (const other of alertAlso) links[`${adir}/stereo/${other}.wav`] = "bell.wav";
   }
   return { files, links };
 }
