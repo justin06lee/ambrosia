@@ -3,13 +3,11 @@ import QtQuick.Shapes
 import Ambrosia
 
 // One round key (a pill when it is wider than tall, as the scientific
-// view's are). `kind` says which face it wears: a digit's dark gray, a
-// function's lighter gray (delete, AC, %), an operator's orange, a
-// scientific key's darker gray (#4a4848 measured behind another window;
-// taken for the one in front too). With the window behind another, all
-// are gray, as a Mac's. A label may hold <sup>, <sub> and <i>. One that
-// can't be pressed now (a digit the base hasn't) is darker, its label gray.
-Rectangle {
+// view's are), matched pixel-for-pixel to macOS 26.6.2 Liquid Glass Calculator.
+// Every key wears a 1 pt 45-degree diagonal Liquid Glass specular rim
+// (peaking at top-left and bottom-right, falling to zero at TR/BL) around
+// its neutral fill.
+Item {
     id: key
 
     // What Calc.press takes for it.
@@ -28,56 +26,124 @@ Rectangle {
     property real textSize: 0
     signal pressed()
 
-    readonly property color face: kind === "operator" ? (lit ? Theme.color.palette.orange : "#585858")
-        : kind === "function" ? (lit ? "#686666" : "#585858") : kind === "science" ? "#4a4848" : "#514f4f"
+    readonly property color face: kind === "operator" ? (lit ? "#ff9200" : "#585858")
+        : kind === "function" ? (lit ? "#737373" : "#585858") : kind === "science" ? "#4a4848" : "#474747"
     readonly property bool down: usable && (area.pressed || flashed || held)
+    property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
+    // Color-preserving Liquid Glass diagonal specular rim peak (measured at TL/BR on Air).
+    readonly property color rimPeak: !usable ? "#525250"
+        : kind === "operator" ? (lit ? "#ffbe00" : "#808080")
+        : kind === "function" ? (lit ? "#a8a8a8" : "#808080")
+        : "#828282"
+    readonly property real cornerRadius: Math.min(width, height) / 2
+    // True geometric operator glyphs (÷ × − + =) match macOS SF Symbol stroke weight exactly.
+    readonly property bool isOpGlyph: kind === "operator" && textSize === 0 && (label === "÷" || label === "×" || label === "−" || label === "+" || label === "=")
 
-    width: 47
-    height: 47
-    radius: Math.min(width, height) / 2
-    color: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
-    Behavior on color {
+    width: 48
+    height: 48
+
+    Behavior on fillColor {
         ColorAnimation { duration: 80 }
     }
 
+    // Exact rounded-rect / circle SVG path for the 45-degree diagonal Liquid Glass rim.
+    readonly property string pillPath: {
+        const w = width, h = height, r = cornerRadius;
+        if (Math.abs(w - h) < 0.5)
+            return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
+        return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
+    }
+
+    // Outer 45-degree diagonal specular rim shell.
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: LinearGradient {
+                x1: 0
+                y1: 0
+                x2: key.width
+                y2: key.height
+                GradientStop { position: 0.0; color: key.rimPeak }
+                GradientStop { position: 0.44; color: key.fillColor }
+                GradientStop { position: 0.56; color: key.fillColor }
+                GradientStop { position: 1.0; color: key.rimPeak }
+            }
+            PathSvg { path: key.pillPath }
+        }
+    }
+
+    // Inner key face inset by 1 pt so the 45-degree rim reads as a crisp 1 pt Liquid Glass edge.
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: Math.max(0, key.cornerRadius - 1)
+        color: key.fillColor
+    }
+
     Text {
-        visible: key.glyph === ""
+        visible: key.glyph === "" && !key.isOpGlyph
         anchors.centerIn: parent
-        // The signs sit a little low in the font for a circle.
-        anchors.verticalCenterOffset: key.kind === "operator" && key.textSize === 0 ? -1.5 : 0
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
-        color: key.usable ? "white" : "#888787"
+        color: key.usable ? "#f6f6f6" : "#888787"
         font.family: Theme.uiFont
-        font.pixelSize: key.textSize > 0 ? key.textSize : key.kind === "operator" ? 27 : key.kind === "science" ? 16 : key.label.length > 1 ? 17 : 21
-        // (A word on an operator's key, RPN Mode's "enter", is set as the others' are.)
-        font.weight: key.kind === "operator" && key.textSize === 0 ? 400 : 500
+        font.pixelSize: key.textSize > 0 ? key.textSize
+            : key.kind === "science" ? 16
+            : key.label === "%" ? 24.5
+            : key.label.length > 1 ? 20.5
+            : 22
+        font.weight: key.kind === "science" ? 500 : key.label === "%" || key.label.length > 1 ? 500 : 450
+        font.letterSpacing: key.label.length > 1 ? -0.3 : 0
         renderType: Text.NativeRendering
     }
 
+    // Crisp macOS geometric vector symbols for ÷ × − + =, backspace, and +/−.
     Shape {
-        visible: key.glyph !== ""
+        visible: key.glyph !== "" || key.isOpGlyph
         anchors.centerIn: parent
-        width: 24
-        height: 24
+        width: 26
+        height: 26
         preferredRendererType: Shape.CurveRenderer
 
-        // Delete: a tag pointing left with a cross in it.
+        // Delete (backspace): tag pointing left with a cross inside (measured 21.5 × 18.5 pt).
         ShapePath {
-            strokeColor: key.glyph === "back" ? "white" : "transparent"
-            strokeWidth: 1.7
+            strokeColor: key.glyph === "back" ? "#f8f8f8" : "transparent"
+            strokeWidth: 1.75
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: "M9.2 5.5h9.3a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H9.2a2.5 2.5 0 0 1-1.9-.9L2.6 12l4.7-5.6a2.5 2.5 0 0 1 1.9-.9ZM11.4 9.4l5.2 5.2M16.6 9.4l-5.2 5.2" }
+            PathSvg { path: "M9.0 5.0h10.4a2.4 2.4 0 0 1 2.4 2.4v11.2a2.4 2.4 0 0 1-2.4 2.4H9.0a2.2 2.2 0 0 1-1.7-.8L2.2 13l5.1-7.2a2.2 2.2 0 0 1 1.7-.8ZM11.8 9.8l5.8 6.4M17.6 9.8l-5.8 6.4" }
         }
-        // The sign: a plus above a slash, a minus below it.
+        // Sign (+/−): measured 20 × 20 pt.
         ShapePath {
-            strokeColor: key.glyph === "sign" ? "white" : "transparent"
-            strokeWidth: 1.7
+            strokeColor: key.glyph === "sign" ? "#f6f6f6" : "transparent"
+            strokeWidth: 1.85
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
-            PathSvg { path: "M4.2 8.2h6.6M7.5 4.9v6.6M15.8 4.2L8.2 19.8M13.4 16.3h6.6" }
+            PathSvg { path: "M3.6 7.8h6.8M7.0 4.4v6.8M17.2 4.0L8.8 22.0M14.6 18.2h6.8" }
+        }
+        // Operator strokes: ÷ × − + = (measured on macOS 26.6.2: 2.0 pt crisp white stroke).
+        ShapePath {
+            strokeColor: key.isOpGlyph ? "#ffffff" : "transparent"
+            strokeWidth: 2.0
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            PathSvg {
+                path: key.label === "÷" ? "M5.5 13.0H20.5"
+                    : key.label === "×" ? "M7.2 7.2L18.8 18.8M18.8 7.2L7.2 18.8"
+                    : key.label === "−" ? "M5.5 13.0H20.5"
+                    : key.label === "+" ? "M5.5 13.0H20.5M13.0 5.5V20.5"
+                    : key.label === "=" ? "M6.5 9.6H19.5M6.5 16.4H19.5"
+                    : ""
+            }
+        }
+        // Division dots for ÷.
+        ShapePath {
+            strokeWidth: -1
+            fillColor: key.isOpGlyph && key.label === "÷" ? "#ffffff" : "transparent"
+            PathSvg { path: "M13.0 6.1a1.55 1.55 0 1 0 0 3.1a1.55 1.55 0 1 0 0-3.1ZM13.0 16.8a1.55 1.55 0 1 0 0 3.1a1.55 1.55 0 1 0 0-3.1Z" }
         }
     }
 

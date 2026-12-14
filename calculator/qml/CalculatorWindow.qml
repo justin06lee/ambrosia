@@ -32,12 +32,12 @@ import "rpn.mjs" as Rpn
 Window {
     id: win
 
-    readonly property int radius: 15
-    readonly property int keySize: 47
+    readonly property int radius: 26
+    readonly property int keySize: 48
     readonly property int keyPitch: 54
-    readonly property real keysX: 10.5
-    readonly property real keysY: 133.5
-    readonly property color face: "#242323"
+    readonly property real keysX: 10
+    readonly property real keysY: 133
+    readonly property color face: "#262626"
 
     // "basic", "scientific" or "programmer": kept, as a Mac's view is
     // (changed by setMode: each has its own kind of sum).
@@ -497,9 +497,24 @@ Window {
         radius: win.radius
         color: win.face
         border.width: 0.5
-        border.color: "#33ffffff"
+        border.color: "#1effffff"
         focus: true
         Keys.onPressed: (event) => win.keyPressed(event)
+
+        // Subtle 1 pt top Liquid Glass edge sheen (measured on macOS 26.6.2 Calculator).
+        Rectangle {
+            anchors.fill: parent
+            radius: win.radius
+            color: "transparent"
+            clip: true
+            Rectangle {
+                x: win.radius * 0.5
+                y: 0
+                width: parent.width - win.radius
+                height: 1
+                color: "#2cffffff"
+            }
+        }
 
         // The window moves by anywhere that isn't a key.
         DragHandler {
@@ -516,18 +531,19 @@ Window {
         }
 
         // Close and minimize; a calculator doesn't zoom.
+        // Measured on macOS 26.6.2 Calculator: 14 pt lights at (19, 19), 9 pt gap (23 pt pitch).
         Row {
             id: lights
             x: 19
-            y: 20
-            spacing: Theme.size.windowControls.gap
+            y: 19
+            spacing: 9
 
             HoverHandler { id: overLights }
 
             Repeater {
                 model: [
-                    { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
-                    { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
+                    { color: "#ec6765", rim: "#de302c", glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
+                    { color: "#f2ca44", rim: "#d49b1a", glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
                     { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: "", glyphColor: Theme.windowControls.zoomGlyph, off: true, act: () => {} },
                 ]
 
@@ -535,45 +551,17 @@ Window {
                     id: light
                     required property var modelData
                     readonly property bool lit: !modelData.off && (win.looksActive || overLights.hovered)
-                    width: Theme.size.windowControls.diameter
-                    height: width
-                    radius: width / 2
-                    color: lit ? modelData.color : "#54544f"
-                    border.width: 0.5
-                    border.color: lit ? modelData.rim : "#40000000"
-
-                    // macOS 27.2.1 Liquid Glass 1 pt top/bottom specular meniscus arc.
-                    Rectangle {
-                        visible: light.lit
-                        anchors.fill: parent
-                        radius: width / 2
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.64) }
-                            GradientStop { position: 0.18; color: Qt.rgba(1, 1, 1, 0.0) }
-                            GradientStop { position: 0.82; color: Qt.rgba(1, 1, 1, 0.0) }
-                            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.60) }
-                        }
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 1.0
-                            radius: width / 2
-                            color: light.modelData.color
-                            // Subtle lower-half internal glass caustic bounce.
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: width / 2
-                                gradient: Gradient {
-                                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.0) }
-                                    GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.0) }
-                                    GradientStop { position: 0.90; color: Qt.rgba(1, 1, 1, 0.14) }
-                                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.08) }
-                                }
-                            }
-                        }
-                    }
+                    width: 14
+                    height: 14
+                    radius: 7
+                    color: lit ? modelData.color : "#494a46"
+                    border.width: lit ? 0.5 : 0
+                    border.color: lit ? modelData.rim : "transparent"
 
                     Shape {
-                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        width: 12
+                        height: 12
                         visible: overLights.hovered && !light.modelData.off
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
@@ -596,7 +584,7 @@ Window {
         RoundButton {
             visible: win.sidebar && win.chosenEntry >= 0
             x: 132
-            y: 7
+            y: 8
             glyph: "trash"
             lit: win.looksActive
             onSidebar: true
@@ -605,8 +593,9 @@ Window {
         }
         RoundButton {
             visible: !win.programmer && !win.rpn
-            x: win.sidebar ? 176 : 96
-            y: 7
+            x: win.sidebar ? 174 : 105.5
+            y: 8
+            width: 37
             glyph: "sidebar"
             lit: win.looksActive
             onSidebar: win.sidebar
@@ -615,7 +604,7 @@ Window {
         }
         RoundButton {
             x: parent.width - 44
-            y: 7
+            y: 8
             glyph: "mode"
             lit: win.looksActive
             Accessible.name: "Mode"
@@ -633,17 +622,19 @@ Window {
             // The sum that gave the result, above it, smaller and gray.
             Text {
                 visible: !win.convert && !win.rpn
-                x: 12
-                width: parent.width - 24
-                y: (win.programmer ? 84 : 85) - height
+                x: 10
+                width: parent.width - 20
+                y: (win.programmer ? 84 : 85.5) - height
                 height: 28
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignBottom
                 elide: Text.ElideLeft
                 text: win.shown.top
-                color: "#a6a4a4"
+                color: "#9e9e9e"
                 font.family: Theme.uiFont
-                font.pixelSize: win.programmer ? 20 : 21
+                font.pixelSize: win.programmer ? 20 : 21.5
+                font.weight: 500
+                font.letterSpacing: -0.75
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 11
                 renderType: Text.NativeRendering
@@ -684,16 +675,18 @@ Window {
             Text {
                 id: figures
                 visible: !win.convert && !win.rpn
-                x: win.programmer ? 10 : 12
+                x: win.programmer ? 10 : 10
                 width: parent.width - 2 * x
                 height: 40
-                y: (win.programmer ? 126 : 127) - height
+                y: (win.programmer ? 126 : 127.5) - height
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignBottom
                 text: win.shown.main
-                color: "white"
+                color: "#dedede"
                 font.family: Theme.uiFont
-                font.pixelSize: 30
+                font.pixelSize: 31
+                font.weight: 450
+                font.letterSpacing: -0.7
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 11
             }
