@@ -1,0 +1,66 @@
+#pragma once
+
+#include <QObject>
+#include <QQmlEngine>
+#include <QVariantList>
+#include <QVariantMap>
+
+class MailStore : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(QVariantList messages READ messages NOTIFY changed)
+    Q_PROPERTY(QVariantList accounts READ accounts NOTIFY accountsChanged)
+    Q_PROPERTY(bool syncing READ syncing NOTIFY syncingChanged)
+    Q_PROPERTY(QString statusText READ statusText NOTIFY syncingChanged)
+
+public:
+    explicit MailStore(const QString &dataDir, QObject *parent = nullptr);
+    static MailStore *create(QQmlEngine *, QJSEngine *) {
+        QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+        return s_instance;
+    }
+
+    QVariantList messages() const { return m_messages; }
+    QVariantList accounts() const { return m_accounts; }
+    bool syncing() const { return m_syncing; }
+    QString statusText() const { return m_statusText; }
+
+    Q_INVOKABLE QVariantList filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const;
+    Q_INVOKABLE int countFor(const QString &mailbox, bool unreadOnly) const;
+    Q_INVOKABLE QVariantMap messageById(const QString &id) const;
+
+    Q_INVOKABLE void markRead(const QString &id, bool read);
+    Q_INVOKABLE void toggleFlag(const QString &id);
+    Q_INVOKABLE void moveMessage(const QString &id, const QString &mailbox);
+    Q_INVOKABLE void deleteMessage(const QString &id);
+    Q_INVOKABLE QString saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body);
+    Q_INVOKABLE QString sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body);
+
+    Q_INVOKABLE void addAccount(const QString &name, const QString &email, const QString &imapHost, const QString &smtpHost, const QString &password);
+    Q_INVOKABLE void removeAccount(const QString &id);
+    Q_INVOKABLE void syncAll();
+
+Q_SIGNALS:
+    void changed();
+    void accountsChanged();
+    void syncingChanged();
+
+private:
+    void load();
+    void save() const;
+    void loadAccounts();
+    void saveAccounts() const;
+    void seedWelcomeIfEmpty();
+    QString classifyCategory(const QString &from, const QString &subject) const;
+
+    static MailStore *s_instance;
+    QString m_dir;
+    QString m_msgFile;
+    QString m_accFile;
+    QVariantList m_messages;
+    QVariantList m_accounts;
+    bool m_syncing = false;
+    QString m_statusText;
+};

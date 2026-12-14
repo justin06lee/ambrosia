@@ -1,0 +1,456 @@
+#include "store.h"
+
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QUuid>
+
+#include <algorithm>
+
+MailStore *MailStore::s_instance = nullptr;
+
+MailStore::MailStore(const QString &dataDir, QObject *parent)
+    : QObject(parent)
+    , m_dir(dataDir)
+{
+    s_instance = this;
+    QDir().mkpath(m_dir);
+    m_msgFile = m_dir + QStringLiteral("/messages.json");
+    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QDir().mkpath(cfgDir);
+    m_accFile = cfgDir + QStringLiteral("/mail-accounts.json");
+
+    loadAccounts();
+    load();
+    seedWelcomeIfEmpty();
+}
+
+void MailStore::load()
+{
+    QFile f(m_msgFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isArray())
+        return;
+    m_messages.clear();
+    for (const QJsonValue &v : doc.array()) {
+        if (v.isObject())
+            m_messages.append(v.toObject().toVariantMap());
+    }
+}
+
+void MailStore::save() const
+{
+    QJsonArray arr;
+    for (const QVariant &v : m_messages)
+        arr.append(QJsonObject::fromVariantMap(v.toMap()));
+    QFile f(m_msgFile);
+    if (f.open(QIODevice::WriteOnly))
+        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+}
+
+void MailStore::loadAccounts()
+{
+    QFile f(m_accFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isArray())
+        return;
+    m_accounts.clear();
+    for (const QJsonValue &v : doc.array()) {
+        if (v.isObject())
+            m_accounts.append(v.toObject().toVariantMap());
+    }
+}
+
+void MailStore::saveAccounts() const
+{
+    QJsonArray arr;
+    for (const QVariant &v : m_accounts)
+        arr.append(QJsonObject::fromVariantMap(v.toMap()));
+    QFile f(m_accFile);
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    }
+}
+
+void MailStore::seedWelcomeIfEmpty()
+{
+    if (!m_messages.isEmpty())
+        return;
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    auto make = [&](const QString &sender, const QString &email, const QString &subject,
+                    const QString &body, const QString &cat, qint64 ageSecs, bool read) {
+        QVariantMap m;
+        m[QStringLiteral("id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        m[QStringLiteral("mailbox")] = QStringLiteral("inbox");
+        m[QStringLiteral("category")] = cat;
+        m[QStringLiteral("sender")] = sender;
+        m[QStringLiteral("from")] = email;
+        m[QStringLiteral("to")] = QStringLiteral("me@ambrosia.local");
+        m[QStringLiteral("subject")] = subject;
+        m[QStringLiteral("body")] = body;
+        m[QStringLiteral("preview")] = body.simplified().left(140);
+        m[QStringLiteral("timestamp")] = now - ageSecs;
+        m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(now - ageSecs).toString(QStringLiteral("M/d/yy"));
+        m[QStringLiteral("read")] = read;
+        m[QStringLiteral("flagged")] = false;
+        m[QStringLiteral("account")] = QStringLiteral("On My Mac");
+        return m;
+    };
+
+    m_messages.append(make(
+        QStringLiteral("Ambrosia"),
+        QStringLiteral("welcome@ambrosia.local"),
+        QStringLiteral("Welcome to Mail"),
+        QStringLiteral("Add an IMAP / SMTP account from Mail ▸ Add Account… to sync your inbox and send messages directly from Ambrosia Mail.\n\nMessages are automatically sorted into Primary, Transactions, Updates, and Promotions categories."),
+        QStringLiteral("primary"), 120, false));
+    save();
+}
+
+QString MailStore::classifyCategory(const QString &from, const QString &subject) const
+{
+    const QString s = (from + QLatin1Char(' ') + subject).toLower();
+    if (s.contains(QStringLiteral("receipt")) || s.contains(QStringLiteral("order")) ||
+        s.contains(QStringLiteral("invoice")) || s.contains(QStringLiteral("shipped")))
+        return QStringLiteral("transactions");
+    if (s.contains(QStringLiteral("sale")) || s.contains(QStringLiteral("offer")) ||
+        s.contains(QStringLiteral("% off")) || s.contains(QStringLiteral("promo")))
+        return QStringLiteral("promotions");
+    if (s.contains(QStringLiteral("newsletter")) || s.contains(QStringLiteral("digest")) ||
+        s.contains(QStringLiteral("notification")) || s.contains(QStringLiteral("noreply")))
+        return QStringLiteral("updates");
+    return QStringLiteral("primary");
+}
+
+QVariantList MailStore::filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const
+{
+    const QString q = query.trimmed().toLower();
+    QVariantList out;
+    for (const QVariant &v : m_messages) {
+        const QVariantMap m = v.toMap();
+        const QString mb = m.value(QStringLiteral("mailbox")).toString();
+        bool matchBox = false;
+        if (mailbox == QLatin1String("flagged"))
+            matchBox = m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash");
+        else if (mailbox == QLatin1String("unread"))
+            matchBox = !m.value(QStringLiteral("read")).toBool() && mb == QLatin1String("inbox");
+        else if (mailbox.startsWith(QLatin1String("account:")))
+            matchBox = m.value(QStringLiteral("account")).toString() == mailbox.mid(8) && mb != QLatin1String("trash");
+        else
+            matchBox = (mb == mailbox);
+
+        if (!matchBox)
+            continue;
+        if (mailbox == QLatin1String("inbox") && !category.isEmpty() && category != QLatin1String("all")) {
+            if (m.value(QStringLiteral("category")).toString() != category)
+                continue;
+        }
+        if (unreadOnly && m.value(QStringLiteral("read")).toBool())
+            continue;
+        if (!q.isEmpty()) {
+            const bool hit = m.value(QStringLiteral("sender")).toString().toLower().contains(q) ||
+                             m.value(QStringLiteral("subject")).toString().toLower().contains(q) ||
+                             m.value(QStringLiteral("body")).toString().toLower().contains(q);
+            if (!hit)
+                continue;
+        }
+        out.append(m);
+    }
+    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("timestamp")).toLongLong() >
+               b.toMap().value(QStringLiteral("timestamp")).toLongLong();
+    });
+    return out;
+}
+
+int MailStore::countFor(const QString &mailbox, bool unreadOnly) const
+{
+    int count = 0;
+    for (const QVariant &v : m_messages) {
+        const QVariantMap m = v.toMap();
+        const QString mb = m.value(QStringLiteral("mailbox")).toString();
+        bool match = false;
+        if (mailbox == QLatin1String("flagged"))
+            match = m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash");
+        else if (mailbox == QLatin1String("unread"))
+            match = !m.value(QStringLiteral("read")).toBool() && mb == QLatin1String("inbox");
+        else if (mailbox.startsWith(QLatin1String("account:")))
+            match = m.value(QStringLiteral("account")).toString() == mailbox.mid(8) && mb != QLatin1String("trash");
+        else
+            match = (mb == mailbox);
+        if (!match)
+            continue;
+        if (unreadOnly && m.value(QStringLiteral("read")).toBool())
+            continue;
+        count++;
+    }
+    return count;
+}
+
+QVariantMap MailStore::messageById(const QString &id) const
+{
+    for (const QVariant &v : m_messages) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("id")).toString() == id)
+            return m;
+    }
+    return {};
+}
+
+void MailStore::markRead(const QString &id, bool read)
+{
+    for (int i = 0; i < m_messages.size(); ++i) {
+        QVariantMap m = m_messages[i].toMap();
+        if (m.value(QStringLiteral("id")).toString() == id) {
+            if (m.value(QStringLiteral("read")).toBool() == read)
+                return;
+            m[QStringLiteral("read")] = read;
+            m_messages[i] = m;
+            save();
+            Q_EMIT changed();
+            return;
+        }
+    }
+}
+
+void MailStore::toggleFlag(const QString &id)
+{
+    for (int i = 0; i < m_messages.size(); ++i) {
+        QVariantMap m = m_messages[i].toMap();
+        if (m.value(QStringLiteral("id")).toString() == id) {
+            m[QStringLiteral("flagged")] = !m.value(QStringLiteral("flagged")).toBool();
+            m_messages[i] = m;
+            save();
+            Q_EMIT changed();
+            return;
+        }
+    }
+}
+
+void MailStore::moveMessage(const QString &id, const QString &mailbox)
+{
+    for (int i = 0; i < m_messages.size(); ++i) {
+        QVariantMap m = m_messages[i].toMap();
+        if (m.value(QStringLiteral("id")).toString() == id) {
+            m[QStringLiteral("mailbox")] = mailbox;
+            m_messages[i] = m;
+            save();
+            Q_EMIT changed();
+            return;
+        }
+    }
+}
+
+void MailStore::deleteMessage(const QString &id)
+{
+    for (int i = 0; i < m_messages.size(); ++i) {
+        QVariantMap m = m_messages[i].toMap();
+        if (m.value(QStringLiteral("id")).toString() == id) {
+            if (m.value(QStringLiteral("mailbox")).toString() == QLatin1String("trash"))
+                m_messages.removeAt(i);
+            else {
+                m[QStringLiteral("mailbox")] = QStringLiteral("trash");
+                m_messages[i] = m;
+            }
+            save();
+            Q_EMIT changed();
+            return;
+        }
+    }
+}
+
+QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body)
+{
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    const QString id = draftId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : draftId;
+    QVariantMap m;
+    m[QStringLiteral("id")] = id;
+    m[QStringLiteral("mailbox")] = QStringLiteral("drafts");
+    m[QStringLiteral("category")] = QStringLiteral("primary");
+    m[QStringLiteral("sender")] = to.isEmpty() ? QStringLiteral("(No Recipient)") : to;
+    m[QStringLiteral("from")] = m_accounts.isEmpty() ? QStringLiteral("me@ambrosia.local") : m_accounts.first().toMap().value(QStringLiteral("email")).toString();
+    m[QStringLiteral("to")] = to;
+    m[QStringLiteral("cc")] = cc;
+    m[QStringLiteral("subject")] = subject.isEmpty() ? QStringLiteral("(No Subject)") : subject;
+    m[QStringLiteral("body")] = body;
+    m[QStringLiteral("preview")] = body.simplified().left(140);
+    m[QStringLiteral("timestamp")] = now;
+    m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(now).toString(QStringLiteral("M/d/yy"));
+    m[QStringLiteral("read")] = true;
+    m[QStringLiteral("flagged")] = false;
+    m[QStringLiteral("account")] = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
+
+    for (int i = 0; i < m_messages.size(); ++i) {
+        if (m_messages[i].toMap().value(QStringLiteral("id")).toString() == id) {
+            m_messages[i] = m;
+            save();
+            Q_EMIT changed();
+            return id;
+        }
+    }
+    m_messages.append(m);
+    save();
+    Q_EMIT changed();
+    return id;
+}
+
+QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body)
+{
+    if (to.trimmed().isEmpty())
+        return QStringLiteral("Please enter a recipient address.");
+    const QString id = saveDraft(draftId, to, cc, subject, body);
+
+    // If an SMTP account is configured, send via curl smtps:// / STARTTLS!
+    if (!m_accounts.isEmpty()) {
+        const QVariantMap acc = m_accounts.first().toMap();
+        const QString smtp = acc.value(QStringLiteral("smtpHost")).toString();
+        const QString email = acc.value(QStringLiteral("email")).toString();
+        const QString pass = acc.value(QStringLiteral("password")).toString();
+        if (!smtp.isEmpty() && !email.isEmpty()) {
+            const QString raw = QStringLiteral("From: %1\r\nTo: %2\r\n%3Subject: %4\r\nDate: %5\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%6\r\n")
+                                    .arg(email, to.trimmed(),
+                                         cc.trimmed().isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cc.trimmed()),
+                                         subject, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date), body);
+            QProcess proc;
+            QStringList args = {QStringLiteral("--silent"), QStringLiteral("--show-error"),
+                                QStringLiteral("--ssl-reqd"), QStringLiteral("--url"),
+                                smtp.startsWith(QLatin1String("smtp")) ? smtp : (QStringLiteral("smtps://") + smtp),
+                                QStringLiteral("--user"), email + QLatin1Char(':') + pass,
+                                QStringLiteral("--mail-from"), email,
+                                QStringLiteral("--mail-rcpt"), to.trimmed(),
+                                QStringLiteral("--upload-file"), QStringLiteral("-")};
+            proc.start(QStringLiteral("curl"), args);
+            proc.write(raw.toUtf8());
+            proc.closeWriteChannel();
+            if (!proc.waitForFinished(15000) || proc.exitCode() != 0)
+                return QString::fromUtf8(proc.readAllStandardError()).trimmed();
+        }
+    }
+
+    moveMessage(id, QStringLiteral("sent"));
+    return {};
+}
+
+void MailStore::addAccount(const QString &name, const QString &email, const QString &imapHost, const QString &smtpHost, const QString &password)
+{
+    QVariantMap acc;
+    acc[QStringLiteral("id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    acc[QStringLiteral("name")] = name.trimmed().isEmpty() ? email.section(QLatin1Char('@'), 1) : name.trimmed();
+    acc[QStringLiteral("email")] = email.trimmed();
+    acc[QStringLiteral("imapHost")] = imapHost.trimmed();
+    acc[QStringLiteral("smtpHost")] = smtpHost.trimmed();
+    acc[QStringLiteral("password")] = password;
+    m_accounts.append(acc);
+    saveAccounts();
+    Q_EMIT accountsChanged();
+    syncAll();
+}
+
+void MailStore::removeAccount(const QString &id)
+{
+    for (int i = 0; i < m_accounts.size(); ++i) {
+        if (m_accounts[i].toMap().value(QStringLiteral("id")).toString() == id) {
+            m_accounts.removeAt(i);
+            saveAccounts();
+            Q_EMIT accountsChanged();
+            return;
+        }
+    }
+}
+
+void MailStore::syncAll()
+{
+    if (m_syncing || m_accounts.isEmpty())
+        return;
+    m_syncing = true;
+    m_statusText = QStringLiteral("Checking for Mail…");
+    Q_EMIT syncingChanged();
+
+    // Fetch latest 15 UIDs via curl imaps:// for the first account asynchronously.
+    const QVariantMap acc = m_accounts.first().toMap();
+    const QString imap = acc.value(QStringLiteral("imapHost")).toString();
+    const QString email = acc.value(QStringLiteral("email")).toString();
+    const QString pass = acc.value(QStringLiteral("password")).toString();
+    const QString accName = acc.value(QStringLiteral("name")).toString();
+    if (imap.isEmpty() || email.isEmpty()) {
+        m_syncing = false;
+        m_statusText.clear();
+        Q_EMIT syncingChanged();
+        return;
+    }
+
+    auto *proc = new QProcess(this);
+    const QString baseUrl = imap.startsWith(QLatin1String("imap")) ? imap : (QStringLiteral("imaps://") + imap);
+    proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                         QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX"),
+                                         QStringLiteral("--user"), email + QLatin1Char(':') + pass,
+                                         QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, proc, baseUrl, email, pass, accName](int code, QProcess::ExitStatus) {
+        const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+        proc->deleteLater();
+        if (code == 0 && out.contains(QStringLiteral("SEARCH"))) {
+            const QStringList nums = out.section(QStringLiteral("SEARCH"), 1).trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+            const int take = std::min<int>(10, int(nums.size()));
+            for (int k = 0; k < take; ++k) {
+                const QString seq = nums.at(nums.size() - 1 - k);
+                const QString msgId = accName + QLatin1Char(':') + seq;
+                if (!messageById(msgId).isEmpty())
+                    continue;
+                QProcess fp;
+                fp.start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                                  QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq,
+                                                  QStringLiteral("--user"), email + QLatin1Char(':') + pass});
+                if (fp.waitForFinished(8000) && fp.exitCode() == 0) {
+                    const QString raw = QString::fromUtf8(fp.readAllStandardOutput());
+                    const int split = raw.indexOf(QStringLiteral("\r\n\r\n"));
+                    const QString hdr = split > 0 ? raw.left(split) : raw.left(1024);
+                    const QString body = split > 0 ? raw.mid(split + 4).trimmed() : QString();
+                    auto headerVal = [&](const QString &key) {
+                        const QRegularExpression re(QStringLiteral("^%1:\\s*(.+)$").arg(key), QRegularExpression::CaseInsensitiveOption | QRegularExpression::MultilineOption);
+                        const auto match = re.match(hdr);
+                        return match.hasMatch() ? match.captured(1).trimmed() : QString();
+                    };
+                    const QString from = headerVal(QStringLiteral("From"));
+                    const QString subj = headerVal(QStringLiteral("Subject"));
+                    QString sender = from.section(QLatin1Char('<'), 0, 0).trimmed();
+                    sender.remove(QLatin1Char('"'));
+                    if (sender.isEmpty())
+                        sender = from;
+                    const qint64 ts = QDateTime::currentSecsSinceEpoch() - k;
+                    QVariantMap m;
+                    m[QStringLiteral("id")] = msgId;
+                    m[QStringLiteral("mailbox")] = QStringLiteral("inbox");
+                    m[QStringLiteral("category")] = classifyCategory(from, subj);
+                    m[QStringLiteral("sender")] = sender.isEmpty() ? QStringLiteral("Unknown Sender") : sender;
+                    m[QStringLiteral("from")] = from;
+                    m[QStringLiteral("to")] = email;
+                    m[QStringLiteral("subject")] = subj.isEmpty() ? QStringLiteral("(No Subject)") : subj;
+                    m[QStringLiteral("body")] = body;
+                    m[QStringLiteral("preview")] = body.simplified().left(140);
+                    m[QStringLiteral("timestamp")] = ts;
+                    m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(ts).toString(QStringLiteral("M/d/yy"));
+                    m[QStringLiteral("read")] = false;
+                    m[QStringLiteral("flagged")] = false;
+                    m[QStringLiteral("account")] = accName;
+                    m_messages.append(m);
+                }
+            }
+            save();
+            Q_EMIT changed();
+        }
+        m_syncing = false;
+        m_statusText.clear();
+        Q_EMIT syncingChanged();
+    });
+}
