@@ -34,10 +34,10 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Print panel's colors (the Mac's with the warmth of what showed
     // through taken out; the light ones are ours).
-    readonly property color ground: dark ? "#2b2a28" : "#efefef"
-    readonly property color rule: dark ? "#484744" : "#dbdbdb"
+    readonly property color ground: dark ? "#2b2a28" : "#f6f6f6"
+    readonly property color rule: dark ? "#484744" : "#e2e2e2"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3e3b3a" : "#cfcfcf"
+    readonly property color fieldRim: dark ? "#3e3b3a" : "#d6d6d6"
     readonly property color push: dark ? "#3e3d3a" : "#ffffff"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#a7a5a4" : "#757575"
@@ -148,7 +148,11 @@ Window {
     function finish(path) {
         done = true;
         kept.folder = folder;
-        const then = job.save, chosen = values;
+        const then = job.save;
+        const chosen = Object.assign({}, values);
+        const tagText = tagsInput.text.trim();
+        if (tagText !== "")
+            chosen.tags = tagText.split(",").map(s => s.trim()).filter(s => s !== "");
         close();
         then(path, chosen);
     }
@@ -172,11 +176,11 @@ Window {
     title: "Save"
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
-    readonly property int formTop: 99
+    readonly property int formTop: 135
     readonly property int rowsHeight: rows.length === 0 ? 0
         : rowTops[rows.length - 1] + rowHeight(rows[rows.length - 1]) + 12
     readonly property int tall: taken !== "" ? Math.max(145, Math.ceil(19 + alert.height + 19 + 26 + 19))
-                              : rows.length === 0 ? 145 : formTop + 1 + rowsHeight + 1 + 21 + 26 + 19
+                              : rows.length === 0 ? 181 : formTop + 1 + rowsHeight + 1 + 21 + 26 + 19
     readonly property int wide: 370
     width: wide
     height: tall
@@ -190,7 +194,7 @@ Window {
     onVisibleChanged: {
         if (visible && !shaded) {
             shaded = true;
-            Places.shade(panel, 16);
+            Places.shade(panel, 20);
         }
         // Closed by anything but Save: nothing was chosen.
         if (!visible && !done && job && job.cancel)
@@ -228,8 +232,8 @@ Window {
         renderType: Text.NativeRendering
     }
 
-    // A push button, 26 tall; the one Return presses takes the accent
-    // color while the panel is in front.
+    // A push button, 26 tall full-pill (macOS 26 Liquid Glass); the one Return
+    // presses takes the accent color while the panel is in front.
     component Push: Rectangle {
         id: button
         property string text
@@ -238,11 +242,11 @@ Window {
 
         width: 79
         height: 26
-        radius: 7
+        radius: height / 2
         readonly property bool lit: primary && enabled && panel.active
         color: lit ? Theme.accent.bg : panel.push
-        border.width: panel.dark || lit ? 0 : 0.5
-        border.color: panel.fieldRim
+        border.width: lit ? 0.5 : (panel.dark ? 0.5 : 0.5)
+        border.color: lit ? Qt.rgba(1, 1, 1, 0.22) : (panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim)
         Accessible.role: Accessible.Button
         Accessible.name: text
         Rectangle {
@@ -254,6 +258,7 @@ Window {
         Words {
             anchors.centerIn: parent
             text: button.text
+            font.weight: button.lit ? Font.DemiBold : Font.Normal
             color: button.lit ? Theme.accent.fg : panel.ink
             opacity: button.enabled ? 1 : 0.35
         }
@@ -263,10 +268,10 @@ Window {
     Rectangle {
         id: body
         anchors.fill: parent
-        radius: 16
+        radius: 20
         color: panel.ground
         border.width: 0.5
-        border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14)
+        border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
 
         // The panel moves with its window; a drag on it does nothing.
         FocusScope {
@@ -307,11 +312,48 @@ Window {
                     Keys.onPressed: (event) => panel.typed(event)
                 }
             }
-            Words { x: 93 - implicitWidth; y: 55 + (26 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 93 - implicitWidth; y: 55 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
+            Rectangle {
+                x: 99
+                y: 55
+                width: 232
+                height: 26
+                radius: 6
+                color: panel.field
+                border.width: tagsInput.activeFocus && panel.active ? 2.5 : 0.5
+                border.color: tagsInput.activeFocus && panel.active ? Theme.accent.bg : panel.fieldRim
+                TextInput {
+                    id: tagsInput
+                    x: 7
+                    width: parent.width - 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: panel.ink
+                    selectionColor: Theme.accent.highlight
+                    selectedTextColor: panel.ink
+                    renderType: Text.NativeRendering
+                    selectByMouse: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Tags"
+                    Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+                    Keys.onPressed: (event) => panel.typed(event)
+                }
+                Words {
+                    visible: tagsInput.text === ""
+                    x: 7
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Add Tags…"
+                    color: panel.quiet
+                    opacity: 0.55
+                }
+            }
+            Words { x: 93 - implicitWidth; y: 91 + (26 - height) / 2; text: "Where:"; color: panel.quiet }
             PrefPopup {
                 id: where
                 x: 99
-                y: 55
+                y: 91
                 width: 200
                 height: 26
                 // Tab stays in the field, as on a Mac.
@@ -327,7 +369,7 @@ Window {
             // The whole browser.
             Rectangle {
                 x: 305
-                y: 55
+                y: 91
                 width: 26
                 height: 26
                 radius: 6
