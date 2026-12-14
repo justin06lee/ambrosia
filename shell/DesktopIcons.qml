@@ -6,12 +6,12 @@ import Qt.labs.folderlistmodel
 import Ambrosia
 
 // What is in ~/Desktop, as icons on the desktop picture, where a Mac keeps
-// them: in columns from the screen's top right corner, in order (by name
-// unless the desktop's menu says otherwise). A click chooses one (⌘ or Shift
-// adds to the choice), a drag over the picture chooses what it crosses, a
-// double click opens, the right button has a menu, and what is chosen can be
-// dragged into a window or onto the Trash. Files dropped on the picture move
-// into the folder.
+// them: in columns from the screen's top right corner (or freely placed when
+// Sort By is None, with Clean Up to snap back to the grid). Supports marquee
+// selection, middle-ellipsis truncation, full keyboard navigation (arrows,
+// Return to rename inline, Space for Quick Look, ⌘⌫ to trash, ⌘D duplicate,
+// ⌘I Get Info, ⌘O open, ⌘A select all), rich Finder context menus, and file
+// drag & drop.
 Item {
     id: desk
 
@@ -28,10 +28,49 @@ Item {
     // the paths of the chosen ones.
     property var things: []
     property var chosen: []
-    // Something about to appear (a folder just made): chosen once it has.
+    // Something about to appear (a folder just made or renamed): chosen once it has.
     property string awaited: ""
+    // Path of the item currently being renamed inline ("" when not renaming).
+    property string renaming: ""
+    // Persisted free-placement positions { "<name>": { x, y } } when Sort By is "none".
+    property var customPositions: ({})
     // The right button on the picture itself, at a place in this item.
     signal menuRequested(real x, real y)
+
+    focus: chosen.length > 0 && renaming === ""
+
+    FileView {
+        id: posFile
+        path: Quickshell.statePath("desktop-positions.json")
+        printErrors: false
+        onLoaded: {
+            try {
+                const parsed = JSON.parse(text());
+                if (parsed && typeof parsed === "object")
+                    desk.customPositions = parsed;
+            } catch (e) {}
+        }
+    }
+    function savePositions() {
+        posFile.setText(JSON.stringify(customPositions));
+    }
+    function cleanUp() {
+        customPositions = ({});
+        savePositions();
+    }
+    function setCustomPosition(name, px, py) {
+        const next = Object.assign({}, customPositions);
+        const minX = insetLeft + margin;
+        const maxX = Math.max(minX, width - insetRight - margin - cellWidth);
+        const minY = insetTop + margin;
+        const maxY = Math.max(minY, height - insetBottom - margin - cellHeight);
+        next[name] = {
+            x: Math.round(Math.max(minX, Math.min(maxX, px))),
+            y: Math.round(Math.max(minY, Math.min(maxY, py))),
+        };
+        customPositions = next;
+        savePositions();
+    }
 
     readonly property var shown: {
         const byName = (a, b) => a.name.localeCompare(b.name);
@@ -45,23 +84,82 @@ Item {
         return list;
     }
 
+    FontMetrics {
+        id: labelMetrics
+        font.family: Theme.uiFont
+        font.pixelSize: Theme.text.callout.size
+        font.weight: 500
+    }
+    // Qt's multi-line Text ignores Text.ElideMiddle; compute an exact 2-line
+    // middle ellipsis that wraps Line 1 cleanly and always preserves the file
+    // extension on Line 2, just like macOS Finder.
+    function middleLabel(raw, maxW) {
+        if (!raw || maxW <= 0) return "";
+        if (labelMetrics.advanceWidth(raw) <= maxW)
+            return raw;
+        // Find Line 1 break (prefer word boundary, else character boundary).
+        let breakAt = raw.length;
+        let lastSpace = -1;
+        for (let i = 0; i < raw.length; i++) {
+            if (raw[i] === " ") lastSpace = i;
+            if (labelMetrics.advanceWidth(raw.slice(0, i + 1)) > maxW) {
+                breakAt = lastSpace > 0 ? lastSpace : Math.max(1, i);
+                break;
+            }
+        }
+        const line1 = raw.slice(0, breakAt).replace(/\s+$/, "");
+        const rest = raw.slice(breakAt).replace(/^\s+/, "");
+        if (!rest || labelMetrics.advanceWidth(rest) <= maxW)
+            return line1 + (rest ? "\n" + rest : "");
+        // Middle-elide Line 2 so head + "…" + tail (with extension) fits strictly in maxW.
+        const ell = "…";
+        const budget = maxW - labelMetrics.advanceWidth(ell) - 2;
+        if (budget <= 0) return line1 + "\n" + ell;
+        const tailBudget = Math.max(budget * 0.52, Math.min(budget * 0.72, labelMetrics.advanceWidth(".jpeg") + 22));
+        const headBudget = Math.max(8, budget - tailBudget);
+        let tail = "";
+        for (let i = rest.length - 1; i >= 0; i--) {
+            const next = rest[i] + tail;
+            if (labelMetrics.advanceWidth(next) > tailBudget) break;
+            tail = next;
+        }
+        let head = "";
+        const headLimit = rest.length - tail.length;
+        for (let i = 0; i < headLimit; i++) {
+            const next = head + rest[i];
+            if (labelMetrics.advanceWidth(next) > headBudget) break;
+            head = next;
+        }
+        return line1 + "\n" + head.replace(/\s+$/, "") + ell + tail.replace(/^\s+/, "");
+    }
     readonly property int cellWidth: Theme.size.desktop.cellWidth
     readonly property int cellHeight: Theme.size.desktop.cellHeight
     readonly property int margin: Theme.size.desktop.margin
     readonly property int rows: Math.max(1, Math.floor((height - insetTop - insetBottom - 2 * margin) / cellHeight))
-    // Down the first column at the right, then the next to its left.
-    function place(index) {
+    // Down the first column at the right, then the next to its left (or custom free position when Sort By is None).
+    function gridPlace(index) {
         return Qt.point(width - insetRight - margin - (Math.floor(index / rows) + 1) * cellWidth,
             insetTop + margin + (index % rows) * cellHeight);
     }
+    function place(index) {
+        const item = shown[index];
+        if (Settings.desktopSort === "none" && item && customPositions[item.name]) {
+            const p = customPositions[item.name];
+            return Qt.point(p.x, p.y);
+        }
+        return gridPlace(index);
+    }
 
     function choose(path, adding) {
+        renaming = "";
         if (!adding)
             chosen = [path];
         else if (chosen.includes(path))
             chosen = chosen.filter(other => other !== path);
         else
             chosen = chosen.concat([path]);
+        if (chosen.length > 0)
+            desk.forceActiveFocus();
     }
     function open() {
         for (const path of chosen)
@@ -70,12 +168,137 @@ Item {
     function urls() {
         return chosen.map(path => FileKinds.url(path));
     }
+    function beginRename(path) {
+        if (!path) return;
+        chosen = [path];
+        renaming = path;
+    }
+    function commitRename(oldPath, newName) {
+        const clean = newName.trim().replace(/\//g, "");
+        renaming = "";
+        if (!clean) return;
+        const slash = oldPath.lastIndexOf("/");
+        const oldName = slash >= 0 ? oldPath.slice(slash + 1) : oldPath;
+        if (clean === oldName) return;
+        const newPath = (slash >= 0 ? oldPath.slice(0, slash + 1) : "") + clean;
+        if (customPositions[oldName]) {
+            const next = Object.assign({}, customPositions);
+            next[clean] = next[oldName];
+            delete next[oldName];
+            customPositions = next;
+            savePositions();
+        }
+        awaited = newPath;
+        Quickshell.execDetached(["mv", "-n", "--", oldPath, newPath]);
+        reread.restart();
+    }
+    function duplicate(paths) {
+        if (!paths || paths.length === 0) return;
+        Quickshell.execDetached(["sh", "-c",
+            'for src in "$@"; do'
+            + ' dir=$(dirname -- "$src"); base=$(basename -- "$src");'
+            + ' case "$base" in *.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
+            + ' dst="$dir/${stem} copy${ext}"; n=2;'
+            + ' while [ -e "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' cp -a -- "$src" "$dst"; done', "sh"].concat(paths));
+        reread.restart();
+    }
+    function moveSelection(dx, dy) {
+        if (shown.length === 0) return;
+        const cur = chosen.length > 0 ? shown.findIndex(t => t.path === chosen[chosen.length - 1]) : -1;
+        if (cur < 0) {
+            choose(shown[0].path, false);
+            return;
+        }
+        let next = cur;
+        if (dy !== 0) {
+            next = Math.max(0, Math.min(shown.length - 1, cur + dy));
+        } else if (dx !== 0) {
+            // Columns grow right-to-left: Left moves to next column (+rows), Right moves to previous column (-rows).
+            const target = cur - dx * rows;
+            if (target >= 0 && target < shown.length)
+                next = target;
+        }
+        choose(shown[next].path, false);
+    }
+
+    Keys.onPressed: event => {
+        if (renaming !== "") return;
+        const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+        if (cmd && event.key === Qt.Key_A) {
+            chosen = shown.map(t => t.path);
+            event.accepted = true;
+            return;
+        }
+        if (chosen.length === 0) return;
+        const one = chosen.length === 1 ? chosen[0] : "";
+        switch (event.key) {
+        case Qt.Key_Up:
+            moveSelection(0, -1);
+            event.accepted = true;
+            break;
+        case Qt.Key_Down:
+            if (cmd) open();
+            else moveSelection(0, 1);
+            event.accepted = true;
+            break;
+        case Qt.Key_Left:
+            moveSelection(-1, 0);
+            event.accepted = true;
+            break;
+        case Qt.Key_Right:
+            moveSelection(1, 0);
+            event.accepted = true;
+            break;
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+            if (one !== "") beginRename(one);
+            event.accepted = true;
+            break;
+        case Qt.Key_Space:
+            if (one !== "") Session.quickLook(one);
+            event.accepted = true;
+            break;
+        case Qt.Key_Backspace:
+            if (cmd) {
+                Session.trash(urls());
+                chosen = [];
+                event.accepted = true;
+            }
+            break;
+        case Qt.Key_Delete:
+            Session.trash(urls());
+            chosen = [];
+            event.accepted = true;
+            break;
+        case Qt.Key_Escape:
+            chosen = [];
+            event.accepted = true;
+            break;
+        case Qt.Key_O:
+            if (cmd) { open(); event.accepted = true; }
+            break;
+        case Qt.Key_D:
+            if (cmd) { duplicate(chosen); event.accepted = true; }
+            break;
+        case Qt.Key_I:
+            if (cmd) { Session.info(chosen); event.accepted = true; }
+            break;
+        }
+    }
+
     function thingMenu() {
         const one = chosen.length === 1 ? chosen[0] : "";
+        const oneName = one !== "" ? one.slice(one.lastIndexOf("/") + 1) : "";
         return [
             { text: "Open", action: () => desk.open() },
             { separator: true },
             { text: "Move to Trash", action: () => Session.trash(desk.urls()) },
+            { separator: true },
+            { text: "Get Info", action: () => Session.info(desk.chosen) },
+            { text: "Rename", enabled: one !== "", action: () => desk.beginRename(one) },
+            { text: "Duplicate", action: () => desk.duplicate(desk.chosen) },
+            { text: oneName !== "" ? ("Quick Look “" + oneName + "”") : "Quick Look", enabled: one !== "", action: () => Session.quickLook(one) },
             { separator: true },
             { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) },
         ];
@@ -157,6 +380,7 @@ Item {
         property bool banding: false
 
         onPressed: mouse => {
+            desk.renaming = "";
             const adding = mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier);
             if (!adding)
                 desk.chosen = [];
@@ -187,6 +411,8 @@ Item {
         onReleased: {
             banding = false;
             band.width = band.height = 0;
+            if (desk.chosen.length > 0)
+                desk.forceActiveFocus();
         }
     }
 
@@ -216,6 +442,7 @@ Item {
             required property int index
             required property var modelData
             readonly property bool picked: desk.chosen.includes(modelData.path)
+            readonly property bool editing: desk.renaming === modelData.path
             readonly property bool picture: FileKinds.isPicture(modelData.kind)
             readonly property point at: desk.place(index)
             readonly property int icon: Theme.size.desktop.icon
@@ -225,13 +452,15 @@ Item {
             width: desk.cellWidth
             height: desk.cellHeight
 
-            // What a chosen icon sits on.
+            // macOS 26 selected icon halo: frosted translucent plate + subtle specular edge.
             Rectangle {
                 anchors.centerIn: frame
                 width: thing.icon + 2 * Theme.space.s1
                 height: width
-                radius: Theme.size.desktop.radius
-                color: Qt.alpha(Theme.color.shadow.panel.color, 0.32)
+                radius: 8
+                color: Qt.rgba(0, 0, 0, 0.24)
+                border.width: 1.5
+                border.color: Qt.rgba(1, 1, 1, 0.28)
                 visible: thing.picked
             }
 
@@ -272,29 +501,31 @@ Item {
                 }
             }
 
-            // Its name, on at most two lines: white on the picture, or on
-            // the accent color when chosen.
+            // Its name, on at most two lines with middle ellipsis (preserving
+            // file extensions, as macOS Finder does): white on the picture, or
+            // on the accent pill when chosen.
             Rectangle {
                 anchors.centerIn: name
-                width: Math.min(name.width, name.contentWidth) + 2 * Theme.space.s1
+                width: Math.min(name.width, name.contentWidth) + 2 * Theme.space.s1 + 2
                 height: name.contentHeight + 2
-                radius: Theme.radius.control / 2
+                radius: 4
                 color: Theme.accent.bg
-                visible: thing.picked
+                visible: thing.picked && !thing.editing
             }
             Label {
                 id: name
+                visible: !thing.editing
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: frame.y + frame.height + Theme.space.s1_5
                 width: parent.width - Theme.space.s2
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignTop
-                wrapMode: Text.Wrap
+                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 lineHeight: Theme.text.callout.line
                 lineHeightMode: Text.FixedHeight
-                text: thing.modelData.name
+                text: desk.middleLabel(thing.modelData.name, width)
                 style: Theme.text.callout
                 font.weight: 500
                 color: thing.picked ? Theme.accent.fg : "white"
@@ -302,17 +533,62 @@ Item {
                 layer.effect: MultiEffect {
                     shadowEnabled: true
                     shadowColor: Theme.color.shadow.panel.color
-                    shadowOpacity: 0.8
-                    shadowBlur: 0.3
+                    shadowOpacity: 0.85
+                    shadowBlur: 0.35
                     shadowVerticalOffset: 1
                 }
             }
 
-            // What a drag carries away: the chosen things' URLs, under a
-            // picture of this one.
+            // Inline macOS Finder rename box (Return on selected icon).
+            Rectangle {
+                visible: thing.editing
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: frame.y + frame.height + Theme.space.s1_5 - 2
+                width: parent.width - 4
+                height: Theme.text.callout.line + 6
+                radius: 4
+                color: Theme.dark ? "#1e1e1e" : "#ffffff"
+                border.width: 2
+                border.color: Theme.accent.bg
+
+                TextInput {
+                    id: renameInput
+                    anchors { fill: parent; leftMargin: 4; rightMargin: 4 }
+                    verticalAlignment: TextInput.AlignVCenter
+                    horizontalAlignment: TextInput.AlignHCenter
+                    font.family: Theme.uiFont
+                    font.pixelSize: Theme.text.callout.size
+                    font.weight: 500
+                    color: Theme.color.label.primary
+                    selectionColor: Theme.accent.bg
+                    selectedTextColor: Theme.accent.fg
+                    clip: true
+                    focus: thing.editing
+
+                    onVisibleChanged: {
+                        if (!visible) return;
+                        text = thing.modelData.name;
+                        forceActiveFocus();
+                        const dot = text.lastIndexOf(".");
+                        if (dot > 0 && thing.modelData.kind !== "inode/directory")
+                            select(0, dot);
+                        else
+                            selectAll();
+                    }
+                    onAccepted: desk.commitRename(thing.modelData.path, text)
+                    Keys.onEscapePressed: desk.renaming = ""
+                    onActiveFocusChanged: {
+                        if (!activeFocus && thing.editing)
+                            desk.commitRename(thing.modelData.path, text);
+                    }
+                }
+            }
+
+            // What a drag carries away: the chosen things' URLs (when Sort By is active),
+            // or repositions freely on the desktop when Sort By is None.
             Item {
                 id: carried
-                Drag.active: area.drag.active
+                Drag.active: Settings.desktopSort !== "none" && area.drag.active
                 Drag.dragType: Drag.Automatic
                 Drag.supportedActions: Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
                 Drag.mimeData: ({ "text/uri-list": desk.urls().join("\r\n") })
@@ -327,15 +603,19 @@ Item {
             MouseArea {
                 id: area
                 anchors.fill: parent
+                enabled: !thing.editing
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                drag.target: pressedButtons & Qt.LeftButton ? carried : null
+                drag.target: (pressedButtons & Qt.LeftButton)
+                    ? (Settings.desktopSort === "none" ? thing : carried) : null
                 // Chosen already: a plain click narrows the choice to it when
                 // let go, so that several can be dragged together.
                 property bool narrow: false
+                property bool movedFree: false
 
                 onPressed: mouse => {
                     const adding = mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier);
                     narrow = false;
+                    movedFree = false;
                     if (mouse.button === Qt.RightButton) {
                         if (!thing.picked)
                             desk.choose(thing.modelData.path, false);
@@ -350,9 +630,19 @@ Item {
                         narrow = true;
                     else
                         desk.choose(thing.modelData.path, false);
-                    thing.grabToImage(result => carried.Drag.imageSource = result.url);
+                    if (Settings.desktopSort !== "none")
+                        thing.grabToImage(result => carried.Drag.imageSource = result.url);
+                }
+                onPositionChanged: {
+                    if (Settings.desktopSort === "none" && drag.active)
+                        movedFree = true;
                 }
                 onReleased: {
+                    if (movedFree && Settings.desktopSort === "none") {
+                        desk.setCustomPosition(thing.modelData.name, thing.x, thing.y);
+                        movedFree = false;
+                        return;
+                    }
                     if (narrow && !drag.active)
                         desk.choose(thing.modelData.path, false);
                 }

@@ -37,6 +37,8 @@ PanelWindow {
     color: "black"
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "ambrosia-wallpaper"
+    WlrLayershell.keyboardFocus: icons.item && (icons.item.chosen.length > 0 || icons.item.renaming !== "")
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     onWantedChanged: {
         if (fade.running) {
@@ -85,7 +87,14 @@ PanelWindow {
             { separator: true },
             { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
             { separator: true },
-            { text: "Sort By", submenu: () => [sort("Name", "name"), sort("Kind", "kind"), sort("Date Modified", "date")] },
+            { text: "Clean Up", enabled: Settings.desktopSort === "none", action: () => icons.item?.cleanUp() },
+            { text: "Sort By", submenu: () => [
+                sort("None", "none"),
+                { separator: true },
+                sort("Name", "name"),
+                sort("Kind", "kind"),
+                sort("Date Modified", "date"),
+            ] },
         ];
     }
     Process {
