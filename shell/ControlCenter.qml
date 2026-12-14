@@ -592,7 +592,7 @@ Item {
                             width: parent.width * Math.max(0, Math.min(1, barModule.value))
                             height: parent.height
                             radius: Math.min(width, height) / 2
-                            color: "#ffffff"
+                            color: Theme.dark ? "#ffffff" : Theme.color.label.primary
                         }
                     }
 
