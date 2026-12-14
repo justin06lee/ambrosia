@@ -48,13 +48,13 @@ QtObject {
     // back, Today (68 wide) and on, capsules 27 tall and 2 apart, the
     // last ending 12 from the edge. The views start 101 down.
     readonly property int titleX: 15
-    readonly property int titleY: 59
+    readonly property int titleY: 56
     readonly property int titleHeight: 41
-    readonly property int titleSize: 32
-    readonly property int navY: 67
-    readonly property int nav: 27
-    readonly property int navToday: 68
-    readonly property int navGap: 2
+    readonly property int titleSize: 31
+    readonly property int navY: 68
+    readonly property int nav: 25
+    readonly property int navToday: 66
+    readonly property int navGap: 4
     readonly property int navEnd: 12
     readonly property int viewTop: 101
 
@@ -70,9 +70,9 @@ QtObject {
     readonly property int dayNumberEnd: 13
     readonly property int dayNumberTop: 9
     readonly property int dayNumberSize: 14
-    readonly property int todayDisc: 24
+    readonly property int todayDisc: 25
     readonly property real todayDiscEnd: 4
-    readonly property real todayDiscTop: 4.5
+    readonly property real todayDiscTop: 4.0
     readonly property int monthEventsTop: 33
     readonly property int monthEvent: 16
     readonly property int monthPitch: 17
@@ -120,42 +120,42 @@ QtObject {
     readonly property int sidebarInset: 10
     readonly property int miniHeight: 226
 
-    // Dark: read from the Mac. Light: ours.
-    readonly property color ground: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color cell: dark ? "#262322" : "#ffffff"
-    readonly property color cellWeekend: dark ? "#2d2b29" : "#f6f6f6"
+    // Dark & Light: matched to macOS 26.6.2 Calendar.
+    readonly property color ground: dark ? "#242423" : "#ffffff"
+    readonly property color cell: dark ? "#222120" : "#ffffff"
+    readonly property color cellWeekend: dark ? "#2a2827" : "#f9f9f9"
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
-    readonly property color line: dark ? "#404040" : "#e4e4e4"
-    readonly property color headRule: dark ? "#4c4c4c" : "#d6d6d6"
-    readonly property color panel: dark ? "#2f2a28" : "#f5f5f4"
-    readonly property color sidebarFill: dark ? "#2f2a28" : "#f0f0ef"
-    readonly property color sidebarEdge: dark ? "#4d4847" : "#dcdcdc"
+    readonly property color line: dark ? "#3c3c3c" : "#e5e5e5"
+    readonly property color headRule: dark ? "#4a4a4a" : "#c7c7cc"
+    readonly property color panel: dark ? "#292726" : "#f5f5f4"
+    readonly property color sidebarFill: dark ? "#292726" : "#f2f2f2"
+    readonly property color sidebarEdge: dark ? "#444241" : "#dcdcdc"
     readonly property color sidebarChosen: dark ? "#433d3c" : "#e2e2e2"
-    readonly property color rim: dark ? "#33ffffff" : "#26000000"
-    readonly property color divider: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color divider: dark ? "#363635" : "#e5e5e5"
 
-    readonly property color capsule: dark ? "#454342" : "#ffffff"
-    readonly property color capsuleRim: dark ? "#14ffffff" : "#ffffff"
-    readonly property color pill: dark ? "#5a5958" : "#e6e6e6"
-    readonly property color navFill: dark ? "#424140" : "#f0f0f0"
+    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
+    readonly property color pill: dark ? "#4f4e4d" : "#e1e1e1"
+    readonly property color navFill: dark ? "#3b3a39" : "#ececec"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
-    readonly property color glyph: dark ? "#e3e3e3" : "#545454"
+    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
-    readonly property color segmentInk: dark ? "#c9c8c7" : "#5c5c5c"
+    readonly property color segmentInk: dark ? "#d8d7d6" : "#1d1d1d"
     readonly property color segmentInkInactive: dark ? "#7a7978" : "#b4b4b4"
     readonly property color segmentChosenInactive: dark ? "#8e8d8c" : "#9a9a9a"
 
-    readonly property color title: dark ? "#e3e3e3" : "#1d1d1d"
-    readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
+    readonly property color title: dark ? "#ececec" : "#1d1d1d"
+    readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
-    readonly property color weekend: dark ? "#a8a7a7" : "#8a8a8a"
-    readonly property color otherMonth: dark ? "#646261" : "#b9b9b9"
-    readonly property color second: dark ? "#a2a2a2" : "#898989"
+    readonly property color weekend: dark ? "#a8a7a7" : "#808080"
+    readonly property color otherMonth: dark ? "#646261" : "#b4b4b4"
+    readonly property color second: dark ? "#a2a2a2" : "#808080"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
-    readonly property color red: dark ? "#ff4245" : "#ff3b30"
-    readonly property color monthName: dark ? "#fd3d38" : "#ff3b30"
+    readonly property color red: dark ? "#ff453a" : "#ea4c46"
+    readonly property color monthName: dark ? "#ff453a" : "#ea4c46"
     readonly property color todayOff: dark ? "#646261" : "#c4c4c4"
     // By year, a day with events is shaded by how many it has, as a
     // Mac shades a busy day (one, two, three or more): ours, unmeasured.
