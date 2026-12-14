@@ -40,17 +40,17 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Mac's colors with the warmth of what showed through taken out;
     // the light ones are ours.
-    readonly property color ground: dark ? "#2b2a28" : "#efefef"
-    readonly property color side: dark ? "#31302e" : "#e7e7e7"
-    readonly property color box: dark ? "#32312f" : "#f6f6f6"
-    readonly property color boxRim: dark ? "#3a3938" : "#e0e0e0"
-    readonly property color rule: dark ? "#4f4d4b" : "#dbdbdb"
+    readonly property color ground: dark ? "#2b2a28" : "#f5f5f5"
+    readonly property color side: dark ? "#31302e" : "#ebebeb"
+    readonly property color box: dark ? "#32312f" : "#ffffff"
+    readonly property color boxRim: dark ? "#3e3d3b" : "#e2e2e2"
+    readonly property color rule: dark ? "#4f4d4b" : "#e5e5e5"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3e3b3a" : "#cfcfcf"
+    readonly property color fieldRim: dark ? "#3e3b3a" : "#d6d6d6"
     readonly property color knob: dark ? "#454341" : "#ffffff"
     readonly property color knobLow: dark ? "#3b3a38" : "#f3f3f3"
     readonly property color push: dark ? "#3e3d3a" : "#ffffff"
-    readonly property color pushOff: dark ? "#343331" : "#ececec"
+    readonly property color pushOff: dark ? "#343331" : "#eeeeee"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -233,7 +233,7 @@ Window {
     onVisibleChanged: {
         if (visible && !shaded) {
             shaded = true;
-            Cups.shade(panel, 16);
+            Cups.shade(panel, 20);
         }
         if (!visible) {
             Cups.close(shown.id);
@@ -436,28 +436,28 @@ Window {
         }
     }
 
-    // A push button, 24 tall with corners of 6; the one Return presses
-    // takes the accent color while the panel is in front.
+    // A push button, 26 tall full-pill (macOS 26 Liquid Glass); the one Return
+    // presses takes the accent color while the panel is in front.
     component Push: Rectangle {
         id: button
         property string text
         property bool primary: false
         signal pressed()
 
-        width: 70
-        height: 24
-        radius: 6
+        width: 72
+        height: 26
+        radius: height / 2
         readonly property bool lit: primary && enabled && panel.active
         color: lit ? Theme.accent.bg : enabled ? panel.push : panel.pushOff
-        border.width: panel.dark || lit ? 0 : 0.5
-        border.color: panel.fieldRim
+        border.width: 0.5
+        border.color: lit ? Qt.rgba(1, 1, 1, 0.22) : (panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim)
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: text
         Keys.onSpacePressed: pressed()
         Rectangle {
             anchors.fill: parent
-            radius: 6
+            radius: parent.radius
             visible: area.pressed
             color: panel.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
         }
@@ -502,7 +502,7 @@ Window {
     Rectangle {
         id: body
         anchors.fill: parent
-        radius: 16
+        radius: 20
         color: panel.ground
         border.width: 0.5
         border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14)
@@ -827,25 +827,25 @@ Window {
             }
 
             // PDF: the app's own Export as PDF, and under the chevron
-            // that and Open in Preview.
+            // that and Open in Preview (macOS 26 full-pill).
             Rectangle {
                 id: pdf
                 visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined)
                 x: 267
-                y: 330 + panel.grown
-                width: 68
-                height: 24
-                radius: 6
+                y: 329 + panel.grown
+                width: 72
+                height: 26
+                radius: height / 2
                 color: panel.push
-                border.width: panel.dark ? 0 : 0.5
-                border.color: panel.fieldRim
+                border.width: 0.5
+                border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "PDF"
                 Words { x: (50 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF" }
-                Rectangle { x: 50; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
+                Rectangle { x: 50; y: 5; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
-                    x: 53
-                    y: 6
+                    x: 54
+                    y: 7
                     width: 12
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
@@ -897,14 +897,14 @@ Window {
                 elide: Text.ElideRight
             }
             Push {
-                x: 608
-                y: 330 + panel.grown
+                x: 606
+                y: 329 + panel.grown
                 text: "Cancel"
                 onPressed: panel.close()
             }
             Push {
-                x: 690
-                y: 330 + panel.grown
+                x: 688
+                y: 329 + panel.grown
                 text: "Print"
                 primary: true
                 enabled: panel.able
