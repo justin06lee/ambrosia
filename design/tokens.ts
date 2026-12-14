@@ -154,7 +154,7 @@ export const controls = {
   /** A push button: its height, corner, and the room either side of its title. */
   push: { height: 24, radius: 7, padding: 13, minimumDefault: 64 },
   /** A text field, and the box of a combo or a stepper. */
-  field: { height: 24, radius: 5, padding: 6 },
+  field: { height: 24, radius: 6, padding: 6 },
   /** A checkbox and a radio button: the box, its corner, the gap to its label. */
   check: { size: 16, radius: 4, gap: 6 },
   /** A slider's track and its knob; a progress bar is a track alone. */
@@ -162,8 +162,8 @@ export const controls = {
   /** A pop-up button's arrows, and a stepper's. */
   arrows: { width: 20 },
   /** A menu: its corner and inner margin, a row, the highlight's corner and
-   *  the room a rule takes. */
-  menu: { radius: 8, margin: 5, row: 22, rowRadius: 5, rowPadding: 9, rule: 11, icon: 16, gap: 6, shortcutGap: 24 },
+   *  the room a rule takes (measured live on macOS 27.2.1). */
+  menu: { radius: 10, margin: 5, row: 24, rowRadius: 8, rowPadding: 9, rule: 11, icon: 16, gap: 6, shortcutGap: 24 },
   /** A tool button's hover, and a tooltip. */
   tool: { radius: 6 },
   tooltip: { radius: 6, padding: 6 },
@@ -193,8 +193,8 @@ export const controlColor = {
   facePressed: { light: "oklch(0.18 0.006 85 / 0.149)", dark: white(0.172) },
   /** An empty checkbox, a slider's or progress bar's track. */
   track: { light: "oklch(0.18 0.006 85 / 0.106)", dark: white(0.23) },
-  /** A text field and its hairline. */
-  field: { light: "oklch(1 0 0)", dark: white(0.118) },
+  /** A text field and its hairline (macOS 26.7.3: recessed #1e1e1e well in Dark). */
+  field: { light: "oklch(1 0 0)", dark: "oklch(0.235 0 0)" },
   fieldBorder: { light: "oklch(0.18 0.006 85 / 0.14)", dark: white(0.162) },
   /** A slider's knob. */
   knob: { light: "oklch(1 0 0)", dark: "oklch(0.928 0 0)" },
@@ -205,8 +205,8 @@ export const controlColor = {
   /** A scroll bar's thumb, at rest and under the pointer. */
   scroller: { light: "oklch(0.18 0.006 85 / 0.35)", dark: white(0.35) },
   scrollerHover: { light: "oklch(0.18 0.006 85 / 0.55)", dark: white(0.55) },
-  /** A box's fill, over the window. */
-  box: { light: "oklch(0.18 0.006 85 / 0.03)", dark: white(0.052) },
+  /** A box's fill, over the window (macOS 26.7.3 borderless tinted card). */
+  box: { light: "oklch(0.18 0.006 85 / 0.036)", dark: white(0.032) },
   /** A chosen row where the keyboard isn't: in a list without the focus, or
    *  a window behind (Files' selectionInactive). */
   rowUnfocused: { light: "oklch(0.907 0 0)", dark: "oklch(0.426 0.011 100.2)" },
@@ -226,7 +226,7 @@ export interface ModeColors {
 export const color: Pair<ModeColors> = {
   light: {
     bg: {
-      window: neutral(0.962, 1, 0.003),
+      window: "oklch(0.973 0 0)",
       content: neutral(0.997, 1, 0.002),
       sidebar: neutral(0.94),
       elevated: neutral(0.985, 1, 0.002),
@@ -250,7 +250,7 @@ export const color: Pair<ModeColors> = {
   },
   dark: {
     bg: {
-      window: neutral(0.255),
+      window: "oklch(0.244 0.002 18)",
       content: neutral(0.205),
       sidebar: neutral(0.29, 1, 0.005),
       elevated: neutral(0.31, 1, 0.005),

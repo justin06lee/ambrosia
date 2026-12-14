@@ -425,13 +425,12 @@ QColor over(const QColor &top, const QColor &under)
     return QColor::fromRgbF(top.redF() * a + under.redF() * (1 - a), top.greenF() * a + under.greenF() * (1 - a), top.blueF() * a + under.blueF() * (1 - a));
 }
 
-// A box round a group of controls: a faint fill and a hairline.
+// A box round a group of controls: macOS 26/27 borderless tinted 12pt card.
 void panel(QPainter *painter, const QRectF &rect, const T::Mode &m)
 {
     painter->setBrush(color(m.box));
-    painter->setPen(QPen(color(m.separator), 1));
-    painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::boxRadius, T::boxRadius);
     painter->setPen(Qt::NoPen);
+    painter->drawRoundedRect(rect, T::boxRadius, T::boxRadius);
 }
 
 // A hairline through the middle of `rect`, along it or across it.
@@ -554,22 +553,33 @@ void highlight(QPainter *painter, const QRectF &rect, bool head, bool tail, Join
 }
 
 // A button's face: the accent for a window's default button, the control
-// color for the rest.
+// color for the rest, with macOS 26/27's subtle top specular rim highlight.
 void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, bool isDefault)
 {
     const T::Mode &m = mode(option->palette);
+    const bool dark = isDark(option->palette);
     const bool down = option->state & (QStyle::State_Sunken | QStyle::State_On);
     QColor c;
     if (isDefault) {
         c = accent(option);
         if (down) {
             // Pressed, the accent deepens on a light window and lifts on a dark one.
-            c = c.darker(isDark(option->palette) ? 85 : 108);
+            c = c.darker(dark ? 85 : 108);
         }
     } else {
         c = color(down ? m.facePressed : m.face);
     }
     fill(painter, rect, T::pushRadius, c);
+    // Subtle top specular meniscus bevel inside the button edge.
+    QLinearGradient rim(rect.topLeft(), rect.bottomLeft());
+    rim.setColorAt(0.0, QColor(255, 255, 255, isDefault ? (dark ? 56 : 72) : (dark ? 30 : 128)));
+    rim.setColorAt(0.35, QColor(255, 255, 255, 0));
+    rim.setColorAt(0.75, QColor(0, 0, 0, 0));
+    rim.setColorAt(1.0, QColor(0, 0, 0, dark ? 36 : 22));
+    painter->setBrush(Qt::NoBrush);
+    painter->setPen(QPen(QBrush(rim), 0.75));
+    painter->drawRoundedRect(rect.adjusted(0.375, 0.375, -0.375, -0.375), T::pushRadius - 0.375, T::pushRadius - 0.375);
+    painter->setPen(Qt::NoPen);
 }
 
 // A text field's box: its ground, a hairline, and the ring when it has focus.
@@ -2046,9 +2056,11 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
         Paint paint(painter, option);
         const QRectF arrow = subControlRect(CC_ComboBox, option, SC_ComboBoxArrow, widget);
         if (combo->editable) {
-            // A box to type in, with one arrow for the list.
+            // A box to type in, with macOS 26/27's rounded inset chevron pill button.
             field(painter, option->rect, option);
-            chevron(painter, arrow, Qt::DownArrow, option->palette.color(QPalette::Text), 3.5);
+            const QRectF pill = arrow.adjusted(0, 3.5, -3.5, -3.5);
+            fill(painter, pill, 4, color((option->state & State_Sunken) ? m.facePressed : m.face));
+            chevron(painter, pill, Qt::DownArrow, option->palette.color(QPalette::Text), 3.2, 1.4);
         } else {
             // A pop-up button: the choice on a button's face, and the pair
             // of arrows that says there are others.
