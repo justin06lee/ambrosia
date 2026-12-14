@@ -36,12 +36,14 @@ Item {
     }
 
     // The tokens are a Mac's points; a login screen is seen whole, so they
-    // grow with the screen.
+    // grow with the screen. macOS's lock and login screens always draw luminous
+    // white Liquid Glass ink and frosted glass pills over a subtle wallpaper
+    // scrim so they stay legible on any photo in Light or Dark mode.
     readonly property real u: Math.max(1, height / 900)
-    readonly property color ink: Theme.color.label.primary
-    readonly property color faint: Theme.color.label.secondary
-    readonly property color glass: Theme.color.material.thin.tint
-    readonly property color rim: Theme.color.glass.rim
+    readonly property color ink: Qt.rgba(1, 1, 1, 0.96)
+    readonly property color faint: Qt.rgba(1, 1, 1, 0.72)
+    readonly property color glass: Qt.rgba(1, 1, 1, 0.20)
+    readonly property color rim: Qt.rgba(1, 1, 1, 0.42)
 
     // Who is logging in, and into what: the last of each to start with.
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -111,18 +113,39 @@ Item {
             height: width
             radius: width / 2
             color: root.glass
-            border.width: 1
+            border.width: 0.75
             border.color: root.rim
+            // Liquid Glass top/bottom specular meniscus sheen.
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.75
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.26) }
+                    GradientStop { position: 0.30; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 0.75; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.16) }
+                }
+            }
             Rectangle {
                 anchors.fill: parent
                 radius: parent.radius
                 color: root.ink
-                opacity: area.pressed ? 0.16 : area.containsMouse ? 0.08 : 0
+                opacity: area.pressed ? 0.22 : area.containsMouse ? 0.10 : 0
             }
             Glyph {
                 anchors.centerIn: parent
                 size: 20 * root.u
                 path: button.path
+            }
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: 0.24
+                shadowBlur: 0.5
+                shadowVerticalOffset: 2
+                blurMax: 16
             }
         }
         Text {
@@ -162,21 +185,41 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.fade.slow } }
     }
 
+    // Subtle macOS-style top and bottom luminance scrim so the luminous white
+    // Liquid Glass clock and password pill stay legible on bright wallpapers.
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.24) }
+            GradientStop { position: 0.32; color: Qt.rgba(0, 0, 0, 0.04) }
+            GradientStop { position: 0.68; color: Qt.rgba(0, 0, 0, 0.04) }
+            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.30) }
+        }
+    }
+
     Item {
         id: content
         anchors.fill: parent
 
-        // The date over the time.
+        // The date over the luminous frosted glass time.
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
             y: root.height * 0.085
-            spacing: -4 * root.u
+            spacing: -6 * root.u
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: 0.24
+                shadowBlur: 0.6
+                shadowVerticalOffset: 3
+                blurMax: 24
+            }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root.now, "dddd, MMMM d")
-                color: root.ink
-                opacity: 0.8
+                color: Qt.rgba(1, 1, 1, 0.90)
                 font.family: Theme.uiFont
                 font.pixelSize: 22 * root.u
                 font.weight: Font.DemiBold
@@ -189,12 +232,11 @@ Item {
                     return root.now.toLocaleTimeString(locale, Locale.ShortFormat)
                         .replace(locale.amText, "").replace(locale.pmText, "").trim();
                 }
-                color: root.ink
-                opacity: 0.72
+                color: Qt.rgba(1, 1, 1, 0.84)
                 font.family: Theme.uiFont
-                font.pixelSize: 112 * root.u
+                font.pixelSize: 116 * root.u
                 font.weight: Font.Bold
-                font.letterSpacing: -3 * root.u
+                font.letterSpacing: -3.5 * root.u
                 font.features: { "tnum": 1 }
             }
         }
@@ -300,13 +342,35 @@ Item {
             Rectangle {
                 id: field
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 200 * root.u
-                height: Theme.size.control.regular * root.u + 2
+                width: 208 * root.u
+                height: 32 * root.u
                 radius: height / 2
                 color: root.glass
-                border.width: 1
+                border.width: 0.75
                 border.color: root.rim
                 opacity: root.busy ? 0.6 : 1
+
+                // Liquid Glass pill specular meniscus sheen.
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: height / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.24) }
+                        GradientStop { position: 0.28; color: Qt.rgba(1, 1, 1, 0.0) }
+                        GradientStop { position: 0.76; color: Qt.rgba(1, 1, 1, 0.0) }
+                        GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.14) }
+                    }
+                }
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: "black"
+                    shadowOpacity: 0.22
+                    shadowBlur: 0.5
+                    shadowVerticalOffset: 2
+                    blurMax: 16
+                }
 
                 SequentialAnimation {
                     id: shake
@@ -322,7 +386,7 @@ Item {
                     id: password
                     anchors.fill: parent
                     anchors.leftMargin: Theme.space.s3 * root.u
-                    anchors.rightMargin: (caps.visible || go.visible ? 30 : 12) * root.u
+                    anchors.rightMargin: ((go.visible ? 28 : 10) + (caps.visible ? 22 : 0)) * root.u
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     focus: true
@@ -335,6 +399,10 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.text.body.size * root.u
                     onAccepted: root.login()
+                    Keys.onEscapePressed: {
+                        if (text !== "") text = "";
+                        else if (sddm.canSuspend) sddm.suspend();
+                    }
                     Keys.onLeftPressed: event => {
                         if (text === "" && users.count > 1) root.choose(root.userIndex - 1);
                         else event.accepted = false;
@@ -353,13 +421,13 @@ Item {
                         font: password.font
                     }
                 }
-                // Caps Lock is on.
+                // Caps Lock stays visible beside the submit button while typing.
                 Glyph {
                     id: caps
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8 * root.u
+                    anchors.right: go.visible ? go.left : parent.right
+                    anchors.rightMargin: (go.visible ? 6 : 10) * root.u
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: keyboard.capsLock && !go.visible
+                    visible: keyboard.capsLock
                     size: 16 * root.u
                     color: root.faint
                     path: "M12 4.5 5 12h4v3.5h6V12h4zM9 18.5h6"
