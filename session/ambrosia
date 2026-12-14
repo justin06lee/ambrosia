@@ -9,8 +9,8 @@
 #   ambrosia welcome          show a new account's welcome again
 #   ambrosia install          open the installer's assistant (the live image)
 #   ambrosia quit             ask every window of the app in front to close
-#   ambrosia screenshot [screen|region]   a picture of the screen, or of a
-#                             part dragged out, to the Desktop
+#   ambrosia screenshot [screen|region|window|bar]   screenshot or ⇧⌘5 bar
+#                             (saved to Desktop, with floating thumbnail)
 #   ambrosia window-menu X Y  where the window in front can go, as a menu at
 #                             that place on the screen (the window frame's
 #                             green light runs this)

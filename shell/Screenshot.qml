@@ -4,14 +4,12 @@ import Quickshell.Wayland
 import QtQuick
 import Ambrosia
 
-// Screenshots as a Mac takes them: ⇧⌘3 the screen and ⇧⌘4 a part of it
-// (`ambrosia screenshot screen|region`, which the shortcuts run) go straight
-// to a file on the Desktop named for the moment, and the picture floats in
-// the screen's bottom right corner for a few seconds. A click on it opens
-// it; left alone it slides away.
-//
-// Spectacle takes the picture (and draws the crosshair for a part of the
-// screen); only its window and its notification are left out.
+// Screenshots as a Mac takes them:
+// - ⇧⌘3 (`ambrosia screenshot screen`) captures the full screen straight to the Desktop
+// - ⇧⌘4 (`ambrosia screenshot region`) captures a dragged-out region (or `window` for a window)
+// - ⇧⌘5 (`ambrosia screenshot bar`) opens the macOS 26 floating Liquid Glass Screenshot
+//   & Screen Recording bar (`ScreenshotBar.qml`) with Save-to, Timer, Floating Thumbnail,
+//   and Show Mouse Pointer options.
 Scope {
     id: screenshot
 
@@ -19,35 +17,153 @@ Scope {
     property string file: ""
     property bool up: false
 
+    // Floating ⇧⌘5 Screenshot Bar state & preferences.
+    property bool barOpen: false
+    property string mode: "screen"
+    property string saveTo: "desktop"
+    property int timerSeconds: 0
+    property bool showThumbnail: true
+    property bool showPointer: false
+    property int countdown: 0
+    property string pendingMode: ""
+
     function take(kind) {
+        if (kind === "bar") {
+            countdownTimer.stop();
+            countdown = 0;
+            barOpen = !barOpen;
+            return;
+        }
         if (shoot.running) return;
+        barOpen = false;
         // The thumbnail of the last one stays out of the next.
         up = false;
-        shoot.part = kind === "region";
+        runCapture(kind || "screen");
+    }
+
+    function startBarCapture(chosenMode) {
+        mode = chosenMode;
+        if (timerSeconds > 0) {
+            pendingMode = chosenMode;
+            countdown = timerSeconds;
+            countdownTimer.restart();
+        } else {
+            barOpen = false;
+            up = false;
+            runCapture(chosenMode);
+        }
+    }
+
+    function runCapture(kind) {
+        if (shoot.running) return;
+        shoot.kind = kind;
+        shoot.dest = saveTo;
+        shoot.pointer = showPointer;
         shoot.running = true;
     }
+
     function show(path) {
         // The shutter, once there is a picture.
         Session.sound("screen-capture");
+        if (saveTo === "preview" && path) {
+            Session.run(["ambrosia-preview", path]);
+            return;
+        }
+        if (!showThumbnail || !path) return;
         file = path;
         up = true;
         linger.restart();
     }
 
+    function optionsEntries() {
+        const dest = (label, key) => ({ text: label, checked: saveTo === key, action: () => screenshot.saveTo = key });
+        const tm = (label, sec) => ({ text: label, checked: timerSeconds === sec, action: () => screenshot.timerSeconds = sec });
+        return [
+            { text: "Save to", heading: true },
+            dest("Desktop", "desktop"),
+            dest("Documents", "documents"),
+            dest("Clipboard", "clipboard"),
+            dest("Preview", "preview"),
+            { separator: true },
+            { text: "Timer", heading: true },
+            tm("None", 0),
+            tm("5 Seconds", 5),
+            tm("10 Seconds", 10),
+            { separator: true },
+            { text: "Options", heading: true },
+            { text: "Show Floating Thumbnail", checked: showThumbnail, action: () => screenshot.showThumbnail = !screenshot.showThumbnail },
+            { text: "Show Mouse Pointer", checked: showPointer, action: () => screenshot.showPointer = !screenshot.showPointer },
+        ];
+    }
+
+    function thumbMenu() {
+        const p = screenshot.file;
+        return [
+            { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
+            { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
+            { separator: true },
+            { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", p]); } },
+            { separator: true },
+            { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
+        ];
+    }
+
+    Timer {
+        id: countdownTimer
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            screenshot.countdown -= 1;
+            if (screenshot.countdown <= 0) {
+                stop();
+                screenshot.barOpen = false;
+                screenshot.up = false;
+                screenshot.runCapture(screenshot.pendingMode);
+            }
+        }
+    }
+
     Process {
         id: shoot
 
-        property bool part: false
+        property string kind: "screen"
+        property string dest: "desktop"
+        property bool pointer: false
 
-        // "Screenshot 2026-11-23 at 10.31.22.png", on the Desktop. A part
-        // of the screen given up with Escape leaves no file.
+        // "Screenshot 2026-11-23 at 10.31.22.png", on Desktop/Documents or clipboard.
         command: ["sh", "-c",
-            'dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop"; mkdir -p "$dir";'
+            'kind="$1"; dest="$2"; ptr="$3";'
+            + ' case "$kind" in'
+            + '   record-screen) exec spectacle --background --nonotify --record s ;;'
+            + '   record-window) exec spectacle --background --nonotify --record w ;;'
+            + '   record-region) exec spectacle --background --nonotify --record r ;;'
+            + ' esac;'
+            + ' flag="--fullscreen";'
+            + ' [ "$kind" = "region" ] && flag="--region";'
+            + ' [ "$kind" = "window" ] && flag="--windowundercursor";'
+            + ' ptrflag=""; [ "$ptr" = "1" ] && ptrflag="--include-pointer";'
+            + ' if [ "$dest" = "clipboard" ]; then'
+            + '   spectacle --background --nonotify "$flag" $ptrflag --copy-image >/dev/null 2>&1 && printf CLIPBOARD;'
+            + '   exit 0;'
+            + ' fi;'
+            + ' if [ "$dest" = "documents" ]; then'
+            + '   dir=$(xdg-user-dir DOCUMENTS 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Documents";'
+            + ' else'
+            + '   dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop";'
+            + ' fi;'
+            + ' mkdir -p "$dir";'
             + ' file="$dir/Screenshot $(date "+%Y-%m-%d at %H.%M.%S").png";'
-            + ' spectacle --background --nonotify "$1" --output "$file" >/dev/null 2>&1; [ -s "$file" ] && printf %s "$file"',
-            "sh", part ? "--region" : "--fullscreen"]
+            + ' spectacle --background --nonotify "$flag" $ptrflag --output "$file" >/dev/null 2>&1;'
+            + ' [ -s "$file" ] && printf %s "$file"',
+            "sh", kind, dest, pointer ? "1" : "0"]
         stdout: StdioCollector {
-            onStreamFinished: if (text) screenshot.show(text)
+            onStreamFinished: {
+                if (text === "CLIPBOARD") {
+                    Session.sound("screen-capture");
+                } else if (text) {
+                    screenshot.show(text);
+                }
+            }
         }
     }
     Timer {
@@ -56,7 +172,74 @@ Scope {
         onTriggered: screenshot.up = false
     }
 
-    // Made afresh when the first screen changes, as the Dock is.
+    // ⇧⌘5 floating Liquid Glass Screenshot toolbar, centered above the Dock.
+    Variants {
+        model: Quickshell.screens.slice(0, 1)
+
+        PanelWindow {
+            id: barWin
+            required property ShellScreen modelData
+            readonly property int room: 28
+
+            screen: modelData
+            visible: screenshot.barOpen
+            anchors { bottom: true }
+            margins.bottom: 92
+            implicitWidth: barItem.width + 2 * room
+            implicitHeight: barItem.height + 2 * room
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "ambrosia-screenshot-bar"
+            WlrLayershell.keyboardFocus: screenshot.barOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            BackgroundEffect.blurRegion: barItem.blurArea
+            mask: Region { item: barItem }
+
+            Item {
+                anchors.fill: parent
+                focus: screenshot.barOpen
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) {
+                        countdownTimer.stop();
+                        screenshot.countdown = 0;
+                        screenshot.barOpen = false;
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        screenshot.startBarCapture(screenshot.mode);
+                        event.accepted = true;
+                    }
+                }
+            }
+
+            ScreenshotBar {
+                id: barItem
+                anchors.centerIn: parent
+                screen: barWin.modelData
+                mode: screenshot.mode
+                saveTo: screenshot.saveTo
+                timerSeconds: screenshot.timerSeconds
+                showThumbnail: screenshot.showThumbnail
+                showPointer: screenshot.showPointer
+                countdown: screenshot.countdown
+
+                onModeChanged: screenshot.mode = mode
+                onDismissed: {
+                    countdownTimer.stop();
+                    screenshot.countdown = 0;
+                    screenshot.barOpen = false;
+                }
+                onTriggered: chosen => screenshot.startBarCapture(chosen)
+                onOptionsRequested: (gx, gy) => {
+                    const barLeft = (barWin.modelData.width - barItem.width) / 2;
+                    const menuX = Math.round(barLeft + 384);
+                    const menuY = Math.round(barWin.modelData.height - Theme.size.menubar.height - 92 - barItem.height - 290);
+                    Popups.openMenu(barWin.modelData, "screenshot", () => screenshot.optionsEntries(), menuX, Math.max(8, menuY));
+                }
+            }
+        }
+    }
+
+    // Floating corner thumbnail after a capture.
     Variants {
         model: Quickshell.screens.slice(0, 1)
 
@@ -97,9 +280,17 @@ Scope {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     // It waits while the pointer is on it.
                     onContainsMouseChanged: containsMouse ? linger.stop() : screenshot.up && linger.restart()
-                    onClicked: {
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            linger.stop();
+                            const sx = surface.modelData.width - surface.implicitWidth + thumb.x + mouse.x;
+                            const sy = surface.modelData.height - surface.implicitHeight + thumb.y + mouse.y - Theme.size.menubar.height;
+                            Popups.openMenu(surface.modelData, "screenshot-thumb", screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 140));
+                            return;
+                        }
                         screenshot.up = false;
                         Session.open(screenshot.file);
                     }
