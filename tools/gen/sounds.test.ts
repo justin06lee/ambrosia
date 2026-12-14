@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { sounds } from "../../design/sounds";
+import { alertSounds, sounds } from "../../design/sounds";
 import { RATE, SOUND_THEME, soundTheme, synthesize, wav } from "./targets/sounds";
 
 // Nobody can listen to a build: the sounds are held to what can be
@@ -47,10 +47,30 @@ test("the theme is one freedesktop sound themes can be read as", () => {
 
 test("every other name is a link to a sound that is there, and none shadows one", () => {
   for (const [link, target] of Object.entries(theme.links)) {
-    expect(theme.files[`${dir}/stereo/${target}`], link).toBeDefined();
+    const resolved = link.replace(/[^/]+$/, target);
+    expect(theme.files[resolved], link).toBeDefined();
     expect(theme.files[link], link).toBeUndefined();
   }
   expect(theme.links[`${dir}/stereo/dialog-warning.wav`]).toBe("bell.wav");
+});
+
+test("each macOS-style alert sound exports as an inherited sound theme with clean acoustics", () => {
+  for (const [slug, alert] of Object.entries(alertSounds)) {
+    const adir = `sounds/${SOUND_THEME}-${slug}`;
+    const idx = theme.files[`${adir}/index.theme`] as string;
+    expect(idx, slug).toContain(`Name=${alert.title}`);
+    expect(idx, slug).toContain(`Inherits=${SOUND_THEME}`);
+    expect(theme.files[`${adir}/stereo/bell.wav`], slug).toBeDefined();
+    expect(theme.links[`${adir}/stereo/dialog-warning.wav`], slug).toBe("bell.wav");
+    const samples = synthesize(`alert-${slug}`, alert);
+    const top = peak(samples);
+    expect(db(top), slug).toBeCloseTo(alert.peak, 1);
+    expect(Math.abs(samples[0]!) / top, `${slug} start`).toBeLessThan(0.001);
+    expect(Math.abs(samples[samples.length - 1]!) / top, `${slug} end`).toBeLessThan(0.001);
+    expect(db(peak(samples.subarray(samples.length - RATE * 0.02)) / top), `${slug} tail`).toBeLessThan(-30);
+    const mean = samples.reduce((sum, sample) => sum + sample, 0) / samples.length;
+    expect(Math.abs(mean) / top, `${slug} dc`).toBeLessThan(0.01);
+  }
 });
 
 test("each file is a 48 kHz, 16-bit, two-channel WAV as long as its recipe says", () => {
