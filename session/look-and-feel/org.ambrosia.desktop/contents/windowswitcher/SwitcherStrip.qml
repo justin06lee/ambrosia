@@ -27,6 +27,9 @@ Item {
     // along something is (0 to 1; under 0: nothing), as the Dock shows them.
     property var badgeOf: entry => 0
     property var progressOf: entry => -1
+    // Whether every window of the app is currently hidden/minimized (dimmed tile).
+    property var hiddenOf: entry => false
+    property int hiddenRev: 0
     // True when KWin's BlurBehind drives Ambrosia's native Liquid Glass whole.
     property bool compositorWhole: false
     // The chosen row, as its delegate has it (null with no rows).
@@ -109,6 +112,8 @@ Item {
                     width: strip.tileCanvas
                     height: strip.tileCanvas
                     tiled: strip.tiledOf(app.model)
+                    opacity: (strip.hiddenRev >= 0 && strip.hiddenOf(app.model)) ? 0.5 : 1.0
+                    Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
 
                     Loader {
                         readonly property var entry: app.model

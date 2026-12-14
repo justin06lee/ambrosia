@@ -10,7 +10,7 @@ import Ambrosia
 // switch) and gives the list; the session's kwinrc has it show one window an
 // app and names this layout (KWin looks for it in the look-and-feel package
 // first). While it is up: ← and → move, Q quits the chosen app (every window
-// of it is asked to close), the pointer chooses what it moves over, a click
+// of it is asked to close), H hides/unhides it (dims its icon), the pointer chooses what it moves over, a click
 // switches. An app's icon wears what the Dock's does: its count on a red
 // badge and how far along something is.
 KWin.TabBoxSwitcher {
@@ -69,6 +69,25 @@ KWin.TabBoxSwitcher {
         windows.filter(other => other.resourceClass === app && !other.deleted && (other.normalWindow || other.dialog))
             .forEach(other => other.closeWindow());
         return true;
+    }
+
+    // H toggles hiding (minimizing) every window of the chosen app, as on macOS.
+    function toggleHide(windows, windowId) {
+        const window = windowOf(windows, windowId);
+        if (!window) return false;
+        const app = window.resourceClass;
+        const list = windows.filter(other => other.resourceClass === app && !other.deleted && (other.normalWindow || other.dialog));
+        if (list.length === 0) return false;
+        const allHidden = list.every(other => other.minimized);
+        list.forEach(other => other.minimized = !allHidden);
+        return true;
+    }
+    function isHidden(windows, windowId) {
+        const window = windowOf(windows, windowId);
+        if (!window) return false;
+        const app = window.resourceClass;
+        const list = windows.filter(other => other.resourceClass === app && !other.deleted && (other.normalWindow || other.dialog));
+        return list.length > 0 && list.every(other => other.minimized);
     }
 
     Instantiator {
@@ -130,6 +149,7 @@ KWin.TabBoxSwitcher {
                 tiledOf: entry => tabBox.tiled(windows, entry.windowId)
                 badgeOf: entry => saidBy(entry.windowId)?.count ?? 0
                 progressOf: entry => saidBy(entry.windowId)?.progress ?? -1
+                hiddenOf: entry => tabBox.isHidden(windows, entry.windowId)
                 icon: Kirigami.Icon {
                     anchors.fill: parent
                     // (A row on its way out has no entry any more.)
@@ -139,6 +159,9 @@ KWin.TabBoxSwitcher {
                     // KWin's own close shuts the one window in its list.
                     if (!tabBox.quit(windows, currentEntry?.windowId)) tabBox.model.close(tabBox.currentIndex);
                 }
+                function hideCurrent() {
+                    if (tabBox.toggleHide(windows, currentEntry?.windowId)) strip.hiddenRev++;
+                }
                 onPointed: index => tabBox.currentIndex = index
                 onChosen: index => tabBox.model.activate(index)
 
@@ -146,6 +169,7 @@ KWin.TabBoxSwitcher {
                     if (event.key === Qt.Key_Left) step(-1);
                     else if (event.key === Qt.Key_Right) step(1);
                     else if (event.key === Qt.Key_Q) strip.quitCurrent();
+                    else if (event.key === Qt.Key_H) strip.hideCurrent();
                 }
             }
 
