@@ -1,0 +1,138 @@
+pragma Singleton
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+// Keyboard input sources from KWin's org.kde.keyboard D-Bus interface
+// (/Layouts, org.kde.KeyboardLayouts). Mirrors macOS's Input Source menu bar
+// indicator: hidden when only one layout is configured (unless pinned in
+// Settings), and shows a crisp macOS-style badge + switcher menu when multiple
+// layouts exist.
+Singleton {
+    id: sources
+
+    // List of { index, shortName, variant, longName, badge }.
+    property var layouts: []
+    property int current: 0
+    readonly property bool multiple: layouts.length > 1
+    readonly property var active: layouts[current] ?? layouts[0] ?? ({
+        index: 0, shortName: "us", variant: "", longName: "English (US)", badge: "US"
+    })
+
+    function badgeFor(shortName, longName) {
+        const s = (shortName || "").trim().toLowerCase();
+        const l = (longName || "").trim().toLowerCase();
+        if (s === "kr" || l.includes("korean") || l.includes("hangul")) return "한";
+        if (s === "jp" || l.includes("japanese")) return "あ";
+        if (s === "cn" || s === "zh" || l.includes("chinese")) return "中";
+        if (s === "ru" || l.includes("russian")) return "RU";
+        if (s === "gr" || l.includes("greek")) return "Ω";
+        if (s === "ar" || l.includes("arabic")) return "ع";
+        if (s !== "") return s.slice(0, 2).toUpperCase();
+        const m = /\(([A-Za-z]{2})\)/.exec(longName || "");
+        if (m) return m[1].toUpperCase();
+        if (l.startsWith("english")) return "US";
+        const clean = (longName || "US").replace(/[^A-Za-z]/g, "");
+        return (clean.slice(0, 2) || "US").toUpperCase();
+    }
+
+    function refresh() {
+        if (!fetchList.running) fetchList.running = true;
+        if (!fetchCurrent.running) fetchCurrent.running = true;
+    }
+
+    function select(index) {
+        const idx = Number(index);
+        if (!isFinite(idx) || idx < 0 || idx >= layouts.length) return;
+        current = idx;
+        switcher.command = ["busctl", "--user", "call", "org.kde.keyboard", "/Layouts",
+            "org.kde.KeyboardLayouts", "setLayout", "u", String(idx)];
+        switcher.running = true;
+    }
+
+    function parseList(raw) {
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { return; }
+        const outer = parsed?.data?.[0];
+        if (!Array.isArray(outer)) return;
+        const out = [];
+        for (let i = 0; i < outer.length; i++) {
+            const row = outer[i];
+            if (!Array.isArray(row)) continue;
+            const shortName = String(row[0] ?? "");
+            const variant = String(row[1] ?? "");
+            const longName = String(row[2] ?? shortName ?? "Keyboard");
+            out.push({
+                index: i,
+                shortName: shortName,
+                variant: variant,
+                longName: longName,
+                badge: badgeFor(shortName, longName),
+            });
+        }
+        if (out.length > 0) layouts = out;
+    }
+
+    function parseCurrent(raw) {
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { return; }
+        const val = parsed?.data?.[0];
+        if (typeof val === "number" && isFinite(val)) current = val;
+    }
+
+    function heard(line) {
+        let call;
+        try { call = JSON.parse(line); } catch (e) { return; }
+        if (call?.member === "layoutChanged") {
+            const idx = call?.payload?.data?.[0];
+            if (typeof idx === "number" && isFinite(idx)) current = idx;
+            else if (!fetchCurrent.running) fetchCurrent.running = true;
+        } else if (call?.member === "layoutListChanged") {
+            refresh();
+        }
+    }
+
+    Component.onCompleted: refresh()
+
+    Process {
+        id: fetchList
+        command: ["busctl", "--user", "--json=short", "call", "org.kde.keyboard", "/Layouts",
+            "org.kde.KeyboardLayouts", "getLayoutsList"]
+        stdout: StdioCollector {
+            onStreamFinished: sources.parseList(text)
+        }
+    }
+
+    Process {
+        id: fetchCurrent
+        command: ["busctl", "--user", "--json=short", "call", "org.kde.keyboard", "/Layouts",
+            "org.kde.KeyboardLayouts", "getLayout"]
+        stdout: StdioCollector {
+            onStreamFinished: sources.parseCurrent(text)
+        }
+    }
+
+    Process {
+        id: switcher
+    }
+
+    Process {
+        id: listen
+        running: true
+        command: ["busctl", "--user", "monitor", "--json=short",
+            "--match", "type='signal',interface='org.kde.KeyboardLayouts'"]
+        stdout: SplitParser {
+            onRead: line => sources.heard(line)
+        }
+        onExited: again.start()
+    }
+
+    Timer {
+        id: again
+        interval: 5000
+        onTriggered: {
+            listen.running = true;
+            sources.refresh();
+        }
+    }
+}

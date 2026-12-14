@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Shapes
 import Ambrosia
 
 // A screen's layer for transient UI: menus, the control center, the
@@ -50,6 +51,7 @@ PopupWindow {
                 const menu = menus.itemAt(i);
                 if (menu?.visible) list.push(menu.blurArea);
             }
+            if (helpPreviewMenu.visible) list.push(helpPreviewMenu.blurArea);
             if (controlCenter.shown) list.push(controlCenter.blurArea);
             if (notificationCenter.shown) list.push(notificationCenter.blurArea);
             if (confirm.visible) list.push(confirm.blurArea);
@@ -163,6 +165,101 @@ PopupWindow {
                         // A submenu opened from the keyboard starts on its first row.
                         if (level?.fromKeyboard) Qt.callLater(() => slot.move(1));
                     }
+                }
+            }
+        }
+
+        // Help Search target menu preview + macOS animated bouncing blue pointer arrow.
+        MenuView {
+            id: helpPreviewMenu
+            readonly property var preview: Popups.helpPreview
+            readonly property var level: preview?.level ?? null
+            readonly property Region blurArea: Region { item: helpPreviewMenu; radius: Theme.radius.popover }
+
+            visible: level !== null && overlay.active && Popups.kind === "menu"
+            enabled: false
+            depth: 99
+            entries: level?.build ? level.build() : (level?.entries ?? [])
+            handle: level?.handle ?? null
+            compose: level?.compose ?? null
+            lifted: overlay.bar.lifted ?? ({})
+            spotlightText: preview?.targetText ?? ""
+            x: !level ? 0 : Math.max(0, Math.min(level.x, area.width - width))
+            y: !level ? 0 : Math.max(0, Math.min(level.y, area.height - height))
+        }
+
+        Item {
+            id: helpArrow
+            visible: helpPreviewMenu.visible && helpPreviewMenu.spotlightY >= 0
+            readonly property bool pointRight: helpPreviewMenu.x >= 56
+            property real bounce: 0
+            width: 38
+            height: 26
+            x: pointRight
+                ? helpPreviewMenu.x - width - 6 + bounce
+                : helpPreviewMenu.x + helpPreviewMenu.width + 6 - bounce
+            y: helpPreviewMenu.y + helpPreviewMenu.spotlightY - height / 2
+            z: 100
+
+            SequentialAnimation on bounce {
+                running: helpArrow.visible
+                loops: Animation.Infinite
+                NumberAnimation { from: 0; to: 6; duration: 480; easing.type: Easing.InOutSine }
+                NumberAnimation { from: 6; to: 0; duration: 480; easing.type: Easing.InOutSine }
+            }
+
+            // Soft ambient drop shadow behind the floating macOS Help arrow.
+            Shape {
+                x: 0
+                y: 2
+                width: parent.width
+                height: parent.height
+                opacity: 0.34
+                preferredRendererType: Shape.CurveRenderer
+                transform: Scale {
+                    origin.x: helpArrow.width / 2
+                    xScale: helpArrow.pointRight ? 1 : -1
+                }
+                ShapePath {
+                    strokeWidth: 0
+                    fillColor: "#000000"
+                    startX: 4; startY: 9
+                    PathLine { x: 20; y: 9 }
+                    PathLine { x: 20; y: 3 }
+                    PathLine { x: 35; y: 13 }
+                    PathLine { x: 20; y: 23 }
+                    PathLine { x: 20; y: 17 }
+                    PathLine { x: 4; y: 17 }
+                    PathQuad { x: 4; y: 9; controlX: 1; controlY: 13 }
+                }
+            }
+
+            // Crisp macOS accent-blue floating pointer arrow with glossy vertical gradient & light rim.
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                transform: Scale {
+                    origin.x: helpArrow.width / 2
+                    xScale: helpArrow.pointRight ? 1 : -1
+                }
+                ShapePath {
+                    strokeWidth: 1.2
+                    strokeColor: Qt.rgba(1, 1, 1, 0.62)
+                    joinStyle: ShapePath.RoundJoin
+                    capStyle: ShapePath.RoundCap
+                    fillGradient: LinearGradient {
+                        x1: 0; y1: 3; x2: 0; y2: 23
+                        GradientStop { position: 0.0; color: Qt.lighter(Theme.accent.bg, 1.22) }
+                        GradientStop { position: 1.0; color: Qt.darker(Theme.accent.bg, 1.08) }
+                    }
+                    startX: 4; startY: 9
+                    PathLine { x: 20; y: 9 }
+                    PathLine { x: 20; y: 3 }
+                    PathLine { x: 35; y: 13 }
+                    PathLine { x: 20; y: 23 }
+                    PathLine { x: 20; y: 17 }
+                    PathLine { x: 4; y: 17 }
+                    PathQuad { x: 4; y: 9; controlX: 1; controlY: 13 }
                 }
             }
         }

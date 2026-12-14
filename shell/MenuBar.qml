@@ -78,7 +78,7 @@ PanelWindow {
         return Settings.menuBarAlways.includes(owner);
     }
     // ⌘-dragged status item reordering / dragging off the bar to hide (as on macOS).
-    readonly property var defaultStatusOrder: ["battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+    readonly property var defaultStatusOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
     readonly property var statusOrder: {
         const base = Array.from(Settings.menuBarOrder || []);
         const out = base.filter(k => defaultStatusOrder.includes(k));
@@ -290,12 +290,42 @@ PanelWindow {
         found.sort((a, b) => (b.score - a.score) || (a.at - b.at));
         return found.slice(0, 12).map(each => {
             const item = each.row.item;
-            const entry = { text: each.row.text, shortcut: each.row.path.join(" ▸ "), enabled: item.enabled !== false };
+            const entry = {
+                text: each.row.text,
+                shortcut: each.row.path.join(" ▸ "),
+                menuPath: each.row.path,
+                enabled: item.enabled !== false,
+            };
             // An app's row is chosen as its own menu would choose it.
             if (typeof item.triggered === "function") entry.triggered = () => item.triggered();
             else entry.action = item.action;
             return entry;
         });
+    }
+
+    function helpTargetFor(path) {
+        if (!Array.isArray(path) || path.length === 0) return null;
+        const top = path[0];
+        if (top === (Apps.activeName || "Files")) return appName;
+        for (let i = 0; i < titles.count; i++) {
+            const item = titles.itemAt(i);
+            if (item && item.text === top) return item;
+        }
+        if (goTitle.visible && top === "Go") return goTitle;
+        if (windowTitle.visible && top === "Window") return windowTitle;
+        return null;
+    }
+
+    function inputMenu() {
+        const items = InputSources.layouts.map(layout => ({
+            text: layout.longName,
+            checked: layout.index === InputSources.current,
+            action: () => InputSources.select(layout.index),
+        }));
+        if (items.length === 0) items.push({ text: InputSources.active.longName, checked: true, enabled: false });
+        items.push({ separator: true });
+        items.push({ text: "Open Keyboard Settings…", action: () => Session.settings("keyboard") });
+        return items;
     }
 
     function goMenu() {
@@ -450,6 +480,16 @@ PanelWindow {
             if (at < 0) return;
             bar.openFor(items[(at + direction + items.length) % items.length], false);
         }
+        function onHelpHover(path, text) {
+            if (Popups.screen !== bar.screen) return;
+            const target = bar.helpTargetFor(path);
+            if (!target || !target.menu) {
+                Popups.clearHelpPreview();
+                return;
+            }
+            const x = target.mapToItem(null, 0, 0).x;
+            Popups.setHelpPreview(target.owner, target.menu, x, Theme.space.s0_5, text);
+        }
     }
 
     Item {
@@ -549,14 +589,18 @@ PanelWindow {
                 required property string modelData
                 owner: modelData
                 reorderable: true
-                icon: modelData === "battery" ? "battery"
+                badge: modelData === "input"
+                text: modelData === "input" ? InputSources.active.badge : ""
+                icon: modelData === "input" ? ""
+                    : modelData === "battery" ? "battery"
                     : modelData === "wifi" ? "wifi"
                     : modelData === "bluetooth" ? "bluetooth"
                     : modelData === "nowplaying" ? (bar.player?.isPlaying ? "pause" : "play")
                     : modelData === "sound" ? (Pipewire.defaultAudioSink?.audio?.muted ? "speakerOff" : "speaker")
                     : modelData === "focus" ? "moon"
                     : "search"
-                menu: modelData === "battery" ? bar.batteryMenu
+                menu: modelData === "input" ? bar.inputMenu
+                    : modelData === "battery" ? bar.batteryMenu
                     : modelData === "wifi" ? bar.wifiMenu
                     : modelData === "bluetooth" ? bar.bluetoothMenu
                     : modelData === "nowplaying" ? bar.nowPlayingMenu
@@ -565,6 +609,7 @@ PanelWindow {
                     : null
                 visible: {
                     if (!bar.shows(modelData)) return false;
+                    if (modelData === "input") return bar.always("input") || InputSources.multiple;
                     if (modelData === "battery") return UPower.displayDevice.isLaptopBattery;
                     if (modelData === "wifi") return bar.wifiDevice !== null;
                     if (modelData === "bluetooth") return !!Bluetooth.defaultAdapter;
