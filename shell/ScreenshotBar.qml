@@ -1,0 +1,392 @@
+import Quickshell
+import QtQuick
+import QtQuick.Shapes
+import Ambrosia
+
+// The macOS 26 ⇧⌘5 floating Liquid Glass Screenshot & Screen Recording toolbar:
+// close circle, 3 capture modes (Entire Screen, Selected Window, Selected Portion),
+// separator, 3 record modes (with circular record badge), separator, Options ⌄
+// pop-up menu, and primary Capture / Record action button.
+Item {
+    id: bar
+
+    // "screen" | "window" | "region" | "record-screen" | "record-window" | "record-region"
+    property string mode: "screen"
+    property string saveTo: "desktop"       // "desktop" | "documents" | "clipboard" | "preview"
+    property int timerSeconds: 0            // 0 | 5 | 10
+    property bool showThumbnail: true
+    property bool showPointer: false
+    property int countdown: 0
+    property ShellScreen screen: null
+
+    readonly property bool recordingMode: mode.startsWith("record-")
+    readonly property color ink: Theme.dark ? "#e8e8ea" : "#404042"
+    readonly property color sepColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+    readonly property color pillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color hoverColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
+
+    signal dismissed()
+    signal triggered(string mode)
+    signal optionsRequested(real globalX, real globalY)
+
+    readonly property Region blurArea: Region { item: bar; radius: 15 }
+
+    width: 547
+    height: 50
+
+    Glass {
+        anchors.fill: parent
+        material: "regular"
+        radius: 15
+        shadow: Theme.color.shadow.popover
+        ring: true
+    }
+
+    // Close circle (⊗) at cx=22.5, cy=25
+    Item {
+        x: 6.5
+        y: 9
+        width: 32
+        height: 32
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 16
+            height: 16
+            radius: 8
+            color: closeMouse.pressed
+                ? (Theme.dark ? "#99999e" : "#2c2c2e")
+                : closeMouse.containsMouse
+                    ? (Theme.dark ? "#84848a" : "#3a3a3c")
+                    : (Theme.dark ? "#6c6c70" : "#4c4c4f")
+
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Theme.dark ? "#1c1c1e" : "#f2f2f4"
+                    strokeWidth: 1.75
+                    capStyle: ShapePath.RoundCap
+                    fillColor: "transparent"
+                    startX: 5.2; startY: 5.2
+                    PathLine { x: 10.8; y: 10.8 }
+                }
+                ShapePath {
+                    strokeColor: Theme.dark ? "#1c1c1e" : "#f2f2f4"
+                    strokeWidth: 1.75
+                    capStyle: ShapePath.RoundCap
+                    fillColor: "transparent"
+                    startX: 10.8; startY: 5.2
+                    PathLine { x: 5.2; y: 10.8 }
+                }
+            }
+        }
+        MouseArea {
+            id: closeMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: bar.dismissed()
+        }
+    }
+
+    // Reusable vector mode button matching macOS 26.6.2 geometry pixel-for-pixel.
+    component ModeButton: Item {
+        id: btn
+        required property string key
+        required property string kind    // "screen" | "window" | "region"
+        property bool recordBadge: false
+        property real cx: 0
+
+        readonly property bool selected: bar.mode === key
+        readonly property real iconW: recordBadge ? 32.5 : 27.5
+        readonly property real iconH: recordBadge ? 24.0 : 21.5
+
+        x: Math.round(cx - width / 2)
+        y: 7
+        width: 39
+        height: 36
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 10
+            color: btn.selected ? bar.pillColor : (btnMouse.containsMouse ? bar.hoverColor : "transparent")
+        }
+
+        // Main 27.5x21.5 screen/window/portion glyph (shifted up-left when record badge is present)
+        Item {
+            id: glyphBox
+            width: btn.iconW
+            height: btn.iconH
+            anchors.centerIn: parent
+
+            // Solid rounded rectangle frame for Screen & Window (no badge)
+            Rectangle {
+                visible: btn.kind !== "region" && !btn.recordBadge
+                x: 0; y: 0
+                width: 27.5
+                height: 21.5
+                radius: 4.5
+                color: "transparent"
+                border.width: 1.85
+                border.color: bar.ink
+            }
+
+            // Open-corner rounded frame for Screen & Window WITH Record badge
+            // (stops cleanly around the circular record badge with zero opaque knockout!)
+            Shape {
+                visible: btn.kind !== "region" && btn.recordBadge
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    strokeColor: bar.ink
+                    strokeWidth: 1.85
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    fillColor: "transparent"
+                    // Start near bottom edge just left of record badge, go left -> up -> top -> right -> down stopping above badge
+                    startX: 16.8; startY: 20.6
+                    PathLine { x: 4.9; y: 20.6 }
+                    PathQuad { x: 0.9; y: 16.6; controlX: 0.9; controlY: 20.6 }
+                    PathLine { x: 0.9; y: 4.9 }
+                    PathQuad { x: 4.9; y: 0.9; controlX: 0.9; controlY: 0.9 }
+                    PathLine { x: 22.6; y: 0.9 }
+                    PathQuad { x: 26.6; y: 4.9; controlX: 26.6; controlY: 0.9 }
+                    PathLine { x: 26.6; y: 8.8 }
+                }
+            }
+
+            // Top menu bar divider line for Entire Screen
+            Rectangle {
+                visible: btn.kind === "screen"
+                x: 1.5
+                y: 4.5
+                width: 24.5
+                height: 1.6
+                color: bar.ink
+            }
+
+            // Dock pill at bottom of Entire Screen
+            Rectangle {
+                visible: btn.kind === "screen"
+                x: 4.8
+                y: 14.3
+                width: btn.recordBadge ? 11.4 : 18.0
+                height: 3.4
+                radius: 1.5
+                color: bar.ink
+            }
+
+            // 3 traffic-light dots at top-left of Selected Window
+            Row {
+                visible: btn.kind === "window"
+                x: 4.2
+                y: 4.2
+                spacing: 1.8
+                Repeater {
+                    model: 3
+                    Rectangle { width: 2.0; height: 2.0; radius: 1.0; color: bar.ink }
+                }
+            }
+
+            // Dashed rounded rectangle for Selected Portion (closed, or open at BR for Record badge)
+            Shape {
+                visible: btn.kind === "region"
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+
+                // Top-left corner + top edge dashes + top-right corner
+                ShapePath {
+                    strokeColor: bar.ink
+                    strokeWidth: 1.85
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    fillColor: "transparent"
+                    // TL corner
+                    startX: 0.9; startY: 5.5
+                    PathQuad { x: 5.2; y: 0.9; controlX: 0.9; controlY: 0.9 }
+                    // Top dash 1
+                    PathMove { x: 9.0; y: 0.9 }
+                    PathLine { x: 12.2; y: 0.9 }
+                    // Top dash 2
+                    PathMove { x: 15.4; y: 0.9 }
+                    PathLine { x: 18.6; y: 0.9 }
+                    // TR corner
+                    PathMove { x: 22.3; y: 0.9 }
+                    PathQuad { x: 26.6; y: 5.5; controlX: 26.6; controlY: 0.9 }
+                    // Left edge middle dash
+                    PathMove { x: 0.9; y: 9.2 }
+                    PathLine { x: 0.9; y: 12.3 }
+                    // BL corner
+                    PathMove { x: 0.9; y: 16.0 }
+                    PathQuad { x: 5.2; y: 20.6; controlX: 0.9; controlY: 20.6 }
+                    // Bottom dash 1
+                    PathMove { x: 9.0; y: 20.6 }
+                    PathLine { x: 12.2; y: 20.6 }
+                }
+
+                // Right/bottom dashes shown only when there is no Record badge at BR
+                ShapePath {
+                    strokeColor: btn.recordBadge ? "transparent" : bar.ink
+                    strokeWidth: 1.85
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    fillColor: "transparent"
+                    // Right edge middle dash
+                    startX: 26.6; startY: 9.2
+                    PathLine { x: 26.6; y: 12.3 }
+                    // Bottom dash 2
+                    PathMove { x: 15.4; y: 20.6 }
+                    PathLine { x: 18.6; y: 20.6 }
+                    // BR corner
+                    PathMove { x: 26.6; y: 16.0 }
+                    PathQuad { x: 22.3; y: 20.6; controlX: 26.6; controlY: 20.6 }
+                }
+
+                // Short stub dash on bottom-mid when Record badge is present
+                ShapePath {
+                    strokeColor: btn.recordBadge ? bar.ink : "transparent"
+                    strokeWidth: 1.85
+                    capStyle: ShapePath.RoundCap
+                    fillColor: "transparent"
+                    startX: 15.2; startY: 20.6
+                    PathLine { x: 16.6; y: 20.6 }
+                }
+            }
+
+            // Circular Record badge bottom-right (transparent around ring so Liquid Glass shines through!)
+            Rectangle {
+                visible: btn.recordBadge
+                x: btn.iconW - 12.2
+                y: btn.iconH - 12.2
+                width: 11.8
+                height: 11.8
+                radius: 5.9
+                color: "transparent"
+                border.width: 1.6
+                border.color: bar.ink
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 6.4
+                    height: 6.4
+                    radius: 3.2
+                    color: bar.ink
+                }
+            }
+        }
+
+        MouseArea {
+            id: btnMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: bar.mode = btn.key
+        }
+    }
+
+    // 3 Capture modes: cx = 63.5, 111.5, 159.5
+    ModeButton { key: "screen"; kind: "screen"; cx: 63.5 }
+    ModeButton { key: "window"; kind: "window"; cx: 111.5 }
+    ModeButton { key: "region"; kind: "region"; cx: 159.5 }
+
+    // Separator 1 at x=190
+    Rectangle { x: 190; y: 13.5; width: 1; height: 23; color: bar.sepColor }
+
+    // 3 Record modes: cx = 228, 285, 342
+    ModeButton { key: "record-screen"; kind: "screen"; recordBadge: true; cx: 228.0 }
+    ModeButton { key: "record-window"; kind: "window"; recordBadge: true; cx: 285.0 }
+    ModeButton { key: "record-region"; kind: "region"; recordBadge: true; cx: 342.0 }
+
+    // Separator 2 at x=375
+    Rectangle { x: 375; y: 13.5; width: 1; height: 23; color: bar.sepColor }
+
+    // Options ⌄ pop-up trigger: x=384..456
+    Item {
+        id: optBtn
+        x: 384
+        y: 7
+        width: 72
+        height: 36
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 10
+            color: optMouse.pressed ? bar.pillColor : (optMouse.containsMouse ? bar.hoverColor : "transparent")
+        }
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 5
+
+            Label {
+                text: "Options"
+                style: Theme.text.body
+                font.weight: Font.Medium
+                color: bar.ink
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Shape {
+                width: 8
+                height: 5
+                anchors.verticalCenter: parent.verticalCenter
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: bar.ink
+                    strokeWidth: 1.45
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    fillColor: "transparent"
+                    startX: 0.8; startY: 1.0
+                    PathLine { x: 4.0; y: 4.2 }
+                    PathLine { x: 7.2; y: 1.0 }
+                }
+            }
+        }
+
+        MouseArea {
+            id: optMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                const pt = optBtn.mapToItem(null, 0, 0);
+                bar.optionsRequested(pt.x, pt.y);
+            }
+        }
+    }
+
+    // Primary Capture / Record button: x=464, y=7, 76x36, radius=12
+    Rectangle {
+        id: actionBtn
+        x: 464
+        y: 7
+        width: 76
+        height: 36
+        radius: 12
+        color: actMouse.pressed ? Qt.darker(Theme.accent.bg, 1.12) : Theme.accent.bg
+
+        // Subtle macOS 26 Liquid Glass top meniscus highlight on primary pill
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.22)
+        }
+
+        Label {
+            anchors.centerIn: parent
+            text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
+            style: Theme.text.body
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+            color: Theme.accent.fg
+        }
+
+        MouseArea {
+            id: actMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: bar.triggered(bar.mode)
+        }
+    }
+}

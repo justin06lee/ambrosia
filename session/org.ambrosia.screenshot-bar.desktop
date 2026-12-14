@@ -1,0 +1,11 @@
+# Super+Ctrl+Alt+5 opens the macOS 26 floating Liquid Glass Screenshot &
+# Screen Recording toolbar: ⇧⌘5 on the Mac-first keyboard.
+[Desktop Entry]
+Type=Application
+Name=Screenshot Toolbar
+Comment=Open the floating Screenshot and Screen Recording toolbar
+Icon=applets-screenshooter
+Exec=/usr/bin/ambrosia screenshot bar
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=Meta+Ctrl+Alt+5
