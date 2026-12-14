@@ -173,7 +173,7 @@ Window {
         Saving.browse(held, from, name, chosen);
     }
 
-    title: "Save"
+    title: job?.title ?? "Save"
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     readonly property int formTop: 135
@@ -590,7 +590,7 @@ Window {
             Push {
                 x: 370 - 19 - 79
                 y: panel.tall - 19 - 26
-                text: "Save"
+                text: panel.job?.acceptText ?? "Save"
                 primary: true
                 enabled: panel.able
                 onPressed: panel.accept()

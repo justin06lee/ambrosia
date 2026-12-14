@@ -123,6 +123,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.doc.act("close", bar.doc.close) }
         Platform.MenuItem { text: bar.doc.file === "" ? "Save…" : "Save"; shortcut: "Ctrl+S"; onTriggered: bar.doc.act("save", () => bar.doc.save(null)) }
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+Shift+S"; onTriggered: bar.doc.act("duplicate", () => bar.doc.app.duplicate(bar.doc)) }
+        Platform.MenuItem { text: "Rename…"; enabled: bar.doc.file !== ""; onTriggered: bar.doc.act("rename", bar.doc.renameDocument) }
+        Platform.MenuItem { text: "Move To…"; enabled: bar.doc.file !== ""; onTriggered: bar.doc.act("move", bar.doc.moveDocument) }
         // (A Mac lists a document's earlier versions here too; this one
         // has the file as it was last saved.)
         Menu {

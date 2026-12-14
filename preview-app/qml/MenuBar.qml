@@ -55,6 +55,8 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.preview.act("close", bar.preview.close) }
         Platform.MenuItem { text: "Save"; shortcut: "Ctrl+S"; enabled: bar.preview.edited; onTriggered: bar.preview.act("save", bar.preview.save) }
+        Platform.MenuItem { text: "Rename…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("rename", bar.preview.renameDocument) }
+        Platform.MenuItem { text: "Move To…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("move", bar.preview.moveDocument) }
         Platform.MenuItem { text: "Revert to Saved"; enabled: bar.preview.edited; onTriggered: bar.preview.revert() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.exportAs(false) }

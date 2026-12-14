@@ -13,6 +13,7 @@
 #include <QBuffer>
 #include <QClipboard>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -681,6 +682,28 @@ void App::chooseFiles()
             Q_EMIT openRequested(chosen);
     });
     dialog->open();
+}
+
+QString App::relocate(const QUrl &from, const QUrl &to) const
+{
+    const QString src = from.isLocalFile() ? from.toLocalFile() : from.toString();
+    const QString dst = to.isLocalFile() ? to.toLocalFile() : to.toString();
+    if (src.isEmpty() || dst.isEmpty())
+        return QStringLiteral("Invalid path.");
+    if (QDir::cleanPath(src) == QDir::cleanPath(dst))
+        return {};
+    const QFileInfo srcInfo(src);
+    if (!srcInfo.exists())
+        return QStringLiteral("The original file could not be found.");
+    if (QFileInfo::exists(dst) && !QFile::remove(dst))
+        return QStringLiteral("Could not replace existing file.");
+    if (QFile::rename(src, dst))
+        return {};
+    if (srcInfo.isFile() && QFile::copy(src, dst)) {
+        QFile::remove(src);
+        return {};
+    }
+    return QStringLiteral("The document could not be moved or renamed.");
 }
 
 QStringList App::urls(const QStringList &arguments)
