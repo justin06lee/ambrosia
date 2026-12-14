@@ -8,7 +8,7 @@ import QtQuick
 Singleton {
     id: popups
 
-    // "" (nothing), "menu", "controlCenter", "notificationCenter", "stack",
+    // "" (nothing), "menu", "tile", "controlCenter", "notificationCenter", "stack",
     // "forceQuit", "emoji" or "confirm".
     property string kind: ""
     property ShellScreen screen: null
@@ -29,6 +29,8 @@ Singleton {
     property var confirmation: null
     // The Dock stack that is open, while kind is "stack" (see toggleStack).
     property var stack: null
+    // The green-light tiling popover, while kind is "tile".
+    property var tile: null
 
     property bool searchOpen: false
     // A new account's welcome (Welcome.qml), which covers the first screen.
@@ -55,6 +57,16 @@ Singleton {
         if (source && typeof source.compose === "function")
             return { handle: source.handle, compose: source.compose, search: source.search === true };
         return { handle: source };
+    }
+
+    function openTilePopover(screen, window, x, y) {
+        searchOpen = false;
+        query = "";
+        popups.screen = screen;
+        popups.owner = "places";
+        levels = [];
+        popups.tile = { window: window, x: x, y: y };
+        kind = "tile";
     }
 
     function openMenu(screen, owner, source, x, y) {
@@ -193,5 +205,6 @@ Singleton {
         levels = [];
         confirmation = null;
         stack = null;
+        tile = null;
     }
 }
