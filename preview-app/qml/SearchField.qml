@@ -7,7 +7,7 @@ import Preview
 // next place it was found (Shift the one before), Escape clears it and
 // gives the keys back to the pages. `note` says how many were found.
 // Where the toolbar has no room it is a round button until it is used.
-Rectangle {
+Capsule {
     id: field
 
     required property Window window
@@ -25,10 +25,10 @@ Rectangle {
     }
 
     height: Look.control
-    radius: height / 2
-    color: Look.capsule
-    border.width: 0.5
-    border.color: Look.capsuleRim
+
+    Item {
+        width: field.width
+        height: Look.control
 
     // The focus ring.
     Rectangle {
@@ -114,5 +114,6 @@ Rectangle {
                 input.forceActiveFocus();
             }
         }
+    }
     }
 }
