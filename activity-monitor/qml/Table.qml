@@ -232,8 +232,12 @@ Item {
                 width: flick.contentWidth
                 height: Look.row
 
+                // macOS 26 Activity Monitor inset rounded row pill (10 pt margin, 6 pt radius).
                 Rectangle {
-                    anchors.fill: parent
+                    x: 10
+                    width: parent.width - 20
+                    height: parent.height
+                    radius: 6
                     visible: slot.chosen || slot.at % 2 === 1
                     color: slot.chosen ? Look.chosen(table.window.looksActive) : Look.band
                 }
