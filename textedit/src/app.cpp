@@ -464,6 +464,36 @@ void App::chooseAttachments(QQuickWindow *asker)
     dialog->open();
 }
 
+QString App::relocate(const QUrl &from, const QUrl &to) const
+{
+    const QString src = from.isLocalFile() ? from.toLocalFile() : from.toString();
+    const QString dst = to.isLocalFile() ? to.toLocalFile() : to.toString();
+    if (src.isEmpty() || dst.isEmpty())
+        return QStringLiteral("Invalid path.");
+    if (QDir::cleanPath(src) == QDir::cleanPath(dst))
+        return {};
+    const QFileInfo srcInfo(src);
+    if (!srcInfo.exists())
+        return QStringLiteral("The original file could not be found.");
+    const QFileInfo dstInfo(dst);
+    if (dstInfo.exists()) {
+        if (dstInfo.isDir()) {
+            if (!QDir(dst).removeRecursively())
+                return QStringLiteral("Could not replace existing package.");
+        } else if (!QFile::remove(dst)) {
+            return QStringLiteral("Could not replace existing file.");
+        }
+    }
+    if (QFile::rename(src, dst))
+        return {};
+    // Fallback across filesystems for regular files.
+    if (srcInfo.isFile() && QFile::copy(src, dst)) {
+        QFile::remove(src);
+        return {};
+    }
+    return QStringLiteral("The document could not be moved or renamed.");
+}
+
 QStringList App::urls(const QStringList &arguments)
 {
     QStringList urls;

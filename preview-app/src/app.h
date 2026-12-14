@@ -154,6 +154,8 @@ public:
     // forgetExport lets go of the picture kept between askings.
     Q_INVOKABLE int measureExport(const QUrl &source, int page, int quarterTurns, const QString &format, const QVariantMap &options);
     Q_INVOKABLE void forgetExport();
+    // Moves or renames a file on disk; returns "" on success or an error message.
+    Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
 
     // A URL for each argument: a path (taken from the folder the app was
     // started in) or a URL already.

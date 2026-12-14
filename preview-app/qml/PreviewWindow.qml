@@ -114,6 +114,46 @@ Window {
         }
         return ones;
     }
+    // File ▸ Rename… and File ▸ Move To… (Round 144): relocates the active
+    // document on disk and updates the window's file list & recent items.
+    function relocateDocument(mode) {
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (!cur || !showsDocument)
+            return;
+        const local = String(cur).replace(/^file:\/\//, "");
+        const decoded = decodeURIComponent(local);
+        const slash = decoded.lastIndexOf("/");
+        const dir = slash > 0 ? decoded.slice(0, slash) : "/";
+        const base = slash >= 0 ? decoded.slice(slash + 1) : decoded;
+        const dot = base.lastIndexOf(".");
+        const ext = dot > 0 ? base.slice(dot) : "";
+        const stem = dot > 0 ? base.slice(0, dot) : base;
+        Saving.show({
+            title: mode === "rename" ? "Rename" : "Move To",
+            prompt: mode === "rename" ? "Rename:" : "Move To:",
+            acceptText: mode === "rename" ? "Rename" : "Move",
+            name: stem,
+            folder: dir,
+            extension: ext,
+            save: (path) => {
+                const targetUrl = String(Places.url(path));
+                const err = App.relocate(cur, targetUrl);
+                if (err !== "") {
+                    alert.ask(mode === "rename" ? "Could not rename document." : "Could not move document.",
+                              err, [{ text: "OK", role: "ok", primary: true }], () => {});
+                    return;
+                }
+                const next = files.slice();
+                next[at] = targetUrl;
+                win.files = next;
+                App.noteRecent(next);
+            },
+        }, win);
+    }
+    function renameDocument() { relocateDocument("rename"); }
+    function moveDocument() { relocateDocument("move"); }
+
     // File ▸ Save: each changed picture written over its file (App.save
     // says so itself when one can't be). True when all were.
     function save() {
