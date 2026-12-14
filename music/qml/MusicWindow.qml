@@ -1,0 +1,567 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import Music
+
+// Native Ambrosia Music window pixel-matched to macOS 26.6.2 Music (/tmp/air-music.png).
+Window {
+    id: win
+
+    property string section: "home"
+    property string selectedPlaylist: ""
+    property string selectedAlbum: ""
+    property string selectedArtist: ""
+    property string searchQuery: ""
+    property bool queueOpen: false
+
+    readonly property bool looksActive: active || App.active
+    readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
+    readonly property int corner: maximized ? 0 : Look.windowRadius
+
+    function go(sec, plId) {
+        section = sec;
+        selectedPlaylist = plId || "";
+        selectedAlbum = "";
+        if (sec === "search")
+            Qt.callLater(() => searchInput.forceActiveFocus());
+    }
+    function createNewPlaylist() {
+        const id = Library.createPlaylist("Playlist " + (Library.playlists.length + 1));
+        go("playlist", id);
+    }
+
+    title: "Music"
+    width: Look.windowWidth
+    height: Look.windowHeight
+    minimumWidth: 760
+    minimumHeight: 480
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
+
+    property bool decorated: false
+    function ensureShown() {
+        if (visible && !decorated) {
+            decorated = true;
+            App.decorate(win, Look.windowRadius);
+            App.shown(win);
+        }
+    }
+    onVisibleChanged: ensureShown()
+    Component.onCompleted: ensureShown()
+
+    MenuBar { win: win }
+
+    Connections {
+        target: App
+        function onRaiseRequested() { App.activate(win); }
+    }
+
+    // Main rounded window frame
+    Rectangle {
+        id: frame
+        anchors.fill: parent
+        radius: win.corner
+        color: Look.canvas
+        border.width: win.maximized ? 0 : 0.5
+        border.color: Look.dark ? "#28ffffff" : "#18000000"
+        clip: true
+
+        // Drag-and-drop audio files right onto Music to import & play!
+        DropArea {
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onDropped: drop => {
+                const paths = [];
+                for (const u of drop.urls) {
+                    const s = u.toString();
+                    if (s.startsWith("file://"))
+                        paths.push(decodeURIComponent(s.slice(7)));
+                }
+                if (paths.length > 0)
+                    Library.importFiles(paths);
+            }
+        }
+
+        // Keyboard shortcuts on main window
+        Item {
+            anchors.fill: parent
+            focus: !searchInput.activeFocus
+            Keys.onPressed: event => {
+                const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+                if (event.key === Qt.Key_Space) { Library.togglePlay(); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_F) { win.go("search", ""); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_Right) { Library.next(); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_Up) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
+            }
+        }
+
+        // Left floating Liquid Glass sidebar card
+        Sidebar {
+            id: sidebar
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            window: win
+            current: win.section
+            selectedPlaylist: win.selectedPlaylist
+            onNavigate: (sec, pl) => win.go(sec, pl)
+            onNewPlaylistRequested: win.createNewPlaylist()
+        }
+
+        // Right pure-white / dark content pane
+        Item {
+            id: content
+            anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+            // Window drag region along top of content pane
+            Item {
+                id: topDrag
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 36
+                DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+            }
+
+            // Header title + optional Search field / Import button
+            Item {
+                id: header
+                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 28; topMargin: 28 }
+                height: win.section === "search" ? 86 : 48
+
+                Text {
+                    id: pageTitle
+                    text: {
+                        if (win.selectedAlbum !== "") return win.selectedAlbum.split(" — ")[1] || win.selectedAlbum;
+                        if (win.section === "home") return "Home";
+                        if (win.section === "recent") return "Recently Added";
+                        if (win.section === "artists") return "Artists";
+                        if (win.section === "albums") return "Albums";
+                        if (win.section === "songs") return "Songs";
+                        if (win.section === "playlists") return "All Playlists";
+                        if (win.section === "search") return "Search";
+                        if (win.section === "playlist") {
+                            const pl = Library.playlists.find(p => p.id === win.selectedPlaylist);
+                            return pl ? pl.name : "Playlist";
+                        }
+                        return "Music";
+                    }
+                    font.family: Theme.uiFont
+                    font.pixelSize: 28
+                    font.weight: Font.Bold
+                    color: Look.ink
+                    renderType: Text.NativeRendering
+                }
+
+                // Back button when drilled into an album
+                Rectangle {
+                    visible: win.selectedAlbum !== ""
+                    anchors { right: importBtn.left; rightMargin: 8; verticalCenter: pageTitle.verticalCenter }
+                    width: 64; height: 28; radius: 14
+                    color: Look.cardFill
+                    Text {
+                        anchors.centerIn: parent
+                        text: "‹ Back"
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                        color: Look.accent
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: win.selectedAlbum = "" }
+                }
+
+                // Import Music pill button
+                Rectangle {
+                    id: importBtn
+                    anchors { right: parent.right; verticalCenter: pageTitle.verticalCenter }
+                    width: 96; height: 28; radius: 14
+                    color: impMouse.containsMouse ? Look.selectedRow : Look.cardFill
+                    Text {
+                        anchors.centerIn: parent
+                        text: "+ Import…"
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                        color: Look.ink
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea { id: impMouse; anchors.fill: parent; hoverEnabled: true; onClicked: App.chooseFiles() }
+                }
+
+                // Search input pill when in Search section
+                Rectangle {
+                    visible: win.section === "search"
+                    y: 44
+                    width: parent.width
+                    height: 36
+                    radius: 18
+                    color: Look.cardFill
+                    border.width: searchInput.activeFocus ? 2 : 0.5
+                    border.color: searchInput.activeFocus ? Look.accent : Look.hairline
+
+                    Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; width: 15; height: 15; color: Look.secondary }
+                    TextInput {
+                        id: searchInput
+                        anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        font.family: Theme.uiFont; font.pixelSize: 14
+                        color: Look.ink; selectionColor: Look.accentSoft
+                        onTextChanged: win.searchQuery = text
+                        Text {
+                            visible: searchInput.text === ""
+                            text: "Artists, Songs, Albums, and Genres"
+                            font.family: Theme.uiFont; font.pixelSize: 14
+                            color: Look.tertiary
+                        }
+                    }
+                }
+            }
+
+            // Main scrollable body (leaves 90 pt bottom margin so content scrolls cleanly behind floating player pill!)
+            Item {
+                id: bodyArea
+                anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom; leftMargin: 32; rightMargin: 28; topMargin: 8 }
+
+                // Reusable Album Artwork Grid (Home / Recently Added / Albums)
+                GridView {
+                    id: albumGrid
+                    visible: win.selectedAlbum === "" && (win.section === "home" || win.section === "recent" || win.section === "albums")
+                    anchors.fill: parent
+                    bottomMargin: 92
+                    clip: true
+                    cellWidth: 184
+                    cellHeight: 222
+                    model: Library.albums
+
+                    // Empty library state
+                    Column {
+                        visible: Library.albums.length === 0
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -36
+                        spacing: 10
+
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 72; height: 72; radius: 18
+                            gradient: Gradient {
+                                GradientStop { position: 0; color: "#fc5b73" }
+                                GradientStop { position: 1; color: "#f21a32" }
+                            }
+                            Glyph { anchors.centerIn: parent; name: "note"; width: 34; height: 34; color: "#ffffff"; strokeWidth: 2.0 }
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Your Music Library Is Empty"
+                            font.family: Theme.uiFont; font.pixelSize: 18; font.weight: Font.Bold
+                            color: Look.ink
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Drop audio files here or click Import… to add MP3, FLAC, M4A, or WAV tracks."
+                            font.family: Theme.uiFont; font.pixelSize: 13
+                            color: Look.secondary
+                            renderType: Text.NativeRendering
+                        }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 136; height: 32; radius: 16
+                            color: Look.accent
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Import Music…"
+                                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                                color: "#ffffff"
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: App.chooseFiles() }
+                        }
+                    }
+
+                    delegate: Item {
+                        id: albumCard
+                        required property var modelData
+                        width: 168
+                        height: 212
+
+                        Rectangle {
+                            id: artBox
+                            width: 164
+                            height: 164
+                            radius: 10
+                            color: Look.cardFill
+                            border.width: 0.5
+                            border.color: Look.hairline
+                            clip: true
+
+                            Glyph {
+                                visible: coverImg.status !== Image.Ready
+                                anchors.centerIn: parent
+                                name: "note"
+                                width: 42
+                                height: 42
+                                color: Look.tertiary
+                            }
+                            Image {
+                                id: coverImg
+                                anchors.fill: parent
+                                source: albumCard.modelData.art || ""
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+                            // Hover Play disc button
+                            Rectangle {
+                                visible: cardMouse.containsMouse
+                                anchors { left: parent.left; bottom: parent.bottom; margins: 10 }
+                                width: 32; height: 32; radius: 16
+                                color: Look.accent
+                                Glyph { anchors.centerIn: parent; name: "play"; filled: true; width: 14; height: 14; color: "#ffffff" }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: Library.playFromList(Library.tracksForAlbum(albumCard.modelData.key), 0)
+                                }
+                            }
+                        }
+                        Text {
+                            y: 170; width: 164
+                            elide: Text.ElideRight
+                            text: albumCard.modelData.album
+                            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                            color: Look.ink
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            y: 187; width: 164
+                            elide: Text.ElideRight
+                            text: albumCard.modelData.artist
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: Look.secondary
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: cardMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: win.selectedAlbum = albumCard.modelData.key
+                        }
+                    }
+                }
+
+                // Songs / Album Detail / Playlist / Search track table
+                ListView {
+                    id: trackList
+                    visible: win.selectedAlbum !== "" || win.section === "songs" || win.section === "search" || win.section === "playlist"
+                    anchors.fill: parent
+                    bottomMargin: 92
+                    clip: true
+                    model: {
+                        if (win.selectedAlbum !== "") return Library.tracksForAlbum(win.selectedAlbum);
+                        if (win.section === "search") return Library.searchTracks(win.searchQuery);
+                        if (win.section === "playlist") return Library.tracksForPlaylist(win.selectedPlaylist);
+                        return Library.tracks;
+                    }
+
+                    delegate: Rectangle {
+                        id: tRow
+                        required property int index
+                        required property var modelData
+                        readonly property bool isPlayingRow: Library.currentTrack.path === modelData.path
+
+                        width: trackList.width
+                        height: 44
+                        radius: 8
+                        color: isPlayingRow ? Look.accentSoft
+                             : rowHover.containsMouse ? Look.hoverRow
+                             : (index % 2 === 1 ? (Look.dark ? "#10ffffff" : "#05000000") : "transparent")
+
+                        Row {
+                            anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
+                            spacing: 10
+
+                            Text {
+                                width: 22
+                                anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignRight
+                                text: tRow.isPlayingRow ? "▶" : String(tRow.modelData.track > 0 ? tRow.modelData.track : (tRow.index + 1))
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: tRow.isPlayingRow ? Look.accent : Look.tertiary
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width * 0.42
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: tRow.modelData.title
+                                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: tRow.isPlayingRow ? Font.DemiBold : Font.Normal
+                                color: tRow.isPlayingRow ? Look.accent : Look.ink
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width * 0.24
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: tRow.modelData.artist
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width * 0.20
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: tRow.modelData.album
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: 42
+                                anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignRight
+                                text: App.formatTime(tRow.modelData.duration)
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                font.features: ({ "tnum": 1 })
+                                color: Look.tertiary
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                        MouseArea {
+                            id: rowHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onDoubleClicked: Library.playFromList(trackList.model, tRow.index)
+                            onClicked: if (tRow.isPlayingRow) Library.togglePlay()
+                        }
+                    }
+                }
+
+                // Artists view
+                Row {
+                    visible: win.selectedAlbum === "" && win.section === "artists"
+                    anchors.fill: parent
+                    spacing: 16
+
+                    ListView {
+                        width: 220
+                        height: parent.height - 84
+                        clip: true
+                        model: Library.artists
+                        delegate: Rectangle {
+                            required property var modelData
+                            readonly property bool sel: win.selectedArtist === modelData.artist
+                            width: 210; height: 42; radius: 8
+                            color: sel ? Look.selectedRow : "transparent"
+                            Row {
+                                anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                                spacing: 10
+                                Rectangle {
+                                    width: 28; height: 28; radius: 14; color: Look.cardFill; clip: true
+                                    Glyph { visible: arImg.status !== Image.Ready; anchors.centerIn: parent; name: "artist"; width: 15; height: 15; color: Look.secondary }
+                                    Image { id: arImg; anchors.fill: parent; source: modelData.art || ""; fillMode: Image.PreserveAspectCrop }
+                                }
+                                Text {
+                                    text: modelData.artist; width: 155; elide: Text.ElideRight
+                                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sel ? Font.DemiBold : Font.Normal
+                                    color: sel ? Look.accent : Look.ink
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    renderType: Text.NativeRendering
+                                }
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: win.selectedArtist = modelData.artist }
+                        }
+                    }
+
+                    ListView {
+                        width: parent.width - 236
+                        height: parent.height - 84
+                        clip: true
+                        model: win.selectedArtist ? Library.tracksForArtist(win.selectedArtist) : (Library.artists.length > 0 ? Library.tracksForArtist(Library.artists[0].artist) : [])
+                        delegate: Rectangle {
+                            required property int index
+                            required property var modelData
+                            width: parent ? parent.width : 400; height: 42; radius: 8
+                            color: index % 2 === 1 ? (Look.dark ? "#10ffffff" : "#05000000") : "transparent"
+                            Row {
+                                anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
+                                spacing: 10
+                                Text { text: modelData.title; width: parent.width - 140; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.album; width: 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
+                                Text { text: App.formatTime(modelData.duration); width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
+                            }
+                            MouseArea { anchors.fill: parent; onDoubleClicked: Library.playFromList(ListView.view.model, index) }
+                        }
+                    }
+                }
+
+                // All Playlists grid
+                GridView {
+                    visible: win.selectedAlbum === "" && win.section === "playlists"
+                    anchors.fill: parent
+                    bottomMargin: 92
+                    clip: true
+                    cellWidth: 184; cellHeight: 204
+                    model: Library.playlists
+                    delegate: Item {
+                        required property var modelData
+                        width: 168; height: 192
+                        Rectangle {
+                            width: 164; height: 164; radius: 10; color: Look.cardFill
+                            Glyph { anchors.centerIn: parent; name: "playlists"; width: 38; height: 38; color: Look.accent }
+                        }
+                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        MouseArea { anchors.fill: parent; onClicked: win.go("playlist", modelData.id) }
+                    }
+                }
+            }
+
+            // Up Next Queue popover (above right end of floating player pill)
+            Rectangle {
+                visible: win.queueOpen
+                anchors { right: parent.right; rightMargin: 16; bottom: floatingPlayer.top; bottomMargin: 10 }
+                width: 300
+                height: 340
+                radius: 16
+                color: Look.sidebarFill
+                border.width: 0.5
+                border.color: Look.sidebarRim
+                z: 15
+                clip: true
+
+                Text {
+                    x: 16; y: 14
+                    text: "Playing Next"
+                    font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
+                    color: Look.ink
+                    renderType: Text.NativeRendering
+                }
+                ListView {
+                    anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 42; bottom: parent.bottom; bottomMargin: 8 }
+                    clip: true
+                    model: Library.queue
+                    delegate: Rectangle {
+                        required property int index
+                        required property var modelData
+                        readonly property bool cur: index === Library.queueIndex
+                        width: parent ? parent.width : 300; height: 42
+                        color: cur ? Look.accentSoft : "transparent"
+                        Row {
+                            anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
+                            spacing: 8
+                            Column {
+                                width: parent.width - 48
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text { text: modelData.title; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.artist; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
+                            }
+                            Text { text: App.formatTime(modelData.duration); anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: Library.playQueueAt(index) }
+                    }
+                }
+            }
+
+            // Signature macOS 26 floating bottom Liquid Glass player pill!
+            PlayerBar {
+                id: floatingPlayer
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14; bottomMargin: 18 }
+                z: 10
+                queueOpen: win.queueOpen
+                onToggleQueue: win.queueOpen = !win.queueOpen
+            }
+        }
+    }
+}

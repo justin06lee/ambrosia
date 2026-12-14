@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Music
+Comment=Play and organize your music library
+Icon=org.ambrosia.music
+Exec=ambrosia-music %U
+Categories=AudioVideo;Audio;Player;Music;
+MimeType=audio/mpeg;audio/flac;audio/mp4;audio/ogg;audio/opus;audio/x-wav;audio/aac;audio/x-m4a;
+StartupNotify=true
+SingleMainWindow=true
