@@ -23,7 +23,7 @@ Item {
         radius: 6
         color: Look.tileWindow
         border.width: 0.5
-        border.color: Look.hairline
+        border.color: Theme.dark ? "#424140" : "#d8d8d8"
         clip: true
 
         Row {
