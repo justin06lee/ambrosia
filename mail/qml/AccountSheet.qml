@@ -15,8 +15,8 @@ Rectangle {
 
     Rectangle {
         anchors.centerIn: parent
-        width: 400
-        height: 310
+        width: 410
+        height: 354
         radius: 20
         color: Look.dark ? "#2a2928" : "#fafafa"
         border.width: 0.5
@@ -31,6 +31,39 @@ Rectangle {
                 font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
+            }
+
+            // Quick provider presets (iCloud uses official IMAP/SMTP + App-Specific Password)
+            Row {
+                spacing: 8
+                Repeater {
+                    model: [
+                        { label: "iCloud", name: "iCloud", imap: "imaps://imap.mail.me.com:993", smtp: "smtp://smtp.mail.me.com:587" },
+                        { label: "Gmail", name: "Google", imap: "imaps://imap.gmail.com:993", smtp: "smtps://smtp.gmail.com:465" },
+                        { label: "Custom", name: "", imap: "", smtp: "" },
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        width: plbl.implicitWidth + 24; height: 26; radius: 13
+                        color: imapIn.text === modelData.imap && modelData.imap !== "" ? Look.accent : Look.pillFill
+                        Text {
+                            id: plbl
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                            color: imapIn.text === modelData.imap && modelData.imap !== "" ? "#ffffff" : Look.ink
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                nameIn.text = modelData.name;
+                                imapIn.text = modelData.imap;
+                                smtpIn.text = modelData.smtp;
+                            }
+                        }
+                    }
+                }
             }
 
             component InputLine: Rectangle {
