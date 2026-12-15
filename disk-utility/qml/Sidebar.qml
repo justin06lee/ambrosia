@@ -32,36 +32,18 @@ Item {
         return null;
     }
 
-    // macOS 26 floating Liquid Glass sidebar card (inset 8 pt from window edge, 18 pt radius).
+    // Flush full-height sidebar matching macOS 26 Disk Utility.
     Rectangle {
         anchors.fill: parent
         topLeftRadius: sidebar.window.corner
         bottomLeftRadius: sidebar.window.corner
-        color: Look.ground
-    }
-    Repeater {
-        model: Look.dark
-            ? [{ pad: 4.5, dy: 2.0, col: "#0c000000" }, { pad: 2.5, dy: 1.0, col: "#16000000" }]
-            : [{ pad: 6.0, dy: 2.5, col: "#03000000" }, { pad: 4.0, dy: 1.5, col: "#04000000" }, { pad: 2.0, dy: 0.8, col: "#05000000" }]
-        Rectangle {
-            required property var modelData
-            x: 8 - modelData.pad
-            y: 8 - modelData.pad + modelData.dy
-            width: parent.width - 16 + modelData.pad * 2
-            height: parent.height - 16 + modelData.pad * 2
-            radius: 18 + modelData.pad * 0.5
-            color: modelData.col
-        }
+        color: Look.sidebarFill
     }
     Rectangle {
-        x: 8
-        y: 8
-        width: parent.width - 16
-        height: parent.height - 16
-        radius: 18
-        color: Look.sidebarFill
-        border.width: 0.5
-        border.color: Look.sidebarCardRim
+        anchors.right: parent.right
+        width: 1
+        height: parent.height
+        color: Look.hairline
     }
     // The window moves by the sidebar's top, as by its toolbar.
     Item {
@@ -182,8 +164,8 @@ Item {
 
                             Rectangle {
                                 visible: row.chosen
-                                x: 16
-                                width: parent.width - 32
+                                x: Look.sidebarInset
+                                width: parent.width - Look.sidebarInset * 2
                                 height: parent.height
                                 radius: 10
                                 color: sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive
