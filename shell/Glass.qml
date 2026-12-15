@@ -127,20 +127,18 @@ Item {
             PathSvg { path: glass.ring ? glass.ringPath : glass.topPath }
         }
 
-        // Directional specular ring: gleaming top-left curve, tapering cleanly
-        // through the straight sides, counter-reflecting at the bottom-right.
+        // Symmetric top/bottom specular meniscus ring (matches macOS 26's bright top &
+        // bottom rim that tapers smoothly through the curved sides, out2.y^2 law).
         ShapePath {
             strokeColor: "transparent"
             fillRule: ShapePath.OddEvenFill
             fillGradient: LinearGradient {
-                x1: glass.width / 2 - (glass.width + glass.height) / 4
-                y1: glass.height / 2 - (glass.width + glass.height) / 4
-                x2: glass.width / 2 + (glass.width + glass.height) / 4
-                y2: glass.height / 2 + (glass.width + glass.height) / 4
-                GradientStop { position: 0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * 1.6)) }
-                GradientStop { position: 0.32; color: Qt.alpha(glass.rim, 0) }
-                GradientStop { position: 0.68; color: Qt.alpha(glass.rim, 0) }
-                GradientStop { position: 1; color: Qt.alpha(glass.rim, glass.rim.a * 0.95) }
+                x1: 0; y1: 0
+                x2: 0; y2: glass.height
+                GradientStop { position: 0.0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * (Theme.dark ? 1.45 : 1.15))) }
+                GradientStop { position: 0.30; color: Qt.alpha(glass.rim, glass.rim.a * 0.20) }
+                GradientStop { position: 0.70; color: Qt.alpha(glass.rim, glass.rim.a * 0.20) }
+                GradientStop { position: 1.0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * (Theme.dark ? 1.25 : 1.05))) }
             }
             PathSvg { path: glass.ringPath }
         }
