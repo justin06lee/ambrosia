@@ -23,7 +23,7 @@ Parent=FALLBACK/
 RemoteTabTitleFormat=%u@%h — %n
 TerminalCenter=false
 TerminalColumns=120
-TerminalMargin=8
+TerminalMargin=10
 TerminalRows=30
 
 [Keyboard]
