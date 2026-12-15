@@ -39,9 +39,9 @@ Rectangle {
         width: sheet.cardWidth
         height: sheet.cardHeight
         radius: 16
-        color: Theme.dark ? "#292321" : "#f7f7f7"
+        color: Theme.dark ? "#262524" : "#ffffff"
         border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
+        border.color: Theme.dark ? "#3cffffff" : "#1e000000"
         focus: true
         Keys.onReturnPressed: sheet.accepted()
         Keys.onEnterPressed: sheet.accepted()
