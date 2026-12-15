@@ -13,7 +13,7 @@ StackGrid {
 
     // Popups.stack: { folder, edge, x, y }.
     property var request: null
-    readonly property Region blurArea: Region { item: stack; radius: 20 }
+    readonly property Region blurArea: Region { item: stack; radius: 22 }
 
     function read() {
         if (!visible || !request) return;

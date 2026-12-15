@@ -29,15 +29,18 @@ Item {
     signal triggered(string mode)
     signal optionsRequested(real globalX, real globalY)
 
-    readonly property Region blurArea: Region { item: bar; radius: 15 }
+    readonly property Region blurArea: Region { item: bar; radius: 25 }
 
     width: 547
     height: 50
 
     Glass {
         anchors.fill: parent
-        material: "regular"
-        radius: 15
+        material: "clear"
+        radius: 25
+        tint: Theme.dark ? Qt.rgba(0.10, 0.10, 0.11, 0.56) : Qt.rgba(1, 1, 1, 0.64)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.16)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -354,23 +357,28 @@ Item {
         }
     }
 
-    // Primary Capture / Record button: x=464, y=7, 76x36, radius=12
+    // Primary Capture / Record button: x=464, y=7, 76x36, concentric full-pill radius=18 (25-7)
     Rectangle {
         id: actionBtn
         x: 464
         y: 7
         width: 76
         height: 36
-        radius: 12
+        radius: height / 2
         color: actMouse.pressed ? Qt.darker(Theme.accent.bg, 1.12) : Theme.accent.bg
+        clip: true
 
-        // Subtle macOS 26 Liquid Glass top meniscus highlight on primary pill
+        // Vertical top/bottom macOS 26 Liquid Glass specular meniscus highlight
         Rectangle {
             anchors.fill: parent
-            radius: parent.radius
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.22)
+            anchors.margins: 0.5
+            radius: parent.radius - 0.5
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.26) }
+                GradientStop { position: 0.28; color: "transparent" }
+                GradientStop { position: 0.78; color: "transparent" }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.14) }
+            }
         }
 
         Label {
