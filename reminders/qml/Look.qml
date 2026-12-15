@@ -92,15 +92,15 @@ QtObject {
     readonly property int indent: 30
     readonly property int fold: 22
 
-    readonly property color sidebarFill: dark ? "#292726" : "#f4f4f4"
-    readonly property color pageFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
+    readonly property color pageFill: dark ? "#1c1c1c" : "#ffffff"
     readonly property color hairline: dark ? "#2e2e2d" : "#e5e5e5"
-    readonly property color divider: dark ? "#363635" : "#e5e5e5"
+    readonly property color divider: dark ? "#383635" : "#d8d7d6"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
+    readonly property color capsule: dark ? "#444342" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
-    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
 
@@ -120,7 +120,7 @@ QtObject {
     readonly property color pillInk: dark ? "#dedede" : "#3a3a3a"
 
     readonly property color sidebarHeadingInk: dark ? "#959190" : "#959595"
-    readonly property color sidebarChosen: dark ? "#484342" : "#e2e2e2"
+    readonly property color sidebarChosen: dark ? "#454341" : "#d8d7d6"
     readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
     readonly property color cardFill: dark ? "#2f2d2c" : "#f6f6f6"
