@@ -23,7 +23,9 @@ public:
     QPixmap requestPixmap(const QString &name, QSize *size, const QSize &requested) override
     {
         const QSize wanted = requested.isValid() ? requested : QSize(64, 64);
-        const QIcon icon = name.startsWith(QLatin1Char('/')) ? QIcon(name) : QIcon::fromTheme(name, QIcon::fromTheme(QStringLiteral("application-x-executable")));
+        QIcon icon = name.startsWith(QLatin1Char('/')) ? QIcon(name) : QIcon::fromTheme(name);
+        if (icon.isNull())
+            icon = QIcon::fromTheme(QStringLiteral("application-x-executable"));
         const QPixmap pixmap = icon.pixmap(wanted);
         if (size)
             *size = pixmap.size();
@@ -47,6 +49,10 @@ int main(int argc, char *argv[])
     QApplication::setApplicationVersion(QStringLiteral(SETTINGS_VERSION));
     // The Wayland app id: the Dock and the menu bar know Settings by it.
     QApplication::setDesktopFileName(QStringLiteral("org.ambrosia.settings"));
+    if (QIcon::themeName().isEmpty() || QIcon::themeName() == QLatin1String("hicolor")) {
+        QIcon::setThemeName(QStringLiteral("Ambrosia"));
+        QIcon::setFallbackThemeName(QStringLiteral("breeze"));
+    }
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("org.ambrosia.settings")));
 
     QCommandLineParser parser;

@@ -84,12 +84,22 @@ Page {
                 width: parent.width
                 height: 52
                 Image {
+                    id: appIcon
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
                     width: 32
                     height: 32
                     sourceSize: Qt.size(64, 64)
-                    source: "image://icon/" + (row.modelData.icon || "application-x-executable")
+                    visible: status === Image.Ready && implicitWidth > 0
+                    source: row.modelData.icon ? "image://icon/" + row.modelData.icon : ""
+                }
+                PaneIcon {
+                    x: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 32
+                    visible: !appIcon.visible
+                    glyph: "notifications"
+                    tint: "red"
                 }
                 Column {
                     x: 50
