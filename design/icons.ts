@@ -277,6 +277,13 @@ export const appIcons: Record<string, AppIcon> = {
       `<path d="M58 84 L128 136 L198 84" fill="none" stroke="#1882fa" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
       `<path d="M60 172 L106 130 M196 172 L150 130" fill="none" stroke="#1882fa" stroke-width="6" stroke-linecap="round" opacity="0.45"/>`,
   },
+  // Vibrant green tile with a crisp white iMessage-style speech bubble (Messages).
+  messages: {
+    names: ["org.ambrosia.messages", "bluebubbles", "org.kde.neochat", "signal-desktop", "telegram-desktop"],
+    tile: ["#67f278", "#20c43c"],
+    art:
+      `<path d="M128 60 C82 60 46 89 46 125 C46 146 58 164 77 176 C75 188 67 198 58 203 C74 203 91 196 102 187 C110 189 119 190 128 190 C174 190 210 161 210 125 C210 89 174 60 128 60 Z" fill="#ffffff"/>`,
+  },
   // A white tile: a red bar at its head, as a pad's binding, and a day's
   // number under it, drawn as strokes so no font is needed (the 17th
   // where no one says which day it is: `calendarDay`).
