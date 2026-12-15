@@ -24,8 +24,10 @@ Window {
     property int current: 0
 
     readonly property real bar: Theme.size.titlebar.height
-    // The system's appearance, read here (as AboutWindow.qml).
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    // Follows Theme.dark (bound by each app's Appearance) and can be overridden.
+    property bool dark: Theme.dark
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Measured from macOS 26 Finder Settings: elevated dark strip (#2b2927)
     // over #242220 ground; pure #ffffff in Light with #e5e5e5 hairline.
@@ -70,7 +72,7 @@ Window {
             anchors.centerIn: parent
             spacing: 2
             // A window that isn't in front has its tabs dimmed.
-            opacity: prefs.active ? 1 : 0.78
+            opacity: prefs.looksActive ? 1 : 0.78
 
             Repeater {
                 model: prefs.tabs
@@ -82,7 +84,7 @@ Window {
                     required property int index
                     readonly property bool chosen: index === prefs.current
                     readonly property var shape: typeof modelData.glyph === "string" ? prefs.glyphs[modelData.glyph] ?? ({}) : modelData.glyph ?? ({})
-                    readonly property color ink: chosen ? (prefs.active ? Theme.accent.bg : prefs.colors.label.primary)
+                    readonly property color ink: chosen ? (prefs.looksActive ? Theme.accent.bg : prefs.colors.label.primary)
                         : (prefs.dark ? "#959493" : "#737373")
 
                     width: Math.max(55, Math.ceil(name.implicitWidth) + 13)
@@ -115,7 +117,7 @@ Window {
                         visible: tab.chosen
                         anchors.fill: parent
                         radius: 10
-                        color: prefs.dark ? "#4a4745" : "#fcfcfc"
+                        color: prefs.dark ? "#484543" : "#fcfcfc"
                         border.width: 0.5
                         border.color: prefs.dark ? "#53504d" : "#e5e5e5"
 

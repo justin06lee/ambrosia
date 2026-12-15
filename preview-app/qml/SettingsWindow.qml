@@ -14,6 +14,9 @@ import Preview
 PreferencesWindow {
     id: settings
 
+    readonly property Appearance appearance: Appearance {}
+    dark: App.dark
+    forceActive: App.active
     wide: 500
     title: tabs[current].title
     tabs: [
@@ -71,8 +74,7 @@ PreferencesWindow {
                 width: 58
                 height: 24
                 radius: 6
-                color: reset.pressed ? (settings.dark ? Qt.rgba(1, 1, 1, 0.162) : Qt.rgba(0, 0, 0, 0.12)) : settings.dark ? Qt.rgba(1, 1, 1, 0.093) : Qt.rgba(0, 0, 0, 0.06)
-                opacity: Prefs.ground !== "" ? 1 : 0.5
+                color: reset.pressed ? (settings.dark ? "#484746" : "#d8d8d8") : settings.dark ? "#383736" : "#eaeaea"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Reset"
                 Text {
@@ -99,6 +101,7 @@ PreferencesWindow {
             PrefRadio {
                 x: 161.5
                 y: 20.5
+                front: settings.looksActive
                 text: "Open groups of files in the same window"
                 chosen: !Prefs.separate
                 onPicked: Prefs.separate = false
@@ -106,6 +109,7 @@ PreferencesWindow {
             PrefRadio {
                 x: 161.5
                 y: 38.5
+                front: settings.looksActive
                 text: "Open each file in its own window"
                 chosen: Prefs.separate
                 onPicked: Prefs.separate = true
@@ -120,6 +124,7 @@ PreferencesWindow {
             PrefRadio {
                 x: 161.5
                 y: 20
+                front: settings.looksActive
                 text: "1 point equals 1 screen pixel"
                 chosen: !Prefs.printout
                 onPicked: Prefs.printout = false
@@ -127,6 +132,7 @@ PreferencesWindow {
             PrefRadio {
                 x: 161.5
                 y: 38
+                front: settings.looksActive
                 text: "Size on screen equals size on printout"
                 chosen: Prefs.printout
                 onPicked: Prefs.printout = true
@@ -135,6 +141,7 @@ PreferencesWindow {
             PrefCheck {
                 x: 161.5
                 y: 77
+                front: settings.looksActive
                 text: "Start on the last viewed page"
                 checked: Prefs.lastPage
                 onToggled: Prefs.lastPage = !Prefs.lastPage

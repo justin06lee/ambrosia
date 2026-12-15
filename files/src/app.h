@@ -48,6 +48,7 @@ public:
         bool active = false; // draw the first window active, for grabs
         QString sidebar;    // which sidebar windows have
         QString panel;      // the first window as an Open or Save panel: open, folder, save
+        QString settings;   // open Files Settings on general, tags, sidebar or advanced (for grabs)
     };
 
     App(QQmlEngine *engine, const Options &options);
@@ -70,6 +71,7 @@ public:
 
     // select: the name of an item to select once the folder is read.
     Q_INVOKABLE void openWindow(const QUrl &url, const QString &select = QString());
+    void openSettings(const QString &tab);
     // The windows open, with their tabs, are kept for next time, as
     // Finder's are: whatever changes one calls this, and a moment later
     // they are written to files-windows.json in the state folder. A

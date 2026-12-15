@@ -144,13 +144,14 @@ int main(int argc, char *argv[])
     const QCommandLineOption unarchive(QStringLiteral("unarchive"),
                                        QStringLiteral("Expand the archives named beside themselves, with no window (Archive Utility)."));
     const QCommandLineOption panel(QStringLiteral("panel"), QStringLiteral("The first window as another app's panel: open, folder or save (to look it over)."), QStringLiteral("kind"));
+    const QCommandLineOption settingsOpt(QStringLiteral("settings"), QStringLiteral("Open Files Settings on general, tags, sidebar or advanced (for grabs)."), QStringLiteral("tab"));
     const QCommandLineOption benchSearchOption(QStringLiteral("bench-search"),
                                                QStringLiteral("Time the index and these searches (comma-separated), with no window, then quit."),
                                                QStringLiteral("queries"));
     const QCommandLineOption benchThumbsOption(QStringLiteral("bench-thumbs"),
                                                QStringLiteral("Time thumbnails on thumbfix.sh's fixtures in this folder, with no window, then quit."),
                                                QStringLiteral("folder"));
-    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, unarchive, benchSearchOption, benchThumbsOption});
+    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, unarchive, benchSearchOption, benchThumbsOption});
     parser.addPositionalArgument(QStringLiteral("urls"), QStringLiteral("Folders to open."), QStringLiteral("[urls...]"));
     parser.process(app);
 
@@ -171,13 +172,14 @@ int main(int argc, char *argv[])
     options.select = parser.value(select);
     options.active = parser.isSet(active);
     options.panel = parser.value(panel);
+    options.settings = parser.value(settingsOpt);
     // The sidebar, from the command line or ~/.config/ambrosia/files.conf.
     const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files.conf"),
                              QSettings::IniFormat);
     options.sidebar = parser.isSet(sidebar) ? parser.value(sidebar) : settings.value(QStringLiteral("sidebar"), QStringLiteral("flush")).toString();
     if (const QStringList wh = parser.value(size).split(QLatin1Char('x')); wh.size() == 2)
         options.size = QSize(wh[0].toInt(), wh[1].toInt());
-    const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty();
+    const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty() || !options.settings.isEmpty();
     const bool expanding = parser.isSet(unarchive);
     const bool quiet = expanding || (parser.isSet(background) && urls.isEmpty());
 
@@ -230,7 +232,9 @@ int main(int argc, char *argv[])
     // (at login, as Finder's do); a launch that names no folder then opens
     // a new window only if none did.
     const int came = oneShot ? 0 : files.restore();
-    if (expanding)
+    if (!options.settings.isEmpty())
+        files.openSettings(options.settings);
+    else if (expanding)
         files.Expand(urls);
     else if (!quiet && (came == 0 || !urls.isEmpty() || parser.isSet(newWindow)))
         files.Open(urls);

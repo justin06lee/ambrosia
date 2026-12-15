@@ -14,6 +14,8 @@ QtObject {
 
     property var windows: []
     property Component maker: Component { PreviewWindow {} }
+    property Component settingsMaker: Component { SettingsWindow {} }
+    property var settingsWindow: null
 
     function open(files) {
         for (const group of View.groups(files, file => App.isPdf(file), Prefs.separate)) {
@@ -74,6 +76,15 @@ QtObject {
     // What it was started for, then the windows the last session ended
     // with, each as it was; the Open panel if there is neither.
     Component.onCompleted: {
+        if (App.settings !== "") {
+            const idx = App.settings === "images" ? 1 : App.settings === "pdf" ? 2 : 0;
+            settingsWindow = settingsMaker.createObject(null, { current: idx });
+            if (settingsWindow) {
+                settingsWindow.visible = true;
+                Qt.callLater(App.shown, settingsWindow);
+            }
+            return;
+        }
         if (App.files.length > 0)
             open(App.files);
         for (const kept of App.takeKept())
