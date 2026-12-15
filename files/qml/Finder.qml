@@ -26,7 +26,7 @@ QtObject {
     readonly property int sidebarGap: 12       // between a section and the next title
     readonly property int sidebarIconX: 29     // the glyph's center, from the sidebar's left
     readonly property int sidebarLabelX: 46
-    readonly property int sidebarGlyph: 18
+    readonly property int sidebarGlyph: 19
 
     // Traffic lights
     readonly property int lightsX: 19
@@ -43,8 +43,8 @@ QtObject {
     readonly property int segment: 36
     readonly property int segmentPillWidth: 34
     readonly property int segmentPill: 28
-    readonly property int capsuleGap: 18
-    readonly property int searchGap: 20
+    readonly property int capsuleGap: 8
+    readonly property int searchGap: 8
     readonly property int groupWidth: 48
     readonly property int toolbarGlyph: 20
 
@@ -213,16 +213,16 @@ QtObject {
     // macOS 27.2.1 Finder: content rgb(33,32,32), sidebar rgb(41,37,36),
     // divider rgb(67,63,62), capsule rgb(60,59,59), selected segment rgb(76,75,75)).
     readonly property color content: dark ? "#212020" : "#ffffff"
-    readonly property color sidebar: dark ? "#292524" : "#f9f9f9"
+    readonly property color sidebar: dark ? "#292524" : "#ececed"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
-    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.82)
+    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
     readonly property color sidebarRim: dark ? "#1affffff" : "#ffffff"
-    readonly property color stripe: dark ? "#292828" : "#f5f6f6"
-    readonly property color separator: dark ? "#433f3e" : "#e1e1e1"
+    readonly property color stripe: dark ? "#2b2a2a" : "#f2f3f3"
+    readonly property color separator: dark ? "#434243" : "#d3d5d5"
     readonly property color capsule: dark ? "#20ffffff" : "#fafafa"
     readonly property color capsuleRim: dark ? "#38ffffff" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#34ffffff" : "#e4e4e4"
+    readonly property color segmentSelected: dark ? "#34ffffff" : "#e0e0e2"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
     readonly property color gallerySelected: dark ? "#5e5d5d" : "#c5c5c5"
