@@ -37,20 +37,23 @@ Window {
     property var job: null
 
     property bool dark: Theme.dark
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // The Mac's colors with the warmth of what showed through taken out;
-    // the light ones are ours.
-    readonly property color ground: dark ? "#242322" : "#ffffff"
-    readonly property color side: dark ? "#292625" : "#eeedec"
-    readonly property color box: dark ? "#2d2c2b" : "#f7f7f7"
-    readonly property color boxRim: dark ? "#3a3938" : "#e5e5e5"
-    readonly property color rule: dark ? "#3f3e3d" : "#e5e5e5"
+    // Sampled directly from live macOS 26 NSPrintPanel (Dark & Light).
+    readonly property color ground: dark ? "#262321" : "#ffffff"
+    readonly property color side: dark ? "#2a2725" : "#eeedec"
+    readonly property color sideDivider: dark ? "#373534" : "#e5e5e5"
+    readonly property color box: dark ? "#2c2927" : "#f8f8f8"
+    readonly property color boxRim: dark ? "#383533" : "#eaeaea"
+    readonly property color rule: dark ? "#42403e" : "#dfdfdf"
     readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
-    readonly property color knob: dark ? "#454341" : "#ffffff"
-    readonly property color knobLow: dark ? "#3b3a38" : "#f3f3f3"
-    readonly property color push: dark ? "#313030" : "#ececec"
-    readonly property color pushOff: dark ? "#2b2a29" : "#f0f0f0"
+    readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
+    readonly property color focusRing: dark ? "#336895" : "#8caaf1"
+    readonly property color knob: dark ? "#34312f" : "#ededed"
+    readonly property color knobLow: dark ? "#2c2a28" : "#e0e0e0"
+    readonly property color push: dark ? "#363331" : "#ececec"
+    readonly property color pushOff: dark ? "#2e2b29" : "#f5f5f5"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -387,8 +390,17 @@ Window {
         height: 24
         radius: 6
         color: panel.field
-        border.width: input.activeFocus ? 2.5 : 1
-        border.color: input.activeFocus ? Theme.accent.highlight : panel.fieldRim
+        border.width: 1
+        border.color: panel.fieldRim
+        Rectangle {
+            visible: input.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: 8.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: panel.focusRing
+        }
         opacity: enabled ? 1 : 0.5
         Accessible.role: Accessible.EditableText
         Accessible.name: name
@@ -411,7 +423,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: panel.ink
-            selectionColor: Theme.accent.highlight
+            selectionColor: panel.dark ? "#3b587d" : "#add1fb"
             selectedTextColor: panel.ink
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -444,13 +456,12 @@ Window {
         property bool primary: false
         signal pressed()
 
-        width: 72
-        height: 26
-        radius: height / 2
-        readonly property bool lit: primary && enabled && panel.active
+        width: 66
+        height: 24
+        radius: 6
+        readonly property bool lit: primary && enabled && panel.looksActive
         color: lit ? Theme.accent.bg : enabled ? panel.push : panel.pushOff
-        border.width: 0.5
-        border.color: lit ? Qt.rgba(1, 1, 1, 0.22) : (panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim)
+        border.width: 0
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: text
@@ -547,7 +558,7 @@ Window {
                     }
                     Column {
                         id: stack
-                        x: 19.5
+                        x: 20
                         y: 9
                         spacing: 10
                         Repeater {
@@ -563,8 +574,8 @@ Window {
                                 readonly property var page: panel.shown.pages[index] ?? { width: 1, height: 1 }
                                 readonly property real fit: Math.min(width / page.width, height / page.height)
                                 readonly property bool prints: panel.every || (index + 1 >= panel.fromPage && index + 1 <= panel.toPage)
-                                width: 190
-                                height: Math.round(190 * paperHeight / paperWidth)
+                                width: 207
+                                height: Math.round(207 * paperHeight / paperWidth)
                                 color: "#ffffff"
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: "Page " + (index + 1) + " of " + panel.pageCount
@@ -592,7 +603,7 @@ Window {
                                     width: which.implicitWidth + 28
                                     height: 30
                                     radius: 15
-                                    color: "#ebeae9"
+                                    color: "#eeeceb"
                                     opacity: leaf.prints ? 1 : 0.5
                                     Words {
                                         id: which
@@ -605,6 +616,13 @@ Window {
                         }
                     }
                 }
+            }
+            Rectangle {
+                x: 247
+                y: 0.5
+                width: 1
+                height: parent.height - 1
+                color: panel.sideDivider
             }
 
             // The printer.
@@ -682,6 +700,8 @@ Window {
                 PrefRadio {
                     x: 12
                     y: 79
+                    dark: panel.dark
+                    front: panel.looksActive
                     text: panel.pageCount > 1 ? "All " + panel.pageCount + " Pages" : "All Pages"
                     chosen: panel.every
                     onPicked: { panel.every = true; panel.fromPage = 1; panel.toPage = panel.pageCount; }
@@ -689,6 +709,8 @@ Window {
                 PrefRadio {
                     x: 12
                     y: 107
+                    dark: panel.dark
+                    front: panel.looksActive
                     text: "Range from"
                     chosen: !panel.every
                     onPicked: panel.every = false
@@ -807,6 +829,8 @@ Window {
                     spacing: 12
                     PrefRadio {
                         id: portrait
+                        dark: panel.dark
+                        front: panel.looksActive
                         chosen: !panel.landscape
                         onPicked: panel.turn(false)
                         Accessible.name: "Portrait"
@@ -815,6 +839,8 @@ Window {
                         Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
                     }
                     PrefRadio {
+                        dark: panel.dark
+                        front: panel.looksActive
                         chosen: panel.landscape
                         onPicked: panel.turn(true)
                         Accessible.name: "Landscape"
