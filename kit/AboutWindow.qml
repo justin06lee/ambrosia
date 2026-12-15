@@ -41,7 +41,12 @@ Window {
     maximumWidth: 284
     minimumHeight: tall
     maximumHeight: tall
-    color: dark ? "#222120" : "#ffffff"
+    color: dark ? "#232221" : "#ffffff"
+
+    Rectangle {
+        anchors.fill: parent
+        color: about.color
+    }
 
     // A baseline's y in the Mac's panel, top of the bar and all.
     component Line: Text {
