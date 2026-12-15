@@ -97,7 +97,7 @@ QtObject {
     readonly property color saveRule: dark ? "#1affffff" : "#1a000000"
     readonly property int sheetRadius: 16
     readonly property int alertWidth: 260
-    readonly property int alertRadius: 20
+    readonly property int alertRadius: 26
 
     // The Info window: 480 by 302 under a title bar 32 tall, rows 19
     // apart, every other one on a band; a name from 18, what it is from 258.
@@ -166,8 +166,9 @@ QtObject {
     readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
 
     readonly property color sheetFill: dark ? "#262524" : "#ffffff"
-    readonly property color sheetRim: dark ? "#3cffffff" : "#1e000000"
-    readonly property color dim: dark ? "#66000000" : "#33000000"
+    readonly property color alertFill: dark ? "#353333" : "#ededed"
+    readonly property color sheetRim: dark ? "#545252" : "#ffffff"
+    readonly property color dim: "#33000000"
     readonly property color field: dark ? "#181717" : "#ffffff"
     readonly property color fieldRim: dark ? "#383736" : "#d8d8d8"
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"

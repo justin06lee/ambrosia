@@ -398,8 +398,14 @@ Window {
             askImage();
         else if (App.sheet === "rename")
             startRename();
-        else if (App.sheet === "firstaid")
-            askFirstAid();
+        else if (App.sheet === "firstaid") {
+            if (may.firstAid)
+                askFirstAid();
+            else if (item)
+                sheets.ask(iconOf, "Run First Aid on “" + item.name + "”?",
+                    "First Aid will check the volume for errors. It will then repair the volume if necessary.",
+                    [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Run", role: "run", primary: true }], null);
+        }
         else if (App.sheet === "info")
             showInfo();
     }
