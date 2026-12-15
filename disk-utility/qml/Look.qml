@@ -107,19 +107,19 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#212120" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2a2928" : "#f9f9f9"
+    readonly property color toolbarFill: dark ? "#282727" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#292523" : "#eeedec"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color ground: dark ? "#212120" : "#ffffff"
-    readonly property color hairline: dark ? "#343433" : "#e5e5e5"
+    readonly property color ground: dark ? "#21201f" : "#ffffff"
+    readonly property color hairline: dark ? "#383635" : "#d8d7d6"
     readonly property color rule: dark ? "#424140" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
+    readonly property color capsule: dark ? "#454444" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#6d6c6c" : "#18000000"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7a7878" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#bdbdbd"
     readonly property color glyphOffInactive: dark ? "#555454" : "#d9d9d9"
@@ -140,7 +140,7 @@ QtObject {
     // of the color itself; room not in use is the table's fill.
     readonly property var partColors: dark
         ? ({ blue: "#19adf8", red: "#ff3a30", orange: "#ff9500", yellow: "#fbd300", green: "#2fd157", purple: "#c163f0", pink: "#f85396", teal: "#39cbd1", other: "#b2b2b2" })
-        : ({ blue: "#1a84e8", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#9a9a9a" })
+        : ({ blue: "#33a2f1", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#8c8c8c" })
     function partLine(name) {
         return name === "free" ? tableRim : partColors[name] ?? partColors.other;
     }
@@ -148,17 +148,19 @@ QtObject {
         if (name === "free")
             return tableFill;
         const line = Qt.color(partColors[name] ?? partColors.other);
+        if (!dark)
+            return line;
         const under = Qt.color(ground);
         return Qt.rgba((line.r + under.r) / 2, (line.g + under.g) / 2, (line.b + under.b) / 2, 1);
     }
 
-    readonly property color sidebarHeading: dark ? "#959190" : "#959595"
+    readonly property color sidebarHeading: dark ? "#959190" : "#808080"
     readonly property color sidebarHeadingInactive: dark ? "#666360" : "#b9b9b9"
-    readonly property color sidebarText: dark ? "#e3e3e3" : "#2b2b2b"
+    readonly property color sidebarText: dark ? "#e8e7e6" : "#1d1d1d"
     readonly property color sidebarTextInactive: dark ? "#bfbcba" : "#757575"
-    readonly property color sidebarDim: dark ? "#7a7574" : "#b1b1b1"
+    readonly property color sidebarDim: dark ? "#7a7574" : "#a8a8a8"
     readonly property color sidebarDimInactive: dark ? "#605b59" : "#c7c7c7"
-    readonly property color sidebarGlyph: dark ? "#c1bebd" : "#757575"
+    readonly property color sidebarGlyph: Theme.accent.bg
     readonly property color sidebarGlyphInactive: dark ? "#a2a09e" : "#a4a4a4"
     readonly property color sidebarChosen: Theme.accent.bg
     readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
