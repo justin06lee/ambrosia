@@ -184,8 +184,8 @@ Window {
         Rectangle {
             y: Look.titleBar
             width: parent.width
-            height: 1
-            color: Look.dark ? "#383837" : "#dfdfdf"
+            height: 0.5
+            color: Look.dark ? "#31302f" : "#e5e5e5"
         }
         TrafficLights {
             x: 13
@@ -280,7 +280,7 @@ Window {
             height: parent.height - y - 48
             radius: 8
             color: Look.inspectorBox
-            border.width: 1
+            border.width: 0.5
             border.color: Look.inspectorBoxRim
 
             Column {
@@ -394,10 +394,12 @@ Window {
                         height: 24
                         Rectangle {
                             anchors.fill: parent
-                            anchors.margins: 2.5
+                            anchors.margins: 2
                             radius: 6
                             visible: win.tabIndex === segment.index
                             color: Look.segmentChosen
+                            border.width: 0.5
+                            border.color: Look.dark ? "#6d6c6b" : "#dcdcdc"
                         }
                         Words {
                             id: word
@@ -415,8 +417,8 @@ Window {
 
         PushButton {
             x: 23
-            y: parent.height - 40
-            height: 20
+            y: parent.height - 38
+            height: 24
             radius: 6
             visible: win.pid > 1
             enabled: !win.gone

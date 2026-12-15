@@ -102,17 +102,17 @@ QtObject {
     // at 20.5 and what they name at 109, 22 a line; three tabs on one face
     // over a box.
     readonly property int inspectorWidth: 559
-    readonly property int inspectorHeight: 338
+    readonly property int inspectorHeight: 382
     readonly property int inspectorRadius: 16
     readonly property int titleBar: 32
-    readonly property color inspectorBar: dark ? "#2e2d2d" : "#f7f7f7"
-    readonly property color inspectorGround: dark ? "#262423" : "#efefef"
-    readonly property color inspectorBox: dark ? "#2e2d2c" : "#e9e9e9"
-    readonly property color inspectorBoxRim: dark ? "#4c4b4a" : "#d8d8d8"
-    readonly property color segments: dark ? "#393837" : "#e2e2e2"
-    readonly property color segmentChosen: dark ? "#4a4948" : "#ffffff"
+    readonly property color inspectorBar: dark ? "#282727" : "#ffffff"
+    readonly property color inspectorGround: dark ? "#21201f" : "#ffffff"
+    readonly property color inspectorBox: dark ? "#282726" : "#f7f7f7"
+    readonly property color inspectorBoxRim: dark ? "#41403f" : "#e5e5e5"
+    readonly property color segments: dark ? "#333231" : "#ebebeb"
+    readonly property color segmentChosen: dark ? "#4d4c4c" : "#ffffff"
     readonly property color link: dark ? "#419cff" : "#0068d9"
-    readonly property color well: dark ? "#1c1c1a" : "#ffffff"
+    readonly property color well: dark ? "#1c1c1c" : "#ffffff"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;
