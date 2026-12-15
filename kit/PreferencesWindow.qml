@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
+import QtQuick.Effects
 import Ambrosia
 
 // A Mac app's Settings window, as an app of ours shows its own from the
@@ -26,10 +27,10 @@ Window {
     // The system's appearance, read here (as AboutWindow.qml).
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // The strip is the frame's bar going on; the Mac's page is 7 levels
-    // darker than its bar in Dark (#292826 over #22201f).
-    readonly property color strip: colors.bg.window
-    readonly property color ground: dark ? Qt.darker(strip, 1.2) : strip
+    // Measured from macOS 26 Finder Settings: elevated dark strip (#2b2927)
+    // over #242220 ground; pure #ffffff in Light with #e5e5e5 hairline.
+    readonly property color strip: dark ? "#2b2927" : "#ffffff"
+    readonly property color ground: dark ? "#242220" : "#ffffff"
     // One page: no strip of tabs over it (Notes' Settings).
     readonly property bool stripped: tabs.length < 2
     readonly property real stripHeight: stripped ? 0 : 56
@@ -66,31 +67,86 @@ Window {
 
         Row {
             id: row
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: 1
+            anchors.centerIn: parent
+            spacing: 2
             // A window that isn't in front has its tabs dimmed.
             opacity: prefs.active ? 1 : 0.78
 
             Repeater {
                 model: prefs.tabs
 
-                Rectangle {
+                Item {
                     id: tab
 
                     required property var modelData
                     required property int index
                     readonly property bool chosen: index === prefs.current
                     readonly property var shape: typeof modelData.glyph === "string" ? prefs.glyphs[modelData.glyph] ?? ({}) : modelData.glyph ?? ({})
-                    readonly property color ink: chosen ? prefs.colors.label.primary : prefs.colors.label.secondary
+                    readonly property color ink: chosen ? (prefs.active ? Theme.accent.bg : prefs.colors.label.primary)
+                        : (prefs.dark ? "#959493" : "#737373")
 
                     width: Math.max(55, Math.ceil(name.implicitWidth) + 13)
                     height: 48
-                    radius: 8
-                    color: !chosen ? "transparent" : prefs.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.06)
-                    border.width: chosen ? 0.5 : 0
-                    border.color: prefs.dark ? Qt.rgba(0, 0, 0, 0.3) : Qt.rgba(0, 0, 0, 0.08)
                     Accessible.role: Accessible.PageTab
                     Accessible.name: modelData.title
+
+                    // Floating Liquid Glass card behind the selected tab:
+                    // pure white w/ soft drop shadow in Light, #4a4745 with
+                    // symmetric vertical top/bottom specular meniscus in Dark.
+                    Rectangle {
+                        id: tabLightShadowSrc
+                        visible: false
+                        anchors.fill: parent
+                        radius: 10
+                        color: "#ffffff"
+                    }
+                    MultiEffect {
+                        visible: tab.chosen && !prefs.dark
+                        anchors.fill: parent
+                        source: tabLightShadowSrc
+                        shadowEnabled: true
+                        shadowColor: Qt.rgba(0, 0, 0, 0.10)
+                        shadowBlur: 0.32
+                        shadowVerticalOffset: 1.5
+                        shadowHorizontalOffset: 0
+                        paddingRect: Qt.rect(6, 4, 6, 8)
+                    }
+                    Rectangle {
+                        visible: tab.chosen
+                        anchors.fill: parent
+                        radius: 10
+                        color: prefs.dark ? "#4a4745" : "#fcfcfc"
+                        border.width: 0.5
+                        border.color: prefs.dark ? "#53504d" : "#e5e5e5"
+
+                        // Symmetric top/bottom specular meniscus on Dark glass pill
+                        Shape {
+                            visible: prefs.dark
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                fillColor: "transparent"
+                                strokeWidth: 1.0
+                                strokeGradient: LinearGradient {
+                                    x1: 0; y1: 0
+                                    x2: 0; y2: tab.height
+                                    GradientStop { position: 0.0; color: "#787672" }
+                                    GradientStop { position: 0.22; color: "#504d4a" }
+                                    GradientStop { position: 0.78; color: "#504d4a" }
+                                    GradientStop { position: 1.0; color: "#767270" }
+                                }
+                                PathMove { x: 10; y: 0.5 }
+                                PathLine { x: tab.width - 10; y: 0.5 }
+                                PathArc { x: tab.width - 0.5; y: 10; radiusX: 9.5; radiusY: 9.5 }
+                                PathLine { x: tab.width - 0.5; y: tab.height - 10 }
+                                PathArc { x: tab.width - 10; y: tab.height - 0.5; radiusX: 9.5; radiusY: 9.5 }
+                                PathLine { x: 10; y: tab.height - 0.5 }
+                                PathArc { x: 0.5; y: tab.height - 10; radiusX: 9.5; radiusY: 9.5 }
+                                PathLine { x: 0.5; y: 10 }
+                                PathArc { x: 10; y: 0.5; radiusX: 9.5; radiusY: 9.5 }
+                            }
+                        }
+                    }
 
                     Shape {
                         x: (tab.width - 24) / 2
@@ -117,11 +173,12 @@ Window {
                     Text {
                         id: name
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 40 - baselineOffset
+                        y: 41 - baselineOffset
                         text: tab.modelData.title
                         color: tab.ink
                         font.family: Theme.uiFont
-                        font.pixelSize: 13
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
                         renderType: Text.NativeRendering
                     }
                     TapHandler { onTapped: prefs.current = tab.index }
@@ -134,7 +191,7 @@ Window {
         y: prefs.stripHeight
         width: prefs.width
         height: 0.5
-        color: prefs.dark ? Qt.rgba(1, 1, 1, 0.065) : Qt.rgba(0, 0, 0, 0.1)
+        color: prefs.dark ? "#333130" : "#e5e5e5"
     }
     Loader {
         id: page
