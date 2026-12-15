@@ -44,7 +44,7 @@ Page {
         }
         FormRow {
             firstLine: Look.sliderKnobHeight
-            label: qsTr("Double-click speed")
+            label: qsTr("Double-Click Speed")
             Slider {
                 trackWidth: 200
                 ticks: 11
@@ -55,7 +55,7 @@ Page {
         }
         FormRow {
             firstLine: Look.sliderKnobHeight
-            label: qsTr("Scrolling speed")
+            label: qsTr("Scrolling Speed")
             Slider {
                 trackWidth: 200
                 ticks: 8
