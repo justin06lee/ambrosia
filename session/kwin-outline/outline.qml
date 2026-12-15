@@ -4,14 +4,14 @@ import org.ambrosia.kwin as AmbrosiaKWin
 import Ambrosia
 
 // Where a window will land, shown while it is dragged to a screen's edge or
-// corner: a pane of glass a little inside the place, as a Mac shows a tile's
-// preview, in place of KWin's own outline (the session's kwinrc names this
-// file). KWin gives `outline`: the place (geometry), the room this window
+// corner: a crystal-clear macOS 26 Liquid Glass snap pane inset cleanly from
+// the tile bounds, in place of KWin's own outline (the session's kwinrc names
+// this file). KWin gives `outline`: the place (geometry), the room this window
 // has to cover (unifiedGeometry), and whether to show at all (active).
 Window {
     id: window
 
-    // How far inside the place the glass is drawn.
+    // How far inside the place the glass is drawn (macOS 26 8 pt tile inset).
     readonly property int inset: Theme.space.s2
 
     flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint
@@ -26,8 +26,14 @@ Window {
     SystemPalette { id: system }
     Binding { target: Theme; property: "dark"; value: system.window.hslLightness < 0.5 }
 
-    // KWin blurs behind its own windows only where it is told to.
-    AmbrosiaKWin.BlurBehind { item: glass; radius: glass.radius; material: "clear" }
+    // Crystal-clear Liquid Glass law directly via ambrosia_glass.
+    AmbrosiaKWin.BlurBehind {
+        id: blur
+        item: glass
+        radius: glass.radius
+        material: Theme.dark ? "clear_dark" : "clear"
+        whole: true
+    }
 
     Rectangle {
         id: glass
@@ -35,22 +41,24 @@ Window {
         y: outline.geometry.y - outline.unifiedGeometry.y + window.inset
         width: Math.max(outline.geometry.width - 2 * window.inset, 0)
         height: Math.max(outline.geometry.height - 2 * window.inset, 0)
-        radius: Theme.radius.window
-        color: Theme.color.material.clear.tint
-        border.width: 1
-        border.color: Theme.color.glass.edge
+        radius: 16
+        color: blur.whole
+            ? "transparent"
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.24))
+        border.width: 1.5
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(1, 1, 1, 0.86)
 
         opacity: outline.active ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
 
-        // The lit rim just inside the edge, as on the shell's glass.
+        // Subtle inner vertical specular meniscus matching macOS 26 Liquid Glass.
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 1
-            radius: parent.radius - 1
+            anchors.margins: 1.5
+            radius: Math.max(0, parent.radius - 1.5)
             color: "transparent"
             border.width: 1
-            border.color: Theme.color.glass.rim
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08)
         }
     }
 }

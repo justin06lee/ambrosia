@@ -55,8 +55,8 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: a capsule the menu's width, and the gap under it.
-    readonly property int fieldHeight: 24
+    // The field: a recessed macOS 26 search capsule the menu's width, and the gap under it.
+    readonly property int fieldHeight: 26
     readonly property real fieldRoom: !search ? 0 : fieldHeight + (rows.implicitHeight > 0 ? Theme.space.s1 : 0)
 
     implicitWidth: Math.max(search ? 280 : minWidth, rows.widest + 2 * padding)
@@ -162,19 +162,21 @@ Item {
         width: menu.width - 2 * menu.padding
         height: menu.fieldHeight
         radius: height / 2
-        color: Theme.color.fill.secondary
+        color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.08)
+        border.width: 0.5
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
 
         Icon {
             id: magnifier
-            x: 7
+            x: 9
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
-            size: 13
+            size: 13.5
             color: Theme.color.label.secondary
         }
         TextInput {
             id: field
-            anchors { left: magnifier.right; right: parent.right; leftMargin: 5; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+            anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 6; rightMargin: 6; verticalCenter: parent.verticalCenter }
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
             color: Theme.color.label.primary
@@ -188,11 +190,34 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text === ""
                 text: "Search"
-                color: Theme.color.label.tertiary
+                color: Theme.color.label.secondary
+            }
+        }
+        Rectangle {
+            id: clearBtn
+            visible: field.text !== ""
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            width: 14
+            height: 14
+            radius: 7
+            color: Theme.color.label.tertiary
+            Label {
+                anchors.centerIn: parent
+                text: "×"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                color: Theme.dark ? "#1e1e1e" : "#ffffff"
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: field.text = ""
             }
         }
         MouseArea {
             anchors.fill: parent
+            anchors.rightMargin: clearBtn.visible ? 22 : 0
             cursorShape: Qt.IBeamCursor
             onPressed: mouse => {
                 field.forceActiveFocus();
