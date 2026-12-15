@@ -22,12 +22,15 @@ Window {
     // The document's window.
     required property var doc
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
-    readonly property color ground: dark ? "#242221" : "#ffffff"
+    property bool dark: Theme.dark
+    property bool forceActive: false
+    // Sampled directly from live macOS 26 TextEdit Document Properties panel (Dark & Light).
+    readonly property color ground: dark ? "#21201f" : "#ffffff"
     readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
     readonly property color faint: dark ? "#979797" : "#858585"
-    readonly property color field: dark ? "#181717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353433" : "#d8d8d8"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#2b2a2a" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2a5d89" : "#93b0f5"
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     title: "Document Properties"
@@ -39,6 +42,11 @@ Window {
     minimumHeight: 324
     maximumHeight: 324
     color: ground
+
+    Rectangle {
+        anchors.fill: parent
+        color: panel.ground
+    }
 
     // Leaving takes what is still being typed.
     function settle() {
@@ -76,14 +84,14 @@ Window {
         radius: 6
         color: panel.field
         border.width: 1
-        border.color: panel.fieldRim
+        border.color: lit ? "transparent" : panel.fieldRim
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Qt.alpha(Theme.accent.bg, 0.55)
+            border.color: panel.focusRing
             visible: parent.lit
         }
     }
@@ -93,7 +101,7 @@ Window {
         property string key
         // (The first of them is typed into as the panel opens.)
         property bool first: false
-        lit: input.activeFocus
+        lit: input.activeFocus || (first && panel.forceActive)
         TextInput {
             id: input
             // (Read by the panel when it closes with this still in hand.)

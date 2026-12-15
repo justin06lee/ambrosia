@@ -29,8 +29,8 @@ Rectangle {
     height: replacing ? 58 : 32
     color: Look.dark ? "#211f1f" : "#ffffff"
 
-    readonly property color btnFill: Look.dark ? "#313030" : "#ececec"
-    readonly property color btnPress: Look.dark ? "#424140" : "#dcdcdc"
+    readonly property color btnFill: Look.dark ? "#383736" : "#eaeaea"
+    readonly property color btnPress: Look.dark ? "#464544" : "#dcdcdc"
     readonly property color btnRule: Look.dark ? "#656464" : "#b5b5b5"
     readonly property color btnText: Look.dark ? "#dfdfdf" : "#242424"
     readonly property color fieldFill: Look.dark ? "#181717" : "#ffffff"
