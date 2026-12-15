@@ -366,27 +366,39 @@ PanelWindow {
             DockItem {
                 id: downloads
                 readonly property string folder: dock.downloadsDir
+                readonly property bool showStack: Settings.stackDisplay !== "folder" && downloadsFiles.count > 0
                 slot: dock.appCount
                 name: "Downloads"
-                stackCount: downloadsFiles.count
-                iconSource: downloadsFiles.count > 0
+                stackCount: showStack ? downloadsFiles.count : 0
+                iconSource: showStack
                     ? dock.stackIconFor(downloadsFiles.get(0, "fileName"), downloadsFiles.get(0, "filePath"), downloadsFiles.get(0, "fileIsDir"))
                     : Quickshell.iconPath("folder-download", "folder")
-                stackBack1: downloadsFiles.count > 1
+                stackBack1: showStack && downloadsFiles.count > 1
                     ? dock.stackIconFor(downloadsFiles.get(1, "fileName"), downloadsFiles.get(1, "filePath"), downloadsFiles.get(1, "fileIsDir"))
                     : ""
-                stackBack2: downloadsFiles.count > 2
+                stackBack2: showStack && downloadsFiles.count > 2
                     ? dock.stackIconFor(downloadsFiles.get(2, "fileName"), downloadsFiles.get(2, "filePath"), downloadsFiles.get(2, "fileIsDir"))
                     : ""
                 art: dock.tileArt
                 onClicked: dock.openStack(downloads, folder)
                 onMenuRequested: {
                     const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
+                    const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
+                    const viewAs = (label, key) => ({ text: label, checked: Settings.stackView === key, action: () => Settings.stackView = key });
                     dock.openMenu(downloads, [
                         { text: "Sort by", heading: true },
                         sort("Name", "name"),
                         sort("Date Added", "date"),
                         sort("Kind", "kind"),
+                        { separator: true },
+                        { text: "Display as", heading: true },
+                        display("Folder", "folder"),
+                        display("Stack", "stack"),
+                        { separator: true },
+                        { text: "View content as", heading: true },
+                        viewAs("Fan", "fan"),
+                        viewAs("Grid", "grid"),
+                        viewAs("Automatic", "automatic"),
                         { separator: true },
                         { text: "Open in Files", action: () => Session.open(downloads.folder) },
                     ]);
