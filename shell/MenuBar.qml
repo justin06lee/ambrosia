@@ -466,8 +466,8 @@ PanelWindow {
         }
         const source = item.menu;
         if (!source) return;
-        const x = item.mapToItem(null, 0, 0).x;
-        Popups.openMenu(bar.screen, item.owner, source, x, Theme.space.s0_5);
+        const x = Math.max(5, item.mapToItem(null, 0, 0).x - 4);
+        Popups.openMenu(bar.screen, item.owner, source, x, 1);
     }
 
     // The menus in order, for moving between them with the arrow keys.
