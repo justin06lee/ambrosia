@@ -43,7 +43,7 @@ Item {
         radius: control.box * 0.3
         color: control.checked && control.front ? Theme.accent.bg
              : control.checked ? (control.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16))
-             : control.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.07)
+             : control.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
 
         Shape {
             anchors.centerIn: parent

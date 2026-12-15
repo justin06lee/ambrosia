@@ -33,7 +33,7 @@ Item {
         radius: 8
         color: control.chosen && control.front ? Theme.accent.bg
              : control.chosen ? (control.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16))
-             : control.dark ? Qt.rgba(1, 1, 1, 0.085) : Qt.rgba(0, 0, 0, 0.07)
+             : control.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
         Rectangle {
             anchors.centerIn: parent
             visible: control.chosen
