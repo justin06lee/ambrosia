@@ -103,8 +103,18 @@ Rectangle {
     height: 20
     radius: 5
     color: Look.field
-    border.width: activeFocus ? 2 : 0.5
-    border.color: activeFocus ? Theme.accent.bg : Look.fieldRim
+    border.width: 1
+    border.color: activeFocus ? "transparent" : Look.fieldRim
+
+    Rectangle {
+        visible: field.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2.5
+        radius: field.radius + 2.5
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.dark ? "#336895" : "#8caaf1"
+    }
     activeFocusOnTab: true
     Accessible.role: Accessible.EditableText
     Accessible.name: kind === "date" ? "Date" : "Time"

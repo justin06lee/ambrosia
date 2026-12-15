@@ -50,7 +50,7 @@ Window {
 
     flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinimizeButtonHint
     // As tall as the page; fixed (no zoom, no resizing by hand).
-    readonly property real tall: stripHeight + 0.5 + (page.item?.implicitHeight ?? 100)
+    readonly property real tall: (stripped ? 0 : stripHeight + 0.5) + (page.item?.implicitHeight ?? 100)
     // Finder Settings' width; Preview's is 500.
     property real wide: 377
     width: wide
@@ -60,6 +60,11 @@ Window {
     minimumHeight: tall
     maximumHeight: tall
     color: ground
+
+    Rectangle {
+        anchors.fill: parent
+        color: prefs.ground
+    }
 
     Rectangle {
         visible: !prefs.stripped
@@ -197,7 +202,7 @@ Window {
     }
     Loader {
         id: page
-        y: prefs.stripHeight + 0.5
+        y: prefs.stripped ? 0 : prefs.stripHeight + 0.5
         width: prefs.width
         sourceComponent: prefs.tabs[prefs.current]?.page ?? null
     }
