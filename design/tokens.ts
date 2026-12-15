@@ -77,7 +77,7 @@ export const minRadius = 4;
 
 export const size = {
   menubar: { height: 30, itemPadding: 10, icon: 16 },
-  dock: { icon: 52, padding: 16, gap: 16, margin: 6, indicator: 4, badge: 18 },
+  dock: { icon: 52, padding: 16, gap: 16, margin: 4, indicator: 4, badge: 18 },
   controlCenter: { unit: 60, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
   /** What the volume and brightness keys show: a 306x66 clear Liquid Glass
    *  capsule with 16 segmented ticks, matched to live macOS 27.2.1. */

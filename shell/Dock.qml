@@ -29,8 +29,9 @@ PanelWindow {
     readonly property real corner: 24 * proportion
     readonly property int margin: Theme.size.dock.margin
     readonly property int thickness: icon + 2 * pad
-    readonly property int dividerLength: thickness - Math.round(22 * proportion)
-    readonly property color dividerColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.22)
+    readonly property int dividerLength: thickness - Math.round(20 * proportion)
+    readonly property int dividerSlot: 9
+    readonly property color dividerColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(0, 0, 0, 0.28)
 
     readonly property string side: Settings.dockPosition
     readonly property bool vertical: side !== "bottom"
@@ -99,10 +100,10 @@ PanelWindow {
     // that line stands before, or -1 with none to show or the setting off.
     readonly property int lineSlot: Settings.dockRecents && Apps.keptRows > 0 && Apps.keptRows < appCount
         ? Apps.keptRows : -1
-    readonly property real restLength: (appCount + 2) * (icon + gap) + 1 + 2 * pad + (lineSlot >= 0 ? 1 + gap : 0)
+    readonly property real restLength: (appCount + 2) * (icon + gap) + dividerSlot + 2 * pad + (lineSlot >= 0 ? dividerSlot + gap : 0)
     function restMiddle(slot) {
         return (length - restLength) / 2 + pad + slot * (icon + gap) + icon / 2
-            + (lineSlot >= 0 && slot >= lineSlot ? 1 + gap : 0) + (slot >= appCount ? 1 + gap : 0);
+            + (lineSlot >= 0 && slot >= lineSlot ? dividerSlot + gap : 0) + (slot >= appCount ? dividerSlot + gap : 0);
     }
 
     // An app dragged along the Dock, as on a Mac: the slot it came from,
@@ -189,8 +190,7 @@ PanelWindow {
 
         Grid {
             id: apps
-            x: dock.pad
-            y: dock.pad
+            anchors.centerIn: parent
             columns: dock.vertical ? 1 : 1000
             spacing: dock.gap
             horizontalItemAlignment: Grid.AlignHCenter
@@ -217,12 +217,17 @@ PanelWindow {
                     verticalItemAlignment: Grid.AlignVCenter
                     z: appItem.z
 
-                    Rectangle {
+                    Item {
                         id: line
                         visible: cell.index === dock.lineSlot
-                        width: dock.vertical ? dock.dividerLength : 1
-                        height: dock.vertical ? 1 : dock.dividerLength
-                        color: dock.dividerColor
+                        width: dock.vertical ? dock.dividerLength : dock.dividerSlot
+                        height: dock.vertical ? dock.dividerSlot : dock.dividerLength
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: dock.vertical ? dock.dividerLength : 1
+                            height: dock.vertical ? 1 : dock.dividerLength
+                            color: dock.dividerColor
+                        }
                     }
 
                 DockItem {
@@ -309,10 +314,15 @@ PanelWindow {
                 }
             }
 
-            Rectangle {
-                width: dock.vertical ? dock.dividerLength : 1
-                height: dock.vertical ? 1 : dock.dividerLength
-                color: dock.dividerColor
+            Item {
+                width: dock.vertical ? dock.dividerLength : dock.dividerSlot
+                height: dock.vertical ? dock.dividerSlot : dock.dividerLength
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: dock.vertical ? dock.dividerLength : 1
+                    height: dock.vertical ? 1 : dock.dividerLength
+                    color: dock.dividerColor
+                }
             }
 
             // Downloads: a stack. Clicked, its newest things open as a grid
@@ -429,15 +439,17 @@ PanelWindow {
             followX.enabled = followY.enabled = true;
         }
 
-        // How far the icon it's on reaches past the Dock (macOS 27.2.1: 10 pt above Dock top).
-        readonly property real reach: 10 + ((at?.zoom ?? 1) - 1) * dock.icon
+        // How far the icon it's on reaches past the Dock (macOS 26 measured:
+        // capsule bottom 10pt above Dock top -> 6.5pt caret tip sits 3.5pt above Dock;
+        // when magnified, rides cleanly above the enlarged icon top).
+        readonly property real reach: 10.0 + Math.max(0, ((at?.zoom ?? 1) - 1) * dock.icon - dock.pad + 12)
         readonly property real settle: shown ? 0 : 4
         x: dock.side === "left" ? body.x + body.width + reach - settle
             : dock.side === "right" ? body.x - width - reach + settle
             : at ? at.mapToItem(dock.contentItem, at.width / 2, 0).x - width / 2 : 0
         y: !dock.vertical ? body.y - height - reach + settle
             : at ? at.mapToItem(dock.contentItem, 0, at.height / 2).y - height / 2 : 0
-        width: Math.max(height, Math.round(tipLabel.implicitWidth + 28))
+        width: Math.max(height, Math.round(tipLabel.implicitWidth + 29))
         height: 26
         opacity: shown ? 1 : 0
         visible: opacity > 0
@@ -446,43 +458,60 @@ PanelWindow {
         Behavior on y { id: followY; SpringAnimation { spring: 8; damping: 0.5 } }
         Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
 
-        // macOS 27.2.1 Liquid Glass capsule tooltip (26 pt tall, full pill radius).
-        Glass {
-            anchors.fill: parent
-            material: "clear"
-            radius: tip.height / 2
-            shadow: null
-            ring: true
+        // Unified macOS 26 Liquid Glass speech-bubble capsule + smooth 18x6.5pt
+        // S-curve caret drawn as ONE continuous closed shape (zero seam line).
+        readonly property string bubblePath: {
+            const w = tip.width, h = tip.height, r = h / 2;
+            const cx = w / 2, cy = h / 2;
+            if (dock.side === "left") {
+                return `M${r} 0 L${w - r} 0 A${r} ${r} 0 0 1 ${w - r} ${h} L${r} ${h} ` +
+                    `A${r} ${r} 0 0 1 0 ${cy + 9} ` +
+                    `C0 ${cy + 5.5} -6.5 ${cy + 3.2} -6.5 ${cy} ` +
+                    `C-6.5 ${cy - 3.2} 0 ${cy - 5.5} 0 ${cy - 9} ` +
+                    `A${r} ${r} 0 0 1 ${r} 0 Z`;
+            }
+            if (dock.side === "right") {
+                return `M${r} 0 L${w - r} 0 A${r} ${r} 0 0 1 ${w} ${cy - 9} ` +
+                    `C${w} ${cy - 5.5} ${w + 6.5} ${cy - 3.2} ${w + 6.5} ${cy} ` +
+                    `C${w + 6.5} ${cy + 3.2} ${w} ${cy + 5.5} ${w} ${cy + 9} ` +
+                    `A${r} ${r} 0 0 1 ${w - r} ${h} L${r} ${h} ` +
+                    `A${r} ${r} 0 0 1 ${r} 0 Z`;
+            }
+            return `M${r} 0 L${w - r} 0 A${r} ${r} 0 0 1 ${w - r} ${h} ` +
+                `L${cx + 9} ${h} ` +
+                `C${cx + 5.5} ${h} ${cx + 3.2} ${h + 6.5} ${cx} ${h + 6.5} ` +
+                `C${cx - 3.2} ${h + 6.5} ${cx - 5.5} ${h} ${cx - 9} ${h} ` +
+                `L${r} ${h} A${r} ${r} 0 0 1 ${r} 0 Z`;
         }
 
-        // Subtle curved pointer toward the Dock (5 pt tall), seamless against capsule.
-        Shape {
-            visible: tip.shown
-            x: dock.side === "left" ? -5
-                : dock.side === "right" ? tip.width
-                : (tip.width - 12) / 2
-            y: dock.vertical ? (tip.height - 12) / 2 : tip.height - 1
-            width: dock.vertical ? 5 : 12
-            height: dock.vertical ? 12 : 5.5
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                strokeColor: "transparent"
-                fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.62)
-                PathSvg {
-                    path: dock.side === "left" ? "M5 0 C3.5 3.5 1 5 0 6 C1 7 3.5 8.5 5 12 Z"
-                        : dock.side === "right" ? "M0 0 C1.5 3.5 4 5 5 6 C4 7 1.5 8.5 0 12 Z"
-                        : "M0 0 C3.5 1.5 5 4 6 5.5 C7 4 8.5 1.5 12 0 Z"
-                }
+        Item {
+            anchors.fill: parent
+            anchors.margins: -16
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.24 : 0.10)
+                shadowBlur: 0.35
+                shadowVerticalOffset: 2
+                shadowHorizontalOffset: 0
             }
-            ShapePath {
-                strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16)
-                strokeWidth: 0.75
-                fillColor: "transparent"
-                PathSvg {
-                    path: dock.side === "left" ? "M5 0 C3.5 3.5 1 5 0 6 C1 7 3.5 8.5 5 12"
-                        : dock.side === "right" ? "M0 0 C1.5 3.5 4 5 5 6 C4 7 1.5 8.5 0 12"
-                        : "M0 0.5 C3.5 2 5 4.2 6 5.5 C7 4.2 8.5 2 12 0.5"
+
+            Shape {
+                x: 16
+                y: 16
+                width: tip.width
+                height: tip.height
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.12)
+                    strokeWidth: 0.75
+                    fillGradient: LinearGradient {
+                        y1: 0; y2: tip.height + 6.5
+                        GradientStop { position: 0; color: Theme.dark ? Qt.rgba(0.32, 0.32, 0.35, 0.78) : Qt.rgba(0.99, 0.99, 1.0, 0.90) }
+                        GradientStop { position: 1; color: Theme.dark ? Qt.rgba(0.24, 0.24, 0.27, 0.80) : Qt.rgba(0.96, 0.96, 0.97, 0.88) }
+                    }
+                    PathSvg { path: tip.bubblePath }
                 }
             }
         }
@@ -490,9 +519,11 @@ PanelWindow {
         Label {
             id: tipLabel
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: -0.5
             text: tip.at?.name ?? ""
             font.pixelSize: 14
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.88)
+            font.weight: Font.Normal
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(0, 0, 0, 0.88)
         }
     }
 
@@ -577,8 +608,11 @@ PanelWindow {
         readonly property real zoomTarget: {
             if (dock.swell <= 0 || !hover.hovered || dock.dragFrom >= 0)
                 return 1;
-            const near = Math.min(1, Math.abs(hover.along - dock.restMiddle(slot)) / (dock.icon * 2.5));
-            return 1 + dock.swell * Math.cos(near * Math.PI / 2);
+            // macOS 26 measured magnification wave (raised cosine across +-3 slots:
+            // slot 0 = 1.00, +-1 = 0.78, +-2 = 0.32, +-3 = 0.02).
+            const dist = Math.abs(hover.along - dock.restMiddle(slot));
+            const t = Math.min(1, dist / (3.25 * dock.step));
+            return 1 + dock.swell * (1 + Math.cos(Math.PI * t)) / 2;
         }
         property real zoom: zoomTarget
         Behavior on zoom { SmoothedAnimation { duration: 90; velocity: -1 } }
@@ -590,7 +624,9 @@ PanelWindow {
 
         Item {
             id: lift
-            readonly property real raised: area.pressed ? 2 : area.containsMouse || item.highlighted ? 6 : 0
+            // macOS 26 icons stay flush on hover (no jump when magnification is off);
+            // only drag-drop highlight lifts slightly.
+            readonly property real raised: item.highlighted ? 4 : 0
             property real raisedBy: raised
             Behavior on raisedBy { SpringAnimation { spring: 5; damping: 0.35 } }
             width: dock.icon
@@ -681,11 +717,11 @@ PanelWindow {
             }
         }
 
-        // Running-app dot: macOS 27.2.1 4 pt circle, 4 pt from Dock outer edge,
-        // translucent white so the vibrant Liquid Glass color shines through.
+        // Running-app dot: macOS 26 measured 4 pt circle, 4.5 pt from Dock outer edge,
+        // crisp white in Dark (#fff @ 0.92) and crisp charcoal in Light (#000 @ 0.62).
         Rectangle {
             visible: item.running && Settings.dockIndicators
-            readonly property real edgeInset: Math.round(4 * dock.proportion)
+            readonly property real edgeInset: Math.round(4.5 * dock.proportion)
             x: dock.side === "left" ? -dock.pad + edgeInset
                 : dock.side === "right" ? parent.width + dock.pad - edgeInset - width
                 : (parent.width - width) / 2
@@ -694,7 +730,7 @@ PanelWindow {
             height: width
             radius: width / 2
             color: item.attention ? Theme.color.palette.orange
-                : Theme.dark ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(0, 0, 0, 0.45)
+                : Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.62)
         }
 
         MouseArea {
