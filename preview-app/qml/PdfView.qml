@@ -453,6 +453,18 @@ Item {
                     }
                     height: Math.round((sideways ? points.width : points.height) * view.zoom)
 
+                    // Soft macOS 26 page drop shadow in Light mode so white pages lift off #f5f5f5 canvas.
+                    Repeater {
+                        model: !Look.dark ? [{ pad: 3, dy: 2, col: "#06000000" }, { pad: 1.5, dy: 1, col: "#0b000000" }] : []
+                        Rectangle {
+                            required property var modelData
+                            x: -modelData.pad
+                            y: -modelData.pad + modelData.dy
+                            width: slot.width + modelData.pad * 2
+                            height: slot.height + modelData.pad * 2
+                            color: modelData.col
+                        }
+                    }
                     Rectangle { anchors.fill: parent; color: "white" }
 
                     // The page as it lies before any turn; what is marked on
