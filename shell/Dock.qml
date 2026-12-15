@@ -23,10 +23,12 @@ PanelWindow {
     // Padding, gaps and corners keep their proportion to the icons.
     readonly property real proportion: icon / Theme.size.dock.icon
     readonly property int pad: Math.round(Theme.size.dock.padding * proportion)
+    // macOS 26 measured horizontal end padding is tighter than vertical padding
+    // (8.0pt endPad vs 10.5pt top/botPad at 29pt tile -> 0.276 * tile = 14pt at 52pt).
+    readonly property int endPad: Math.round(14 * proportion)
     readonly property int gap: Math.round(Theme.size.dock.gap * proportion)
-    // macOS 27.2.1 measured Dock continuous corner: turn-in R = 36.5 pt
-    // (24 * 1.52 = 36.5 pt at expn = 2.64).
-    readonly property real corner: 24 * proportion
+    // macOS 26 measured Dock corner (turn-in ~0.32 * H -> 22pt at 52pt icon).
+    readonly property real corner: 22 * proportion
     readonly property int margin: Theme.size.dock.margin
     readonly property int thickness: icon + 2 * pad
     readonly property int dividerLength: thickness - Math.round(20 * proportion)
@@ -100,9 +102,9 @@ PanelWindow {
     // that line stands before, or -1 with none to show or the setting off.
     readonly property int lineSlot: Settings.dockRecents && Apps.keptRows > 0 && Apps.keptRows < appCount
         ? Apps.keptRows : -1
-    readonly property real restLength: (appCount + 2) * (icon + gap) + dividerSlot + 2 * pad + (lineSlot >= 0 ? dividerSlot + gap : 0)
+    readonly property real restLength: (appCount + 2) * (icon + gap) + dividerSlot + 2 * endPad + (lineSlot >= 0 ? dividerSlot + gap : 0)
     function restMiddle(slot) {
-        return (length - restLength) / 2 + pad + slot * (icon + gap) + icon / 2
+        return (length - restLength) / 2 + endPad + slot * (icon + gap) + icon / 2
             + (lineSlot >= 0 && slot >= lineSlot ? dividerSlot + gap : 0) + (slot >= appCount ? dividerSlot + gap : 0);
     }
 
@@ -171,18 +173,52 @@ PanelWindow {
         }
     }
 
+    // What's in ~/Downloads, newest first, so the Dock's Downloads stack icon
+    // shows the newest file's icon / fanned stack (or folder-download when empty),
+    // matching macOS 26's Downloads Stack instead of a generic glyph tile.
+    readonly property string downloadsDir: Quickshell.env("HOME") + "/Downloads"
+    FolderListModel {
+        id: downloadsFiles
+        folder: "file://" + dock.downloadsDir
+        showHidden: false
+        showDirs: true
+        showDotAndDotDot: false
+        sortField: FolderListModel.Time
+        sortReversed: false
+    }
+    function stackIconFor(name, path, isDir) {
+        if (isDir) return Quickshell.iconPath("folder", "inode-directory");
+        const ext = (name || "").toLowerCase().split(".").pop();
+        if (["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"].includes(ext))
+            return FileKinds.url(path);
+        const byExt = {
+            pdf: "application-pdf",
+            zip: "application-zip", tar: "application-x-tar", gz: "application-gzip", xz: "application-x-xz",
+            txt: "text-plain", md: "text-markdown", rtf: "text-rtf",
+            html: "text-html", css: "text-css", js: "text-javascript", ts: "text-x-typescript",
+            py: "text-x-python", json: "application-json",
+            mp3: "audio-mpeg", wav: "audio-x-wav", flac: "audio-flac",
+            mp4: "video-mp4", mov: "video-quicktime", mkv: "video-x-matroska",
+        };
+        return Quickshell.iconPath(byExt[ext] || "text-x-generic", "text-x-generic");
+    }
+
     Item {
         id: body
         x: dock.side === "left" ? dock.margin - dock.slide
             : dock.side === "right" ? dock.width - dock.margin - width + dock.slide
             : (dock.width - width) / 2
         y: dock.vertical ? (dock.height - height) / 2 : dock.height - dock.margin - height + dock.slide
-        width: dock.vertical ? dock.thickness : apps.width + 2 * dock.pad
-        height: dock.vertical ? apps.height + 2 * dock.pad : dock.thickness
+        width: dock.vertical ? dock.thickness : apps.width + 2 * dock.endPad
+        height: dock.vertical ? apps.height + 2 * dock.endPad : dock.thickness
 
         Glass {
             anchors.fill: parent
             material: "clear"
+            // In Light mode over colorful wallpapers, real macOS 26 Dock glass is
+            // nearly crystal-clear (delta ~+8/255, zero milky wash) with a bright
+            // top/bottom specular meniscus rim.
+            tint: Theme.dark ? Theme.color.material.clear.tint : Qt.rgba(1, 1, 1, 0.14)
             radius: dock.corner
             shadow: null
             ring: true
@@ -325,15 +361,24 @@ PanelWindow {
                 }
             }
 
-            // Downloads: a stack. Clicked, its newest things open as a grid
-            // over the Dock; the menu opens the folder itself.
+            // Downloads: a macOS-style stack showing the newest file's icon / fanned stack
+            // (or Downloads folder when empty). Clicked, opens the stack grid over the Dock.
             DockItem {
                 id: downloads
-                readonly property string folder: Quickshell.env("HOME") + "/Downloads"
+                readonly property string folder: dock.downloadsDir
                 slot: dock.appCount
                 name: "Downloads"
-                glyph: "download"
-                glyphColor: Theme.accent.text
+                stackCount: downloadsFiles.count
+                iconSource: downloadsFiles.count > 0
+                    ? dock.stackIconFor(downloadsFiles.get(0, "fileName"), downloadsFiles.get(0, "filePath"), downloadsFiles.get(0, "fileIsDir"))
+                    : Quickshell.iconPath("folder-download", "folder")
+                stackBack1: downloadsFiles.count > 1
+                    ? dock.stackIconFor(downloadsFiles.get(1, "fileName"), downloadsFiles.get(1, "filePath"), downloadsFiles.get(1, "fileIsDir"))
+                    : ""
+                stackBack2: downloadsFiles.count > 2
+                    ? dock.stackIconFor(downloadsFiles.get(2, "fileName"), downloadsFiles.get(2, "filePath"), downloadsFiles.get(2, "fileIsDir"))
+                    : ""
+                art: dock.tileArt
                 onClicked: dock.openStack(downloads, folder)
                 onMenuRequested: {
                     const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
@@ -577,6 +622,10 @@ PanelWindow {
         property real art: 1
         // An icon with no tile of its own: set on a plain one.
         property bool plain: false
+        // Downloads stack preview: number of items + up to 2 back-layer icons fanned behind the top item.
+        property int stackCount: 0
+        property string stackBack1: ""
+        property string stackBack2: ""
         // What the app says of itself (Badges.qml): a count on a red
         // badge at the icon's corner (0: none), and how far along
         // something is on a bar across its foot (-1: none).
@@ -638,6 +687,29 @@ PanelWindow {
             property real pressScale: area.pressed ? 0.94 : 1
             Behavior on pressScale { SpringAnimation { spring: 8; damping: 0.5 } }
             scale: pressScale * item.zoom
+
+            // Fanned back layers for a Dock stack (Downloads with 2+ items), peeking
+            // softly behind the newest item's icon just like macOS's Dock Stack.
+            Item {
+                visible: item.stackCount > 1 && item.stackBack2 !== ""
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: -4 * dock.proportion
+                width: parent.width * 0.84
+                height: parent.height * 0.84
+                rotation: -6
+                opacity: 0.72
+                IconImage { anchors.fill: parent; source: item.stackBack2 }
+            }
+            Item {
+                visible: item.stackCount > 1 && item.stackBack1 !== ""
+                anchors.centerIn: parent
+                anchors.verticalCenterOffset: -2 * dock.proportion
+                width: parent.width * 0.91
+                height: parent.height * 0.91
+                rotation: 4
+                opacity: 0.88
+                IconImage { anchors.fill: parent; source: item.stackBack1 }
+            }
 
             AppTile {
                 visible: item.glyph === ""
@@ -718,7 +790,8 @@ PanelWindow {
         }
 
         // Running-app dot: macOS 26 measured 4 pt circle, 4.5 pt from Dock outer edge,
-        // crisp white in Dark (#fff @ 0.92) and crisp charcoal in Light (#000 @ 0.62).
+        // vibrant translucent white in Dark (0.80 so wallpaper tint subtly blends) and
+        // deep charcoal in Light (0.68 matching mac-light-full-tight.png).
         Rectangle {
             visible: item.running && Settings.dockIndicators
             readonly property real edgeInset: Math.round(4.5 * dock.proportion)
@@ -730,7 +803,7 @@ PanelWindow {
             height: width
             radius: width / 2
             color: item.attention ? Theme.color.palette.orange
-                : Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.62)
+                : Theme.dark ? Qt.rgba(1, 1, 1, 0.80) : Qt.rgba(0, 0, 0, 0.68)
         }
 
         MouseArea {
