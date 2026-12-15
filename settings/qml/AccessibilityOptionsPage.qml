@@ -31,7 +31,6 @@ Page {
         }
         FormRow {
             label: qsTr("Zoom style")
-            opacity: Access.zoom ? 1 : 0.5
             PopUpButton {
                 enabled: Access.zoom
                 items: [
@@ -127,6 +126,17 @@ Page {
             }
         }
     }
+    Box {
+        visible: page.kind === "audio"
+        FormRow {
+            label: qsTr("System volume can be adjusted in Sound settings.")
+            muted: true
+            PushButton {
+                text: qsTr("Sound Settings…")
+                onClicked: page.settings.choose("sound")
+            }
+        }
+    }
 
     // Keyboard
     Box {
@@ -148,8 +158,24 @@ Page {
             }
         }
     }
+    Box {
+        visible: page.kind === "keyboard"
+        FormRow {
+            label: qsTr("Additional keyboard shortcuts can be set in Keyboard settings.")
+            muted: true
+            PushButton {
+                text: qsTr("Keyboard Settings…")
+                onClicked: page.settings.choose("keyboard")
+            }
+        }
+    }
 
     // Pointer Control
+    SectionHeading {
+        visible: page.kind === "pointer"
+        first: true
+        text: qsTr("Alternate Control Methods")
+    }
     Box {
         visible: page.kind === "pointer"
         FormRow {

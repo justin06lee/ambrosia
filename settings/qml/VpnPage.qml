@@ -10,7 +10,16 @@ Page {
     id: page
 
     Box {
-        visible: Network.vpns.length > 0
+        Item {
+            visible: Network.vpns.length === 0
+            width: parent.width
+            height: 36
+            Label {
+                anchors.centerIn: parent
+                text: qsTr("No VPN Configurations")
+                color: Theme.color.label.secondary
+            }
+        }
         Repeater {
             model: Network.vpns
             Item {
@@ -19,21 +28,21 @@ Page {
                 width: parent.width
                 height: 52
                 PaneIcon {
-                    x: 11
-                    y: 12
-                    size: 26
+                    x: Look.boxPadding
+                    y: 10
+                    size: 32
                     glyph: "network"
                     tint: "blue"
                 }
                 Label {
-                    x: 48.5
+                    x: 54
                     y: 10.5
                     width: toggle.x - x - 8
                     text: vpn.modelData.name
                     elide: Text.ElideRight
                 }
                 StatusLine {
-                    x: 49
+                    x: 54
                     y: 28.5
                     state: vpn.modelData.state
                 }

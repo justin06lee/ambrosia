@@ -25,24 +25,24 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 68
+            height: 70
             PaneIcon {
-                x: 11
+                x: Look.boxPadding
                 y: 12
-                size: 26
+                size: 32
                 glyph: "bluetooth"
                 tint: "blue"
             }
             Label {
-                x: 48
-                y: 10
+                x: 54
+                y: 11
                 text: qsTr("Bluetooth")
                 font.weight: 600
             }
             Label {
-                x: 48
-                y: 28
-                width: 328
+                x: 54
+                y: 29
+                width: 322
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 15
