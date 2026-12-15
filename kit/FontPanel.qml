@@ -28,18 +28,19 @@ Window {
     // `what`: "family", "face" or "size".
     signal picked(string family, int weight, bool italic, real size, string what)
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color left: dark ? "#292625" : "#eeedec"
+    // Sampled directly from live macOS 26 NSFontPanel (Dark & Light).
+    readonly property color left: dark ? "#252525" : "#f2f2f2"
     readonly property color right: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color barFill: right
+    readonly property color barFill: dark ? "#232424" : "#ffffff"
     readonly property color divider: dark ? "#383736" : "#e5e5e5"
     readonly property color tile: dark ? "#1c1c1c" : "#ffffff"
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
     readonly property color chosenFace: dark ? "#454341" : "#dcdcdc"
     readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
-    readonly property color capsule: dark ? "#444342" : "#fafafa"
+    readonly property color fieldRim: dark ? "#383736" : "#d8d8d8"
+    readonly property color capsule: dark ? "#343434" : "#f2f2f2"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#c8c7c6" : "#1d1d1f"
     readonly property color faint: dark ? "#868584" : "#9c9c9e"
@@ -189,17 +190,14 @@ Window {
             }
         }
 
-        // The families: macOS 26 floating rounded sidebar card (#f2f2f2 / #2a2928).
+        // The families: macOS 26 flush full-height sidebar (#f2f2f2 / #252525) with 1pt right divider.
         Rectangle {
             id: sidebarCard
-            x: 8
-            y: 8
-            width: 230
-            height: parent.height - 16
-            radius: 10
+            x: 0
+            y: 0
+            width: 235
+            height: parent.height
             color: panel.left
-            border.width: 0.5
-            border.color: panel.dark ? "#1affffff" : "#0e000000"
             clip: true
 
             Words {
@@ -295,12 +293,27 @@ Window {
             }
         }
 
-        // The bar: the size, and the search (over pure #ffffff right ground).
         Rectangle {
-            x: 246
+            x: 235
+            y: 0
+            width: 1
+            height: parent.height
+            color: panel.divider
+        }
+
+        // The bar: the size, and the search.
+        Rectangle {
+            x: 236
             width: parent.width - x
             height: 38
             color: panel.barFill
+
+            Rectangle {
+                y: parent.height - 0.5
+                width: parent.width
+                height: 0.5
+                color: panel.divider
+            }
 
             Rectangle {
                 id: sizeField
@@ -469,7 +482,7 @@ Window {
         // The family's typefaces (or centered empty prompt matching macOS 26).
         Words {
             visible: panel.faces.length === 0
-            x: 246
+            x: 236
             y: 38
             width: parent.width - x
             height: parent.height - y
@@ -481,7 +494,7 @@ Window {
         }
         ListView {
             id: styles
-            x: 246
+            x: 236
             y: 38
             width: parent.width - x
             height: parent.height - y

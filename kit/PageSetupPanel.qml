@@ -24,19 +24,22 @@ Window {
 
     property var ask: null
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#242322" : "#ffffff"
-    // (The well the paper lies in was drawn #1c1c1c by AppKit in Dark; in
-    // Light it sits cleanly on #eeedec.)
-    readonly property color well: dark ? "#1c1c1c" : "#eeedec"
-    readonly property color box: dark ? "#2d2c2b" : "#f7f7f7"
-    readonly property color boxRim: dark ? "#3a3938" : "#e5e5e5"
-    readonly property color rule: dark ? "#3f3e3d" : "#e5e5e5"
+    // Sampled directly from live macOS 26 NSPageLayout (Dark & Light).
+    readonly property color ground: dark ? "#262321" : "#ffffff"
+    readonly property color well: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color wellDivider: dark ? "#373534" : "#e5e5e5"
+    readonly property color box: dark ? "#2c2927" : "#f8f8f8"
+    readonly property color boxRim: dark ? "#383533" : "#eaeaea"
+    readonly property color rule: dark ? "#42403e" : "#dfdfdf"
     readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
-    readonly property color knob: dark ? "#454341" : "#ffffff"
-    readonly property color push: dark ? "#313030" : "#ececec"
+    readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
+    readonly property color focusRing: dark ? "#336895" : "#8caaf1"
+    readonly property color knob: dark ? "#3c3937" : "#e5e5e5"
+    readonly property color push: dark ? "#383533" : "#e5e5e5"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
 
@@ -217,9 +220,9 @@ Window {
         width: 66
         height: 24
         radius: 6
-        readonly property bool lit: primary && panel.active
+        readonly property bool lit: primary && panel.looksActive
         color: lit ? Theme.accent.bg : panel.push
-        border.width: panel.dark || lit ? 0 : 0.5
+        border.width: 0
         border.color: panel.fieldRim
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
@@ -308,6 +311,8 @@ Window {
                     x: Math.round((224 - width) / 2 - 0.5)
                     y: Math.round((261 - height) / 2 - 0.5)
                     color: "#ffffff"
+                    border.width: panel.dark ? 0 : 1
+                    border.color: "#c8c8c8"
                     clip: true
 
                     Shape {
@@ -349,6 +354,13 @@ Window {
                         }
                     }
                 }
+            }
+            Rectangle {
+                x: 224
+                y: 0.5
+                width: 1
+                height: parent.height - 1
+                color: panel.wellDivider
             }
 
             Rectangle {
@@ -393,6 +405,8 @@ Window {
                     y: 102
                     spacing: 8
                     PrefRadio {
+                        dark: panel.dark
+                        front: panel.looksActive
                         chosen: !panel.landscape
                         onPicked: panel.landscape = false
                         Accessible.name: "Portrait"
@@ -401,6 +415,8 @@ Window {
                         Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
                     }
                     PrefRadio {
+                        dark: panel.dark
+                        front: panel.looksActive
                         chosen: panel.landscape
                         onPicked: panel.landscape = true
                         Accessible.name: "Landscape"
@@ -422,8 +438,17 @@ Window {
                     height: 24
                     radius: 6
                     color: panel.field
-                    border.width: input.activeFocus ? 2.5 : 1
-                    border.color: input.activeFocus ? Theme.accent.highlight : panel.fieldRim
+                    border.width: 1
+                    border.color: panel.fieldRim
+                    Rectangle {
+                        visible: input.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -2.5
+                        radius: 8.5
+                        color: "transparent"
+                        border.width: 2.5
+                        border.color: panel.focusRing
+                    }
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Scaling"
 
@@ -452,7 +477,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: panel.ink
-                        selectionColor: Theme.accent.highlight
+                        selectionColor: panel.dark ? "#3b587d" : "#add1fb"
                         selectedTextColor: panel.ink
                         renderType: Text.NativeRendering
                         selectByMouse: true
