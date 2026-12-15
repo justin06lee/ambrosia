@@ -37,7 +37,7 @@ Window {
     readonly property int keyPitch: 54
     readonly property real keysX: 10
     readonly property real keysY: 133
-    readonly property color face: "#262626"
+    readonly property color face: "#23211f"
 
     // "basic", "scientific" or "programmer": kept, as a Mac's view is
     // (changed by setMode: each has its own kind of sum).
@@ -542,21 +542,49 @@ Window {
 
             Repeater {
                 model: [
-                    { color: "#ec6765", rim: "#de302c", glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
-                    { color: "#f2ca44", rim: "#d49b1a", glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
-                    { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: "", glyphColor: Theme.windowControls.zoomGlyph, off: true, act: () => {} },
+                    { color: "#ea564c", rim: "#d23a31", caustic: "#f99089", glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
+                    { color: "#f7b734", rim: "#d49419", caustic: "#fdee61", glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
+                    { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, caustic: "transparent", glyph: "", glyphColor: Theme.windowControls.zoomGlyph, off: true, act: () => {} },
                 ]
 
                 Rectangle {
                     id: light
                     required property var modelData
                     readonly property bool lit: !modelData.off && (win.looksActive || overLights.hovered)
+                    readonly property color causticColor: modelData.caustic
                     width: 14
                     height: 14
                     radius: 7
-                    color: lit ? modelData.color : "#494a46"
-                    border.width: lit ? 0.5 : 0
-                    border.color: lit ? modelData.rim : "transparent"
+                    color: lit ? modelData.color : "#474644"
+                    border.width: 0.5
+                    border.color: lit ? modelData.rim : "#5d5c5a"
+
+                    // macOS 26 Liquid Glass lower caustic dome glow on lit lights.
+                    Rectangle {
+                        visible: light.lit
+                        anchors.fill: parent
+                        anchors.margins: 0.5
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#28ffffff" }
+                            GradientStop { position: 0.30; color: "transparent" }
+                            GradientStop { position: 0.68; color: Qt.rgba(light.causticColor.r, light.causticColor.g, light.causticColor.b, 0.18) }
+                            GradientStop { position: 1.0; color: Qt.rgba(light.causticColor.r, light.causticColor.g, light.causticColor.b, 0.52) }
+                        }
+                    }
+                    // Subtle vertical specular meniscus on disabled/inactive orb.
+                    Rectangle {
+                        visible: !light.lit
+                        anchors.fill: parent
+                        anchors.margins: 0.5
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#18ffffff" }
+                            GradientStop { position: 0.30; color: "transparent" }
+                            GradientStop { position: 0.75; color: "transparent" }
+                            GradientStop { position: 1.0; color: "#38ffffff" }
+                        }
+                    }
 
                     Shape {
                         anchors.centerIn: parent
@@ -593,9 +621,9 @@ Window {
         }
         RoundButton {
             visible: !win.programmer && !win.rpn
-            x: win.sidebar ? 174 : 105.5
+            x: win.sidebar ? 174 : 96
             y: 8
-            width: 37
+            width: 36
             glyph: "sidebar"
             lit: win.looksActive
             onSidebar: win.sidebar

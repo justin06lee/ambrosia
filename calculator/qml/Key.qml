@@ -26,15 +26,19 @@ Item {
     property real textSize: 0
     signal pressed()
 
-    readonly property color face: kind === "operator" ? (lit ? "#ff9200" : "#585858")
-        : kind === "function" ? (lit ? "#737373" : "#585858") : kind === "science" ? "#4a4848" : "#474747"
+    readonly property color face: kind === "operator" ? (lit ? "#fe9405" : "#676662")
+        : kind === "function" ? (lit ? "#8e8c8a" : "#676662") : kind === "science" ? "#53524f" : "#676662"
     readonly property bool down: usable && (area.pressed || flashed || held)
     property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
-    // Color-preserving Liquid Glass diagonal specular rim peak (measured at TL/BR on Air).
-    readonly property color rimPeak: !usable ? "#525250"
-        : kind === "operator" ? (lit ? "#ffbe00" : "#808080")
-        : kind === "function" ? (lit ? "#a8a8a8" : "#808080")
-        : "#828282"
+    // macOS 26 vertical Liquid Glass specular meniscus rims (measured at 270° top & 90° bottom).
+    readonly property color rimTop: !usable ? "#5a5957"
+        : kind === "operator" ? (lit ? "#ffaa04" : "#8d8a88")
+        : kind === "function" ? (lit ? "#a8a6a4" : "#8d8a88")
+        : "#8d8a88"
+    readonly property color rimBottom: !usable ? "#5a5957"
+        : kind === "operator" ? (lit ? "#ffb404" : "#908e89")
+        : kind === "function" ? (lit ? "#b9b6b5" : "#908e89")
+        : "#908e89"
     readonly property real cornerRadius: Math.min(width, height) / 2
     // True geometric operator glyphs (÷ × − + =) match macOS SF Symbol stroke weight exactly.
     readonly property bool isOpGlyph: kind === "operator" && textSize === 0 && (label === "÷" || label === "×" || label === "−" || label === "+" || label === "=")
@@ -54,7 +58,7 @@ Item {
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
 
-    // Outer 45-degree diagonal specular rim shell.
+    // Outer vertical Liquid Glass specular meniscus rim shell.
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
@@ -63,12 +67,12 @@ Item {
             fillGradient: LinearGradient {
                 x1: 0
                 y1: 0
-                x2: key.width
+                x2: 0
                 y2: key.height
-                GradientStop { position: 0.0; color: key.rimPeak }
-                GradientStop { position: 0.44; color: key.fillColor }
-                GradientStop { position: 0.56; color: key.fillColor }
-                GradientStop { position: 1.0; color: key.rimPeak }
+                GradientStop { position: 0.0; color: key.rimTop }
+                GradientStop { position: 0.36; color: key.fillColor }
+                GradientStop { position: 0.64; color: key.fillColor }
+                GradientStop { position: 1.0; color: key.rimBottom }
             }
             PathSvg { path: key.pillPath }
         }
