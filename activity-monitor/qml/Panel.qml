@@ -23,7 +23,7 @@ Item {
     Rectangle {
         width: parent.width
         height: 1
-        color: Look.boxRule
+        color: Look.headerRule
     }
 
     component Pane: Item {
@@ -49,7 +49,7 @@ Item {
             id: heading
             anchors.horizontalCenter: parent.horizontalCenter
             y: 11.75 - height / 2
-            spacing: 10
+            spacing: 12
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pane.title
@@ -57,7 +57,7 @@ Item {
                 font.pixelSize: 10
                 font.weight: 700
                 font.letterSpacing: 0.4
-                color: Look.graphTitle
+                color: pane.choices.length > 0 ? Look.statText : Look.graphTitle
                 renderType: Text.NativeRendering
             }
             Glyph {

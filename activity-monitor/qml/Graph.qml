@@ -67,10 +67,13 @@ Canvas {
         const at = (i) => history[from + i];
 
         if (kind === "stack") {
-            const low = (i) => h - share(at(i).down) * h;
-            const high = (i) => h - share(at(i).down + at(i).up) * h;
-            fill(low, () => h, down);
-            fill(high, low, up);
+            const floor = h - 0.5;
+            const low = (i) => Math.min(floor, h - share(at(i).down) * (h - 1));
+            const high = (i) => Math.min(floor, h - share(at(i).down + at(i).up) * (h - 1));
+            fill(low, () => floor, soft(down));
+            fill(high, low, soft(up));
+            line(low, down);
+            line(high, up);
         } else if (kind === "mirror") {
             const middle = Math.round(h / 2) + 0.5;
             const reach = middle - 2;
