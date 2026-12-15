@@ -121,9 +121,20 @@ Window {
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
             }
 
+            // Embedded Apple Music streaming view (lazy-loaded only when selected)
+            Loader {
+                id: appleMusicLoader
+                anchors.fill: parent
+                active: win.section === "applemusic" || win.section === "radio"
+                visible: active
+                source: "AppleMusicView.qml"
+                onLoaded: item.targetUrl = Qt.binding(() => win.section === "radio" ? "https://music.apple.com/radio" : "https://music.apple.com/home")
+            }
+
             // Header title + optional Search field / Import button
             Item {
                 id: header
+                visible: !appleMusicLoader.active
                 anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 28; topMargin: 28 }
                 height: win.section === "search" ? 86 : 48
 
@@ -214,6 +225,7 @@ Window {
             // Main scrollable body (leaves 90 pt bottom margin so content scrolls cleanly behind floating player pill!)
             Item {
                 id: bodyArea
+                visible: !appleMusicLoader.active
                 anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom; leftMargin: 32; rightMargin: 28; topMargin: 8 }
 
                 // Reusable Album Artwork Grid (Home / Recently Added / Albums)
@@ -557,6 +569,7 @@ Window {
             // Signature macOS 26 floating bottom Liquid Glass player pill!
             PlayerBar {
                 id: floatingPlayer
+                visible: !appleMusicLoader.active
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14; bottomMargin: 18 }
                 z: 10
                 queueOpen: win.queueOpen

@@ -6,9 +6,12 @@
 #include <KWindowSystem>
 
 #include <QCoreApplication>
+#include <QFile>
 #include <QFileDialog>
 #include <QGuiApplication>
 #include <QImage>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QPalette>
 #include <QQuickWindow>
 #include <QStandardPaths>
@@ -25,9 +28,23 @@ App::App(const Options &options, QObject *parent)
     , m_options(options)
 {
     s_instance = this;
-    if (passwd *pw = getpwuid(getuid())) {
-        const QString gecos = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
-        m_userName = gecos.isEmpty() ? QString::fromLocal8Bit(pw->pw_name) : gecos;
+    // Prefer the signed-in Apple Account display name from ~/.config/ambrosia/icloud.json
+    {
+        QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/icloud.json"));
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            if (obj.value(QStringLiteral("signedIn")).toBool(false)) {
+                const QString dn = obj.value(QStringLiteral("displayName")).toString().trimmed();
+                if (!dn.isEmpty())
+                    m_userName = dn;
+            }
+        }
+    }
+    if (m_userName.isEmpty()) {
+        if (passwd *pw = getpwuid(getuid())) {
+            const QString gecos = QString::fromLocal8Bit(pw->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed();
+            m_userName = gecos.isEmpty() ? QString::fromLocal8Bit(pw->pw_name) : gecos;
+        }
     }
     if (m_userName.isEmpty())
         m_userName = qEnvironmentVariable("USER", QStringLiteral("User"));

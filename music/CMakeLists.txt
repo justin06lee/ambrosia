@@ -8,6 +8,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Multimedia)
+find_package(Qt6 QUIET COMPONENTS WebEngineQuick)
 find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(TAGLIB REQUIRED IMPORTED_TARGET taglib)
@@ -39,12 +40,17 @@ qt_add_qml_module(ambrosia-music
         qml/PlayerBar.qml
         qml/MenuBar.qml
         qml/Glyph.qml
+        qml/AppleMusicView.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
 target_link_libraries(ambrosia-music PRIVATE
     Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Multimedia KF6::WindowSystem PkgConfig::TAGLIB
 )
+if(TARGET Qt6::WebEngineQuick)
+    target_compile_definitions(ambrosia-music PRIVATE AMBROSIA_HAS_WEBENGINE=1)
+    target_link_libraries(ambrosia-music PRIVATE Qt6::WebEngineQuick)
+endif()
 find_package(Qt6 QUIET COMPONENTS GuiPrivate)
 if(TARGET Qt6::GuiPrivate)
     target_link_libraries(ambrosia-music PRIVATE Qt6::GuiPrivate)

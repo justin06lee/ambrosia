@@ -130,6 +130,8 @@ Item {
 
                 NavRow { key: "search"; iconName: "search"; label: "Search" }
                 NavRow { key: "home"; iconName: "home"; label: "Home" }
+                NavRow { key: "applemusic"; iconName: "songs"; label: "Apple Music" }
+                NavRow { key: "radio"; iconName: "albums"; label: "Radio" }
 
                 SectionHead { text: "Library" }
                 NavRow { key: "recent"; iconName: "clock"; label: "Recently Added" }
