@@ -60,8 +60,11 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "regular"
+        material: "clear"
         radius: 26
+        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.66) : Qt.rgba(1, 1, 1, 0.72)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -94,10 +97,10 @@ Item {
         Rectangle {
             width: parent.width
             height: Math.max(rows.implicitHeight, 3 * 28) + 2 * Theme.space.s1
-            radius: 10
-            color: Theme.dark ? "#22000000" : "#0a000000"
+            radius: 12
+            color: Theme.dark ? "#38000000" : "#0b000000"
             border.width: 0.5
-            border.color: Theme.color.border
+            border.color: Theme.dark ? "#24ffffff" : "#16000000"
 
             Label {
                 visible: panel.running.length === 0
@@ -121,7 +124,7 @@ Item {
                         readonly property bool chosen: index === panel.current
                         width: rows.width
                         height: 28
-                        radius: Theme.radius.control - 2
+                        radius: 8
                         color: chosen ? Theme.accent.bg : "transparent"
 
                         AppTile {
