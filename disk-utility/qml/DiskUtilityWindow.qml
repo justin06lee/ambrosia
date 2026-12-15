@@ -427,7 +427,8 @@ Window {
     onVisibleChanged: {
         if (visible) {
             App.decorate(win, Look.windowRadius);
-            Qt.callLater(App.shown, win);
+            if (App.sheet !== "info")
+                Qt.callLater(App.shown, win);
         }
     }
     // The room on a volume changes without a word from UDisks2: looked at

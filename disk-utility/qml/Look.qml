@@ -172,7 +172,9 @@ QtObject {
     readonly property color fieldRim: dark ? "#383736" : "#d8d8d8"
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
-    readonly property color infoBar: dark ? "#282726" : "#ffffff"
-    readonly property color infoGround: dark ? "#211f1f" : "#ffffff"
-    readonly property color infoBand: dark ? "#2a2828" : "#f7f7f7"
+    readonly property color infoBar: dark ? "#2b2a29" : "#ffffff"
+    readonly property color infoGround: dark ? "#242322" : "#ffffff"
+    readonly property color infoBand: dark ? "#2e2d2c" : "#f2f3f3"
+    readonly property color infoHairline: dark ? "#333231" : "#e5e5e5"
+    readonly property color infoTitle: dark ? "#9c9b9a" : "#4c4c4c"
 }

@@ -39,8 +39,18 @@ Window {
     title: name + " Info"
 
     readonly property Appearance appearance: Appearance {}
-    onVisibleChanged: if (visible) App.decorate(win, Look.infoRadius)
-    Component.onCompleted: takeKeys()
+    onVisibleChanged: {
+        if (visible) {
+            App.decorate(win, Look.infoRadius);
+            if (App.sheet === "info")
+                Qt.callLater(App.shown, win);
+        }
+    }
+    Component.onCompleted: {
+        takeKeys();
+        if (visible && App.sheet === "info")
+            Qt.callLater(App.shown, win);
+    }
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
@@ -71,6 +81,7 @@ Window {
             Column {
                 id: column
                 width: list.width
+                topPadding: 5
                 Repeater {
                     model: win.rows
                     Rectangle {
@@ -117,14 +128,35 @@ Window {
                 y: 9
                 window: win
             }
-            Label {
-                x: 86
+            Row {
+                x: 84
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - 16
-                elide: Text.ElideRight
-                text: win.title
-                font.weight: 700
-                color: win.looksActive ? Look.title : Look.titleInactive
+                spacing: 6
+                Item {
+                    width: 16
+                    height: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    DiskIcon {
+                        anchors.centerIn: parent
+                        scale: 0.25
+                        kind: "internal"
+                    }
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 22
+                    elide: Text.ElideRight
+                    text: win.title
+                    font.weight: 700
+                    color: win.looksActive ? Look.infoTitle : Look.titleInactive
+                }
+            }
+            Rectangle {
+                y: parent.height - 0.5
+                width: parent.width
+                height: 0.5
+                color: Look.infoHairline
             }
         }
 
