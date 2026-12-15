@@ -12,6 +12,8 @@ Item {
     property string description
     // A value shown on the right, in secondary text, when there's no control.
     property string value
+    property string icon
+    property string iconTint: "gray"
     // Set, the row is laid from the top as System Settings lays its rows of
     // sliders and pop-ups: the label 10 down, the control's first line (this
     // tall) centred on it, and 10 under the control.
@@ -22,11 +24,18 @@ Item {
     width: parent ? parent.width : Look.boxWidth
     implicitHeight: fromTop
         ? Math.max(Look.textRow, labels.implicitHeight + 2 * Look.boxPadding, slot.y + slot.height + Look.boxPadding)
-        : Math.max(Look.textRow, labels.implicitHeight + 2 * Look.boxPadding, slot.height + 16)
+        : Math.max(icon !== "" ? Look.navRow : Look.textRow, labels.implicitHeight + 2 * Look.boxPadding, slot.height + 16)
 
+    PaneIcon {
+        visible: row.icon !== ""
+        x: Look.navIconX
+        anchors.verticalCenter: parent.verticalCenter
+        glyph: row.icon
+        tint: row.iconTint
+    }
     Column {
         id: labels
-        x: Look.boxPadding
+        x: row.icon !== "" ? Look.navLabelX : Look.boxPadding
         y: row.fromTop ? Look.boxPadding : (row.height - height) / 2
         width: slot.x - x - 12
         spacing: row.description !== "" ? 2 : 0

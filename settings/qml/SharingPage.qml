@@ -19,6 +19,8 @@ Page {
     Box {
         FormRow {
             visible: Sharing.remoteLoginAvailable
+            icon: "computer"
+            iconTint: "gray"
             label: qsTr("Remote Login")
             description: qsTr("Log in to this computer from another: ssh %1@%2.local").arg(Sharing.user).arg(Sharing.hostname)
             Switch {

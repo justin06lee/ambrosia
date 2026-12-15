@@ -65,6 +65,9 @@ Page {
                 }
             }
         }
+    }
+
+    Box {
         FormRow {
             label: qsTr("Installed")
             value: About.systemVersion ? About.systemName + " " + About.systemVersion : About.systemName
