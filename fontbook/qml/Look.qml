@@ -123,11 +123,14 @@ QtObject {
     readonly property color menuRim: dark ? "#3affffff" : "#22000000"
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
-    readonly property color previewBarFill: dark ? "#2e2d2c" : "#f7f7f7"
-    readonly property color previewGround: dark ? "#2a2726" : "#efefef"
-    readonly property color previewRule: dark ? "#424140" : "#dbdbdb"
-    readonly property color popUp: dark ? "#3d3a39" : "#ffffff"
-    readonly property color popUpOff: dark ? "#33312f" : "#f2f2f2"
+    readonly property color previewBarFill: dark ? "#2b2927" : "#ffffff"
+    readonly property color previewGround: dark ? "#242221" : "#ffffff"
+    readonly property color previewRule: dark ? "#383736" : "#e5e5e5"
+    readonly property color popUp: dark ? "#313030" : "#ececec"
+    readonly property color popUpOff: dark ? "#292828" : "#f4f4f4"
+    readonly property color cardSelectedFill: dark ? "#3b4e6a" : "#efefef"
+    readonly property color cardSelectedRim: dark ? "#4e6484" : "#dedede"
+    readonly property color sampleSelectedFill: dark ? "#313e52" : "#f4f4f4"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;
