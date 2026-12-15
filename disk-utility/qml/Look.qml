@@ -14,8 +14,8 @@ QtObject {
     readonly property bool dark: Theme.dark
 
     readonly property int windowRadius: 26
-    readonly property int width: 1099
-    readonly property int height: 518
+    readonly property int width: 1098
+    readonly property int height: 485
     readonly property int minWidth: 780
     readonly property int minHeight: 400
 
@@ -107,10 +107,10 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#282727" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#292523" : "#eeedec"
+    readonly property color toolbarFill: dark ? "#282726" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#2a2524" : "#eeedec"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color ground: dark ? "#21201f" : "#ffffff"
+    readonly property color ground: dark ? "#211f1f" : "#ffffff"
     readonly property color hairline: dark ? "#383635" : "#d8d7d6"
     readonly property color rule: dark ? "#424140" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
@@ -132,15 +132,15 @@ QtObject {
     // What a page says.
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color note: dark ? "#a5a4a4" : "#707070"
-    readonly property color faint: dark ? "#717171" : "#aaaaaa"
+    readonly property color faint: dark ? "#717171" : "#7e7e7e"
     readonly property color boxRim: dark ? "#8e8d8b" : "#9c9c9c"
-    readonly property color tableFill: dark ? "#282726" : "#ffffff"
-    readonly property color tableRim: dark ? "#6e6e6c" : "#cccccc"
+    readonly property color tableFill: dark ? "#2a2828" : "#ffffff"
+    readonly property color tableRim: dark ? "#6a6968" : "#c8c8c8"
     // The bar: a part is drawn in its color at half strength inside a line
     // of the color itself; room not in use is the table's fill.
     readonly property var partColors: dark
         ? ({ blue: "#19adf8", red: "#ff3a30", orange: "#ff9500", yellow: "#fbd300", green: "#2fd157", purple: "#c163f0", pink: "#f85396", teal: "#39cbd1", other: "#b2b2b2" })
-        : ({ blue: "#33a2f1", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#8c8c8c" })
+        : ({ blue: "#33a2f1", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#848484" })
     function partLine(name) {
         return name === "free" ? tableRim : partColors[name] ?? partColors.other;
     }
@@ -165,14 +165,14 @@ QtObject {
     readonly property color sidebarChosen: Theme.accent.bg
     readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
 
-    readonly property color sheetFill: dark ? "#343231" : "#f7f7f7"
-    readonly property color sheetRim: dark ? "#33ffffff" : "#26000000"
+    readonly property color sheetFill: dark ? "#262524" : "#ffffff"
+    readonly property color sheetRim: dark ? "#3cffffff" : "#1e000000"
     readonly property color dim: dark ? "#66000000" : "#33000000"
-    readonly property color field: dark ? "#222120" : "#ffffff"
-    readonly property color fieldRim: dark ? "#464342" : "#d6d6d6"
-    readonly property color logFill: dark ? "#222120" : "#ffffff"
+    readonly property color field: dark ? "#181717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#d8d8d8"
+    readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
-    readonly property color infoBar: dark ? "#32302e" : "#f7f7f7"
-    readonly property color infoGround: dark ? "#282726" : "#ffffff"
-    readonly property color infoBand: dark ? "#343332" : "#f5f6f6"
+    readonly property color infoBar: dark ? "#282726" : "#ffffff"
+    readonly property color infoGround: dark ? "#211f1f" : "#ffffff"
+    readonly property color infoBand: dark ? "#2a2828" : "#f7f7f7"
 }

@@ -202,7 +202,7 @@ Item {
             y: 10
             width: 1
             height: parent.height - 20
-            color: Look.tableRim
+            color: Look.rule
         }
         Repeater {
             model: [page.told?.left ?? [], page.told?.right ?? []]
@@ -248,7 +248,7 @@ Item {
                             y: parent.height - 1
                             width: parent.width - 20
                             height: 1
-                            color: Look.tableRim
+                            color: Look.rule
                         }
                     }
                 }
