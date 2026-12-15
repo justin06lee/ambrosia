@@ -1,20 +1,22 @@
 /* The glass recipe, shared by the preview and the review site.
    Materials and colors come from dist/web/tokens.css. */
 
-/* Glass: tint + backdrop blur, a lit rim on top, a hairline edge outside,
-   a specular ring lit from the top-left, and a little grain against banding. */
+/* macOS 26 Liquid Glass: translucent tint + backdrop blur, vertical top/bottom
+   specular meniscus rim, crisp hairline edge, and subtle grain against banding. */
 
 .glass {
   position: relative;
   background: var(--glass-tint);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 1px 0 var(--amb-glass-rim), 0 0 0 0.5px var(--amb-glass-edge), var(--glass-shadow, 0 0 #0000);
+  box-shadow: inset 0 0.75px 0 var(--amb-glass-rim), 0 0 0 0.5px var(--amb-glass-edge), var(--glass-shadow, 0 0 #0000);
 }
 .glass::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(135deg, var(--amb-glass-rim), transparent 35%, transparent 70%,
-    color-mix(in srgb, var(--amb-glass-rim) 45%, transparent));
+  background: linear-gradient(180deg, var(--amb-glass-rim) 0%, transparent 22%, transparent 78%,
+    color-mix(in srgb, var(--amb-glass-rim) 72%, transparent) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
