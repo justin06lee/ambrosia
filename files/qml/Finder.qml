@@ -174,10 +174,10 @@ QtObject {
     readonly property int contextTagGap: 9
     readonly property int contextTagRow: 46
 
-    // Quick Look's panel and the Info window
+    // Quick Look's panel and the Info window (macOS 26 Get Info measured 265 pt wide)
     readonly property int lookRadius: 16
     readonly property int infoRadius: 16
-    readonly property int infoWidth: 400
+    readonly property int infoWidth: 268
 
     // The progress window: a row for each copy or move under way.
     readonly property int progressWidth: 420
@@ -231,14 +231,15 @@ QtObject {
     readonly property color previewPaneFootFill: dark ? "#282726" : "#f9f9f9"
     readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
     readonly property color previewPaneRule: dark ? "#3a3735" : "#dcdbd9"
-    readonly property color lookFill: dark ? "#060606" : "#dadada"
-    readonly property color lookRim: dark ? "#303030" : "#f2f2f2"
+    readonly property color lookFill: dark ? "#171616" : "#d8d8da"
+    readonly property color lookRim: dark ? "#383736" : "#ededef"
     readonly property color lookControl: dark ? "#8c8c8c" : "#646464"
-    readonly property color lookButton: dark ? "#272727" : "#c9c9c9"
-    readonly property color lookButtonText: dark ? "#ececec" : "#434343"
+    readonly property color lookButton: dark ? "#313030" : "#c6c6c8"
+    readonly property color lookButtonText: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color lookPage: dark ? "#212121" : "#ffffff"
-    readonly property color infoRule: dark ? "#444641" : "#e9e9e9"
-    readonly property color infoPage: dark ? "#212121" : "#ffffff"
+    readonly property color infoTitleBar: dark ? "#2c2a28" : "#ffffff"
+    readonly property color infoRule: dark ? "#3a3836" : "#e5e5e5"
+    readonly property color infoPage: dark ? "#242221" : "#ffffff"
     readonly property color progressTrack: dark ? "#4f4f47" : "#e7e7e7"
     readonly property color progressStopFill: dark ? "#959591" : "#b2b2b2"
     readonly property color searchFill: dark ? "#141414" : "#ffffff"

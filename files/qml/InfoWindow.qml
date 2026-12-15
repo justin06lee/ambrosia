@@ -110,14 +110,20 @@ Window {
         id: frame
         anchors.fill: parent
         radius: Finder.infoRadius
-        color: Finder.content
+        color: Finder.infoPage
         border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
+        border.color: Theme.dark ? "#38ffffff" : "#26000000"
 
-        // The title bar: the lights, the item's icon and the window's name.
-        Item {
-            width: parent.width
-            height: win.titleBar
+        // The title bar: elevated macOS 26 Dark bar (#2c2a28) / white Light bar,
+        // traffic lights, item icon, and bold title.
+        Rectangle {
+            width: parent.width - 1
+            x: 0.5
+            y: 0.5
+            height: win.titleBar - 0.5
+            topLeftRadius: Finder.infoRadius - 0.5
+            topRightRadius: Finder.infoRadius - 0.5
+            color: Finder.infoTitleBar
             DragHandler {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
@@ -129,6 +135,7 @@ Window {
             }
             Row {
                 x: 84
+                width: parent.width - x - 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 FileIcon {
@@ -139,6 +146,8 @@ Window {
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 20
+                    elide: Text.ElideMiddle
                     font.pixelSize: 13
                     font.weight: 700
                     text: win.title
@@ -146,10 +155,10 @@ Window {
                 }
             }
             Rectangle {
-                y: parent.height - 1
+                y: parent.height - 0.5
                 width: parent.width
-                height: 1
-                color: Theme.dark ? "transparent" : Finder.infoRule
+                height: 0.5
+                color: Finder.infoRule
             }
         }
 
@@ -231,6 +240,7 @@ Window {
 
                 InfoSection {
                     title: "More Info:"
+                    open: false
                     width: parent.width
                     Label {
                         x: 12
