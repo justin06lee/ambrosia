@@ -118,21 +118,46 @@ void Button::paint(QPainter *painter, const QRectF &)
     const bool hovered = isEnabled() && deco->lightsHovered();
     const bool lit = isEnabled() && (deco->window()->isActive() || deco->lightsHovered());
 
-    unsigned color = t.inactive;
-    if (lit)
-        color = type() == DecorationButtonType::Close ? t.close : type() == DecorationButtonType::Minimize ? t.minimize : t.zoom;
+    const bool dark = deco->isDark();
+    QColor fill = dark ? QColor(75, 74, 74) : QColor(235, 235, 239);
+    if (lit) {
+        const unsigned c = type() == DecorationButtonType::Close ? t.close : type() == DecorationButtonType::Minimize ? t.minimize : t.zoom;
+        fill = QColor::fromRgba(c);
+    }
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
     painter->setPen(Qt::NoPen);
-    painter->setBrush(QColor::fromRgba(color));
+    painter->setBrush(fill);
     painter->drawEllipse(r);
-    // Half a pixel just inside the edge: subtle deeper side rim while lit,
-    // black on an inactive light.
+
+    // Subtle lower-half caustic dome glow on lit Liquid Glass jewel orbs.
+    if (lit) {
+        QRadialGradient caustic(r.center() + QPointF(0, r.height() * 0.20), r.width() * 0.50);
+        caustic.setColorAt(0.0, QColor(255, 255, 255, dark ? 52 : 84));
+        caustic.setColorAt(1.0, QColor(255, 255, 255, 0));
+        painter->setBrush(caustic);
+        painter->drawEllipse(r.adjusted(0.6, 0.6, -0.6, -0.6));
+    }
+
+    // Side & outer rim: deeper jewel rim when lit, subtle hairline when inactive.
     const unsigned rim = type() == DecorationButtonType::Close ? t.closeRim : type() == DecorationButtonType::Minimize ? t.minimizeRim : t.zoomRim;
     painter->setBrush(Qt::NoBrush);
-    painter->setPen(QPen(lit ? QColor::fromRgba(rim) : QColor(0, 0, 0, deco->isDark() ? 64 : 31), 0.5));
-    painter->drawEllipse(r.adjusted(0.25, 0.25, -0.25, -0.25));
+    painter->setPen(QPen(lit ? QColor::fromRgba(rim) : QColor(0, 0, 0, dark ? 72 : 36), 0.75));
+    painter->drawEllipse(r.adjusted(0.375, 0.375, -0.375, -0.375));
+
+    // Crisp Liquid Glass top & bottom specular meniscus arc (lit orbs + Dark inactive lights).
+    if (lit || dark) {
+        QLinearGradient meniscus(r.topLeft(), r.bottomLeft());
+        const int topA = lit ? (dark ? 155 : 175) : 112;
+        const int botA = lit ? (dark ? 95 : 110) : 52;
+        meniscus.setColorAt(0.0, QColor(255, 255, 255, topA));
+        meniscus.setColorAt(0.28, QColor(255, 255, 255, 0));
+        meniscus.setColorAt(0.72, QColor(255, 255, 255, 0));
+        meniscus.setColorAt(1.0, QColor(255, 255, 255, botA));
+        painter->setPen(QPen(QBrush(meniscus), 0.9));
+        painter->drawEllipse(r.adjusted(0.7, 0.7, -0.7, -0.7));
+    }
 
     if (lit && isPressed()) {
         painter->setPen(Qt::NoPen);
