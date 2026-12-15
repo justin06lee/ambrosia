@@ -34,11 +34,11 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Print panel's colors (the Mac's with the warmth of what showed
     // through taken out; the light ones are ours).
-    readonly property color ground: dark ? "#2b2a28" : "#f6f6f6"
-    readonly property color rule: dark ? "#484744" : "#e2e2e2"
-    readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3e3b3a" : "#d6d6d6"
-    readonly property color push: dark ? "#3e3d3a" : "#ffffff"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color rule: dark ? "#3a3938" : "#e5e5e5"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
+    readonly property color push: dark ? "#313030" : "#ececec"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#a7a5a4" : "#757575"
 
