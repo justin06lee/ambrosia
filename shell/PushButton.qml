@@ -18,20 +18,18 @@ Item {
         radius: height / 2
         color: button.primary
             ? (area.pressed ? Theme.accent.pressed : Theme.accent.bg)
-            : (area.pressed ? Theme.color.fill.primary : (Theme.dark ? "#28ffffff" : "#12000000"))
-        border.width: button.primary ? 0 : 0.5
-        border.color: Theme.dark ? "#22ffffff" : "#14000000"
+            : (area.pressed ? (Theme.dark ? "#545353" : "#cccccc") : (Theme.dark ? "#464545" : "#d9d9d9"))
+        border.width: 0
 
-        // Vertical top/bottom Liquid Glass specular meniscus sheen (matched to macOS 26 NSButton).
+        // Subtle satin top sheen matching macOS 26 NSButton capsules.
         Rectangle {
             anchors.fill: parent
             anchors.margins: 0.5
             radius: height / 2
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, button.primary ? 0.26 : (Theme.dark ? 0.16 : 0.45)) }
-                GradientStop { position: 0.28; color: Qt.rgba(1, 1, 1, 0.0) }
-                GradientStop { position: 0.78; color: Qt.rgba(1, 1, 1, 0.0) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, button.primary ? 0.14 : (Theme.dark ? 0.08 : 0.0)) }
+                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, button.primary ? 0.10 : (Theme.dark ? 0.05 : 0.14)) }
+                GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.0) }
+                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }
             }
         }
     }

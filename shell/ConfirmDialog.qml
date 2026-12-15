@@ -84,15 +84,15 @@ Item {
     transform: Translate { id: nudge }
 
     width: 260
-    height: content.implicitHeight + 2 * Theme.space.s5
+    height: content.y + content.implicitHeight + 16
 
     Glass {
         anchors.fill: parent
         material: "clear"
         radius: 26
-        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.68) : Qt.rgba(1, 1, 1, 0.74)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
+        tint: Theme.dark ? Qt.rgba(0.208, 0.200, 0.200, 0.90) : Qt.rgba(0.929, 0.929, 0.929, 0.92)
+        rimColor: Theme.dark ? "#545252" : "#ffffff"
+        edgeColor: Theme.dark ? "#545252" : "#22000000"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -101,94 +101,110 @@ Item {
         anchors.fill: parent
     }
 
+    // macOS 26 NSAlert layout: left-aligned icon, bold 13pt title, 13pt primary body,
+    // left-aligned wrapping suppression checkbox, full-capsule 110x28 buttons.
     Column {
         id: content
-        x: Theme.space.s5
-        y: Theme.space.s5
-        width: parent.width - 2 * Theme.space.s5
-        spacing: Theme.space.s3
+        x: 21
+        y: 20
+        width: 218
+        spacing: 0
 
         Icon {
-            anchors.horizontalCenter: parent.horizontalCenter
             name: dialog.confirmation?.glyph ?? "bowl"
-            size: 48
-        }
-
-        Label {
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            text: dialog.confirmation?.title ?? ""
-            style: Theme.text.headline
-        }
-
-        Label {
-            width: parent.width
-            visible: text !== ""
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
-            style: Theme.text.callout
+            size: 64
             color: Theme.color.label.secondary
         }
+
+        Item { width: 1; height: 18 }
+
+        Label {
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: dialog.confirmation?.title ?? ""
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 16
+            color: Theme.color.label.primary
+        }
+
+        Item { visible: bodyText.visible; width: 1; height: 10 }
+
+        Label {
+            id: bodyText
+            width: parent.width
+            visible: text !== ""
+            wrapMode: Text.Wrap
+            text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
+            font.pixelSize: 13
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 16
+            color: Theme.color.label.primary
+        }
+
+        Item { visible: !!dialog.confirmation?.check; width: 1; height: 14 }
 
         Item {
             visible: !!dialog.confirmation?.check
             width: parent.width
-            height: 18
+            height: Math.max(16, checkLabel.implicitHeight)
 
-            Row {
-                id: checkRow
-                anchors.centerIn: parent
-                spacing: 6
+            Rectangle {
+                y: 1
+                width: 16
+                height: 16
+                radius: 4.5
+                color: dialog.checkOn ? Theme.accent.bg : (Theme.dark ? "#464545" : "#dbdbdb")
 
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
+                Shape {
+                    anchors.centerIn: parent
                     width: 16
                     height: 16
-                    radius: 4
-                    color: dialog.checkOn ? Theme.accent.bg : (Theme.dark ? "#373635" : "#e6e6e6")
-
-                    Shape {
-                        anchors.centerIn: parent
-                        width: 16
-                        height: 16
-                        visible: dialog.checkOn
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeColor: Theme.accent.fg
-                            strokeWidth: 1.9
-                            fillColor: "transparent"
-                            capStyle: ShapePath.RoundCap
-                            joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M4.2 8.4l2.6 2.7 5-6.2" }
-                        }
+                    visible: dialog.checkOn
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeColor: Theme.accent.fg
+                        strokeWidth: 1.9
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.RoundJoin
+                        PathSvg { path: "M4.2 8.4l2.6 2.7 5-6.2" }
                     }
                 }
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: dialog.confirmation?.check?.text ?? ""
-                    style: Theme.text.callout
-                }
+            }
+            Label {
+                id: checkLabel
+                x: 24
+                width: parent.width - 24
+                wrapMode: Text.Wrap
+                text: dialog.confirmation?.check?.text ?? ""
+                font.pixelSize: 13
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 16
+                color: Theme.color.label.primary
             }
             MouseArea {
-                anchors.fill: checkRow
+                anchors.fill: parent
                 onClicked: dialog.confirmation.check.of[dialog.confirmation.check.property] = !dialog.checkOn
             }
         }
 
+        Item { visible: dialog.confirmation?.password === true; width: 1; height: 14 }
+
         Rectangle {
             visible: dialog.confirmation?.password === true
-            width: parent.width
-            height: 28
-            radius: 14
+            x: -5
+            width: 228
+            height: 26
+            radius: 6
             color: Theme.dark ? "#171717" : "#ffffff"
             border.width: password.activeFocus ? 2.5 : 0.75
             border.color: password.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#383736" : "#d8d8d8")
 
             TextInput {
                 id: password
-                anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: dialog.confirmation?.shown ? TextInput.Normal : TextInput.Password
                 enabled: !dialog.waiting
@@ -202,19 +218,21 @@ Item {
             }
         }
 
+        Item { width: 1; height: 18 }
+
         Row {
-            width: parent.width
-            spacing: Theme.space.s2
-            topPadding: Theme.space.s1
+            x: -5
+            width: 228
+            spacing: 8
 
             PushButton {
                 visible: !dialog.confirmation?.alone
-                width: (parent.width - parent.spacing) / 2
+                width: 110
                 text: "Cancel"
                 onClicked: Popups.close()
             }
             PushButton {
-                width: dialog.confirmation?.alone ? parent.width : (parent.width - parent.spacing) / 2
+                width: dialog.confirmation?.alone ? 228 : 110
                 text: dialog.confirmation?.accept ?? "OK"
                 primary: true
                 opacity: dialog.waiting ? 0.5 : 1
