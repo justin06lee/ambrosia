@@ -81,7 +81,7 @@ export const size = {
   controlCenter: { unit: 64, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
   /** What the volume and brightness keys show: a 306x66 clear Liquid Glass
    *  capsule with 16 segmented ticks, matched to live macOS 27.2.1. */
-  hud: { width: 306, height: 66, padding: 18, glyph: 22, gap: 22 },
+  hud: { width: 302, height: 62, padding: 20, glyph: 24, gap: 14 },
   /** A screenshot just taken, floating in the screen's bottom right corner:
    *  the box the picture is fitted in, how far from the screen's edges, its
    *  white edge and its corners. By eye, not measured yet. */
