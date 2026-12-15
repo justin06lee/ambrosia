@@ -41,9 +41,9 @@ Item {
     // scrim so they stay legible on any photo in Light or Dark mode.
     readonly property real u: Math.max(1, height / 900)
     readonly property color ink: Qt.rgba(1, 1, 1, 0.96)
-    readonly property color faint: Qt.rgba(1, 1, 1, 0.72)
-    readonly property color glass: Qt.rgba(1, 1, 1, 0.20)
-    readonly property color rim: Qt.rgba(1, 1, 1, 0.42)
+    readonly property color faint: Qt.rgba(1, 1, 1, 0.78)
+    readonly property color glass: Qt.rgba(1, 1, 1, root.night ? 0.19 : 0.24)
+    readonly property color rim: Qt.rgba(1, 1, 1, root.night ? 0.42 : 0.56)
 
     // Who is logging in, and into what: the last of each to start with.
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -154,10 +154,19 @@ Item {
             anchors.topMargin: 6 * root.u
             anchors.horizontalCenter: parent.horizontalCenter
             text: button.name
-            color: root.faint
+            color: Qt.rgba(1, 1, 1, 0.88)
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.caption.size * root.u
-            font.weight: Theme.text.caption.weight
+            font.weight: Font.Medium
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: 0.40
+                shadowBlur: 0.45
+                shadowVerticalOffset: 1
+                blurMax: 10
+            }
         }
         MouseArea {
             id: area
@@ -204,13 +213,13 @@ Item {
         // The date over the luminous frosted glass time.
         Column {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.height * 0.085
-            spacing: -6 * root.u
+            y: root.height * 0.082
+            spacing: -2 * root.u
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "black"
-                shadowOpacity: 0.24
+                shadowOpacity: root.night ? 0.26 : 0.22
                 shadowBlur: 0.6
                 shadowVerticalOffset: 3
                 blurMax: 24
@@ -219,24 +228,29 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root.now, "dddd, MMMM d")
-                color: Qt.rgba(1, 1, 1, 0.90)
+                color: Qt.rgba(1, 1, 1, 0.92)
                 font.family: Theme.uiFont
-                font.pixelSize: 22 * root.u
+                font.pixelSize: 21 * root.u
                 font.weight: Font.DemiBold
+                font.letterSpacing: -0.2 * root.u
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                // The locale's own clock, 12 or 24 hours, without its AM or PM.
+                // macOS 26 Lock Screen time: 12h/24h without AM/PM or leading zero on 12h.
                 text: {
                     const locale = Qt.locale();
-                    return root.now.toLocaleTimeString(locale, Locale.ShortFormat)
+                    let s = root.now.toLocaleTimeString(locale, Locale.ShortFormat)
                         .replace(locale.amText, "").replace(locale.pmText, "").trim();
+                    if (s.startsWith("0") && s.length >= 4 && s.charAt(1) !== ":" && s.charAt(1) !== "0") {
+                        s = s.slice(1);
+                    }
+                    return s;
                 }
-                color: Qt.rgba(1, 1, 1, 0.84)
+                color: Qt.rgba(1, 1, 1, 0.86)
                 font.family: Theme.uiFont
-                font.pixelSize: 116 * root.u
+                font.pixelSize: 112 * root.u
                 font.weight: Font.Bold
-                font.letterSpacing: -3.5 * root.u
+                font.letterSpacing: -3.2 * root.u
                 font.features: { "tnum": 1 }
             }
         }
@@ -267,12 +281,12 @@ Item {
                         readonly property string shown: realName || name
                         // SDDM's stand-in for an account without a picture.
                         readonly property bool faceless: icon === "" || icon.endsWith("/faces/.face.icon")
-                        readonly property real side: (chosen ? 64 : 44) * root.u
+                        readonly property real side: (chosen ? 52 : 38) * root.u
                         onChosenChanged: if (chosen) root.userName = name
                         Component.onCompleted: if (chosen) root.userName = name
 
                         width: Math.max(side, label.implicitWidth)
-                        height: 64 * root.u + Theme.space.s2 * root.u + label.height
+                        height: 52 * root.u + Theme.space.s2 * root.u + label.height
                         opacity: chosen ? 1 : 0.7
 
                         Rectangle {
@@ -284,9 +298,31 @@ Item {
                             height: person.side
                             radius: width / 2
                             color: root.glass
-                            border.width: 1
+                            border.width: 0.75
                             border.color: root.rim
                             Behavior on width { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.OutCubic } }
+
+                            // Liquid Glass top/bottom specular meniscus sheen.
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 0.75
+                                radius: width / 2
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.28) }
+                                    GradientStop { position: 0.30; color: Qt.rgba(1, 1, 1, 0.0) }
+                                    GradientStop { position: 0.76; color: Qt.rgba(1, 1, 1, 0.0) }
+                                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.16) }
+                                }
+                            }
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                shadowEnabled: true
+                                shadowColor: "black"
+                                shadowOpacity: 0.24
+                                shadowBlur: 0.55
+                                shadowVerticalOffset: 2
+                                blurMax: 16
+                            }
 
                             Text {
                                 anchors.centerIn: parent
@@ -328,8 +364,17 @@ Item {
                             text: person.shown
                             color: root.ink
                             font.family: Theme.uiFont
-                            font.pixelSize: Theme.text.title3.size * root.u
-                            font.weight: person.chosen ? Theme.text.title3.weight : Font.Normal
+                            font.pixelSize: 15 * root.u
+                            font.weight: person.chosen ? Font.DemiBold : Font.Normal
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                shadowEnabled: true
+                                shadowColor: "black"
+                                shadowOpacity: 0.38
+                                shadowBlur: 0.45
+                                shadowVerticalOffset: 1
+                                blurMax: 10
+                            }
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -342,8 +387,8 @@ Item {
             Rectangle {
                 id: field
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 208 * root.u
-                height: 32 * root.u
+                width: 184 * root.u
+                height: 30 * root.u
                 radius: height / 2
                 color: root.glass
                 border.width: 0.75
@@ -385,8 +430,8 @@ Item {
                 TextInput {
                     id: password
                     anchors.fill: parent
-                    anchors.leftMargin: Theme.space.s3 * root.u
-                    anchors.rightMargin: ((go.visible ? 28 : 10) + (caps.visible ? 22 : 0)) * root.u
+                    anchors.leftMargin: 14 * root.u
+                    anchors.rightMargin: ((go.visible ? 28 : 14) + (caps.visible ? 22 : 0)) * root.u
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     focus: true
@@ -461,7 +506,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.height * 0.05
-            spacing: Theme.space.s4 * root.u
+            spacing: 28 * root.u
             // Kept for its room when locked, so the account stays where it
             // is at login.
             visible: !root.lockScreen
@@ -474,7 +519,7 @@ Item {
             }
             PowerButton {
                 name: "Restart"
-                path: "M6 6.5v5h5M6.6 11A7 7 0 1 1 5 13.5"
+                path: "M17.8 12.2A5.8 5.8 0 1 1 16.1 8.1M16.6 4.6v3.8h-3.8"
                 enabled: sddm.canReboot
                 onPressed: sddm.reboot()
             }
