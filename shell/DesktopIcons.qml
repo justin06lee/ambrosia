@@ -457,10 +457,10 @@ Item {
                 anchors.centerIn: frame
                 width: thing.icon + 2 * Theme.space.s1
                 height: width
-                radius: 8
-                color: Qt.rgba(0, 0, 0, 0.24)
-                border.width: 1.5
-                border.color: Qt.rgba(1, 1, 1, 0.28)
+                radius: 10
+                color: Qt.rgba(0, 0, 0, 0.28)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.34)
                 visible: thing.picked
             }
 
@@ -506,9 +506,9 @@ Item {
             // on the accent pill when chosen.
             Rectangle {
                 anchors.centerIn: name
-                width: Math.min(name.width, name.contentWidth) + 2 * Theme.space.s1 + 2
-                height: name.contentHeight + 2
-                radius: 4
+                width: Math.min(name.width, name.contentWidth) + 2 * Theme.space.s1 + 4
+                height: name.contentHeight + 3
+                radius: 5
                 color: Theme.accent.bg
                 visible: thing.picked && !thing.editing
             }
@@ -527,15 +527,16 @@ Item {
                 lineHeightMode: Text.FixedHeight
                 text: desk.middleLabel(thing.modelData.name, width)
                 style: Theme.text.callout
-                font.weight: 500
+                font.weight: Font.DemiBold
                 color: thing.picked ? Theme.accent.fg : "white"
                 layer.enabled: !thing.picked
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: Theme.color.shadow.panel.color
-                    shadowOpacity: 0.85
-                    shadowBlur: 0.35
+                    shadowColor: "black"
+                    shadowOpacity: 0.72
+                    shadowBlur: 0.45
                     shadowVerticalOffset: 1
+                    blurMax: 12
                 }
             }
 
@@ -546,10 +547,10 @@ Item {
                 y: frame.y + frame.height + Theme.space.s1_5 - 2
                 width: parent.width - 4
                 height: Theme.text.callout.line + 6
-                radius: 4
-                color: Theme.dark ? "#1e1e1e" : "#ffffff"
+                radius: 5
+                color: Theme.dark ? "#171717" : "#ffffff"
                 border.width: 2
-                border.color: Theme.accent.bg
+                border.color: Theme.accent.highlight
 
                 TextInput {
                     id: renameInput
@@ -654,12 +655,13 @@ Item {
         }
     }
 
-    // The rectangle a drag over the picture draws.
+    // The rectangle a drag over the picture draws (macOS Finder translucent marquee).
     Rectangle {
         id: band
         visible: ground.banding && (width > 2 || height > 2)
-        color: Qt.alpha(Theme.color.shadow.panel.color, 0.2)
-        border.color: Qt.alpha("white", 0.6)
+        radius: 2
+        color: Qt.rgba(1, 1, 1, 0.14)
+        border.color: Qt.rgba(1, 1, 1, 0.55)
         border.width: 1
     }
 }
