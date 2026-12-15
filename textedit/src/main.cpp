@@ -43,7 +43,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as the active one (for grabs)."));
     const QCommandLineOption plain(QStringLiteral("plain"), QStringLiteral("A new document is plain text."));
     const QCommandLineOption find(QStringLiteral("find"), QStringLiteral("Open with the Find bar looking for this (for grabs)."), QStringLiteral("text"));
-    parser.addOptions({appearance, grab, active, plain, find});
+    const QCommandLineOption settings(QStringLiteral("settings"), QStringLiteral("Open Settings on tab new or opensave (for grabs)."), QStringLiteral("tab"));
+    parser.addOptions({appearance, grab, active, plain, find, settings});
     parser.process(app);
 
     App::Options options;
@@ -53,6 +54,7 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     options.plain = parser.isSet(plain);
     options.find = parser.value(find);
+    options.settings = parser.value(settings);
 
     // One TextEdit, as on a Mac: a second launch hands its files (and its
     // activation token) to the first and leaves.

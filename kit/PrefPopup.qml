@@ -21,7 +21,7 @@ Rectangle {
     property bool small: false
     signal chosen(var value)
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property int currentIndex: items.findIndex(item => item.value === current)
     readonly property string text: items[currentIndex]?.text ?? ""
@@ -29,7 +29,7 @@ Rectangle {
     implicitWidth: label.implicitWidth + 48
     height: small ? 20 : 24
     radius: small ? 5 : 6
-    color: dark ? Qt.rgba(1, 1, 1, 0.075) : Qt.rgba(0, 0, 0, 0.075)
+    color: dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.075)
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: text

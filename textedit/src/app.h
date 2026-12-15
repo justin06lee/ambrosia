@@ -33,6 +33,8 @@ class App : public QObject
     Q_PROPERTY(bool plain READ plain CONSTANT)
     // For grabs: open with the Find bar showing this.
     Q_PROPERTY(QString find READ find CONSTANT)
+    // For grabs: open the Settings window on "new" or "opensave".
+    Q_PROPERTY(QString settings READ settings CONSTANT)
     // The font families installed, for the format bar.
     Q_PROPERTY(QStringList families READ families CONSTANT)
     // File ▸ Open Recent: the documents last opened or saved, newest
@@ -46,6 +48,7 @@ public:
         QString appearance; // "light" or "dark" forces it
         QString grab;       // save the first window to this PNG once shown, then quit
         QString find;
+        QString settings;
         bool active = false;
         bool plain = false;
     };
@@ -59,6 +62,7 @@ public:
     bool plain() const { return m_options.plain; }
     QStringList files() const { return m_options.files; }
     QString find() const { return m_options.find; }
+    QString settings() const { return m_options.settings; }
     QStringList families() const;
     QVariantList recents() const;
     Q_INVOKABLE void noteRecent(const QUrl &file);

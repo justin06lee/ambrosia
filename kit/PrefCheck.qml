@@ -23,9 +23,9 @@ Item {
     property real room: 0
     signal toggled()
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property bool front: Window.active
+    property bool front: Window.active
 
     implicitWidth: box + (text === "" ? 0 : label.x - box + label.implicitWidth)
     implicitHeight: box

@@ -21,15 +21,21 @@ import TextEditor
 Window {
     id: settings
 
+    readonly property Appearance appearance: Appearance {}
     readonly property real bar: Theme.size.titlebar.height
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    readonly property bool dark: App.dark
+    readonly property bool looksActive: active || App.active
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
-    // The Mac's box is its bar's color on a ground a little darker.
-    readonly property color ground: dark ? Qt.darker(colors.bg.window, 1.2) : colors.bg.window
-    readonly property color boxFill: dark ? colors.bg.window : Qt.rgba(0, 0, 0, 0.03)
-    readonly property color boxEdge: dark ? Qt.rgba(1, 1, 1, 0.065) : Qt.rgba(0, 0, 0, 0.08)
-    readonly property color face: dark ? Qt.rgba(1, 1, 1, 0.093) : Qt.rgba(0, 0, 0, 0.06)
+    // Sampled directly from macOS 26 TextEdit Settings (Dark & Light).
+    readonly property color ground: dark ? "#222120" : "#ffffff"
+    readonly property color boxFill: dark ? "#292827" : "#f7f7f7"
+    readonly property color boxEdge: dark ? "#434241" : "#e5e5e5"
+    readonly property color face: dark ? "#393837" : "#e4e4e4"
+    readonly property color restoreFace: dark ? "#323130" : "#ececec"
+    readonly property color fieldFill: dark ? "#191818" : "#ffffff"
+    readonly property color fieldEdge: dark ? "#3c3b3a" : "#dedede"
+    readonly property color focusRing: dark ? "#336895" : "#8caaf1"
     property int tab: 0
 
     title: "Settings"
@@ -62,6 +68,8 @@ Window {
         y: mid - settings.bar - 7
         box: 14
         size: 11
+        dark: settings.dark
+        front: settings.looksActive
         // (Its words end inside the box: any too long stand a little closer.)
         room: 409 - x - 14 - 4
     }
@@ -84,7 +92,7 @@ Window {
             width: 14
             height: 14
             radius: 7
-            color: radio.chosen && settings.active ? Theme.accent.bg
+            color: radio.chosen && settings.looksActive ? Theme.accent.bg
                  : radio.chosen ? (settings.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16))
                  : settings.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.07)
             Rectangle {
@@ -93,7 +101,7 @@ Window {
                 width: 6
                 height: 6
                 radius: 3
-                color: settings.active ? Theme.accent.fg : settings.dark ? "#e1e1e1" : "#ffffff"
+                color: settings.looksActive ? Theme.accent.fg : settings.dark ? "#e1e1e1" : "#ffffff"
             }
         }
         Text {
@@ -122,9 +130,18 @@ Window {
         width: 47
         height: 22
         radius: 5
-        color: settings.dark ? "#1a1919" : "#ffffff"
-        border.width: input.activeFocus ? 2 : settings.dark ? 0 : 0.5
-        border.color: input.activeFocus ? Theme.accent.bg : Qt.rgba(0, 0, 0, 0.15)
+        color: settings.fieldFill
+        border.width: 1
+        border.color: settings.fieldEdge
+        Rectangle {
+            visible: input.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: 7.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: settings.focusRing
+        }
         TextInput {
             id: input
             anchors.fill: parent
@@ -133,8 +150,8 @@ Window {
             verticalAlignment: TextInput.AlignVCenter
             text: field.value
             color: settings.ink
-            selectionColor: Theme.accent.bg
-            selectedTextColor: Theme.accent.fg
+            selectionColor: settings.dark ? "#3b587d" : "#add1fb"
+            selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.NativeRendering
@@ -163,9 +180,18 @@ Window {
         width: 274.5
         height: 22
         radius: 5
-        color: settings.dark ? "#1a1919" : "#ffffff"
-        border.width: typed.activeFocus ? 2 : settings.dark ? 0 : 0.5
-        border.color: typed.activeFocus ? Theme.accent.bg : Qt.rgba(0, 0, 0, 0.15)
+        color: settings.fieldFill
+        border.width: 1
+        border.color: settings.fieldEdge
+        Rectangle {
+            visible: typed.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: 7.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: settings.focusRing
+        }
         TextInput {
             id: typed
             anchors.fill: parent
@@ -175,8 +201,8 @@ Window {
             clip: true
             text: words.value
             color: settings.ink
-            selectionColor: Theme.accent.bg
-            selectedTextColor: Theme.accent.fg
+            selectionColor: settings.dark ? "#3b587d" : "#add1fb"
+            selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.NativeRendering
@@ -199,7 +225,10 @@ Window {
         width: Math.ceil(pushLabel.implicitWidth) + (big ? 24 : 20)
         height: big ? 24 : 19
         radius: 6
-        color: pushTap.pressed ? Qt.tint(settings.face, settings.dark ? "#18ffffff" : "#18000000") : settings.face
+        readonly property color baseColor: big ? settings.restoreFace : settings.face
+        color: pushTap.pressed ? Qt.tint(baseColor, settings.dark ? "#18ffffff" : "#18000000") : baseColor
+        border.width: big ? 0.5 : 0
+        border.color: settings.dark ? "#18ffffff" : "#12000000"
         Accessible.role: Accessible.Button
         Accessible.name: text
         Text {
@@ -235,20 +264,23 @@ Window {
         width: 240
         height: 24
         radius: 7
-        color: settings.dark ? Qt.tint(settings.boxFill, "#0affffff") : Qt.tint(settings.ground, "#0f000000")
+        color: settings.dark ? "#333231" : "#ececec"
         border.width: 0.5
-        border.color: settings.boxEdge
+        border.color: settings.dark ? "#464544" : "#dfdfdf"
         Repeater {
             model: tabs.names
             Rectangle {
                 required property string modelData
                 required property int index
+                readonly property bool on: settings.tab === index
                 x: index * tabs.width / 2 + 1
                 y: 1
                 width: tabs.width / 2 - 2
                 height: tabs.height - 2
                 radius: 6
-                color: settings.tab !== index ? "transparent" : settings.dark ? Qt.rgba(1, 1, 1, 0.13) : "#ffffff"
+                color: !on ? "transparent" : settings.dark ? "#4f4e4c" : "#ffffff"
+                border.width: on ? 0.5 : 0
+                border.color: settings.dark ? "#6a6967" : "#d4d4d4"
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
