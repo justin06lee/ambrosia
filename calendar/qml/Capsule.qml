@@ -51,12 +51,12 @@ Item {
             fillGradient: LinearGradient {
                 x1: 0
                 y1: 0
-                x2: capsule.width
+                x2: 0
                 y2: capsule.height
-                GradientStop { position: 0.0; color: Look.capsuleRim }
-                GradientStop { position: 0.42; color: Look.capsule }
-                GradientStop { position: 0.58; color: Look.capsule }
-                GradientStop { position: 1.0; color: Look.capsuleRim }
+                GradientStop { position: 0.0; color: "#605f5e" }
+                GradientStop { position: 0.36; color: Look.capsule }
+                GradientStop { position: 0.64; color: Look.capsule }
+                GradientStop { position: 1.0; color: "#747372" }
             }
             PathSvg { path: capsule.pillPath }
         }
