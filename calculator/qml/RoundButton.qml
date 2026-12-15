@@ -15,10 +15,11 @@ Item {
     property bool onSidebar: false
     signal clicked()
 
-    readonly property color ink: lit ? "#e8e8e8" : "#807e7d"
-    readonly property color baseFill: onSidebar ? (lit ? "#242220" : "#222120") : (lit ? "#1c1c1c" : "#20201f")
-    readonly property color fillColor: area.pressed ? Qt.lighter(baseFill, 1.55) : baseFill
-    readonly property color rimPeak: lit ? "#3a3a36" : "#2c2c2a"
+    readonly property color ink: lit ? "#ffffff" : "#8a8887"
+    readonly property color baseFill: onSidebar ? (lit ? "#3c3a37" : "#343230") : (lit ? "#413f3c" : "#343230")
+    readonly property color fillColor: area.pressed ? Qt.lighter(baseFill, 1.35) : baseFill
+    readonly property color rimTop: lit ? "#6f6b69" : "#52504d"
+    readonly property color rimBottom: lit ? "#6e6b68" : "#52504d"
     readonly property real cornerRadius: Math.min(width, height) / 2
 
     width: 36
@@ -42,7 +43,7 @@ Item {
         color: "#22000000"
     }
 
-    // 45-degree diagonal Liquid Glass specular rim.
+    // Vertical Liquid Glass specular meniscus rim (peaks at top 270° & bottom 90°).
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
@@ -51,12 +52,12 @@ Item {
             fillGradient: LinearGradient {
                 x1: 0
                 y1: 0
-                x2: button.width
+                x2: 0
                 y2: button.height
-                GradientStop { position: 0.0; color: button.rimPeak }
-                GradientStop { position: 0.42; color: button.fillColor }
-                GradientStop { position: 0.58; color: button.fillColor }
-                GradientStop { position: 1.0; color: button.rimPeak }
+                GradientStop { position: 0.0; color: button.rimTop }
+                GradientStop { position: 0.36; color: button.fillColor }
+                GradientStop { position: 0.64; color: button.fillColor }
+                GradientStop { position: 1.0; color: button.rimBottom }
             }
             PathSvg { path: button.pillPath }
         }
