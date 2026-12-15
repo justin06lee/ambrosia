@@ -212,7 +212,7 @@ QtObject {
     // Window colors, light and dark (neutral dark measured live at 2x Retina on
     // macOS 27.2.1 Finder: content rgb(33,32,32), sidebar rgb(41,37,36),
     // divider rgb(67,63,62), capsule rgb(60,59,59), selected segment rgb(76,75,75)).
-    readonly property color content: dark ? "#212020" : "#ffffff"
+    readonly property color content: dark ? "#222120" : "#ffffff"
     readonly property color sidebar: dark ? "#292524" : "#ececed"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
@@ -220,15 +220,17 @@ QtObject {
     readonly property color sidebarRim: dark ? "#1affffff" : "#ffffff"
     readonly property color stripe: dark ? "#2b2a2a" : "#f2f3f3"
     readonly property color separator: dark ? "#434243" : "#d3d5d5"
-    readonly property color capsule: dark ? "#20ffffff" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#38ffffff" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#34ffffff" : "#e0e0e2"
+    readonly property color capsule: dark ? "#4a4747" : "#fbfbfb"
+    readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
+    readonly property color segmentSelected: dark ? "#636060" : "#e6e6e6"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
-    readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
-    readonly property color gallerySelected: dark ? "#5e5d5d" : "#c5c5c5"
-    readonly property color previewPaneFill: dark ? "#252424" : "#f9f9f9"
+    readonly property color selectionInactive: dark ? "#3d3d3d" : "#d7d7d7"
+    readonly property color iconSelected: dark ? "#383736" : "#e6e6e6"
+    readonly property color gallerySelected: dark ? "#595857" : "#bdbdbd"
+    readonly property color previewPaneFill: dark ? "#2a2624" : "#eeedec"
+    readonly property color previewPaneFootFill: dark ? "#282726" : "#f9f9f9"
     readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
-    readonly property color previewPaneRule: dark ? "#272727" : "#e9e9e9"
+    readonly property color previewPaneRule: dark ? "#3a3735" : "#dcdbd9"
     readonly property color lookFill: dark ? "#060606" : "#dadada"
     readonly property color lookRim: dark ? "#303030" : "#f2f2f2"
     readonly property color lookControl: dark ? "#8c8c8c" : "#646464"

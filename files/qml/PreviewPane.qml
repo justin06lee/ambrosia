@@ -35,8 +35,8 @@ Item {
         url: preview.one ? preview.info.url ?? "" : ""
     }
 
-    // The pane's grey, square but for the window's corner; below it, under
-    // where Finder has More…, the window's own color.
+    // The pane's tinted fill above, and macOS 26's subtle contrasted Quick Actions
+    // footer strip below with a delicate 0.5 pt hairline divider.
     Rectangle {
         y: 0.5 // inside the window's rim
         width: parent.width - 0.5
@@ -45,6 +45,21 @@ Item {
         color: Finder.previewPaneFill
         Rectangle { width: parent.radius; height: parent.height; color: parent.color }
         Rectangle { y: parent.radius; width: parent.width; height: parent.height - y; color: parent.color }
+    }
+    Rectangle {
+        y: parent.height - Finder.previewPaneFoot
+        width: parent.width - 0.5
+        height: Finder.previewPaneFoot - 0.5
+        radius: Finder.windowRadius - 0.5
+        color: Finder.previewPaneFootFill
+        Rectangle { width: parent.width; height: parent.radius; color: parent.color }
+        Rectangle { width: parent.radius; height: parent.height; color: parent.color }
+    }
+    Rectangle {
+        y: parent.height - Finder.previewPaneFoot
+        width: parent.width
+        height: 0.5
+        color: Finder.previewPaneRule
     }
 
     Item {

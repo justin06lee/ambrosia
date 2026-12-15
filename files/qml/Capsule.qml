@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Shapes
 import Ambrosia
 
-// One of the toolbar's floating Liquid Glass capsules (macOS 26/27 Finder):
-// feathered drop shadow, 1 pt 45-degree diagonal Liquid Glass specular rim
-// in Dark mode, and pure floating white pill with whisper-thin hairline in Light mode.
+// One of the toolbar's floating Liquid Glass capsules (macOS 26 Finder):
+// feathered drop shadow, vertical top/bottom Liquid Glass specular meniscus rim
+// in Dark mode (#757373 top / #747271 bottom over #4a4747), and pure floating
+// white pill (#fbfbfb with crisp #ffffff inner rim) in Light mode.
 Item {
     id: capsule
 
@@ -23,8 +24,9 @@ Item {
             return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
-    readonly property color wellFill: Theme.dark ? "#2f2f2e" : "#fafafa"
-    readonly property color rimPeak: Theme.dark ? "#5d5d59" : "#11000000"
+    readonly property color wellFill: Theme.dark ? "#4a4747" : "#fbfbfb"
+    readonly property color rimTop: Theme.dark ? "#757373" : "#0e000000"
+    readonly property color rimBot: Theme.dark ? "#747271" : "#0e000000"
 
     Repeater {
         model: Theme.dark
@@ -48,14 +50,14 @@ Item {
         ShapePath {
             strokeWidth: -1
             fillGradient: LinearGradient {
-                x1: 0
+                x1: capsule.width / 2
                 y1: 0
-                x2: capsule.width
+                x2: capsule.width / 2
                 y2: capsule.height
-                GradientStop { position: 0.0; color: capsule.rimPeak }
-                GradientStop { position: 0.42; color: capsule.wellFill }
-                GradientStop { position: 0.58; color: capsule.wellFill }
-                GradientStop { position: 1.0; color: capsule.rimPeak }
+                GradientStop { position: 0.0; color: capsule.rimTop }
+                GradientStop { position: 0.22; color: capsule.wellFill }
+                GradientStop { position: 0.78; color: capsule.wellFill }
+                GradientStop { position: 1.0; color: capsule.rimBot }
             }
             PathSvg { path: capsule.pillPath }
         }
@@ -74,14 +76,14 @@ Item {
         radius: capsule.cornerRadius
         color: capsule.wellFill
         border.width: 0.5
-        border.color: capsule.rimPeak
+        border.color: capsule.rimTop
         Rectangle {
             anchors.fill: parent
             anchors.margins: 0.5
             radius: Math.max(0, capsule.cornerRadius - 0.5)
             color: "transparent"
             border.width: 1
-            border.color: "#ddffffff"
+            border.color: "#f2ffffff"
         }
     }
 
