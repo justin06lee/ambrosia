@@ -54,13 +54,14 @@ var glyphs = {
         width: 2.95,
     },
     battery: { stroke: rect(2.5, 7.5, 17, 9, 2.5) + "M21.5 10.5v3", fill: rect(4.5, 9.5, 10.5, 5, 1) },
-    // Control Center: 19.5x19.5 grid -> exact 13.0x13.0pt at 16pt;
-    // top hollow outline pill with solid pill knob on LEFT, bottom solid pill with even-odd cutout on RIGHT.
+    // Control Center: 18.5x19.0 grid -> exact 12.5x13.0pt at 16pt (verified at 2x against macOS 26):
+    // top hollow pill (0.97pt stroke) with crisp 0.8pt dark gap around 4.3x2.1pt left solid knob;
+    // bottom solid pill with matching wide right cutout (1.05pt outer rim).
     controls: {
-        stroke: rect(3.3, 3.8, 17.4, 6.9, 3.45),
-        fill: rect(5.0, 5.4, 7.6, 3.7, 1.85),
-        evenOddFill: rect(2.25, 13.25, 19.5, 9.0, 4.5) + rect(12.0, 15.3, 7.2, 4.9, 2.45),
-        width: 2.15,
+        stroke: rect(3.475, 3.225, 17.05, 6.75, 3.375),
+        fill: rect(5.4, 5.05, 6.4, 3.1, 1.55),
+        evenOddFill: rect(2.75, 13.3, 18.5, 8.2, 4.1) + rect(11.8, 14.9, 7.9, 5.0, 2.5),
+        width: 1.45,
     },
     // Search: crisp medium-bold magnifying glass matching macOS 26 (12.5x12.5pt at 16pt).
     search: { stroke: circle(10.2, 10.4, 6.3) + "M14.9 15.1l5.2 5.2", width: 2.25 },
