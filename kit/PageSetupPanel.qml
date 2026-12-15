@@ -26,17 +26,17 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#2b2a28" : "#efefef"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
     // (The well the paper lies in was drawn #1c1c1c by AppKit in Dark; in
-    // Light it drew nothing we could see, and the Print panel's stands in.)
-    readonly property color well: dark ? "#1c1c1c" : "#e7e7e7"
-    readonly property color box: dark ? "#32312f" : "#f6f6f6"
-    readonly property color boxRim: dark ? "#3a3938" : "#e0e0e0"
-    readonly property color rule: dark ? "#4f4d4b" : "#dbdbdb"
-    readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3e3b3a" : "#cfcfcf"
+    // Light it sits cleanly on #eeedec.)
+    readonly property color well: dark ? "#1c1c1c" : "#eeedec"
+    readonly property color box: dark ? "#2d2c2b" : "#f7f7f7"
+    readonly property color boxRim: dark ? "#3a3938" : "#e5e5e5"
+    readonly property color rule: dark ? "#3f3e3d" : "#e5e5e5"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
     readonly property color knob: dark ? "#454341" : "#ffffff"
-    readonly property color push: dark ? "#3e3d3a" : "#ffffff"
+    readonly property color push: dark ? "#313030" : "#ececec"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
 

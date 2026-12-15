@@ -37,12 +37,12 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#262322" : "#ffffff"
-    readonly property color raised: dark ? "#393737" : "#f0f0f0"
-    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
-    readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#312e2d" : "#dcdcdc"
-    readonly property color rule: dark ? "#464342" : "#e5e5e5"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color raised: dark ? "#383736" : "#ececec"
+    readonly property color chosenFill: dark ? "#444342" : "#e5e5e5"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
+    readonly property color rule: dark ? "#3f3e3d" : "#e5e5e5"
     readonly property color cellRim: dark ? "#646261" : "#c8c8c8"
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
@@ -524,12 +524,7 @@ Window {
             }
         }
 
-        Rectangle {
-            y: 40
-            width: parent.width
-            height: 1
-            color: panel.rule
-        }
+        // macOS 26 Colors panel flows continuously with no divider line under the mode tabs.
 
         // The page.
         Item {
@@ -628,8 +623,8 @@ Window {
                 x: 20
                 y: 224
                 width: panel.width - 40
-                verticalThumb: true
-                centerTick: true
+                verticalThumb: false
+                centerTick: false
                 name: "Brightness"
                 value: 1 - panel.brightness
                 stops: [Qt.hsva(panel.hue, panel.saturation, 1, 1), "#000000"]
@@ -959,52 +954,87 @@ Window {
                 x: 0
                 y: 0
                 text: "Opacity"
-                font.pixelSize: 13
-                color: panel.ink
+                font.pixelSize: 12
+                color: panel.faint
             }
 
-            // Track + ticks + vertical white pill thumb
+            // macOS 26 full-pill 20pt checkerboard + alpha gradient bar with circular white-ring thumb.
             Item {
                 id: opTrackArea
                 x: 0
-                y: 20
+                y: 19
                 width: parent.width - 62
-                height: 24
+                height: 20
 
-                Rectangle {
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                    height: 4
-                    radius: 2
-                    color: panel.dark ? "#484746" : "#c7c7cc"
-                }
-                // 0%, 50%, 100% tick dots underneath track matching macOS 26 Colors panel
-                Repeater {
-                    model: [0.0, 0.5, 1.0]
-                    Rectangle {
-                        required property real modelData
-                        x: Math.round(4 + modelData * (opTrackArea.width - 10))
-                        y: 19
-                        width: 2
-                        height: 2
-                        radius: 1
-                        color: panel.dark ? "#6c6c70" : "#aeaeb2"
+                Canvas {
+                    id: opCanvas
+                    anchors.fill: parent
+                    property color fg: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
+                    property bool dark: panel.dark
+                    onFgChanged: requestPaint()
+                    onDarkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        const r = height / 2;
+                        ctx.beginPath();
+                        ctx.moveTo(r, 0);
+                        ctx.lineTo(width - r, 0);
+                        ctx.arcTo(width, 0, width, r, r);
+                        ctx.lineTo(width, height - r);
+                        ctx.arcTo(width, height, width - r, height, r);
+                        ctx.lineTo(r, height);
+                        ctx.arcTo(0, height, 0, height - r, r);
+                        ctx.lineTo(0, r);
+                        ctx.arcTo(0, 0, r, 0, r);
+                        ctx.closePath();
+                        ctx.save();
+                        ctx.clip();
+                        const sq = 6.5;
+                        const c1 = dark ? "#242424" : "#ffffff";
+                        const c2 = dark ? "#888888" : "#c6c6c6";
+                        for (let yy = 0; yy < height; yy += sq) {
+                            for (let xx = 0; xx < width; xx += sq) {
+                                ctx.fillStyle = ((Math.floor(xx / sq) + Math.floor(yy / sq)) % 2 === 0) ? c1 : c2;
+                                ctx.fillRect(xx, yy, sq, sq);
+                            }
+                        }
+                        const grad = ctx.createLinearGradient(0, 0, width, 0);
+                        grad.addColorStop(0, Qt.rgba(fg.r, fg.g, fg.b, 0));
+                        grad.addColorStop(1, Qt.rgba(fg.r, fg.g, fg.b, 1));
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.restore();
                     }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: 0.5
+                    border.color: panel.dark ? "#26ffffff" : "#24000000"
                 }
                 Rectangle {
                     x: panel.colorAlpha * (opTrackArea.width - width)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 10
+                    width: 20
                     height: 20
-                    radius: 5
-                    color: "#ffffff"
+                    radius: 10
+                    color: "white"
                     border.width: 0.5
                     border.color: "#38000000"
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: 8
+                        color: panel.value
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent
                     preventStealing: true
                     function update(mouse) {
-                        panel.setAlpha((mouse.x - 5) / (opTrackArea.width - 10));
+                        panel.setAlpha((mouse.x - 10) / (opTrackArea.width - 20));
                     }
                     onPressed: (mouse) => update(mouse)
                     onPositionChanged: (mouse) => update(mouse)

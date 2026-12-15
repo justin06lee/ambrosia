@@ -40,17 +40,17 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Mac's colors with the warmth of what showed through taken out;
     // the light ones are ours.
-    readonly property color ground: dark ? "#2b2a28" : "#f5f5f5"
-    readonly property color side: dark ? "#31302e" : "#ebebeb"
-    readonly property color box: dark ? "#32312f" : "#ffffff"
-    readonly property color boxRim: dark ? "#3e3d3b" : "#e2e2e2"
-    readonly property color rule: dark ? "#4f4d4b" : "#e5e5e5"
-    readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3e3b3a" : "#d6d6d6"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color side: dark ? "#292625" : "#eeedec"
+    readonly property color box: dark ? "#2d2c2b" : "#f7f7f7"
+    readonly property color boxRim: dark ? "#3a3938" : "#e5e5e5"
+    readonly property color rule: dark ? "#3f3e3d" : "#e5e5e5"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
     readonly property color knob: dark ? "#454341" : "#ffffff"
     readonly property color knobLow: dark ? "#3b3a38" : "#f3f3f3"
-    readonly property color push: dark ? "#3e3d3a" : "#ffffff"
-    readonly property color pushOff: dark ? "#343331" : "#eeeeee"
+    readonly property color push: dark ? "#313030" : "#ececec"
+    readonly property color pushOff: dark ? "#2b2a29" : "#f0f0f0"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"

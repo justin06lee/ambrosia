@@ -30,16 +30,16 @@ Window {
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color left: dark ? "#2a2928" : "#f2f2f2"
-    readonly property color right: dark ? "#20201e" : "#ffffff"
+    readonly property color left: dark ? "#292625" : "#eeedec"
+    readonly property color right: dark ? "#1c1c1c" : "#ffffff"
     readonly property color barFill: right
-    readonly property color divider: dark ? "#3e3d3c" : "#e6e6e6"
-    readonly property color tile: dark ? "#201e1e" : "#ffffff"
-    readonly property color chosenFamily: dark ? "#3c3b39" : "#e3e3e3"
-    readonly property color chosenFace: dark ? "#464646" : "#e3e3e3"
-    readonly property color field: dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3b3b37" : "#dcdcdc"
-    readonly property color capsule: dark ? "#383836" : "#f0f0f0"
+    readonly property color divider: dark ? "#383736" : "#e5e5e5"
+    readonly property color tile: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
+    readonly property color chosenFace: dark ? "#454341" : "#dcdcdc"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
+    readonly property color capsule: dark ? "#444342" : "#fafafa"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#c8c7c6" : "#1d1d1f"
     readonly property color faint: dark ? "#868584" : "#9c9c9e"
