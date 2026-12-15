@@ -14,9 +14,9 @@ Item {
     property string text
     signal picked()
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property bool front: Window.active
+    property bool front: Window.active
 
     implicitWidth: 16 + 6.5 + label.implicitWidth
     implicitHeight: 16

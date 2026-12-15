@@ -24,7 +24,7 @@ Window {
     // The system's appearance, read here: not every app of ours tells the
     // theme which is on (Calculator is dark whatever it is), and the frame
     // round the panel follows the system.
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
 

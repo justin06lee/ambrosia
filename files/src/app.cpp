@@ -122,6 +122,27 @@ void App::openWindow(const QUrl &url, const QString &select)
     makeWindow(url, select, {});
 }
 
+void App::openSettings(const QString &tab)
+{
+    const int idx = tab == QLatin1String("tags") ? 1 : tab == QLatin1String("sidebar") ? 2 : tab == QLatin1String("advanced") ? 3 : 0;
+    QQmlComponent component(m_engine, QStringLiteral("Files"), QStringLiteral("SettingsWindow"));
+    QObject *object = component.createWithInitialProperties({{QStringLiteral("current"), idx}});
+    if (!object) {
+        qWarning().noquote() << component.errorString();
+        return;
+    }
+    auto *window = qobject_cast<QQuickWindow *>(object);
+    if (!window)
+        return;
+    window->show();
+    if (!m_options.grab.isEmpty()) {
+        QTimer::singleShot(800, window, [this, window] {
+            window->grabWindow().save(m_options.grab);
+            QGuiApplication::quit();
+        });
+    }
+}
+
 QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVariantMap &more)
 {
     // The session lives on: what it closed a while ago is gone for good.

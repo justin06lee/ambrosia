@@ -44,6 +44,7 @@ class App : public QObject
     Q_PROPERTY(qreal zoom READ zoom CONSTANT)
     Q_PROPERTY(QString sidebar READ sidebar CONSTANT)
     Q_PROPERTY(bool markup READ markup CONSTANT)
+    Q_PROPERTY(QString settings READ settings CONSTANT)
     // Counts every change to a picture here (an edit, a save, a revert):
     // what shows one reads it again when this moves.
     Q_PROPERTY(int revision READ revision NOTIFY pictureChanged)
@@ -55,6 +56,7 @@ public:
         QString grab;       // save the first window to this PNG once shown, then quit
         QString find;
         QString sidebar;
+        QString settings;
         qreal zoom = 0;
         bool active = false;
         bool markup = false;
@@ -70,6 +72,7 @@ public:
     QString find() const { return m_options.find; }
     QString sidebar() const { return m_options.sidebar; }
     bool markup() const { return m_options.markup; }
+    QString settings() const { return m_options.settings; }
     qreal zoom() const { return m_options.zoom; }
     int revision() const { return m_revision; }
 

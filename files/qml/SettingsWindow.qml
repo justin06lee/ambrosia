@@ -10,6 +10,9 @@ import Files
 PreferencesWindow {
     id: settings
 
+    dark: App.dark
+    forceActive: App.active
+    Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
     title: "Files Settings"
     current: Prefs.tab
     onCurrentChanged: Prefs.tab = current
@@ -629,6 +632,7 @@ PreferencesWindow {
                         x: 41
                         y: -7
                         box: 14
+                        front: settings.looksActive
                         checked: row.shows
                         Accessible.name: row.modelData.text ?? ""
                         onToggled: Prefs.setSidebarShows(row.modelData.id, !row.shows)
@@ -639,14 +643,14 @@ PreferencesWindow {
                         y: -8
                         size: 16
                         name: row.modelData.glyph ?? ""
-                        color: settings.colors.label.secondary
+                        color: settings.colors.label.primary
                     }
                     Line {
                         visible: row.modelData.id !== undefined
                         x: 81
                         mid: 0
                         text: row.modelData.text ?? ""
-                        color: settings.colors.label.secondary
+                        color: settings.colors.label.primary
                     }
                     // The whole row takes the click, as the Mac's does.
                     MouseArea {
@@ -670,18 +674,21 @@ PreferencesWindow {
 
             PrefCheck {
                 x: 28; y: 20
+                front: settings.looksActive
                 text: "Show warning before changing an extension"
                 checked: Prefs.warnExtension
                 onToggled: Prefs.warnExtension = !checked
             }
             PrefCheck {
                 x: 28; y: 46
+                front: settings.looksActive
                 text: "Show warning before emptying the Trash"
                 checked: Prefs.warnEmptyTrash
                 onToggled: Prefs.warnEmptyTrash = !checked
             }
             PrefCheck {
                 x: 28; y: 72
+                front: settings.looksActive
                 text: "Remove items from the Trash after 30 days"
                 checked: Prefs.trashExpires
                 onToggled: Prefs.trashExpires = !checked
@@ -689,6 +696,7 @@ PreferencesWindow {
             Line { x: 28; mid: 106.5; text: "Keep folders on top:" }
             PrefCheck {
                 x: 50; y: 124
+                front: settings.looksActive
                 text: "In windows when sorting by name"
                 checked: Prefs.foldersFirst
                 onToggled: Prefs.foldersFirst = !checked
