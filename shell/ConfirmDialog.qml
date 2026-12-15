@@ -88,8 +88,11 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "regular"
+        material: "clear"
         radius: 26
+        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.68) : Qt.rgba(1, 1, 1, 0.74)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -141,18 +144,15 @@ Item {
 
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    radius: 4.2
-                    color: dialog.checkOn ? Theme.accent.bg : Theme.color.bg.control
-                    border.width: dialog.checkOn ? 0 : 1
-                    border.color: Theme.color.border
+                    width: 16
+                    height: 16
+                    radius: 4
+                    color: dialog.checkOn ? Theme.accent.bg : (Theme.dark ? "#373635" : "#e6e6e6")
 
                     Shape {
                         anchors.centerIn: parent
                         width: 16
                         height: 16
-                        scale: 14 / 16
                         visible: dialog.checkOn
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
@@ -182,9 +182,9 @@ Item {
             width: parent.width
             height: 28
             radius: 14
-            color: Theme.dark ? "#1e1e1e" : "#ffffff"
-            border.width: password.activeFocus ? 2.5 : 0.5
-            border.color: password.activeFocus ? Theme.accent.highlight : Theme.color.border
+            color: Theme.dark ? "#171717" : "#ffffff"
+            border.width: password.activeFocus ? 2.5 : 0.75
+            border.color: password.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#383736" : "#d8d8d8")
 
             TextInput {
                 id: password
