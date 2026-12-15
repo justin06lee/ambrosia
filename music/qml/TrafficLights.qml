@@ -29,6 +29,20 @@ Row {
             border.width: lit ? 0.5 : 0
             border.color: lit ? modelData.rim : "transparent"
 
+            // macOS 26 Liquid Glass lower caustic dome glow + specular meniscus on lit orbs.
+            Rectangle {
+                visible: light.lit
+                anchors.fill: parent
+                anchors.margins: 0.5
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Look.dark ? "#28ffffff" : "#32ffffff" }
+                    GradientStop { position: 0.28; color: "transparent" }
+                    GradientStop { position: 0.68; color: "transparent" }
+                    GradientStop { position: 1.0; color: Look.dark ? "#24ffffff" : "#28ffffff" }
+                }
+            }
+
             Shape {
                 anchors.fill: parent
                 visible: hover.hovered

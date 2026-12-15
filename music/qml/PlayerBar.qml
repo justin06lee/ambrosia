@@ -41,14 +41,25 @@ Item {
         border.width: 0.5
         border.color: Look.playerRim
 
-        // Crisp inner specular rim
+        // Crisp vertical Liquid Glass specular meniscus highlight
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            radius: parent.radius - 0.5
+            color: "transparent"
+            border.width: 1
+            border.color: Look.playerInnerRim
+        }
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1
             radius: parent.radius - 1
-            color: "transparent"
-            border.width: 1
-            border.color: Look.playerInnerRim
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Look.dark ? "#1effffff" : "#44ffffff" }
+                GradientStop { position: 0.25; color: "transparent" }
+                GradientStop { position: 0.78; color: "transparent" }
+                GradientStop { position: 1.0; color: Look.dark ? "#16ffffff" : "#28ffffff" }
+            }
         }
 
         // Left transport cluster
