@@ -1,0 +1,303 @@
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const SCRIPT = join(import.meta.dir, "ambrosia-icloud");
+
+let tmpRoot = "";
+let server: ReturnType<typeof Bun.serve>;
+let baseUrl = "";
+let calEvents: Record<string, { etag: string; ics: string }> = {};
+let pushedPuts: string[] = [];
+let deletedPaths: string[] = [];
+
+async function runIcloud(args: string[], stdinText = "") {
+  const proc = Bun.spawn(["python3", SCRIPT, ...args], {
+    stdin: stdinText ? new TextEncoder().encode(stdinText) : undefined,
+    stdout: "pipe",
+    stderr: "pipe",
+    env: {
+      ...process.env,
+      HOME: tmpRoot,
+      XDG_CONFIG_HOME: join(tmpRoot, ".config"),
+      XDG_DATA_HOME: join(tmpRoot, ".local", "share"),
+      AMBROSIA_ICLOUD_NO_KEYRING: "1",
+      AMBROSIA_ICLOUD_CALDAV_URL: `${baseUrl}/caldav/`,
+      AMBROSIA_ICLOUD_CARDDAV_URL: `${baseUrl}/carddav/`,
+      AMBROSIA_ICLOUD_IDMSA_URL: `${baseUrl}/idmsa`,
+      AMBROSIA_ICLOUD_SETUP_URL: `${baseUrl}/setup`,
+      AMBROSIA_ICLOUD_DRIVE_DIR: join(tmpRoot, "iCloud Drive"),
+      AMBROSIA_ICLOUD_PHOTOS_DIR: join(tmpRoot, "Pictures", "iCloud Photos"),
+    },
+  });
+  const [stdoutBuf, stderrBuf, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  const stdout = stdoutBuf.trim();
+  const stderr = stderrBuf.trim();
+  return { code, stdout, stderr, json: stdout ? JSON.parse(stdout) : null };
+}
+
+beforeAll(() => {
+  tmpRoot = mkdtempSync(join(tmpdir(), "ambrosia-icloud-test-"));
+  calEvents = {
+    "evt-1": {
+      etag: '"e1"',
+      ics: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:evt-1\r\nSUMMARY:Design Review\r\nDTSTART:20261216T100000Z\r\nDTEND:20261216T110000Z\r\nEND:VEVENT\r\nEND:VCALENDAR",
+    },
+  };
+  pushedPuts = [];
+  deletedPaths = [];
+
+  server = Bun.serve({
+    port: 0,
+    async fetch(req) {
+      const url = new URL(req.url);
+      const path = url.pathname;
+      const method = req.method;
+
+      // --- Mock CalDAV ---
+      if (path === "/caldav/" && method === "PROPFIND") {
+        const auth = req.headers.get("authorization") ?? "";
+        if (!auth.includes(btoa("justin@icloud.com:abcd-efgh-ijkl-mnop"))) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/caldav/principal/</D:href></D:current-user-principal></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path === "/caldav/principal/" && method === "PROPFIND") {
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:response><D:propstat><D:prop><C:calendar-home-set><D:href>/caldav/home/</D:href></C:calendar-home-set></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path === "/caldav/home/" && method === "PROPFIND") {
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/"><D:response><D:href>/caldav/home/work/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype><D:displayname>Work</D:displayname><A:calendar-color>#FF3B30FF</A:calendar-color><C:supported-calendar-component-set><C:comp name="VEVENT"/></C:supported-calendar-component-set></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path === "/caldav/home/work/" && method === "REPORT") {
+        const items = Object.entries(calEvents)
+          .map(
+            ([uid, ev]) =>
+              `<D:response><D:href>/caldav/home/work/${uid}.ics</D:href><D:propstat><D:prop><D:getetag>${ev.etag}</D:getetag><C:calendar-data>${ev.ics}</C:calendar-data></D:prop></D:propstat></D:response>`,
+          )
+          .join("");
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">${items}</D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path.startsWith("/caldav/home/work/") && method === "PUT") {
+        const uid = path.split("/").pop()!.replace(/\.ics$/, "");
+        const body = await req.text();
+        pushedPuts.push(uid);
+        calEvents[uid] = { etag: `"e-${pushedPuts.length}"`, ics: body };
+        return new Response("", { status: 201, headers: { ETag: `"e-${pushedPuts.length}"` } });
+      }
+      if (path.startsWith("/caldav/home/work/") && method === "DELETE") {
+        const uid = path.split("/").pop()!.replace(/\.ics$/, "");
+        deletedPaths.push(uid);
+        delete calEvents[uid];
+        return new Response("", { status: 204 });
+      }
+
+      // --- Mock CardDAV ---
+      if (path === "/carddav/" && method === "PROPFIND") {
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:"><D:response><D:propstat><D:prop><D:current-user-principal><D:href>/carddav/principal/</D:href></D:current-user-principal></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path === "/carddav/principal/" && method === "PROPFIND") {
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:response><D:propstat><D:prop><C:addressbook-home-set><D:href>/carddav/home/</D:href></C:addressbook-home-set></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path === "/carddav/home/" && method === "PROPFIND") {
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:response><D:href>/carddav/home/card/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/><C:addressbook/></D:resourcetype><D:displayname>Contacts</D:displayname></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+      if (path === "/carddav/home/card/" && method === "REPORT") {
+        const vcf = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:c-1\r\nFN:Tim Cook\r\nEMAIL:tcook@apple.com\r\nTEL:+1-408-996-1010\r\nORG:Apple\r\nEND:VCARD";
+        return new Response(
+          `<?xml version="1.0"?><D:multistatus xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:response><D:href>/carddav/home/card/c-1.vcf</D:href><D:propstat><D:prop><D:getetag>"v1"</D:getetag><C:address-data>${vcf}</C:address-data></D:prop></D:propstat></D:response></D:multistatus>`,
+          { status: 207 },
+        );
+      }
+
+      // --- Mock iCloud Web Auth + 2FA ---
+      if (path === "/idmsa/appleauth/auth/signin" && method === "POST") {
+        return new Response(JSON.stringify({ authType: "hsa2" }), {
+          status: 409,
+          headers: { scnt: "mock-scnt", "X-Apple-ID-Session-Id": "mock-sid" },
+        });
+      }
+      if (path === "/idmsa/appleauth/auth" && method === "GET") {
+        return new Response(JSON.stringify({ trustedDevices: [] }), { status: 200 });
+      }
+      if (path === "/idmsa/appleauth/auth/verify/trusteddevice/securitycode" && method === "POST") {
+        const body = (await req.json()) as { securityCode?: { code?: string } };
+        if (body.securityCode?.code !== "123456") return new Response("Bad code", { status: 400 });
+        return new Response("", { status: 204 });
+      }
+      if (path === "/idmsa/appleauth/auth/2sv/trust" && method === "GET") {
+        return new Response("", {
+          status: 204,
+          headers: { "x-apple-twosv-trust-token": "trust-xyz", "x-apple-session-token": "sess-xyz" },
+        });
+      }
+      if (path === "/setup/setup/ws/1/accountLogin" && method === "POST") {
+        return new Response(
+          JSON.stringify({
+            dsInfo: { fullName: "Justin Lee", appleId: "justin@icloud.com" },
+            webAccessDisabled: false,
+            webservices: {
+              drivews: { url: `${baseUrl}/drivews` },
+              docws: { url: `${baseUrl}/docws` },
+              ckdatabasews: { url: `${baseUrl}/ck` },
+              reminders: { url: `${baseUrl}/reminders` },
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      // --- Mock Tier 2 Services ---
+      if (path === "/drivews/retrieveItemDetailsInFolders") {
+        return Response.json([
+          {
+            items: [
+              { type: "FILE", name: "Roadmap", extension: "txt", downloadUrl: `${baseUrl}/files/roadmap.txt` },
+            ],
+          },
+        ]);
+      }
+      if (path === "/files/roadmap.txt") {
+        return new Response("Ambrosia iCloud Drive Sync OK\n");
+      }
+      if (path === "/ck/database/1/com.apple.photos.cloud/production/private/records/query") {
+        return Response.json({
+          records: [
+            {
+              recordName: "IMG_0001",
+              fields: {
+                filenameEnc: { value: "sunset.jpg" },
+                resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset.jpg` } },
+              },
+            },
+          ],
+        });
+      }
+      if (path === "/files/sunset.jpg") {
+        return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
+      }
+      if (path === "/ck/database/1/com.apple.notes/production/private/records/query") {
+        return Response.json({
+          records: [
+            {
+              recordName: "note-1",
+              fields: { Title: { value: "Packing List" }, Snippet: { value: "- Charger\n- AirPods" } },
+            },
+          ],
+        });
+      }
+      if (path === "/reminders/rd/startup") {
+        return Response.json({
+          Reminders: [{ guid: "rem-1", title: "Buy espresso beans", completedDate: null }],
+        });
+      }
+
+      return new Response("Not Found", { status: 404 });
+    },
+  });
+  baseUrl = `http://127.0.0.1:${server.port}`;
+});
+
+afterAll(() => {
+  server.stop(true);
+  rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+test("Tier 1: App-Specific Password sign-in configures Mail and syncs CalDAV + CardDAV 2-way", async () => {
+  const login = await runIcloud(["login-app", "--apple-id", "justin@icloud.com", "--name", "Justin Lee"], "abcd-efgh-ijkl-mnop");
+  expect(login.code).toBe(0);
+  expect(login.json.ok).toBe(true);
+  expect(login.json.state.signedIn).toBe(true);
+  expect(login.json.state.hasAppPassword).toBe(true);
+
+  // Mail account auto-configured for ambrosia-mail
+  const mailAccs = JSON.parse(readFileSync(join(tmpRoot, ".config", "ambrosia", "mail-accounts.json"), "utf8"));
+  expect(mailAccs[0].id).toBe("icloud");
+  expect(mailAccs[0].email).toBe("justin@icloud.com");
+  expect(mailAccs[0].imapHost).toContain("imap.mail.me.com");
+
+  // Initial sync pulls CalDAV event & CardDAV contact
+  const sync1 = await runIcloud(["sync"]);
+  expect(sync1.code).toBe(0);
+  expect(sync1.json.results.calendar.events).toBe(1);
+  expect(sync1.json.results.contacts.contacts).toBe(1);
+
+  const calFile = join(tmpRoot, ".local", "share", "ambrosia", "calendars", "icloud-work.ics");
+  expect(readFileSync(calFile, "utf8")).toContain("SUMMARY:Design Review");
+
+  const contactsIdx = JSON.parse(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "contacts", "index.json"), "utf8"));
+  expect(contactsIdx[0].name).toBe("Tim Cook");
+  expect(contactsIdx[0].emails).toEqual(["tcook@apple.com"]);
+
+  // 2-way CalDAV: add a local event and delete evt-1, verify PUT & DELETE hit server
+  const localAdded = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "UID:evt-local-2",
+    "SUMMARY:Lunch with Team",
+    "DTSTART:20261217T120000Z",
+    "DTEND:20261217T130000Z",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  writeFileSync(calFile, localAdded, "utf8");
+
+  const sync2 = await runIcloud(["sync", "calendar"]);
+  expect(sync2.code).toBe(0);
+  expect(pushedPuts).toContain("evt-local-2");
+  expect(deletedPaths).toContain("evt-1");
+  expect(sync2.json.results.calendar.pushed).toBe(1);
+  expect(sync2.json.results.calendar.deleted).toBe(1);
+});
+
+test("Tier 2: iCloud Web 2FA flow unlocks Drive, Photos, Notes, and Reminders sync + clean logout", async () => {
+  const web1 = await runIcloud(["login-web", "--apple-id", "justin@icloud.com"], "my-apple-pw");
+  expect(web1.code).toBe(0);
+  expect(web1.json.status).toBe("2fa_required");
+
+  const v2 = await runIcloud(["verify-2fa", "--code", "123456"]);
+  expect(v2.code).toBe(0);
+  expect(v2.json.status).toBe("ok");
+  expect(v2.json.state.hasWebSession).toBe(true);
+  expect(v2.json.state.displayName).toBe("Justin Lee");
+
+  const syncAll = await runIcloud(["sync"]);
+  expect(syncAll.code).toBe(0);
+  expect(readFileSync(join(tmpRoot, "iCloud Drive", "Roadmap.txt"), "utf8")).toContain("Ambrosia iCloud Drive Sync OK");
+  expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "sunset.jpg"))).toBe(true);
+  expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list.md"), "utf8")).toContain("# Packing List");
+  expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "reminders", "icloud-reminders.ics"), "utf8")).toContain("Buy espresso beans");
+
+  // Logout wipes credentials and resets state
+  const out = await runIcloud(["logout"]);
+  expect(out.code).toBe(0);
+  expect(out.json.state.signedIn).toBe(false);
+  expect(out.json.state.hasAppPassword).toBe(false);
+  expect(out.json.state.hasWebSession).toBe(false);
+});

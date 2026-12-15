@@ -160,6 +160,78 @@ Item {
             width: parent.width
             spacing: Look.groupGap
 
+            // macOS 26 top-of-sidebar Apple Account profile card
+            Item {
+                id: appleCard
+                visible: search.text.trim() === ""
+                readonly property bool current: sidebar.settings.sidebarPane === "appleaccount"
+                readonly property bool lit: current && sidebar.settings.looksActive && !sidebar.settings.underSheet
+                width: groups.width
+                height: 52
+
+                Rectangle {
+                    x: Look.rowX - sidebar.inset
+                    width: Look.rowWidth
+                    height: parent.height
+                    radius: 10
+                    visible: appleCard.current
+                    color: appleCard.lit ? Theme.accent.bg : sidebar.settings.underSheet ? Look.selectionUnderSheet : Look.selectionInactive
+                }
+
+                Rectangle {
+                    id: avatarCircle
+                    x: Look.rowX - sidebar.inset + 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 40
+                    height: 40
+                    radius: 20
+                    border.width: appleCard.lit ? 1.5 : 0
+                    border.color: Qt.rgba(1, 1, 1, 0.72)
+                    opacity: sidebar.settings.underSheet ? Look.sheetFadeIcon : 1
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: AppleAccount.signedIn ? "#5aa9ff" : (Look.dark ? "#54555a" : "#c7c9cf") }
+                        GradientStop { position: 1.0; color: AppleAccount.signedIn ? "#0a60ff" : (Look.dark ? "#3b3c40" : "#a3a6ae") }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        text: AppleAccount.signedIn ? (AppleAccount.initials || "A") : ""
+                        font.family: Theme.uiFont
+                        font.pixelSize: AppleAccount.signedIn ? 15 : 18
+                        font.weight: Font.DemiBold
+                        color: "#ffffff"
+                    }
+                }
+
+                Column {
+                    x: avatarCircle.x + avatarCircle.width + 10
+                    width: Look.rowX - sidebar.inset + Look.rowWidth - x - 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 1
+                    opacity: sidebar.settings.underSheet ? Look.sheetFade : 1
+
+                    Label {
+                        width: parent.width
+                        text: AppleAccount.signedIn ? (AppleAccount.displayName || AppleAccount.appleId) : qsTr("Sign in")
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                        color: appleCard.lit ? Theme.accent.fg : Theme.color.label.primary
+                    }
+                    Label {
+                        width: parent.width
+                        text: AppleAccount.signedIn ? qsTr("Apple Account") : qsTr("iCloud, Mail & more")
+                        style: Theme.text.caption
+                        elide: Text.ElideRight
+                        color: appleCard.lit ? Qt.rgba(1, 1, 1, 0.85) : Theme.color.label.secondary
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !sidebar.settings.underSheet
+                    onClicked: sidebar.settings.choose("appleaccount")
+                }
+            }
+
             Repeater {
                 model: Panes.listed(search.text)
                 Column {

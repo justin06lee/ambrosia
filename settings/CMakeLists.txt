@@ -56,6 +56,7 @@ qt_add_qml_module(ambrosia-settings
         src/displays.h src/displays.cpp
         src/power.h src/power.cpp
         src/accounts.h src/accounts.cpp
+        src/appleaccount.h src/appleaccount.cpp
         src/privacy.h src/privacy.cpp
         src/keyboard.h src/keyboard.cpp
         src/mouse.h src/mouse.cpp
@@ -98,6 +99,7 @@ qt_add_qml_module(ambrosia-settings
         qml/HelpButton.qml
         qml/NameField.qml
         qml/GeneralPage.qml
+        qml/AppleAccountPage.qml
         qml/AboutPage.qml
         qml/ControlsPage.qml
         qml/SoundPage.qml
