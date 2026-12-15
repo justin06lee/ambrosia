@@ -63,6 +63,9 @@ Item {
     Glass {
         anchors.fill: parent
         material: "clear"
+        tint: Theme.dark ? Qt.rgba(0.08, 0.08, 0.10, 0.06) : Qt.rgba(1, 1, 1, 0.08)
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.48 : 0.72)
+        edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.36 : 0.14)
         radius: strip.radius
         shadow: null
         ring: true
@@ -102,7 +105,7 @@ Item {
 
                     ShapePath {
                         strokeColor: "transparent"
-                        fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.12)
+                        fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.27) : Qt.rgba(0, 0, 0, 0.27)
                         PathSvg { path: Icons.squircle(0, 0, strip.haloSize, 0.33, 2.40) }
                     }
                 }
@@ -147,6 +150,7 @@ Item {
                     text: app.current ? strip.nameOf(app.model) : ""
                     style: Theme.text.body
                     font.weight: Font.Bold
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.88)
                 }
 
                 MouseArea {
