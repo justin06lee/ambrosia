@@ -31,16 +31,19 @@ Window {
     property var job: null
 
     property bool dark: Theme.dark
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // The Print panel's colors (the Mac's with the warmth of what showed
-    // through taken out; the light ones are ours).
-    readonly property color ground: dark ? "#242322" : "#ffffff"
-    readonly property color rule: dark ? "#3a3938" : "#e5e5e5"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
-    readonly property color push: dark ? "#313030" : "#ececec"
+    // Sampled directly from live macOS 26 compact NSSavePanel sheet (Dark & Light).
+    readonly property color ground: dark ? "#2b2927" : "#ffffff"
+    readonly property color panelRim: dark ? "#403e3d" : "#14000000"
+    readonly property color rule: dark ? "#3f3d3b" : "#e5e5e5"
+    readonly property color field: dark ? "#191918" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color push: dark ? "#3b3937" : "#ececec"
     readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#a7a5a4" : "#757575"
+    readonly property color quiet: dark ? "#a7a5a4" : "#7a7a7a"
 
     // Where this app last saved (one file for every app, a part each).
     Settings {
@@ -179,8 +182,8 @@ Window {
     readonly property int formTop: 135
     readonly property int rowsHeight: rows.length === 0 ? 0
         : rowTops[rows.length - 1] + rowHeight(rows[rows.length - 1]) + 12
-    readonly property int tall: taken !== "" ? Math.max(145, Math.ceil(19 + alert.height + 19 + 26 + 19))
-                              : rows.length === 0 ? 181 : formTop + 1 + rowsHeight + 1 + 21 + 26 + 19
+    readonly property int tall: taken !== "" ? Math.max(145, Math.ceil(19 + alert.height + 19 + 24 + 20))
+                              : rows.length === 0 ? 182 : formTop + 1 + rowsHeight + 1 + 21 + 24 + 20
     readonly property int wide: 370
     width: wide
     height: tall
@@ -232,8 +235,8 @@ Window {
         renderType: Text.NativeRendering
     }
 
-    // A push button, 26 tall full-pill (macOS 26 Liquid Glass); the one Return
-    // presses takes the accent color while the panel is in front.
+    // A push button, 24 tall rounded rect (macOS 26 compact NSSavePanel); the
+    // one Return presses takes the accent color while the panel is in front.
     component Push: Rectangle {
         id: button
         property string text
@@ -241,12 +244,10 @@ Window {
         signal pressed()
 
         width: 79
-        height: 26
-        radius: height / 2
-        readonly property bool lit: primary && enabled && panel.active
+        height: 24
+        radius: 6
+        readonly property bool lit: primary && enabled && panel.looksActive
         color: lit ? Theme.accent.bg : panel.push
-        border.width: lit ? 0.5 : (panel.dark ? 0.5 : 0.5)
-        border.color: lit ? Qt.rgba(1, 1, 1, 0.22) : (panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim)
         Accessible.role: Accessible.Button
         Accessible.name: text
         Rectangle {
@@ -268,10 +269,10 @@ Window {
     Rectangle {
         id: body
         anchors.fill: parent
-        radius: 20
+        radius: 16
         color: panel.ground
-        border.width: 0.5
-        border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+        border.width: 1
+        border.color: panel.panelRim
 
         // The panel moves with its window; a drag on it does nothing.
         FocusScope {
@@ -282,16 +283,28 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 93 - implicitWidth; y: 19 + (26 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
-            Rectangle {
-                x: 99
-                y: 19
-                width: 232
+            Words { x: 92 - implicitWidth; y: 20 + (26 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
+            Item {
+                x: 100
+                y: 20
+                width: 230
                 height: 26
-                radius: 6
-                color: panel.field
-                border.width: input.activeFocus && panel.active ? 2.5 : 0.5
-                border.color: input.activeFocus && panel.active ? Theme.accent.bg : panel.fieldRim
+                Rectangle {
+                    visible: input.activeFocus && panel.looksActive
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: 9.5
+                    color: "transparent"
+                    border.width: 3
+                    border.color: panel.focusRing
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 7
+                    color: panel.field
+                    border.width: 1
+                    border.color: input.activeFocus && panel.looksActive ? "transparent" : panel.fieldRim
+                }
                 TextInput {
                     id: input
                     x: 7
@@ -312,16 +325,28 @@ Window {
                     Keys.onPressed: (event) => panel.typed(event)
                 }
             }
-            Words { x: 93 - implicitWidth; y: 55 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
-            Rectangle {
-                x: 99
+            Words { x: 92 - implicitWidth; y: 55 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
+            Item {
+                x: 100
                 y: 55
-                width: 232
+                width: 230
                 height: 26
-                radius: 6
-                color: panel.field
-                border.width: tagsInput.activeFocus && panel.active ? 2.5 : 0.5
-                border.color: tagsInput.activeFocus && panel.active ? Theme.accent.bg : panel.fieldRim
+                Rectangle {
+                    visible: tagsInput.activeFocus && panel.looksActive
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: 9.5
+                    color: "transparent"
+                    border.width: 3
+                    border.color: panel.focusRing
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 7
+                    color: panel.field
+                    border.width: 1
+                    border.color: tagsInput.activeFocus && panel.looksActive ? "transparent" : panel.fieldRim
+                }
                 TextInput {
                     id: tagsInput
                     x: 7
@@ -340,22 +365,17 @@ Window {
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     Keys.onPressed: (event) => panel.typed(event)
                 }
-                Words {
-                    visible: tagsInput.text === ""
-                    x: 7
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Add Tags…"
-                    color: panel.quiet
-                    opacity: 0.55
-                }
             }
-            Words { x: 93 - implicitWidth; y: 91 + (26 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 93 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
             PrefPopup {
                 id: where
-                x: 99
-                y: 91
-                width: 200
-                height: 26
+                x: 100
+                y: 93
+                width: 198
+                height: 24
+                dark: panel.dark
+                color: panel.push
+                textInset: 31
                 // Tab stays in the field, as on a Mac.
                 activeFocusOnTab: false
                 // Where it goes, the places at hand, and any other.
@@ -365,15 +385,34 @@ Window {
                     .concat([{ text: "" }, { text: "Other…", value: "other:" }])
                 current: panel.folder
                 onChosen: (value) => value === "other:" ? panel.browse() : panel.folder = value
+                // Crisp macOS 26 blue folder icon inside Where pop-up.
+                Shape {
+                    x: 10
+                    y: 5
+                    width: 15
+                    height: 13
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: -1
+                        fillColor: "#3aaaf6"
+                        PathSvg { path: "M1.5 0.5h3.8c.5 0 .9.2 1.2.6l.8 1.0H13.5c.8 0 1.5.7 1.5 1.5v7.9c0 .8-.7 1.5-1.5 1.5h-12C.7 13 0 12.3 0 11.5V2C0 1.2.7.5 1.5.5z" }
+                    }
+                    ShapePath {
+                        strokeWidth: 0.5
+                        strokeColor: "#2e96dc"
+                        fillColor: "#63c8ff"
+                        PathSvg { path: "M1.5 3.3h12c.8 0 1.5.7 1.5 1.5v6.7c0 .8-.7 1.5-1.5 1.5h-12C.7 13 0 12.3 0 11.5V4.8c0-.8.7-1.5 1.5-1.5z" }
+                    }
+                }
             }
             // The whole browser.
             Rectangle {
-                x: 305
-                y: 91
-                width: 26
-                height: 26
+                x: 306
+                y: 93
+                width: 24
+                height: 24
                 radius: 6
-                color: where.color
+                color: panel.push
                 Accessible.role: Accessible.Button
                 Accessible.name: "Show more options"
                 Rectangle {
@@ -582,14 +621,14 @@ Window {
             Rectangle { visible: panel.rows.length > 0; y: panel.formTop + 1 + panel.rowsHeight; width: parent.width; height: 1; color: panel.rule }
 
             Push {
-                x: 370 - 19 - 79 - 8 - 79
-                y: panel.tall - 19 - 26
+                x: 184
+                y: panel.tall - 20 - 24
                 text: "Cancel"
                 onPressed: panel.cancel()
             }
             Push {
-                x: 370 - 19 - 79
-                y: panel.tall - 19 - 26
+                x: 271
+                y: panel.tall - 20 - 24
                 text: panel.job?.acceptText ?? "Save"
                 primary: true
                 enabled: panel.able
@@ -629,14 +668,14 @@ Window {
             }
             Push {
                 visible: !panel.takenFolder
-                x: 370 - 19 - 79 - 8 - 79
-                y: panel.tall - 19 - 26
+                x: 184
+                y: panel.tall - 20 - 24
                 text: "Cancel"
                 onPressed: panel.cancel()
             }
             Push {
-                x: 370 - 19 - 79
-                y: panel.tall - 19 - 26
+                x: 271
+                y: panel.tall - 20 - 24
                 text: panel.takenFolder ? "OK" : "Replace"
                 primary: true
                 onPressed: panel.accept()
