@@ -23,19 +23,20 @@ Window {
     required property var doc
     required property var editor
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property var table: editor.table
     readonly property bool on: table.rows !== undefined
-    readonly property color ground: dark ? "#242221" : "#ffffff"
+    // Sampled directly from live macOS 26 TextEdit Table panel (Dark & Light).
+    readonly property color ground: dark ? "#1f1f1e" : "#ffffff"
     readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
     readonly property color faint: dark ? "#686766" : "#a8a8a8"
-    readonly property color field: dark ? "#181717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353433" : "#d8d8d8"
-    readonly property color face: dark ? "#313030" : "#ececec"
-    readonly property color faceOff: dark ? "#292828" : "#f4f4f4"
-    readonly property color pressed: dark ? "#424140" : "#dcdcdc"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353433" : "#e5e5e5"
+    readonly property color face: dark ? "#383736" : "#eaeaea"
+    readonly property color faceOff: dark ? "#2c2b2a" : "#f4f4f4"
+    readonly property color pressed: dark ? "#464544" : "#dcdcdc"
     readonly property color chosen: dark ? "#4e4d4c" : "#d4d4d4"
-    readonly property color rule: dark ? "#383736" : "#e5e5e5"
+    readonly property color rule: dark ? "#3a3a39" : "#e5e5e5"
 
     title: "Table"
     flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
@@ -46,6 +47,11 @@ Window {
     minimumHeight: 322
     maximumHeight: 322
     color: ground
+
+    Rectangle {
+        anchors.fill: parent
+        color: panel.ground
+    }
 
     // What a change here did to the selection is the document's to show.
     function go(to) {
@@ -285,7 +291,7 @@ Window {
         text: "px"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: panel.on ? panel.ink : panel.faint
+        color: panel.ink
         renderType: Text.NativeRendering
     }
     Well {
