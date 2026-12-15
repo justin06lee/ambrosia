@@ -13,6 +13,8 @@ QtObject {
     property var windows: []
     property int untitled: 0
     property Component maker: Component { EditorWindow {} }
+    property Component settingsMaker: Component { SettingsWindow {} }
+    property var settingsWindow: null
 
     function make(properties) {
         const made = maker.createObject(null, Object.assign({ app: main }, properties));
@@ -82,6 +84,14 @@ QtObject {
     // What it was started for, then the documents the last session ended
     // with; a new one if there is neither.
     Component.onCompleted: {
+        if (App.settings !== "") {
+            settingsWindow = settingsMaker.createObject(null, { tab: App.settings === "opensave" ? 1 : 0 });
+            if (settingsWindow) {
+                settingsWindow.visible = true;
+                Qt.callLater(App.shown, settingsWindow);
+            }
+            return;
+        }
         const files = App.files.slice();
         for (const kept of App.takeKept()) {
             if (!files.includes(kept[0]))
