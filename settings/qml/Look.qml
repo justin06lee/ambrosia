@@ -153,14 +153,13 @@ QtObject {
     readonly property color connected: dark ? "#6ad667" : Theme.color.palette.green // Wi-Fi's dot
     readonly property color notConnected: dark ? "#f45754" : Theme.color.palette.red // Network's
     readonly property color connecting: Theme.color.palette.yellow
-    // Displays: the band of displays across the top and the rule under it;
-    // a scale tile's window.
-    readonly property color band: dark ? "#2d2d2d" : window
-    readonly property color bandRule: dark ? "#474747" : "#e4e4e4"
-    // Wallpaper: the rim round the chosen tile. Light measured on the Mac;
-    // dark, not captured, is a guess.
-    readonly property color tileRing: dark ? "#55ffffff" : "#dedede"
-    readonly property int tileRadius: 6
+    // Displays: seamless window ground across the top band with a delicate 0.5 pt
+    // divider rule matching macOS 26 Displays.
+    readonly property color band: window
+    readonly property color bandRule: dark ? "#353433" : "#e5e5e5"
+    // Wallpaper: crisp rounded 8 pt tiles with clean selection ring.
+    readonly property color tileRing: dark ? "#78ffffff" : "#c8c8c8"
+    readonly property int tileRadius: 8
     // A sheet: its fill, the dark line round it, the lighter rim inside
     // that, and the rule over its buttons. Dark measured on the Mac's
     // Bluetooth sheet; light, not yet captured, is white like the window.
@@ -171,7 +170,7 @@ QtObject {
     readonly property color sheetOutline: dark ? "#020202" : "#33000000"
     readonly property color sheetRim: dark ? "#5b5c5a" : "#ffffff"
     readonly property color sheetRule: dark ? "#373733" : "#e4e4e4"
-    readonly property color tileWindow: dark ? "#141414" : "#ffffff"
+    readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
     readonly property color helpFace: dark ? "#3f3f3b" : "#efefef"
     readonly property color menu: dark ? "#2b2b28" : "#f4f4f4"
     readonly property color menuRim: dark ? "#585856" : "#d8d8d8"

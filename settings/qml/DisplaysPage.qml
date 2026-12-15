@@ -28,7 +28,7 @@ Page {
             x: -Look.margin
             y: Look.displayBand
             width: page.width
-            height: 1
+            height: 0.5
             color: Look.bandRule
         }
         Row {
@@ -75,6 +75,15 @@ Page {
             width: parent.width
             height: 108
 
+            // Delicate macOS 26 horizontal guide line connecting "Larger Text" to "More Space".
+            Rectangle {
+                visible: scales.choices.length > 1
+                x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 46
+                y: 83
+                width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 92)
+                height: 0.5
+                color: Look.hairline
+            }
             Repeater {
                 model: scales.choices
                 Item {

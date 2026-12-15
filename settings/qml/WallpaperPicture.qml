@@ -64,6 +64,13 @@ Item {
         maskEnabled: true
         maskSource: mask
         maskThresholdMin: 0.5
-        maskSpreadAtMin: 1
+        maskSpreadAtMin: 0.05
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: picture.radius
+        color: "transparent"
+        border.width: 0.5
+        border.color: Look.dark ? "#22ffffff" : "#18000000"
     }
 }

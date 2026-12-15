@@ -27,11 +27,11 @@ Item {
 
     Rectangle {
         visible: tile.chosen
-        x: -0.5
-        y: -0.5
-        width: parent.width + 1
-        height: tile.pictureHeight + 1
-        radius: tile.round ? width / 2 : Look.tileRadius + 1
+        x: -1
+        y: -1
+        width: parent.width + 2
+        height: tile.pictureHeight + 2
+        radius: tile.round ? width / 2 : Look.tileRadius + 1.5
         color: "transparent"
         border.width: 2
         border.color: Look.tileRing
@@ -42,7 +42,7 @@ Item {
         y: inset
         width: tile.width - 2 * inset
         height: tile.pictureHeight - 2 * inset
-        radius: tile.round ? width / 2 : Look.tileRadius - inset / 2.5 * 2
+        radius: tile.round ? width / 2 : Math.max(2, Look.tileRadius - inset * 0.6)
         source: tile.source
         second: tile.second
         color: tile.color
