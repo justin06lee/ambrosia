@@ -34,6 +34,7 @@ PreferencesWindow {
             Name { text: "Sort notes by:"; mid: 32 }
             PrefPopup {
                 x: 205; y: 20; width: 170
+                dark: settings.dark
                 items: [{ text: "Date Edited", value: "edited" }, { text: "Date Created", value: "created" }, { text: "Title", value: "title" }]
                 current: Prefs.sortBy
                 onChosen: (value) => Prefs.sortBy = value
@@ -41,12 +42,15 @@ PreferencesWindow {
             Name { text: "New notes start with:"; mid: 64 }
             PrefPopup {
                 x: 205; y: 52; width: 170
+                dark: settings.dark
                 items: [{ text: "Title", value: "title" }, { text: "Heading", value: "heading" }, { text: "Subheading", value: "subheading" }, { text: "Body", value: "body" }]
                 current: Prefs.firstLine
                 onChosen: (value) => Prefs.firstLine = value
             }
             PrefCheck {
                 x: 205; y: 88
+                dark: settings.dark
+                front: settings.looksActive
                 text: "Group notes by date"
                 checked: Prefs.grouped
                 enabled: Prefs.sortBy !== "title"

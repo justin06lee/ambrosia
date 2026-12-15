@@ -32,6 +32,7 @@ PreferencesWindow {
             Name { text: "Default list:"; mid: 32 }
             PrefPopup {
                 x: 205; y: 20; width: 170
+                dark: settings.dark
                 items: Prefs.listNames
                 current: Prefs.listNames.some(item => item.value === Prefs.defaultList) ? Prefs.defaultList : Prefs.listNames[0]?.value
                 onChosen: (value) => Prefs.defaultList = value
@@ -41,6 +42,8 @@ PreferencesWindow {
             PrefCheck {
                 id: today
                 x: 205; y: 56
+                dark: settings.dark
+                front: settings.looksActive
                 text: ""
                 checked: Prefs.todayNotify
                 onToggled: Prefs.todayNotify = !Prefs.todayNotify

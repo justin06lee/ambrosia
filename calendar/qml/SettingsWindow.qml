@@ -42,6 +42,7 @@ PreferencesWindow {
             Name { text: "Start week on:"; mid: 32 }
             PrefPopup {
                 x: 205; y: 20; width: 170
+                dark: settings.dark
                 items: [{ text: "System Setting", value: -1 }, {}, { text: "Sunday", value: 0 }, { text: "Monday", value: 1 }, { text: "Saturday", value: 6 }]
                 current: [-1, 0, 1, 6].includes(Prefs.weekStart) ? Prefs.weekStart : -1
                 onChosen: (value) => Prefs.weekStart = value
@@ -49,6 +50,7 @@ PreferencesWindow {
             Name { text: "Day starts at:"; mid: 64 }
             PrefPopup {
                 x: 205; y: 52; width: 170
+                dark: settings.dark
                 items: [5, 6, 7, 8, 9, 10, 11, 12].map(hour => ({
                     text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? "Noon" : hour + ":00 AM", value: hour }))
                 current: Prefs.dayStart
@@ -57,6 +59,7 @@ PreferencesWindow {
             Name { text: "Default event duration:"; mid: 96 }
             PrefPopup {
                 x: 205; y: 84; width: 170
+                dark: settings.dark
                 items: [15, 30, 45, 60, 90, 120].map(minutes => ({ text: minutes + " minutes", value: minutes }))
                 current: Prefs.duration
                 onChosen: (value) => Prefs.duration = value
@@ -64,6 +67,7 @@ PreferencesWindow {
             Name { text: "Default Calendar:"; mid: 128 }
             PrefPopup {
                 x: 205; y: 116; width: 170
+                dark: settings.dark
                 items: Prefs.calendarNames
                 current: Prefs.calendarNames.some(item => item.value === Prefs.defaultCalendar) ? Prefs.defaultCalendar : Prefs.calendarNames[0]?.value
                 onChosen: (value) => Prefs.defaultCalendar = value
@@ -76,12 +80,16 @@ PreferencesWindow {
             implicitHeight: 92
             PrefCheck {
                 x: 110; y: 24
+                dark: settings.dark
+                front: settings.looksActive
                 text: "Show events in year view"
                 checked: Prefs.yearEvents
                 onToggled: Prefs.yearEvents = !Prefs.yearEvents
             }
             PrefCheck {
                 x: 110; y: 50
+                dark: settings.dark
+                front: settings.looksActive
                 text: "Show week numbers"
                 checked: Prefs.weekNumbers
                 onToggled: Prefs.weekNumbers = !Prefs.weekNumbers
@@ -95,6 +103,7 @@ PreferencesWindow {
             Name { text: "Events:"; mid: 32 }
             PrefPopup {
                 x: 205; y: 20; width: 190
+                dark: settings.dark
                 items: Logic.alertChoices(false, Prefs.alertFor(false))
                 current: Prefs.alertFor(false) ?? "none"
                 onChosen: (value) => Prefs.alert = value === "none" ? "" : String(value)
@@ -102,6 +111,7 @@ PreferencesWindow {
             Name { text: "All Day Events:"; mid: 64 }
             PrefPopup {
                 x: 205; y: 52; width: 190
+                dark: settings.dark
                 items: Logic.alertChoices(true, Prefs.alertFor(true))
                 current: Prefs.alertFor(true) ?? "none"
                 onChosen: (value) => Prefs.dayAlert = value === "none" ? "" : String(value)
