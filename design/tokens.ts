@@ -297,7 +297,7 @@ export const status = { destructive: "red", error: "red", warning: "orange", suc
 export const accent = {
   default: "blue",
   options: {
-    blue: { light: "oklch(0.6 0.19 255)", dark: "oklch(0.66 0.18 255)" },
+    blue: { light: "oklch(0.577 0.218 261.4)", dark: "oklch(0.577 0.218 261.4)" },
     purple: { light: "oklch(0.56 0.2 300)", dark: "oklch(0.64 0.19 300)" },
     pink: { light: "oklch(0.62 0.21 355)", dark: "oklch(0.68 0.2 355)" },
     red: { light: "oklch(0.6 0.21 25)", dark: "oklch(0.66 0.2 25)" },

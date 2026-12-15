@@ -36,7 +36,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.12)
+        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.11)
         opacity: hover.hovered || item.active ? 1 : 0
         // Lights at once while a menu is open, so switching titles is crisp.
         Behavior on opacity {

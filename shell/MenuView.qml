@@ -127,8 +127,9 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "regular"
-        radius: 10
+        material: "clear"
+        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.24)
+        radius: 12
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -276,7 +277,7 @@ Item {
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon) ? 28 : 12)
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon) ? 34 : 12)
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.
@@ -319,16 +320,16 @@ Item {
         Rectangle {
             visible: row.separator
             anchors.verticalCenter: parent.verticalCenter
-            x: 12
+            x: 11
             width: parent.width - 2 * x
             height: 1
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.15) : Qt.rgba(0, 0, 0, 0.12)
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
         }
 
         Rectangle {
             visible: !row.separator
             anchors.fill: parent
-            radius: 8
+            radius: 7
             color: Theme.accent.bg
             opacity: row.highlighted ? 1 : 0
         }
@@ -337,7 +338,7 @@ Item {
             visible: row.checked
             name: "check"
             size: 14
-            x: 9
+            x: 11.5
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
         }
@@ -346,7 +347,7 @@ Item {
             visible: row.hasIcon
             name: row.modelData.icon ?? ""
             size: 14
-            x: 9
+            x: 11.5
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
         }
@@ -355,7 +356,7 @@ Item {
         // the Dock has a diamond).
         Label {
             visible: row.hasMark
-            x: 9 + (14 - width) / 2
+            x: 11.5 + (14 - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             text: row.modelData.mark ?? ""
             font.pixelSize: 9
@@ -369,19 +370,19 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: row.modelData.text ?? ""
             style: row.heading ? Theme.text.caption : Theme.text.body
-            font.weight: row.heading ? Font.DemiBold : Font.Normal
+            font.weight: row.heading ? Font.DemiBold : row.highlighted ? Font.Medium : Font.Normal
             color: row.heading ? Theme.color.label.secondary
                 : !row.enabled ? Theme.color.label.tertiary
-                : row.highlighted ? Theme.accent.fg : Theme.color.label.primary
+                : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.94) : Qt.rgba(0, 0, 0, 0.88))
         }
 
         Label {
             id: shortcut
             visible: !row.separator && text !== ""
-            anchors { right: parent.right; rightMargin: Theme.space.s3; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
             text: menu.shortcutText(row.modelData.shortcut)
-            color: row.highlighted ? Theme.accent.fg : Theme.color.label.tertiary
-            opacity: row.highlighted ? 0.8 : 1
+            color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.36))
+            opacity: row.highlighted ? 0.85 : 1
         }
 
         Icon {
@@ -389,9 +390,9 @@ Item {
             name: "right"
             size: 13
             weight: 1.75
-            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-            color: row.highlighted ? Theme.accent.fg : Theme.color.label.primary
-            opacity: row.highlighted ? 1 : 0.85
+            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.82))
+            opacity: 1
         }
 
         // Takes the press, so it doesn't reach the Overlay's click-outside.
