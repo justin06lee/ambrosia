@@ -209,7 +209,7 @@ package_ambrosia-shell() {
   install -d "$pkgdir/usr/share/ambrosia/shell" "$pkgdir/usr/share/plasma/look-and-feel"
   cp -r shell/. "$pkgdir/usr/share/ambrosia/shell/"
 
-  install -Dm755 session/startambrosia session/ambrosia -t "$pkgdir/usr/bin/"
+  install -Dm755 session/startambrosia session/ambrosia icloud/ambrosia-icloud -t "$pkgdir/usr/bin/"
   # Light or dark for GTK 3 apps, run by the shell.
   install -Dm755 session/gtk-appearance -t "$pkgdir/usr/lib/ambrosia/"
   # The shell's grant to KWin's window list, Super+Space for Search and
@@ -222,9 +222,10 @@ package_ambrosia-shell() {
     session/org.ambrosia.logout.desktop -t "$pkgdir/usr/share/applications/"
   install -Dm644 session/ambrosia.desktop -t "$pkgdir/usr/share/wayland-sessions/"
   local units="$pkgdir/usr/lib/systemd/user"
-  install -Dm644 session/ambrosia-shell.service -t "$units/"
-  install -d "$units/plasma-core.target.wants"
+  install -Dm644 session/ambrosia-shell.service icloud/ambrosia-icloud-sync.service icloud/ambrosia-icloud-sync.timer -t "$units/"
+  install -d "$units/plasma-core.target.wants" "$units/timers.target.wants"
   ln -s ../ambrosia-shell.service "$units/plasma-core.target.wants/ambrosia-shell.service"
+  ln -s ../ambrosia-icloud-sync.timer "$units/timers.target.wants/ambrosia-icloud-sync.timer"
   install -Dm644 session/plasmashell.conf "$units/plasma-plasmashell.service.d/ambrosia.conf"
   # The shell asks for passwords itself (polkit; shell/Authorization.qml).
   install -Dm644 session/plasma-polkit-agent.conf "$units/plasma-polkit-agent.service.d/ambrosia.conf"

@@ -1,0 +1,9 @@
+[Unit]
+Description=Ambrosia Apple Account & iCloud Sync
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ambrosia-icloud sync --quiet
+Nice=10
+IOSchedulingClass=idle

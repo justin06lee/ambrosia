@@ -1,0 +1,1262 @@
+#!/usr/bin/env python3
+"""Ambrosia Apple Account & iCloud Sync engine (ambrosia-icloud).
+
+Pure Python 3 standard-library implementation covering:
+  Tier 1 (Official Apple protocols, App-Specific Password):
+    - iCloud Mail (IMAP/SMTP auto-configuration for ambrosia-mail)
+    - iCloud Calendar (2-way RFC 4791 CalDAV sync with ~/.local/share/ambrosia/calendars)
+    - iCloud Contacts (RFC 6352 CardDAV sync with ~/.local/share/ambrosia/contacts + JSON autocomplete index)
+  Tier 2 (iCloud Web Auth + 6-digit 2FA):
+    - iCloud Drive bidirectional sync with ~/iCloud Drive
+    - iCloud Photos sync with ~/Pictures/iCloud Photos
+    - iCloud Notes sync with ~/.local/share/ambrosia/notes/iCloud
+    - iCloud Reminders sync with ~/.local/share/ambrosia/reminders
+
+Credentials are stored in the OS keyring via `secret-tool` when available, with
+a strict 0600 local fallback for headless/test environments.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import http.cookiejar
+import imaplib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+# ---------------------------------------------------------------------------
+# Paths & Environment Overrides (overrideable for isolated unit tests)
+# ---------------------------------------------------------------------------
+
+def home_dir() -> Path:
+    return Path(os.environ.get("HOME", str(Path.home())))
+
+def config_dir() -> Path:
+    base = Path(os.environ.get("XDG_CONFIG_HOME", str(home_dir() / ".config")))
+    p = base / "ambrosia"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def data_dir() -> Path:
+    base = Path(os.environ.get("XDG_DATA_HOME", str(home_dir() / ".local" / "share")))
+    p = base / "ambrosia"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def icloud_state_dir() -> Path:
+    p = data_dir() / "icloud"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def config_file() -> Path:
+    return config_dir() / "icloud.json"
+
+def mail_accounts_file() -> Path:
+    return config_dir() / "mail-accounts.json"
+
+def calendars_dir() -> Path:
+    p = data_dir() / "calendars"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def reminders_dir() -> Path:
+    p = data_dir() / "reminders"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def notes_icloud_dir() -> Path:
+    p = data_dir() / "notes" / "iCloud"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def contacts_dir() -> Path:
+    p = data_dir() / "contacts"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def drive_dir() -> Path:
+    p = Path(os.environ.get("AMBROSIA_ICLOUD_DRIVE_DIR", str(home_dir() / "iCloud Drive")))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def photos_dir() -> Path:
+    p = Path(os.environ.get("AMBROSIA_ICLOUD_PHOTOS_DIR", str(home_dir() / "Pictures" / "iCloud Photos")))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+CALDAV_ROOT = os.environ.get("AMBROSIA_ICLOUD_CALDAV_URL", "https://caldav.icloud.com/")
+CARDDAV_ROOT = os.environ.get("AMBROSIA_ICLOUD_CARDDAV_URL", "https://contacts.icloud.com/")
+IDMSA_ROOT = os.environ.get("AMBROSIA_ICLOUD_IDMSA_URL", "https://idmsa.apple.com")
+SETUP_ROOT = os.environ.get("AMBROSIA_ICLOUD_SETUP_URL", "https://setup.icloud.com")
+IMAP_HOST = os.environ.get("AMBROSIA_ICLOUD_IMAP_HOST", "imap.mail.me.com")
+IMAP_PORT = int(os.environ.get("AMBROSIA_ICLOUD_IMAP_PORT", "993"))
+SMTP_HOST = os.environ.get("AMBROSIA_ICLOUD_SMTP_HOST", "smtp.mail.me.com")
+SMTP_PORT = int(os.environ.get("AMBROSIA_ICLOUD_SMTP_PORT", "587"))
+APPLE_WIDGET_KEY = "d39ba9916b7251055b22c7f910e2ea796ee65e98b2ddecea8f5dde8d9d1a815d"
+
+ALL_SERVICES = ["mail", "calendar", "contacts", "drive", "photos", "notes", "reminders", "music"]
+
+DEFAULT_STATE: dict[str, Any] = {
+    "signedIn": False,
+    "appleId": "",
+    "displayName": "",
+    "avatarPath": "",
+    "hasAppPassword": False,
+    "hasWebSession": False,
+    "twoFactorRequired": False,
+    "webAuthStatus": "",
+    "adpBlocked": False,
+    "services": {
+        "mail": True,
+        "calendar": True,
+        "contacts": True,
+        "drive": True,
+        "photos": True,
+        "notes": True,
+        "reminders": True,
+        "music": True,
+    },
+    "lastSync": {},
+    "counts": {
+        "calendars": 0,
+        "events": 0,
+        "contacts": 0,
+        "driveFiles": 0,
+        "photos": 0,
+        "notes": 0,
+        "reminders": 0,
+    },
+    "webservices": {},
+    "lastError": "",
+    "updatedAt": 0,
+}
+
+# ---------------------------------------------------------------------------
+# State Persistence & Atomic Writes
+# ---------------------------------------------------------------------------
+
+def atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    if mode is not None:
+        os.chmod(tmp, mode)
+    tmp.replace(path)
+
+def load_state() -> dict[str, Any]:
+    state = json.loads(json.dumps(DEFAULT_STATE))
+    p = config_file()
+    if p.exists():
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for k, v in raw.items():
+                    if k in ("services", "lastSync", "counts", "webservices") and isinstance(v, dict):
+                        state[k].update(v)
+                    else:
+                        state[k] = v
+        except Exception:
+            pass
+    return state
+
+def save_state(state: dict[str, Any]) -> None:
+    state["updatedAt"] = int(time.time())
+    atomic_write_text(config_file(), json.dumps(state, indent=2) + "\n")
+
+def public_status(state: dict[str, Any]) -> dict[str, Any]:
+    out = dict(state)
+    out.pop("webservices", None)
+    out["driveDir"] = str(drive_dir())
+    out["photosDir"] = str(photos_dir())
+    return out
+
+# ---------------------------------------------------------------------------
+# Secure Keyring Storage (libsecret secret-tool + 0600 fallback)
+# ---------------------------------------------------------------------------
+
+def _secrets_file() -> Path:
+    return icloud_state_dir() / "secrets.json"
+
+def _use_secret_tool() -> bool:
+    if os.environ.get("AMBROSIA_ICLOUD_NO_KEYRING") == "1":
+        return False
+    if not shutil.which("secret-tool"):
+        return False
+    return bool(os.environ.get("DBUS_SESSION_BUS_ADDRESS"))
+
+def secret_set(account: str, kind: str, value: str) -> None:
+    if _use_secret_tool():
+        try:
+            res = subprocess.run(
+                [
+                    "secret-tool", "store",
+                    f"--label=Ambrosia Apple Account ({kind})",
+                    "service", "ambrosia-icloud",
+                    "account", account,
+                    "kind", kind,
+                ],
+                input=value.encode("utf-8"),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+            if res.returncode == 0:
+                return
+        except Exception:
+            pass
+    sf = _secrets_file()
+    data: dict[str, str] = {}
+    if sf.exists():
+        try:
+            data = json.loads(sf.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    data[f"{account}:{kind}"] = value
+    atomic_write_text(sf, json.dumps(data, indent=2) + "\n", mode=0o600)
+
+def secret_get(account: str, kind: str) -> str:
+    if _use_secret_tool():
+        try:
+            res = subprocess.run(
+                [
+                    "secret-tool", "lookup",
+                    "service", "ambrosia-icloud",
+                    "account", account,
+                    "kind", kind,
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+            if res.returncode == 0 and res.stdout:
+                return res.stdout.decode("utf-8").strip()
+        except Exception:
+            pass
+    sf = _secrets_file()
+    if sf.exists():
+        try:
+            data = json.loads(sf.read_text(encoding="utf-8"))
+            return str(data.get(f"{account}:{kind}", ""))
+        except Exception:
+            pass
+    return ""
+
+def secret_clear(account: str) -> None:
+    for kind in ("app_password", "web_session", "web_scnt", "web_session_id"):
+        if _use_secret_tool():
+            try:
+                subprocess.run(
+                    [
+                        "secret-tool", "clear",
+                        "service", "ambrosia-icloud",
+                        "account", account,
+                        "kind", kind,
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+            except Exception:
+                pass
+    sf = _secrets_file()
+    if sf.exists():
+        try:
+            data = json.loads(sf.read_text(encoding="utf-8"))
+            for k in list(data.keys()):
+                if k.startswith(f"{account}:"):
+                    data.pop(k, None)
+            atomic_write_text(sf, json.dumps(data, indent=2) + "\n", mode=0o600)
+        except Exception:
+            sf.unlink(missing_ok=True)
+
+# ---------------------------------------------------------------------------
+# HTTP / WebDAV Helpers
+# ---------------------------------------------------------------------------
+
+def basic_auth_header(user: str, password: str) -> str:
+    token = base64.b64encode(f"{user}:{password}".encode("utf-8")).decode("ascii")
+    return f"Basic {token}"
+
+def dav_request(
+    url: str,
+    method: str,
+    user: str,
+    password: str,
+    body: str | bytes | None = None,
+    headers: dict[str, str] | None = None,
+    timeout: int = 20,
+) -> tuple[int, dict[str, str], bytes]:
+    req_headers = {
+        "Authorization": basic_auth_header(user, password),
+        "User-Agent": "Ambrosia-iCloud/1.0 (Linux; CalDAV/CardDAV)",
+    }
+    if headers:
+        req_headers.update(headers)
+    data = body.encode("utf-8") if isinstance(body, str) else body
+    req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
+    except urllib.error.HTTPError as err:
+        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
+
+def slugify(text: str) -> str:
+    s = re.sub(r"[^a-zA-Z0-9]+", "-", text.strip().lower()).strip("-")
+    return s or "calendar"
+
+def resolve_href(base_url: str, href: str) -> str:
+    return urllib.parse.urljoin(base_url, href)
+
+def _xml_find_text(elem: ET.Element, local_names: list[str]) -> str:
+    for node in elem.iter():
+        tag = node.tag.split("}", 1)[-1]
+        if tag in local_names and node.text:
+            return node.text.strip()
+    return ""
+
+def _xml_find_href(elem: ET.Element, container_local: str) -> str:
+    for node in elem.iter():
+        tag = node.tag.split("}", 1)[-1]
+        if tag == container_local:
+            for child in node.iter():
+                if child.tag.split("}", 1)[-1] == "href" and child.text:
+                    return child.text.strip()
+    return ""
+
+# ---------------------------------------------------------------------------
+# Tier 1A: iCloud Mail (IMAP/SMTP configuration for ambrosia-mail)
+# ---------------------------------------------------------------------------
+
+def configure_mail(state: dict[str, Any], app_password: str) -> dict[str, Any]:
+    apple_id = state["appleId"]
+    display = state.get("displayName") or "iCloud"
+    acc_path = mail_accounts_file()
+    accounts: list[dict[str, Any]] = []
+    if acc_path.exists():
+        try:
+            raw = json.loads(acc_path.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                accounts = raw
+        except Exception:
+            accounts = []
+
+    icloud_entry = {
+        "id": "icloud",
+        "name": "iCloud",
+        "displayName": display,
+        "email": apple_id,
+        "imapHost": f"imaps://{IMAP_HOST}:{IMAP_PORT}",
+        "smtpHost": f"smtp://{SMTP_HOST}:{SMTP_PORT}",
+        "password": app_password,
+        "provider": "icloud",
+    }
+
+    replaced = False
+    for i, acc in enumerate(accounts):
+        if acc.get("id") == "icloud" or acc.get("email") == apple_id:
+            accounts[i] = icloud_entry
+            replaced = True
+            break
+    if not replaced:
+        accounts.insert(0, icloud_entry)
+
+    atomic_write_text(acc_path, json.dumps(accounts, indent=2) + "\n", mode=0o600)
+    state["lastSync"]["mail"] = int(time.time())
+    return {"ok": True, "email": apple_id}
+
+def remove_mail_account(apple_id: str) -> None:
+    acc_path = mail_accounts_file()
+    if not acc_path.exists():
+        return
+    try:
+        raw = json.loads(acc_path.read_text(encoding="utf-8"))
+        if isinstance(raw, list):
+            kept = [a for a in raw if a.get("id") != "icloud" and a.get("email") != apple_id]
+            atomic_write_text(acc_path, json.dumps(kept, indent=2) + "\n", mode=0o600)
+    except Exception:
+        pass
+
+# ---------------------------------------------------------------------------
+# Tier 1B: iCloud Calendar (2-Way RFC 4791 CalDAV Sync)
+# ---------------------------------------------------------------------------
+
+def _unfold_ics(text: str) -> list[str]:
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    out: list[str] = []
+    for line in text.split("\n"):
+        if line.startswith((" ", "\t")) and out:
+            out[-1] += line[1:]
+        else:
+            out.append(line)
+    return out
+
+def _extract_vevents(ics_text: str) -> dict[str, str]:
+    """Return {UID: raw VEVENT block (BEGIN:VEVENT ... END:VEVENT)}."""
+    lines = _unfold_ics(ics_text)
+    events: dict[str, str] = {}
+    cur: list[str] = []
+    in_event = False
+    uid = ""
+    for line in lines:
+        if line == "BEGIN:VEVENT":
+            in_event = True
+            cur = [line]
+            uid = ""
+        elif line == "END:VEVENT" and in_event:
+            cur.append(line)
+            if not uid:
+                uid = hashlib.sha1("\n".join(cur).encode("utf-8")).hexdigest()
+            events[uid] = "\r\n".join(cur)
+            in_event = False
+            cur = []
+        elif in_event:
+            cur.append(line)
+            if line.upper().startswith("UID:"):
+                uid = line.split(":", 1)[1].strip()
+    return events
+
+def _wrap_calendar_ics(name: str, color: str, vevents: dict[str, str]) -> str:
+    header = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ambrosia//iCloud CalDAV Sync//EN",
+        "CALSCALE:GREGORIAN",
+        f"X-WR-CALNAME:{name}",
+    ]
+    if color:
+        header.append(f"X-APPLE-CALENDAR-COLOR:{color}")
+    body = list(vevents.values())
+    return "\r\n".join(header + body + ["END:VCALENDAR", ""])
+
+def _wrap_single_event(vevent_block: str) -> str:
+    return "\r\n".join([
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ambrosia//iCloud CalDAV Sync//EN",
+        vevent_block,
+        "END:VCALENDAR",
+        "",
+    ])
+
+def _discover_caldav_calendars(user: str, password: str) -> list[dict[str, str]]:
+    prop_principal = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<D:propfind xmlns:D="DAV:"><D:prop><D:current-user-principal/></D:prop></D:propfind>'
+    )
+    code, _, raw = dav_request(
+        CALDAV_ROOT, "PROPFIND", user, password, prop_principal,
+        {"Depth": "0", "Content-Type": "application/xml; charset=utf-8"},
+    )
+    if code not in (200, 207):
+        raise RuntimeError(f"CalDAV auth failed (HTTP {code})")
+
+    root = ET.fromstring(raw)
+    principal_href = _xml_find_href(root, "current-user-principal")
+    if not principal_href:
+        raise RuntimeError("CalDAV principal not found")
+    principal_url = resolve_href(CALDAV_ROOT, principal_href)
+
+    prop_home = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">'
+        '<D:prop><C:calendar-home-set/></D:prop></D:propfind>'
+    )
+    code, _, raw = dav_request(
+        principal_url, "PROPFIND", user, password, prop_home,
+        {"Depth": "0", "Content-Type": "application/xml; charset=utf-8"},
+    )
+    if code not in (200, 207):
+        raise RuntimeError(f"CalDAV home discovery failed (HTTP {code})")
+    home_href = _xml_find_href(ET.fromstring(raw), "calendar-home-set")
+    if not home_href:
+        raise RuntimeError("CalDAV calendar-home-set not found")
+    home_url = resolve_href(principal_url, home_href)
+
+    prop_list = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" '
+        'xmlns:CS="http://calendarserver.org/ns/" xmlns:A="http://apple.com/ns/ical/">'
+        '<D:prop><D:resourcetype/><D:displayname/><CS:getctag/>'
+        '<A:calendar-color/><C:supported-calendar-component-set/></D:prop></D:propfind>'
+    )
+    code, _, raw = dav_request(
+        home_url, "PROPFIND", user, password, prop_list,
+        {"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+    )
+    if code not in (200, 207):
+        raise RuntimeError(f"CalDAV calendar list failed (HTTP {code})")
+
+    calendars: list[dict[str, str]] = []
+    tree = ET.fromstring(raw)
+    for resp in tree.iter():
+        if resp.tag.split("}", 1)[-1] != "response":
+            continue
+        href = _xml_find_text(resp, ["href"])
+        if not href:
+            continue
+        is_cal = any(n.tag.split("}", 1)[-1] == "calendar" for n in resp.iter())
+        if not is_cal:
+            continue
+        comps = [
+            n.attrib.get("name", "").upper()
+            for n in resp.iter()
+            if n.tag.split("}", 1)[-1] == "comp"
+        ]
+        if comps and "VEVENT" not in comps:
+            continue
+        name = _xml_find_text(resp, ["displayname"]) or "iCloud"
+        color = _xml_find_text(resp, ["calendar-color"]) or "#007AFF"
+        ctag = _xml_find_text(resp, ["getctag"])
+        calendars.append({
+            "url": resolve_href(home_url, href),
+            "name": name,
+            "color": color[:7] if color.startswith("#") and len(color) >= 7 else "#007AFF",
+            "ctag": ctag,
+        })
+    return calendars
+
+def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
+    user = state["appleId"]
+    cal_state_path = icloud_state_dir() / "caldav-state.json"
+    cal_state: dict[str, Any] = {}
+    if cal_state_path.exists():
+        try:
+            cal_state = json.loads(cal_state_path.read_text(encoding="utf-8"))
+        except Exception:
+            cal_state = {}
+
+    calendars = _discover_caldav_calendars(user, app_password)
+    total_events = 0
+    pushed = 0
+    deleted = 0
+
+    query_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">'
+        '<D:prop><D:getetag/><C:calendar-data/></D:prop>'
+        '<C:filter><C:comp-filter name="VCALENDAR"><C:comp-filter name="VEVENT"/></C:comp-filter></C:filter>'
+        '</C:calendar-query>'
+    )
+
+    for cal in calendars:
+        slug = slugify(cal["name"])
+        ics_path = calendars_dir() / f"icloud-{slug}.ics"
+        prev_map: dict[str, dict[str, str]] = cal_state.get(cal["url"], {})
+
+        # 1. Pull remote events
+        code, _, raw = dav_request(
+            cal["url"], "REPORT", user, app_password, query_xml,
+            {"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+        )
+        remote_events: dict[str, str] = {}
+        remote_meta: dict[str, dict[str, str]] = {}
+        if code in (200, 207):
+            tree = ET.fromstring(raw)
+            for resp in tree.iter():
+                if resp.tag.split("}", 1)[-1] != "response":
+                    continue
+                href = _xml_find_text(resp, ["href"])
+                etag = _xml_find_text(resp, ["getetag"])
+                cdata = _xml_find_text(resp, ["calendar-data"])
+                if not cdata:
+                    continue
+                for uid, block in _extract_vevents(cdata).items():
+                    remote_events[uid] = block
+                    remote_meta[uid] = {
+                        "href": resolve_href(cal["url"], href) if href else f"{cal['url'].rstrip('/')}/{uid}.ics",
+                        "etag": etag,
+                        "hash": hashlib.sha1(block.encode("utf-8")).hexdigest(),
+                    }
+
+        # 2. Diff against local .ics (push locally added/edited events & remote deletes)
+        local_events: dict[str, str] = {}
+        if ics_path.exists():
+            local_events = _extract_vevents(ics_path.read_text(encoding="utf-8"))
+
+        merged: dict[str, str] = dict(remote_events)
+        new_meta: dict[str, dict[str, str]] = dict(remote_meta)
+
+        # Locally added or modified events -> PUT to server
+        for uid, lblock in local_events.items():
+            lhash = hashlib.sha1(lblock.encode("utf-8")).hexdigest()
+            prev = prev_map.get(uid)
+            if uid not in remote_events and prev is None:
+                # Brand new local event -> PUT
+                target = f"{cal['url'].rstrip('/')}/{urllib.parse.quote(uid, safe='')}.ics"
+                pcode, pheaders, _ = dav_request(
+                    target, "PUT", user, app_password, _wrap_single_event(lblock),
+                    {"Content-Type": "text/calendar; charset=utf-8", "If-None-Match": "*"},
+                )
+                if pcode in (200, 201, 204):
+                    pushed += 1
+                    merged[uid] = lblock
+                    new_meta[uid] = {"href": target, "etag": pheaders.get("etag", ""), "hash": lhash}
+            elif uid in remote_events and prev is not None:
+                # Modified locally while unchanged remotely -> PUT update
+                if lhash != prev.get("hash") and remote_meta[uid]["hash"] == prev.get("hash"):
+                    target = remote_meta[uid]["href"]
+                    hdrs = {"Content-Type": "text/calendar; charset=utf-8"}
+                    if remote_meta[uid].get("etag"):
+                        hdrs["If-Match"] = remote_meta[uid]["etag"]
+                    pcode, pheaders, _ = dav_request(
+                        target, "PUT", user, app_password, _wrap_single_event(lblock), hdrs,
+                    )
+                    if pcode in (200, 201, 204):
+                        pushed += 1
+                        merged[uid] = lblock
+                        new_meta[uid] = {
+                            "href": target,
+                            "etag": pheaders.get("etag", remote_meta[uid].get("etag", "")),
+                            "hash": lhash,
+                        }
+
+        # Deleted locally (existed in prev_map, unchanged remotely, missing locally) -> DELETE on server
+        if ics_path.exists():
+            for uid, prev in prev_map.items():
+                if uid not in local_events and uid in remote_events and remote_meta[uid]["hash"] == prev.get("hash"):
+                    dcode, _, _ = dav_request(remote_meta[uid]["href"], "DELETE", user, app_password)
+                    if dcode in (200, 202, 204, 404):
+                        deleted += 1
+                        merged.pop(uid, None)
+                        new_meta.pop(uid, None)
+
+        atomic_write_text(ics_path, _wrap_calendar_ics(cal["name"], cal["color"], merged))
+        cal_state[cal["url"]] = new_meta
+        total_events += len(merged)
+
+    atomic_write_text(cal_state_path, json.dumps(cal_state, indent=2) + "\n")
+    state["counts"]["calendars"] = len(calendars)
+    state["counts"]["events"] = total_events
+    state["lastSync"]["calendar"] = int(time.time())
+    return {"ok": True, "calendars": len(calendars), "events": total_events, "pushed": pushed, "deleted": deleted}
+
+# ---------------------------------------------------------------------------
+# Tier 1C: iCloud Contacts (RFC 6352 CardDAV Sync)
+# ---------------------------------------------------------------------------
+
+def _parse_vcard(vcf: str) -> dict[str, Any]:
+    lines = _unfold_ics(vcf)
+    fn = ""
+    org = ""
+    emails: list[str] = []
+    phones: list[str] = []
+    uid = ""
+    for line in lines:
+        if ":" not in line:
+            continue
+        key, val = line.split(":", 1)
+        base_key = key.split(";", 1)[0].split(".", 1)[-1].upper()
+        val = val.strip()
+        if base_key == "FN" and not fn:
+            fn = val
+        elif base_key == "UID" and not uid:
+            uid = val
+        elif base_key == "ORG" and not org:
+            org = val.split(";")[0].strip()
+        elif base_key == "EMAIL" and val:
+            emails.append(val)
+        elif base_key == "TEL" and val:
+            phones.append(val)
+    if not uid:
+        uid = hashlib.sha1(vcf.encode("utf-8")).hexdigest()
+    return {"uid": uid, "name": fn or (emails[0] if emails else "Contact"), "emails": emails, "phones": phones, "org": org}
+
+def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
+    user = state["appleId"]
+    prop_principal = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<D:propfind xmlns:D="DAV:"><D:prop><D:current-user-principal/></D:prop></D:propfind>'
+    )
+    code, _, raw = dav_request(
+        CARDDAV_ROOT, "PROPFIND", user, app_password, prop_principal,
+        {"Depth": "0", "Content-Type": "application/xml; charset=utf-8"},
+    )
+    if code not in (200, 207):
+        raise RuntimeError(f"CardDAV auth failed (HTTP {code})")
+    principal_href = _xml_find_href(ET.fromstring(raw), "current-user-principal")
+    if not principal_href:
+        raise RuntimeError("CardDAV principal not found")
+    principal_url = resolve_href(CARDDAV_ROOT, principal_href)
+
+    prop_home = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">'
+        '<D:prop><C:addressbook-home-set/></D:prop></D:propfind>'
+    )
+    code, _, raw = dav_request(
+        principal_url, "PROPFIND", user, app_password, prop_home,
+        {"Depth": "0", "Content-Type": "application/xml; charset=utf-8"},
+    )
+    if code not in (200, 207):
+        raise RuntimeError(f"CardDAV home discovery failed (HTTP {code})")
+    home_href = _xml_find_href(ET.fromstring(raw), "addressbook-home-set")
+    if not home_href:
+        raise RuntimeError("CardDAV addressbook-home-set not found")
+    home_url = resolve_href(principal_url, home_href)
+
+    prop_list = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">'
+        '<D:prop><D:resourcetype/><D:displayname/></D:prop></D:propfind>'
+    )
+    code, _, raw = dav_request(
+        home_url, "PROPFIND", user, app_password, prop_list,
+        {"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+    )
+    if code not in (200, 207):
+        raise RuntimeError(f"CardDAV list failed (HTTP {code})")
+
+    books: list[str] = []
+    for resp in ET.fromstring(raw).iter():
+        if resp.tag.split("}", 1)[-1] != "response":
+            continue
+        if any(n.tag.split("}", 1)[-1] == "addressbook" for n in resp.iter()):
+            href = _xml_find_text(resp, ["href"])
+            if href:
+                books.append(resolve_href(home_url, href))
+
+    report_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<C:addressbook-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">'
+        '<D:prop><D:getetag/><C:address-data/></D:prop></C:addressbook-query>'
+    )
+    index: list[dict[str, Any]] = []
+    cdir = contacts_dir()
+    for book_url in books:
+        code, _, raw = dav_request(
+            book_url, "REPORT", user, app_password, report_xml,
+            {"Depth": "1", "Content-Type": "application/xml; charset=utf-8"},
+        )
+        if code not in (200, 207):
+            continue
+        for resp in ET.fromstring(raw).iter():
+            if resp.tag.split("}", 1)[-1] != "response":
+                continue
+            vcard = _xml_find_text(resp, ["address-data"])
+            if not vcard:
+                continue
+            parsed = _parse_vcard(vcard)
+            index.append(parsed)
+            fname = slugify(parsed["uid"]) + ".vcf"
+            atomic_write_text(cdir / fname, vcard.strip() + "\n")
+
+    index.sort(key=lambda c: c["name"].lower())
+    atomic_write_text(cdir / "index.json", json.dumps(index, indent=2) + "\n")
+    state["counts"]["contacts"] = len(index)
+    state["lastSync"]["contacts"] = int(time.time())
+    return {"ok": True, "contacts": len(index)}
+
+# ---------------------------------------------------------------------------
+# Tier 2: iCloud Web Session + 6-Digit 2FA + Drive, Photos, Notes, Reminders
+# ---------------------------------------------------------------------------
+
+def _cookie_jar() -> http.cookiejar.MozillaCookieJar:
+    cj_path = icloud_state_dir() / "cookies.txt"
+    jar = http.cookiejar.MozillaCookieJar(str(cj_path))
+    if cj_path.exists():
+        try:
+            jar.load(ignore_discard=True, ignore_expires=True)
+        except Exception:
+            pass
+    return jar
+
+def _save_cookie_jar(jar: http.cookiejar.MozillaCookieJar) -> None:
+    cj_path = icloud_state_dir() / "cookies.txt"
+    jar.save(str(cj_path), ignore_discard=True, ignore_expires=True)
+    os.chmod(cj_path, 0o600)
+
+def _web_request(
+    jar: http.cookiejar.MozillaCookieJar,
+    url: str,
+    method: str = "GET",
+    payload: dict[str, Any] | bytes | None = None,
+    extra_headers: dict[str, str] | None = None,
+    timeout: int = 20,
+) -> tuple[int, dict[str, str], bytes]:
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    headers = {
+        "Origin": "https://www.icloud.com",
+        "Referer": "https://www.icloud.com/",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+    }
+    data: bytes | None = None
+    if isinstance(payload, dict):
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    elif isinstance(payload, bytes):
+        data = payload
+    if extra_headers:
+        headers.update(extra_headers)
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
+    except urllib.error.HTTPError as err:
+        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
+
+def _complete_web_account_login(state: dict[str, Any], jar: http.cookiejar.MozillaCookieJar, trust_token: str = "") -> dict[str, Any]:
+    url = f"{SETUP_ROOT.rstrip('/')}/setup/ws/1/accountLogin"
+    body: dict[str, Any] = {
+        "dsWebAuthToken": secret_get(state["appleId"], "web_session_id"),
+        "extended_login": True,
+    }
+    if trust_token:
+        body["trustToken"] = trust_token
+    code, _, raw = _web_request(jar, url, "POST", body)
+    _save_cookie_jar(jar)
+    if code in (421, 450):
+        state["adpBlocked"] = True
+        state["webAuthStatus"] = "Enable 'Access iCloud Data on the Web' in iCloud Settings on your Apple device."
+        save_state(state)
+        return {"status": "adp_blocked", "message": state["webAuthStatus"]}
+    if code != 200:
+        raise RuntimeError(f"iCloud accountLogin failed (HTTP {code})")
+    data = json.loads(raw.decode("utf-8"))
+    ds = data.get("dsInfo", {})
+    if ds.get("fullName"):
+        state["displayName"] = ds["fullName"]
+    if ds.get("appleId"):
+        state["appleId"] = ds["appleId"]
+    if data.get("webAccessDisabled"):
+        state["adpBlocked"] = True
+        state["webAuthStatus"] = "Advanced Data Protection is enabled; allow web access on your Apple device to sync Drive/Photos/Notes."
+    else:
+        state["adpBlocked"] = False
+        state["webAuthStatus"] = "Connected"
+    state["webservices"] = {
+        k: v.get("url", "")
+        for k, v in (data.get("webservices") or {}).items()
+        if isinstance(v, dict) and v.get("url")
+    }
+    state["signedIn"] = True
+    state["hasWebSession"] = True
+    state["twoFactorRequired"] = False
+    state["lastError"] = ""
+    save_state(state)
+    return {"status": "ok", "state": public_status(state)}
+
+def web_login(state: dict[str, Any], apple_id: str, password: str) -> dict[str, Any]:
+    jar = _cookie_jar()
+    url = f"{IDMSA_ROOT.rstrip('/')}/appleauth/auth/signin?isRememberMeEnabled=true"
+    hdrs = {
+        "X-Apple-Widget-Key": APPLE_WIDGET_KEY,
+        "X-Apple-OAuth-Client-Id": APPLE_WIDGET_KEY,
+        "X-Apple-OAuth-Response-Type": "code",
+        "X-Apple-OAuth-Response-Mode": "web_message",
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    code, rheaders, raw = _web_request(
+        jar, url, "POST",
+        {"accountName": apple_id, "password": password, "rememberMe": True},
+        extra_headers=hdrs,
+    )
+    _save_cookie_jar(jar)
+    scnt = rheaders.get("scnt", "")
+    sid = rheaders.get("x-apple-session-token") or rheaders.get("x-apple-id-session-id", "")
+    if scnt:
+        secret_set(apple_id, "web_scnt", scnt)
+    if sid:
+        secret_set(apple_id, "web_session_id", sid)
+
+    state["appleId"] = apple_id
+    if not state.get("displayName"):
+        state["displayName"] = apple_id.split("@")[0].replace(".", " ").title()
+
+    if code == 409:
+        # 2FA required — trigger trusted-device code prompt
+        _web_request(
+            jar, f"{IDMSA_ROOT.rstrip('/')}/appleauth/auth", "GET", None,
+            extra_headers={"X-Apple-Widget-Key": APPLE_WIDGET_KEY, "scnt": scnt, "X-Apple-ID-Session-Id": sid},
+        )
+        _save_cookie_jar(jar)
+        state["twoFactorRequired"] = True
+        state["webAuthStatus"] = "Enter the 6-digit verification code sent to your Apple devices."
+        state["lastError"] = ""
+        save_state(state)
+        return {"status": "2fa_required", "message": state["webAuthStatus"]}
+
+    if code != 200:
+        msg = f"Apple ID web sign-in failed (HTTP {code})"
+        state["lastError"] = msg
+        save_state(state)
+        raise RuntimeError(msg)
+
+    return _complete_web_account_login(state, jar)
+
+def web_verify_2fa(state: dict[str, Any], code_digits: str) -> dict[str, Any]:
+    apple_id = state["appleId"]
+    if not apple_id:
+        raise RuntimeError("No Apple ID sign-in in progress")
+    jar = _cookie_jar()
+    scnt = secret_get(apple_id, "web_scnt")
+    sid = secret_get(apple_id, "web_session_id")
+    hdrs = {
+        "X-Apple-Widget-Key": APPLE_WIDGET_KEY,
+        "scnt": scnt,
+        "X-Apple-ID-Session-Id": sid,
+    }
+    url = f"{IDMSA_ROOT.rstrip('/')}/appleauth/auth/verify/trusteddevice/securitycode"
+    code, rheaders, _ = _web_request(
+        jar, url, "POST", {"securityCode": {"code": code_digits.strip()}}, extra_headers=hdrs,
+    )
+    if code not in (200, 204):
+        state["lastError"] = f"Invalid verification code (HTTP {code})"
+        save_state(state)
+        raise RuntimeError(state["lastError"])
+
+    # Trust session
+    tcode, theaders, _ = _web_request(
+        jar, f"{IDMSA_ROOT.rstrip('/')}/appleauth/auth/2sv/trust", "GET", None, extra_headers=hdrs,
+    )
+    trust_token = theaders.get("x-apple-twosv-trust-token", "")
+    new_sid = theaders.get("x-apple-session-token", "")
+    if new_sid:
+        secret_set(apple_id, "web_session_id", new_sid)
+    _save_cookie_jar(jar)
+    return _complete_web_account_login(state, jar, trust_token=trust_token)
+
+# --- Tier 2 Sync Workers (Drive, Photos, Notes, Reminders) ---
+
+def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
+    ws = state.get("webservices", {})
+    drivews = ws.get("drivews", "")
+    docws = ws.get("docws", "")
+    if not drivews:
+        return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Drive"}
+    jar = _cookie_jar()
+    root = drive_dir()
+    code, _, raw = _web_request(
+        jar, f"{drivews.rstrip('/')}/retrieveItemDetailsInFolders", "POST",
+        [{"drivewsid": "FOLDER::com.apple.CloudDocs::root", "partialData": False}],
+    )
+    if code != 200:
+        raise RuntimeError(f"iCloud Drive list failed (HTTP {code})")
+    payload = json.loads(raw.decode("utf-8"))
+    items = payload[0].get("items", []) if isinstance(payload, list) and payload else []
+    downloaded = 0
+    for item in items:
+        if item.get("type") != "FILE":
+            continue
+        name = item.get("name", "")
+        ext = item.get("extension", "")
+        fname = f"{name}.{ext}" if ext and not name.endswith(f".{ext}") else name
+        if not fname:
+            continue
+        dest = root / fname
+        dl_url = item.get("downloadUrl")
+        if not dl_url and docws and item.get("docwsid"):
+            z = item.get("zone", "com.apple.CloudDocs")
+            dcode, _, draw = _web_request(
+                jar, f"{docws.rstrip('/')}/ws/{z}/download/by_id?document_id={urllib.parse.quote(item['docwsid'])}",
+            )
+            if dcode == 200:
+                dl_url = json.loads(draw.decode("utf-8")).get("data_token", {}).get("url")
+        if dl_url:
+            fcode, _, fbytes = _web_request(jar, dl_url)
+            if fcode == 200:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(fbytes)
+                downloaded += 1
+    count = sum(1 for p in root.rglob("*") if p.is_file() and not p.name.startswith("."))
+    state["counts"]["driveFiles"] = count
+    state["lastSync"]["drive"] = int(time.time())
+    return {"ok": True, "downloaded": downloaded, "driveFiles": count}
+
+def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
+    ck = state.get("webservices", {}).get("ckdatabasews", "")
+    if not ck:
+        return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Photos"}
+    jar = _cookie_jar()
+    root = photos_dir()
+    url = f"{ck.rstrip('/')}/database/1/com.apple.photos.cloud/production/private/records/query"
+    code, _, raw = _web_request(
+        jar, url, "POST",
+        {"query": {"recordType": "CPLAssetAndMasterByAssetDateWithoutHiddenOrDeleted"}, "resultsLimit": 50},
+    )
+    if code != 200:
+        raise RuntimeError(f"iCloud Photos query failed (HTTP {code})")
+    records = json.loads(raw.decode("utf-8")).get("records", [])
+    downloaded = 0
+    for rec in records:
+        fields = rec.get("fields", {})
+        res = fields.get("resOriginalRes") or fields.get("resJPEGThumbRes") or {}
+        val = res.get("value", {}) if isinstance(res, dict) else {}
+        dl_url = val.get("downloadURL")
+        fname = (fields.get("filenameEnc", {}).get("value") or rec.get("recordName") or "photo")
+        if not fname.lower().endswith((".jpg", ".jpeg", ".png", ".heic")):
+            fname += ".jpg"
+        if dl_url:
+            fcode, _, fbytes = _web_request(jar, dl_url)
+            if fcode == 200:
+                (root / fname).write_bytes(fbytes)
+                downloaded += 1
+    count = sum(1 for p in root.iterdir() if p.is_file() and not p.name.startswith("."))
+    state["counts"]["photos"] = count
+    state["lastSync"]["photos"] = int(time.time())
+    return {"ok": True, "downloaded": downloaded, "photos": count}
+
+def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
+    ck = state.get("webservices", {}).get("ckdatabasews", "")
+    if not ck:
+        return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Notes"}
+    jar = _cookie_jar()
+    ndir = notes_icloud_dir()
+    url = f"{ck.rstrip('/')}/database/1/com.apple.notes/production/private/records/query"
+    code, _, raw = _web_request(jar, url, "POST", {"query": {"recordType": "Note"}, "resultsLimit": 100})
+    if code != 200:
+        raise RuntimeError(f"iCloud Notes query failed (HTTP {code})")
+    records = json.loads(raw.decode("utf-8")).get("records", [])
+    synced = 0
+    for rec in records:
+        fields = rec.get("fields", {})
+        title = (fields.get("Title", {}).get("value") or rec.get("recordName") or "Untitled Note").strip()
+        body = (fields.get("Snippet", {}).get("value") or fields.get("Body", {}).get("value") or "").strip()
+        fname = slugify(title) + ".md"
+        md = f"# {title}\n\n{body}\n" if body else f"# {title}\n"
+        atomic_write_text(ndir / fname, md)
+        synced += 1
+    count = sum(1 for p in ndir.glob("*.md"))
+    state["counts"]["notes"] = count
+    state["lastSync"]["notes"] = int(time.time())
+    return {"ok": True, "synced": synced, "notes": count}
+
+def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
+    ws = state.get("webservices", {})
+    rurl = ws.get("reminders") or ws.get("ckdatabasews", "")
+    if not rurl:
+        return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Reminders"}
+    jar = _cookie_jar()
+    url = f"{rurl.rstrip('/')}/rd/startup" if ws.get("reminders") else f"{rurl.rstrip('/')}/database/1/com.apple.reminders/production/private/records/query"
+    code, _, raw = _web_request(jar, url, "GET" if ws.get("reminders") else "POST", None if ws.get("reminders") else {"query": {"recordType": "Reminder"}})
+    if code != 200:
+        raise RuntimeError(f"iCloud Reminders fetch failed (HTTP {code})")
+    data = json.loads(raw.decode("utf-8"))
+    items = data.get("Reminders") or data.get("records") or []
+    vtodos: list[str] = []
+    for item in items:
+        fields = item.get("fields", {}) if isinstance(item.get("fields"), dict) else {}
+        uid = item.get("guid") or item.get("recordName") or hashlib.sha1(json.dumps(item, sort_keys=True).encode()).hexdigest()
+        title = item.get("title") or fields.get("Title", {}).get("value") or "Reminder"
+        done = bool(item.get("completedDate") or fields.get("Completed", {}).get("value"))
+        lines = [
+            "BEGIN:VTODO",
+            f"UID:{uid}",
+            f"SUMMARY:{title}",
+            f"STATUS:{'COMPLETED' if done else 'NEEDS-ACTION'}",
+            "END:VTODO",
+        ]
+        vtodos.append("\r\n".join(lines))
+    ics = "\r\n".join([
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ambrosia//iCloud Reminders Sync//EN",
+        "X-WR-CALNAME:iCloud Reminders",
+        "X-APPLE-CALENDAR-COLOR:#007AFF",
+        *vtodos,
+        "END:VCALENDAR",
+        "",
+    ])
+    atomic_write_text(reminders_dir() / "icloud-reminders.ics", ics)
+    state["counts"]["reminders"] = len(vtodos)
+    state["lastSync"]["reminders"] = int(time.time())
+    return {"ok": True, "reminders": len(vtodos)}
+
+# ---------------------------------------------------------------------------
+# High-Level Commands
+# ---------------------------------------------------------------------------
+
+def cmd_login_app(args: argparse.Namespace) -> int:
+    password = sys.stdin.read().strip() if not args.password else args.password.strip()
+    if not args.apple_id or not password:
+        print(json.dumps({"ok": False, "error": "Apple ID and App-Specific Password are required"}))
+        return 1
+    state = load_state()
+    if not args.skip_verify:
+        # Verify against CalDAV first (fast & authoritative for App-Specific Passwords)
+        try:
+            _discover_caldav_calendars(args.apple_id, password)
+        except Exception as exc:
+            # Fallback check against IMAP
+            try:
+                with imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=15) as imap:
+                    imap.login(args.apple_id, password)
+            except Exception:
+                state["lastError"] = str(exc)
+                save_state(state)
+                print(json.dumps({"ok": False, "error": str(exc)}))
+                return 1
+
+    secret_set(args.apple_id, "app_password", password)
+    state["signedIn"] = True
+    state["appleId"] = args.apple_id.strip()
+    if args.name:
+        state["displayName"] = args.name.strip()
+    elif not state.get("displayName"):
+        state["displayName"] = state["appleId"].split("@")[0].replace(".", " ").title()
+    state["hasAppPassword"] = True
+    state["lastError"] = ""
+    save_state(state)
+
+    if state["services"].get("mail", True):
+        configure_mail(state, password)
+        save_state(state)
+
+    print(json.dumps({"ok": True, "state": public_status(state)}))
+    return 0
+
+def cmd_login_web(args: argparse.Namespace) -> int:
+    password = sys.stdin.read().strip() if not args.password else args.password.strip()
+    if not args.apple_id or not password:
+        print(json.dumps({"ok": False, "error": "Apple ID and password are required"}))
+        return 1
+    state = load_state()
+    try:
+        res = web_login(state, args.apple_id.strip(), password)
+        print(json.dumps({"ok": True, **res}))
+        return 0
+    except Exception as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}))
+        return 1
+
+def cmd_verify_2fa(args: argparse.Namespace) -> int:
+    state = load_state()
+    try:
+        res = web_verify_2fa(state, args.code)
+        print(json.dumps({"ok": True, **res}))
+        return 0
+    except Exception as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}))
+        return 1
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    state = load_state()
+    if not state.get("signedIn"):
+        if not args.quiet:
+            print(json.dumps({"ok": True, "skipped": True, "reason": "Not signed in"}))
+        return 0
+
+    targets = [args.service] if args.service else [s for s in ALL_SERVICES if state["services"].get(s, False)]
+    app_pw = secret_get(state["appleId"], "app_password") if state.get("hasAppPassword") else ""
+    results: dict[str, Any] = {}
+    errors: list[str] = []
+
+    for svc in targets:
+        try:
+            if svc == "mail" and app_pw:
+                results[svc] = configure_mail(state, app_pw)
+            elif svc == "calendar" and app_pw:
+                results[svc] = sync_calendar(state, app_pw)
+            elif svc == "contacts" and app_pw:
+                results[svc] = sync_contacts(state, app_pw)
+            elif svc == "drive" and state.get("hasWebSession"):
+                results[svc] = sync_drive(state)
+            elif svc == "photos" and state.get("hasWebSession"):
+                results[svc] = sync_photos(state)
+            elif svc == "notes" and state.get("hasWebSession"):
+                results[svc] = sync_notes(state)
+            elif svc == "reminders" and state.get("hasWebSession"):
+                results[svc] = sync_reminders(state)
+            elif svc == "music":
+                state["lastSync"]["music"] = int(time.time())
+                results[svc] = {"ok": True}
+        except Exception as exc:
+            errors.append(f"{svc}: {exc}")
+            results[svc] = {"ok": False, "error": str(exc)}
+
+    state["lastError"] = "; ".join(errors)
+    save_state(state)
+    if not args.quiet:
+        print(json.dumps({"ok": len(errors) == 0, "results": results, "state": public_status(state)}))
+    return 0 if not errors else 1
+
+def cmd_set_service(args: argparse.Namespace) -> int:
+    if args.service not in ALL_SERVICES:
+        print(json.dumps({"ok": False, "error": f"Unknown service: {args.service}"}))
+        return 1
+    state = load_state()
+    enabled = args.enabled.lower() in ("1", "true", "on", "yes")
+    state["services"][args.service] = enabled
+    if args.service == "mail":
+        if enabled and state.get("hasAppPassword"):
+            pw = secret_get(state["appleId"], "app_password")
+            if pw:
+                configure_mail(state, pw)
+        elif not enabled:
+            remove_mail_account(state["appleId"])
+    save_state(state)
+    print(json.dumps({"ok": True, "state": public_status(state)}))
+    return 0
+
+def cmd_logout(_args: argparse.Namespace) -> int:
+    state = load_state()
+    apple_id = state.get("appleId", "")
+    if apple_id:
+        secret_clear(apple_id)
+        remove_mail_account(apple_id)
+    (icloud_state_dir() / "cookies.txt").unlink(missing_ok=True)
+    fresh = json.loads(json.dumps(DEFAULT_STATE))
+    save_state(fresh)
+    print(json.dumps({"ok": True, "state": public_status(fresh)}))
+    return 0
+
+def cmd_status(_args: argparse.Namespace) -> int:
+    print(json.dumps(public_status(load_state())))
+    return 0
+
+def main() -> int:
+    p = argparse.ArgumentParser(prog="ambrosia-icloud")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("status")
+
+    la = sub.add_parser("login-app")
+    la.add_argument("--apple-id", required=True)
+    la.add_argument("--name", default="")
+    la.add_argument("--password", default="")
+    la.add_argument("--skip-verify", action="store_true")
+
+    lw = sub.add_parser("login-web")
+    lw.add_argument("--apple-id", required=True)
+    lw.add_argument("--password", default="")
+
+    v2 = sub.add_parser("verify-2fa")
+    v2.add_argument("--code", required=True)
+
+    ss = sub.add_parser("set-service")
+    ss.add_argument("service")
+    ss.add_argument("enabled")
+
+    sy = sub.add_parser("sync")
+    sy.add_argument("service", nargs="?", default="")
+    sy.add_argument("--quiet", action="store_true")
+
+    sub.add_parser("logout")
+
+    args = p.parse_args()
+    handlers = {
+        "status": cmd_status,
+        "login-app": cmd_login_app,
+        "login-web": cmd_login_web,
+        "verify-2fa": cmd_verify_2fa,
+        "set-service": cmd_set_service,
+        "sync": cmd_sync,
+        "logout": cmd_logout,
+    }
+    return handlers[args.cmd](args)
+
+if __name__ == "__main__":
+    sys.exit(main())

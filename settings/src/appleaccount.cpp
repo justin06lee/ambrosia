@@ -1,0 +1,190 @@
+#include "appleaccount.h"
+
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QUrl>
+
+AppleAccount::AppleAccount(QObject *parent)
+    : QObject(parent)
+{
+    m_driveDir = QDir::homePath() + QStringLiteral("/iCloud Drive");
+    m_photosDir = QDir::homePath() + QStringLiteral("/Pictures/iCloud Photos");
+    const QString cfg = configPath();
+    QDir().mkpath(QFileInfo(cfg).absolutePath());
+    m_watcher.addPath(QFileInfo(cfg).absolutePath());
+    if (QFile::exists(cfg))
+        m_watcher.addPath(cfg);
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
+        if (QFile::exists(path) && !m_watcher.files().contains(path))
+            m_watcher.addPath(path);
+        loadFromDisk();
+    });
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+        const QString cfg = configPath();
+        if (QFile::exists(cfg) && !m_watcher.files().contains(cfg))
+            m_watcher.addPath(cfg);
+        loadFromDisk();
+    });
+    loadFromDisk();
+}
+
+QString AppleAccount::executable() const
+{
+    const QString env = qEnvironmentVariable("AMBROSIA_ICLOUD_BIN");
+    if (!env.isEmpty() && QFileInfo::exists(env))
+        return env;
+    const QString installed = QStandardPaths::findExecutable(QStringLiteral("ambrosia-icloud"));
+    if (!installed.isEmpty())
+        return installed;
+    return QStringLiteral("/usr/bin/ambrosia-icloud");
+}
+
+QString AppleAccount::configPath() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/icloud.json");
+}
+
+QString AppleAccount::initials() const
+{
+    const QString src = m_displayName.trimmed().isEmpty() ? m_appleId.section(QLatin1Char('@'), 0, 0) : m_displayName.trimmed();
+    const QStringList parts = src.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (parts.size() >= 2)
+        return (parts.first().left(1) + parts.last().left(1)).toUpper();
+    return src.left(2).toUpper();
+}
+
+void AppleAccount::loadFromDisk()
+{
+    QFile f(configPath());
+    if (!f.open(QIODevice::ReadOnly)) {
+        if (m_signedIn || !m_appleId.isEmpty()) {
+            m_signedIn = false;
+            m_appleId.clear();
+            m_displayName.clear();
+            m_avatarPath.clear();
+            m_hasAppPassword = false;
+            m_hasWebSession = false;
+            m_twoFactorRequired = false;
+            m_adpBlocked = false;
+            m_webAuthStatus.clear();
+            m_lastError.clear();
+            m_services.clear();
+            m_counts.clear();
+            m_lastSync.clear();
+            Q_EMIT changed();
+        }
+        return;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isObject())
+        return;
+    const QJsonObject obj = doc.object();
+    m_signedIn = obj.value(QStringLiteral("signedIn")).toBool(false);
+    m_appleId = obj.value(QStringLiteral("appleId")).toString();
+    m_displayName = obj.value(QStringLiteral("displayName")).toString();
+    m_avatarPath = obj.value(QStringLiteral("avatarPath")).toString();
+    m_hasAppPassword = obj.value(QStringLiteral("hasAppPassword")).toBool(false);
+    m_hasWebSession = obj.value(QStringLiteral("hasWebSession")).toBool(false);
+    m_twoFactorRequired = obj.value(QStringLiteral("twoFactorRequired")).toBool(false);
+    m_adpBlocked = obj.value(QStringLiteral("adpBlocked")).toBool(false);
+    m_webAuthStatus = obj.value(QStringLiteral("webAuthStatus")).toString();
+    m_lastError = obj.value(QStringLiteral("lastError")).toString();
+    m_services = obj.value(QStringLiteral("services")).toObject().toVariantMap();
+    m_counts = obj.value(QStringLiteral("counts")).toObject().toVariantMap();
+    m_lastSync = obj.value(QStringLiteral("lastSync")).toObject().toVariantMap();
+    Q_EMIT changed();
+}
+
+void AppleAccount::refresh()
+{
+    loadFromDisk();
+}
+
+void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinData, const QString &tag)
+{
+    if (m_busy)
+        return;
+    m_busy = true;
+    Q_EMIT busyChanged();
+
+    auto *proc = new QProcess(this);
+    proc->start(executable(), args);
+    if (!stdinData.isEmpty())
+        proc->write(stdinData);
+    proc->closeWriteChannel();
+
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tag](int code, QProcess::ExitStatus) {
+        const QByteArray out = proc->readAllStandardOutput().trimmed();
+        const QByteArray err = proc->readAllStandardError().trimmed();
+        proc->deleteLater();
+
+        m_busy = false;
+        Q_EMIT busyChanged();
+        loadFromDisk();
+
+        const QJsonObject json = QJsonDocument::fromJson(out).object();
+        const QString status = json.value(QStringLiteral("status")).toString();
+        const QString msg = json.value(QStringLiteral("error")).toString(
+            json.value(QStringLiteral("message")).toString(QString::fromUtf8(err)));
+
+        if (tag == QLatin1String("login-web") && status == QLatin1String("2fa_required")) {
+            Q_EMIT twoFactorNeeded();
+            return;
+        }
+        if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa")) {
+            const bool ok = code == 0 && json.value(QStringLiteral("ok")).toBool(true);
+            Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? QStringLiteral("Sign-in failed") : msg));
+            if (ok)
+                syncNow();
+        }
+    });
+}
+
+void AppleAccount::loginApp(const QString &appleId, const QString &name, const QString &appPassword)
+{
+    QStringList args = {QStringLiteral("login-app"), QStringLiteral("--apple-id"), appleId.trimmed()};
+    if (!name.trimmed().isEmpty())
+        args << QStringLiteral("--name") << name.trimmed();
+    runHelper(args, appPassword.trimmed().toUtf8(), QStringLiteral("login-app"));
+}
+
+void AppleAccount::loginWeb(const QString &appleId, const QString &password)
+{
+    QStringList args = {QStringLiteral("login-web"), QStringLiteral("--apple-id"), appleId.trimmed()};
+    runHelper(args, password.toUtf8(), QStringLiteral("login-web"));
+}
+
+void AppleAccount::verifyTwoFactor(const QString &code)
+{
+    runHelper({QStringLiteral("verify-2fa"), QStringLiteral("--code"), code.trimmed()}, {}, QStringLiteral("verify-2fa"));
+}
+
+void AppleAccount::setService(const QString &service, bool enabled)
+{
+    runHelper({QStringLiteral("set-service"), service, enabled ? QStringLiteral("on") : QStringLiteral("off")}, {}, QStringLiteral("service"));
+}
+
+void AppleAccount::syncNow(const QString &service)
+{
+    QStringList args = {QStringLiteral("sync")};
+    if (!service.isEmpty())
+        args << service;
+    runHelper(args, {}, QStringLiteral("sync"));
+}
+
+void AppleAccount::signOut()
+{
+    runHelper({QStringLiteral("logout")}, {}, QStringLiteral("logout"));
+}
+
+void AppleAccount::openUrl(const QString &url) const
+{
+    QDesktopServices::openUrl(QUrl(url));
+}
