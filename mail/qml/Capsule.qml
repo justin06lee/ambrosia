@@ -10,6 +10,15 @@ Item {
     property real radius: height / 2
     height: 36
 
+    readonly property string pillPath: {
+        const w = width, h = height, r = Math.min(radius, w / 2, h / 2);
+        if (w <= 0 || h <= 0)
+            return "";
+        if (Math.abs(w - h) < 0.5)
+            return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
+        return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
+    }
+
     Repeater {
         model: [
             { dy: 5, pad: 4, a: Look.dark ? 0.28 : 0.04 },
@@ -27,7 +36,36 @@ Item {
         }
     }
 
+    // Dark mode: vertical Liquid Glass specular meniscus rim + translucent dark well.
+    Shape {
+        visible: Look.dark && cap.pillPath !== ""
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: LinearGradient {
+                x1: 0
+                y1: 0
+                x2: 0
+                y2: cap.height
+                GradientStop { position: 0.0; color: "#605f5e" }
+                GradientStop { position: 0.36; color: Look.capsuleFill }
+                GradientStop { position: 0.64; color: Look.capsuleFill }
+                GradientStop { position: 1.0; color: "#747372" }
+            }
+            PathSvg { path: cap.pillPath }
+        }
+    }
     Rectangle {
+        visible: Look.dark
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: Math.max(0, cap.radius - 1)
+        color: Look.capsuleFill
+    }
+
+    Rectangle {
+        visible: !Look.dark
         anchors.fill: parent
         radius: cap.radius
         color: Look.capsuleFill
@@ -36,16 +74,16 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 1
-            radius: Math.max(0, parent.radius - 1)
+            anchors.margins: 0.5
+            radius: Math.max(0, parent.radius - 0.5)
             color: "transparent"
             border.width: 1
-            border.color: Look.dark ? "#1affffff" : "#ddffffff"
+            border.color: "#ddffffff"
         }
+    }
 
-        Item {
-            id: inner
-            anchors.fill: parent
-        }
+    Item {
+        id: inner
+        anchors.fill: parent
     }
 }
