@@ -199,8 +199,11 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "regular"
-            radius: 18
+            material: "clear"
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.50 : 0.86)
+            edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.42 : 0.16)
+            radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
         }
@@ -302,7 +305,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "regular"
+            material: "clear"
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.50 : 0.86)
+            edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.42 : 0.16)
             radius: height / 2
             shadow: Theme.color.shadow.popover
             ring: true
