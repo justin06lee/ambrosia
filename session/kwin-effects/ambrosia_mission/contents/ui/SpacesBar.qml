@@ -32,11 +32,11 @@ Item {
         NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic }
     }
 
-    readonly property int pad: Theme.size.mission.pad
-    readonly property int nameRow: Theme.size.mission.bar - pad
+    readonly property int pad: 24
+    readonly property int nameRow: 24
     readonly property int closedHeight: Theme.size.mission.bar
-    readonly property int openHeight: pad + Theme.size.mission.space + nameRow + pad / 2
-    readonly property int shotHeight: Theme.size.mission.space
+    readonly property int openHeight: 146
+    readonly property int shotHeight: 92
     readonly property int shotWidth: Math.round(shotHeight * aspect)
 
     // The row a point of the bar is on, or -1: where a dragged window lands.
@@ -67,15 +67,15 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.color.material.regular.tint
+        color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(1, 1, 1, 0.24)
     }
 
-    // The hairline the bar ends on.
+    // Subtle hairline the bar ends on.
     Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 1
-        color: Theme.color.glass.edge
+        height: 0.5
+        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
     }
 
     Row {
@@ -130,19 +130,19 @@ Item {
                     Rectangle {
                         id: corners
                         anchors.fill: parent
-                        radius: Theme.radius.row
+                        radius: 2
                         visible: false
                         layer.enabled: true
                     }
 
-                    // The desktop this is: a light line round it.
+                    // The active desktop: crisp 3pt Apple blue ring (#418EF5) measured on macOS 26.
                     Rectangle {
                         anchors.fill: parent
-                        anchors.margins: -2
-                        radius: Theme.radius.row + 2
+                        anchors.margins: -3
+                        radius: 4
                         color: "transparent"
-                        border.width: 2
-                        border.color: Qt.rgba(1, 1, 1, space.current ? 0.9 : over.hovered ? 0.45 : 0)
+                        border.width: 3
+                        border.color: space.current ? "#418EF5" : Qt.rgba(1, 1, 1, over.hovered ? 0.55 : 0)
                     }
 
                     // Removes the desktop; its windows go to the one beside it.
@@ -179,11 +179,14 @@ Item {
                     id: name
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: (bar.closedHeight - height) / 2 * (1 - bar.reveal)
-                        + (bar.pad + bar.shotHeight) * bar.reveal
+                        + (bar.pad + bar.shotHeight + 4) * bar.reveal
                     height: bar.nameRow
                     text: space.modelData.name
                     style: Theme.text.callout
-                    color: space.current || over.hovered ? Theme.color.label.primary : Theme.color.label.secondary
+                    font.weight: Font.Medium
+                    color: Theme.dark
+                        ? (space.current || over.hovered ? Qt.rgba(1, 1, 1, 0.94) : Qt.rgba(1, 1, 1, 0.65))
+                        : (space.current || over.hovered ? Qt.rgba(0, 0, 0, 0.88) : Qt.rgba(0, 0, 0, 0.58))
                     textFormat: Text.PlainText
                 }
 
@@ -193,19 +196,19 @@ Item {
         }
     }
 
-    // Another desktop.
+    // Another desktop (+ button at far right, 20x20pt glyph, 16pt from right edge).
     Item {
         id: plus
 
         anchors.right: parent.right
-        anchors.rightMargin: Theme.space.s2
-        width: Theme.size.mission.bar
+        anchors.rightMargin: 8
+        width: 36
         height: bar.height
 
         Rectangle {
             anchors.centerIn: parent
-            width: Theme.space.s8 - Theme.space.s1
-            height: width
+            width: 32
+            height: 32
             radius: Theme.radius.control
             color: adding.pressed ? Theme.color.fill.primary : overPlus.hovered ? Theme.color.fill.secondary : "transparent"
 
@@ -214,11 +217,11 @@ Item {
                 Rectangle {
                     required property int modelData
                     anchors.centerIn: parent
-                    width: Theme.space.s3 + 2
+                    width: 20
                     height: 1.5
-                    radius: 1
+                    radius: 0.75
                     rotation: modelData
-                    color: Theme.color.label.secondary
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(0, 0, 0, 0.68)
                 }
             }
         }
