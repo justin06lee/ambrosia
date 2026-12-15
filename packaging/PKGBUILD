@@ -421,8 +421,8 @@ package_ambrosia-photos() {
 }
 
 package_ambrosia-music() {
-  pkgdesc="Music, Ambrosia's: native macOS-style music library and audio player"
-  depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia kwindowsystem inter-font taglib)
+  pkgdesc="Music, Ambrosia's: native macOS-style music library, Apple Music streaming, and audio player"
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia qt6-webengine kwindowsystem inter-font taglib)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-music"
 }
 

@@ -14,10 +14,22 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QStandardPaths>
+#ifdef AMBROSIA_HAS_WEBENGINE
+#include <QtWebEngineQuick/qtwebenginequickglobal.h>
+#endif
 
 int main(int argc, char *argv[])
 {
     qputenv("QT_NO_SYNTHESIZED_BOLD", "1");
+#ifdef AMBROSIA_HAS_WEBENGINE
+    bool isGrab = false;
+    for (int i = 1; i < argc; ++i) {
+        if (QString::fromLocal8Bit(argv[i]) == QLatin1String("--grab"))
+            isGrab = true;
+    }
+    if (!isGrab)
+        QtWebEngineQuick::initialize();
+#endif
     KitPlacing placing(argc, argv, "org.ambrosia.music");
     QApplication app(argc, argv);
     takeFirstShortcutId(&app);
