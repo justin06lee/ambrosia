@@ -10,17 +10,24 @@ Item {
     id: thumb
 
     property url source
+    property bool hovered: false
 
     // The picture keeps its shape inside the box the tokens give it; until
     // it is read, the box.
     readonly property real box: Theme.size.screenshot.height / Theme.size.screenshot.width
     readonly property real shape: picture.status === Image.Ready && picture.implicitWidth > 0
         ? picture.implicitHeight / picture.implicitWidth : box
+    // Crisp 3 pt matte white border like macOS 26's floating screenshot card.
+    readonly property real frameWidth: 3
 
     implicitWidth: Math.round(shape > box ? Theme.size.screenshot.height / shape : Theme.size.screenshot.width)
     implicitHeight: Math.round(shape > box ? Theme.size.screenshot.height : Theme.size.screenshot.width * shape)
     width: implicitWidth
     height: implicitHeight
+    scale: hovered ? 1.02 : 1.0
+    Behavior on scale {
+        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+    }
 
     Repeater {
         model: Theme.color.shadow.panel.layers
@@ -28,25 +35,25 @@ Item {
         RectangularShadow {
             required property var modelData
             x: modelData.x
-            y: modelData.y
+            y: modelData.y + 2
             width: thumb.width
             height: thumb.height
             radius: Theme.size.screenshot.radius
-            blur: modelData.blur
-            color: Qt.alpha(Theme.color.shadow.panel.color, modelData.opacity)
+            blur: modelData.blur * 1.15
+            color: Qt.alpha(Theme.color.shadow.panel.color, Math.min(0.45, modelData.opacity * 1.15))
         }
     }
-    // The edge is white in light and dark, as a Mac's is: it frames a
-    // picture, not a control.
+    // The edge is crisp white in light and dark, framed by a delicate outer
+    // hairline so the card reads cleanly on bright Light wallpapers too.
     ClippingRectangle {
         anchors.fill: parent
         radius: Theme.size.screenshot.radius
-        color: "white"
+        color: "#ffffff"
 
         ClippingRectangle {
             anchors.fill: parent
-            anchors.margins: Theme.size.screenshot.border
-            radius: Theme.size.screenshot.radius - Theme.size.screenshot.border
+            anchors.margins: thumb.frameWidth
+            radius: Math.max(2, Theme.size.screenshot.radius - thumb.frameWidth)
             color: "transparent"
 
             Image {
@@ -60,5 +67,12 @@ Item {
                 cache: false
             }
         }
+    }
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.size.screenshot.radius
+        color: "transparent"
+        border.width: 0.5
+        border.color: Qt.rgba(0, 0, 0, 0.24)
     }
 }

@@ -265,25 +265,39 @@ Scope {
             ScreenshotThumb {
                 id: thumb
 
+                property real dragX: 0
+                property bool dragging: false
+
                 source: screenshot.file ? "file://" + screenshot.file.split("/").map(encodeURIComponent).join("/") : ""
+                hovered: thumbArea.containsMouse && !dragging
                 y: parent.height - height - Theme.size.screenshot.margin
-                // In from the screen's edge, and back out to it.
-                x: screenshot.up ? parent.width - width - Theme.size.screenshot.margin : parent.width
+                // In from the screen's edge, and back out to it (or swiped right).
+                x: (screenshot.up ? parent.width - width - Theme.size.screenshot.margin : parent.width) + dragX
+                opacity: dragging ? Math.max(0.25, 1 - dragX / 140) : 1
 
                 Behavior on x {
+                    enabled: !thumb.dragging
                     NumberAnimation {
                         duration: Theme.choreography.screenshot.slide
                         easing.type: Easing.OutCubic
                     }
                 }
+                Behavior on dragX {
+                    enabled: !thumb.dragging
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                }
 
                 MouseArea {
+                    id: thumbArea
                     anchors.fill: parent
                     hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    property real pressX: 0
+                    property bool moved: false
                     // It waits while the pointer is on it.
                     onContainsMouseChanged: containsMouse ? linger.stop() : screenshot.up && linger.restart()
-                    onClicked: mouse => {
+                    onPressed: mouse => {
                         if (mouse.button === Qt.RightButton) {
                             linger.stop();
                             const sx = surface.modelData.width - surface.implicitWidth + thumb.x + mouse.x;
@@ -291,8 +305,36 @@ Scope {
                             Popups.openMenu(surface.modelData, "screenshot-thumb", screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 140));
                             return;
                         }
-                        screenshot.up = false;
-                        Session.open(screenshot.file);
+                        pressX = mouse.x;
+                        moved = false;
+                        linger.stop();
+                    }
+                    onPositionChanged: mouse => {
+                        if (!(mouse.buttons & Qt.LeftButton)) return;
+                        const dx = mouse.x - pressX;
+                        if (!moved && Math.abs(dx) > 5) moved = true;
+                        if (moved) {
+                            thumb.dragging = true;
+                            thumb.dragX = Math.max(0, dx);
+                        }
+                    }
+                    onReleased: mouse => {
+                        if (mouse.button !== Qt.LeftButton) return;
+                        if (thumb.dragging) {
+                            const dismiss = thumb.dragX >= 40;
+                            thumb.dragging = false;
+                            thumb.dragX = 0;
+                            if (dismiss) {
+                                screenshot.up = false;
+                            } else if (screenshot.up && !containsMouse) {
+                                linger.restart();
+                            }
+                            return;
+                        }
+                        if (!moved) {
+                            screenshot.up = false;
+                            Session.open(screenshot.file);
+                        }
                     }
                 }
             }
