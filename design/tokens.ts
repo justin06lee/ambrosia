@@ -59,8 +59,8 @@ export const radius = {
   sheet: 16,
   panel: 22, // notifications, launcher
   card: 12, // panel 22 − padding 10
-  module: 30, // control center modules: capsules, half the 60 unit
-  controlCenter: 44, // its blur region: module 30 + padding 14
+  module: 32, // control center modules: capsules, half the 64 unit
+  controlCenter: 46, // its blur region: module 32 + padding 14
   popover: 12,
   row: 6, // popover 12 − padding 6
   control: 8,
@@ -78,7 +78,7 @@ export const minRadius = 4;
 export const size = {
   menubar: { height: 30, itemPadding: 10, icon: 16 },
   dock: { icon: 52, padding: 16, gap: 16, margin: 4, indicator: 4, badge: 18 },
-  controlCenter: { unit: 60, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
+  controlCenter: { unit: 64, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
   /** What the volume and brightness keys show: a 306x66 clear Liquid Glass
    *  capsule with 16 segmented ticks, matched to live macOS 27.2.1. */
   hud: { width: 306, height: 66, padding: 18, glyph: 22, gap: 22 },

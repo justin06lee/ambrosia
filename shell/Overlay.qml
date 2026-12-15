@@ -52,7 +52,9 @@ PopupWindow {
                 if (menu?.visible) list.push(menu.blurArea);
             }
             if (helpPreviewMenu.visible) list.push(helpPreviewMenu.blurArea);
-            if (controlCenter.shown) list.push(controlCenter.blurArea);
+            if (controlCenter.shown) {
+                for (const r of controlCenter.blurAreas) if (r) list.push(r);
+            }
             if (notificationCenter.shown) list.push(notificationCenter.blurArea);
             if (confirm.visible) list.push(confirm.blurArea);
             if (forceQuit.visible) list.push(forceQuit.blurArea);
@@ -267,7 +269,7 @@ PopupWindow {
         ControlCenter {
             id: controlCenter
             open: overlay.active && Popups.kind === "controlCenter"
-            anchors { top: parent.top; right: parent.right; topMargin: Theme.space.s1_5; rightMargin: Theme.space.s2 }
+            anchors { top: parent.top; right: parent.right; topMargin: -2; rightMargin: 0 }
         }
 
         NotificationCenter {
