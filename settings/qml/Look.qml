@@ -119,13 +119,13 @@ QtObject {
     // Colors, light and dark (neutral dark measured directly at 2x Retina on
     // live macOS 27.2.1: window rgb(33,32,32), sidebar rgb(41,38,38), card
     // rgb(40,39,39), switch off rgb(60,59,59), track rgb(61,60,60)).
-    readonly property color window: dark ? "#222020" : "#fdfdfd"
+    readonly property color window: dark ? "#222120" : "#ffffff"
     readonly property color sidebar: dark ? "#2a2624" : "#eeedec"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.88 : 0.90)
     readonly property color sidebarRim: dark ? "#44413f" : "#d5d4d3"
-    readonly property color search: dark ? "#22ffffff" : "#0a000000"
+    readonly property color search: dark ? "#2effffff" : "#0b000000"
     readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
     // Under a sheet the sidebar's labels fade to this, its icons and search
     // to the second, and the selection is this gray (dark measured on the
@@ -135,15 +135,15 @@ QtObject {
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
     readonly property color box: dark ? "#292827" : "#f7f7f7"
     readonly property color hairline: dark ? "#383736" : "#eaeaea"
-    readonly property color capsule: dark ? "#20ffffff" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#38ffffff" : "#ffffff"
+    readonly property color capsule: dark ? "#4a4747" : "#fbfbfb"
+    readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
     readonly property color capsuleDivider: dark ? "#2affffff" : "#efefef"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
-    readonly property color face: dark ? "#18ffffff" : "#e7e7e7"
-    readonly property color facePressed: dark ? "#2cffffff" : "#d8d8d8"
+    readonly property color face: dark ? "#393837" : "#e4e4e4"
+    readonly property color facePressed: dark ? "#4a4948" : "#d8d8d8"
     // A push button's corners, not a capsule's.
-    readonly property int pushRadius: 7
+    readonly property int pushRadius: 6
     readonly property color track: dark ? "#3d3c3c" : "#e3e3e3"
     readonly property color switchOff: dark ? "#3c3b3b" : "#e1e1e1"
     // On, under a sheet (the window drawn inactive): gray, not the accent;
@@ -178,9 +178,9 @@ QtObject {
     readonly property color menuRule: dark ? "#484845" : "#dfdfdf"
     // A table across the foot of a box (Sound's devices): its fill, the rule
     // under its header, a row chosen while the table hasn't the focus.
-    readonly property color tableFill: dark ? "#40403d" : "#f1f1f1"
-    readonly property color tableRule: dark ? "#4a4a48" : "#e8e8e8"
-    readonly property color tableChosen: dark ? "#6c6c6a" : "#e3e3e3"
+    readonly property color tableFill: dark ? "#302f2e" : "#efefef"
+    readonly property color tableRule: dark ? "#3e3d3c" : "#e5e5e5"
+    readonly property color tableChosen: dark ? "#585757" : "#e3e3e3"
 
     // The pane icons' colors: each a rounded square lit from above, as
     // System Settings' are (top, bottom).

@@ -26,9 +26,9 @@ Page {
                 spacing: 8
                 Repeater {
                     model: [
-                        { mode: "auto", text: qsTr("Auto") },
                         { mode: "light", text: qsTr("Light") },
                         { mode: "dark", text: qsTr("Dark") },
+                        { mode: "auto", text: qsTr("Auto") },
                     ]
                     AppearanceTile {
                         required property var modelData

@@ -19,7 +19,7 @@ Rectangle {
     radius: height / 2
     color: Look.search
     border.width: 0.5
-    border.color: Theme.dark ? "#2cffffff" : "#1f000000"
+    border.color: Theme.dark ? "#3cffffff" : "#18000000"
 
     // The focus ring.
     Rectangle {
