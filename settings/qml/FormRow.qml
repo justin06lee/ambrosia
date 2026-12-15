@@ -14,6 +14,7 @@ Item {
     property string value
     property string icon
     property string iconTint: "gray"
+    property bool muted: false
     // Set, the row is laid from the top as System Settings lays its rows of
     // sliders and pop-ups: the label 10 down, the control's first line (this
     // tall) centred on it, and 10 under the control.
@@ -43,7 +44,10 @@ Item {
             id: title
             width: parent.width
             text: row.label
-            elide: Text.ElideRight
+            style: row.muted ? Theme.text.caption : Theme.text.body
+            color: row.muted ? Theme.color.label.secondary : Theme.color.label.primary
+            wrapMode: row.muted ? Text.WordWrap : Text.NoWrap
+            elide: row.muted ? Text.ElideNone : Text.ElideRight
         }
         Label {
             width: parent.width
