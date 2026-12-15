@@ -66,10 +66,18 @@ Item {
                 width: pane.card
                 height: pane.card
                 radius: Look.cardRadius * pane.card / Look.card
-                color: Look.cardFill
-                border.width: cell.chosen ? 2.5 : 1
-                border.color: cell.chosen ? Look.chosen(pane.window.looksActive) : Look.cardRim
+                color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedFill : Look.chosenInactive) : Look.cardFill
+                border.width: 1
+                border.color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedRim : Look.cardRim) : Look.cardRim
 
+                Glyph {
+                    visible: cell.chosen && !cell.modelData.user
+                    x: parent.width - 17
+                    y: 7
+                    name: "lock"
+                    size: 11
+                    color: Look.note
+                }
                 Text {
                     width: parent.width - 12
                     height: parent.height * 0.72
@@ -92,17 +100,6 @@ Item {
                     color: Look.note
                 }
             }
-            Rectangle {
-                // The chosen one's name stands on the accent.
-                visible: cell.chosen
-                anchors.fill: name
-                anchors.leftMargin: (name.width - name.contentWidth) / 2 - 5
-                anchors.rightMargin: (name.width - name.contentWidth) / 2 - 5
-                anchors.topMargin: -1
-                anchors.bottomMargin: -1
-                radius: 5
-                color: Look.chosen(pane.window.looksActive)
-            }
             Label {
                 id: name
                 y: pane.card + 8
@@ -117,7 +114,7 @@ Item {
                 font.weight: 500
                 lineHeight: 15
                 lineHeightMode: Text.FixedHeight
-                color: cell.chosen && pane.window.looksActive ? Theme.accent.fg : pane.window.looksActive ? Look.text : Look.textInactive
+                color: pane.window.looksActive ? Look.text : Look.textInactive
             }
             MouseArea {
                 width: pane.card

@@ -21,9 +21,21 @@ Rectangle {
 
     height: Math.round(196 + 1.3 * (size - 34))
     radius: 14
-    color: Look.sampleFill
-    border.width: chosen ? 2.5 : 1
-    border.color: chosen ? Look.chosen(window.looksActive) : Look.sampleRim
+    color: chosen ? (window.looksActive ? Look.sampleSelectedFill : Look.chosenInactive) : Look.sampleFill
+    border.width: 1
+    border.color: chosen ? (window.looksActive ? Look.cardSelectedRim : Look.sampleRim) : Look.sampleRim
+
+    // Soft floating shadow behind Light-mode sample cards (as macOS 26 Font Book).
+    Rectangle {
+        visible: !Look.dark
+        z: -1
+        x: -1.5
+        y: 1
+        width: parent.width + 3
+        height: parent.height + 2.5
+        radius: parent.radius + 1.5
+        color: "#05000000"
+    }
 
     Label {
         x: 25
@@ -41,7 +53,7 @@ Rectangle {
         text: card.subtitle
         style: Theme.text.footnote
         font.pixelSize: 12
-        color: card.window.looksActive ? Look.text : Look.textInactive
+        color: Look.note
     }
     Glyph {
         visible: card.locked
@@ -73,6 +85,6 @@ Rectangle {
         y: parent.height - 28 - height / 2
         text: card.footer
         style: Theme.text.caption
-        color: card.window.looksActive ? Look.text : Look.textInactive
+        color: Look.note
     }
 }
