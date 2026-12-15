@@ -27,10 +27,11 @@ Item {
         // [{ name, label, width }]
         property var choices: []
         property string chosen: ""
+        property bool accent: false
         signal picked(string name)
         height: 24
         radius: 6
-        color: "#373737"
+        color: "#323130"
         width: row.width
         Row {
             id: row
@@ -46,7 +47,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 6
-                        color: "#545454"
+                        color: segments.accent && panel.window.looksActive ? "#f98e30" : "#545454"
                         visible: cell.on
                     }
                     // A rule between two that are both unchosen.
@@ -89,7 +90,7 @@ Item {
         width: hide.implicitWidth + 22
         height: 24
         radius: 6
-        color: hideArea.pressed ? "#545454" : "#373737"
+        color: hideArea.pressed ? "#4c4a49" : "#323130"
         Accessible.role: Accessible.Button
         Accessible.name: hide.text
         Text {
@@ -110,6 +111,7 @@ Item {
     }
     Segments {
         x: 362
+        accent: true
         choices: [{ name: "8", label: "8", width: 38 }, { name: "10", label: "10", width: 39 }, { name: "16", label: "16", width: 39 }]
         chosen: String(panel.window.base)
         onPicked: (name) => panel.window.setBase(Number(name))

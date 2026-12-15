@@ -794,7 +794,7 @@ Window {
                 y: 132
                 width: parent.width - 20
                 height: 1
-                color: "#3e3d3d"
+                color: "#383736"
             }
             Loader {
                 y: 137
