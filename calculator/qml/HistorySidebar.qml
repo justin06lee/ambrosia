@@ -28,7 +28,15 @@ Rectangle {
     }
 
     width: 220
-    color: "#2d2b28"
+    color: "#2b2723"
+
+    Rectangle {
+        anchors.right: parent.right
+        width: 1
+        height: parent.height
+        color: "#383532"
+        z: 1
+    }
 
     ListView {
         id: list
@@ -157,7 +165,7 @@ Rectangle {
     Item {
         visible: sidebar.window.history.length === 0
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 198
+        y: 194
         Shape {
             x: -15
             width: 30
