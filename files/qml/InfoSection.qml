@@ -12,12 +12,12 @@ Column {
 
     Rectangle {
         width: section.width
-        height: 1
+        height: 0.5
         color: Finder.infoRule
     }
     Item {
         width: section.width
-        height: 19
+        height: 22
         Glyph {
             x: 5.5
             anchors.verticalCenter: parent.verticalCenter
@@ -31,6 +31,7 @@ Column {
             x: 21.5
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: 12
+            font.weight: 600
             text: section.title
         }
         TapHandler { onTapped: section.open = !section.open }

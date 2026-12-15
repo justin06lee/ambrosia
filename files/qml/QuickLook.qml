@@ -227,6 +227,8 @@ Window {
             height: 23.5
             radius: height / 2
             color: Finder.lookButton
+            border.width: 0.5
+            border.color: Theme.dark ? "#30ffffff" : "#18000000"
             Label {
                 id: openText
                 anchors.centerIn: parent
