@@ -1,0 +1,605 @@
+#include "client.h"
+
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QUrlQuery>
+#include <QUuid>
+
+#include <algorithm>
+
+MessagesClient *MessagesClient::s_instance = nullptr;
+
+namespace {
+QString normalizeHandle(const QString &raw) {
+    const QString s = raw.trimmed().toLower();
+    if (s.contains(QLatin1Char('@')))
+        return s;
+    QString digits;
+    for (const QChar ch : s) {
+        if (ch.isDigit())
+            digits.append(ch);
+    }
+    return digits.size() > 10 ? digits.right(10) : digits;
+}
+
+QString tapbackEmoji(int assocType) {
+    switch (assocType) {
+    case 2000: return QStringLiteral("❤️");
+    case 2001: return QStringLiteral("👍");
+    case 2002: return QStringLiteral("👎");
+    case 2003: return QStringLiteral("😂");
+    case 2004: return QStringLiteral("‼️");
+    case 2005: return QStringLiteral("❓");
+    default: return {};
+    }
+}
+}
+
+MessagesClient::MessagesClient(QObject *parent)
+    : QObject(parent)
+{
+    s_instance = this;
+    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QDir().mkpath(cfgDir);
+    m_cfgFile = cfgDir + QStringLiteral("/messages.json");
+
+    loadContacts();
+    loadConfig();
+
+    m_poll.setInterval(4000);
+    connect(&m_poll, &QTimer::timeout, this, [this] {
+        if (m_connected) {
+            refreshChats();
+            if (!m_activeChatGuid.isEmpty())
+                fetchMessages(m_activeChatGuid);
+        }
+    });
+
+    if (!m_serverUrl.isEmpty() && !m_password.isEmpty()) {
+        connectServer(m_serverUrl, m_password);
+    } else {
+        seedWelcome();
+    }
+}
+
+void MessagesClient::loadConfig()
+{
+    QFile f(m_cfgFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+    m_serverUrl = obj.value(QStringLiteral("serverUrl")).toString().trimmed();
+    m_password = obj.value(QStringLiteral("password")).toString();
+}
+
+void MessagesClient::saveConfig() const
+{
+    QJsonObject obj;
+    obj[QStringLiteral("serverUrl")] = m_serverUrl;
+    obj[QStringLiteral("password")] = m_password;
+    QFile f(m_cfgFile);
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    }
+}
+
+void MessagesClient::loadContacts()
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/ambrosia/contacts/index.json");
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isArray())
+        return;
+    m_contacts.clear();
+    m_addrToName.clear();
+    for (const QJsonValue &v : doc.array()) {
+        if (!v.isObject())
+            continue;
+        const QJsonObject obj = v.toObject();
+        const QString name = obj.value(QStringLiteral("name")).toString().trimmed();
+        for (const QJsonValue &pv : obj.value(QStringLiteral("phones")).toArray()) {
+            const QString phone = pv.toString().trimmed();
+            if (!phone.isEmpty()) {
+                m_addrToName[normalizeHandle(phone)] = name;
+                m_contacts.append(QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("address"), phone}});
+            }
+        }
+        for (const QJsonValue &ev : obj.value(QStringLiteral("emails")).toArray()) {
+            const QString email = ev.toString().trimmed();
+            if (!email.isEmpty()) {
+                m_addrToName[normalizeHandle(email)] = name;
+                m_contacts.append(QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("address"), email}});
+            }
+        }
+    }
+}
+
+QString MessagesClient::resolveName(const QString &address, const QString &fallback) const
+{
+    if (!fallback.trimmed().isEmpty())
+        return fallback.trimmed();
+    const QString norm = normalizeHandle(address);
+    if (!norm.isEmpty() && m_addrToName.contains(norm))
+        return m_addrToName.value(norm);
+    return address.isEmpty() ? QStringLiteral("Conversation") : address;
+}
+
+QString MessagesClient::initialsOf(const QString &name) const
+{
+    const QStringList parts = name.trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (parts.size() >= 2)
+        return (parts.first().left(1) + parts.last().left(1)).toUpper();
+    return name.trimmed().left(2).toUpper();
+}
+
+QString MessagesClient::formatTimestamp(qint64 ms) const
+{
+    if (ms <= 0)
+        return {};
+    const QDateTime dt = QDateTime::fromMSecsSinceEpoch(ms);
+    const QDate today = QDate::currentDate();
+    if (dt.date() == today)
+        return dt.toString(QStringLiteral("h:mm AP"));
+    if (dt.date().daysTo(today) == 1)
+        return QStringLiteral("Yesterday");
+    if (dt.date().daysTo(today) < 7)
+        return dt.toString(QStringLiteral("dddd"));
+    return dt.toString(QStringLiteral("M/d/yy"));
+}
+
+void MessagesClient::seedWelcome()
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const QString guid = QStringLiteral("iMessage;-;welcome@ambrosia");
+    m_chats = {
+        QVariantMap{
+            {QStringLiteral("guid"), guid},
+            {QStringLiteral("name"), QStringLiteral("Ambrosia iMessage")},
+            {QStringLiteral("initials"), QStringLiteral("AM")},
+            {QStringLiteral("address"), QStringLiteral("charizard.local")},
+            {QStringLiteral("service"), QStringLiteral("iMessage")},
+            {QStringLiteral("preview"), QStringLiteral("Connect BlueBubbles on your Mac mini to send & receive real blue-bubble iMessages.")},
+            {QStringLiteral("timeLabel"), QStringLiteral("Now")},
+            {QStringLiteral("unread"), true},
+            {QStringLiteral("tint"), QStringLiteral("#007AFF")},
+        },
+    };
+    m_localMessages[guid] = {
+        QVariantMap{
+            {QStringLiteral("guid"), QStringLiteral("w-1")},
+            {QStringLiteral("text"), QStringLiteral("Welcome to Ambrosia Messages! 👋")},
+            {QStringLiteral("isFromMe"), false},
+            {QStringLiteral("service"), QStringLiteral("iMessage")},
+            {QStringLiteral("timeLabel"), formatTimestamp(now - 120000)},
+            {QStringLiteral("delivered"), false},
+            {QStringLiteral("reactions"), QStringList{}},
+        },
+        QVariantMap{
+            {QStringLiteral("guid"), QStringLiteral("w-2")},
+            {QStringLiteral("text"), QStringLiteral("Install BlueBubbles Server on your Mac mini (charizard), then click the settings icon in the sidebar to enter its Tailscale address & password.")},
+            {QStringLiteral("isFromMe"), false},
+            {QStringLiteral("service"), QStringLiteral("iMessage")},
+            {QStringLiteral("timeLabel"), formatTimestamp(now - 60000)},
+            {QStringLiteral("delivered"), false},
+            {QStringLiteral("reactions"), QStringList{}},
+        },
+        QVariantMap{
+            {QStringLiteral("guid"), QStringLiteral("w-3")},
+            {QStringLiteral("text"), QStringLiteral("Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.")},
+            {QStringLiteral("isFromMe"), true},
+            {QStringLiteral("service"), QStringLiteral("iMessage")},
+            {QStringLiteral("timeLabel"), formatTimestamp(now)},
+            {QStringLiteral("delivered"), true},
+            {QStringLiteral("reactions"), QStringList{QStringLiteral("❤️")}},
+        },
+    };
+    m_activeChatGuid = guid;
+    m_activeMessages = m_localMessages[guid];
+    m_statusText = QStringLiteral("Not connected to Mac relay");
+    Q_EMIT chatsChanged();
+    Q_EMIT activeChatChanged();
+    Q_EMIT messagesChanged();
+    Q_EMIT connectionChanged();
+}
+
+QUrl MessagesClient::apiUrl(const QString &path, const QList<QPair<QString, QString>> &extra) const
+{
+    QString base = m_serverUrl.trimmed();
+    while (base.endsWith(QLatin1Char('/')))
+        base.chop(1);
+    if (!base.startsWith(QLatin1String("http://")) && !base.startsWith(QLatin1String("https://")))
+        base.prepend(QStringLiteral("http://"));
+    QUrl url(base + path);
+    QUrlQuery q;
+    q.addQueryItem(QStringLiteral("password"), m_password);
+    for (const auto &kv : extra)
+        q.addQueryItem(kv.first, kv.second);
+    url.setQuery(q);
+    return url;
+}
+
+void MessagesClient::connectServer(const QString &url, const QString &password)
+{
+    m_serverUrl = url.trimmed();
+    m_password = password;
+    if (m_serverUrl.isEmpty())
+        return;
+
+    m_busy = true;
+    m_statusText = QStringLiteral("Connecting to Mac…");
+    Q_EMIT busyChanged();
+    Q_EMIT connectionChanged();
+
+    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/server/info")));
+    req.setTransferTimeout(8000);
+    QNetworkReply *reply = m_net.get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        m_busy = false;
+        Q_EMIT busyChanged();
+
+        if (reply->error() != QNetworkReply::NoError) {
+            m_connected = false;
+            m_statusText = QStringLiteral("Connection failed: ") + reply->errorString();
+            Q_EMIT connectionChanged();
+            Q_EMIT connectFinished(false, m_statusText);
+            return;
+        }
+        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        const QJsonObject data = root.value(QStringLiteral("data")).toObject();
+        const QString osVer = data.value(QStringLiteral("os_version")).toString();
+        const QString srvVer = data.value(QStringLiteral("server_version")).toString();
+        m_serverInfo = osVer.isEmpty() ? QStringLiteral("BlueBubbles Connected")
+                                       : QStringLiteral("macOS %1 · BlueBubbles %2").arg(osVer, srvVer);
+        m_connected = true;
+        m_statusText = m_serverInfo;
+        saveConfig();
+        Q_EMIT connectionChanged();
+        Q_EMIT connectFinished(true, m_serverInfo);
+        refreshChats();
+        m_poll.start();
+    });
+}
+
+void MessagesClient::disconnectServer()
+{
+    m_poll.stop();
+    m_connected = false;
+    m_serverUrl.clear();
+    m_password.clear();
+    m_serverInfo.clear();
+    saveConfig();
+    seedWelcome();
+}
+
+void MessagesClient::refreshChats()
+{
+    if (!m_connected)
+        return;
+    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/query")));
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    req.setTransferTimeout(10000);
+    QJsonObject body;
+    body[QStringLiteral("limit")] = 50;
+    body[QStringLiteral("offset")] = 0;
+    body[QStringLiteral("sort")] = QStringLiteral("lastmessage");
+    body[QStringLiteral("with")] = QJsonArray{QStringLiteral("lastMessage"), QStringLiteral("participants")};
+
+    QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError)
+            return;
+        const QJsonArray arr = QJsonDocument::fromJson(reply->readAll()).object().value(QStringLiteral("data")).toArray();
+        static const QStringList palette = {
+            QStringLiteral("#5aa9ff"), QStringLiteral("#34c759"), QStringLiteral("#af52de"),
+            QStringLiteral("#ff9500"), QStringLiteral("#ff2d55"), QStringLiteral("#5856d6"),
+        };
+        QVariantList list;
+        int idx = 0;
+        for (const QJsonValue &v : arr) {
+            const QJsonObject c = v.toObject();
+            const QString guid = c.value(QStringLiteral("guid")).toString();
+            const QString display = c.value(QStringLiteral("displayName")).toString();
+            const QJsonArray parts = c.value(QStringLiteral("participants")).toArray();
+            QString addr;
+            if (!parts.isEmpty())
+                addr = parts.first().toObject().value(QStringLiteral("address")).toString();
+            const QString name = resolveName(addr, display);
+            const QJsonObject last = c.value(QStringLiteral("lastMessage")).toObject();
+            const QString text = last.value(QStringLiteral("text")).toString().simplified();
+            const qint64 ts = last.value(QStringLiteral("dateCreated")).toVariant().toLongLong();
+            const bool isImessage = guid.startsWith(QLatin1String("iMessage"), Qt::CaseInsensitive);
+            list.append(QVariantMap{
+                {QStringLiteral("guid"), guid},
+                {QStringLiteral("name"), name},
+                {QStringLiteral("initials"), initialsOf(name)},
+                {QStringLiteral("address"), addr},
+                {QStringLiteral("service"), isImessage ? QStringLiteral("iMessage") : QStringLiteral("SMS")},
+                {QStringLiteral("preview"), text.isEmpty() ? QStringLiteral("Attachment") : text},
+                {QStringLiteral("timeLabel"), formatTimestamp(ts)},
+                {QStringLiteral("unread"), c.value(QStringLiteral("hasUnread")).toBool(false)},
+                {QStringLiteral("tint"), palette.at(idx % palette.size())},
+            });
+            ++idx;
+        }
+        m_chats = list;
+        Q_EMIT chatsChanged();
+        if (m_activeChatGuid.isEmpty() && !m_chats.isEmpty()) {
+            selectChat(m_chats.first().toMap().value(QStringLiteral("guid")).toString());
+        }
+    });
+}
+
+void MessagesClient::selectChat(const QString &guid)
+{
+    if (guid.isEmpty())
+        return;
+    m_activeChatGuid = guid;
+    Q_EMIT activeChatChanged();
+    if (m_connected) {
+        fetchMessages(guid);
+    } else {
+        m_activeMessages = m_localMessages.value(guid);
+        Q_EMIT messagesChanged();
+    }
+}
+
+void MessagesClient::fetchMessages(const QString &chatGuid)
+{
+    if (!m_connected || chatGuid.isEmpty())
+        return;
+    const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(chatGuid));
+    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/%1/message").arg(encoded),
+                               {{QStringLiteral("limit"), QStringLiteral("60")}, {QStringLiteral("sort"), QStringLiteral("DESC")}}));
+    req.setTransferTimeout(10000);
+    QNetworkReply *reply = m_net.get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError || chatGuid != m_activeChatGuid)
+            return;
+        const QJsonArray arr = QJsonDocument::fromJson(reply->readAll()).object().value(QStringLiteral("data")).toArray();
+
+        // Collect tapback reactions keyed by target message GUID
+        QHash<QString, QStringList> reactionsByGuid;
+        QList<QJsonObject> normal;
+        for (const QJsonValue &v : arr) {
+            const QJsonObject m = v.toObject();
+            const int assocType = m.value(QStringLiteral("associatedMessageType")).toInt(0);
+            const QString assocGuid = m.value(QStringLiteral("associatedMessageGuid")).toString();
+            if (assocType >= 2000 && assocType <= 2005 && !assocGuid.isEmpty()) {
+                const QString target = assocGuid.section(QLatin1Char('/'), -1);
+                const QString em = tapbackEmoji(assocType);
+                if (!em.isEmpty())
+                    reactionsByGuid[target].append(em);
+                continue;
+            }
+            if (assocType >= 3000)
+                continue;
+            normal.append(m);
+        }
+        std::reverse(normal.begin(), normal.end());
+
+        const bool isImessage = chatGuid.startsWith(QLatin1String("iMessage"), Qt::CaseInsensitive);
+        QVariantList out;
+        for (const QJsonObject &m : normal) {
+            const QString guid = m.value(QStringLiteral("guid")).toString();
+            const QString text = m.value(QStringLiteral("text")).toString();
+            if (text.trimmed().isEmpty())
+                continue;
+            const bool fromMe = m.value(QStringLiteral("isFromMe")).toBool(false);
+            const qint64 ts = m.value(QStringLiteral("dateCreated")).toVariant().toLongLong();
+            const bool delivered = m.value(QStringLiteral("dateDelivered")).toVariant().toLongLong() > 0;
+            out.append(QVariantMap{
+                {QStringLiteral("guid"), guid},
+                {QStringLiteral("text"), text},
+                {QStringLiteral("isFromMe"), fromMe},
+                {QStringLiteral("service"), isImessage ? QStringLiteral("iMessage") : QStringLiteral("SMS")},
+                {QStringLiteral("timeLabel"), formatTimestamp(ts)},
+                {QStringLiteral("delivered"), delivered},
+                {QStringLiteral("reactions"), reactionsByGuid.value(guid)},
+            });
+        }
+        m_activeMessages = out;
+        Q_EMIT messagesChanged();
+    });
+}
+
+void MessagesClient::sendText(const QString &text)
+{
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty() || m_activeChatGuid.isEmpty())
+        return;
+
+    const QString tempGuid = QStringLiteral("temp-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const QVariantMap cur = activeChat();
+    const QVariantMap optimistic{
+        {QStringLiteral("guid"), tempGuid},
+        {QStringLiteral("text"), trimmed},
+        {QStringLiteral("isFromMe"), true},
+        {QStringLiteral("service"), cur.value(QStringLiteral("service"), QStringLiteral("iMessage")).toString()},
+        {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
+        {QStringLiteral("delivered"), true},
+        {QStringLiteral("reactions"), QStringList{}},
+    };
+    m_activeMessages.append(optimistic);
+    if (!m_connected) {
+        m_localMessages[m_activeChatGuid] = m_activeMessages;
+        for (int i = 0; i < m_chats.size(); ++i) {
+            QVariantMap c = m_chats[i].toMap();
+            if (c.value(QStringLiteral("guid")).toString() == m_activeChatGuid) {
+                c[QStringLiteral("preview")] = trimmed;
+                c[QStringLiteral("timeLabel")] = QStringLiteral("Now");
+                m_chats[i] = c;
+            }
+        }
+        Q_EMIT chatsChanged();
+        Q_EMIT messagesChanged();
+        return;
+    }
+    Q_EMIT messagesChanged();
+
+    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/text")));
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    QJsonObject body;
+    body[QStringLiteral("chatGuid")] = m_activeChatGuid;
+    body[QStringLiteral("tempGuid")] = tempGuid;
+    body[QStringLiteral("message")] = trimmed;
+    body[QStringLiteral("method")] = QStringLiteral("apple-script");
+
+    QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        refreshChats();
+        fetchMessages(m_activeChatGuid);
+    });
+}
+
+void MessagesClient::sendTapback(const QString &messageGuid, const QString &reaction)
+{
+    if (messageGuid.isEmpty() || reaction.isEmpty())
+        return;
+    // Optimistically reflect tapback in UI
+    for (int i = 0; i < m_activeMessages.size(); ++i) {
+        QVariantMap m = m_activeMessages[i].toMap();
+        if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
+            QStringList rx = m.value(QStringLiteral("reactions")).toStringList();
+            if (!rx.contains(reaction))
+                rx.append(reaction);
+            m[QStringLiteral("reactions")] = rx;
+            m_activeMessages[i] = m;
+            break;
+        }
+    }
+    if (!m_connected)
+        m_localMessages[m_activeChatGuid] = m_activeMessages;
+    Q_EMIT messagesChanged();
+
+    if (!m_connected)
+        return;
+
+    static const QHash<QString, QString> bbName = {
+        {QStringLiteral("❤️"), QStringLiteral("love")},
+        {QStringLiteral("👍"), QStringLiteral("like")},
+        {QStringLiteral("👎"), QStringLiteral("dislike")},
+        {QStringLiteral("😂"), QStringLiteral("laugh")},
+        {QStringLiteral("‼️"), QStringLiteral("emphasize")},
+        {QStringLiteral("❓"), QStringLiteral("question")},
+    };
+    const QString kind = bbName.value(reaction);
+    if (kind.isEmpty())
+        return;
+
+    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/react")));
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    QJsonObject body;
+    body[QStringLiteral("chatGuid")] = m_activeChatGuid;
+    body[QStringLiteral("selectedMessageGuid")] = messageGuid;
+    body[QStringLiteral("reaction")] = kind;
+    QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, reply, &QObject::deleteLater);
+}
+
+void MessagesClient::startNewChat(const QString &address, const QString &message)
+{
+    const QString addr = address.trimmed();
+    const QString msg = message.trimmed();
+    if (addr.isEmpty() || msg.isEmpty())
+        return;
+    if (!m_connected) {
+        const QString guid = QStringLiteral("iMessage;-;") + addr;
+        const QString name = resolveName(addr, {});
+        m_chats.prepend(QVariantMap{
+            {QStringLiteral("guid"), guid},
+            {QStringLiteral("name"), name},
+            {QStringLiteral("initials"), initialsOf(name)},
+            {QStringLiteral("address"), addr},
+            {QStringLiteral("service"), QStringLiteral("iMessage")},
+            {QStringLiteral("preview"), msg},
+            {QStringLiteral("timeLabel"), QStringLiteral("Now")},
+            {QStringLiteral("unread"), false},
+            {QStringLiteral("tint"), QStringLiteral("#34c759")},
+        });
+        m_localMessages[guid] = {
+            QVariantMap{
+                {QStringLiteral("guid"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
+                {QStringLiteral("text"), msg},
+                {QStringLiteral("isFromMe"), true},
+                {QStringLiteral("service"), QStringLiteral("iMessage")},
+                {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
+                {QStringLiteral("delivered"), true},
+                {QStringLiteral("reactions"), QStringList{}},
+            },
+        };
+        Q_EMIT chatsChanged();
+        selectChat(guid);
+        return;
+    }
+
+    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/new")));
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    QJsonObject body;
+    body[QStringLiteral("addresses")] = QJsonArray{addr};
+    body[QStringLiteral("message")] = msg;
+    QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        refreshChats();
+    });
+}
+
+QVariantList MessagesClient::filteredChats(const QString &query) const
+{
+    const QString q = query.trimmed().toLower();
+    if (q.isEmpty())
+        return m_chats;
+    QVariantList out;
+    for (const QVariant &v : m_chats) {
+        const QVariantMap c = v.toMap();
+        if (c.value(QStringLiteral("name")).toString().toLower().contains(q)
+            || c.value(QStringLiteral("preview")).toString().toLower().contains(q)
+            || c.value(QStringLiteral("address")).toString().toLower().contains(q))
+            out.append(c);
+    }
+    return out;
+}
+
+QVariantMap MessagesClient::activeChat() const
+{
+    for (const QVariant &v : m_chats) {
+        const QVariantMap c = v.toMap();
+        if (c.value(QStringLiteral("guid")).toString() == m_activeChatGuid)
+            return c;
+    }
+    return {};
+}
+
+QVariantList MessagesClient::searchContacts(const QString &query) const
+{
+    const QString q = query.trimmed().toLower();
+    if (q.isEmpty())
+        return {};
+    QVariantList out;
+    for (const QVariant &v : m_contacts) {
+        const QVariantMap c = v.toMap();
+        if (c.value(QStringLiteral("name")).toString().toLower().contains(q)
+            || c.value(QStringLiteral("address")).toString().toLower().contains(q)) {
+            out.append(c);
+            if (out.size() >= 6)
+                break;
+        }
+    }
+    return out;
+}

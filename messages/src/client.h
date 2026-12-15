@@ -1,0 +1,87 @@
+#pragma once
+
+#include <QNetworkAccessManager>
+#include <QObject>
+#include <QQmlEngine>
+#include <QTimer>
+#include <QVariantList>
+#include <QVariantMap>
+
+// Native BlueBubbles iMessage/SMS bridge + local cache & iCloud Contacts lookup.
+class MessagesClient : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(bool connected READ connected NOTIFY connectionChanged)
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(QString serverUrl READ serverUrl NOTIFY connectionChanged)
+    Q_PROPERTY(QString statusText READ statusText NOTIFY connectionChanged)
+    Q_PROPERTY(QString serverInfo READ serverInfo NOTIFY connectionChanged)
+    Q_PROPERTY(QVariantList chats READ chats NOTIFY chatsChanged)
+    Q_PROPERTY(QString activeChatGuid READ activeChatGuid NOTIFY activeChatChanged)
+    Q_PROPERTY(QVariantList activeMessages READ activeMessages NOTIFY messagesChanged)
+
+public:
+    explicit MessagesClient(QObject *parent = nullptr);
+    static MessagesClient *create(QQmlEngine *, QJSEngine *) {
+        QJSEngine::setObjectOwnership(s_instance, QJSEngine::CppOwnership);
+        return s_instance;
+    }
+
+    bool connected() const { return m_connected; }
+    bool busy() const { return m_busy; }
+    QString serverUrl() const { return m_serverUrl; }
+    QString statusText() const { return m_statusText; }
+    QString serverInfo() const { return m_serverInfo; }
+    QVariantList chats() const { return m_chats; }
+    QString activeChatGuid() const { return m_activeChatGuid; }
+    QVariantList activeMessages() const { return m_activeMessages; }
+
+    Q_INVOKABLE void connectServer(const QString &url, const QString &password);
+    Q_INVOKABLE void disconnectServer();
+    Q_INVOKABLE void refreshChats();
+    Q_INVOKABLE void selectChat(const QString &guid);
+    Q_INVOKABLE void sendText(const QString &text);
+    Q_INVOKABLE void sendTapback(const QString &messageGuid, const QString &reaction);
+    Q_INVOKABLE void startNewChat(const QString &address, const QString &message);
+    Q_INVOKABLE QVariantList filteredChats(const QString &query) const;
+    Q_INVOKABLE QVariantMap activeChat() const;
+    Q_INVOKABLE QVariantList searchContacts(const QString &query) const;
+
+Q_SIGNALS:
+    void connectionChanged();
+    void busyChanged();
+    void chatsChanged();
+    void activeChatChanged();
+    void messagesChanged();
+    void connectFinished(bool ok, const QString &message);
+
+private:
+    void loadConfig();
+    void saveConfig() const;
+    void loadContacts();
+    void seedWelcome();
+    void fetchMessages(const QString &chatGuid);
+    QString resolveName(const QString &address, const QString &fallback) const;
+    QString initialsOf(const QString &name) const;
+    QString formatTimestamp(qint64 ms) const;
+    QUrl apiUrl(const QString &path, const QList<QPair<QString, QString>> &extra = {}) const;
+
+    static MessagesClient *s_instance;
+    QNetworkAccessManager m_net;
+    QTimer m_poll;
+    QString m_cfgFile;
+    QString m_serverUrl;
+    QString m_password;
+    bool m_connected = false;
+    bool m_busy = false;
+    QString m_statusText;
+    QString m_serverInfo;
+    QVariantList m_chats;
+    QString m_activeChatGuid;
+    QVariantList m_activeMessages;
+    QHash<QString, QVariantList> m_localMessages;
+    QVariantList m_contacts;
+    QHash<QString, QString> m_addrToName;
+};

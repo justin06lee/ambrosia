@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Messages
+GenericName=Messaging
+Comment=iMessage and SMS via your Mac (BlueBubbles)
+Exec=ambrosia-messages
+Icon=org.ambrosia.messages
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+StartupWMClass=org.ambrosia.messages
+Keywords=imessage;sms;chat;text;bluebubbles;apple;

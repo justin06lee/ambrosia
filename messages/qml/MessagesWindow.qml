@@ -1,0 +1,506 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import Messages
+
+// Native macOS 26 Liquid Glass Ambrosia Messages window backed by BlueBubbles.
+Window {
+    id: win
+
+    property string searchQuery: ""
+    property string tapbackTargetGuid: ""
+    readonly property bool looksActive: active || App.active
+    readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
+    readonly property int corner: maximized ? 0 : Look.windowRadius
+
+    function openConnect() { connectSheet.openSheet(); }
+    function openNewChat() { newChatSheet.openSheet(); }
+
+    title: "Messages"
+    width: Look.windowWidth
+    height: Look.windowHeight
+    minimumWidth: 720
+    minimumHeight: 460
+    flags: Qt.Window | Qt.FramelessWindowHint
+    color: "transparent"
+
+    property bool decorated: false
+    function ensureShown() {
+        if (visible && !decorated) {
+            decorated = true;
+            App.decorate(win, Look.windowRadius);
+            App.shown(win);
+        }
+    }
+    onVisibleChanged: ensureShown()
+    Component.onCompleted: ensureShown()
+
+    MenuBar { win: win }
+
+    Connections {
+        target: App
+        function onRaiseRequested() { App.activate(win); }
+    }
+
+    Rectangle {
+        id: frame
+        anchors.fill: parent
+        radius: win.corner
+        color: Look.canvas
+        border.width: win.maximized ? 0 : 0.5
+        border.color: Look.dark ? "#28ffffff" : "#18000000"
+        clip: true
+
+        // Left floating Liquid Glass conversation sidebar
+        Item {
+            id: sidebarWrap
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            width: Look.sidebarWidth + 2 * Look.sidebarInset
+
+            Repeater {
+                model: [
+                    { dy: 12, pad: 10, a: Look.dark ? 0.24 : 0.05 },
+                    { dy: 6,  pad: 5,  a: Look.dark ? 0.22 : 0.06 },
+                    { dy: 2,  pad: 2,  a: Look.dark ? 0.18 : 0.05 },
+                    { dy: 1,  pad: 0,  a: Look.dark ? 0.14 : 0.04 },
+                ]
+                Rectangle {
+                    required property var modelData
+                    x: sidebarCard.x - modelData.pad
+                    y: sidebarCard.y + modelData.dy - modelData.pad
+                    width: sidebarCard.width + 2 * modelData.pad
+                    height: sidebarCard.height + 2 * modelData.pad
+                    radius: Look.sidebarRadius + modelData.pad
+                    color: Qt.rgba(0, 0, 0, modelData.a)
+                }
+            }
+
+            Rectangle {
+                id: sidebarCard
+                x: Look.sidebarInset
+                y: Look.sidebarInset
+                width: Look.sidebarWidth
+                height: parent.height - 2 * Look.sidebarInset
+                radius: Look.sidebarRadius
+                color: Look.sidebarFill
+                border.width: 0.5
+                border.color: Look.sidebarRim
+                clip: true
+
+                // Top drag zone: Traffic lights + Connect Relay & Compose Liquid Glass circles
+                Item {
+                    id: sideHeader
+                    width: parent.width; height: 48
+                    DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+
+                    TrafficLights { x: 12; y: 12; window: win }
+
+                    Row {
+                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        spacing: 6
+
+                        Rectangle {
+                            width: 30; height: 30; radius: 15
+                            color: cfgMouse.containsMouse ? Look.pillFill : "transparent"
+                            border.width: 0.5; border.color: cfgMouse.containsMouse ? Look.pillRim : "transparent"
+                            Glyph { anchors.centerIn: parent; name: "settings"; width: 15; height: 15; color: MessagesClient.connected ? Look.imessageBlue : Look.secondary }
+                            MouseArea { id: cfgMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openConnect() }
+                        }
+                        Rectangle {
+                            width: 30; height: 30; radius: 15
+                            color: newMouse.containsMouse ? Look.pillFill : "transparent"
+                            border.width: 0.5; border.color: newMouse.containsMouse ? Look.pillRim : "transparent"
+                            Glyph { anchors.centerIn: parent; name: "compose"; width: 15; height: 15; color: Look.ink }
+                            MouseArea { id: newMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openNewChat() }
+                        }
+                    }
+                }
+
+                // Search pill
+                Rectangle {
+                    id: searchBox
+                    x: 10; y: sideHeader.height
+                    width: parent.width - 20; height: 30; radius: 15
+                    color: Look.dark ? "#1d1d1f" : "#ebebee"
+                    border.width: searchInput.activeFocus ? 1.5 : 0.5
+                    border.color: searchInput.activeFocus ? Look.imessageBlue : Look.hairline
+
+                    Row {
+                        anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                        spacing: 6
+                        Glyph { name: "search"; width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
+                        TextInput {
+                            id: searchInput
+                            width: parent.width - 20
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                            onTextChanged: win.searchQuery = text
+                            Text {
+                                visible: searchInput.text === ""
+                                text: "Search"
+                                font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
+                            }
+                        }
+                    }
+                }
+
+                // Conversation list
+                ListView {
+                    id: chatList
+                    anchors { left: parent.left; right: parent.right; top: searchBox.bottom; topMargin: 8; bottom: relayFooter.top }
+                    clip: true
+                    spacing: 2
+                    model: MessagesClient.filteredChats(win.searchQuery)
+
+                    delegate: Item {
+                        id: chatRow
+                        required property var modelData
+                        readonly property bool selected: modelData.guid === MessagesClient.activeChatGuid
+                        width: chatList.width
+                        height: 66
+
+                        Rectangle {
+                            x: 8; y: 1
+                            width: parent.width - 16; height: parent.height - 2
+                            radius: 12
+                            color: chatRow.selected ? Look.selectedRow : (rMouse.containsMouse ? Look.hoverRow : "transparent")
+                        }
+
+                        // Unread blue dot
+                        Rectangle {
+                            visible: modelData.unread === true && !chatRow.selected
+                            x: 13; anchors.verticalCenter: parent.verticalCenter
+                            width: 8; height: 8; radius: 4
+                            color: Look.imessageBlue
+                        }
+
+                        // Circular avatar
+                        Rectangle {
+                            id: av
+                            x: 24; anchors.verticalCenter: parent.verticalCenter
+                            width: 42; height: 42; radius: 21
+                            color: modelData.tint || Look.imessageBlue
+                            border.width: chatRow.selected ? 1.5 : 0
+                            border.color: "#bbffffff"
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.initials || "?"
+                                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.DemiBold
+                                color: "#ffffff"
+                                renderType: Text.NativeRendering
+                            }
+                        }
+
+                        Column {
+                            x: av.x + av.width + 10
+                            width: parent.width - x - 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+
+                            Item {
+                                width: parent.width; height: 18
+                                Text {
+                                    text: modelData.name
+                                    width: parent.width - timeLbl.implicitWidth - 8
+                                    elide: Text.ElideRight
+                                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                                    color: chatRow.selected ? "#ffffff" : Look.ink
+                                    renderType: Text.NativeRendering
+                                }
+                                Text {
+                                    id: timeLbl
+                                    anchors.right: parent.right
+                                    text: modelData.timeLabel || ""
+                                    font.family: Theme.uiFont; font.pixelSize: 11
+                                    color: chatRow.selected ? "#d9ffffff" : Look.tertiary
+                                    renderType: Text.NativeRendering
+                                }
+                            }
+                            Text {
+                                width: parent.width
+                                text: modelData.preview || ""
+                                maximumLineCount: 2
+                                wrapMode: Text.Wrap
+                                elide: Text.ElideRight
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: chatRow.selected ? "#e6ffffff" : Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                        }
+
+                        MouseArea {
+                            id: rMouse
+                            anchors.fill: parent; hoverEnabled: true
+                            onClicked: MessagesClient.selectChat(modelData.guid)
+                        }
+                    }
+                }
+
+                // Bottom relay status bar
+                Item {
+                    id: relayFooter
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 36
+                    Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: 1; color: Look.hairline }
+                    Row {
+                        anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                        spacing: 7
+                        Rectangle {
+                            width: 8; height: 8; radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: MessagesClient.connected ? Look.smsGreen : "#ff9f0a"
+                        }
+                        Text {
+                            text: MessagesClient.connected ? MessagesClient.statusText : "Connect Mac Relay…"
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                            color: Look.secondary
+                            elide: Text.ElideRight
+                            width: relayFooter.width - 36
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: win.openConnect() }
+                }
+            }
+        }
+
+        // Right Conversation Pane
+        Item {
+            id: detailPane
+            anchors { left: sidebarWrap.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+            readonly property var curChat: MessagesClient.activeChat()
+            readonly property bool isImessage: (curChat.service || "iMessage") === "iMessage"
+
+            // Floating macOS 26 contact header capsule
+            Item {
+                id: chatHeader
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 60
+                z: 10
+                DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - 110, headRow.implicitWidth + 28)
+                    height: 38
+                    radius: 19
+                    color: Look.dark ? "#cc2a2a2c" : "#eef6f6f8"
+                    border.width: 0.5
+                    border.color: Look.pillRim
+
+                    Row {
+                        id: headRow
+                        anchors.centerIn: parent
+                        spacing: 8
+                        Rectangle {
+                            width: 24; height: 24; radius: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: detailPane.curChat.tint || Look.imessageBlue
+                            Text {
+                                anchors.centerIn: parent
+                                text: detailPane.curChat.initials || "?"
+                                font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold
+                                color: "#ffffff"
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            Text {
+                                text: detailPane.curChat.name || "Messages"
+                                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                                color: Look.ink
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                text: detailPane.curChat.service || "iMessage"
+                                font.family: Theme.uiFont; font.pixelSize: 10
+                                color: detailPane.isImessage ? Look.imessageBlue : Look.smsGreen
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+                }
+
+                // Refresh button on top-right
+                Rectangle {
+                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                    width: 32; height: 32; radius: 16
+                    color: refMouse.containsMouse ? Look.pillFill : "transparent"
+                    border.width: 0.5; border.color: Look.pillRim
+                    Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.secondary }
+                    MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
+                }
+            }
+
+            // Scrollable iMessage transcript
+            ListView {
+                id: msgList
+                anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
+                topMargin: 68
+                bottomMargin: 76
+                spacing: 8
+                clip: true
+                model: MessagesClient.activeMessages
+                onCountChanged: Qt.callLater(() => msgList.positionViewAtEnd())
+
+                delegate: Item {
+                    id: msgRow
+                    required property var modelData
+                    required property int index
+                    readonly property bool fromMe: modelData.isFromMe === true
+                    readonly property bool blue: (modelData.service || "iMessage") === "iMessage"
+                    readonly property var reactions: modelData.reactions || []
+                    readonly property bool isLast: index === msgList.count - 1
+
+                    width: msgList.width
+                    height: bubble.height + (isLast && fromMe && modelData.delivered ? 18 : 0) + (reactions.length > 0 ? 12 : 0)
+
+                    Rectangle {
+                        id: bubble
+                        x: msgRow.fromMe ? (parent.width - width - 20) : 20
+                        y: msgRow.reactions.length > 0 ? 10 : 0
+                        width: Math.min(parent.width * 0.68, msgTxt.implicitWidth + 28)
+                        height: msgTxt.implicitHeight + 18
+                        radius: 18
+                        color: msgRow.fromMe ? (msgRow.blue ? Look.imessageBlue : Look.smsGreen) : Look.incomingBubble
+
+                        Text {
+                            id: msgTxt
+                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
+                            text: modelData.text || ""
+                            wrapMode: Text.Wrap
+                            font.family: Theme.uiFont; font.pixelSize: 14
+                            color: msgRow.fromMe ? "#ffffff" : Look.ink
+                            renderType: Text.NativeRendering
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onClicked: win.tapbackTargetGuid = (win.tapbackTargetGuid === modelData.guid ? "" : modelData.guid)
+                        }
+                    }
+
+                    // Tapback reaction pills floating on bubble corner
+                    Row {
+                        visible: msgRow.reactions.length > 0
+                        x: msgRow.fromMe ? bubble.x - 6 : bubble.x + bubble.width - width + 6
+                        y: 0
+                        spacing: 3
+                        Repeater {
+                            model: msgRow.reactions
+                            Rectangle {
+                                required property string modelData
+                                width: 24; height: 22; radius: 11
+                                color: Look.dark ? "#3a3a3c" : "#ffffff"
+                                border.width: 0.5; border.color: Look.pillRim
+                                Text { anchors.centerIn: parent; text: modelData; font.pixelSize: 12 }
+                            }
+                        }
+                    }
+
+                    // Right-click Tapback picker pill
+                    Rectangle {
+                        visible: win.tapbackTargetGuid === modelData.guid
+                        x: Math.max(16, Math.min(parent.width - width - 16, bubble.x))
+                        y: bubble.y - 38
+                        width: 196; height: 34; radius: 17
+                        color: Look.dark ? "#323234" : "#ffffff"
+                        border.width: 0.5; border.color: Look.pillRim
+                        z: 20
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Repeater {
+                                model: ["❤️", "👍", "👎", "😂", "‼️", "❓"]
+                                Rectangle {
+                                    required property string modelData
+                                    width: 26; height: 26; radius: 13
+                                    color: tma.containsMouse ? Look.pillFill : "transparent"
+                                    Text { anchors.centerIn: parent; text: modelData; font.pixelSize: 14 }
+                                    MouseArea {
+                                        id: tma
+                                        anchors.fill: parent; hoverEnabled: true
+                                        onClicked: {
+                                            MessagesClient.sendTapback(msgRow.modelData.guid, modelData);
+                                            win.tapbackTargetGuid = "";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // "Delivered" receipt under last sent bubble
+                    Text {
+                        visible: msgRow.isLast && msgRow.fromMe && modelData.delivered === true
+                        anchors { right: bubble.right; rightMargin: 6; top: bubble.bottom; topMargin: 3 }
+                        text: "Delivered"
+                        font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
+                        color: Look.tertiary
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+
+            // Signature macOS 26 floating bottom Liquid Glass pill compose bar
+            Rectangle {
+                id: composeBar
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 16 }
+                height: 38
+                radius: 19
+                color: Look.dark ? "#dd28282a" : "#f4ffffff"
+                border.width: composeInput.activeFocus ? 1.5 : 0.5
+                border.color: composeInput.activeFocus ? Look.imessageBlue : Look.pillRim
+                z: 10
+
+                TextInput {
+                    id: composeInput
+                    anchors { left: parent.left; leftMargin: 16; right: sendBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
+                    Keys.onReturnPressed: {
+                        if (text.trim() !== "") {
+                            MessagesClient.sendText(text);
+                            text = "";
+                        }
+                    }
+                    Text {
+                        visible: composeInput.text === ""
+                        text: detailPane.isImessage ? "iMessage" : "Text Message · SMS"
+                        font.family: Theme.uiFont; font.pixelSize: 14; color: Look.tertiary
+                    }
+                }
+
+                // Blue upward send circle
+                Rectangle {
+                    id: sendBtn
+                    anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
+                    width: 28; height: 28; radius: 14
+                    color: composeInput.text.trim() !== ""
+                        ? (detailPane.isImessage ? Look.imessageBlue : Look.smsGreen)
+                        : Look.pillFill
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "send"
+                        width: 14; height: 14
+                        color: composeInput.text.trim() !== "" ? "#ffffff" : Look.tertiary
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (composeInput.text.trim() !== "") {
+                                MessagesClient.sendText(composeInput.text);
+                                composeInput.text = "";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ConnectSheet { id: connectSheet; visible: false }
+        NewChatSheet { id: newChatSheet; visible: false }
+    }
+}
