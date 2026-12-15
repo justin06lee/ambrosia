@@ -59,22 +59,22 @@ QtObject {
     readonly property int richInset: 5
     readonly property int plainInset: 10
 
-    readonly property color bar: dark ? "#292827" : "#f7f7f7"
-    readonly property color barLine: dark ? "#363635" : "#e2e2e2"
-    readonly property color controlFill: dark ? "#3d3c3b" : "#ebebeb"
-    readonly property color controlChosen: dark ? "#5a5958" : "#d6d6d6"
-    readonly property color controlPressed: dark ? "#4d4c4b" : "#dedede"
+    readonly property color bar: dark ? "#2a2928" : "#ffffff"
+    readonly property color barLine: dark ? "#363635" : "#e5e5e5"
+    readonly property color controlFill: dark ? "#444342" : "#e9e9e9"
+    readonly property color controlChosen: Theme.accent.bg
+    readonly property color controlPressed: dark ? "#525150" : "#dcdcdc"
     readonly property color field: dark ? "#1c1c1b" : "#ffffff"
-    readonly property color fieldButton: dark ? "#383837" : "#eaeaea"
+    readonly property color fieldButton: dark ? "#3d3c3b" : "#e9e9e9"
     readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
     readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
-    readonly property color rulerFill: dark ? "#262423" : "#fbfbfb"
-    readonly property color rulerMark: dark ? "#636362" : "#bcbcbc"
-    readonly property color rulerEdge: dark ? "#403f3d" : "#e0e0e0"
-    readonly property color rulerNumber: dark ? "#e1e1e1" : "#444444"
+    readonly property color rulerFill: dark ? "#22201f" : "#ffffff"
+    readonly property color rulerMark: dark ? "#595756" : "#bdbdbd"
+    readonly property color rulerEdge: dark ? "#2c2c2c" : "#e2e2e2"
+    readonly property color rulerNumber: dark ? "#dddddd" : "#272727"
     readonly property color marker: dark ? "#a5a5a4" : "#858585"
-    readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
+    readonly property color page: paperDark ? "#1c1c1c" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
     // pages from the window's left edge, 5 apart, the paper's margins an
     // inch; nothing marks a page in Dark but a hairline box one out from
@@ -85,7 +85,7 @@ QtObject {
     readonly property color desk: paperDark ? "#1e1e1e" : "#e7e7e7"
     readonly property color pageLine: paperDark ? "#555555" : "#b3b3b3"
     readonly property color text: paperDark ? "#ffffff" : "#000000"
-    readonly property color title: dark ? "#e9e9e9" : "#2b2b2b"
+    readonly property color title: dark ? "#b8b7b6" : "#404040"
     readonly property color titleInactive: dark ? "#6f6d6c" : "#b1b1b1"
     readonly property color titleNote: dark ? "#a4a4a2" : "#898989"
     readonly property color rim: dark ? "#33ffffff" : "#26000000"

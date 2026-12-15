@@ -34,10 +34,10 @@ Rectangle {
                 anchors.fill: parent
                 visible: segment.modelData.on || area.pressed
                 color: segment.modelData.on ? Look.controlChosen : Look.controlPressed
-                topLeftRadius: segment.first ? group.radius : 0
-                bottomLeftRadius: segment.first ? group.radius : 0
-                topRightRadius: segment.last ? group.radius : 0
-                bottomRightRadius: segment.last ? group.radius : 0
+                topLeftRadius: segment.modelData.on || segment.first ? group.radius : 0
+                bottomLeftRadius: segment.modelData.on || segment.first ? group.radius : 0
+                topRightRadius: segment.modelData.on || segment.last ? group.radius : 0
+                bottomRightRadius: segment.modelData.on || segment.last ? group.radius : 0
             }
             // The rule before it, unless a chosen face is on either side.
             Rectangle {
@@ -53,7 +53,7 @@ Rectangle {
                 anchors.centerIn: parent
                 name: segment.modelData.glyph ?? ""
                 size: 15
-                color: Look.glyph
+                color: segment.modelData.on ? "#ffffff" : Look.glyph
             }
             Text {
                 visible: !!segment.modelData.letter
@@ -65,7 +65,7 @@ Rectangle {
                 font.italic: !!segment.modelData.italic
                 font.underline: !!segment.modelData.underline
                 font.strikeout: !!segment.modelData.strike
-                color: Look.glyph
+                color: segment.modelData.on ? "#ffffff" : Look.glyph
                 renderType: Text.NativeRendering
             }
             MouseArea {

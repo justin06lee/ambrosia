@@ -21,8 +21,8 @@ Rectangle {
     height: Look.control
     radius: Look.controlRadius
     color: none ? Look.field : shown
-    border.width: none ? 0 : 0.5
-    border.color: Theme.dark ? "#30ffffff" : "#30000000"
+    border.width: 0.5
+    border.color: Theme.dark ? "#28ffffff" : "#26000000"
 
     Text {
         visible: well.marker

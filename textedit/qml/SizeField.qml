@@ -24,6 +24,8 @@ Rectangle {
     height: Look.control
     radius: Look.controlRadius
     color: Look.field
+    border.width: 0.5
+    border.color: Look.dark ? "#22ffffff" : "#22000000"
     onSizeChanged: if (!input.activeFocus) input.text = show(size)
 
     MouseArea {
