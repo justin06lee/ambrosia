@@ -23,6 +23,20 @@ Item {
     // Up while open and while fading out.
     readonly property bool shown: open || fade.running || modules.opacity > 0
     readonly property Region blurArea: Region { item: cc; radius: Theme.radius.controlCenter }
+    readonly property var blurAreas: [
+        wifiMod.blurArea, btMod.blurArea, nowPlaying.blurArea,
+        focusMod.blurArea, nightMod.blurArea, darkMod.blurArea,
+        Brightness.available ? displayMod.blurArea : null,
+        sound.blurArea, accentMod.blurArea
+    ].filter(r => r !== null)
+
+    // macOS 26 Control Center uses crystal-clear Liquid Glass capsules with
+    // luminous white typography & glyphs in both Dark and Light appearances.
+    readonly property color ccInk: Qt.rgba(1, 1, 1, 0.96)
+    readonly property color ccSubInk: Qt.rgba(1, 1, 1, 0.80)
+    readonly property color ccGlassTint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.06, 0.08, 0.14, 0.15)
+    readonly property color ccRimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.60 : 0.85)
+    readonly property color ccEdgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.34 : 0.16)
 
     readonly property int unit: Theme.size.controlCenter.unit
     readonly property int gap: Theme.size.controlCenter.gap
@@ -76,6 +90,7 @@ Item {
 
         // Wi-Fi
         Pill {
+            id: wifiMod
             position: cc.cell(0, 0)
             icon: "wifi"
             title: "Wi-Fi"
@@ -92,6 +107,7 @@ Item {
 
         // Bluetooth
         Pill {
+            id: btMod
             position: cc.cell(0, 1)
             icon: "bluetooth"
             title: "Bluetooth"
@@ -116,19 +132,25 @@ Item {
             y: position.y
             width: cc.span(2)
             height: cc.span(2)
-            radius: 26
+            radius: 28
 
-            // The album art (only shown when a player is active, matching macOS 27.2.1).
+            // Translucent rounded album-art placeholder when idle, real art when playing (macOS 26).
             Item {
                 id: art
-                visible: nowPlaying.player !== null
-                x: Theme.space.s4
-                y: Theme.space.s4
-                width: 36
-                height: 36
+                x: 14
+                y: 14
+                width: 44
+                height: 44
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 12
+                    color: Qt.rgba(1, 1, 1, 0.14)
+                    visible: nowPlaying.player === null
+                }
 
                 Repeater {
-                    model: Theme.color.shadow.control.layers
+                    model: nowPlaying.player !== null ? Theme.color.shadow.control.layers : []
 
                     RectangularShadow {
                         required property var modelData
@@ -136,13 +158,14 @@ Item {
                         y: modelData.y
                         width: art.width
                         height: art.height
-                        radius: Theme.radius.control
+                        radius: 12
                         blur: modelData.blur
                         color: Qt.alpha(Theme.color.shadow.control.color, modelData.opacity)
                     }
                 }
                 Shape {
                     anchors.fill: parent
+                    visible: nowPlaying.player !== null
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: "transparent"
@@ -153,12 +176,13 @@ Item {
                             GradientStop { position: 0.55; color: Theme.color.palette.orange }
                             GradientStop { position: 1; color: Theme.color.palette.pink }
                         }
-                        PathSvg { path: Icons.rect(0, 0, art.width, art.height, Theme.radius.control) }
+                        PathSvg { path: Icons.rect(0, 0, art.width, art.height, 12) }
                     }
                 }
                 ClippingRectangle {
                     anchors.fill: parent
-                    radius: Theme.radius.control
+                    visible: nowPlaying.player !== null
+                    radius: 12
                     color: "transparent"
 
                     Image {
@@ -172,12 +196,13 @@ Item {
             }
 
             Column {
-                anchors { left: parent.left; right: parent.right; bottom: transport.top; margins: Theme.space.s4; bottomMargin: Theme.space.s2 }
+                anchors { left: parent.left; right: parent.right; bottom: transport.top; leftMargin: 14; rightMargin: 14; bottomMargin: 10 }
 
                 Label {
                     width: parent.width
                     text: nowPlaying.player?.trackTitle || "Not Playing"
                     style: Theme.text.headline
+                    color: cc.ccInk
                     elide: Text.ElideRight
                 }
                 Label {
@@ -185,32 +210,34 @@ Item {
                     visible: text !== ""
                     text: nowPlaying.player?.trackArtist ?? ""
                     style: Theme.text.caption
-                    color: Theme.color.label.secondary
+                    color: cc.ccSubInk
                     elide: Text.ElideRight
                 }
             }
 
             Row {
                 id: transport
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Theme.space.s4 + Theme.space.s1; bottomMargin: Theme.space.s3 }
-                spacing: (width - 20 - 26 - 20) / 2
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 14 }
+                spacing: (width - 24 - 28 - 24) / 2
                 enabled: nowPlaying.player !== null
 
-                Transport { icon: "back"; size: 20; enabled: nowPlaying.player?.canGoPrevious ?? false; onClicked: nowPlaying.player.previous() }
+                Transport { icon: "back"; size: 24; enabled: nowPlaying.player?.canGoPrevious ?? false; onClicked: nowPlaying.player.previous() }
                 Transport {
                     icon: nowPlaying.player?.isPlaying ? "pause" : "play"
-                    size: 26
+                    size: 28
                     enabled: nowPlaying.player?.canTogglePlaying ?? false
                     onClicked: nowPlaying.player.togglePlaying()
                 }
-                Transport { icon: "forward"; size: 20; enabled: nowPlaying.player?.canGoNext ?? false; onClicked: nowPlaying.player.next() }
+                Transport { icon: "forward"; size: 24; enabled: nowPlaying.player?.canGoNext ?? false; onClicked: nowPlaying.player.next() }
             }
         }
 
         // Focus: Do Not Disturb holds notification banners back.
         Pill {
+            id: focusMod
             position: cc.cell(0, 2)
-            icon: "moon"
+            icon: "moonSolid"
+            glyph: 21
             title: "Focus"
             detail: on ? "Do Not Disturb" : ""
             on: Settings.doNotDisturb
@@ -219,6 +246,7 @@ Item {
         }
 
         Circle {
+            id: nightMod
             position: cc.cell(2, 2)
             icon: "nightlight"
             on: Appearance.nightLight
@@ -226,8 +254,10 @@ Item {
         }
 
         Circle {
+            id: darkMod
             position: cc.cell(3, 2)
             icon: "contrast"
+            iconSize: 28
             on: Settings.dark
             monochromeOn: true
             onToggled: Appearance.setDark(!Settings.dark)
@@ -235,13 +265,19 @@ Item {
 
         // Display brightness, when the display can be dimmed.
         Bar {
+            id: displayMod
             visible: Brightness.available
             position: cc.cell(0, 3)
             title: "Display"
             value: Brightness.value
             lowIcon: "sun"
             highIcon: "sun"
+            endButton: "display"
             onMoved: value => Brightness.set(value)
+            onEndClicked: {
+                Popups.close();
+                Session.settings("displays");
+            }
         }
 
         // Sound, and its output at the end.
@@ -252,7 +288,8 @@ Item {
             title: "Sound"
             enabled: !!sink?.audio
             value: sink?.audio?.muted ? 0 : (sink?.audio?.volume ?? 0)
-            lowIcon: sink?.audio?.muted ? "speakerOff" : "speaker"
+            lowIcon: sink?.audio?.muted ? "speakerOff" : "speakerLow"
+            highIcon: "speakerHigh"
             endButton: "speakerbox"
             onMoved: value => {
                 sink.audio.muted = false;
@@ -269,6 +306,7 @@ Item {
 
         // Accent
         Module {
+            id: accentMod
             readonly property point position: cc.cell(0, Brightness.available ? 5 : 4)
             x: position.x
             y: position.y
@@ -276,12 +314,13 @@ Item {
             height: cc.unit
 
             Column {
-                anchors { left: parent.left; right: parent.right; margins: Theme.space.s4; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18; verticalCenter: parent.verticalCenter }
                 spacing: Theme.space.s2
 
                 Label {
                     text: "Accent"
                     style: Theme.text.headline
+                    color: cc.ccInk
                 }
 
                 Row {
@@ -299,29 +338,23 @@ Item {
                             width: 20
                             height: 20
 
-                            // Chosen: ringed in its color, a little apart.
+                            // Chosen: ringed in white on glass, a little apart.
                             Rectangle {
                                 anchors.centerIn: parent
                                 visible: swatch.chosen
-                                width: 28
-                                height: 28
-                                radius: 14
-                                color: Theme.color.accents[swatch.modelData].bg
-                            }
-                            Rectangle {
-                                anchors.centerIn: parent
-                                visible: swatch.chosen
-                                width: 24
-                                height: 24
-                                radius: 12
-                                color: Theme.color.bg.elevated
+                                width: 26
+                                height: 26
+                                radius: 13
+                                color: "transparent"
+                                border.width: 2
+                                border.color: "#ffffff"
                             }
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 10
                                 color: Theme.color.accents[swatch.modelData].bg
                                 border.width: 0.5
-                                border.color: Qt.rgba(0, 0, 0, 0.15)
+                                border.color: Qt.rgba(1, 1, 1, 0.30)
                                 scale: swatchArea.containsMouse ? 1.1 : 1
                                 Behavior on scale { SpringAnimation { spring: 6; damping: 0.4 } }
                             }
@@ -346,22 +379,26 @@ Item {
     }
 
     // A module: a floating Liquid Glass capsule with hole-cutout drop shadow
-    // and native compositor specular rim + refraction (no container backdrop).
+    // and crystal-clear specular meniscus rim (no container backdrop blur).
     component Module: Item {
         id: mod
         property real radius: Theme.radius.module
+        readonly property Region blurArea: Region { item: mod; radius: mod.radius }
 
         Glass {
             anchors.fill: parent
-            material: "thin"
+            material: "clear"
+            tint: cc.ccGlassTint
+            rimColor: cc.ccRimColor
+            edgeColor: cc.ccEdgeColor
             radius: mod.radius
             shadow: cc.moduleShadow
             ring: true
         }
     }
 
-    // A round toggle: on is a solid circle, accent with a white glyph in light
-    // mode, white with an accent glyph in dark.
+    // A round toggle: on is a solid white circle with accent glyph (matching
+    // macOS 26 Control Center in both Dark and Light); off is translucent glass.
     component Toggle: Rectangle {
         id: toggle
         property string icon
@@ -373,7 +410,7 @@ Item {
         width: Theme.size.controlCenter.toggle
         height: width
         radius: width / 2
-        color: showOn ? (Theme.dark ? Theme.color.label.primary : Theme.accent.bg) : Theme.color.fill.primary
+        color: showOn ? "#ffffff" : Qt.rgba(1, 1, 1, 0.18)
         scale: toggleArea.pressed ? 0.92 : 1
         Behavior on color { ColorAnimation { duration: cc.lit ? Theme.choreography.controlCenter.lightUp : 0 } }
         Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
@@ -382,7 +419,7 @@ Item {
             anchors.centerIn: parent
             name: toggle.icon
             size: toggle.glyph
-            color: toggle.showOn ? (Theme.dark ? Theme.accent.bg : Theme.accent.fg) : Theme.color.label.primary
+            color: toggle.showOn ? Theme.accent.bg : cc.ccInk
         }
         MouseArea {
             id: toggleArea
@@ -397,6 +434,7 @@ Item {
         id: pill
         property point position
         property string icon
+        property real glyph: 18
         property string title
         property string detail
         property bool on
@@ -418,16 +456,18 @@ Item {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
             icon: pill.icon
+            glyph: pill.glyph
             on: pill.on
             onClicked: pill.toggled()
         }
         Column {
-            anchors { left: pillToggle.right; right: parent.right; leftMargin: Theme.space.s3; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+            anchors { left: pillToggle.right; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
 
             Label {
                 width: parent.width
                 text: pill.title
                 style: Theme.text.headline
+                color: cc.ccInk
                 elide: Text.ElideRight
             }
             Label {
@@ -435,23 +475,25 @@ Item {
                 visible: text !== ""
                 text: pill.detail
                 style: Theme.text.caption
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.78) : Theme.color.label.secondary
+                color: cc.ccSubInk
                 elide: Text.ElideRight
             }
         }
     }
 
-    // A one-cell round Liquid Glass control: floating thin glass when off,
-    // solid white disc with black/accent glyph when on (matching macOS 27.2.1).
+    // A one-cell round Liquid Glass control: floating clear glass when off,
+    // solid white disc with black/accent glyph when on (matching macOS 26).
     component Circle: Item {
         id: circ
         property point position
         property string icon
+        property real iconSize: 22
         property bool on
         property bool monochromeOn: false
         signal toggled
 
         readonly property bool showOn: on && cc.lit
+        readonly property Region blurArea: Region { item: circ; radius: circ.width / 2 }
         x: position.x
         y: position.y
         width: cc.unit
@@ -462,7 +504,10 @@ Item {
         Glass {
             anchors.fill: parent
             visible: !circ.showOn
-            material: "thin"
+            material: "clear"
+            tint: cc.ccGlassTint
+            rimColor: cc.ccRimColor
+            edgeColor: cc.ccEdgeColor
             radius: circ.width / 2
             shadow: cc.moduleShadow
             ring: true
@@ -483,16 +528,16 @@ Item {
             anchors.fill: parent
             visible: circ.showOn
             radius: circ.width / 2
-            color: Theme.dark ? "#ffffff" : Theme.accent.bg
+            color: "#ffffff"
         }
 
         Icon {
             anchors.centerIn: parent
             name: circ.icon
-            size: 22
+            size: circ.iconSize
             color: circ.showOn
-                ? (Theme.dark ? (circ.monochromeOn ? "#000000" : Theme.accent.bg) : Theme.accent.fg)
-                : Theme.color.label.primary
+                ? (circ.monochromeOn ? "#000000" : Theme.accent.bg)
+                : cc.ccInk
         }
         MouseArea {
             id: circArea
@@ -508,7 +553,7 @@ Item {
         signal clicked
         width: size
         height: size
-        opacity: enabled ? 1 : 0.4
+        opacity: enabled ? 1 : 0.45
         scale: transportArea.pressed ? 0.9 : 1
         Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
 
@@ -516,7 +561,7 @@ Item {
             anchors.centerIn: parent
             name: transportButton.icon
             size: transportButton.size
-            color: Theme.color.label.primary
+            color: cc.ccInk
         }
         MouseArea {
             id: transportArea
@@ -528,7 +573,7 @@ Item {
 
     // A titled slider across the grid, the title over it, both centered in
     // the module. Drag or click the track to set it. `endButton` puts a round
-    // button at its end, as Sound's output.
+    // button at its end, as Display & Sound's outputs.
     component Bar: Module {
         id: barModule
         property point position
@@ -548,23 +593,26 @@ Item {
         opacity: enabled ? 1 : 0.5
 
         Column {
-            anchors { left: parent.left; right: parent.right; margins: Theme.space.s4; verticalCenter: parent.verticalCenter }
-            spacing: Theme.space.s2
+            anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            spacing: 4
 
             Label {
                 text: barModule.title
                 style: Theme.text.headline
+                color: cc.ccInk
             }
 
             Row {
                 width: parent.width
-                spacing: Theme.space.s2
+                spacing: 8
 
                 Icon {
                     id: low
                     anchors.verticalCenter: parent.verticalCenter
                     name: barModule.lowIcon
-                    size: barModule.highIcon ? 13 : 16
+                    size: barModule.lowIcon === "sun" ? 13 : 15
+                    color: cc.ccInk
+                    opacity: barModule.lowIcon === "sun" ? 0.72 : 0.92
 
                     MouseArea {
                         anchors.fill: parent
@@ -586,13 +634,13 @@ Item {
                         width: parent.width
                         height: Theme.size.controlCenter.track
                         radius: height / 2
-                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.14)
+                        color: Qt.rgba(1, 1, 1, 0.24)
 
                         Rectangle {
                             width: parent.width * Math.max(0, Math.min(1, barModule.value))
                             height: parent.height
                             radius: Math.min(width, height) / 2
-                            color: Theme.dark ? "#ffffff" : Theme.color.label.primary
+                            color: "#ffffff"
                         }
                     }
 
@@ -614,7 +662,9 @@ Item {
                     visible: barModule.highIcon !== ""
                     anchors.verticalCenter: parent.verticalCenter
                     name: barModule.highIcon
-                    size: 19
+                    size: 18
+                    color: cc.ccInk
+                    opacity: barModule.highIcon === "sun" ? 0.80 : 0.94
                 }
 
                 Rectangle {
@@ -624,7 +674,7 @@ Item {
                     width: 28
                     height: 28
                     radius: 14
-                    color: Theme.color.fill.primary
+                    color: Qt.rgba(1, 1, 1, 0.16)
                     scale: endArea.pressed ? 0.92 : 1
                     Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
 
@@ -632,6 +682,7 @@ Item {
                         anchors.centerIn: parent
                         name: barModule.endButton
                         size: 15
+                        color: cc.ccInk
                     }
                     MouseArea {
                         id: endArea

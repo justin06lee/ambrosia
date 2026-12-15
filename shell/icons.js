@@ -69,17 +69,28 @@ var glyphs = {
     check: { stroke: "M5.5 12.5l4 4 9-9", width: 2 },
     bluetooth: { stroke: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9" },
     moon: { stroke: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" },
+    moonSolid: { fill: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" },
+    speakerLow: { fill: "M5 9.2h3.8L13.5 5v14l-4.7-4.2H5a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1z" },
+    speakerHigh: {
+        fill: "M3 9.2h3.4L11 5v14l-4.6-4.2H3a1 1 0 0 1-1-1v-3.6a1 1 0 0 1 1-1z",
+        stroke: "M14.2 9.2a4 4 0 0 1 0 5.6M16.8 6.8a7.4 7.4 0 0 1 0 10.4M19.4 4.6a10.6 10.6 0 0 1 0 14.8",
+    },
+    display: { stroke: rect(3.5, 4.5, 17, 11.5, 2) + "M8.5 19.5h7M12 16v3.5" },
     sun: {
         stroke: circle(12, 12, 4) +
             "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
     },
     speaker: { stroke: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" },
     speakerOff: { stroke: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9.5l5 5M20.5 9.5l-5 5" },
-    contrast: { stroke: circle(12, 12, 8.5), fill: "M12 3.5v17a8.5 8.5 0 0 0 0-17z" },
-    play: { fill: "M8 5.5v13l10-6.5z" },
+    contrast: {
+        stroke: circle(12, 12, 8.2),
+        fill: "M12 3.8A8.2 8.2 0 0 0 12 20.2V15.4A3.4 3.4 0 0 1 12 8.6Z"
+            + "M12 8.6A3.4 3.4 0 0 1 12 15.4Z",
+    },
+    play: { fill: "M6.5 4.5v15l12.5-7.5z" },
     pause: { fill: rect(6.5, 5.5, 3.5, 13, 1) + rect(14, 5.5, 3.5, 13, 1) },
-    forward: { fill: "M4 6.5v11l7.5-5.5zM12 6.5v11l7.5-5.5z" },
-    back: { fill: "M20 6.5v11l-7.5-5.5zM12 6.5v11L4.5 12z" },
+    forward: { fill: "M3 5.5v13l8.5-6.5zM12 5.5v13l8.5-6.5z" },
+    back: { fill: "M21 5.5v13L12.5 12zM12 5.5v13L3.5 12z" },
     screenshot: {
         stroke: "M4 8.5V6.5a2.5 2.5 0 0 1 2.5-2.5h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2" +
             circle(12, 12, 3),

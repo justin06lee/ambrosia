@@ -32,7 +32,9 @@ Item {
 
     readonly property int shadowRoom: 64
     readonly property real corner: Math.max(0, Math.min(radius, width / 2, height / 2))
-    readonly property color rim: Theme.color.glass.rim
+    property color rimColor: Theme.color.glass.rim
+    property color edgeColor: Theme.color.glass.edge
+    readonly property color rim: rimColor
 
     // The outline, and the same inset by a pixel: between them, a 1px ring.
     readonly property string ringPath: width <= 2 || height <= 2 ? ""
@@ -151,7 +153,7 @@ Item {
         radius: glass.corner + 0.5
         color: "transparent"
         border.width: 0.5
-        border.color: Theme.color.glass.edge
+        border.color: glass.edgeColor
         visible: !glass.nativeGlass
     }
 }
