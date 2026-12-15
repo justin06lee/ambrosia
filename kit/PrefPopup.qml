@@ -19,6 +19,7 @@ Rectangle {
     property var current
     // A small control: 20 tall, its words at 11.
     property bool small: false
+    property real textInset: small ? 9 : 14
     signal chosen(var value)
 
     property bool dark: Theme.dark
@@ -66,7 +67,7 @@ Rectangle {
 
     Text {
         id: label
-        x: button.small ? 9 : 14
+        x: button.textInset
         width: button.width - x - 26
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
