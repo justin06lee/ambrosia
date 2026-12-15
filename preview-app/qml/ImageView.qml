@@ -64,7 +64,7 @@ Item {
     readonly property bool drawing: /\.svgz?$/i.test(source.toString())
 
     function fitted() {
-        return View.fit(shown.width, shown.height, flick.width, flick.height);
+        return View.fit(shown.width, shown.height, Math.max(1, flick.width - 2 * Look.pictureMargin), Math.max(1, flick.height - 2 * Look.pictureMargin));
     }
     // As a picture opens: at its own size if that fits, else fitted, and
     // following the view from then on.
