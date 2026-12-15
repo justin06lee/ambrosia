@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import QtQuick.Effects
 import QtQuick.Shapes
 import QtQuick.Window
 import Ambrosia
@@ -208,12 +209,37 @@ Window {
             x: 53
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
-            width: openButton.x - x - 12
+            width: shareButton.x - x - 12
             font.pixelSize: 13
             font.weight: 700
             text: info.title
             elide: Text.ElideMiddle
             color: look.full ? "#e6e6e6" : Theme.color.label.primary
+        }
+
+        // Share action beside "Open with …" (or right-aligned on folders), matching macOS 26 Quick Look.
+        Item {
+            id: shareButton
+            x: (openButton.visible ? openButton.x - 16 : panel.width - 12) - width
+            anchors.verticalCenter: parent.top
+            anchors.verticalCenterOffset: look.bar / 2
+            width: 24
+            height: 24
+            Glyph {
+                anchors.centerIn: parent
+                name: "share"
+                size: 17
+                color: look.full ? "#e6e6e6" : Theme.color.label.primary
+                opacity: shareHover.hovered ? 1.0 : 0.82
+            }
+            HoverHandler { id: shareHover }
+            TapHandler {
+                onTapped: {
+                    const ways = App.shareWays([info.url]);
+                    if (ways && ways.length > 0)
+                        App.share(ways[0].id);
+                }
+            }
         }
 
         // "Open with Preview": the app that opens it, as Finder names it.
@@ -223,12 +249,12 @@ Window {
             x: visible ? panel.width - 8 - width : panel.width
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
-            width: openText.implicitWidth + 22
-            height: 23.5
+            width: openText.implicitWidth + 24
+            height: 24
             radius: height / 2
             color: Finder.lookButton
             border.width: 0.5
-            border.color: Theme.dark ? "#30ffffff" : "#18000000"
+            border.color: Theme.dark ? "#16ffffff" : "#10000000"
             Label {
                 id: openText
                 anchors.centerIn: parent
@@ -248,29 +274,49 @@ Window {
         }
 
         // A picture, as itself: in full screen, as large as the screen takes.
-        // A PDF's page is paper: white under what it leaves bare (Qt draws
-        // the page alone, see-through where nothing is printed).
-        Rectangle {
-            visible: look.picture && shown.status === Image.Ready && /\.pdf$/i.test(info.name)
-            x: shown.x + (shown.width - shown.paintedWidth) / 2
-            y: shown.y + (shown.height - shown.paintedHeight) / 2
-            width: shown.paintedWidth
-            height: shown.paintedHeight
-            color: "#ffffff"
-        }
-        Image {
-            id: shown
+        // Clipped to concentric macOS 26 inner rounded corners (lookInnerRadius = 17pt).
+        Item {
+            id: pictureFrame
             visible: look.picture
             x: look.full ? 0 : 5
             y: look.full ? 0 : look.bar
             width: look.full ? parent.width : parent.width - 10
             height: look.full ? parent.height : parent.height - look.bar - 5
-            source: look.picture ? info.fileUrl : ""
-            asynchronous: true
-            fillMode: Image.PreserveAspectFit
-            sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
-            smooth: true
-            mipmap: true
+            layer.enabled: !look.full
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: pictureMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
+            // A PDF's page is paper: white under what it leaves bare (Qt draws
+            // the page alone, see-through where nothing is printed).
+            Rectangle {
+                visible: look.picture && shown.status === Image.Ready && /\.pdf$/i.test(info.name)
+                x: (parent.width - shown.paintedWidth) / 2
+                y: (parent.height - shown.paintedHeight) / 2
+                width: shown.paintedWidth
+                height: shown.paintedHeight
+                color: "#ffffff"
+            }
+            Image {
+                id: shown
+                anchors.fill: parent
+                source: look.picture ? info.fileUrl : ""
+                asynchronous: true
+                fillMode: Image.PreserveAspectFit
+                sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
+                smooth: true
+                mipmap: true
+            }
+        }
+        Rectangle {
+            id: pictureMask
+            visible: false
+            width: pictureFrame.width
+            height: pictureFrame.height
+            radius: look.full ? 0 : Finder.lookInnerRadius
+            layer.enabled: true
         }
 
         // An office document's first page, as its thumbnail draws it.
@@ -287,6 +333,13 @@ Window {
             sourceSize: Qt.size(1024, 1024)
             smooth: true
             mipmap: true
+            layer.enabled: !look.full
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: pictureMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
         }
 
         // A document of words, whole: strips of it down a list, on the
@@ -298,7 +351,7 @@ Window {
             y: look.bar
             width: look.full ? Math.min(Math.round(flow.wide), parent.width - 10) : parent.width - 10
             height: parent.height - look.bar - 5
-            radius: 8
+            radius: look.full ? 0 : Finder.lookInnerRadius
             color: flow.sheet ? "#ffffff" : Finder.lookPage
             ListView {
                 id: strips
@@ -344,7 +397,7 @@ Window {
             y: look.bar
             width: look.full ? Math.min(806, parent.width - 10) : parent.width - 10
             height: parent.height - look.bar - 5
-            radius: 8
+            radius: look.full ? 0 : Finder.lookInnerRadius
             color: Finder.lookPage
             Flickable {
                 anchors.fill: parent
