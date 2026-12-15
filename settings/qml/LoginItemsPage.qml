@@ -8,15 +8,21 @@ import Settings
 Page {
     id: page
 
-    SectionHeading {
-        first: true
-        text: qsTr("Open at Login")
-    }
-    Label {
-        x: Look.boxPadding
-        style: Theme.text.caption
-        color: Theme.color.label.secondary
-        text: qsTr("These items will open automatically when you log in.")
+    Column {
+        width: Look.boxWidth
+        spacing: 2
+        SectionHeading {
+            first: true
+            text: qsTr("Open at Login")
+        }
+        Label {
+            x: Look.boxPadding
+            width: parent.width - 2 * Look.boxPadding
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: qsTr("These items will open automatically when you log in.")
+        }
     }
     PickList {
         title: qsTr("Item")

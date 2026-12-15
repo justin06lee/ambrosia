@@ -15,28 +15,28 @@ Page {
             { id: "display", name: qsTr("Display"), glyph: "displays", tint: "blue" },
             { id: "motion", name: qsTr("Motion"), glyph: "play", tint: "green" },
         ] },
-        { name: qsTr("Hearing"), rows: [
-            { id: "audio", name: qsTr("Audio"), glyph: "sound", tint: "red" },
-        ] },
-        { name: qsTr("Motor"), rows: [
+        { name: qsTr("Physical and Motor"), rows: [
             { id: "keyboard", name: qsTr("Keyboard"), glyph: "keyboard", tint: "gray" },
             { id: "pointer", name: qsTr("Pointer Control"), glyph: "mouse", tint: "blue" },
+        ] },
+        { name: qsTr("Hearing"), rows: [
+            { id: "audio", name: qsTr("Audio"), glyph: "sound", tint: "red" },
         ] },
     ]
 
     Box {
         Item {
             width: parent.width
-            height: 66
+            height: 70
             PaneIcon {
                 x: Look.boxPadding
                 y: Look.boxPadding
                 glyph: "accessibility"
                 tint: "blue"
-                size: 28
+                size: 32
             }
             Column {
-                x: 48
+                x: 54
                 y: Look.boxPadding
                 width: parent.width - x - Look.boxPadding
                 spacing: 2

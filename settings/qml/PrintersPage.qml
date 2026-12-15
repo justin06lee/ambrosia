@@ -30,7 +30,6 @@ Page {
     }
 
     Box {
-        visible: Printers.printers.length > 0
         FormRow {
             label: qsTr("Default printer")
             PopUpButton {
