@@ -45,6 +45,11 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
     separator: m.separator,
     destructive: m.status.destructive,
     switchOff: SWITCH_OFF[mode],
+    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 80, g: 79, b: 78, a: 1 },
+    segRim: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.08 } : { r: 255, g: 255, b: 255, a: 0.11 },
+    segShadow: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.10 } : { r: 0, g: 0, b: 0, a: 0.28 },
+    btnSheenTop: { r: 255, g: 255, b: 255, a: mode === "light" ? 0.30 : 0.24 },
+    btnSheenBot: { r: 255, g: 255, b: 255, a: mode === "light" ? 0.14 : 0.12 },
     knobShadow: { ...m.shadow, a: mode === "light" ? 0.22 : 0.5 },
     knobEdge: { r: 0, g: 0, b: 0, a: mode === "light" ? 0.1 : 0.3 },
     menuShadow: { ...m.shadow, a: mode === "light" ? 0.22 : 0.5 },
@@ -200,7 +205,10 @@ button.circular, menubutton.circular > button { min-width: ${push.height}px; pad
 button.pill { padding: 6px 24px; }
 
 /* The one Return presses, and the one that destroys. */
-button.suggested-action, button.suggested-action:hover, button.suggested-action:backdrop, button.default:not(.flat) { background-color: ${k.accent}; color: ${k.accentFg}; }
+button.suggested-action, button.suggested-action:hover, button.suggested-action:backdrop, button.default:not(.flat) {
+  background-color: ${k.accent}; color: ${k.accentFg};
+  box-shadow: inset 0 0.75px 0 ${k.btnSheenTop}, inset 0 -0.75px 0 ${k.btnSheenBot};
+}
 button.suggested-action label, button.default:not(.flat) label { color: ${k.accentFg}; }
 button.suggested-action:active, button.suggested-action:checked, button.default:not(.flat):active { background-color: ${k.accentPressed}; }
 button.destructive-action, button.destructive-action:hover, button.destructive-action:backdrop { background-color: ${k.face}; color: ${k.destructive}; }
@@ -232,8 +240,11 @@ button.opaque { background-color: color-mix(in srgb, var(--window-bg-color) 85%,
 .linked:not(.vertical) > button:not(:first-child):not(:checked):not(.suggested-action) { box-shadow: inset 1px 0 ${k.fieldBorder}; }
 stackswitcher > button, ${bars.map((b) => `${b} stackswitcher > button`).join(", ")} { background-color: ${k.face}; border-radius: ${C.tab.radius}px; padding: 0 ${C.tab.padding}px; min-height: ${C.tab.height}px; }
 stackswitcher > button:hover, ${bars.map((b) => `${b} stackswitcher > button:hover`).join(", ")} { background-color: ${k.face}; }
-stackswitcher > button:checked, stackswitcher > button:checked:hover, ${bars.map((b) => `${b} stackswitcher > button:checked`).join(", ")} { background-color: ${k.accent}; color: ${k.accentFg}; box-shadow: none; }
-stackswitcher > button:checked label { color: ${k.accentFg}; }
+stackswitcher > button:checked, stackswitcher > button:checked:hover, ${bars.map((b) => `${b} stackswitcher > button:checked`).join(", ")} {
+  background-color: ${k.segActive}; color: ${k.fg};
+  box-shadow: inset 0 0 0 0.5px ${k.segRim}, 0 0.5px 1.5px ${k.segShadow};
+}
+stackswitcher > button:checked label { color: ${k.fg}; }
 stackswitcher > button.text-button { min-width: 64px; }
 
 /* Text fields. */
@@ -307,15 +318,23 @@ switch ${g4 ? "> " : ""}slider, switch:hover ${g4 ? "> " : ""}slider, switch:che
 }
 ${g4 ? "switch > image { min-width: 0; min-height: 0; color: transparent; }" : "switch image { color: transparent; -gtk-icon-source: none; min-width: 0; min-height: 0; }"}
 
-/* Sliders. */
+/* Sliders and progress bars (6px slider track, 8px macOS 26 progress bar track). */
 scale { min-height: ${C.slider.knobHeight}px; min-width: ${C.slider.knobHeight}px; padding: ${knobAcross + 1}px; }
-scale trough, scale fill, progressbar trough {
+scale trough, scale fill {
   min-height: ${track}px; min-width: ${track}px; border: none; border-radius: ${track / 2}px;
   background-color: ${k.track}; background-image: none; box-shadow: none; outline: none;
 }
+progressbar trough {
+  min-height: 8px; min-width: 8px; border: none; border-radius: 4px;
+  background-color: ${k.track}; background-image: none; box-shadow: none; outline: none;
+}
 scale trough:backdrop, scale trough:disabled, progressbar trough:backdrop, progressbar trough:disabled { background-color: ${k.track}; }
-scale highlight, scale highlight:backdrop, progressbar progress, progressbar progress:backdrop {
+scale highlight, scale highlight:backdrop {
   min-height: ${track}px; min-width: ${track}px; margin: 0; border: none; border-radius: ${track / 2}px;
+  background-color: ${k.accent}; background-image: none; box-shadow: none;
+}
+progressbar progress, progressbar progress:backdrop {
+  min-height: 8px; min-width: 8px; margin: 0; border: none; border-radius: 4px;
   background-color: ${k.accent}; background-image: none; box-shadow: none;
 }
 scale slider, scale slider:hover, scale slider:active, scale slider:backdrop, scale slider:disabled, scale.fine-tune slider,
