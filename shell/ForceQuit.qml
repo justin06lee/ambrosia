@@ -1,16 +1,19 @@
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 import org.kde.taskmanager as TaskManager
 import Ambrosia
 
-// Force Quit Applications, as ⌥⌘Esc shows on a Mac: the apps with a window
-// open, one chosen, and a button that ends it without asking it anything
-// (after we ask once). The arrows move, Return is the button, Escape closes.
+// Force Quit Applications, matched pixel-for-pixel to macOS 26 (⌥⌘Esc):
+// 370x310 solid utility window (radius 16) with active red/green and
+// disabled yellow traffic lights, bold title at x=84, dynamic instruction
+// text, sharp 1pt bordered scroll list well (22pt full-bleed rows, 16x16
+// icons), Command-Option-Escape hint, and full-capsule #246ef7 button.
 Item {
     id: panel
 
-    readonly property Region blurArea: Region { item: panel; radius: 26 }
+    readonly property Region blurArea: Region { item: panel; radius: 16 }
     // The apps with a window, as { row, name, icon, appId }, read when this opens.
     property var running: []
     property int current: 0
@@ -19,6 +22,11 @@ Item {
         if (!app) return false;
         return app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
     }
+    readonly property color ground: Theme.dark ? "#1f1e1e" : "#ffffff"
+    readonly property color ink: Theme.dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color titleInk: Theme.dark ? "#9a9a9a" : "#595959"
+    readonly property color wellBorder: Theme.dark ? "#333333" : "#e5e5e5"
+    readonly property color selFill: Theme.dark ? "#1b4fc4" : "#1e59d5"
 
     function refresh() {
         const list = [];
@@ -55,119 +63,259 @@ Item {
 
     onVisibleChanged: if (visible) refresh()
 
-    width: 340
-    height: content.implicitHeight + 2 * Theme.space.s5
+    width: 370
+    height: 310
 
-    Glass {
+    // Soft macOS 26 floating utility window shadow.
+    Rectangle {
         anchors.fill: parent
-        material: "clear"
-        radius: 26
-        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.66) : Qt.rgba(1, 1, 1, 0.72)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
-        shadow: Theme.color.shadow.popover
-        ring: true
-    }
-
-    MouseArea {
-        anchors.fill: parent
-    }
-
-    Column {
-        id: content
-        x: Theme.space.s5
-        y: Theme.space.s5
-        width: parent.width - 2 * Theme.space.s5
-        spacing: Theme.space.s3
-
-        Label {
-            width: parent.width
-            text: "Force Quit Applications"
-            style: Theme.text.headline
+        radius: 16
+        color: panel.ground
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "#000000"
+            shadowOpacity: Theme.dark ? 0.55 : 0.28
+            shadowBlur: 1.0
+            shadowVerticalOffset: 10
+            blurMax: 48
         }
-        Label {
+    }
+
+    Rectangle {
+        id: frame
+        anchors.fill: parent
+        radius: 16
+        color: panel.ground
+        clip: true
+
+        MouseArea { anchors.fill: parent }
+
+        // Title bar (32pt): red active, yellow disabled, green active, bold title at x=84.
+        Item {
+            id: titleBar
             width: parent.width
+            height: 32
+
+            // Red close orb (x=9, y=9, 14x14).
+            Rectangle {
+                x: 9
+                y: 9
+                width: 14
+                height: 14
+                radius: 7
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#ff726a" }
+                    GradientStop { position: 1.0; color: "#ee4b43" }
+                }
+                border.width: 0.5
+                border.color: Theme.dark ? "#44ffffff" : "#28000000"
+                MouseArea {
+                    id: closeHit
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: Popups.close()
+                }
+                Text {
+                    visible: closeHit.containsMouse
+                    anchors.centerIn: parent
+                    text: "×"
+                    font.pixelSize: 10
+                    font.weight: Font.Bold
+                    color: "#4c0000"
+                }
+            }
+            // Yellow minimize orb: disabled in macOS Force Quit Applications (x=32, y=9).
+            Rectangle {
+                x: 32
+                y: 9
+                width: 14
+                height: 14
+                radius: 7
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Theme.dark ? "#575757" : "#f4f4f4" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#3a3a3a" : "#e2e2e2" }
+                }
+                border.width: 0.5
+                border.color: Theme.dark ? "#666666" : "#cbcbcb"
+            }
+            // Green zoom orb (x=55, y=9, 14x14).
+            Rectangle {
+                x: 55
+                y: 9
+                width: 14
+                height: 14
+                radius: 7
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Theme.dark ? "#42dc56" : "#6ed466" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#20b234" : "#45b93f" }
+                }
+                border.width: 0.5
+                border.color: Theme.dark ? "#44ffffff" : "#28000000"
+            }
+
+            Text {
+                x: 84
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Force Quit Applications"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                color: panel.titleInk
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Dynamic instruction copy matching macOS 26 verbatim.
+        Text {
+            x: 20
+            y: 52
+            width: parent.width - 40
             wrapMode: Text.Wrap
-            text: "If an app doesn't respond for a while, select its name and click Force Quit."
-            style: Theme.text.callout
-            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 16
+            text: "If an app doesn’t respond for a while, select its name and click " + (panel.isFiles ? "Relaunch." : "Force Quit.")
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: panel.ink
+            renderType: Text.NativeRendering
         }
 
-        // The list, in a well as a Mac's is.
+        // Sharp 1pt bordered scroll well (x=20, y=92, 330x158, radius 0).
         Rectangle {
-            width: parent.width
-            height: Math.max(rows.implicitHeight, 3 * 28) + 2 * Theme.space.s1
-            radius: 12
-            color: Theme.dark ? "#38000000" : "#0b000000"
-            border.width: 0.5
-            border.color: Theme.dark ? "#24ffffff" : "#16000000"
+            id: well
+            x: 20
+            y: 92
+            width: 330
+            height: 158
+            radius: 0
+            color: panel.ground
+            border.width: 1
+            border.color: panel.wellBorder
 
-            Label {
+            Text {
                 visible: panel.running.length === 0
                 anchors.centerIn: parent
                 text: "No apps are open"
-                color: Theme.color.label.secondary
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: panel.titleInk
+                renderType: Text.NativeRendering
             }
 
-            Column {
-                id: rows
-                x: Theme.space.s1
-                y: Theme.space.s1
-                width: parent.width - 2 * Theme.space.s1
+            Flickable {
+                id: list
+                anchors.fill: parent
+                anchors.margins: 1
+                contentHeight: rows.height
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                Repeater {
-                    model: panel.running
-                    Rectangle {
-                        id: row
-                        required property var modelData
-                        required property int index
-                        readonly property bool chosen: index === panel.current
-                        width: rows.width
-                        height: 28
-                        radius: 8
-                        color: chosen ? Theme.accent.bg : "transparent"
+                Column {
+                    id: rows
+                    width: list.width
+                    topPadding: 2
 
-                        AppTile {
-                            id: tile
-                            x: Theme.space.s1
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 22
+                    Repeater {
+                        model: panel.running
+                        Rectangle {
+                            id: row
+                            required property var modelData
+                            required property int index
+                            readonly property bool chosen: index === panel.current
+                            width: rows.width
                             height: 22
-                            tiled: Theme.tileIcons.includes(row.modelData.icon)
-                            IconImage {
-                                anchors.fill: parent
-                                source: Quickshell.iconPath(Apps.iconName(row.modelData.icon), "application-x-executable")
+                            radius: 0
+                            color: chosen ? panel.selFill : "transparent"
+
+                            AppTile {
+                                id: tile
+                                x: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 16
+                                height: 16
+                                tiled: Theme.tileIcons.includes(row.modelData.icon)
+                                IconImage {
+                                    anchors.fill: parent
+                                    source: Quickshell.iconPath(Apps.iconName(row.modelData.icon), "application-x-executable")
+                                }
                             }
-                        }
-                        Label {
-                            anchors { left: tile.right; leftMargin: Theme.space.s2; right: parent.right; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
-                            text: row.modelData.name
-                            elide: Text.ElideRight
-                            color: row.chosen ? Theme.accent.fg : Theme.color.label.primary
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onPressed: panel.current = row.index
-                            onDoubleClicked: panel.accept()
+                            Text {
+                                anchors {
+                                    left: tile.right
+                                    leftMargin: 6
+                                    right: parent.right
+                                    rightMargin: 12
+                                    verticalCenter: parent.verticalCenter
+                                }
+                                text: row.modelData.name
+                                elide: Text.ElideRight
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                color: row.chosen ? "#ffffff" : panel.ink
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onPressed: panel.current = row.index
+                                onDoubleClicked: panel.accept()
+                            }
                         }
                     }
                 }
             }
         }
 
-        Item {
-            width: parent.width
-            height: quit.height
+        // Bottom-left shortcut hint.
+        Text {
+            x: 20
+            y: 266
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 13.5
+            text: "You can open this window by pressing\nCommand-Option-Escape."
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: Theme.dark ? "#dcdcdc" : "#222222"
+            renderType: Text.NativeRendering
+        }
 
-            PushButton {
-                id: quit
-                anchors.right: parent.right
-                width: 112
+        // Bottom-right full-capsule primary button (h=28, r=14, #246ef7).
+        Rectangle {
+            id: quit
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            y: 266
+            width: Math.max(84, quitLabel.implicitWidth + 32)
+            height: 28
+            radius: 14
+            opacity: panel.running.length > 0 ? 1.0 : 0.45
+            color: quitHit.pressed ? "#1b58d4" : "#246ef7"
+
+            Text {
+                id: quitLabel
+                anchors.centerIn: parent
                 text: panel.isFiles ? "Relaunch" : "Force Quit"
-                primary: true
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: "#ffffff"
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: quitHit
+                anchors.fill: parent
                 enabled: panel.running.length > 0
                 onClicked: panel.accept()
             }
+        }
+
+        // Crisp outer hairline rim.
+        Rectangle {
+            anchors.fill: parent
+            radius: 16
+            color: "transparent"
+            border.width: 0.5
+            border.color: Theme.dark ? "#3cffffff" : "#1e000000"
         }
     }
 }
