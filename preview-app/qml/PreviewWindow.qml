@@ -42,7 +42,7 @@ Window {
     readonly property bool editable: !pdf && (view?.editable ?? false)
     // View ▸ Show Markup Toolbar: the bar of drawing tools under the
     // toolbar (a picture's; a PDF is never written here).
-    property bool markupShown: false
+    property bool markupShown: App.markup
     readonly property bool canMarkup: editable
     readonly property bool markupUp: markupShown && canMarkup
     function toggleMarkup() {
@@ -522,11 +522,11 @@ Window {
                 height: parent.height - y
                 sourceComponent: win.pdf ? pdfView : imageView
             }
-            // The Markup toolbar, over the picture and beside the sidebar.
+            // The Markup toolbar, flush beneath the toolbar and beside the sidebar.
             MarkupBar {
                 visible: win.markupUp
                 x: win.side
-                y: 1
+                y: 0
                 width: parent.width - x
                 window: win
             }
@@ -679,10 +679,11 @@ Window {
             color: Look.sidebarFill
         }
         Rectangle {
+            visible: !win.markupUp
             x: win.side
             y: Look.toolbar
             width: parent.width - x
-            height: 1
+            height: 0.5
             color: Look.hairline
         }
         Rectangle {

@@ -11,6 +11,7 @@ Item {
     property string glyph
     property real glyphSize: 19
     property bool usable: true
+    property bool activeTint: false
     readonly property bool pressed: area.pressed && usable
     signal clicked()
 
@@ -29,7 +30,7 @@ Item {
         anchors.centerIn: parent
         name: button.glyph
         size: button.glyphSize
-        color: !button.usable ? Look.glyphOff : button.window.looksActive ? Look.glyph : Look.glyphInactive
+        color: button.activeTint ? "#ffffff" : (!button.usable ? Look.glyphOff : button.window.looksActive ? Look.glyph : Look.glyphInactive)
     }
     // Not a TapHandler: a tap would reach what lies under a menu too.
     MouseArea {

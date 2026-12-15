@@ -151,6 +151,7 @@ Item {
         }
         // Markup: the bar of drawing tools, shown and put away (a
         // picture's; a PDF's window has the search here instead).
+        // Lights up as a solid blue circular pill when active (macOS 26).
         Capsule {
             visible: !toolbar.window.pdf
             width: Look.control
@@ -158,14 +159,13 @@ Item {
                 window: toolbar.window
                 glyph: "markup"
                 usable: toolbar.ready && toolbar.window.canMarkup
+                activeTint: toolbar.window.markupUp
                 onClicked: toolbar.window.toggleMarkup()
                 Rectangle {
                     z: -1
-                    anchors.centerIn: parent
-                    width: parent.width - 6
-                    height: 28
+                    anchors.fill: parent
                     radius: height / 2
-                    color: Look.pressed
+                    color: Theme.accent.bg
                     visible: toolbar.window.markupUp
                 }
             }

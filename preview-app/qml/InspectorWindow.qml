@@ -141,34 +141,34 @@ Window {
             }
         }
 
-        // The tabs, in one capsule.
+        // The tabs, in one macOS 26 full-pill capsule with solid blue active pill.
         Rectangle {
             id: segments
             anchors.horizontalCenter: parent.horizontalCenter
             y: panel.bar + 4
-            width: panel.tabs.length * 44 + 4
+            width: panel.width - 24
             height: 28
             radius: 14
-            color: Look.capsule
+            color: Look.dark ? "#3c3937" : "#e3e2e1"
             border.width: 0.5
             border.color: Look.capsuleRim
             Row {
-                x: 2
-                y: 2
+                anchors.fill: parent
+                anchors.margins: 2
                 Repeater {
                     model: panel.tabs
                     Rectangle {
                         required property var modelData
                         readonly property bool chosen: panel.tab === modelData.key
-                        width: 44
+                        width: (segments.width - 4) / Math.max(1, panel.tabs.length)
                         height: 24
                         radius: 12
-                        color: chosen ? Look.pressed : "transparent"
+                        color: chosen ? Theme.accent.bg : "transparent"
                         Glyph {
                             anchors.centerIn: parent
                             name: parent.modelData.glyph
-                            size: 17
-                            color: parent.chosen ? Theme.accent.text : (panel.looksActive ? Look.glyph : Look.glyphInactive)
+                            size: 16
+                            color: parent.chosen ? "#ffffff" : (panel.looksActive ? Look.glyph : Look.glyphInactive)
                         }
                         TapHandler { onTapped: panel.tab = parent.modelData.key }
                         Accessible.role: Accessible.PageTab

@@ -46,10 +46,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 260
         height: column.height + 36
-        radius: 20
-        color: Theme.dark ? "#343431" : "#f7f7f7"
+        radius: 22
+        color: Theme.dark ? "#262524" : "#ffffff"
         border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
+        border.color: Theme.dark ? "#38ffffff" : "#22000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

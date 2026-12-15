@@ -41,7 +41,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption find(QStringLiteral("find"), QStringLiteral("Search a PDF for this as it opens (for grabs)."), QStringLiteral("text"));
     const QCommandLineOption zoom(QStringLiteral("zoom"), QStringLiteral("Open at this zoom, 1 being actual size (for grabs)."), QStringLiteral("factor"));
     const QCommandLineOption sidebar(QStringLiteral("sidebar"), QStringLiteral("Open with the sidebar as none, thumbnails or outline (for grabs)."), QStringLiteral("mode"));
-    parser.addOptions({appearance, grab, active, find, zoom, sidebar});
+    const QCommandLineOption markup(QStringLiteral("markup"), QStringLiteral("Open with the Markup toolbar shown (for grabs)."));
+    parser.addOptions({appearance, grab, active, find, zoom, sidebar, markup});
     parser.process(app);
 
     App::Options options;
@@ -52,6 +53,7 @@ int main(int argc, char *argv[])
     options.find = parser.value(find);
     options.zoom = parser.value(zoom).toDouble();
     options.sidebar = parser.value(sidebar);
+    options.markup = parser.isSet(markup);
 
     // One Preview, as on a Mac: a second launch hands its files (and its
     // activation token) to the first and leaves.
