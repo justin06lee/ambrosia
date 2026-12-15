@@ -272,8 +272,8 @@ Rectangle {
               : sheets.mode === "unlock" ? 150
               : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
-        color: Look.sheetFill
-        border.width: 0.5
+        color: narrow ? Look.alertFill : Look.sheetFill
+        border.width: narrow ? 1 : 0.5
         border.color: Look.sheetRim
         layer.enabled: true
         layer.effect: MultiEffect {
