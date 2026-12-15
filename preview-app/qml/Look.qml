@@ -55,18 +55,18 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#242423" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#2c2a28" : "#ffffff"
     readonly property color sidebarFill: dark ? "#2a2928" : "#f7f7f7"
-    readonly property color ground: dark ? "#212120" : "#ffffff"
-    readonly property color hairline: dark ? "#353534" : "#e5e5e5"
+    readonly property color ground: dark ? "#242221" : "#ffffff"
+    readonly property color hairline: dark ? "#333131" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
-    readonly property color capsuleDivider: dark ? "#4b4b49" : "#e5e5e5"
+    readonly property color capsule: dark ? "#494644" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#696764" : "#18000000"
+    readonly property color capsuleDivider: dark ? "#6b6865" : "#d8d8d8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
-    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
     readonly property color title: dark ? "#ececec" : "#1d1d1d"
