@@ -13,7 +13,7 @@ UseFontLineChararacters=false
 [Cursor Options]
 CursorShape=0
 CustomCursorColor=146,146,146
-CustomCursorTextColor=25,29,39
+CustomCursorTextColor=33,39,52
 UseCustomCursorColor=true
 
 [General]
@@ -23,7 +23,7 @@ Parent=FALLBACK/
 RemoteTabTitleFormat=%u@%h — %n
 TerminalCenter=false
 TerminalColumns=120
-TerminalMargin=8
+TerminalMargin=10
 TerminalRows=30
 
 [Keyboard]

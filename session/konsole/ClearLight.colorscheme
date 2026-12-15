@@ -85,13 +85,13 @@ Color=224,228,230
 Color=216,225,231
 
 [Foreground]
-Color=45,56,64
+Color=58,72,81
 
 [ForegroundFaint]
-Color=150,155,159
+Color=156,163,168
 
 [ForegroundIntense]
-Color=37,46,52
+Color=49,60,68
 
 [General]
 Anchor=0.5,0.5

@@ -4,13 +4,13 @@
 # behind it through, blurred, as that profile does.
 
 [Background]
-Color=25,29,39
+Color=33,39,52
 
 [BackgroundFaint]
-Color=25,29,39
+Color=33,39,52
 
 [BackgroundIntense]
-Color=25,29,39
+Color=33,39,52
 
 [Color0]
 Color=53,66,76
@@ -85,13 +85,13 @@ Color=123,129,137
 Color=229,239,245
 
 [Foreground]
-Color=224,224,224
+Color=230,230,230
 
 [ForegroundFaint]
-Color=124,126,131
+Color=131,134,141
 
 [ForegroundIntense]
-Color=237,237,237
+Color=240,240,240
 
 [General]
 Anchor=0.5,0.5
