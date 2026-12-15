@@ -37,8 +37,22 @@ Row {
             radius: width / 2
             readonly property bool lit: !modelData.off && (lights.active || hover.hovered)
             color: lit ? modelData.color : Look.lightInactive
-            border.width: lit ? 0.5 : 0
-            border.color: lit ? modelData.rim : "transparent"
+            border.width: lit ? 0.75 : 0.5
+            border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.14)
+
+            // Liquid Glass lower caustic dome glow + top/bottom specular meniscus (macOS 26).
+            Rectangle {
+                visible: light.lit
+                anchors.fill: parent
+                anchors.margins: 0.75
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.24 : 0.30) }
+                    GradientStop { position: 0.32; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 0.68; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.14 : 0.34) }
+                }
+            }
 
             Shape {
                 // The tokens' glyph, filled on the light's own box (the KWin frame draws the same).
