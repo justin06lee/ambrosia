@@ -8,24 +8,27 @@ QtObject {
 
     readonly property int windowWidth: 960
     readonly property int windowHeight: 640
-    readonly property int windowRadius: 16
+    readonly property int windowRadius: 22
     readonly property int sidebarInset: 8
     readonly property int sidebarWidth: 276
-    readonly property int sidebarRadius: 18
+    readonly property int sidebarRadius: 16
+    readonly property int lightSize: 14
+    readonly property int lightPitch: 23
 
-    readonly property color canvas: dark ? "#1d1d1f" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#282726" : "#f7f7f8"
-    readonly property color sidebarRim: dark ? "#26ffffff" : "#18000000"
-    readonly property color selectedRow: dark ? "#0a84ff" : "#007aff"
-    readonly property color hoverRow: dark ? "#14ffffff" : "#0a000000"
-    readonly property color pillFill: dark ? "#20ffffff" : "#eef0f3"
-    readonly property color pillRim: dark ? "#38ffffff" : "#1c000000"
-    readonly property color hairline: dark ? "#1fffffff" : "#14000000"
-    readonly property color ink: dark ? "#f5f5f7" : "#1d1d1f"
-    readonly property color secondary: dark ? "#a1a1a6" : "#6e6e73"
-    readonly property color tertiary: dark ? "#6e6e73" : "#98989d"
+    readonly property color canvas: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
+    readonly property color sidebarRim: dark ? "#3f3d3b" : "#18000000"
+    readonly property color selectedRow: Theme.accent.bg
+    readonly property color hoverRow: dark ? "#16ffffff" : "#0b000000"
+    readonly property color pillFill: dark ? "#444342" : "#fafafa"
+    readonly property color pillRim: dark ? "#6d6c6b" : "#18000000"
+    readonly property color glassPillFill: dark ? "#ec3b3938" : "#f2fafafa"
+    readonly property color hairline: dark ? "#343332" : "#e5e5e5"
+    readonly property color ink: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color secondary: dark ? "#a8a8ad" : "#6e6e73"
+    readonly property color tertiary: dark ? "#76767a" : "#98989d"
 
-    readonly property color imessageBlue: dark ? "#0a84ff" : "#007aff"
+    readonly property color imessageBlue: Theme.accent.bg
     readonly property color smsGreen: dark ? "#30d158" : "#34c759"
-    readonly property color incomingBubble: dark ? "#2c2c2e" : "#e9e9eb"
+    readonly property color incomingBubble: dark ? "#302f2e" : "#e9e9eb"
 }
