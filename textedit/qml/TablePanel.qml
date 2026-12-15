@@ -26,16 +26,16 @@ Window {
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
     readonly property var table: editor.table
     readonly property bool on: table.rows !== undefined
-    readonly property color ground: dark ? "#1e1e1e" : "#efefef"
-    readonly property color ink: dark ? "#e0e0e0" : "#2b2b2b"
-    readonly property color faint: dark ? "#656565" : "#b1b1b1"
-    readonly property color field: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#343434" : "#cfcfcf"
-    readonly property color face: dark ? "#333333" : "#ffffff"
-    readonly property color faceOff: dark ? "#282828" : "#f5f5f5"
-    readonly property color pressed: dark ? "#424242" : "#e6e6e6"
-    readonly property color chosen: dark ? "#4f4f4f" : "#d6d6d6"
-    readonly property color rule: dark ? "#3f3f3f" : "#d6d6d6"
+    readonly property color ground: dark ? "#242221" : "#ffffff"
+    readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
+    readonly property color faint: dark ? "#686766" : "#a8a8a8"
+    readonly property color field: dark ? "#181717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353433" : "#d8d8d8"
+    readonly property color face: dark ? "#313030" : "#ececec"
+    readonly property color faceOff: dark ? "#292828" : "#f4f4f4"
+    readonly property color pressed: dark ? "#424140" : "#dcdcdc"
+    readonly property color chosen: dark ? "#4e4d4c" : "#d4d4d4"
+    readonly property color rule: dark ? "#383736" : "#e5e5e5"
 
     title: "Table"
     flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint

@@ -29,7 +29,7 @@ Window {
     maximumWidth: 253
     minimumHeight: 62
     maximumHeight: 62
-    color: dark ? "#1e1e1e" : "#efefef"
+    color: dark ? "#242221" : "#ffffff"
 
     function select() {
         if (panel.doc.selectLine(input.text))

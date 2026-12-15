@@ -23,11 +23,11 @@ Window {
     required property var doc
 
     readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
-    readonly property color ground: dark ? "#1e1e1e" : "#efefef"
-    readonly property color ink: dark ? "#e0e0e0" : "#2b2b2b"
+    readonly property color ground: dark ? "#242221" : "#ffffff"
+    readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
     readonly property color faint: dark ? "#979797" : "#858585"
-    readonly property color field: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#343434" : "#cfcfcf"
+    readonly property color field: dark ? "#181717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353433" : "#d8d8d8"
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     title: "Document Properties"
