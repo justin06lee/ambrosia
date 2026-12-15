@@ -139,6 +139,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData.name
+                        font.weight: row.chosen ? 600 : 500
                         color: sidebar.front ? Look.sidebarText : Look.sidebarTextInactive
                     }
                     Label {
