@@ -37,6 +37,8 @@ Window {
 
     MenuBar { win: win }
 
+    Binding { target: Theme; property: "dark"; value: App.dark }
+
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
@@ -121,7 +123,7 @@ Window {
                     id: searchBox
                     x: 10; y: sideHeader.height
                     width: parent.width - 20; height: 30; radius: 15
-                    color: Look.dark ? "#1d1d1f" : "#ebebee"
+                    color: Look.dark ? "#1f1e1d" : "#e3e2e1"
                     border.width: searchInput.activeFocus ? 1.5 : 0.5
                     border.color: searchInput.activeFocus ? Look.imessageBlue : Look.hairline
 
@@ -280,14 +282,39 @@ Window {
                 z: 10
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
 
+                // Soft drop shadow beneath floating contact header capsule
                 Rectangle {
+                    anchors.centerIn: contactCapsule
+                    anchors.verticalCenterOffset: 2
+                    width: contactCapsule.width + 2
+                    height: contactCapsule.height + 2
+                    radius: contactCapsule.radius + 1
+                    color: Look.dark ? "#38000000" : "#12000000"
+                }
+
+                Rectangle {
+                    id: contactCapsule
                     anchors.centerIn: parent
                     width: Math.min(parent.width - 110, headRow.implicitWidth + 28)
                     height: 38
                     radius: 19
-                    color: Look.dark ? "#cc2a2a2c" : "#eef6f6f8"
+                    color: Look.glassPillFill
                     border.width: 0.5
                     border.color: Look.pillRim
+                    clip: true
+
+                    // Vertical top/bottom Liquid Glass specular meniscus highlight
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 0.5
+                        radius: parent.radius - 0.5
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Look.dark ? "#1effffff" : "#80ffffff" }
+                            GradientStop { position: 0.14; color: "transparent" }
+                            GradientStop { position: 0.86; color: "transparent" }
+                            GradientStop { position: 1.0; color: Look.dark ? "#22ffffff" : "#22ffffff" }
+                        }
+                    }
 
                     Row {
                         id: headRow
@@ -327,9 +354,9 @@ Window {
                 Rectangle {
                     anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                     width: 32; height: 32; radius: 16
-                    color: refMouse.containsMouse ? Look.pillFill : "transparent"
+                    color: refMouse.containsMouse ? Look.pillFill : Look.glassPillFill
                     border.width: 0.5; border.color: Look.pillRim
-                    Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.secondary }
+                    Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.ink }
                     MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
                 }
             }
@@ -445,16 +472,40 @@ Window {
                 }
             }
 
+            // Soft drop shadow beneath floating compose bar pill
+            Rectangle {
+                anchors.fill: composeBar
+                anchors.topMargin: 2
+                anchors.bottomMargin: -2
+                radius: composeBar.radius + 1
+                color: Look.dark ? "#38000000" : "#12000000"
+                z: 9
+            }
+
             // Signature macOS 26 floating bottom Liquid Glass pill compose bar
             Rectangle {
                 id: composeBar
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 16 }
                 height: 38
                 radius: 19
-                color: Look.dark ? "#dd28282a" : "#f4ffffff"
+                color: Look.glassPillFill
                 border.width: composeInput.activeFocus ? 1.5 : 0.5
                 border.color: composeInput.activeFocus ? Look.imessageBlue : Look.pillRim
+                clip: true
                 z: 10
+
+                // Vertical top/bottom Liquid Glass specular meniscus highlight
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.5
+                    radius: parent.radius - 0.5
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Look.dark ? "#1effffff" : "#80ffffff" }
+                        GradientStop { position: 0.14; color: "transparent" }
+                        GradientStop { position: 0.86; color: "transparent" }
+                        GradientStop { position: 1.0; color: Look.dark ? "#22ffffff" : "#22ffffff" }
+                    }
+                }
 
                 TextInput {
                     id: composeInput
