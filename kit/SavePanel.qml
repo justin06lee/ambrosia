@@ -30,7 +30,7 @@ Window {
 
     property var job: null
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // The Print panel's colors (the Mac's with the warmth of what showed
     // through taken out; the light ones are ours).

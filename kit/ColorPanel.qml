@@ -35,7 +35,7 @@ Window {
     signal dropper()
     property bool canDrop: false
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#242322" : "#ffffff"
     readonly property color raised: dark ? "#383736" : "#ececec"
