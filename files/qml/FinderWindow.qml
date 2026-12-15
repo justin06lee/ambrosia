@@ -647,6 +647,9 @@ Window {
     function goPlace(name) {
         go(Places.place(name));
     }
+    function openGoTo(initialText) {
+        goToCard.open(initialText);
+    }
     // A disk was ejected: a window showing it goes home.
     Connections {
         target: Places
@@ -1525,6 +1528,12 @@ Window {
             finder: win
             onAccepted: (urls, format, longest) => win.run(FileOps.convertImages(urls, format, longest), { select: true })
         }
+        GoToCard {
+            id: goToCard
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
         PanelAlert {
             id: panelAlert
             anchors.fill: parent
@@ -1653,6 +1662,9 @@ Window {
             break;
         case Qt.Key_H:
             if (ctrl && shift) win.act("home", () => win.goPlace("home"));
+            break;
+        case Qt.Key_G:
+            if (ctrl && shift) win.act("goToFolder", () => win.openGoTo());
             break;
         case Qt.Key_C:
             if (ctrl && shift) win.act("computer", () => win.goPlace("computer"));
