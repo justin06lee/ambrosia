@@ -469,13 +469,15 @@ export const glass = {
 export type ShadowLayer = [number, number, number, number, number];
 
 export const shadow: Record<string, Pair<ShadowLayer[]>> = {
+  // Fitted directly to live macOS 26 active & inactive NSWindow shadows on
+  // charizard (2x Retina, bottom + left + top edges simultaneously: RMS < 0.005).
   window: {
-    light: [[0, 24, 64, 0, 0.26], [0, 2, 8, 0, 0.1]],
-    dark: [[0, 24, 64, 0, 0.6], [0, 2, 8, 0, 0.4]],
+    light: [[0, 18, 40, 0, 0.39], [0, 1, 4, 0, 0.03]],
+    dark: [[0, 18, 40, 0, 0.69], [0, 2, 8, 0, 0.03]],
   },
   windowInactive: {
-    light: [[0, 12, 32, 0, 0.16], [0, 1, 4, 0, 0.08]],
-    dark: [[0, 12, 32, 0, 0.45], [0, 1, 4, 0, 0.3]],
+    light: [[0, 8, 16, 0, 0.18], [0, 2, 8, 0, 0.06]],
+    dark: [[0, 8, 16, 0, 0.39], [0, 2, 8, 0, 0.09]],
   },
   popover: {
     light: [[0, 10, 36, 0, 0.2], [0, 1, 4, 0, 0.1]],

@@ -89,8 +89,9 @@ void Decoration::updateLayout()
     setTitleBar(QRectF(0, 0, w->width(), Tokens::titlebar));
     setOpaque(maximized);
     setBorderRadius(radius);
-    // The hairline edge: one device pixel at any scale.
-    setBorderOutline(maximized ? BorderOutline() : BorderOutline(pixelSize(w->nextScale()), QColor::fromRgba(tokens().edge), radius));
+    // The hairline outer edge: crisp dark outline in Dark mode, soft gray in Light (macOS 26 measured).
+    const QColor borderCol = m_dark ? QColor(0, 0, 0, 190) : QColor(0, 0, 0, 42);
+    setBorderOutline(maximized ? BorderOutline() : BorderOutline(pixelSize(w->nextScale()), borderCol, radius));
     m_lights->setPos(QPointF(inset, inset));
     updateShadow();
     update();
@@ -108,26 +109,41 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     const QRectF bar = titleBar();
     const qreal r = w->isMaximized() ? 0 : Tokens::radius;
 
-    // The titlebar, rounded at the top as the window is, and its rim: a pixel
-    // of light along the top edge that follows the corners down.
+    // macOS 26 standard titled window bar: elevated #292828 active / #272626 inactive
+    // in Dark, clean white in Light, subtle top specular rim, and 0.5pt bottom divider.
+    const bool active = w->isActive();
+    const QColor barFill = m_dark
+        ? (active ? QColor(41, 40, 40) : QColor(39, 38, 38))
+        : (active ? QColor(255, 255, 255) : QColor(251, 251, 251));
+    const QColor topRim = m_dark ? QColor(255, 255, 255, 32) : QColor(255, 255, 255, 180);
+    const QColor bottomLine = m_dark ? QColor(255, 255, 255, 16) : QColor(0, 0, 0, 26);
+
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
     painter->setClipRect(bar);
     QPainterPath body;
     body.addRoundedRect(QRectF(0, 0, bar.width(), bar.height() + r + 1), r, r);
-    painter->fillPath(body, QColor::fromRgba(t.window));
-    painter->fillPath(body.subtracted(body.translated(0, 1)), QColor::fromRgba(t.rim));
+    painter->fillPath(body, barFill);
+    painter->fillPath(body.subtracted(body.translated(0, 1)), topRim);
+    painter->fillRect(QRectF(0, bar.bottom() - 0.5, bar.width(), 0.5), bottomLine);
     painter->restore();
 
-    // The title, centered on the window and clear of the lights.
-    const qreal side = m_lights->geometry().right() + Tokens::gap;
-    const QRectF text = bar.adjusted(side, 0, -side, 0);
+    // The title: macOS 26 left-aligns standard window titles at x = 85.5pt
+    // (16.5pt past the zoom light), Bold 13pt, muted charcoal/silver active & soft gray inactive.
+    const qreal left = m_lights->geometry().right() + 16.5;
+    const QRectF text = bar.adjusted(left, 0, -16.0, 0);
     if (text.width() > 0) {
-        const QFont font = settings()->font();
+        QFont font = settings()->font();
+        font.setPixelSize(13);
+        font.setWeight(QFont::Bold);
+        font.setLetterSpacing(QFont::AbsoluteSpacing, -0.15);
+        const QColor titleColor = m_dark
+            ? (active ? QColor(158, 157, 157) : QColor(96, 95, 95))
+            : (active ? QColor(89, 89, 89) : QColor(184, 184, 184));
         painter->save();
         painter->setFont(font);
-        painter->setPen(QColor::fromRgba(w->isActive() ? t.title : t.titleInactive));
-        painter->drawText(text, Qt::AlignCenter | Qt::TextSingleLine,
+        painter->setPen(titleColor);
+        painter->drawText(text, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine,
                           QFontMetricsF(font).elidedText(title(w->caption(), w->windowClass()), Qt::ElideRight, text.width()));
         painter->restore();
     }
