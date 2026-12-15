@@ -61,20 +61,20 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#242423" : "#ffffff"
-    readonly property color ground: dark ? "#212120" : "#ffffff"
-    readonly property color band: dark ? "#2b2a2a" : "#f4f5f5"
+    readonly property color toolbarFill: dark ? "#272625" : "#ffffff"
+    readonly property color ground: dark ? "#1f1e1e" : "#ffffff"
+    readonly property color band: dark ? "#292829" : "#f2f3f3"
     readonly property color headerRule: dark ? "#3f3f3e" : "#e5e5e5"
     readonly property color columnRule: dark ? "#4a4a49" : "#e0e0e0"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#2f2f2e" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#5d5d59" : "#11000000"
-    readonly property color capsuleDivider: dark ? "#4b4b49" : "#e5e5e5"
-    readonly property color tabChosen: dark ? "#4f4e4d" : "#e1e1e1"
+    readonly property color capsule: dark ? "#444342" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
+    readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
+    readonly property color tabChosen: dark ? "#575655" : "#e5e5e5"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#797978" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#676766" : "#bdbdbd"
     readonly property color title: dark ? "#ececec" : "#1d1d1d"

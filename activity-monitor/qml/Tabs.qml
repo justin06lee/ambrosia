@@ -19,19 +19,6 @@ Capsule {
 
         readonly property int at: Math.max(0, Monitor.tabs.findIndex(tab => tab.key === tabs.window.tabKey))
 
-        // Subtle 14 pt vertical dividers between unselected tabs (as macOS 26 Activity Monitor).
-        Repeater {
-            model: Monitor.tabs.length - 1
-            Rectangle {
-                required property int index
-                visible: parent.at !== index && parent.at !== index + 1
-                x: (index + 1) * Look.tabWidth
-                y: (tabs.height - 14) / 2
-                width: 0.5
-                height: 14
-                color: Look.capsuleDivider
-            }
-        }
         Rectangle {
             x: parent.at * Look.tabWidth + 3
             y: (parent.height - Look.tabFace) / 2
@@ -55,7 +42,7 @@ Capsule {
                 Label {
                     anchors.centerIn: parent
                     text: tab.modelData.title
-                    font.weight: tab.chosen ? 500 : 400
+                    font.weight: 500
                     color: !tabs.window.looksActive ? (tab.chosen ? Qt.lighter(Look.glyphInactive, 1.2) : Look.glyphInactive) : Look.glyph
                 }
                 MouseArea {
