@@ -30,42 +30,60 @@ Item {
         color: Look.toolbarFill
     }
     Rectangle {
-        y: parent.height - 1
+        y: parent.height - 0.5
         width: parent.width
-        height: 1
+        height: 0.5
         color: Look.hairline
     }
     // (A click on the bar's ground is not the picture's.)
     MouseArea { anchors.fill: parent; onPressed: bar.window.takeKeys() }
 
+    component Divider: Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: 1
+        height: 18
+        color: Look.dark ? "#424140" : "#e0e0e0"
+    }
+
     component Tool: Item {
         id: tool
         property string glyph
         property bool lit: false
+        property bool menu: false
         property string name
         default property alias content: inner.data
         readonly property bool pressed: area.pressed && bar.ready
         signal clicked()
-        width: 38
+        width: menu ? 40 : 32
         height: Look.markupControl
         Accessible.role: Accessible.Button
         Accessible.name: name
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width - 6
-            height: parent.height - 6
-            radius: height / 2
+            width: parent.width - 2
+            height: parent.height - 4
+            radius: 7
             color: Look.pressed
-            visible: tool.pressed || tool.lit
+            visible: tool.pressed
         }
         Glyph {
             visible: tool.glyph !== ""
-            anchors.centerIn: parent
+            x: tool.menu ? 6 : (parent.width - width) / 2
+            anchors.verticalCenter: parent.verticalCenter
             name: tool.glyph
             size: 18
             color: tool.lit && bar.ready && bar.window.looksActive ? Theme.accent.bg : bar.ink
         }
-        Item { id: inner; anchors.fill: parent }
+        Item { id: inner; x: 0; width: tool.menu ? parent.width - 12 : parent.width; height: parent.height }
+        Glyph {
+            visible: tool.menu
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            name: "chevronDown"
+            size: 8
+            color: tool.lit && bar.ready && bar.window.looksActive ? Theme.accent.bg : (Look.dark ? "#9d9c9b" : "#707070")
+        }
         MouseArea {
             id: area
             anchors.fill: parent
@@ -180,90 +198,88 @@ Item {
     }
 
     Row {
-        x: 12
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Look.gap
+        spacing: 6
 
-        Capsule {
-            height: Look.markupControl
-            Tool { glyph: "selectRect"; name: "Rectangular Selection"; lit: bar.ready && bar.view.tool === ""; onClicked: bar.view.tool = "" }
+        Tool { glyph: "selectRect"; menu: true; name: "Rectangular Selection"; lit: bar.ready && bar.view.tool === ""; onClicked: bar.view.tool = "" }
+        Tool { glyph: "sketch"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
+        Divider {}
+        Tool {
+            id: shapesTool
+            glyph: "shapes"
+            menu: true
+            name: "Shapes"
+            lit: shapes.visible
+            onClicked: shapes.openUnder(shapesTool)
         }
-        Capsule {
-            height: Look.markupControl
-            Tool { glyph: "sketch"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
-            Tool {
-                id: shapesTool
-                glyph: "shapes"
-                name: "Shapes"
-                lit: shapes.visible
-                onClicked: shapes.openUnder(shapesTool)
-            }
-            Tool { glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
+        Tool { glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
+        Divider {}
+        Tool {
+            id: widthTool
+            glyph: "lineWeight"
+            menu: true
+            name: "Shape Style"
+            lit: widthsMenu.visible
+            onClicked: widthsMenu.openUnder(widthTool)
         }
-        Capsule {
-            height: Look.markupControl
-            Tool {
-                id: widthTool
-                glyph: "lineWeight"
-                name: "Shape Style"
-                lit: widthsMenu.visible
-                onClicked: widthsMenu.openUnder(widthTool)
+        Tool {
+            id: colorTool
+            menu: true
+            name: "Border Color"
+            lit: borderColors.visible
+            onClicked: borderColors.openUnder(colorTool)
+            Rectangle {
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                radius: 4
+                color: "transparent"
+                border.width: 3
+                border.color: bar.style.color
+                opacity: bar.ready ? 1 : 0.4
             }
-            Tool {
-                id: colorTool
-                name: "Border Color"
-                lit: borderColors.visible
-                onClicked: borderColors.openUnder(colorTool)
+        }
+        Tool {
+            id: fillTool
+            menu: true
+            name: "Fill Color"
+            lit: fillColors.visible
+            onClicked: fillColors.openUnder(fillTool)
+            Rectangle {
+                id: fillChip
+                anchors.centerIn: parent
+                width: 16
+                height: 16
+                radius: 4
+                color: bar.style.fill !== "" ? bar.style.fill : "transparent"
+                border.width: bar.style.fill !== "" ? 0.5 : 1
+                border.color: bar.style.fill !== "" ? (Theme.dark ? "#40ffffff" : "#30000000") : bar.ink
+                opacity: bar.ready ? 1 : 0.4
+                clip: true
+                // No fill: a line across it.
                 Rectangle {
+                    visible: bar.style.fill === ""
                     anchors.centerIn: parent
-                    width: 17
-                    height: 17
-                    radius: 4
-                    color: "transparent"
-                    border.width: 3.5
-                    border.color: bar.style.color
-                    opacity: bar.ready ? 1 : 0.4
+                    width: 20
+                    height: 1.5
+                    rotation: -45
+                    color: "#e0312f"
                 }
             }
-            Tool {
-                id: fillTool
-                name: "Fill Color"
-                lit: fillColors.visible
-                onClicked: fillColors.openUnder(fillTool)
-                Rectangle {
-                    id: fillChip
-                    anchors.centerIn: parent
-                    width: 17
-                    height: 17
-                    radius: 4
-                    color: bar.style.fill !== "" ? bar.style.fill : "transparent"
-                    border.width: bar.style.fill !== "" ? 0.5 : 1
-                    border.color: bar.style.fill !== "" ? (Theme.dark ? "#40ffffff" : "#30000000") : bar.ink
-                    opacity: bar.ready ? 1 : 0.4
-                    clip: true
-                    // No fill: a line across it.
-                    Rectangle {
-                        visible: bar.style.fill === ""
-                        anchors.centerIn: parent
-                        width: 22
-                        height: 1.5
-                        rotation: -45
-                        color: "#e0312f"
-                    }
-                }
-            }
-            Tool {
-                id: sizeTool
-                name: "Text Style"
-                lit: sizesMenu.visible
-                onClicked: sizesMenu.openUnder(sizeTool)
-                Label {
-                    anchors.centerIn: parent
-                    text: "Aa"
-                    font.pixelSize: 14
-                    font.weight: 500
-                    color: bar.ink
-                }
+        }
+        Tool {
+            id: sizeTool
+            menu: true
+            name: "Text Style"
+            lit: sizesMenu.visible
+            onClicked: sizesMenu.openUnder(sizeTool)
+            Label {
+                anchors.centerIn: parent
+                text: "Aa"
+                font.pixelSize: 13
+                font.weight: 500
+                color: bar.ink
             }
         }
     }

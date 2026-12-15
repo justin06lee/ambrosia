@@ -43,6 +43,7 @@ class App : public QObject
     Q_PROPERTY(QString find READ find CONSTANT)
     Q_PROPERTY(qreal zoom READ zoom CONSTANT)
     Q_PROPERTY(QString sidebar READ sidebar CONSTANT)
+    Q_PROPERTY(bool markup READ markup CONSTANT)
     // Counts every change to a picture here (an edit, a save, a revert):
     // what shows one reads it again when this moves.
     Q_PROPERTY(int revision READ revision NOTIFY pictureChanged)
@@ -56,6 +57,7 @@ public:
         QString sidebar;
         qreal zoom = 0;
         bool active = false;
+        bool markup = false;
     };
 
     explicit App(const Options &options);
@@ -67,6 +69,7 @@ public:
     QStringList files() const { return m_options.files; }
     QString find() const { return m_options.find; }
     QString sidebar() const { return m_options.sidebar; }
+    bool markup() const { return m_options.markup; }
     qreal zoom() const { return m_options.zoom; }
     int revision() const { return m_revision; }
 

@@ -34,9 +34,9 @@ QtObject {
     readonly property real titleX: 165.5
     readonly property int titleAfterSidebar: 20
     readonly property real zoomWidth: 110
-    // The Markup toolbar under it, and its capsules (ours, not measured).
-    readonly property int markupBar: 44
-    readonly property int markupControl: 32
+    // The Markup toolbar under it (measured live on macOS 26 Preview: 38 pt flush strip).
+    readonly property int markupBar: 38
+    readonly property int markupControl: 30
     readonly property real searchWidth: 288.5
 
     // The sidebar: 205 wide, flush and full height; thumbnails 159 across
@@ -55,7 +55,7 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#2a2927" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#2a2928" : "#ffffff"
     readonly property color sidebarFill: dark ? "#2a2624" : "#eeedec"
     readonly property color ground: dark ? "#21201f" : "#f5f5f5"
     readonly property color hairline: dark ? "#333131" : "#e5e5e5"
