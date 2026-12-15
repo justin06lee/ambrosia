@@ -46,16 +46,24 @@ var glyphs = {
             circle(6.1, 11.4, 2.9) + circle(10.5, 9.5, 3.7) + circle(14.9, 11.3, 2.9) +
             "M17.25 10.21L22.05 3.51A1.05 1.05 0 0 0 20.35 2.29L15.55 8.99A1.05 1.05 0 0 0 17.25 10.21Z",
     },
+    // macOS 26 measured menu bar glyphs (4x zoomed pixel match on 24-unit grid):
+    // Wi-Fi: 2 bold rounded concentric arcs + bold wedge dot (16.0x12.0pt at 18pt).
     wifi: {
-        stroke: "M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0",
-        fill: circle(12, 19.3, 1.2),
+        stroke: "M2.5 8.6a13.4 13.4 0 0 1 19.0 0M6.1 12.8a8.2 8.2 0 0 1 11.8 0",
+        fill: "M12 19.5L8.9 16.2a4.3 4.3 0 0 1 6.2 0Z",
+        width: 2.95,
     },
     battery: { stroke: rect(2.5, 7.5, 17, 9, 2.5) + "M21.5 10.5v3", fill: rect(4.5, 9.5, 10.5, 5, 1) },
+    // Control Center: 19.5x19.5 grid -> exact 13.0x13.0pt at 16pt;
+    // top hollow outline pill with solid pill knob on LEFT, bottom solid pill with even-odd cutout on RIGHT.
     controls: {
-        stroke: rect(3, 4.5, 18, 6.5, 3.25) + rect(3, 13, 18, 6.5, 3.25) + circle(16.5, 7.75, 1.6) + circle(7.5, 16.25, 1.6),
-        fill: circle(16.5, 7.75, 1.6) + circle(7.5, 16.25, 1.6),
+        stroke: rect(3.3, 3.8, 17.4, 6.9, 3.45),
+        fill: rect(5.0, 5.4, 7.6, 3.7, 1.85),
+        evenOddFill: rect(2.25, 13.25, 19.5, 9.0, 4.5) + rect(12.0, 15.3, 7.2, 4.9, 2.45),
+        width: 2.15,
     },
-    search: { stroke: circle(10.5, 10.5, 6) + "M15 15l5 5" },
+    // Search: crisp medium-bold magnifying glass matching macOS 26 (12.5x12.5pt at 16pt).
+    search: { stroke: circle(10.2, 10.4, 6.3) + "M14.9 15.1l5.2 5.2", width: 2.25 },
     right: { stroke: "M9.5 6l6 6-6 6" },
     check: { stroke: "M5.5 12.5l4 4 9-9", width: 2 },
     bluetooth: { stroke: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9" },

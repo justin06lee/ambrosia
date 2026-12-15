@@ -445,7 +445,7 @@ PanelWindow {
     readonly property string clockFormat: {
         const date = (Settings.clockWeekday ? "ddd " : "") + (Settings.clockDate ? "MMM d" : "");
         const time = (Settings.clock24 ? "HH:mm" : "h:mm") + (Settings.clockSeconds ? ":ss" : "")
-            + (!Settings.clock24 && Settings.clockAmPm ? " AP" : "");
+            + (!Settings.clock24 && Settings.clockAmPm ? "\u200AAP" : "");
         return date.trim() === "" ? time : date.trim() + "  " + time;
     }
 
@@ -511,11 +511,11 @@ PanelWindow {
             material: Theme.dark && whole ? "thin_dark" : "thin"
         }
 
-        // The hairline under the bar.
+        // Subtle bottom separator only when menuBarBackground is explicitly enabled (macOS 26 has no harsh divider).
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 0.5
-            color: Theme.color.separator
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06)
         }
     }
 
@@ -526,10 +526,10 @@ PanelWindow {
     }
 
     Row {
-        anchors { left: parent.left; leftMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter }
 
-        MenuBarItem { id: logo; owner: "ambrosia"; icon: "bowl"; iconSize: 16; menu: bar.ambrosiaMenu }
-        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; menu: bar.appNameMenu }
+        MenuBarItem { id: logo; owner: "ambrosia"; icon: "bowl"; iconSize: 18; padding: 9; menu: bar.ambrosiaMenu }
+        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 8; menu: bar.appNameMenu }
         Repeater {
             id: titles
             model: bar.appTitles
@@ -555,7 +555,7 @@ PanelWindow {
     }
 
     Row {
-        anchors { right: parent.right; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
 
         // Apps' own status items, left of ours as on a Mac. One is a menu
         // there: a press opens the app's menu where it has one, and does
@@ -590,6 +590,9 @@ PanelWindow {
                 owner: modelData
                 reorderable: true
                 badge: modelData === "input"
+                iconSize: modelData === "wifi" ? 18 : Theme.size.menubar.icon
+                leftPadding: modelData === "search" ? 9 : modelData === "wifi" ? 9 : 9.5
+                padding: modelData === "search" ? 10 : modelData === "wifi" ? 9 : 9.5
                 text: modelData === "input" ? InputSources.active.badge : ""
                 icon: modelData === "input" ? ""
                     : modelData === "battery" ? "battery"
@@ -628,7 +631,7 @@ PanelWindow {
             }
         }
         MenuBarItem {
-            owner: "controlCenter"; icon: "controls"
+            owner: "controlCenter"; icon: "controls"; iconSize: 16; leftPadding: 10.5; padding: 10.5
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleControlCenter(bar.screen)
         }
@@ -638,7 +641,8 @@ PanelWindow {
             active: Popups.kind === "notificationCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleNotificationCenter(bar.screen)
             text: Qt.formatDateTime(clock.date, bar.clockFormat)
-            leftPadding: Theme.space.s2
+            leftPadding: 10
+            padding: 10
         }
     }
     }

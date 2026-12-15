@@ -23,7 +23,7 @@ Item {
     property bool active: (Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
         || (Popups.helpPreview !== null && Popups.helpPreview.owner === owner && Popups.screen === QsWindow.window?.screen)
     property bool reorderable: false
-    property real padding: (pictured || badge) ? 7 : Theme.size.menubar.itemPadding
+    property real padding: (pictured || badge) ? 9.5 : Theme.size.menubar.itemPadding
     property real leftPadding: padding
     signal pressed
     signal middlePressed
@@ -31,7 +31,7 @@ Item {
     signal draggedOff
 
     implicitHeight: 24
-    implicitWidth: (badge ? 20 : pictured ? iconSize : label.implicitWidth) + leftPadding + padding
+    implicitWidth: (badge ? 22 : pictured ? iconSize : label.implicitWidth) + leftPadding + padding
 
     Rectangle {
         anchors.fill: parent
@@ -50,35 +50,38 @@ Item {
         visible: !item.pictured && !item.badge
         x: item.leftPadding
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -1
         text: item.text
         style: item.bold ? Theme.text.headline : Theme.text.body
+        font.weight: item.bold ? Font.Bold : Font.Medium
+        font.letterSpacing: item.owner === "clock" ? -0.15 : style.tracking
         font.features: ({ "tnum": 1 })
     }
 
-    // macOS-style Input Source outline badge (e.g. US, 한, あ).
+    // macOS 26 Input Source solid rounded pill badge with inverted cut-out glyph (22x16pt).
     Rectangle {
         visible: item.badge
         anchors.centerIn: parent
-        width: 20
-        height: 15
-        radius: 3
-        color: "transparent"
-        border.width: 1.2
-        border.color: Theme.color.label.primary
+        width: 22
+        height: 16
+        radius: 4.5
+        color: Theme.color.label.primary
 
         Text {
             anchors.centerIn: parent
             text: item.text
             font.family: Theme.uiFont
-            font.pixelSize: item.text.length <= 1 ? 10 : 9
-            font.weight: Font.DemiBold
-            color: Theme.color.label.primary
+            font.pixelSize: item.text.length <= 1 ? 11 : 10
+            font.weight: Font.Bold
+            color: Theme.dark ? "#1e1f22" : "#ffffff"
         }
     }
 
     Icon {
         visible: !!item.icon
-        anchors.centerIn: parent
+        x: item.leftPadding
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -0.5
         name: item.icon
         size: item.iconSize
         opacity: item.iconOpacity
@@ -86,7 +89,8 @@ Item {
 
     StatusIcon {
         visible: item.image !== ""
-        anchors.centerIn: parent
+        x: item.leftPadding
+        anchors.verticalCenter: parent.verticalCenter
         source: item.image
         size: item.iconSize
         opacity: item.iconOpacity
