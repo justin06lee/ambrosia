@@ -22,13 +22,13 @@ FocusScope {
     Keys.onUpPressed: if (current > 0) chosen(rows[current - 1].name)
     Keys.onDownPressed: if (current < rows.length - 1) chosen(rows[current + 1].name)
 
-    // The fill follows the box's lower corners; a hairline parts it from
-    // what is above.
+    // Header band takes the subtle elevated tint while device rows sit cleanly
+    // on the box surface, matching macOS 26 System Settings Sound.
     Rectangle {
-        anchors.fill: parent
+        y: 1
+        width: parent.width
+        height: Look.tableHeader - 1
         color: Look.tableFill
-        bottomLeftRadius: Look.boxRadius
-        bottomRightRadius: Look.boxRadius
     }
     Rectangle {
         width: parent.width
