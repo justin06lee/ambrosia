@@ -591,4 +591,39 @@ export const fileKinds: Record<string, FileKind> = {
       "application-vnd.oasis.opendocument.presentation",
     ],
   },
+  // Disk images (.dmg, .iso, .img): macOS silver drive emblem on a page.
+  diskImage: {
+    on: "page",
+    art:
+      `<rect x="34" y="48" width="60" height="52" rx="8" fill="#d8d8de" stroke="#a6a6ae" stroke-width="2.5"/>` +
+      `<rect x="40" y="54" width="48" height="30" rx="4" fill="#f5f5f7"/>` +
+      `<circle cx="64" cy="69" r="9.5" fill="none" stroke="#8e8e94" stroke-width="3.2"/>` +
+      `<circle cx="64" cy="69" r="3" fill="#8e8e94"/>` +
+      `<rect x="44" y="90" width="24" height="4" rx="2" fill="#9a9aa2"/>` +
+      `<circle cx="80" cy="92" r="2.2" fill="#30b158"/>`,
+    small:
+      `<rect x="4.5" y="6.6" width="7" height="5.6" rx="1" fill="#d4d4da" stroke="#96969e" stroke-width="0.6"/>` +
+      `<circle cx="8" cy="9.2" r="1.4" fill="none" stroke="#84848c" stroke-width="0.6"/>`,
+    names: [
+      "application-x-cd-image", "application-x-raw-disk-image", "application-x-apple-diskimage",
+      "application-vnd.efi.img", "application-vnd.efi.iso", "application-x-iso9660-image",
+      "application-x-qemu-disk", "application-x-vmdk-disk", "application-x-vhd-disk",
+    ],
+  },
+  // Unix executables & AppImages: macOS dark charcoal console tile with green >_ glyph.
+  executable: {
+    on: "tile",
+    art:
+      `<rect x="8" y="8" width="112" height="112" rx="12" fill="#232428"/>` +
+      `<rect x="8.5" y="8.5" width="111" height="111" rx="11.5" fill="none" stroke="#54565e" stroke-width="1.2"/>` +
+      line("M35 50L55 64L35 78M62 78H88", "#45d16d", 7.5),
+    small:
+      `<rect x="1.8" y="1.8" width="12.4" height="12.4" rx="2.4" fill="#232428" stroke="#54565e" stroke-width="0.6"/>` +
+      line("M4.6 6.0L7.1 8.0L4.6 10.0M8.2 10.0H11.2", "#45d16d", 1.05),
+    names: [
+      "application-x-executable", "application-x-sharedlib", "application-x-object",
+      "application-x-elf", "application-x-pie-executable", "application-x-ms-dos-executable",
+      "application-vnd.appimage",
+    ],
+  },
 };

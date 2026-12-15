@@ -284,6 +284,43 @@ export const pointers = (colors: Colors): Record<string, Cursor> => ({
     { ink: paper, rim: paper, rimWidth: 0, fills: [disc(14, 14, 5.6)], over: stroke("M11 14H17", ink, 1.4) },
   ], ["f41c0e382c97c0938e07017e42800402"]),
 
+  // Eyedropper / color picker: diagonal glass pipette with tip at bottom-left,
+  // collar ring, and squeeze bulb at top-right.
+  "color-picker": still([7, 25], [
+    {
+      ink, rim: paper, rimWidth: 0.9,
+      fills: [
+        // Tapered pipette needle + shaft + bulb silhouette
+        "M7 25L9.2 20.4L17.4 12.2L15.6 10.4L17.1 8.9L19.1 10.9L21.5 8.5C22.9 7.1 25.1 7.1 26.5 8.5C27.9 9.9 27.9 12.1 26.5 13.5L24.1 15.9L26.1 17.9L24.6 19.4L22.8 17.6L14.6 25.8L10 28L7 25Z",
+      ],
+      // Crisp white glass chamber interior inside the shaft
+      over: `<path d="M10.8 21.8L18.2 14.4L20.6 16.8L13.2 24.2L10.4 25.2Z" fill="${paper}"/>`,
+    },
+  ], ["eyedropper", "pipette", "colorpicker"]),
+
+  // Drawing pencil: diagonal shaft with pointed nib at bottom-left.
+  pencil: still([7, 25], [
+    {
+      ink, rim: paper, rimWidth: 0.9,
+      fills: [
+        "M7 25L9.5 19.2L21.8 6.9C22.8 5.9 24.4 5.9 25.4 6.9L27.1 8.6C28.1 9.6 28.1 11.2 27.1 12.2L14.8 24.5L9 27L7 25Z",
+      ],
+      over: `<path d="M10.9 19.7L21.8 8.8L25.2 12.2L14.3 23.1Z" fill="${paper}"/>` +
+        stroke("M19.8 10.8L23.2 14.2M11.6 19.2L14.8 22.4", ink, 1.0),
+    },
+  ], ["draft"]),
+
+  // Kill-window pointer (Super+Ctrl+Esc): crisp bold macOS-style X target.
+  pirate: still([16, 16], [
+    {
+      ink, rim: paper, rimWidth: 1.0,
+      lines: [
+        { d: "M9.5 9.5L22.5 22.5", width: 3.4 },
+        { d: "M22.5 9.5L9.5 22.5", width: 3.4 },
+      ],
+    },
+  ], ["kill", "X_cursor"]),
+
   wait: { hot: [16, 16], frames: turning(colors.wheel, 16, 16, 7.5), delay: 33, aliases: ["watch", "clock"] },
   progress: {
     hot: TIP, frames: turning(colors.wheel, ...BADGE, BADGE_R, [arrow]), delay: 33,
