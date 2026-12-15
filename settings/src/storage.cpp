@@ -105,6 +105,12 @@ qreal Storage::total() const
     return qreal(QStorageInfo::root().bytesTotal());
 }
 
+qreal Storage::used() const
+{
+    const QStorageInfo root = QStorageInfo::root();
+    return qreal(root.bytesTotal() - root.bytesAvailable());
+}
+
 QString Storage::usedText() const
 {
     const QStorageInfo root = QStorageInfo::root();

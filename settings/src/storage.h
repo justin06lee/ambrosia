@@ -16,6 +16,7 @@ class Storage : public QObject
     Q_PROPERTY(QString volume READ volume CONSTANT)
     Q_PROPERTY(QString usedText READ usedText NOTIFY changed)
     Q_PROPERTY(qreal total READ total NOTIFY changed)
+    Q_PROPERTY(qreal used READ used NOTIFY changed)
     // [{name, bytes (-1 until known), text}], the last being what's left over.
     Q_PROPERTY(QVariantList categories READ categories NOTIFY changed)
     Q_PROPERTY(bool emptyTrash READ emptyTrash WRITE setEmptyTrash NOTIFY changed)
@@ -26,6 +27,7 @@ public:
     QString volume() const;
     QString usedText() const;
     qreal total() const;
+    qreal used() const;
     QVariantList categories() const;
     bool emptyTrash() const;
     void setEmptyTrash(bool on);

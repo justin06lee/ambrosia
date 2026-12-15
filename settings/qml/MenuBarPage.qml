@@ -143,15 +143,25 @@ Page {
                 width: parent.width
                 height: 43
                 Image {
+                    id: extraIcon
                     x: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 24
-                    height: 24
-                    sourceSize: Qt.size(48, 48)
+                    width: 22
+                    height: 22
+                    sourceSize: Qt.size(44, 44)
+                    visible: status === Image.Ready && implicitWidth > 0
                     source: "image://icon/" + extra.modelData.id
                 }
+                PaneIcon {
+                    x: Look.boxPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 22
+                    visible: !extraIcon.visible
+                    glyph: "menubar"
+                    tint: "gray"
+                }
                 Label {
-                    x: 65 - 13.5
+                    x: Look.boxPadding + 22 + 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: extra.modelData.name
                 }

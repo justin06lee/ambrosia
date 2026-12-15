@@ -162,7 +162,7 @@ export const appIcons: Record<string, AppIcon> = {
   },
   // A display over rows of keys.
   calculator: {
-    names: ["accessories-calculator", "kcalc", "org.kde.kcalc", "calc", "org.gnome.Calculator"],
+    names: ["org.ambrosia.calculator", "accessories-calculator", "kcalc", "org.kde.kcalc", "calc", "org.gnome.Calculator"],
     tile: ["#56565b", "#28282a"],
     art: `<rect x="59" y="56" width="138" height="38" rx="12" fill="#dcdce1"/>` + keys,
   },
