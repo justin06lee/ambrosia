@@ -92,18 +92,19 @@ Item {
     }
     onHeightChanged: Qt.callLater(settle)
 
-    // By day: the panel at the right, from under the bar.
+    // By day: the panel at the right, running flush from top to bottom of the window.
     Rectangle {
         visible: week.single
         x: week.columnsRight
-        y: Look.toolbar - Look.viewTop
+        y: -Look.viewTop
         width: parent.width - x
         height: parent.height - y
         color: Look.panel
+        Rectangle { width: 1; height: parent.height; color: Look.line }
 
         MiniMonth {
             x: Look.panelMonthX
-            y: Look.panelMonthY - Look.toolbar
+            y: Look.panelMonthY
             window: week.window
             month: week.window.day
             cellHeight: 18
@@ -115,7 +116,7 @@ Item {
         Label {
             visible: week.window.chosenEvent === null
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 286 - Look.toolbar
+            y: 286
             text: "No Event Selected"
             font.pixelSize: 17
             color: Look.faint
@@ -130,7 +131,7 @@ Item {
             }
             visible: shown !== null
             x: 20
-            y: 218 - Look.toolbar
+            y: 218
             width: parent.width - 40
             spacing: 4
             Row {
@@ -589,19 +590,27 @@ Item {
             }
         }
 
-        // Now: a red line across today, its time in the gutter.
+        // Now: a red line across today, its time in a red capsule pill in the gutter.
         Item {
             visible: week.todayColumn >= 0
             y: Math.round(week.nowMinutes / 60 * Look.hour)
             z: 3
             width: flick.width
-            Label {
+            Rectangle {
                 x: Look.gutter - Look.gutterEnd - width
                 y: -height / 2
-                text: Logic.shortTime(Logic.timeOf(week.window.now), App.hour24)
-                font.pixelSize: 10
-                font.weight: 600
+                width: nowLabel.implicitWidth + 10
+                height: 15
+                radius: 7.5
                 color: Look.red
+                Label {
+                    id: nowLabel
+                    anchors.centerIn: parent
+                    text: Logic.shortTime(Logic.timeOf(week.window.now), App.hour24)
+                    font.pixelSize: 10
+                    font.weight: 700
+                    color: Look.todayInk
+                }
             }
             Rectangle {
                 x: Look.gutter
