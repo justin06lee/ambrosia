@@ -108,9 +108,9 @@ Scope {
             screen: modelData
             visible: hud.up || panel.opacity > 0
             anchors { top: true; right: true }
-            margins.top: Theme.space.s1_5
-            // Room for the shadow on the left and below; the right edge is the screen's.
-            implicitWidth: Theme.size.hud.width + Theme.space.s8 + Theme.space.s2
+            margins.top: 10
+            // Room for the shadow on the left and below; 32pt right margin aligns with macOS 26 HUD.
+            implicitWidth: Theme.size.hud.width + Theme.space.s8 + 32
             implicitHeight: Theme.size.hud.height + Theme.space.s8
             exclusionMode: ExclusionMode.Normal
             color: "transparent"
@@ -124,7 +124,7 @@ Scope {
 
             HudPanel {
                 id: panel
-                anchors { top: parent.top; right: parent.right; rightMargin: Theme.space.s2 }
+                anchors { top: parent.top; right: parent.right; rightMargin: 32 }
                 glyph: hud.glyph
                 level: hud.level
                 text: hud.text

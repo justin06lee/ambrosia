@@ -23,6 +23,9 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: height / 2
+        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.28)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(1, 1, 1, 0.86)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(0, 0, 0, 0.16)
         shadow: null
         ring: true
     }
@@ -31,19 +34,21 @@ Item {
         id: mark
         visible: panel.text === ""
         anchors { left: parent.left; leftMargin: Theme.size.hud.padding; verticalCenter: parent.verticalCenter }
-        name: panel.glyph
-        size: Theme.size.hud.glyph
-        weight: 1.85
+        name: panel.glyph === "speaker" ? "speakerHigh"
+            : panel.glyph === "speakerOff" ? "speakerSlash"
+            : panel.glyph
+        size: 26
+        weight: 2.0
         color: Theme.dark ? "#ffffff" : Theme.color.label.primary
     }
 
-    // 16 segmented pill ticks, as live macOS 27.2.1 draws them.
+    // 16 segmented pill ticks, as live macOS 26 draws them.
     Row {
         id: ticks
         visible: panel.text === ""
         anchors {
             left: mark.right; leftMargin: Theme.size.hud.gap
-            right: parent.right; rightMargin: 24
+            right: parent.right; rightMargin: 20
             verticalCenter: parent.verticalCenter
         }
         spacing: 2
@@ -55,11 +60,11 @@ Item {
                 required property int index
                 readonly property bool lit: index < panel.litSegments
                 width: (ticks.width - (panel.segments - 1) * ticks.spacing) / panel.segments
-                height: 4
-                radius: 2
+                height: 4.5
+                radius: 2.25
                 color: lit
                     ? (Theme.dark ? "#ffffff" : Theme.color.label.primary)
-                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16))
             }
         }
     }
