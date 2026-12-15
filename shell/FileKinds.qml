@@ -27,6 +27,9 @@ Singleton {
         mp3: "audio-mpeg", wav: "audio-x-wav", flac: "audio-flac", m4a: "audio-mp4", ogg: "audio-ogg",
         mp4: "video-mp4", mov: "video-quicktime", mkv: "video-x-matroska", webm: "video-webm", avi: "video-x-msvideo",
         png: "image-png", jpg: "image-jpeg", jpeg: "image-jpeg", gif: "image-gif", webp: "image-webp", svg: "image-svg+xml",
+        dmg: "application-x-apple-diskimage", iso: "application-x-cd-image", img: "application-x-raw-disk-image",
+        appimage: "application-vnd.appimage",
+        ttf: "font-ttf", otf: "font-otf", woff: "font-woff", woff2: "font-woff2",
     })
 
     function url(path) {
