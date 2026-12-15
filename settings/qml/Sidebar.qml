@@ -193,11 +193,21 @@ Item {
                         GradientStop { position: 1.0; color: AppleAccount.signedIn ? "#0a60ff" : (Look.dark ? "#3b3c40" : "#a3a6ae") }
                     }
                     Text {
+                        visible: AppleAccount.signedIn
                         anchors.centerIn: parent
-                        text: AppleAccount.signedIn ? (AppleAccount.initials || "A") : ""
+                        text: AppleAccount.initials || "A"
                         font.family: Theme.uiFont
-                        font.pixelSize: AppleAccount.signedIn ? 15 : 18
+                        font.pixelSize: 15
                         font.weight: Font.DemiBold
+                        color: "#ffffff"
+                    }
+                    Glyph {
+                        visible: !AppleAccount.signedIn
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 2
+                        name: "person"
+                        size: 28
                         color: "#ffffff"
                     }
                 }
@@ -269,6 +279,7 @@ Item {
                                 width: Look.rowX - sidebar.inset + Look.rowWidth - x - 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: row.modelData.name
+                                font.weight: row.current ? Font.DemiBold : Font.Medium
                                 elide: Text.ElideRight
                                 opacity: sidebar.settings.underSheet ? Look.sheetFade : 1
                                 color: row.lit ? Theme.accent.fg : Theme.color.label.primary

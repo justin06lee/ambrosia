@@ -119,13 +119,13 @@ QtObject {
     // Colors, light and dark (neutral dark measured directly at 2x Retina on
     // live macOS 27.2.1: window rgb(33,32,32), sidebar rgb(41,38,38), card
     // rgb(40,39,39), switch off rgb(60,59,59), track rgb(61,60,60)).
-    readonly property color window: dark ? "#212020" : "#ffffff"
-    readonly property color sidebar: dark ? "#292626" : "#f9f9f9"
+    readonly property color window: dark ? "#222020" : "#fdfdfd"
+    readonly property color sidebar: dark ? "#2a2624" : "#eeedec"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
-    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.82)
-    readonly property color sidebarRim: dark ? "#433f3e" : "#e1e1e1"
-    readonly property color search: dark ? "#30ffffff" : "#e7e7e7"
+    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.88 : 0.90)
+    readonly property color sidebarRim: dark ? "#44413f" : "#d5d4d3"
+    readonly property color search: dark ? "#22ffffff" : "#0a000000"
     readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
     // Under a sheet the sidebar's labels fade to this, its icons and search
     // to the second, and the selection is this gray (dark measured on the
@@ -133,8 +133,8 @@ QtObject {
     readonly property real sheetFade: 0.12
     readonly property real sheetFadeIcon: 0.2
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
-    readonly property color box: dark ? "#282727" : "#f8f8f8"
-    readonly property color hairline: dark ? "#353434" : "#eeeeee"
+    readonly property color box: dark ? "#292827" : "#f7f7f7"
+    readonly property color hairline: dark ? "#383736" : "#eaeaea"
     readonly property color capsule: dark ? "#20ffffff" : "#fafafa"
     readonly property color capsuleRim: dark ? "#38ffffff" : "#ffffff"
     readonly property color capsuleDivider: dark ? "#2affffff" : "#efefef"
