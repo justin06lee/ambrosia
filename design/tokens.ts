@@ -318,9 +318,9 @@ export const accent = {
  *  directly at 2x (close rgb(233,87,80), minimize rgb(248,182,52), zoom
  *  rgb(53,181,45)). Inactive windows show them in `fill.primary` on the window. */
 export const windowControls: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.649 0.182 26.2)", dark: "oklch(0.649 0.182 26.2)" },
-  minimize: { light: "oklch(0.817 0.155 79.4)", dark: "oklch(0.817 0.155 79.4)" },
-  zoom: { light: "oklch(0.678 0.204 142.2)", dark: "oklch(0.678 0.204 142.2)" },
+  close: { light: "oklch(0.688 0.172 26.6)", dark: "oklch(0.649 0.182 26.2)" },
+  minimize: { light: "oklch(0.822 0.148 78.8)", dark: "oklch(0.817 0.155 79.4)" },
+  zoom: { light: "oklch(0.755 0.184 138.9)", dark: "oklch(0.678 0.204 142.2)" },
 };
 
 /** The half point just inside each lit light's side edge: a slightly deeper
@@ -328,9 +328,9 @@ export const windowControls: Record<"close" | "minimize" | "zoom", Pair<string>>
  *  bottom catch a bright Liquid Glass specular rim). Inactive lights keep a
  *  ring of black. */
 export const windowControlRims: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.625 0.185 26.5)", dark: "oklch(0.625 0.185 26.5)" },
-  minimize: { light: "oklch(0.790 0.152 79.4)", dark: "oklch(0.790 0.152 79.4)" },
-  zoom: { light: "oklch(0.645 0.200 142.2)", dark: "oklch(0.645 0.200 142.2)" },
+  close: { light: "oklch(0.648 0.175 26.6)", dark: "oklch(0.625 0.185 26.5)" },
+  minimize: { light: "oklch(0.790 0.150 79.0)", dark: "oklch(0.790 0.152 79.4)" },
+  zoom: { light: "oklch(0.716 0.187 139.5)", dark: "oklch(0.645 0.200 142.2)" },
 };
 
 /** Hover glyph colors inside each lit light: deep jewel-tinted dark tones

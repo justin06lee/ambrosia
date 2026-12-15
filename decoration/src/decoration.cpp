@@ -114,7 +114,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     const bool active = w->isActive();
     const QColor barFill = m_dark
         ? (active ? QColor(41, 40, 40) : QColor(39, 38, 38))
-        : (active ? QColor(255, 255, 255) : QColor(251, 251, 251));
+        : QColor(255, 255, 255);
     const QColor topRim = m_dark ? QColor(255, 255, 255, 32) : QColor(255, 255, 255, 180);
     const QColor bottomLine = m_dark ? QColor(255, 255, 255, 16) : QColor(0, 0, 0, 26);
 

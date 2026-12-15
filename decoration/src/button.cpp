@@ -133,8 +133,8 @@ void Button::paint(QPainter *painter, const QRectF &)
 
     // Subtle lower-half caustic dome glow on lit Liquid Glass jewel orbs.
     if (lit) {
-        QRadialGradient caustic(r.center() + QPointF(0, r.height() * 0.20), r.width() * 0.50);
-        caustic.setColorAt(0.0, QColor(255, 255, 255, dark ? 52 : 84));
+        QRadialGradient caustic(r.center() + QPointF(0, r.height() * 0.22), r.width() * 0.48);
+        caustic.setColorAt(0.0, QColor(255, 255, 255, dark ? 22 : 76));
         caustic.setColorAt(1.0, QColor(255, 255, 255, 0));
         painter->setBrush(caustic);
         painter->drawEllipse(r.adjusted(0.6, 0.6, -0.6, -0.6));
