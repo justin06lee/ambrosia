@@ -49,8 +49,11 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "thick"
-        radius: 18
+        material: "clear"
+        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.50 : 0.86)
+        edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.42 : 0.16)
+        radius: 22
         // A blank card peeks out from under another: no shadow of its own,
         // which would fill the cut round its corners.
         shadow: card.blank ? null : Theme.color.shadow.popover
@@ -101,25 +104,27 @@ Item {
 
                 Label {
                     id: titleLabel
-                    width: parent.width - timeLabel.implicitWidth - Theme.space.s2
+                    width: parent.width - (timeLabel.visible ? timeLabel.implicitWidth + Theme.space.s2 : 0)
                     text: Settings.notificationPreviews ? (card.summary || card.appName) : (card.appName || "Notification")
                     style: Theme.text.headline
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.90)
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
                 }
                 Label {
                     id: timeLabel
+                    visible: card.time > 0
                     anchors { right: parent.right; verticalCenter: titleLabel.verticalCenter }
                     text: card.ago(card.time, card.now)
                     style: Theme.text.caption
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.65) : Theme.color.label.secondary
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.65) : Qt.rgba(0, 0, 0, 0.48)
                 }
             }
             Label {
                 width: parent.width
                 visible: text !== ""
                 text: Settings.notificationPreviews ? card.body : "Notification"
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Theme.color.label.primary
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.84)
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 elide: Text.ElideRight

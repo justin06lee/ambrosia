@@ -43,9 +43,9 @@ Scope {
                 }
             }
             anchors { top: true; right: true }
-            // Room for the shadow on the left and below; the right edge is the screen's.
-            margins.top: Theme.space.s2
-            implicitWidth: bannerWidth + Theme.space.s8 + Theme.space.s2
+            // Room for the shadow on the left and below; 12pt below bar, 16pt from right edge (macOS 26).
+            margins.top: 12
+            implicitWidth: bannerWidth + Theme.space.s8 + 16
             implicitHeight: Math.max(1, stack.height + Theme.space.s8)
             exclusionMode: ExclusionMode.Normal
             color: "transparent"
@@ -69,10 +69,10 @@ Scope {
 
             ListView {
                 id: stack
-                anchors { top: parent.top; right: parent.right; rightMargin: Theme.space.s2 }
+                anchors { top: parent.top; right: parent.right; rightMargin: 16 }
                 width: banners.bannerWidth
                 height: contentHeight
-                spacing: Theme.space.s2
+                spacing: 6
                 interactive: false
                 model: NotificationStore.banners
                 opacity: banners.away ? 0 : 1

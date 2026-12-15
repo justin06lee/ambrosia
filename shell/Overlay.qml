@@ -275,8 +275,8 @@ PopupWindow {
         NotificationCenter {
             id: notificationCenter
             open: overlay.active && Popups.kind === "notificationCenter"
-            anchors { top: parent.top; right: parent.right; topMargin: Theme.space.s1_5; rightMargin: Theme.space.s2 }
-            maxHeight: area.height - Theme.space.s1_5 - Theme.space.s2
+            anchors { top: parent.top; right: parent.right; topMargin: 12; rightMargin: 16 }
+            maxHeight: area.height - 12 - 16
         }
 
         // A Dock stack grows away from the Dock, from the point it was
