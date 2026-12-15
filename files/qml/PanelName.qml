@@ -27,13 +27,13 @@ Item {
     Rectangle {
         id: field
         x: Math.round((parent.width - width + caption.implicitWidth + 8) / 2)
-        y: parent.height - height - 4
+        y: Math.round((parent.height - height) / 2)
         width: Math.min(320, parent.width - caption.implicitWidth - 48)
-        height: 24
-        radius: 5
-        color: Theme.dark ? "#1affffff" : "#ffffff"
-        border.width: input.activeFocus ? 0 : 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#33000000"
+        height: 26
+        radius: 6
+        color: Theme.dark ? "#171717" : "#ffffff"
+        border.width: input.activeFocus ? 0 : 0.75
+        border.color: Theme.dark ? "#383736" : "#e2e2e2"
 
         // The focus ring, outside the field.
         Rectangle {
