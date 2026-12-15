@@ -39,5 +39,11 @@ Item {
             fillRule: ShapePath.WindingFill
             PathSvg { path: icon.glyph.fill ?? "" }
         }
+        ShapePath {
+            strokeColor: "transparent"
+            fillColor: icon.glyph.evenOddFill ? icon.color : "transparent"
+            fillRule: ShapePath.OddEvenFill
+            PathSvg { path: icon.glyph.evenOddFill ?? "" }
+        }
     }
 }
