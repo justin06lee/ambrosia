@@ -33,17 +33,18 @@ Page {
 
     // Energy
     Box {
-        visible: !Power.hasBattery
+        visible: !Power.hasBattery && Power.lowPowerAvailable
         FormRow {
-            visible: Power.lowPowerAvailable
             label: qsTr("Low Power Mode")
             Switch {
                 checked: Power.lowPower
                 onToggled: Power.lowPower = !checked
             }
         }
+    }
+    Box {
+        visible: !Power.hasBattery && Power.canSleep
         FormRow {
-            visible: Power.canSleep
             label: qsTr("Prevent automatic sleeping when the display is off")
             Switch {
                 checked: Power.preventSleep

@@ -9,6 +9,7 @@ Rectangle {
     id: list
 
     property var items: []
+    property string heading
     property string title
     property string column
     // What's on the right of every row (Kind's Application).
@@ -27,6 +28,23 @@ Rectangle {
     Column {
         id: column
         width: parent.width
+        Item {
+            visible: list.heading !== ""
+            width: parent.width
+            height: 36
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: list.heading
+                font.weight: 600
+            }
+            Rectangle {
+                y: parent.height - 1
+                width: parent.width
+                height: 1
+                color: Look.hairline
+            }
+        }
         Item {
             visible: list.title !== ""
             width: parent.width
@@ -102,6 +120,12 @@ Rectangle {
                     anchors.fill: parent
                     onClicked: list.addRequested()
                 }
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1
+                height: 12
+                color: Look.hairline
             }
             Item {
                 readonly property bool usable: list.chosen !== "" && list.canRemove

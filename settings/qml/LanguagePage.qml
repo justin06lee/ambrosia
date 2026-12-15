@@ -11,43 +11,39 @@ import Settings
 Page {
     id: page
 
-    SectionHeading {
-        first: true
-        text: qsTr("Preferred Languages")
-    }
     PickList {
+        heading: qsTr("Preferred Languages")
         items: Region.languages
         canRemove: Region.languages.length > 1
         onAddRequested: chooser.open = true
         onRemoveRequested: (value) => Region.removeLanguage(value)
     }
 
-    Item {
-        width: Look.boxWidth
-        height: samples.height + 16
-        Column {
-            id: samples
-            y: 8
+    Box {
+        Item {
             width: parent.width
-            spacing: 2
-            Label {
+            height: samples.height + 16
+            Column {
+                id: samples
+                y: 8
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                style: Theme.text.caption
-                color: Theme.color.label.secondary
-                text: Region.sampleLong
-            }
-            Label {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                style: Theme.text.caption
-                color: Theme.color.label.secondary
-                text: Region.sampleShort + "   " + Region.sampleNumbers
+                spacing: 2
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: Region.sampleLong
+                }
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: Region.sampleShort + "   " + Region.sampleNumbers
+                }
             }
         }
-    }
-
-    Box {
         FormRow {
             label: qsTr("Region")
             PopUpButton {
