@@ -48,7 +48,7 @@ Rectangle {
 
     visible: false
     radius: Finder.windowRadius
-    color: Theme.dark ? "#66000000" : "#33000000"
+    color: "#33000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
 
@@ -57,10 +57,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 260
         height: column.height + 36
-        radius: 22
-        color: Theme.dark ? "#262524" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#38ffffff" : "#22000000"
+        radius: 26
+        color: Theme.dark ? "#353333" : "#ededed"
+        border.width: 1
+        border.color: Theme.dark ? "#545252" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -100,6 +100,8 @@ Rectangle {
                 spacing: 10
                 PushButton {
                     width: (column.width - 10) / 2
+                    height: 28
+                    radius: 14
                     text: alert.acceptText
                     onClicked: {
                         const then = alert.then;
@@ -116,6 +118,8 @@ Rectangle {
                 }
                 PushButton {
                     width: (column.width - 10) / 2
+                    height: 28
+                    radius: 14
                     primary: true
                     text: alert.cancelText
                     onClicked: alert.dismiss()
