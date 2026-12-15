@@ -25,8 +25,40 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_accFile = cfgDir + QStringLiteral("/mail-accounts.json");
+    const QString contactsDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/contacts");
+    QDir().mkpath(contactsDir);
+    m_contactsFile = contactsDir + QStringLiteral("/index.json");
+
+    m_watcher.addPath(cfgDir);
+    m_watcher.addPath(contactsDir);
+    if (QFile::exists(m_accFile))
+        m_watcher.addPath(m_accFile);
+    if (QFile::exists(m_contactsFile))
+        m_watcher.addPath(m_contactsFile);
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
+        if (QFile::exists(path) && !m_watcher.files().contains(path))
+            m_watcher.addPath(path);
+        if (path == m_accFile) {
+            loadAccounts();
+            Q_EMIT accountsChanged();
+        } else if (path == m_contactsFile) {
+            loadContacts();
+        }
+    });
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+        if (QFile::exists(m_accFile) && !m_watcher.files().contains(m_accFile)) {
+            m_watcher.addPath(m_accFile);
+            loadAccounts();
+            Q_EMIT accountsChanged();
+        }
+        if (QFile::exists(m_contactsFile) && !m_watcher.files().contains(m_contactsFile)) {
+            m_watcher.addPath(m_contactsFile);
+            loadContacts();
+        }
+    });
 
     loadAccounts();
+    loadContacts();
     load();
     seedWelcomeIfEmpty();
 }
@@ -81,6 +113,52 @@ void MailStore::saveAccounts() const
         f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     }
+}
+
+void MailStore::loadContacts()
+{
+    QFile f(m_contactsFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isArray())
+        return;
+    m_contacts.clear();
+    for (const QJsonValue &v : doc.array()) {
+        if (!v.isObject())
+            continue;
+        const QJsonObject obj = v.toObject();
+        const QString name = obj.value(QStringLiteral("name")).toString();
+        const QString org = obj.value(QStringLiteral("org")).toString();
+        for (const QJsonValue &ev : obj.value(QStringLiteral("emails")).toArray()) {
+            const QString email = ev.toString().trimmed();
+            if (!email.isEmpty()) {
+                m_contacts.append(QVariantMap{
+                    {QStringLiteral("name"), name},
+                    {QStringLiteral("email"), email},
+                    {QStringLiteral("org"), org},
+                });
+            }
+        }
+    }
+}
+
+QVariantList MailStore::searchContacts(const QString &query) const
+{
+    const QString q = query.trimmed().toLower();
+    if (q.isEmpty())
+        return {};
+    QVariantList out;
+    for (const QVariant &v : m_contacts) {
+        const QVariantMap m = v.toMap();
+        if (m.value(QStringLiteral("name")).toString().toLower().contains(q)
+            || m.value(QStringLiteral("email")).toString().toLower().contains(q)) {
+            out.append(m);
+            if (out.size() >= 6)
+                break;
+        }
+    }
+    return out;
 }
 
 void MailStore::seedWelcomeIfEmpty()

@@ -10,6 +10,9 @@
 #include <Solid/StorageVolume>
 
 #include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QTimer>
@@ -78,6 +81,18 @@ Places::Places(QObject *parent)
 {
     connect(Tags::instance(), &Tags::listChanged, this, &Places::sectionsChanged);
     connect(Prefs::instance(), &Prefs::sidebarChanged, this, &Places::sectionsChanged);
+    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QDir().mkpath(cfgDir);
+    m_icloudWatch.addPath(cfgDir);
+    const QString icloudCfg = cfgDir + QStringLiteral("/icloud.json");
+    if (QFile::exists(icloudCfg))
+        m_icloudWatch.addPath(icloudCfg);
+    connect(&m_icloudWatch, &QFileSystemWatcher::fileChanged, this, &Places::sectionsChanged);
+    connect(&m_icloudWatch, &QFileSystemWatcher::directoryChanged, this, [this, icloudCfg] {
+        if (QFile::exists(icloudCfg) && !m_icloudWatch.files().contains(icloudCfg))
+            m_icloudWatch.addPath(icloudCfg);
+        Q_EMIT sectionsChanged();
+    });
     // The disks come a moment after the window: asking Solid for them is a
     // round trip to UDisks, which a first frame shouldn't wait for.
     QTimer::singleShot(0, this, &Places::listVolumes);
@@ -113,6 +128,8 @@ QUrl Places::urlOf(const QString &name)
         return standard(QStandardPaths::PicturesLocation);
     if (name == QLatin1String("home"))
         return QUrl::fromLocalFile(QDir::homePath());
+    if (name == QLatin1String("icloud"))
+        return QUrl::fromLocalFile(QDir::homePath() + QStringLiteral("/iCloud Drive"));
     if (name == QLatin1String("computer"))
         return QUrl::fromLocalFile(QStringLiteral("/"));
     if (name == QLatin1String("trash"))
@@ -173,6 +190,24 @@ QVariantList Places::sections() const
             tags << map;
         }
     }
+    // iCloud section (macOS Finder places iCloud Drive between Favorites and Locations)
+    QVariantList icloud;
+    const QString icloudDir = QDir::homePath() + QStringLiteral("/iCloud Drive");
+    bool showIcloud = QDir(icloudDir).exists();
+    {
+        QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/icloud.json"));
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            if (obj.value(QStringLiteral("signedIn")).toBool(false)
+                && obj.value(QStringLiteral("services")).toObject().value(QStringLiteral("drive")).toBool(true)) {
+                QDir().mkpath(icloudDir);
+                showIcloud = true;
+            }
+        }
+    }
+    if (showIcloud)
+        icloud << item(QStringLiteral("iCloud Drive"), QUrl::fromLocalFile(icloudDir), QStringLiteral("cloud"));
+
     // A section with nothing to show is left out, title and all.
     QVariantList sections;
     const auto add = [&](const QString &title, const QVariantList &items) {
@@ -181,6 +216,7 @@ QVariantList Places::sections() const
     };
     add(QString(), top);
     add(QStringLiteral("Favorites"), favorites);
+    add(QStringLiteral("iCloud"), icloud);
     add(QStringLiteral("Locations"), locations);
     add(QStringLiteral("Tags"), tags);
     return sections;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QObject>
 #include <QQmlEngine>
 #include <QVariantList>
@@ -41,6 +42,7 @@ public:
     Q_INVOKABLE void addAccount(const QString &name, const QString &email, const QString &imapHost, const QString &smtpHost, const QString &password);
     Q_INVOKABLE void removeAccount(const QString &id);
     Q_INVOKABLE void syncAll();
+    Q_INVOKABLE QVariantList searchContacts(const QString &query) const;
 
 Q_SIGNALS:
     void changed();
@@ -52,6 +54,7 @@ private:
     void save() const;
     void loadAccounts();
     void saveAccounts() const;
+    void loadContacts();
     void seedWelcomeIfEmpty();
     QString classifyCategory(const QString &from, const QString &subject) const;
 
@@ -59,8 +62,11 @@ private:
     QString m_dir;
     QString m_msgFile;
     QString m_accFile;
+    QString m_contactsFile;
+    QFileSystemWatcher m_watcher;
     QVariantList m_messages;
     QVariantList m_accounts;
+    QVariantList m_contacts;
     bool m_syncing = false;
     QString m_statusText;
 };

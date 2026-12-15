@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QHash>
 #include <QObject>
 #include <QUrl>
@@ -62,5 +63,6 @@ private:
 
     QList<Volume> m_volumes;
     QHash<QString, QString> m_leaving; // volumes being ejected, and where each was mounted
+    QFileSystemWatcher m_icloudWatch;
     bool m_watching = false;
 };
