@@ -61,8 +61,11 @@ Singleton {
     property alias searchOff: adapter.searchOff
     // How the desktop's icons are ordered: "name", "kind" or "date".
     property alias desktopSort: adapter.desktopSort
-    // How the Dock Downloads stack is sorted: "date", "name" or "kind".
+    // How the Dock Downloads stack is sorted ("date", "name", "kind"),
+    // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid").
     property alias stackSort: adapter.stackSort
+    property alias stackDisplay: adapter.stackDisplay
+    property alias stackView: adapter.stackView
     // Order of reorderable status items in the Menu Bar (⌘-dragged).
     property alias menuBarOrder: adapter.menuBarOrder
     // A new account's welcome is still to be shown (Welcome.qml).
@@ -148,6 +151,8 @@ Singleton {
             property int migrated: 0
             property bool dockRecents: true
             property string stackSort: "date"
+            property string stackDisplay: "stack"
+            property string stackView: "automatic"
             property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
         }
     }

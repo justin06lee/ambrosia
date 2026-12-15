@@ -3,17 +3,28 @@ import Quickshell.Io
 import QtQuick
 import Ambrosia
 
-// A Dock stack open on the Overlay: what Downloads shows when clicked. It
-// reads the folder's items sorted by Settings.stackSort ("date", "name", or
-// "kind"), lays them out in StackGrid, supports dragging files straight out
-// to other apps and right-clicking for Open / Quick Look / Show in Files /
-// Move to Trash.
-StackGrid {
+// A Dock stack open on the Overlay: what Downloads shows when clicked.
+// Switches cleanly between macOS 26's curved Fan view (StackFan) and Grid
+// view (StackGrid) according to Settings.stackView ("fan", "grid", or
+// "automatic": Fan for <= 9 items, Grid for > 9). Sorts by Settings.stackSort
+// ("date", "name", or "kind"), supports drag-out and right-click actions.
+Item {
     id: stack
 
     // Popups.stack: { folder, edge, x, y }.
     property var request: null
-    readonly property Region blurArea: Region { item: stack; radius: 22 }
+    property var items: []
+    property bool loading: false
+
+    readonly property string edge: request?.edge ?? "bottom"
+    readonly property bool useFan: Settings.stackView === "fan"
+        || (Settings.stackView === "automatic" && items.length <= 9)
+    readonly property real anchorX: useFan ? fanView.anchorX : width / 2
+    readonly property Region gridBlurArea: Region { item: gridView; radius: 22 }
+    readonly property Region blurArea: useFan ? null : gridBlurArea
+
+    implicitWidth: useFan ? fanView.implicitWidth : gridView.implicitWidth
+    implicitHeight: useFan ? fanView.implicitHeight : gridView.implicitHeight
 
     function read() {
         if (!visible || !request) return;
@@ -31,17 +42,18 @@ StackGrid {
         }
     }
 
-    onOpened: index => {
-        const path = items[index].path;
+    function openItem(index) {
+        const item = items[index];
+        if (!item) return;
         Popups.close();
-        Session.open(path);
+        Session.open(item.path);
     }
-    onFolderOpened: {
-        const folder = request.folder;
+    function openFolder() {
+        const folder = request?.folder ?? "";
         Popups.close();
-        Session.open(folder);
+        if (folder) Session.open(folder);
     }
-    onItemMenuRequested: (index, gx, gy) => {
+    function showItemMenu(index, gx, gy) {
         const item = items[index];
         if (!item) return;
         const p = item.path;
@@ -53,6 +65,27 @@ StackGrid {
             { separator: true },
             { text: "Move to Trash", action: () => Session.trash([FileKinds.url(p)]) },
         ], gx, gy);
+    }
+
+    StackFan {
+        id: fanView
+        visible: stack.useFan
+        items: stack.items
+        loading: stack.loading
+        edge: stack.edge
+        onOpened: index => stack.openItem(index)
+        onFolderOpened: stack.openFolder()
+        onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)
+    }
+
+    StackGrid {
+        id: gridView
+        visible: !stack.useFan
+        items: stack.items
+        loading: stack.loading
+        onOpened: index => stack.openItem(index)
+        onFolderOpened: stack.openFolder()
+        onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)
     }
 
     // A line a thing: its kind, a tab, its name.
@@ -74,7 +107,7 @@ StackGrid {
                     const kind = line.slice(0, tab);
                     const path = folder + "/" + name;
                     return { name: name, path: path, kind: kind, url: FileKinds.url(path),
-                        icon: FileKinds.iconFor(kind, path), spare: FileKinds.icon(kind) };
+                        icon: FileKinds.iconFor(kind, path), spare: FileKinds.icon(kind, path) };
                 });
                 if (Settings.stackSort === "kind")
                     parsed.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));

@@ -59,7 +59,7 @@ PopupWindow {
             if (confirm.visible) list.push(confirm.blurArea);
             if (forceQuit.visible) list.push(forceQuit.blurArea);
             if (emoji.visible) list.push(emoji.blurArea);
-            if (stack.visible) list.push(stack.blurArea);
+            if (stack.visible && stack.blurArea) list.push(stack.blurArea);
             if (tilePopover.visible) list.push(tilePopover.blurArea);
             return list;
         }
@@ -287,7 +287,7 @@ PopupWindow {
             request: Popups.stack
             readonly property string edge: request?.edge ?? "bottom"
             x: Math.max(Theme.space.s2, Math.min(area.width - width - Theme.space.s2,
-                edge === "left" ? request.x : edge === "right" ? request.x - width : (request?.x ?? 0) - width / 2))
+                edge === "left" ? request.x : edge === "right" ? request.x - width : (request?.x ?? 0) - stack.anchorX))
             y: Math.max(Theme.space.s2, Math.min(area.height - height - Theme.space.s2,
                 edge === "bottom" ? (request?.y ?? 0) - height : (request?.y ?? 0) - height / 2))
         }

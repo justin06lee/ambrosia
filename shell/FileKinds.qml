@@ -3,24 +3,59 @@ import Quickshell
 import QtQuick
 
 // The icon a file wears where the shell shows files (a Dock stack, the
-// desktop), from its kind as `file --mime-type` names it.
+// desktop), from its kind as `file --mime-type` names it — with extension
+// fallback so empty/new files (inode/x-empty) and generic streams still wear
+// Ambrosia's crisp document/PDF/archive/spreadsheet icons instead of missing
+// icon checkerboards.
 Singleton {
     // Pictures Qt can draw are their own icons.
     readonly property var pictures: /^image\/(png|jpeg|gif|webp|bmp|svg\+xml)$/
 
+    readonly property var extIcons: ({
+        pdf: "application-pdf",
+        txt: "text-plain", md: "text-markdown", rtf: "application-rtf",
+        doc: "application-msword", docx: "application-msword", odt: "application-vnd.oasis.opendocument.text",
+        csv: "text-csv", xls: "application-vnd.ms-excel", xlsx: "application-vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ods: "application-vnd.oasis.opendocument.spreadsheet",
+        ppt: "application-vnd.ms-powerpoint", pptx: "application-vnd.openxmlformats-officedocument.presentationml.presentation",
+        odp: "application-vnd.oasis.opendocument.presentation",
+        zip: "application-zip", tar: "application-x-tar", gz: "application-gzip", tgz: "application-x-compressed-tar",
+        bz2: "application-x-bzip2", xz: "application-x-xz", zst: "application-zstd", "7z": "application-x-7z-compressed", rar: "application-x-rar",
+        js: "text-javascript", ts: "text-javascript", mjs: "text-javascript", json: "application-json",
+        py: "text-x-python", sh: "text-x-shellscript", c: "text-x-csrc", cpp: "text-x-c++src", h: "text-x-chdr",
+        rs: "text-x-rust", go: "text-x-go", qml: "text-x-qml", html: "text-html", css: "text-css", xml: "text-xml", yaml: "application-x-yaml", toml: "application-toml",
+        mp3: "audio-mpeg", wav: "audio-x-wav", flac: "audio-flac", m4a: "audio-mp4", ogg: "audio-ogg",
+        mp4: "video-mp4", mov: "video-quicktime", mkv: "video-x-matroska", webm: "video-webm", avi: "video-x-msvideo",
+        png: "image-png", jpg: "image-jpeg", jpeg: "image-jpeg", gif: "image-gif", webp: "image-webp", svg: "image-svg+xml",
+    })
+
     function url(path) {
         return "file://" + path.split("/").map(encodeURIComponent).join("/");
     }
-    // By the icon theme's names: text/plain is text-plain, or text-x-generic.
-    function icon(kind) {
+    function extIcon(path) {
+        if (!path) return "";
+        const base = path.split("/").pop() || "";
+        const dot = base.lastIndexOf(".");
+        if (dot <= 0) return "";
+        return extIcons[base.slice(dot + 1).toLowerCase()] || "";
+    }
+    // By the icon theme's names: text/plain is text-plain, falling back safely
+    // to Ambrosia's document page (text-plain) so unknown/empty files never hit
+    // missing-icon checkerboards.
+    function icon(kind, path) {
         if (kind === "inode/directory") return Quickshell.iconPath("folder", "inode-directory");
-        const family = kind.split("/")[0];
-        return Quickshell.iconPath(kind.replace("/", "-"), family === "application" ? "unknown" : family + "-x-generic");
+        const byExt = extIcon(path);
+        if (byExt && (kind === "inode/x-empty" || kind === "application/octet-stream" || kind === "text/plain" || !kind))
+            return Quickshell.iconPath(byExt, "text-plain");
+        if (!kind || kind === "inode/x-empty" || kind === "application/octet-stream")
+            return Quickshell.iconPath("text-plain", "text-x-generic");
+        const mime = kind.replace("/", "-");
+        return Quickshell.iconPath(mime, byExt || "text-plain");
     }
     function isPicture(kind) {
         return pictures.test(kind);
     }
     function iconFor(kind, path) {
-        return isPicture(kind) ? url(path) : icon(kind);
+        return isPicture(kind) ? url(path) : icon(kind, path);
     }
 }
