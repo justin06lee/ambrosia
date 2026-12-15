@@ -31,12 +31,14 @@ Window {
     property bool secret: false
     signal answered(string role, string typed)
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property bool dark: Theme.dark
+    property bool forceActive: false
+    readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#2c2b2a" : "#f9f9f9"
+    readonly property color ground: dark ? "#353333" : "#ededed"
     readonly property color field: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
-    readonly property color push: dark ? "#3a3938" : "#ececec"
+    readonly property color push: dark ? "#464545" : "#dbdbdb"
     readonly property color ink: colors.label.primary
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
@@ -101,10 +103,10 @@ Window {
         y: alert.above
         width: 260
         height: column.y + column.height + 16
-        radius: 20
+        radius: 26
         color: alert.ground
-        border.width: 0.5
-        border.color: alert.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+        border.width: 1
+        border.color: alert.dark ? "#545252" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -190,12 +192,12 @@ Window {
                             id: button
                             required property int index
                             readonly property var told: alert.shown[index]
-                            readonly property bool lit: !!told.primary && alert.active
+                            readonly property bool lit: !!told.primary && alert.looksActive
                             width: alert.shown.length === 1 ? 228 : (228 - 8 * (alert.shown.length - 1)) / alert.shown.length
                             height: 28
                             radius: 14
                             color: lit ? Theme.accent.bg : alert.push
-                            border.width: alert.dark || lit ? 0 : 0.5
+                            border.width: 0
                             border.color: alert.fieldRim
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text

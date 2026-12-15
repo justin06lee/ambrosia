@@ -35,7 +35,7 @@ Rectangle {
     }
     visible: false
     radius: window.corner
-    color: Theme.dark ? "#66000000" : "#33000000"
+    color: "#33000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -44,10 +44,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 260
         height: column.height + 32
-        radius: 22
-        color: Theme.dark ? "#262524" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#3cffffff" : "#1e000000"
+        radius: 26
+        color: Theme.dark ? "#353333" : "#ededed"
+        border.width: 1
+        border.color: Theme.dark ? "#545252" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
