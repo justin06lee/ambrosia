@@ -26,17 +26,17 @@ QtObject {
     readonly property color accent: Theme.accent.bg
     readonly property color accentSoft: dark ? "#330a84ff" : "#1a007aff"
 
-    readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#282726" : "#f8f7f7"
-    readonly property color sidebarRim: dark ? "#1fffffff" : "#12000000"
-    readonly property color selectedSidebar: dark ? "#383736" : "#eceef0"
-    readonly property color hoverRow: dark ? "#2f2e2d" : "#f3f4f6"
+    readonly property color canvas: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
+    readonly property color sidebarRim: dark ? "#22ffffff" : "#14000000"
+    readonly property color selectedSidebar: dark ? "#454341" : "#dcdcdc"
+    readonly property color hoverRow: dark ? "#333130" : "#e5e5e5"
     readonly property color selectedMsg: dark ? "#1e3a5f" : "#dceaff"
-    readonly property color pillFill: dark ? "#323130" : "#ececed"
-    readonly property color hairline: dark ? "#323130" : "#e6e6e6"
+    readonly property color pillFill: dark ? "#383736" : "#ececed"
+    readonly property color hairline: dark ? "#343332" : "#e5e5e5"
 
-    readonly property color capsuleFill: dark ? "#2a2928" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#24ffffff" : "#14000000"
+    readonly property color capsuleFill: dark ? "#444342" : "#fafafa"
+    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
 
     readonly property color ink: dark ? "#f5f5f7" : "#1d1d1f"
     readonly property color secondary: dark ? "#98989d" : "#6e6e73"
