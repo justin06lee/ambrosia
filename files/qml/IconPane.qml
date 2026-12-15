@@ -173,7 +173,7 @@ FocusScope {
                     width: Finder.iconSize + 12
                     height: Finder.iconSize + 12
                     radius: 8
-                    color: Theme.color.fill.secondary
+                    color: Finder.iconSelected
                     visible: cell.selected
                 }
                 FileIcon {
