@@ -65,7 +65,10 @@ Window {
                 window: win
             }
             Label {
-                anchors.centerIn: parent
+                x: 84
+                width: parent.width - x - 14
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
                 font.pixelSize: 13
                 font.weight: 700
                 text: win.title

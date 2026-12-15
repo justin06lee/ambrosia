@@ -175,6 +175,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Computer"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.finder.act("computer", () => bar.finder.goPlace("computer")) }
         Platform.MenuItem { text: "Applications"; shortcut: "Ctrl+Shift+A"; onTriggered: bar.finder.act("applications", () => bar.finder.goPlace("applications")) }
         Platform.MenuItem { text: "Trash"; onTriggered: bar.finder.act("trash", () => bar.finder.goPlace("trash")) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Go to Folder…"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.finder.act("goToFolder", bar.finder.openGoTo) }
     }
     Platform.Menu {
         onAboutToShow: bar.finder.menusOpen += 1
