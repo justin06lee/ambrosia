@@ -148,7 +148,7 @@ Singleton {
             property int migrated: 0
             property bool dockRecents: true
             property string stackSort: "date"
-            property list<string> menuBarOrder: ["battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+            property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
         }
     }
 

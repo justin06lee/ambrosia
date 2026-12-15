@@ -82,7 +82,16 @@ PanelWindow {
     readonly property var statusOrder: {
         const base = Array.from(Settings.menuBarOrder || []);
         const out = base.filter(k => defaultStatusOrder.includes(k));
-        for (const k of defaultStatusOrder) if (!out.includes(k)) out.push(k);
+        for (let i = 0; i < defaultStatusOrder.length; i++) {
+            const k = defaultStatusOrder[i];
+            if (out.includes(k)) continue;
+            let insertAt = out.length;
+            for (let j = i + 1; j < defaultStatusOrder.length; j++) {
+                const idx = out.indexOf(defaultStatusOrder[j]);
+                if (idx >= 0) { insertAt = idx; break; }
+            }
+            out.splice(insertAt, 0, k);
+        }
         return out;
     }
     function moveStatusItem(key, delta) {

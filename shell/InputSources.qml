@@ -16,7 +16,7 @@ Singleton {
     property int current: 0
     readonly property bool multiple: layouts.length > 1
     readonly property var active: layouts[current] ?? layouts[0] ?? ({
-        index: 0, shortName: "us", variant: "", longName: "English (US)", badge: "US"
+        index: 0, shortName: "us", variant: "", longName: "English (US)", badge: "A"
     })
 
     function badgeFor(shortName, longName) {
@@ -25,15 +25,15 @@ Singleton {
         if (s === "kr" || l.includes("korean") || l.includes("hangul")) return "한";
         if (s === "jp" || l.includes("japanese")) return "あ";
         if (s === "cn" || s === "zh" || l.includes("chinese")) return "中";
+        if (s === "us" || (s === "" && l.startsWith("english"))) return "A";
         if (s === "ru" || l.includes("russian")) return "RU";
         if (s === "gr" || l.includes("greek")) return "Ω";
         if (s === "ar" || l.includes("arabic")) return "ع";
         if (s !== "") return s.slice(0, 2).toUpperCase();
         const m = /\(([A-Za-z]{2})\)/.exec(longName || "");
         if (m) return m[1].toUpperCase();
-        if (l.startsWith("english")) return "US";
-        const clean = (longName || "US").replace(/[^A-Za-z]/g, "");
-        return (clean.slice(0, 2) || "US").toUpperCase();
+        const clean = (longName || "A").replace(/[^A-Za-z]/g, "");
+        return (clean.slice(0, 2) || "A").toUpperCase();
     }
 
     function refresh() {

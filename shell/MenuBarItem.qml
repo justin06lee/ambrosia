@@ -54,7 +54,7 @@ Item {
         text: item.text
         style: item.bold ? Theme.text.headline : Theme.text.body
         font.weight: item.bold ? Font.Bold : Font.Medium
-        font.letterSpacing: item.owner === "clock" ? -0.15 : style.tracking
+        font.letterSpacing: item.owner === "clock" ? -0.15 : item.bold ? -0.15 : -0.32
         font.features: ({ "tnum": 1 })
     }
 
@@ -64,15 +64,16 @@ Item {
         anchors.centerIn: parent
         width: 22
         height: 16
-        radius: 4.5
+        radius: 5.5
         color: Theme.color.label.primary
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: -1
             text: item.text
             font.family: Theme.uiFont
-            font.pixelSize: item.text.length <= 1 ? 11 : 10
-            font.weight: Font.Bold
+            font.pixelSize: item.text.length <= 1 ? 12 : 10
+            font.weight: Font.DemiBold
             color: Theme.dark ? "#1e1f22" : "#ffffff"
         }
     }
