@@ -58,7 +58,7 @@ Item {
     Capsule {
         id: viewSwitcher
         visible: !toolbar.compact
-        x: group.x - Finder.capsuleGap + 1 - width
+        x: group.x - Finder.capsuleGap - width
         y: Finder.toolbarTop
         padding: 2
         Repeater {
@@ -124,7 +124,7 @@ Item {
 
     Capsule {
         id: share
-        x: (toolbar.compact ? overflow.x - 33 : search.x - Finder.searchGap + 1) - width
+        x: (toolbar.compact ? overflow.x - 33 : search.x - Finder.searchGap) - width
         y: Finder.toolbarTop
         ToolButton {
             id: shareButton

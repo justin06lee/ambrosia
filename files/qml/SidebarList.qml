@@ -77,7 +77,7 @@ Flickable {
                             anchors.topMargin: 2
                             anchors.bottomMargin: 2
                             radius: 8
-                            color: row.dropLit ? Theme.accent.bg : Theme.color.fill.secondary
+                            color: row.dropLit ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08))
                             visible: row.current || row.dropLit
                         }
                         Glyph {
@@ -86,7 +86,10 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             name: row.modelData.glyph ?? ""
                             size: Finder.sidebarGlyph
-                            color: drop.containsDrag ? Theme.accent.fg : Theme.color.label.secondary
+                            readonly property bool accentIcon: section.modelData.title === "" || section.modelData.title === "Favorites"
+                            color: drop.containsDrag ? Theme.accent.fg
+                                : accentIcon ? Theme.accent.bg
+                                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.56))
                         }
                         Rectangle {
                             // A tag's color dot.
@@ -105,6 +108,7 @@ Flickable {
                             width: parent.width - x - (row.ejectable ? eject.width + 12 : 10)
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.name
+                            font.weight: row.current ? Font.DemiBold : Font.Medium
                             elide: Text.ElideRight
                             color: drop.containsDrag ? Theme.accent.fg : Theme.color.label.primary
                         }
