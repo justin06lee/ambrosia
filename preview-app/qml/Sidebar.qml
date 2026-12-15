@@ -51,6 +51,16 @@ Item {
                 color: cell.under
                 visible: cell.current
             }
+            // Subtle elevation halo behind unselected Light thumbnails.
+            Rectangle {
+                visible: !Look.dark && !cell.current
+                x: frame.x - 1
+                y: frame.y
+                width: frame.width + 2
+                height: frame.height + 2
+                radius: Look.thumbRadius + 1
+                color: "#0c000000"
+            }
             Item {
                 id: frame
                 x: (parent.width - width) / 2
@@ -93,7 +103,8 @@ Item {
                 elide: Text.ElideMiddle
                 text: sidebar.pdf ? cell.index + 1 : App.name(sidebar.window.files[cell.index])
                 style: Theme.text.footnote
-                color: cell.current ? (sidebar.window.looksActive ? Theme.accent.fg : Theme.color.label.primary) : Look.thumbLabelColor
+                font.weight: cell.current ? 600 : 400
+                color: cell.current ? "#ffffff" : Look.thumbLabelColor
             }
             MouseArea {
                 anchors.fill: parent

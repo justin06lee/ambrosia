@@ -55,9 +55,9 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#2c2a28" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2a2928" : "#f7f7f7"
-    readonly property color ground: dark ? "#242221" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#2a2927" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#2a2624" : "#eeedec"
+    readonly property color ground: dark ? "#21201f" : "#f5f5f5"
     readonly property color hairline: dark ? "#333131" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color capsule: dark ? "#494644" : "#fafafa"
@@ -81,10 +81,13 @@ QtObject {
     readonly property color found: "#66ffe100"
     readonly property color foundCurrent: "#b3ff9d0a"
 
-    // The selected thumbnail's highlight: the accent in the window in
-    // front, a grayed share of it behind (#425370 measured, of blue).
+    // The selected thumbnail's highlight: muted slate accent when the document
+    // canvas holds focus (measured live on macOS 26 Preview: #3c4963 Dark,
+    // #9aa7c2 Light), dimmed further when inactive.
     function highlight(active) {
         const accent = Theme.accent.bg;
-        return active ? accent : Qt.rgba(accent.r * 0.25 + (dark ? 0.215 : 0.62), accent.g * 0.25 + (dark ? 0.195 : 0.6), accent.b * 0.25 + (dark ? 0.19 : 0.58), 1);
+        if (active)
+            return dark ? "#3c4963" : "#9aa7c2";
+        return Qt.rgba(accent.r * 0.20 + (dark ? 0.215 : 0.65), accent.g * 0.20 + (dark ? 0.195 : 0.64), accent.b * 0.20 + (dark ? 0.19 : 0.63), 1);
     }
 }
