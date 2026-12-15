@@ -152,7 +152,7 @@ export const size = {
  */
 export const controls = {
   /** A push button: its height, corner, and the room either side of its title. */
-  push: { height: 24, radius: 7, padding: 13, minimumDefault: 64 },
+  push: { height: 24, radius: 6, padding: 13, minimumDefault: 64 },
   /** A text field, and the box of a combo or a stepper. */
   field: { height: 24, radius: 6, padding: 6 },
   /** A checkbox and a radio button: the box, its corner, the gap to its label. */
@@ -162,8 +162,8 @@ export const controls = {
   /** A pop-up button's arrows, and a stepper's. */
   arrows: { width: 20 },
   /** A menu: its corner and inner margin, a row, the highlight's corner and
-   *  the room a rule takes (measured live on macOS 27.2.1). */
-  menu: { radius: 10, margin: 5, row: 24, rowRadius: 8, rowPadding: 9, rule: 11, icon: 16, gap: 6, shortcutGap: 24 },
+   *  the room a rule takes (measured live on macOS 26: 12pt outer, 5pt pad, 7pt concentric pill). */
+  menu: { radius: 12, margin: 5, row: 24, rowRadius: 7, rowPadding: 9, rule: 11, icon: 16, gap: 6, shortcutGap: 24 },
   /** A tool button's hover, and a tooltip. */
   tool: { radius: 6 },
   tooltip: { radius: 6, padding: 6 },
@@ -188,16 +188,16 @@ export const controls = {
 
 /** The control colors the palette has no role for. */
 export const controlColor = {
-  /** A button's face, and pressed. */
-  face: { light: "oklch(0.18 0.006 85 / 0.094)", dark: white(0.093) },
-  facePressed: { light: "oklch(0.18 0.006 85 / 0.149)", dark: white(0.172) },
+  /** A button's face, and pressed (measured macOS 26: #ececec Light, #313030 Dark). */
+  face: { light: "oklch(0.18 0.006 85 / 0.075)", dark: white(0.08) },
+  facePressed: { light: "oklch(0.18 0.006 85 / 0.14)", dark: white(0.16) },
   /** An empty checkbox, a slider's or progress bar's track. */
-  track: { light: "oklch(0.18 0.006 85 / 0.106)", dark: white(0.23) },
-  /** A text field and its hairline (macOS 26.7.3: recessed #1e1e1e well in Dark). */
-  field: { light: "oklch(1 0 0)", dark: "oklch(0.235 0 0)" },
-  fieldBorder: { light: "oklch(0.18 0.006 85 / 0.14)", dark: white(0.162) },
-  /** A slider's knob. */
-  knob: { light: "oklch(1 0 0)", dark: "oklch(0.928 0 0)" },
+  track: { light: "oklch(0.18 0.006 85 / 0.10)", dark: white(0.14) },
+  /** A text field and its hairline (measured macOS 26: #ffffff Light, #171717 Dark). */
+  field: { light: "oklch(1 0 0)", dark: "oklch(0.205 0 0)" },
+  fieldBorder: { light: "oklch(0.18 0.006 85 / 0.11)", dark: white(0.10) },
+  /** A slider's knob (pure #ffffff in both Light and Dark on macOS 26). */
+  knob: { light: "oklch(1 0 0)", dark: "oklch(1 0 0)" },
   /** A menu, its rim and its rules; a tooltip takes the same. */
   menu: { light: "oklch(0.967 0 0)", dark: "oklch(0.285 0.006 91.6)" },
   menuRim: { light: "oklch(0.879 0 0)", dark: "oklch(0.457 0.003 84.6)" },

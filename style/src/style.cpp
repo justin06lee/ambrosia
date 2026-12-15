@@ -570,16 +570,28 @@ void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, boo
         c = color(down ? m.facePressed : m.face);
     }
     fill(painter, rect, T::pushRadius, c);
-    // Subtle top specular meniscus bevel inside the button edge.
-    QLinearGradient rim(rect.topLeft(), rect.bottomLeft());
-    rim.setColorAt(0.0, QColor(255, 255, 255, isDefault ? (dark ? 56 : 72) : (dark ? 30 : 128)));
-    rim.setColorAt(0.35, QColor(255, 255, 255, 0));
-    rim.setColorAt(0.75, QColor(0, 0, 0, 0));
-    rim.setColorAt(1.0, QColor(0, 0, 0, dark ? 36 : 22));
-    painter->setBrush(Qt::NoBrush);
-    painter->setPen(QPen(QBrush(rim), 0.75));
-    painter->drawRoundedRect(rect.adjusted(0.375, 0.375, -0.375, -0.375), T::pushRadius - 0.375, T::pushRadius - 0.375);
-    painter->setPen(Qt::NoPen);
+    // macOS 26: crisp vertical top/bottom Liquid Glass specular meniscus on default button;
+    // clean whisper-soft top sheen on Dark secondary buttons, flat borderless Light face.
+    if (isDefault) {
+        QLinearGradient rim(rect.topLeft(), rect.bottomLeft());
+        rim.setColorAt(0.0, QColor(255, 255, 255, dark ? 64 : 84));
+        rim.setColorAt(0.25, QColor(255, 255, 255, 0));
+        rim.setColorAt(0.78, QColor(255, 255, 255, 0));
+        rim.setColorAt(1.0, QColor(255, 255, 255, dark ? 34 : 38));
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(QBrush(rim), 0.75));
+        painter->drawRoundedRect(rect.adjusted(0.375, 0.375, -0.375, -0.375), T::pushRadius - 0.375, T::pushRadius - 0.375);
+        painter->setPen(Qt::NoPen);
+    } else if (dark) {
+        QLinearGradient rim(rect.topLeft(), rect.bottomLeft());
+        rim.setColorAt(0.0, QColor(255, 255, 255, 20));
+        rim.setColorAt(0.30, QColor(255, 255, 255, 0));
+        rim.setColorAt(1.0, QColor(255, 255, 255, 0));
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(QBrush(rim), 0.5));
+        painter->drawRoundedRect(rect.adjusted(0.25, 0.25, -0.25, -0.25), T::pushRadius - 0.25, T::pushRadius - 0.25);
+        painter->setPen(Qt::NoPen);
+    }
 }
 
 // A text field's box: its ground, a hairline, and the ring when it has focus.
@@ -591,8 +603,8 @@ void field(QPainter *painter, const QRectF &rect, const QStyleOption *option)
         ring(painter, rect, T::fieldRadius, option);
     } else {
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(color(m.fieldBorder), 1));
-        painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::fieldRadius - 0.5, T::fieldRadius - 0.5);
+        painter->setPen(QPen(color(m.fieldBorder), 0.75));
+        painter->drawRoundedRect(rect.adjusted(0.375, 0.375, -0.375, -0.375), T::fieldRadius - 0.375, T::fieldRadius - 0.375);
         painter->setPen(Qt::NoPen);
     }
 }
@@ -644,8 +656,8 @@ void menuPanel(QPainter *painter, const QRect &rect, const T::Mode &m, const QWi
     }
     painter->setRenderHint(QPainter::Antialiasing);
     painter->setBrush(ground);
-    painter->setPen(QPen(color(m.menuRim), 1));
-    painter->drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), T::menuRadius, T::menuRadius);
+    painter->setPen(QPen(color(m.menuRim), 0.75));
+    painter->drawRoundedRect(QRectF(rect).adjusted(0.375, 0.375, -0.375, -0.375), T::menuRadius, T::menuRadius);
     painter->restore();
 }
 
@@ -1511,9 +1523,10 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         Paint paint(painter, option);
         const QRectF r = option->rect;
         const bool flatwise = option->state & State_Horizontal;
-        const QRectF track = flatwise ? QRectF(r.left(), r.center().y() - T::sliderTrack / 2 + 0.5, r.width(), T::sliderTrack)
-                                      : QRectF(r.center().x() - T::sliderTrack / 2 + 0.5, r.top(), T::sliderTrack, r.height());
-        fill(painter, track, T::sliderTrack / 2, color(m.track));
+        constexpr qreal progressTrack = 8.0; // macOS 26 NSProgressIndicator: 8pt tall rounded capsule
+        const QRectF track = flatwise ? QRectF(r.left(), r.center().y() - progressTrack / 2 + 0.5, r.width(), progressTrack)
+                                      : QRectF(r.center().x() - progressTrack / 2 + 0.5, r.top(), progressTrack, r.height());
+        fill(painter, track, progressTrack / 2, color(m.track));
         return;
     }
     case CE_ProgressBarContents: {
@@ -1524,11 +1537,12 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         Paint paint(painter, option);
         const QRectF r = option->rect;
         const bool flatwise = option->state & State_Horizontal;
+        constexpr qreal progressTrack = 8.0;
         const qreal length = flatwise ? r.width() : r.height();
         const bool busy = bar->minimum == bar->maximum;
         // With no end in sight, a third of the track is lit.
         qreal share = busy ? 1.0 / 3 : qBound(0.0, qreal(bar->progress - bar->minimum) / qMax(1, bar->maximum - bar->minimum), 1.0);
-        qreal lit = share <= 0 ? 0 : qMax<qreal>(T::sliderTrack, length * share);
+        qreal lit = share <= 0 ? 0 : qMax<qreal>(progressTrack, length * share);
         // It runs up and down the track while a widget is there to redraw;
         // drawn once, with none, it rests in the middle.
         const bool moving = busy && qobject_cast<const QProgressBar *>(widget);
@@ -1540,9 +1554,9 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         if (lit <= 0) {
             return;
         }
-        const QRectF chunk = flatwise ? QRectF(r.left() + from, r.center().y() - T::sliderTrack / 2 + 0.5, lit, T::sliderTrack)
-                                      : QRectF(r.center().x() - T::sliderTrack / 2 + 0.5, r.bottom() + 1 - from - lit, T::sliderTrack, lit);
-        fill(painter, chunk, T::sliderTrack / 2, accent(option));
+        const QRectF chunk = flatwise ? QRectF(r.left() + from, r.center().y() - progressTrack / 2 + 0.5, lit, progressTrack)
+                                      : QRectF(r.center().x() - progressTrack / 2 + 0.5, r.bottom() + 1 - from - lit, progressTrack, lit);
+        fill(painter, chunk, progressTrack / 2, accent(option));
         return;
     }
     case CE_MenuEmptyArea:
@@ -1619,8 +1633,8 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
             return;
         }
         // A segmented control: each tab draws its own piece of the track,
-        // and the chosen one a segment in the accent color over it (gray in
-        // a window behind).
+        // and the chosen one sits on macOS 26's elevated neutral capsule pill
+        // (white with subtle drop shadow in Light, #504f4f with specular rim in Dark).
         bool head = first;
         bool tail = last;
         if (!standing && tab->direction == Qt::RightToLeft) {
@@ -1630,12 +1644,18 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         const qreal b = tail ? T::tabRadius : 0;
         painter->fillPath(standing ? rounded(r, a, a, b, b) : rounded(r, a, b, b, a), color(m.face));
         if (chosen) {
-            if (tab->state & State_Active) {
-                fill(painter, r, T::tabRadius, accent(tab));
-            } else {
-                fill(painter, r, T::tabRadius, color(m.facePressed));
-                fill(painter, r, T::tabRadius, color(m.face));
+            const bool dark = isDark(tab->palette);
+            const QRectF pill = r.adjusted(1, 1, -1, -1);
+            const qreal pr = qMax(0.0, T::tabRadius - 1);
+            if (!dark) {
+                painter->setBrush(QColor(0, 0, 0, 18));
+                painter->drawRoundedRect(pill.adjusted(0, 0.5, 0, 1.0), pr, pr);
             }
+            fill(painter, pill, pr, dark ? QColor(80, 79, 78) : QColor(255, 255, 255));
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(dark ? QColor(255, 255, 255, 28) : QColor(0, 0, 0, 18), 0.5));
+            painter->drawRoundedRect(pill.adjusted(0.25, 0.25, -0.25, -0.25), qMax(0.0, pr - 0.25), qMax(0.0, pr - 0.25));
+            painter->setPen(Qt::NoPen);
         }
         rule(r);
         if (ringed(tab)) {
@@ -1644,15 +1664,7 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         return;
     }
     case CE_TabBarTabLabel: {
-        // The chosen segment's title is in the accent's own text color.
-        const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option);
-        if (tab && !tab->documentMode && (tab->state & State_Selected) && (tab->state & State_Active) && enabled(tab)) {
-            QStyleOptionTab copy(*tab);
-            copy.palette.setColor(QPalette::WindowText, accentText(tab));
-            copy.palette.setColor(QPalette::ButtonText, accentText(tab));
-            QProxyStyle::drawControl(element, &copy, painter, widget);
-            return;
-        }
+        // macOS 26 segmented control keeps primary text ink on the elevated neutral pill.
         break;
     }
     case CE_HeaderSection: {
@@ -2173,13 +2185,18 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
             }
         }
         if (slider->subControls & SC_SliderHandle) {
-            // The knob: a white capsule with a little shade under it.
+            // The knob: macOS 26 pure white 20x16 capsule with subtle shadow + hairline rim.
+            const bool dark = isDark(option->palette);
             const qreal round = qMin(knob.width(), knob.height()) / 2;
-            painter->setBrush(QColor(0, 0, 0, 22));
+            painter->setBrush(QColor(0, 0, 0, dark ? 44 : 20));
             painter->drawRoundedRect(knob.adjusted(-1, 0, 1, 2), round + 1, round + 1);
-            painter->setBrush(QColor(0, 0, 0, 30));
+            painter->setBrush(QColor(0, 0, 0, dark ? 52 : 26));
             painter->drawRoundedRect(knob.adjusted(-0.5, 0, 0.5, 1), round + 0.5, round + 0.5);
             fill(painter, knob, round, color(m.knob));
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(QColor(0, 0, 0, dark ? 64 : 28), 0.5));
+            painter->drawRoundedRect(knob.adjusted(0.25, 0.25, -0.25, -0.25), round - 0.25, round - 0.25);
+            painter->setPen(Qt::NoPen);
             if (ringed(option)) {
                 ring(painter, knob, round, option);
             }
