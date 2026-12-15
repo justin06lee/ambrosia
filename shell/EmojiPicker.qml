@@ -16,7 +16,7 @@ import "emoji.js" as Emoji
 Item {
     id: panel
 
-    readonly property Region blurArea: Region { item: panel; radius: 20 }
+    readonly property Region blurArea: Region { item: panel; radius: 22 }
     readonly property var size: Theme.size.emoji
     property alias query: field.text
     // The chosen item, as its place in `flat`.
@@ -295,8 +295,11 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "regular"
-        radius: 20
+        material: "clear"
+        radius: 22
+        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.66) : Qt.rgba(1, 1, 1, 0.74)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -321,9 +324,9 @@ Item {
             id: well
             anchors { left: parent.left; right: modeBtn.left; rightMargin: 6; top: parent.top; bottom: parent.bottom }
             radius: height / 2
-            color: Theme.color.fill.secondary
+            color: Theme.dark ? "#38000000" : "#0e000000"
             border.width: 0.5
-            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
 
             Icon {
                 id: magnifier
@@ -662,10 +665,22 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: 14
-            color: Theme.dark ? "#2c2b2a" : "#fafafa"
-            border.width: 1
-            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.12)
+            radius: height / 2
+            color: Theme.dark ? "#e8343332" : "#f5fafafa"
+            border.width: 0.75
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.14)
+            clip: true
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.75
+                radius: height / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Theme.dark ? "#20ffffff" : "#80ffffff" }
+                    GradientStop { position: 0.22; color: "transparent" }
+                    GradientStop { position: 0.80; color: "transparent" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#18ffffff" : "transparent" }
+                }
+            }
         }
 
         Row {
