@@ -8,7 +8,7 @@ Rectangle {
     signal closed()
 
     anchors.fill: parent
-    color: Look.dark ? "#99000000" : "#55000000"
+    color: Look.sheetScrim
     z: 45
 
     function openSheet() {
@@ -23,11 +23,11 @@ Rectangle {
     Rectangle {
         anchors.centerIn: parent
         width: 420
-        height: 270
-        radius: 20
-        color: Look.dark ? "#2a2928" : "#fafafa"
-        border.width: 0.5
-        border.color: Look.sidebarRim
+        height: 262
+        radius: 16
+        color: Look.sheetFill
+        border.width: 1
+        border.color: Look.sheetRim
 
         Column {
             anchors { fill: parent; margins: 20 }
@@ -35,25 +35,34 @@ Rectangle {
 
             Text {
                 text: "New Message"
-                font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
             }
 
             Rectangle {
-                width: parent.width; height: 32; radius: 8
-                color: Look.dark ? "#1c1b1a" : "#ffffff"
-                border.width: toIn.activeFocus ? 2 : 0.5
-                border.color: toIn.activeFocus ? Look.imessageBlue : Look.hairline
+                width: parent.width; height: 28; radius: 6
+                color: Look.fieldFill
+                border.width: 1
+                border.color: toIn.activeFocus ? "transparent" : Look.fieldRim
+                Rectangle {
+                    visible: toIn.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: parent.radius + 3
+                    color: "transparent"
+                    border.width: 3
+                    border.color: Look.focusRing
+                }
                 TextInput {
                     id: toIn
-                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
                 }
                 Text {
                     visible: toIn.text === ""
-                    x: 10; anchors.verticalCenter: parent.verticalCenter
+                    x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: "To: Phone number or Apple ID"
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering
@@ -67,9 +76,9 @@ Rectangle {
                 visible: matches.length > 0
                 width: parent.width
                 height: Math.min(120, matches.length * 28 + 6)
-                radius: 8
-                color: Look.dark ? "#333336" : "#ffffff"
-                border.width: 0.5; border.color: Look.sidebarRim
+                radius: 10
+                color: Look.sheetFill
+                border.width: 1; border.color: Look.sheetRim
                 clip: true
 
                 Column {
@@ -97,19 +106,28 @@ Rectangle {
             }
 
             Rectangle {
-                width: parent.width; height: 84; radius: 10
-                color: Look.dark ? "#1c1b1a" : "#ffffff"
-                border.width: msgIn.activeFocus ? 2 : 0.5
-                border.color: msgIn.activeFocus ? Look.imessageBlue : Look.hairline
+                width: parent.width; height: 84; radius: 8
+                color: Look.fieldFill
+                border.width: 1
+                border.color: msgIn.activeFocus ? "transparent" : Look.fieldRim
+                Rectangle {
+                    visible: msgIn.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: parent.radius + 3
+                    color: "transparent"
+                    border.width: 3
+                    border.color: Look.focusRing
+                }
                 TextEdit {
                     id: msgIn
-                    anchors { fill: parent; margins: 10 }
+                    anchors { fill: parent; margins: 8 }
                     wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink
                 }
                 Text {
                     visible: msgIn.text === ""
-                    x: 10; y: 10
+                    x: 8; y: 8
                     text: "iMessage"
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering
@@ -120,15 +138,15 @@ Rectangle {
                 width: parent.width; height: 32
                 Row {
                     anchors { right: parent.right; bottom: parent.bottom }
-                    spacing: 8
+                    spacing: 10
                     Rectangle {
-                        width: 76; height: 28; radius: 14; color: Look.pillFill
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                        width: 76; height: 24; radius: 6; color: Look.formPush
+                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 82; height: 28; radius: 14; color: Look.imessageBlue
-                        Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold; color: "#ffffff"; renderType: Text.NativeRendering }
+                        width: 76; height: 24; radius: 6; color: Look.imessageBlue
+                        Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
