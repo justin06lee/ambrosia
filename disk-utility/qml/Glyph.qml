@@ -13,6 +13,7 @@ Item {
     property string name
     property real size: 16
     property color color: Theme.color.label.primary
+    property color cutColor: Look.capsule
     readonly property var shape: Glyphs.glyphs[name] ?? {}
     property real weight: shape.width ?? 1.5
 
@@ -52,6 +53,14 @@ Item {
             fillColor: glyph.shape.dim ? Qt.alpha(glyph.color, glyph.color.a * 0.2) : "transparent"
             fillRule: ShapePath.WindingFill
             PathSvg { path: glyph.shape.dim ?? "" }
+        }
+        ShapePath {
+            strokeColor: glyph.shape.cut ? glyph.cutColor : "transparent"
+            strokeWidth: glyph.shape.cutWidth ?? 1.7
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: glyph.shape.cut ?? "" }
         }
     }
 }

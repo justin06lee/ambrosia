@@ -53,7 +53,7 @@ Item {
                 GradientStop { position: 0.0; color: Look.capsuleRim }
                 GradientStop { position: 0.36; color: Look.capsule }
                 GradientStop { position: 0.64; color: Look.capsule }
-                GradientStop { position: 1.0; color: "#858482" }
+                GradientStop { position: 1.0; color: Look.capsuleRimBottom }
             }
             PathSvg { path: capsule.pillPath }
         }

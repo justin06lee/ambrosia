@@ -12,8 +12,10 @@ function rect(x, y, w, h, r) {
 }
 
 var glyphs = {
-    // A window with its sidebar marked off (Preview's).
-    sidebar: { stroke: rect(2.5, 4.5, 19, 15, 3.4) + "M9.2 4.5v15M5.2 8.6h1.6M5.2 11.4h1.6" },
+    // A window with its sidebar marked off (3-row sidebar glyph, macOS 26).
+    sidebar: { stroke: rect(2.5, 4.5, 19, 15, 3.4) + "M9.2 4.5v15M5.2 8.2h1.7M5.2 11.4h1.7M5.2 14.6h1.7" },
+    plus: { stroke: "M12 5.2v13.6M5.2 12h13.6", width: 1.7 },
+    minus: { stroke: "M5.5 12h13", width: 1.7 },
     chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
     chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.2 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
@@ -30,14 +32,18 @@ var glyphs = {
     eject: { fill: "M12 5.2l7 8.6H5zM5 16.2h14v2.6H5z" },
     // First Aid: a stethoscope, its two ear tubes meeting in a loop that
     // runs round to the chest piece.
-    firstAid: { stroke: "M6 3.8v5.4a4.2 4.2 0 0 0 8.4 0V3.8M10.2 13.4v2.4a4 4 0 0 0 8 0v-1.2" + circle(18.2, 12.2, 2.3), fill: circle(6, 3.8, 0.9) + circle(14.4, 3.8, 0.9), width: 1.6 },
-    // Erase: a drive with a cross on a disc at its corner.
-    erase: { stroke: "M7.4 6.5h11a2 2 0 0 1 1.9 1.4l1.2 4.4v2.9a2 2 0 0 1-2 2h-6.2M11.2 12.3h10.3" + circle(6.6, 15.2, 4.4) + "M5 13.6l3.2 3.2M8.2 13.6L5 16.8", fill: circle(18.4, 14.8, 0.9), width: 1.4 },
+    firstAid: { stroke: "M5.2 3.2v5.8a4.6 4.6 0 0 0 9.2 0V3.2M9.8 13.6v2.6a4.4 4.4 0 0 0 8.8 0v-1.4" + circle(18.6, 12.2, 2.4), fill: circle(5.2, 3.2, 1.0) + circle(14.4, 3.2, 1.0), width: 1.55 },
+    // Partition: a pie chart circle split into three slices.
+    partition: { stroke: circle(12, 12, 8.8) + "M12 12V3.2M12 12l7.6-4.4M12 12l6.2 6.2", width: 1.6 },
+    // Erase: a drive with a filled badge containing a cut-out cross at its bottom-left.
+    erase: { stroke: "M7.2 5.4h10.2a2.1 2.1 0 0 1 2 1.5l1.5 4.9v3.2a2.1 2.1 0 0 1-2.1 2.1h-7M11.6 12.2h9.2", fill: circle(18.0, 14.8, 1.0) + circle(6.4, 15.3, 4.6), cut: "M4.6 13.5l3.6 3.6M8.2 13.5l-3.6 3.6", cutWidth: 1.65, width: 1.5 },
+    // Restore: counter-clockwise circular arrow.
+    restore: { stroke: "M12 4.6a7.6 7.6 0 1 1-7.6 7.6M14.7 1.8L11.4 4.6l3.3 2.9", width: 1.55 },
     // Unmount and mount: triangles above and below twin bars (macOS 26 Disk Utility).
-    unmount: { stroke: "M5 9.2L12 3.8l7 5.4zM5 12h14M5 14.8h14M5 17.6L12 21.8l7-4.2z", width: 1.5 },
-    mount: { stroke: "M5 17.6L12 21.8l7-4.2zM5 14.8h14M5 12h14M5 9.2L12 3.8l7 5.4z", width: 1.5 },
-    // About it: an i in a ring.
-    info: { stroke: circle(12, 12, 9) + "M10.6 10.8h1.6v5.6M10 16.4h4.2", fill: circle(11.9, 7.7, 1.15), width: 1.5 },
+    unmount: { stroke: "M4.5 9.2L12 3.4l7.5 5.8zM4.5 11.4h15M4.5 13.8h15M4.5 16L12 21.4l7.5-5.4z", width: 1.45 },
+    mount: { stroke: "M4.5 16L12 21.4l7.5-5.4zM4.5 13.8h15M4.5 11.4h15M4.5 9.2L12 3.4l7.5 5.8z", width: 1.45 },
+    // About it: a serif i in a ring.
+    info: { stroke: circle(12, 12, 9) + "M10.4 10.7h1.7v5.7M10 16.4h4.1", fill: circle(11.9, 7.5, 1.15), width: 1.5 },
     // Done, in a ring.
     done: { stroke: circle(12, 12, 9.2) + "M7.8 12.4l2.9 2.9 5.6-6.2", width: 1.7 },
     failed: { stroke: circle(12, 12, 9.2) + "M12 7.2v5.6", fill: circle(12, 16.2, 1.1), width: 1.7 },

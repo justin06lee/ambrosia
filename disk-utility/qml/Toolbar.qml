@@ -3,12 +3,11 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import DiskUtility
 
-// The toolbar, 66 tall, as Disk Utility's: the lights over the sidebar; the
-// View button (the sidebar, and what it lists) and the app's name; from the
-// right Info, Unmount or Mount, Erase and First Aid, each a round button
-// over its name, gray when it has nothing to do with what is chosen.
-// Volume's plus and minus, Partition and Restore are not here: nothing
-// behind them yet.
+// The toolbar, 66 tall, as macOS 26 Disk Utility's: the lights over the
+// sidebar; the View button (the sidebar, and what it lists) and the app's
+// name; from the right Info, Unmount or Mount, Restore, Erase, Partition,
+// First Aid, and the Volume (+ | −) pill, each over its name, gray when it
+// has nothing to do with what is chosen.
 Item {
     id: toolbar
 
@@ -32,10 +31,11 @@ Item {
         property string name
         property bool usable: true
         property real glyphSize: 20
+        property real slotWidth: Look.control
         signal clicked()
         readonly property bool front: toolbar.window.looksActive
 
-        width: Math.max(Look.control, label.implicitWidth)
+        width: Math.max(slotWidth, label.implicitWidth)
         height: Look.toolbar
 
         Capsule {
@@ -98,17 +98,17 @@ Item {
                     visible: viewArea.pressed
                 }
                 Glyph {
-                    x: 9
+                    x: 8.5
                     anchors.verticalCenter: parent.verticalCenter
                     name: "sidebar"
-                    size: 19
+                    size: 20
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: 30
+                    x: 31
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
-                    size: 9
+                    size: 10.5
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Item { id: underView; y: Look.control + 4; width: 1; height: 1 }
@@ -145,28 +145,137 @@ Item {
         anchors.rightMargin: Look.edge
         spacing: Look.toolGap
 
+        // Volume (+ | −) segmented pill.
+        Item {
+            id: volumeTool
+            readonly property bool front: toolbar.window.looksActive
+            readonly property bool canAdd: !!(toolbar.window.may && toolbar.window.may.addVolume)
+            readonly property bool canRemove: !!(toolbar.window.may && toolbar.window.may.removeVolume)
+            readonly property bool usable: canAdd || canRemove
+
+            width: Look.volumeWidth
+            height: Look.toolbar
+
+            Capsule {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: Look.controlY
+                width: Look.volumeWidth
+                Item {
+                    width: (Look.volumeWidth - 1) / 2
+                    height: Look.control
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width - 4
+                        height: 30
+                        radius: 15
+                        color: Look.pressed
+                        visible: addArea.pressed && volumeTool.canAdd
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "plus"
+                        size: 21
+                        color: volumeTool.canAdd
+                            ? (volumeTool.front ? Look.glyph : Look.glyphInactive)
+                            : (volumeTool.front ? Look.glyphOff : Look.glyphOffInactive)
+                    }
+                    MouseArea {
+                        id: addArea
+                        anchors.fill: parent
+                        enabled: volumeTool.canAdd
+                        onClicked: if (toolbar.window.addVolume) toolbar.window.addVolume()
+                    }
+                }
+                Item {
+                    width: 1
+                    height: Look.control
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 1
+                        height: 20
+                        color: Look.capsuleDivider
+                    }
+                }
+                Item {
+                    width: (Look.volumeWidth - 1) / 2
+                    height: Look.control
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width - 4
+                        height: 30
+                        radius: 15
+                        color: Look.pressed
+                        visible: removeArea.pressed && volumeTool.canRemove
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "minus"
+                        size: 21
+                        color: volumeTool.canRemove
+                            ? (volumeTool.front ? Look.glyph : Look.glyphInactive)
+                            : (volumeTool.front ? Look.glyphOff : Look.glyphOffInactive)
+                    }
+                    MouseArea {
+                        id: removeArea
+                        anchors.fill: parent
+                        enabled: volumeTool.canRemove
+                        onClicked: if (toolbar.window.removeVolume) toolbar.window.removeVolume()
+                    }
+                }
+            }
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: Look.labelY - height / 2
+                text: "Volume"
+                style: Theme.text.footnote
+                color: volumeTool.usable
+                    ? (volumeTool.front ? Look.toolLabel : Look.toolLabelInactive)
+                    : (volumeTool.front ? Look.toolLabelOff : Look.toolLabelOffInactive)
+            }
+        }
         Tool {
             glyph: "firstAid"
             name: "First Aid"
+            glyphSize: 22
+            slotWidth: 70
             usable: toolbar.window.may.firstAid
             onClicked: toolbar.window.askFirstAid()
         }
         Tool {
+            glyph: "partition"
+            name: "Partition"
+            slotWidth: 54
+            usable: !!(toolbar.window.may && toolbar.window.may.partition)
+            onClicked: if (toolbar.window.askPartition) toolbar.window.askPartition()
+        }
+        Tool {
             glyph: "erase"
             name: "Erase"
-            glyphSize: 21
+            glyphSize: 22
+            slotWidth: 56
             usable: toolbar.window.may.erase
             onClicked: toolbar.window.askErase()
         }
         Tool {
+            glyph: "restore"
+            name: "Restore"
+            glyphSize: 21
+            slotWidth: 50
+            usable: !!(toolbar.window.may && toolbar.window.may.restore)
+            onClicked: if (toolbar.window.askRestore) toolbar.window.askRestore()
+        }
+        Tool {
             glyph: toolbar.window.may.mountLabel === "Mount" ? "mount" : "unmount"
             name: toolbar.window.may.mountLabel
+            glyphSize: 22
+            slotWidth: 78
             usable: toolbar.window.may.mount
             onClicked: toolbar.window.toggleMount()
         }
         Tool {
             glyph: "info"
             name: "Info"
+            slotWidth: 36
             usable: toolbar.window.may.info
             onClicked: toolbar.window.showInfo()
         }
