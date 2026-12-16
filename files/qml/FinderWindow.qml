@@ -1312,8 +1312,6 @@ Window {
         // unless columns have scrolled in under it.
         readonly property bool glassy: sidebar.item?.glassy ?? false
         color: glassy ? "transparent" : Finder.content
-        border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
 
         Backing {
             visible: frame.glassy
