@@ -36,8 +36,9 @@ Window {
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#353333" : "#ededed"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color push: dark ? "#464545" : "#dbdbdb"
     readonly property color ink: colors.label.primary
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
@@ -160,8 +161,17 @@ Window {
                     height: 24
                     radius: 6
                     color: alert.field
-                    border.width: input.activeFocus && alert.active ? 2.5 : 0.5
-                    border.color: input.activeFocus && alert.active ? Theme.accent.bg : alert.fieldRim
+                    border.width: 1
+                    border.color: input.activeFocus && alert.active ? "transparent" : alert.fieldRim
+                    Rectangle {
+                        visible: input.activeFocus && alert.active
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: 9
+                        color: "transparent"
+                        border.width: 3
+                        border.color: alert.focusRing
+                    }
                     TextInput {
                         id: input
                         x: 7
