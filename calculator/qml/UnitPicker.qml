@@ -82,7 +82,7 @@ Window {
         focus: true
         Keys.onEscapePressed: picker.close()
 
-        // The card and its arrow, one shape with one shadow.
+        // The card and its arrow: one seamless unified outline with one shadow.
         Item {
             id: ground
             anchors.fill: parent
@@ -90,30 +90,23 @@ Window {
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "black"
-                shadowOpacity: 0.45
+                shadowOpacity: 0.48
                 shadowBlur: 0.9
                 shadowVerticalOffset: 6
                 blurMax: 32
                 autoPaddingEnabled: true
             }
-            Rectangle {
-                width: parent.width
-                height: 444
-                radius: 14
-                color: "#302e2d"
-                border.width: 0.5
-                border.color: "#38ffffff"
-            }
             Shape {
-                x: parent.width / 2 - 14
-                y: 443.5
-                width: 28
-                height: picker.arrow
+                anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeWidth: -1
-                    fillColor: "#302e2d"
-                    PathSvg { path: "M0 0 L28 0 Q24 0.4 21.5 3.6 L15.8 11.4 Q14 13.4 12.2 11.4 L6.5 3.6 Q4 0.4 0 0 Z" }
+                    fillColor: "#2c2927"
+                    strokeColor: "#43403e"
+                    strokeWidth: 1
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg {
+                        path: "M 16.5 0.5 L 313.5 0.5 Q 329.5 0.5 329.5 16.5 L 329.5 427.5 Q 329.5 443.5 313.5 443.5 L 179 443.5 Q 175 443.9 172.5 447.1 L 166.8 454.9 Q 165 456.9 163.2 454.9 L 157.5 447.1 Q 155 443.9 151 443.5 L 16.5 443.5 Q 0.5 443.5 0.5 427.5 L 0.5 16.5 Q 0.5 0.5 16.5 0.5 Z"
+                    }
                 }
             }
         }
@@ -125,9 +118,19 @@ Window {
             width: 310
             height: 24
             radius: 12
-            color: "#201e1d"
-            border.width: 0.5
-            border.color: "#30ffffff"
+            color: "#191818"
+            border.width: 1
+            border.color: search.activeFocus ? "transparent" : "#353331"
+
+            Rectangle {
+                visible: search.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: parent.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: "#8c5a18"
+            }
 
             Shape {
                 x: 8
