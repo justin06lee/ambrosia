@@ -236,7 +236,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: Theme.color.label.primary
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
             selectedTextColor: Theme.color.label.primary
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -590,7 +590,7 @@ Rectangle {
             PushButton {
                 width: card.saving ? 79 : 70
                 height: card.saving ? 26 : 24
-                primary: true
+                primary: sheets.mode !== "erase"
                 enabled: sheets.mode === "progress" ? !sheets.running
                        : sheets.mode === "unlock" ? passwordBox.input.text !== "" && !sheets.unlocking
                        : card.saving ? sheets.imageReady
