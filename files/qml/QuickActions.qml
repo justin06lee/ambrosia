@@ -37,7 +37,7 @@ Item {
             required property int index
             required property var modelData
             readonly property real middle: actions.width / 2 + (index - (actions.buttons.length - 1) / 2) * actions.pitch
-            readonly property bool works: actions.acts && modelData[0] !== "markup"
+            readonly property bool works: actions.acts
             readonly property color ink: !works ? Theme.color.label.tertiary : press.pressed ? Theme.color.label.primary : Theme.color.label.secondary
             enabled: works
 
@@ -67,6 +67,8 @@ Item {
                 onClicked: {
                     if (button.modelData[0] === "rotateLeft") {
                         actions.finder.rotateLeft([actions.item]);
+                    } else if (button.modelData[0] === "markup") {
+                        App.markup(actions.item);
                     } else {
                         const at = press.mapToItem(null, width / 2, 0);
                         actions.finder.quickActionsMenu(actions.item, at.x, at.y);

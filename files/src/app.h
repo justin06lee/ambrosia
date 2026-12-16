@@ -49,6 +49,7 @@ public:
         QString sidebar;    // which sidebar windows have
         QString panel;      // the first window as an Open or Save panel: open, folder, save
         QString settings;   // open Files Settings on general, tags, sidebar or advanced (for grabs)
+        bool look = false;  // open Quick Look on the selected item and grab it instead (for grabs)
     };
 
     App(QQmlEngine *engine, const Options &options);
@@ -105,6 +106,8 @@ public:
     // plugin asking what it needs to in a window of its own.
     Q_INVOKABLE QVariantList shareWays(const QList<QUrl> &urls);
     Q_INVOKABLE void share(const QString &id);
+    // Quick Look's Markup: the picture in Preview with its Markup toolbar.
+    Q_INVOKABLE void markup(const QUrl &url);
     // Get Info (⌘I): the item's Info window, brought forward if it's open.
     Q_INVOKABLE void openInfo(const QUrl &url);
     // An Open or Save panel (Portal): a Finder window with `panel` set, not

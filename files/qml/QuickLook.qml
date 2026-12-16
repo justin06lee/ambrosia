@@ -20,6 +20,7 @@ Window {
 
     readonly property int bar: 38 // the title bar
     readonly property bool picture: info.preview === "image"
+    readonly property color toolInk: Theme.dark ? "#919191" : Theme.color.label.secondary
     readonly property bool text: info.preview === "text"
     // A document of words, read whole (flow): a Mac shows rich text and an
     // OpenDocument text in a text view on the panel's page, a Word document
@@ -206,10 +207,10 @@ Window {
         // The name, beside the circles, over a picture or text.
         Label {
             visible: look.picture || look.text || look.flowed
-            x: 53
+            x: 52
             anchors.verticalCenter: parent.top
-            anchors.verticalCenterOffset: look.bar / 2
-            width: shareButton.x - x - 12
+            anchors.verticalCenterOffset: look.bar / 2 - 0.5
+            width: (look.picture && !look.full ? shareButton.x - 92 : shareButton.x) - x - 12
             font.pixelSize: 13
             font.weight: 700
             text: info.title
@@ -220,7 +221,7 @@ Window {
         // Share action beside "Open with …" (or right-aligned on folders), matching macOS 26 Quick Look.
         Item {
             id: shareButton
-            x: (openButton.visible ? openButton.x - 16 : panel.width - 12) - width
+            x: (openButton.visible ? openButton.x - 12 : panel.width - 12) - width
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
             width: 24
@@ -229,8 +230,8 @@ Window {
                 anchors.centerIn: parent
                 name: "share"
                 size: 17
-                color: look.full ? "#e6e6e6" : Theme.color.label.primary
-                opacity: shareHover.hovered ? 1.0 : 0.82
+                // Grey as a Mac's (#919191 in Dark), full ink under the pointer.
+                color: look.full ? "#e6e6e6" : shareHover.hovered ? Theme.color.label.primary : look.toolInk
             }
             HoverHandler { id: shareHover }
             TapHandler {
@@ -239,6 +240,48 @@ Window {
                     if (ways && ways.length > 0)
                         App.share(ways[0].id);
                 }
+            }
+        }
+
+        // Once Rotate Left has written the picture: its size and itself again.
+        Timer {
+            id: turned
+            interval: 400
+            onTriggered: {
+                info.refresh();
+                shown.source = "";
+                shown.source = Qt.binding(() => look.picture ? info.fileUrl : "");
+            }
+        }
+        // A picture's Rotate and Markup, left of Share as a Mac's: their
+        // centers 38.5 and 80 points left of Share's.
+        Repeater {
+            model: look.picture && !look.full ? [
+                { glyph: "rotateLeft", from: 38.5, act: () => {
+                    look.finder.rotateLeft([info.url]);
+                    turned.restart();
+                } },
+                { glyph: "markup", from: 80, act: () => {
+                    App.markup(info.url);
+                    look.finder.closeLook();
+                } }
+            ] : []
+            Item {
+                id: tool
+                required property var modelData
+                x: shareButton.x + shareButton.width / 2 - modelData.from - width / 2
+                anchors.verticalCenter: parent.top
+                anchors.verticalCenterOffset: look.bar / 2
+                width: 24
+                height: 24
+                Glyph {
+                    anchors.centerIn: parent
+                    name: tool.modelData.glyph
+                    size: 17
+                    color: toolHover.hovered ? Theme.color.label.primary : look.toolInk
+                }
+                HoverHandler { id: toolHover }
+                TapHandler { onTapped: tool.modelData.act() }
             }
         }
 
@@ -303,6 +346,7 @@ Window {
                 id: shown
                 anchors.fill: parent
                 source: look.picture ? info.fileUrl : ""
+                cache: false
                 asynchronous: true
                 fillMode: Image.PreserveAspectFit
                 sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
