@@ -17,9 +17,19 @@ Rectangle {
     property int placeholderSize: 13
     property color placeholderColor: Theme.color.label.secondary
 
+    radius: 5
     color: "transparent"
     border.width: ruled ? 1 : 0
-    border.color: field.item.tags.length === 0 || tagInput.activeFocus ? Finder.infoRule : "transparent"
+    border.color: tagInput.activeFocus ? "transparent" : (field.item.tags.length === 0 ? Finder.infoRule : "transparent")
+    Rectangle {
+        visible: field.ruled && tagInput.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2.5
+        radius: 7.5
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.dark ? "#2f6490" : "#90aef5"
+    }
     TapHandler { onTapped: tagInput.forceActiveFocus() }
 
     Flow {

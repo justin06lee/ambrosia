@@ -164,8 +164,8 @@ Window {
             anchors.fill: parent
             radius: frame.radius
             color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
+            border.width: 1
+            border.color: Look.dark ? "#43403e" : "#14000000"
         }
 
         // Resizing by the edges and corners.

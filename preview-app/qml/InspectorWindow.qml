@@ -116,18 +116,18 @@ Window {
                 onActiveChanged: if (active) panel.startSystemMove()
             }
             Row {
-                x: 9
-                y: (panel.bar - Look.lightSize) / 2
-                spacing: Look.lightPitch - Look.lightSize
+                x: 10
+                y: (panel.bar - 12) / 2
+                spacing: 8
                 HoverHandler { id: overLights }
                 Repeater {
                     model: 3
                     Rectangle {
                         required property int index
                         readonly property bool lit: index === 0 && (panel.looksActive || overLights.hovered)
-                        width: Look.lightSize
-                        height: width
-                        radius: width / 2
+                        width: 12
+                        height: 12
+                        radius: 6
                         color: lit ? Theme.windowControls.close : (Look.dark ? "#52504e" : "#d9d9d9")
                         border.width: 0.5
                         border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, Theme.dark ? 0.25 : 0.12)
@@ -294,14 +294,6 @@ Window {
                     }
                 }
             }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: frame.radius
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
         }
     }
 }
