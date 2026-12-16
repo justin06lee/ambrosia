@@ -199,6 +199,8 @@ QtObject {
         orange: ["#feb757", "#fd9a00"],
         pink: ["#f5728b", "#f44564"],
         indigo: ["#9187ff", "#695ef7"],
+        purple: ["#cc5ce8", "#a42ed6"],
+        teal: ["#4cd7c8", "#23b6a6"],
         white: ["#ffffff", "#e9e9eb"],
     })
 }
