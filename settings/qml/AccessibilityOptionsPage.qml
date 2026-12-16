@@ -16,9 +16,10 @@ Page {
     Box {
         visible: page.kind === "zoom"
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Use keyboard shortcuts to zoom")
             description: Access.zoomInKeys !== "" && Access.zoomOutKeys !== ""
-                ? qsTr("Zoom in: %1   Zoom out: %2").arg(Access.zoomInKeys).arg(Access.zoomOutKeys) : ""
+                ? qsTr("Zoom in: %1\nZoom out: %2").arg(Access.zoomInKeys).arg(Access.zoomOutKeys) : ""
             Switch {
                 checked: Access.zoom
                 onToggled: Access.zoom = !checked
@@ -73,6 +74,7 @@ Page {
     Box {
         visible: page.kind === "display"
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Shake mouse pointer to locate")
             description: qsTr("Quickly move the mouse pointer back and forth to make it bigger.")
             Switch {
@@ -84,7 +86,7 @@ Page {
             firstLine: Look.sliderKnobHeight
             label: qsTr("Pointer size")
             Slider {
-                trackWidth: 200
+                trackWidth: 244
                 ticks: 5
                 snaps: true
                 captions: [qsTr("Normal"), qsTr("Large")]
@@ -99,7 +101,6 @@ Page {
         visible: page.kind === "motion"
         FormRow {
             label: qsTr("Reduce motion")
-            description: qsTr("Reduce the movement of windows and menus as they open and close.")
             Switch {
                 checked: Access.reduceMotion
                 onToggled: Access.reduceMotion = !checked
@@ -107,7 +108,6 @@ Page {
         }
         FormRow {
             label: qsTr("Prefer non-blinking cursor")
-            description: qsTr("Applies to apps as they next open.")
             Switch {
                 checked: Access.steadyCursor
                 onToggled: Access.steadyCursor = !checked
@@ -142,6 +142,7 @@ Page {
     Box {
         visible: page.kind === "keyboard"
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Sticky Keys")
             description: qsTr("Press modifier keys one at a time for a key combination, without holding them.")
             Switch {
@@ -150,6 +151,7 @@ Page {
             }
         }
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Slow Keys")
             description: qsTr("A key must be held for a moment before it's taken.")
             Switch {
@@ -179,6 +181,7 @@ Page {
     Box {
         visible: page.kind === "pointer"
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Mouse Keys")
             description: qsTr("Move the pointer with the numeric keypad.")
             Switch {
@@ -192,6 +195,7 @@ Page {
     Box {
         visible: page.kind === "pointer" && Trackpad.available && Trackpad.canTap
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Use trackpad for dragging")
             description: qsTr("Tap, then touch again and move to drag. Needs Tap to click, in Trackpad.")
             Switch {
