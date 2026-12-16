@@ -61,7 +61,7 @@ Rectangle {
             radius: parent.radius + 2.5
             color: "transparent"
             border.width: 2.5
-            border.color: Look.dark ? "#2a5f8c" : "#86a4eb"
+            border.color: Look.dark ? "#2f6490" : "#90aef5"
         }
         Glyph {
             visible: field.glyph !== ""

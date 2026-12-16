@@ -24,9 +24,19 @@ Rectangle {
     height: Look.control
     radius: Look.controlRadius
     color: Look.field
-    border.width: 0.5
+    border.width: input.activeFocus ? 0 : 0.5
     border.color: Look.dark ? "#22ffffff" : "#22000000"
     onSizeChanged: if (!input.activeFocus) input.text = show(size)
+
+    Rectangle {
+        visible: input.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2.5
+        radius: field.radius + 2.5
+        color: "transparent"
+        border.width: 2.5
+        border.color: Look.dark ? "#2f6490" : "#90aef5"
+    }
 
     MouseArea {
         width: drop.x
