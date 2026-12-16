@@ -40,6 +40,7 @@ Flickable {
             width: Look.yearMonth
             height: 150
             Label {
+                x: 11
                 text: Logic.months[month.index]
                 font.pixelSize: 15
                 font.weight: 500
@@ -61,7 +62,7 @@ Flickable {
                 cellHeight: 17.6
                 lettersHeight: 18
                 size: 10
-                disc: 16
+                disc: 17
                 onPicked: (day) => year.window.listDay(day, small, small.cellRect(day))
                 onOpened: (day) => year.window.goTo(day, "day")
             }

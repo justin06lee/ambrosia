@@ -34,9 +34,9 @@ QtObject {
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
     readonly property real listButtonX: 91.5
-    readonly property int circle: 38
+    readonly property int circle: 36
     readonly property int listCapsule: 74
-    readonly property int circleY: 7
+    readonly property int circleY: 8
     readonly property int listButtonEnd: 4
     readonly property int addGap: 9
     readonly property int switcher: 242
@@ -56,7 +56,7 @@ QtObject {
     readonly property int nav: 25
     readonly property int navToday: 66
     readonly property int navGap: 4
-    readonly property int navEnd: 12
+    readonly property int navEnd: 13
     readonly property int viewTop: 101
 
     // By month: the weekdays' names on a row 34 tall, each ending 10.5
@@ -91,18 +91,18 @@ QtObject {
     readonly property int allDayBar: 16
     readonly property int allDayPitch: 18
     readonly property int allDayRule: 3
-    readonly property real hour: 35.75
+    readonly property real hour: 35.1
     readonly property real dayColumn: 0.585
     readonly property int panelMonthX: 7
-    readonly property int panelMonthY: 69
+    readonly property int panelMonthY: 70
     readonly property int dayNameY: 109
 
-    // By year: months four across, 227 apart from 28 across, 159.5 apart
+    // By year: months four across, 227 apart from 27.5 across, 159.5 apart
     // from 120 down the window: the month's name in red, the weekdays'
-    // letters 36 down, six rows 17.6 apart from 46 down; a month 199 wide.
-    readonly property int yearX: 28
-    readonly property int yearY: 19
-    readonly property int yearMonth: 199
+    // letters 36 down, six rows 17.6 apart from 46 down; a month 199.5 wide.
+    readonly property real yearX: 27.5
+    readonly property int yearY: 22
+    readonly property real yearMonth: 199.5
     readonly property real yearPitchX: 227
     readonly property real yearPitchY: 159.5
 
@@ -121,25 +121,28 @@ QtObject {
     readonly property int sidebarInset: 10
     readonly property int miniHeight: 226
 
-    // Dark & Light: matched to macOS 26.6.2 Calendar.
-    readonly property color ground: dark ? "#242423" : "#ffffff"
-    readonly property color cell: dark ? "#222120" : "#ffffff"
-    readonly property color cellWeekend: dark ? "#2a2827" : "#f9f9f9"
+    // Dark & Light: true-sRGB matched to macOS 26.6.2 Calendar.
+    readonly property color ground: dark ? "#2e2d2c" : "#ffffff"
+    readonly property color cell: dark ? "#262322" : "#ffffff"
+    readonly property color cellWeekend: dark ? "#2d2b29" : "#f9f9f9"
+    readonly property color allDayCell: dark ? "#2e2d2c" : "#ffffff"
+    readonly property color allDayWeekend: dark ? "#302e2d" : "#ffffff"
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
-    readonly property color line: dark ? "#3c3c3c" : "#e5e5e5"
+    readonly property color line: dark ? "#404040" : "#e6e6e6"
+    readonly property color allDayRuleColor: dark ? "#404040" : "#d8d8d8"
     readonly property color headRule: dark ? "#4a4a4a" : "#c7c7cc"
-    readonly property color panel: dark ? "#292726" : "#f5f5f4"
+    readonly property color panel: dark ? "#312b28" : "#f0efee"
     readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
     readonly property color sidebarEdge: dark ? "#383635" : "#d8d7d6"
     readonly property color sidebarChosen: dark ? "#444241" : "#d8d7d6"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color divider: dark ? "#363635" : "#e5e5e5"
 
-    readonly property color capsule: dark ? "#444342" : "#fafafa"
+    readonly property color capsule: dark ? "#4f4d4c" : "#fdfdfd"
     readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
-    readonly property color pill: dark ? "#575655" : "#e5e5e5"
-    readonly property color navFill: dark ? "#3e3c3b" : "#ececec"
+    readonly property color pill: dark ? "#646362" : "#ececec"
+    readonly property color navFill: dark ? "#424140" : "#efefef"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
     readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
@@ -155,8 +158,8 @@ QtObject {
     readonly property color otherMonth: dark ? "#646261" : "#b4b4b4"
     readonly property color second: dark ? "#a2a2a2" : "#808080"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
-    readonly property color red: dark ? "#ff453a" : "#ea4c46"
-    readonly property color monthName: dark ? "#ff453a" : "#ea4c46"
+    readonly property color red: dark ? "#ff4245" : "#ff373c"
+    readonly property color monthName: "#fd3d38"
     readonly property color todayOff: dark ? "#646261" : "#c4c4c4"
     // By year, a day with events is shaded by how many it has, as a
     // Mac shades a busy day (one, two, three or more): ours, unmeasured.
