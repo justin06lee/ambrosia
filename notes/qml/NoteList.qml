@@ -348,7 +348,7 @@ Item {
             y: parent.height - 0.5
             width: parent.width
             height: 0.5
-            color: Look.hairline
+            color: Look.rule
         }
     }
 

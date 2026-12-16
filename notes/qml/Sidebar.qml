@@ -36,6 +36,12 @@ Item {
         bottomLeftRadius: sidebar.window.corner
         color: Look.sidebarFill
     }
+    Rectangle {
+        x: parent.width - 0.5
+        width: 0.5
+        height: parent.height
+        color: Look.hairline
+    }
     // The window moves by the sidebar's top, as by its bar.
     Item {
         width: parent.width

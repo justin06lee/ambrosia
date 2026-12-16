@@ -91,17 +91,17 @@ QtObject {
     readonly property real formatTextX: 36.5
     readonly property real formatCheckX: 22
 
-    readonly property color sidebarFill: dark ? "#292725" : "#eeedeb"
-    readonly property color listFill: dark ? "#212121" : "#ffffff"
-    readonly property color listBar: dark ? "#212121" : "#ffffff"
-    readonly property color noteFill: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color noteBar: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color hairline: dark ? "#343433" : "#d8d7d6"
-    readonly property color divider: dark ? "#353534" : "#e5e5e5"
-    readonly property color rule: dark ? "#40403f" : "#ebebeb"
+    readonly property color sidebarFill: dark ? "#2d2b28" : "#f0efee"
+    readonly property color listFill: dark ? "#242323" : "#ffffff"
+    readonly property color listBar: dark ? "#2e2d2c" : "#ffffff"
+    readonly property color noteFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color noteBar: dark ? "#222121" : "#ffffff"
+    readonly property color hairline: dark ? "#4e4b49" : "#dbd9d8"
+    readonly property color divider: dark ? "#454343" : "#e8e8e8"
+    readonly property color rule: dark ? "#454343" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#3e3c3c" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#666565" : "#18000000"
+    readonly property color capsule: dark ? "#494847" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#797878" : "#ffffff"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#b8b8b8"
@@ -113,7 +113,7 @@ QtObject {
     // Notes' own color: the insertion point, a ticked item, the chosen
     // folder's glyph, and the chosen note while the list has the keys.
     readonly property color tint: dark ? "#ffd60a" : "#e3ac00"
-    readonly property color chosenNote: dark ? "#9a7e31" : "#fce093"
+    readonly property color chosenNote: dark ? "#a68927" : "#ffe495"
     readonly property color chosenNoteQuiet: dark ? "#504f4f" : "#e2e2e2"
     readonly property color chosenNoteInactive: dark ? "#464646" : "#e9e9e9"
     readonly property color selection: dark ? "#66ffd60a" : "#80ffd60a"
@@ -130,7 +130,7 @@ QtObject {
     readonly property color sidebarCount: dark ? "#959190" : "#959595"
     readonly property color sidebarCountInactive: dark ? "#666461" : "#b9b9b9"
     readonly property color sidebarGlyphInactive: dark ? "#9d9b9a" : "#a4a4a4"
-    readonly property color sidebarChosen: dark ? "#454341" : "#d8d7d6"
+    readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
     readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"
