@@ -61,16 +61,16 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#2c2b2a" : "#ffffff"
-    readonly property color ground: dark ? "#222121" : "#ffffff"
-    readonly property color band: dark ? "#2e2d2d" : "#f5f5f5"
-    readonly property color headerRule: dark ? "#494847" : "#e5e5e5"
+    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
+    readonly property color ground: dark ? "#272423" : "#ffffff"
+    readonly property color band: dark ? "#33312f" : "#f5f5f5"
+    readonly property color headerRule: dark ? "#4c4b4a" : "#e5e5e5"
     readonly property color columnRule: dark ? "#4a4a49" : "#e0e0e0"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
+    readonly property color capsule: dark ? "#51504d" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#6d6c6b" : "#ffffff"
     readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
-    readonly property color tabChosen: dark ? "#8b8a89" : "#d9d9d9"
+    readonly property color tabChosen: dark ? "#656461" : "#e8e8e8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
@@ -85,10 +85,10 @@ QtObject {
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     // The chosen row behind other windows; in front it is the accent.
     readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
-    readonly property color boxFill: dark ? "#2d2c2c" : "#ffffff"
+    readonly property color boxFill: dark ? "#32302e" : "#ffffff"
     readonly property color boxRule: dark ? "#a6a6a6" : "#c5c5c5"
     readonly property color statText: dark ? "#e5e5e5" : "#1d1d1d"
-    readonly property color graphTitle: dark ? "#a9a9a9" : "#707070"
+    readonly property color graphTitle: dark ? "#aaa9a9" : "#8b8b8b"
     readonly property color red: dark ? "#ff4245" : "#ff3b30"
     readonly property color blue: dark ? "#3cd3fe" : "#2aa7e8"
     readonly property color green: dark ? "#2fd157" : "#34c759"
