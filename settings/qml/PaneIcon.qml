@@ -11,6 +11,7 @@ Rectangle {
     property string glyph
     property string tint: "gray"
     property real size: Look.icon
+    property color glyphColor: tint === "white" ? "#007aff" : "white"
     readonly property var colors: Look.tints[tint] ?? Look.tints.gray
 
     width: size
@@ -28,6 +29,6 @@ Rectangle {
         anchors.centerIn: parent
         name: icon.glyph
         size: icon.size * 0.72
-        color: "white"
+        color: icon.glyphColor
     }
 }
