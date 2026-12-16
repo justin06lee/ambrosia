@@ -28,13 +28,13 @@ QtObject {
     readonly property color accent: "#f21a32"
     readonly property color accentSoft: dark ? "#33f21a32" : "#1af21a32"
 
-    readonly property color canvas: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
+    readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRim: dark ? "#22ffffff" : "#14000000"
-    readonly property color selectedRow: dark ? "#454341" : "#dcdcdc"
+    readonly property color selectedRow: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color hoverRow: dark ? "#333130" : "#e5e5e5"
     readonly property color cardFill: dark ? "#2a2928" : "#f4f4f5"
-    readonly property color hairline: dark ? "#343332" : "#e5e5e5"
+    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
 
     readonly property color playerFill: dark ? "#ec3b3938" : "#f2fafafa"
     readonly property color playerRim: dark ? "#44ffffff" : "#22000000"
