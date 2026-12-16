@@ -91,7 +91,7 @@ Window {
                         height: Look.infoRow
                         color: index % 2 === 1 ? Look.infoBand : "transparent"
                         Label {
-                            x: 18.5
+                            x: 18
                             width: 232
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
@@ -99,7 +99,7 @@ Window {
                             color: Look.infoText
                         }
                         Label {
-                            x: 259
+                            x: 258
                             width: Math.max(0, parent.width - x - 14)
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideMiddle
@@ -132,7 +132,7 @@ Window {
                 x: 84
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - 16
-                spacing: 6
+                spacing: 4
                 Item {
                     width: 16
                     height: 16

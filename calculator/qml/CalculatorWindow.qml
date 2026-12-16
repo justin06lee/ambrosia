@@ -866,7 +866,7 @@ Window {
             visible: win.deleting
             anchors.fill: parent
             radius: win.radius
-            color: "#33000000"
+            color: "#20000000"
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true }
 
             Rectangle {
@@ -874,29 +874,31 @@ Window {
                 width: 260
                 height: 138
                 radius: 26
-                color: "#3e3a3a"
+                color: "#3a3939"
                 border.width: 1
-                border.color: "#585656"
+                border.color: "#716f6f"
                 Text {
-                    x: 21
-                    y: 19
-                    width: 218
+                    x: 22
+                    y: 20
+                    width: 216
                     wrapMode: Text.WordWrap
                     text: History.deleteWords(win.chosen.length, win.history.length).title
-                    color: "white"
+                    color: "#e4e4e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 700
-                    lineHeight: 17
+                    lineHeight: 16
                     lineHeightMode: Text.FixedHeight
                 }
                 Text {
-                    x: 21
-                    y: 61
+                    x: 22
+                    y: 62
                     text: "This action cannot be undone."
-                    color: "white"
+                    color: "#e4e4e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    lineHeight: 16
+                    lineHeightMode: Text.FixedHeight
                 }
                 Repeater {
                     model: [{ text: "Cancel", x: 16, destructive: false, act: () => win.deleting = false },
@@ -909,7 +911,7 @@ Window {
                         width: 110
                         height: 28
                         radius: 14
-                        color: answerArea.pressed ? "#5e5c5c" : "#504f4f"
+                        color: answerArea.pressed ? "#5e5c5c" : "#4c4b4b"
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.text
                         Text {
