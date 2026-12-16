@@ -28,9 +28,10 @@ Window {
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB measured from live macOS 26 Finder Settings (Dark & Light).
-    readonly property color strip: dark ? "#312e2c" : "#ffffff"
-    readonly property color ground: dark ? "#292623" : "#ffffff"
-    readonly property color hairline: dark ? "#3a3835" : "#e8e8e8"
+    property color strip: dark ? "#312e2c" : "#ffffff"
+    property color ground: dark ? "#292623" : "#ffffff"
+    property color hairline: dark ? "#3a3835" : "#e8e8e8"
+    property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
                                                   : (dark ? "#6d6b69" : "#b0b0b0")
     // One page: no strip of tabs over it (Notes' Settings).
@@ -190,7 +191,7 @@ Window {
                             color: "#ffffff"
                         }
                         MultiEffect {
-                            visible: tab.chosen && !prefs.dark
+                            visible: prefs.tabPill && tab.chosen && !prefs.dark
                             anchors.fill: parent
                             source: tabLightShadowSrc
                             shadowEnabled: true
@@ -201,7 +202,7 @@ Window {
                             paddingRect: Qt.rect(6, 4, 6, 8)
                         }
                         Rectangle {
-                            visible: tab.chosen
+                            visible: prefs.tabPill && tab.chosen
                             anchors.fill: parent
                             radius: 10
                             color: prefs.dark ? "#524f4c" : "#fdfdfd"

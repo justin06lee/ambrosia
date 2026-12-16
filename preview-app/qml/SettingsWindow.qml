@@ -18,6 +18,10 @@ PreferencesWindow {
     dark: App.dark
     forceActive: App.active
     wide: 500
+    tabPill: false
+    strip: dark ? "#2d2c2b" : "#ffffff"
+    ground: dark ? "#242322" : "#ffffff"
+    hairline: dark ? "#383735" : "#e8e8e8"
     title: tabs[current].title
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -58,7 +62,7 @@ PreferencesWindow {
                     anchors.margins: 3
                     radius: height / 2
                     color: Prefs.ground !== "" ? Prefs.ground : Look.ground
-                    border.width: 0.5
+                    border.width: 1
                     border.color: settings.dark ? "#444444" : "#e3e3e3"
                 }
                 MouseArea {
@@ -97,10 +101,11 @@ PreferencesWindow {
         id: images
         Item {
             implicitHeight: 74
-            Name { text: "When opening files:"; mid: 28.5 }
+            Name { text: "When opening files:"; mid: 28 }
             PrefRadio {
                 x: 161.5
-                y: 20.5
+                y: 20
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Open groups of files in the same window"
                 chosen: !Prefs.separate
@@ -108,7 +113,8 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 38.5
+                y: 38
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Open each file in its own window"
                 chosen: Prefs.separate
@@ -124,6 +130,7 @@ PreferencesWindow {
             PrefRadio {
                 x: 161.5
                 y: 20
+                dark: settings.dark
                 front: settings.looksActive
                 text: "1 point equals 1 screen pixel"
                 chosen: !Prefs.printout
@@ -132,6 +139,7 @@ PreferencesWindow {
             PrefRadio {
                 x: 161.5
                 y: 38
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Size on screen equals size on printout"
                 chosen: Prefs.printout
@@ -141,6 +149,7 @@ PreferencesWindow {
             PrefCheck {
                 x: 161.5
                 y: 77
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Start on the last viewed page"
                 checked: Prefs.lastPage
