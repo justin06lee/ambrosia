@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Shapes
 import Ambrosia
 import TextEditor
 
@@ -26,27 +27,23 @@ Window {
     property bool forceActive: false
     // Sampled directly from live macOS 26 TextEdit Document Properties panel (Dark & Light).
     readonly property color ground: dark ? "#21201f" : "#ffffff"
-    readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
+    readonly property color ink: dark ? "#dddddd" : "#272727"
     readonly property color faint: dark ? "#979797" : "#858585"
     readonly property color field: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#2b2a2a" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color focusRing: dark ? "#2a5f8c" : "#90aef5"
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
+    readonly property int titleBar: 24
     title: "Document Properties"
-    flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
+    flags: Qt.Tool | Qt.FramelessWindowHint
     width: 333
-    height: 324
+    height: 324 + titleBar
     minimumWidth: 333
     maximumWidth: 333
-    minimumHeight: 324
-    maximumHeight: 324
-    color: ground
-
-    Rectangle {
-        anchors.fill: parent
-        color: panel.ground
-    }
+    minimumHeight: 324 + titleBar
+    maximumHeight: 324 + titleBar
+    color: "transparent"
 
     // Leaving takes what is still being typed.
     function settle() {
@@ -66,7 +63,7 @@ Window {
 
     component Name: Text {
         x: 6
-        width: 74.5
+        width: 72.5
         height: 14
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -78,20 +75,31 @@ Window {
     // A field's ground, with the ring of the one being typed in.
     component Well: Rectangle {
         property bool lit: false
-        x: 86.5
-        width: 233.5
-        height: 22
+        x: 85.5
+        width: 235.5
+        height: 24
         radius: 6
         color: panel.field
         border.width: 1
-        border.color: lit ? "transparent" : panel.fieldRim
+        border.color: lit ? (panel.dark ? "#2f6491" : "#86a4eb") : panel.fieldRim
+        // AppKit's ring: 2 pt outside the field, its rim tinted, and a
+        // half-point line just inside.
         Rectangle {
             anchors.fill: parent
-            anchors.margins: -3
-            radius: parent.radius + 3
+            anchors.margins: -2
+            radius: parent.radius + 2
             color: "transparent"
-            border.width: 3
+            border.width: 2
             border.color: panel.focusRing
+            visible: parent.lit
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: parent.radius - 1
+            color: "transparent"
+            border.width: 0.5
+            border.color: panel.dark ? "#255b88" : "#90aef5"
             visible: parent.lit
         }
     }
@@ -133,23 +141,46 @@ Window {
         }
     }
 
-    Name { y: 14; text: "Author:" }
-    Line { y: 10; key: "author"; first: true }
-    Name { y: 44; text: "Organization:" }
-    Line { y: 40; key: "company" }
-    Name { y: 74; text: "Copyright:" }
-    Line { y: 70; key: "copyright" }
-    Name { y: 104; text: "Title:" }
-    Line { y: 100; key: "title" }
-    Name { y: 134; text: "Subject:" }
-    Line { y: 130; key: "subject" }
+    Rectangle {
+        anchors.fill: parent
+        radius: 14
+        color: panel.ground
+        border.width: 1
+        border.color: panel.dark ? "#43403e" : "#18000000"
+        clip: true
+
+        PanelBar {
+            panel: panel
+            title: "Document Properties"
+            dark: panel.dark
+            zoomable: true
+            forceActive: panel.forceActive
+            band: panel.dark ? "#282726" : "#ffffff"
+            line: panel.dark ? "#31302f" : "#e5e5e5"
+        }
+
+        Item {
+            y: panel.titleBar
+            width: parent.width
+            height: parent.height - panel.titleBar
+
+            Name { y: 14; text: "Author:" }
+    Line { y: 9; key: "author"; first: true }
+    Name { y: 44.5; text: "Organization:" }
+    Line { y: 39; key: "company" }
+    Name { y: 74.5; text: "Copyright:" }
+    Line { y: 69; key: "copyright" }
+    Name { y: 104.5; text: "Title:" }
+    Line { y: 99; key: "title" }
+    Name { y: 134.5; text: "Subject:" }
+    Line { y: 129; key: "subject" }
 
     // Keywords: each a token, and what is being typed after the last.
-    Name { y: 164; text: "Keywords:" }
+    Name { y: 164.5; text: "Keywords:" }
     Well {
         id: keywords
         readonly property var words: panel.doc.info.keywords ?? []
-        y: 160
+        y: 159
         lit: typing.activeFocus
         clip: false
         Item {
@@ -217,10 +248,10 @@ Window {
         }
     }
 
-    Name { y: 191; text: "Comment:" }
+    Name { y: 191.5; text: "Comment:" }
     Well {
-        y: 190
-        height: 78
+        y: 189
+        height: 80
         lit: comment.activeFocus
         Flickable {
             id: scroller
@@ -271,8 +302,8 @@ Window {
     }
 
     Text {
-        x: 84.5
-        y: 276
+        x: 86.5
+        y: 276.5
         width: 237.5
         height: 28
         visible: !panel.doc.rich
@@ -280,7 +311,10 @@ Window {
         text: "Document properties are not saved in plain text documents."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.wordSpacing: 0.3
         color: panel.ink
         renderType: Text.NativeRendering
+    }
+        }
     }
 }

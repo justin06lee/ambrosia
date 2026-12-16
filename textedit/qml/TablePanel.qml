@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Shapes
 import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
@@ -12,10 +13,11 @@ import TextEditor
 // bottom); Cell Border, its width in px and its color; Cell Background,
 // None or Color Fill and its color. Small controls, their titles at 11.
 // It is about the table the selection is in (`editor.table`), and nothing
-// in it can be used outside one. A Mac's Nest Table isn't here: we have
-// no table inside a table. The window is the session's frame around this
-// (a Mac's panel has smaller lights and a lower bar); one to a document's
-// window, where a Mac has one for all. Light's colors are ours.
+// in it can be used outside one. Nest Table is drawn as a Mac draws it
+// but never on: our documents keep no table inside a table. The panel
+// draws its own 24 pt bar and lights; one to a document's window, where a
+// Mac has one for all. Every size and color is from AppKit's own panel in
+// macOS 26, Dark and Light, laid over ours pixel by pixel.
 Window {
     id: panel
 
@@ -28,31 +30,55 @@ Window {
     readonly property bool on: table.rows !== undefined
     // Sampled directly from live macOS 26 TextEdit Table panel (Dark & Light).
     readonly property color ground: dark ? "#1f1f1e" : "#ffffff"
-    readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
-    readonly property color faint: dark ? "#686766" : "#a8a8a8"
-    readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color ink: dark ? "#dddddd" : "#272727"
+    readonly property color faint: dark ? "#5c5c5c" : "#b6b6b6"
+    readonly property color digitsOff: dark ? "#515151" : "#bfbfbf"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#2a2a29" : "#ebebeb"
     readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color face: dark ? "#383736" : "#eaeaea"
-    readonly property color faceOff: dark ? "#2c2b2a" : "#f4f4f4"
+    readonly property color faceOff: dark ? "#272727" : "#f5f5f5"
+    // The joined buttons' face, chosen part, parting and marks while off.
+    readonly property color groupOff: dark ? "#30302f" : "#ececec"
+    readonly property color chosenOff: dark ? "#3d3d3c" : "#dddddd"
+    readonly property color partOff: dark ? "#646463" : "#b5b5b5"
+    readonly property color markOff: dark ? "#6d6d6c" : "#a4a4a4"
+    // A stepper's chevrons and the line between its halves while off.
+    readonly property color arrowOff: dark ? "#9e9e9e" : "#7b7b7b"
+    readonly property color stepLine: dark ? "#474747" : "#d5d5d5"
     readonly property color pressed: dark ? "#464544" : "#dcdcdc"
     readonly property color chosen: dark ? "#555453" : "#ffffff"
     readonly property color rule: dark ? "#3a3a39" : "#e5e5e5"
 
+    // The joined buttons' marks, each in its 17 by 24 part: five lines a
+    // point thick two apart, or a bar and arrows with heads 6 by 3.
+    function bars(list) {
+        return list.map(b => `M ${b[0]} ${b[1]} h ${b[2]} v 1 h ${-b[2]} Z`).join(" ");
+    }
+    function head(x, y, down) {
+        return down ? `M ${x - 3} ${y - 3} L ${x + 3} ${y - 3} L ${x} ${y} Z` : `M ${x - 3} ${y + 3} L ${x + 3} ${y + 3} L ${x} ${y} Z`;
+    }
+    readonly property var marks: ({
+        alignLeft: bars([[3.5, 7.5, 10], [3.5, 9.5, 8], [3.5, 11.5, 9], [3.5, 13.5, 6], [3.5, 15.5, 10]]),
+        alignCenter: bars([[3.5, 7.5, 10], [5.5, 9.5, 6], [4.5, 11.5, 8], [5.5, 13.5, 6], [3.5, 15.5, 10]]),
+        alignJustify: bars([[3.5, 7.5, 10], [3.5, 9.5, 10], [3.5, 11.5, 10], [3.5, 13.5, 10], [3.5, 15.5, 10]]),
+        alignRight: bars([[3.5, 7.5, 10], [5.5, 9.5, 8], [4.5, 11.5, 9], [7.5, 13.5, 6], [3.5, 15.5, 10]]),
+        uprightTop: bars([[3.5, 7.5, 11]]) + " " + head(9, 8.5, false) + ` M 8.5 11.5 h 1 v 5 h -1 Z`,
+        uprightBaseline: bars([[3.5, 6.5, 11], [3.5, 8.5, 11]]) + " " + head(9, 9.5, false) + ` M 8.5 12.5 h 1 v 4 h -1 Z`,
+        uprightMiddle: bars([[3.5, 11.5, 11]]) + " " + head(9, 11.5, true) + " " + head(9, 12.5, false) + ` M 8.5 6.5 h 1 v 2 h -1 Z M 8.5 15.5 h 1 v 2 h -1 Z`,
+        uprightBottom: bars([[2.5, 15.5, 11]]) + " " + head(8, 15.5, true) + ` M 7.5 7.5 h 1 v 5 h -1 Z`
+    })
+
+    readonly property int titleBar: 24
     title: "Table"
-    flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
+    flags: Qt.Tool | Qt.FramelessWindowHint
     width: 230
-    height: 322
+    height: 322 + titleBar
     minimumWidth: 230
     maximumWidth: 230
-    minimumHeight: 322
-    maximumHeight: 322
-    color: ground
-
-    Rectangle {
-        anchors.fill: parent
-        color: panel.ground
-    }
+    minimumHeight: 322 + titleBar
+    maximumHeight: 322 + titleBar
+    color: "transparent"
 
     // What a change here did to the selection is the document's to show.
     function go(to) {
@@ -71,6 +97,8 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 700
+        font.letterSpacing: 0.25
+        topPadding: 0.5
         color: panel.ink
         renderType: Text.NativeRendering
     }
@@ -85,13 +113,12 @@ Window {
         id: number
         property real value: 0
         signal entered(real value)
-        width: 55
-        height: 22
+        width: 57
+        height: 24
         radius: 6
         color: panel.field
         border.width: 1
         border.color: digits.activeFocus ? "transparent" : panel.fieldRim
-        opacity: panel.on ? 1 : 0.5
         Rectangle {
             visible: digits.activeFocus
             anchors.fill: parent
@@ -112,7 +139,7 @@ Window {
             text: String(number.value)
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: panel.ink
+            color: panel.on ? panel.ink : panel.digitsOff
             selectionColor: Theme.accent.bg
             selectedTextColor: Theme.accent.fg
             selectByMouse: true
@@ -136,12 +163,20 @@ Window {
         height: 24
         radius: 6
         color: panel.on ? panel.face : panel.faceOff
-        Glyph {
-            anchors.centerIn: parent
-            name: "chevronUpDown"
-            size: 15
-            weight: 1.9
-            color: panel.on ? panel.ink : panel.faint
+        // AppKit's: a chevron to each half, 10.5 across, and a line
+        // between them 14 long.
+        Rectangle { x: 3; y: 11.5; width: 14; height: 1; color: panel.stepLine }
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: 1.6
+                strokeColor: panel.on ? panel.ink : panel.arrowOff
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.MiterJoin
+                PathSvg { path: "M 5.3 8.9 L 10.25 3.85 L 15.2 8.9 M 5.3 15.1 L 10.25 20.15 L 15.2 15.1" }
+            }
         }
         MouseArea {
             anchors.fill: parent
@@ -183,7 +218,7 @@ Window {
         width: 68
         height: 24
         radius: 6
-        color: panel.on ? panel.face : panel.faceOff
+        color: panel.on ? panel.face : panel.groupOff
         Repeater {
             model: four.keys
             Item {
@@ -195,25 +230,25 @@ Window {
                 height: 24
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 1
-                    radius: 5
-                    visible: panel.on && (four.current === part.modelData || press.pressed)
-                    color: panel.chosen
-                    border.width: panel.dark ? 0 : 0.5
-                    border.color: "#18000000"
+                    radius: 6
+                    visible: four.current === part.modelData || press.pressed
+                    color: panel.on ? panel.chosen : panel.chosenOff
                 }
                 Rectangle {
                     visible: part.index > 0 && four.current !== part.modelData && four.current !== four.keys[part.index - 1]
-                    y: 6
+                    y: 5
                     width: 1
-                    height: 12
-                    color: panel.rule
+                    height: 14
+                    color: panel.on ? panel.rule : panel.partOff
                 }
-                Glyph {
-                    anchors.centerIn: parent
-                    name: four.glyphs[part.index]
-                    size: 13
-                    color: panel.on ? panel.ink : panel.faint
+                Shape {
+                    anchors.fill: parent
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: -1
+                        fillColor: panel.on ? panel.ink : panel.markOff
+                        PathSvg { path: panel.marks[four.glyphs[part.index]] }
+                    }
                 }
                 MouseArea {
                     id: press
@@ -234,15 +269,17 @@ Window {
         width: 80
         height: 26
         radius: 13
-        color: panel.dark ? "#303030" : "#e0e0e0"
-        opacity: able ? 1 : 0.5
+        color: able ? (panel.dark ? "#353535" : "#e5e5e5") : (panel.dark ? "#2a2a2a" : "#f2f2f2")
+        // The color at half strength while off, its rim a little lighter
+        // in Dark and a little darker in Light.
         Rectangle {
             anchors.fill: parent
             anchors.margins: 3
             radius: height / 2
+            opacity: well.able ? 1 : 0.5
             color: well.shown
             border.width: 1
-            border.color: panel.dark ? "#40ffffff" : "#30000000"
+            border.color: panel.dark ? Qt.tint(well.shown, "#73ffffff") : Qt.tint(well.shown, "#26000000")
         }
         MouseArea {
             anchors.fill: parent
@@ -251,33 +288,53 @@ Window {
         }
     }
 
-    Title { x: 20; y: 20; text: "Rows" }
+    Rectangle {
+        anchors.fill: parent
+        radius: 14
+        color: panel.ground
+        border.width: 1
+        border.color: panel.dark ? "#43403e" : "#18000000"
+        clip: true
+
+        PanelBar {
+            panel: panel
+            title: "Table"
+            dark: panel.dark
+        }
+
+        Item {
+            y: panel.titleBar
+            width: parent.width
+            height: parent.height - panel.titleBar
+
+            Title { x: 20; y: 20; text: "Rows" }
     Count {
-        x: 20
-        y: 36
+        x: 19
+        y: 35
         value: panel.table.rows ?? 0
         onEntered: (value) => panel.go(panel.editor.setTableSize(value, panel.table.columns))
     }
     Stepper { x: 83; y: 35; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows + by, panel.table.columns)) }
     Title { x: 20; y: 66; text: "Columns" }
     Count {
-        x: 20
-        y: 82
+        x: 19
+        y: 81
         value: panel.table.columns ?? 0
         onEntered: (value) => panel.go(panel.editor.setTableSize(panel.table.rows, value))
     }
     Stepper { x: 83; y: 81; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows, panel.table.columns + by)) }
-    Push { x: 124; y: 36; text: "Merge Cells"; able: panel.on && panel.table.merge; onClicked: panel.go(panel.editor.mergeCells()) }
-    Push { x: 124; y: 62; text: "Split Cells"; able: panel.on && panel.table.split; onClicked: panel.go(panel.editor.splitCells()) }
+    Push { x: 124; y: 34; text: "Merge Cells"; able: panel.on && panel.table.merge; onClicked: panel.go(panel.editor.mergeCells()) }
+    Push { x: 124; y: 60; text: "Split Cells"; able: panel.on && panel.table.split; onClicked: panel.go(panel.editor.splitCells()) }
+    Push { x: 124; y: 88; text: "Nest Table"; able: false }
 
-    Rule { y: 116 }
+    Rule { y: 115.5 }
     Title { x: 20; y: 125; text: "Alignment" }
     Four {
         x: 20
         y: 147
         keys: ["left", "center", "justify", "right"]
         glyphs: ["alignLeft", "alignCenter", "alignJustify", "alignRight"]
-        current: panel.table.across ?? ""
+        current: panel.table.across ?? "left"
         onPicked: (key) => panel.editor.setCellAlignment(key)
     }
     Four {
@@ -285,15 +342,15 @@ Window {
         y: 147
         keys: ["top", "baseline", "middle", "bottom"]
         glyphs: ["uprightTop", "uprightBaseline", "uprightMiddle", "uprightBottom"]
-        current: panel.table.upright ?? ""
+        current: panel.table.upright ?? "middle"
         onPicked: (key) => panel.editor.setCellUpright(key)
     }
 
-    Rule { y: 181 }
+    Rule { y: 180.5 }
     Title { x: 20; y: 190; text: "Cell Border" }
     Count {
-        x: 20
-        y: 212
+        x: 19
+        y: 211
         value: Math.round(panel.table.border ?? 0)
         onEntered: (value) => panel.editor.setCellBorder(Math.min(100, value))
     }
@@ -315,7 +372,7 @@ Window {
         onPicked: (color) => panel.editor.setCellBorderColor(String(color).slice(0, 7))
     }
 
-    Rule { y: 244 }
+    Rule { y: 243.5 }
     Title { x: 20; y: 253; text: "Cell Background" }
     // None or Color Fill: a pop-up button, its menu the system's.
     Rectangle {
@@ -336,14 +393,17 @@ Window {
             color: panel.on ? panel.ink : panel.faint
             renderType: Text.NativeRendering
         }
-        Glyph {
-            anchors.right: parent.right
-            anchors.rightMargin: 5
-            anchors.verticalCenter: parent.verticalCenter
-            name: "chevronUpDown"
-            size: 13
-            weight: 1.9
-            color: panel.on ? panel.ink : panel.faint
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: 1.2
+                strokeColor: panel.on ? panel.ink : panel.faint
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.MiterJoin
+                PathSvg { path: "M 88.1 8.9 L 90.75 6.3 L 93.4 8.9 M 88.1 11.1 L 90.75 13.7 L 93.4 11.1" }
+            }
         }
         MouseArea {
             id: fillTap
@@ -368,6 +428,8 @@ Window {
         onPicked: (color) => {
             kept = color;
             panel.editor.setCellFill(String(color).slice(0, 7));
+        }
+    }
         }
     }
 }

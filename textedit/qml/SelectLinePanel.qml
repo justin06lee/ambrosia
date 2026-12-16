@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Shapes
 import Ambrosia
 import TextEditor
 
@@ -21,15 +22,16 @@ Window {
 
     readonly property bool dark: Theme.dark
 
+    readonly property int titleBar: 32
     title: "Select Line"
-    flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
+    flags: Qt.Tool | Qt.FramelessWindowHint
     width: 253
-    height: 62
+    height: 62 + titleBar
     minimumWidth: 253
     maximumWidth: 253
-    minimumHeight: 62
-    maximumHeight: 62
-    color: dark ? "#21201f" : "#ffffff"
+    minimumHeight: 62 + titleBar
+    maximumHeight: 62 + titleBar
+    color: "transparent"
 
     function select() {
         if (panel.doc.selectLine(input.text))
@@ -53,51 +55,83 @@ Window {
 
     Rectangle {
         anchors.fill: parent
+        radius: 14
         color: panel.dark ? "#21201f" : "#ffffff"
-    }
-
-    Rectangle {
-        x: 20
-        y: 20
-        width: 140.5
-        height: 24
-        radius: 6
-        color: panel.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: input.activeFocus ? "transparent" : (panel.dark ? "#2b2a2a" : "#ebebeb")
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: -3
-            radius: parent.radius + 3
-            color: "transparent"
-            border.width: 3
-            border.color: panel.dark ? "#2f6490" : "#90aef5"
-            visible: input.activeFocus
+        border.color: panel.dark ? "#43403e" : "#18000000"
+        clip: true
+
+        PanelBar {
+            panel: panel
+            title: "Select Line"
+            dark: panel.dark
+            standard: true
         }
-        TextInput {
-            id: input
-            anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 6
-            verticalAlignment: TextInput.AlignVCenter
-            clip: true
-            focus: true
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: panel.dark ? "#e0e0e0" : "#2b2b2b"
-            selectionColor: Theme.accent.bg
-            selectedTextColor: Theme.accent.fg
-            selectByMouse: true
-            Accessible.name: "Line"
-            onAccepted: panel.select()
+
+        Item {
+            y: panel.titleBar
+            width: parent.width
+            height: parent.height - panel.titleBar
+
+            // AppKit's field in macOS 26 draws a point outside its frame:
+            // 142.5 by 26, corners 8, its rim a tenth of white in Dark and
+            // of black in Light.
+            Rectangle {
+                x: 19
+                y: 19
+                width: 142.5
+                height: 26
+                radius: 8
+                color: panel.dark ? "#171717" : "#ffffff"
+                border.width: 1
+                border.color: panel.dark ? "#353534" : "#d9d9d9"
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -2
+                    radius: parent.radius + 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: panel.dark ? "#2a5f8c" : "#90aef5"
+                    visible: input.activeFocus && panel.active
+                }
+                Text {
+                    anchors.fill: input
+                    verticalAlignment: Text.AlignVCenter
+                    visible: input.text === ""
+                    text: "Line number"
+                    font: input.font
+                    color: panel.dark ? "#989898" : "#7e7e7e"
+                    renderType: Text.NativeRendering
+                }
+                TextInput {
+                    id: input
+                    anchors.fill: parent
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    focus: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: panel.dark ? "#e0e0e0" : "#2b2b2b"
+                    selectionColor: Theme.accent.bg
+                    selectedTextColor: Theme.accent.fg
+                    selectByMouse: true
+                    Accessible.name: "Line"
+                    onAccepted: panel.select()
+                }
+            }
+            PushButton {
+                x: 170.5
+                y: 18
+                width: 62.5
+                // A twelfth of white over the panel in Dark, of black in Light.
+                face: panel.dark ? "#323130" : "#ebebeb"
+                // (Blue only while the panel is the key window, as AppKit's.)
+                primary: panel.active
+                text: "Select"
+                onClicked: panel.select()
+            }
         }
-    }
-    PushButton {
-        x: 170.5
-        y: 20
-        width: 62.5
-        primary: true
-        text: "Select"
-        onClicked: panel.select()
     }
 }
