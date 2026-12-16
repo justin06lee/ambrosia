@@ -69,7 +69,7 @@ QtObject {
     readonly property real thirdBase: 78.5
     readonly property real boxY: 34.5
     readonly property int boxWidth: 120
-    readonly property int boxHeight: 40
+    readonly property int boxHeight: 39
     readonly property real ruleY: 111.5
     readonly property int barY: 139
     readonly property int barHeight: 24
@@ -107,13 +107,13 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#2d2c2b" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302928" : "#f0efee"
+    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#312c28" : "#f0efef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color ground: dark ? "#252222" : "#ffffff"
-    readonly property color hairline: dark ? "#4e4a4b" : "#d8d9db"
-    readonly property color toolbarHairline: dark ? "#383636" : "#e8e8e8"
-    readonly property color rule: dark ? "#454242" : "#e8e8e8"
+    readonly property color ground: dark ? "#272423" : "#ffffff"
+    readonly property color hairline: dark ? "#4e4a46" : "#dbdada"
+    readonly property color toolbarHairline: dark ? "#393837" : "#e8e8e8"
+    readonly property color rule: dark ? "#464443" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color capsule: dark ? "#4f4d4c" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#6e6d6b" : "#ffffff"
@@ -134,20 +134,24 @@ QtObject {
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color note: dark ? "#a5a4a4" : "#707070"
     readonly property color faint: dark ? "#717171" : "#7e7e7e"
-    readonly property color boxRim: dark ? "#8e8d8b" : "#9c9c9c"
-    readonly property color tableFill: dark ? "#302d2d" : "#ffffff"
+    readonly property color boxRim: dark ? "#a6a5a4" : "#8b8b8b"
+    readonly property color tableFill: dark ? "#32302e" : "#ffffff"
     readonly property color tableRim: dark ? "#808080" : "#d1d1d1"
-    // The bar: a part is drawn in its color at half strength inside a line
-    // of the color itself; room not in use is the table's fill.
+    // The bar: true sRGB borders and fills measured from live macOS 26 Disk Utility (Dark & Light).
     readonly property var partColors: dark
         ? ({ blue: "#19adf8", red: "#ff3a30", orange: "#ff9500", yellow: "#fbd300", green: "#2fd157", purple: "#c163f0", pink: "#f85396", teal: "#39cbd1", other: "#b2b2b2" })
-        : ({ blue: "#33a2f1", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#848484" })
+        : ({ blue: "#17a1e9", red: "#e8382d", orange: "#ee8414", yellow: "#e6b800", green: "#2faa4a", purple: "#9a4ad0", pink: "#e23a78", teal: "#2aa3ab", other: "#686868" })
+    readonly property var partFills: dark
+        ? ({ blue: "#276d97", other: "#797878" })
+        : ({ blue: "#19adf8", other: "#8f8f8f" })
     function partLine(name) {
         return name === "free" ? tableRim : partColors[name] ?? partColors.other;
     }
     function partFill(name) {
         if (name === "free")
             return tableFill;
+        if (partFills[name])
+            return partFills[name];
         const line = Qt.color(partColors[name] ?? partColors.other);
         if (!dark)
             return line;
