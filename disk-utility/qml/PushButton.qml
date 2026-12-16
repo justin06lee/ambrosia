@@ -17,7 +17,7 @@ Rectangle {
     radius: 6
     color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
                    : alert ? (tap.pressed ? (Theme.dark ? "#5d5c5c" : "#cecece") : (Theme.dark ? "#52514f" : "#dfdfdf"))
-                           : (tap.pressed ? (Theme.dark ? "#494542" : "#dcdcdc") : (Theme.dark ? "#3e3a38" : "#efefef"))
+                           : (tap.pressed ? (Theme.dark ? "#4c4744" : "#dcdcdc") : (Theme.dark ? "#413c39" : "#efefef"))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text
