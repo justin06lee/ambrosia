@@ -22,7 +22,7 @@ Item {
     readonly property Region blurArea: Region {
         regions: {
             nc.revision;
-            const list = [focus.blurArea];
+            const list = [];
             if (clearAll.visible) list.push(clearAll.blurArea);
             // Only cards in view: a scrolled-off card's glass isn't drawn.
             const top = flick.mapToItem(null, 0, 0).y, bottom = top + flick.height;
@@ -82,64 +82,39 @@ Item {
         }
         Behavior on opacity { NumberAnimation { duration: nc.open ? Theme.fade.base : Theme.fade.fast } }
 
-        // Focus, and Clear All.
+        // macOS 26 Notification Center header: sleek "Notification Center" title + circular × clear button
+        // (only shown when notifications exist; no Do Not Disturb capsule cluttering the top).
         Item {
             id: topRow
+            visible: NotificationStore.history.length > 0
             width: parent.width
-            height: 32
+            height: visible ? 28 : 0
 
-            Capsule {
-                id: focus
-                height: parent.height
-                width: focusRow.implicitWidth + Theme.space.s2 + Theme.space.s4
-                onClicked: Settings.doNotDisturb = !Settings.doNotDisturb
-
-                Row {
-                    id: focusRow
-                    x: Theme.space.s1
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theme.space.s2
-
-                    Rectangle {
-                        width: 24
-                        height: 24
-                        radius: 12
-                        color: Settings.doNotDisturb ? Theme.color.palette.indigo : Theme.color.fill.primary
-                        Icon {
-                            anchors.centerIn: parent
-                            name: "moon"
-                            size: 14
-                            color: Settings.doNotDisturb ? "white" : Theme.color.label.primary
-                        }
-                    }
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Do Not Disturb"
-                        style: Theme.text.headline
-                    }
-                    Label {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Settings.doNotDisturb ? "On" : "Off"
-                        style: Theme.text.callout
-                        color: Theme.color.label.secondary
-                    }
-                }
+            Label {
+                x: 4
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Notification Center"
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.96)
             }
 
             Capsule {
                 id: clearAll
                 visible: NotificationStore.history.length > 0
                 anchors.right: parent.right
-                height: parent.height
-                width: clearLabel.implicitWidth + 2 * Theme.space.s4
+                anchors.verticalCenter: parent.verticalCenter
+                width: 24
+                height: 24
                 onClicked: NotificationStore.clearAll()
 
                 Label {
-                    id: clearLabel
                     anchors.centerIn: parent
-                    text: "Clear All"
-                    style: Theme.text.callout
-                    color: Theme.color.label.primary
+                    anchors.verticalCenterOffset: -0.5
+                    text: "×"
+                    font.pixelSize: 14
+                    font.weight: Font.Medium
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.84) : Qt.rgba(0, 0, 0, 0.62)
                 }
             }
         }
@@ -150,7 +125,7 @@ Item {
             // corner, and to the sides and below for the cards' shadows: cut
             // any closer, their edge shows as a straight line.
             readonly property int bleed: Theme.space.s12
-            y: topRow.height + Theme.space.s2 - 8
+            y: topRow.visible ? topRow.height + 6 - 8 : -8
             x: -bleed
             width: parent.width + bleed + Theme.space.s2
             height: Math.min(column.height + 8 + bleed, Math.max(0, nc.maxHeight - y))
@@ -201,8 +176,8 @@ Item {
             anchors.fill: parent
             material: "clear"
             tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.50 : 0.86)
-            edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.42 : 0.16)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -307,8 +282,8 @@ Item {
             anchors.fill: parent
             material: "clear"
             tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.50 : 0.86)
-            edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.42 : 0.16)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
             radius: height / 2
             shadow: Theme.color.shadow.popover
             ring: true
@@ -408,26 +383,27 @@ Item {
             id: stack
             width: parent.width
             // (The count, so it's read again once the card is there.)
-            height: (cards.count, cards.itemAt(0)?.height ?? 64) + group.peeks * Theme.space.s2
+            height: (cards.count, cards.itemAt(0)?.height ?? 64) + group.peeks * 7
             visible: !group.isSpread
 
             Repeater {
                 id: peekCards
                 model: group.peeks
                 // Only what the card above doesn't cover shows: glass is
-                // see-through. That is the strip below it and, beside its
-                // round corners, a little more: the card above is cut out of
-                // this one.
+                // see-through. Match NotificationCard's exact 22 pt corner
+                // radius so stacked peeks blend seamlessly with zero notches.
                 Item {
                     id: peek
                     required property int index
                     readonly property real cardHeight: (cards.count, cards.itemAt(0)?.height ?? 64)
-                    readonly property real corner: Theme.radius.panel
+                    readonly property real corner: 22
+                    readonly property real insetX: 8
+                    readonly property real stepY: 7
                     z: -index - 1
-                    x: (index + 1) * Theme.space.s3
-                    y: cardHeight - corner + index * Theme.space.s2
+                    x: (index + 1) * insetX
+                    y: cardHeight - corner + index * stepY
                     width: stack.width - 2 * x
-                    height: Theme.space.s2 + corner
+                    height: stepY + corner
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         maskEnabled: true
@@ -440,7 +416,7 @@ Item {
                         width: parent.width
                         height: peek.cardHeight
                         blank: true
-                        opacity: 1 - 0.2 * (peek.index + 1)
+                        opacity: 1 - 0.28 * (peek.index + 1)
                     }
 
                     Item {
@@ -450,9 +426,9 @@ Item {
                         layer.enabled: true
 
                         Rectangle {
-                            x: -Theme.space.s3
+                            x: -peek.insetX
                             y: peek.corner - peek.cardHeight
-                            width: peek.width + 2 * Theme.space.s3
+                            width: peek.width + 2 * peek.insetX
                             height: peek.cardHeight
                             radius: peek.corner
                         }
