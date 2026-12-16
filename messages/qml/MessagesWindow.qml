@@ -124,8 +124,18 @@ Window {
                     x: 10; y: sideHeader.height
                     width: parent.width - 20; height: 30; radius: 15
                     color: Look.dark ? "#1f1e1d" : "#e3e2e1"
-                    border.width: searchInput.activeFocus ? 1.5 : 0.5
-                    border.color: searchInput.activeFocus ? Look.imessageBlue : Look.hairline
+                    border.width: 1
+                    border.color: searchInput.activeFocus ? "transparent" : Look.hairline
+
+                    Rectangle {
+                        visible: searchInput.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: parent.radius + 3
+                        color: "transparent"
+                        border.width: 3
+                        border.color: Look.focusRing
+                    }
 
                     Row {
                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
@@ -484,13 +494,23 @@ Window {
 
             // Signature macOS 26 floating bottom Liquid Glass pill compose bar
             Rectangle {
+                visible: composeInput.activeFocus
+                anchors.fill: composeBar
+                anchors.margins: -3
+                radius: composeBar.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Look.focusRing
+                z: 11
+            }
+            Rectangle {
                 id: composeBar
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 16 }
                 height: 38
                 radius: 19
                 color: Look.glassPillFill
-                border.width: composeInput.activeFocus ? 1.5 : 0.5
-                border.color: composeInput.activeFocus ? Look.imessageBlue : Look.pillRim
+                border.width: 0.5
+                border.color: composeInput.activeFocus ? "transparent" : Look.pillRim
                 clip: true
                 z: 10
 
