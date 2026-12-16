@@ -35,7 +35,7 @@ Item {
         ToolButton {
             window: toolbar.window
             glyph: "sidebar"
-            glyphSize: 19
+            glyphSize: 20.5
             onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
         }
     }
@@ -56,7 +56,7 @@ Item {
     Label {
         id: title
         x: toolbar.titleX
-        y: 11
+        y: 12
         width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
@@ -68,7 +68,7 @@ Item {
     Label {
         visible: title.visible
         x: title.x
-        y: 27
+        y: 28
         width: title.width
         elide: Text.ElideRight
         text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
@@ -79,11 +79,25 @@ Item {
     Row {
         id: tools
         // What stands before the search field, gaps and all.
-        readonly property real fixed: Look.sizeWidth + views.width + 2 * Look.gap + (styles.visible ? styles.width + Look.gap : 0)
+        readonly property real fixed: Look.sizeWidth + views.width + 2 * Look.gap + (filterButton.visible ? Look.control + Look.gap : 0) + (styles.visible ? styles.width + Look.gap : 0)
         anchors.right: parent.right
         anchors.rightMargin: Look.edge
         y: (Look.toolbar - Look.control) / 2
         spacing: Look.gap
+
+        // Filter circular button (macOS 26 Font Book, left of view switcher).
+        Capsule {
+            id: filterButton
+            visible: !toolbar.page
+            width: Look.control
+            Item { id: filterUnder; y: Look.control + 4; width: 1; height: 1 }
+            ToolButton {
+                window: toolbar.window
+                glyph: "filter"
+                glyphSize: 20
+                onClicked: filterMenu.open(filterUnder)
+            }
+        }
 
         // The page's styles: the one shown, and a menu of them all.
         Capsule {
@@ -188,6 +202,12 @@ Item {
         }
     }
 
+    Platform.Menu {
+        id: filterMenu
+        Platform.MenuItem { text: "All Fonts"; onTriggered: toolbar.window.section = "all" }
+        Platform.MenuItem { text: "My Fonts"; onTriggered: toolbar.window.section = "user" }
+        Platform.MenuItem { text: "Fixed Width"; onTriggered: toolbar.window.section = "fixed" }
+    }
     Platform.Menu {
         id: stylesMenu
         Instantiator {

@@ -24,8 +24,10 @@ function gear(cx, cy, outer, inner, teeth, hole) {
 }
 
 var glyphs = {
-    // A window with its sidebar marked off (Preview's).
-    sidebar: { stroke: rect(2.5, 4.5, 19, 15, 3.4) + "M9.2 4.5v15M5.2 8.6h1.6M5.2 11.4h1.6" },
+    // A window with its sidebar marked off (3 left list rows).
+    sidebar: { stroke: rect(2.2, 4.5, 19.6, 15, 3.4) + "M8.8 4.5v15M4.8 8.0h1.8M4.8 11.2h1.8M4.8 14.4h1.8", width: 1.55 },
+    // Filter funnel bars (macOS 26 Font Book).
+    filter: { stroke: "M4.8 7.6h14.4M7.4 12h9.2M9.8 16.4h4.4", width: 1.8 },
     chevronLeft: { stroke: "M14.5 5.5L8 12l6.5 6.5", width: 2.2 },
     chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
     chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.2 },
@@ -36,8 +38,8 @@ var glyphs = {
     viewList: { stroke: "M8.5 6h12M8.5 12h12M8.5 18h12", fill: circle(4.2, 6, 1.2) + circle(4.2, 12, 1.2) + circle(4.2, 18, 1.2), width: 1.7 },
     // A typeface's page as a specimen: lines of text.
     viewSpecimen: { stroke: "M4 6h16M4 10h16M4 14h16M4 18h10" },
-    // About the typeface: a plain i.
-    info: { stroke: "M10.4 10.2h2.2l-1.1 8.0M9.0 18.2h5.2", fill: circle(12.6, 5.8, 1.3), width: 1.65 },
+    // About the typeface: classic vertical serif i (macOS 26 Font Book).
+    info: { stroke: "M12 10.2v8.2M10.0 10.2h2.0M9.6 18.4h4.8", fill: circle(12, 5.5, 1.3), width: 1.75 },
     infoRing: { stroke: circle(12, 12, 9.6) + "M10.6 10.6h1.6v5.9M10 16.5h4.2", fill: circle(11.9, 7.6, 1.1), width: 1.3 },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
