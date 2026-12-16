@@ -33,7 +33,7 @@ Rectangle {
     readonly property color btnPress: Look.dark ? "#464544" : "#dcdcdc"
     readonly property color btnRule: Look.dark ? "#706f6f" : "#bdbdbd"
     readonly property color btnText: Look.dark ? "#dfdfdf" : "#242424"
-    readonly property color fieldFill: Look.dark ? "#191818" : "#ffffff"
+    readonly property color fieldFill: Look.dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: Look.dark ? "#313030" : "#eeeeee"
 
     Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484646" : "#e8e8e8" }

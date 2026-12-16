@@ -48,9 +48,9 @@ Item {
         width: row.fieldW
         height: 24
         radius: 6
-        color: Theme.dark ? "#191818" : "#ffffff"
+        color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#dedede")
+        border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
 
         Rectangle {
             visible: input.activeFocus
@@ -101,9 +101,9 @@ Item {
         width: row.fieldW
         height: 24
         radius: 6
-        color: Theme.dark ? "#191818" : "#ffffff"
+        color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: tagsInput.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#dedede")
+        border.color: tagsInput.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
 
         Rectangle {
             visible: tagsInput.activeFocus

@@ -144,7 +144,7 @@ Item {
                                 height: 22
                                 anchors.verticalCenter: parent.verticalCenter
                                 radius: 5
-                                color: Look.dark ? "#191818" : "#ffffff"
+                                color: Look.dark ? "#181818" : "#ffffff"
                                 Rectangle {
                                     anchors.fill: parent
                                     anchors.margins: -2.5

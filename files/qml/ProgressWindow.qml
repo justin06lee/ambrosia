@@ -49,7 +49,7 @@ Window {
         radius: Finder.infoRadius
         color: Finder.content
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#4a4744" : "#14000000"
 
         // The title bar: the lights and the window's name, centered.
         Item {

@@ -214,9 +214,9 @@ Item {
             width: Math.max(120, Math.min(182, parent.width - (pGroup.x + pGroup.width + 148)))
             height: 24
             radius: 6
-            color: Theme.dark ? "#191818" : "#ffffff"
+            color: Theme.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: panelSearchInput.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#dedede")
+            border.color: panelSearchInput.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
 
             Rectangle {
                 visible: panelSearchInput.activeFocus

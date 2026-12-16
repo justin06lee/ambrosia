@@ -69,9 +69,9 @@ Rectangle {
         width: 76
         height: 22
         radius: 6
-        color: Theme.dark ? "#191818" : "#ffffff"
+        color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+        border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
         Accessible.role: Accessible.EditableText
         Accessible.name: name
         Rectangle {
@@ -111,9 +111,9 @@ Rectangle {
         width: 280
         height: column.height + 36
         radius: 16
-        color: Theme.dark ? "#2c2927" : "#ffffff"
+        color: Theme.dark ? "#312d29" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#4a4744" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

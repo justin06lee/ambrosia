@@ -143,7 +143,7 @@ Sheet {
         width: 219
         height: 20
         radius: 6
-        color: Theme.dark ? "#363331" : "#eaeaea"
+        color: Theme.dark ? "#383737" : "#efefef"
         Accessible.role: Accessible.PageTabList
         Repeater {
             model: ["Document Styles", "Favorite Styles"]
@@ -157,7 +157,7 @@ Sheet {
                 width: 109.5 - (on ? 2 : 0)
                 height: on ? 18 : 20
                 radius: 5
-                color: on ? (Theme.dark ? "#555453" : "#ffffff") : "transparent"
+                color: on ? (Theme.dark ? "#5c5b5b" : "#ffffff") : "transparent"
                 border.width: on ? 0.5 : 0
                 border.color: Theme.dark ? "#626160" : "#18000000"
                 Accessible.role: Accessible.PageTab
@@ -214,7 +214,7 @@ Sheet {
         width: 140
         height: 22
         radius: 6
-        color: Theme.dark ? "#363331" : "#eaeaea"
+        color: Theme.dark ? "#383737" : "#efefef"
         Repeater {
             model: [
                 { to: "first", glyph: "stepFirst", name: "First style", can: sheet.at > 0 },

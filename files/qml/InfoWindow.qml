@@ -156,7 +156,7 @@ Window {
         x: 12
         width: (parent ? parent.width : 0) - 24
         radius: 5
-        color: Theme.dark ? "#191818" : "#ffffff"
+        color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
         border.color: focused ? "transparent" : Finder.infoRule
         Rectangle {

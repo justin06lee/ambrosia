@@ -251,7 +251,7 @@ QtObject {
     readonly property color clearFill: dark ? "#a5a5a5" : "#afafaf"
     readonly property color scopePillFill: dark ? "#656565" : "#dfdfdf"
     readonly property color popupFill: dark ? "#434341" : "#e9e9e9"
-    readonly property color menu: dark ? "#2c2927" : "#f7f7f7"
+    readonly property color menu: dark ? "#312d29" : "#f7f7f7"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // Tab bar, column gutter/grip, and status bar rule: measured live at 2x

@@ -137,7 +137,7 @@ Flickable {
                                 }
                                 height: input.contentHeight + 4
                                 radius: 5
-                                color: Theme.dark ? "#191818" : "#ffffff"
+                                color: Theme.dark ? "#181818" : "#ffffff"
                                 Rectangle {
                                     anchors.fill: parent
                                     anchors.margins: -2.5

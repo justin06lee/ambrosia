@@ -16,7 +16,7 @@ Rectangle {
     implicitWidth: Math.max(input.contentWidth + 10, 40)
     implicitHeight: input.contentHeight + 4
     radius: 5
-    color: Theme.dark ? "#191818" : "#ffffff"
+    color: Theme.dark ? "#181818" : "#ffffff"
 
     Rectangle {
         anchors.fill: parent
