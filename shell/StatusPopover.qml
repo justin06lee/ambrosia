@@ -134,9 +134,10 @@ Item {
     }
 
     // Exact measured macOS 26 geometry: 308 pt wide; Now Playing idle is 76 pt
-    // tall (102 pt with progress bar when playing); Sound/Wi-Fi/BT size to rows.
+    // tall (102 pt with progress bar when playing); Sound/Wi-Fi/BT size to rows
+    // (290 pt for 5 output devices, 32 pt row pitch).
     width: 308
-    height: isNowPlaying ? (npScrubVisible ? 102 : 76) : (content.implicitHeight + 18)
+    height: isNowPlaying ? (npScrubVisible ? 102 : 76) : (content.implicitHeight + 14)
     readonly property bool npScrubVisible: isNowPlaying && player !== null && (player.length ?? 0) > 0
 
     Glass {
@@ -182,7 +183,7 @@ Item {
 
         Column {
             anchors {
-                left: npArt.right; leftMargin: 12
+                left: npArt.right; leftMargin: 13
                 right: npTransport.left; rightMargin: 10
                 verticalCenter: npArt.verticalCenter
             }
@@ -209,7 +210,7 @@ Item {
         Row {
             id: npTransport
             anchors { right: parent.right; rightMargin: 16; verticalCenter: npArt.verticalCenter }
-            spacing: 4
+            spacing: 2
 
             // Back button shown when a track is active
             Item {
@@ -218,7 +219,7 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     name: "back"
-                    size: 22
+                    size: 24
                     color: "#ffffff"
                     opacity: (pop.player?.canGoPrevious ?? false) ? (prevArea.containsMouse ? 1.0 : 0.88) : 0.40
                 }
@@ -235,7 +236,7 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     name: pop.player?.isPlaying ? "pause" : "play"
-                    size: 27
+                    size: 29
                     color: "#ffffff"
                     opacity: (pop.player?.canTogglePlaying ?? false) ? (playArea.containsMouse ? 1.0 : 0.94) : 0.62
                 }
@@ -248,11 +249,11 @@ Item {
                 }
             }
             Item {
-                width: 28; height: 28
+                width: 26; height: 28
                 Icon {
                     anchors.centerIn: parent
                     name: "forward"
-                    size: 27
+                    size: 25
                     color: "#ffffff"
                     opacity: (pop.player?.canGoNext ?? false) ? (nextArea.containsMouse ? 1.0 : 0.88) : 0.56
                 }
@@ -385,7 +386,7 @@ Item {
             }
         }
 
-        // Live Sound volume slider row (exact macOS 26: speakerLow, 5pt track, white fill, 26×16 white capsule thumb, speakerHigh)
+        // Live Sound volume slider row (exact macOS 26: speakerLow, 6pt track, white fill, 28×16 white capsule thumb, speakerHigh)
         Item {
             id: sliderWrap
             visible: pop.kind === "sound"
@@ -402,10 +403,10 @@ Item {
             }
 
             Icon {
-                x: 13
+                x: 14
                 anchors.verticalCenter: parent.verticalCenter
                 name: "speakerLow"
-                size: 19
+                size: 18
                 color: pop.ink
             }
             Item {
@@ -424,16 +425,16 @@ Item {
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(13, sliderWrap.value * parent.width)
+                    width: Math.max(11, sliderWrap.value * parent.width)
                     height: 5
                     radius: 2.5
                     color: "#ffffff"
                 }
-                // macOS 26 26×16 white capsule slider thumb
+                // macOS 26 21×16 white capsule slider thumb
                 Rectangle {
                     x: Math.max(0, Math.min(parent.width - width, sliderWrap.value * parent.width - width / 2))
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 26
+                    width: 21
                     height: 16
                     radius: 8
                     color: "#ffffff"
@@ -472,10 +473,11 @@ Item {
         Item {
             visible: pop.sectionHeading !== "" && pop.rows.length > 0
             width: parent.width
-            height: visible ? 20 : 0
+            height: visible ? 24 : 0
             Label {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 2
                 text: pop.sectionHeading
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
@@ -483,7 +485,7 @@ Item {
             }
         }
 
-        // Device / Network / Focus rows (31 pt pitch, 26×26 white/blue active disc)
+        // Device / Network / Focus rows (32 pt pitch, 26×26 white/blue active disc)
         Repeater {
             model: pop.rows
 
@@ -491,7 +493,7 @@ Item {
                 id: rowItem
                 required property var modelData
                 width: content.width
-                height: 31
+                height: 32
 
                 Rectangle {
                     x: 6
@@ -502,7 +504,7 @@ Item {
                     color: rowMouse.containsMouse ? pop.hoverFill : "transparent"
                 }
 
-                // 26×26 circular badge: pure white disc + #246EF7 blue glyph when active
+                // 26×26 circular badge: pure white disc + #007aff blue glyph when active
                 Rectangle {
                     x: 14
                     anchors.verticalCenter: parent.verticalCenter
@@ -515,13 +517,13 @@ Item {
                         anchors.centerIn: parent
                         name: rowItem.modelData.icon || "speakerHigh"
                         size: 15
-                        color: rowItem.modelData.active ? Theme.accent.bg : pop.ink
+                        color: rowItem.modelData.active ? "#007aff" : pop.ink
                     }
                 }
 
                 Label {
                     anchors {
-                        left: parent.left; leftMargin: 50
+                        left: parent.left; leftMargin: 48
                         right: parent.right; rightMargin: rowItem.modelData.detail !== "" ? 32 : 14
                         verticalCenter: parent.verticalCenter
                     }
@@ -554,7 +556,7 @@ Item {
         // Bottom hairline divider before Settings row
         Item {
             width: parent.width
-            height: 9
+            height: 10
             Rectangle {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
