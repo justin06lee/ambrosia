@@ -114,7 +114,7 @@ QtObject {
     readonly property int tableRow: 24
     readonly property int tableNameWidth: 291
     readonly property int help: 24
-    readonly property int menuRow: 22
+    readonly property int menuRow: 24
 
     // Colors, light and dark (neutral dark measured directly at 2x Retina on
     // live macOS 27.2.1: window rgb(33,32,32), sidebar rgb(41,38,38), card
