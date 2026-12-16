@@ -156,23 +156,253 @@ Page {
     // Display
     Box {
         visible: page.kind === "display"
-        FormRow {
-            label: qsTr("Color filters")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Invert colors")
+            }
             Switch {
-                checked: Access.colorFilters
-                onToggled: Access.colorFilters = !checked
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.invertColors ?? false
+                onToggled: Preferences.set("invertColors", !checked)
             }
         }
-        FormRow {
-            label: qsTr("Filter type")
-            PopUpButton {
-                items: [
-                    { text: qsTr("Red/Green filter (Protanopia)"), value: 0 },
-                    { text: qsTr("Green/Red filter (Deuteranopia)"), value: 1 },
-                    { text: qsTr("Blue/Yellow filter (Tritanopia)"), value: 2 },
-                ]
-                current: Access.colorFilter
-                onChosen: (value) => Access.colorFilter = value
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Invert colors mode")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 14
+                RadioRow {
+                    text: qsTr("Smart")
+                    enabled: Preferences.all.invertColors ?? false
+                    checked: (Preferences.all.invertColorsMode ?? "smart") === "smart"
+                    onClicked: Preferences.set("invertColorsMode", "smart")
+                }
+                RadioRow {
+                    text: qsTr("Classic")
+                    enabled: Preferences.all.invertColors ?? false
+                    checked: (Preferences.all.invertColorsMode ?? "smart") === "classic"
+                    onClicked: Preferences.set("invertColorsMode", "classic")
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Increase contrast")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.increaseContrast ?? false
+                onToggled: Preferences.set("increaseContrast", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Reduce transparency")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.reduceTransparency ?? false
+                onToggled: Preferences.set("reduceTransparency", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show borders")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.showBorders ?? false
+                onToggled: Preferences.set("showBorders", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Differentiate without color")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.differentiateWithoutColor ?? false
+                onToggled: Preferences.set("differentiateWithoutColor", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: dimFlashSwitch.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Dim flashing lights") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Video content that depicts repeated flashing or strobing lights will be automatically dimmed.")
+                }
+            }
+            Switch {
+                id: dimFlashSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 11
+                checked: Preferences.all.dimFlashingLights ?? false
+                onToggled: Preferences.set("dimFlashingLights", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show window title icons")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.showWindowTitleIcons ?? false
+                onToggled: Preferences.set("showWindowTitleIcons", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 50
+            Label {
+                x: Look.boxPadding
+                y: 10
+                text: qsTr("Display contrast")
+            }
+            Slider {
+                x: parent.width - Look.boxPadding - width
+                y: 7
+                trackWidth: 243
+                ticks: 5
+                captions: [qsTr("Normal"), qsTr("Maximum")]
+                value: Preferences.all.displayContrast ?? 0
+                onMoved: (v) => Preferences.set("displayContrast", v)
+            }
+        }
+    }
+    SectionHeading {
+        visible: page.kind === "display"
+        text: qsTr("Text")
+    }
+    Box {
+        visible: page.kind === "display"
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: textSizeRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Text size") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Set your preferred reading size for supported apps and system features.")
+                }
+            }
+            Row {
+                id: textSizeRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.color.label.secondary
+                    text: Preferences.all.textSize ?? qsTr("Default")
+                }
+                Glyph {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevronRight"
+                    size: 11
+                    color: Theme.color.label.tertiary
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: textSizeSheet.open = true
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: menuSizeRadios.x - x - 12
+                spacing: 2
+                Label { text: qsTr("Menu bar size") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Some apps or system features may need a log out for the changes to menu bar font size to take effect.")
+                }
+            }
+            Row {
+                id: menuSizeRadios
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 7
+                spacing: 14
+                RadioRow {
+                    text: qsTr("Default")
+                    checked: (Preferences.all.menuBarSize ?? "default") === "default"
+                    onClicked: Preferences.set("menuBarSize", "default")
+                }
+                RadioRow {
+                    text: qsTr("Large")
+                    checked: (Preferences.all.menuBarSize ?? "default") === "large"
+                    onClicked: Preferences.set("menuBarSize", "large")
+                }
             }
         }
     }
@@ -202,6 +432,41 @@ Page {
                 value: Access.pointerSize
                 onMoved: (value) => Access.pointerSize = value
             }
+        }
+    }
+    SectionHeading {
+        visible: page.kind === "display"
+        text: qsTr("Color Filters")
+    }
+    Box {
+        visible: page.kind === "display"
+        FormRow {
+            label: qsTr("Color filters")
+            Switch {
+                checked: Access.colorFilters
+                onToggled: Access.colorFilters = !checked
+            }
+        }
+        FormRow {
+            label: qsTr("Filter type")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Red/Green filter (Protanopia)"), value: 0 },
+                    { text: qsTr("Green/Red filter (Deuteranopia)"), value: 1 },
+                    { text: qsTr("Blue/Yellow filter (Tritanopia)"), value: 2 },
+                ]
+                current: Access.colorFilter
+                onChosen: (value) => Access.colorFilter = value
+            }
+        }
+    }
+    Item {
+        visible: page.kind === "display"
+        width: Look.boxWidth
+        height: Look.help + 10
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
@@ -669,6 +934,42 @@ Page {
                 minimumWidth: 70
                 text: qsTr("Done")
                 onClicked: bgSoundSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: textSizeSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Text Size")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Preferred reading size")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Small"), value: "Small" },
+                        { text: qsTr("Default"), value: "Default" },
+                        { text: qsTr("Large"), value: "Large" },
+                        { text: qsTr("Extra Large"), value: "Extra Large" },
+                    ]
+                    current: Preferences.all.textSize ?? "Default"
+                    onChosen: (v) => Preferences.set("textSize", v)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: textSizeSheet.accepted()
             }
         ]
     }
