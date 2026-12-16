@@ -61,6 +61,7 @@ PopupWindow {
             if (emoji.visible) list.push(emoji.blurArea);
             if (stack.visible && stack.blurArea) list.push(stack.blurArea);
             if (tilePopover.visible) list.push(tilePopover.blurArea);
+            if (statusPopover.visible) list.push(statusPopover.blurArea);
             return list;
         }
     }
@@ -320,6 +321,15 @@ PopupWindow {
             request: Popups.tile
             x: !request ? 0 : Math.max(Theme.space.s2, Math.min(area.width - width - Theme.space.s2, request.x - 24))
             y: !request ? 0 : Math.max(Theme.space.s1, Math.min(area.height - height - Theme.space.s2, request.y))
+        }
+
+        StatusPopover {
+            id: statusPopover
+            visible: overlay.active && Popups.kind === "statusPopover"
+            kind: Popups.statusPopover?.kind ?? "sound"
+            x: !Popups.statusPopover ? 0
+                : Math.max(8, Math.min(area.width - width - 8, Popups.statusPopover.x - width / 2))
+            y: 6
         }
     }
 }
