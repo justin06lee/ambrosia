@@ -73,25 +73,31 @@ Window {
     onVisibleChanged: if (visible) App.decorate(win, Finder.infoRadius)
     Component.onCompleted: if (visible) App.decorate(win, Finder.infoRadius)
 
-    // A row of General: its label right-aligned, its value after it.
+    // A row of General: its label right-aligned (SemiBold), its value after it (Medium).
     component Field: Item {
         id: field
         property string label
         property string value
+        property bool wrap: false
         width: parent ? parent.width : 0
-        height: 14
+        height: Math.max(15, valLbl.implicitHeight + 1)
         Label {
             x: 68.5 - width
-            anchors.verticalCenter: parent.verticalCenter
+            y: 1
             font.pixelSize: 11
+            font.weight: 600
             text: field.label
         }
         Label {
-            x: 71.5
+            id: valLbl
+            x: 73
+            y: 1
             width: field.width - x - 10
-            anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: 11
+            font.weight: 500
             text: field.value
+            wrapMode: field.wrap ? Text.Wrap : Text.NoWrap
+            maximumLineCount: field.wrap ? 2 : 1
             elide: Text.ElideMiddle
         }
     }
@@ -161,7 +167,7 @@ Window {
                     font.pixelSize: 13
                     font.weight: 700
                     text: win.title
-                    color: win.active ? Theme.color.label.primary : Theme.color.label.secondary
+                    color: win.active ? (Theme.dark ? "#9e9d9d" : "#454545") : Theme.color.label.secondary
                 }
             }
             Rectangle {
@@ -187,7 +193,7 @@ Window {
                 // Its icon, name and size, when it last changed, and its tags.
                 Item {
                     width: parent.width
-                    height: 119 - win.titleBar
+                    height: 123 - win.titleBar
                     Thumbnail {
                         x: 10
                         y: 38 - win.titleBar
@@ -224,12 +230,14 @@ Window {
                         color: Theme.color.label.secondary
                         elide: Text.ElideRight
                     }
-                    // Its tags, a token each, then a field for another.
+                    // Its tags, a token each, then a field for another (top-aligned placeholder like macOS 26).
                     TagField {
                         x: 4
                         y: 83 - win.titleBar
                         width: parent.width - 8
-                        height: 32
+                        height: 36
+                        textTop: 4
+                        placeholderSize: 12
                         item: info
                     }
                 }
@@ -244,6 +252,7 @@ Window {
                             required property var modelData
                             label: modelData[0]
                             value: modelData[1]
+                            wrap: modelData[0] === "Where:"
                         }
                     }
                 }
