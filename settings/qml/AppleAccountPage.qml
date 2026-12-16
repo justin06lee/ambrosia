@@ -390,14 +390,23 @@ Page {
                     model: 6
                     Rectangle {
                         required property int index
+                        readonly property bool focusedCell: twoFactorCode.activeFocus && twoFactorCode.text.length === index
                         width: 40
                         height: 46
                         radius: 8
-                        color: Look.dark ? "#1e1e20" : "#ffffff"
-                        border.width: twoFactorCode.activeFocus && twoFactorCode.text.length === index ? 2 : 1
-                        border.color: twoFactorCode.activeFocus && twoFactorCode.text.length === index
-                            ? Theme.accent.bg
-                            : (Look.dark ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(0, 0, 0, 0.16))
+                        color: Look.dark ? "#191818" : "#ffffff"
+                        border.width: 1
+                        border.color: focusedCell ? "transparent" : (Look.dark ? "#353331" : "#ebebeb")
+
+                        Rectangle {
+                            visible: parent.focusedCell
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            radius: parent.radius + 3
+                            color: "transparent"
+                            border.width: 3
+                            border.color: Look.focusRing
+                        }
 
                         Text {
                             anchors.centerIn: parent

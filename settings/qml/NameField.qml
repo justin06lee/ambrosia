@@ -54,9 +54,15 @@ TextInput {
         y: -3
         width: Math.min(field.width, field.contentWidth) + 10
         height: field.height + 6
-        radius: 5
-        color: Theme.dark ? "#1affffff" : "#ffffff"
-        border.width: 3
-        border.color: Theme.accent.highlight
+        radius: 6
+        color: Theme.dark ? "#191818" : "#ffffff"
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: parent.radius + 3
+            color: "transparent"
+            border.width: 3
+            border.color: Look.focusRing
+        }
     }
 }
