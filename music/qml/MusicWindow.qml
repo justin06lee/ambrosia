@@ -178,12 +178,26 @@ Window {
                     MouseArea { anchors.fill: parent; onClicked: win.selectedAlbum = "" }
                 }
 
-                // Import Music pill button
+                // Import Music Liquid Glass pill button
                 Rectangle {
                     id: importBtn
                     anchors { right: parent.right; verticalCenter: pageTitle.verticalCenter }
-                    width: 96; height: 28; radius: 14
-                    color: impMouse.containsMouse ? Look.selectedRow : Look.cardFill
+                    width: 98; height: 30; radius: 15
+                    color: impMouse.containsMouse ? Look.selectedRow : (Look.dark ? "#444342" : "#fafafa")
+                    border.width: 0.5
+                    border.color: Look.dark ? "#626160" : "#18000000"
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 0.5
+                        radius: parent.radius - 0.5
+                        color: "transparent"
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: Look.dark ? "#1effffff" : "#44ffffff" }
+                            GradientStop { position: 0.35; color: "transparent" }
+                            GradientStop { position: 0.75; color: "transparent" }
+                            GradientStop { position: 1.0; color: Look.dark ? "#14ffffff" : "#22ffffff" }
+                        }
+                    }
                     Text {
                         anchors.centerIn: parent
                         text: "+ Import…"

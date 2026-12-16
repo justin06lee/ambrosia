@@ -82,15 +82,15 @@ Item {
                     name: nav.iconName
                     width: 17
                     height: 17
-                    color: nav.selected ? Look.accent : Look.ink
+                    color: Look.accent
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
                     text: nav.label
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: nav.selected ? Font.Medium : Font.Normal
-                    color: nav.selected ? Look.accent : Look.ink
+                    font.weight: nav.selected ? Font.DemiBold : Font.Medium
+                    color: Look.ink
                     elide: Text.ElideRight
                     width: parent.width - 28
                     anchors.verticalCenter: parent.verticalCenter
