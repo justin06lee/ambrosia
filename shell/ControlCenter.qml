@@ -126,7 +126,7 @@ Item {
             y: position.y
             width: cc.span(2)
             height: cc.span(2)
-            radius: 28
+            radius: 32
 
             MouseArea {
                 anchors.fill: parent
@@ -311,6 +311,7 @@ Item {
             y: position.y
             width: cc.span(4)
             height: cc.unit
+            radius: 24
 
             Column {
                 anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18; verticalCenter: parent.verticalCenter }
@@ -589,6 +590,7 @@ Item {
         y: position.y
         width: cc.span(4)
         height: cc.unit
+        radius: 24
         opacity: enabled ? 1 : 0.5
 
         Column {
