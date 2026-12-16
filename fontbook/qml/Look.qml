@@ -31,7 +31,7 @@ QtObject {
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
     readonly property int sidebarButtonX: 106
-    readonly property int titleAfterSidebar: 21
+    readonly property int titleAfterSidebar: 20
     readonly property real searchWidth: 257.5
     readonly property real sizeWidth: 154
     readonly property real segment: 35.33
@@ -77,10 +77,10 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int previewBar: 45
 
-    readonly property color toolbarFill: dark ? "#242323" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
+    readonly property color toolbarFill: dark ? "#242322" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#2f2a2a" : "#efefef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color sidebarRule: dark ? "#4e4948" : "#dbdad9"
+    readonly property color sidebarRule: dark ? "#4b4848" : "#dadada"
     readonly property color ground: dark ? "#262423" : "#ffffff"
     readonly property color hairline: dark ? "#383837" : "#e8e8e8"
     readonly property color cardFill: dark ? "#2e2e2e" : "#ffffff"
@@ -104,18 +104,18 @@ QtObject {
     readonly property color infoRule: dark ? "#474240" : "#dfdedd"
     readonly property color infoHeading: dark ? "#837e7c" : "#939291"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#484747" : "#fdfdfd"
-    readonly property color capsuleRim: dark ? "#666565" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#646362" : "#d8d8d8"
-    readonly property color segmentChosen: dark ? "#5e5c5c" : "#ececec"
+    readonly property color capsule: dark ? "#484747" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#666565" : "#f0f0f0"
+    readonly property color capsuleDivider: dark ? "#81807f" : "#cfcfcf"
+    readonly property color segmentChosen: dark ? "#5e5c5c" : "#eaeaea"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
-    readonly property color track: dark ? "#595857" : "#e2e2e2"
+    readonly property color track: dark ? "#626060" : "#e2e2e2"
     readonly property color trackFilled: dark ? "#727271" : "#bcbcbc"
-    readonly property color trackFilledActive: Theme.accent.bg
-    readonly property color knob: dark ? "#f8f8f8" : "#ffffff"
+    readonly property color trackFilledActive: dark ? "#1b7df9" : "#007aff"
+    readonly property color knob: "#ffffff"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
-    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
     readonly property color title: dark ? "#ececec" : "#1d1d1d"

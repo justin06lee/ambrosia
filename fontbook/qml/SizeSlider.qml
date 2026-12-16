@@ -13,9 +13,9 @@ Item {
     property real value: 0.5
     signal moved(real value)
 
-    readonly property real trackX: 26.5
-    readonly property real trackWidth: 68.5
-    readonly property real knobWidth: 16
+    readonly property real trackX: 25
+    readonly property real trackWidth: 70
+    readonly property real knobWidth: 21
     readonly property color ink: window.looksActive ? Look.glyph : Look.glyphInactive
 
     width: 117
@@ -29,7 +29,7 @@ Item {
         x: 11
         anchors.verticalCenter: parent.verticalCenter
         text: "A"
-        font.pixelSize: 8
+        font.pixelSize: 9
         font.weight: 500
         color: Qt.alpha(slider.ink, 0.78)
         MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: slider.set(slider.value - 0.1) }
@@ -53,11 +53,11 @@ Item {
         x: slider.trackX + slider.value * (slider.trackWidth - slider.knobWidth)
         anchors.verticalCenter: parent.verticalCenter
         width: slider.knobWidth
-        height: 12
-        radius: 6
+        height: 13
+        radius: 6.5
         color: Look.knob
         border.width: Look.dark ? 0 : 0.5
-        border.color: "#30000000"
+        border.color: "#22000000"
     }
     MouseArea {
         x: slider.trackX - 4
@@ -70,10 +70,10 @@ Item {
         onPositionChanged: (mouse) => { if (pressed) at(mouse.x); }
     }
     Label {
-        x: 101.5
+        x: 101
         anchors.verticalCenter: parent.verticalCenter
         text: "A"
-        font.pixelSize: 11
+        font.pixelSize: 13
         font.weight: 500
         color: Qt.alpha(slider.ink, 0.78)
         MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: slider.set(slider.value + 0.1) }

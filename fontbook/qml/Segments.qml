@@ -45,13 +45,13 @@ Capsule {
                     x: parent.width - 0.5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
-                    height: 16
+                    height: 20
                     color: Look.capsuleDivider
                 }
                 Glyph {
                     anchors.centerIn: parent
                     name: segment.modelData.glyph
-                    size: 18
+                    size: 19.5
                     color: segments.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 MouseArea {
