@@ -59,10 +59,11 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
 .mb-item {
   height: 22px; padding: 0 var(--amb-size-menubar-item-padding);
   display: flex; align-items: center; border-radius: var(--amb-radius-capsule);
+  font-weight: 500;
   transition: background-color var(--amb-fade-fast);
 }
 .mb-item:hover, .mb-item.active { background: var(--amb-fill-primary); }
-.mb-app { font-weight: var(--amb-headline-weight); }
+.mb-app { font-weight: 700; }
 .mb-logo .i { width: 16px; height: 16px; color: var(--amb-label-primary); }
 .mb-icon { padding: 0 7px; }
 .mb-clock { font-variant-numeric: tabular-nums; padding-left: 8px; }
@@ -193,6 +194,7 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
   display: flex; align-items: center; gap: var(--amb-space-1_5); width: 168px;
   height: var(--amb-size-control-regular); padding: 0 var(--amb-space-3);
   border-radius: var(--amb-radius-capsule); background: var(--amb-fill-tertiary); color: var(--amb-label-tertiary);
+  box-shadow: inset 0 0 0 0.5px var(--amb-border);
 }
 .search input { width: 100%; }
 .search input::placeholder { color: var(--amb-label-tertiary); }
@@ -259,39 +261,23 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
 /* Shell panels ------------------------------------------------------------- */
 
 .notification {
-  position: fixed; z-index: 40; top: calc(var(--amb-size-menubar-height) + var(--amb-space-2)); right: var(--amb-space-2);
-  width: 344px; display: flex; gap: var(--amb-space-3); padding: var(--amb-space-3) var(--amb-space-4) var(--amb-space-3) var(--amb-space-3);
-  border-radius: var(--amb-radius-panel); --glass-shadow: var(--amb-shadow-panel);
+  position: fixed; z-index: 40; top: calc(var(--amb-size-menubar-height) + 12px); right: 16px;
+  width: 344px; display: flex; align-items: center; gap: var(--amb-space-3); padding: 11px 14px 11px 12px;
+  border-radius: 22px; --glass-shadow: var(--amb-shadow-panel);
   transition: transform var(--amb-spring-smooth), opacity var(--amb-fade-base);
 }
 .notification.away { transform: translateX(calc(100% + 24px)); opacity: 0; transition: transform var(--amb-spring-smooth-exit), opacity var(--amb-fade-fast); }
 .n-body { min-width: 0; flex: 1; }
-.n-head { display: flex; justify-content: space-between; font: var(--amb-caption); color: var(--amb-label-secondary); margin-bottom: 1px; }
-.n-head span:first-child { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; font-size: 10px; }
-.n-body strong { font: var(--amb-headline); letter-spacing: var(--amb-headline-tracking); }
+.n-body strong { display: block; font: var(--amb-headline); letter-spacing: var(--amb-headline-tracking); margin-bottom: 1px; }
 .n-body p { color: var(--amb-label-secondary); }
 
-/* Control center: one capsule module per control, on a grid of 60px units. */
-/* The control center has no panel: the modules float on a blur whose edges
-   feather away to nothing, so there is no boundary to see. Opening and
-   closing follow choreography.controlCenter, measured from the reference. */
+/* Control center: floating per-module Liquid Glass capsules on a 4-column grid,
+   with no rectangular container backdrop blur (macOS 26). */
 .cc {
-  position: fixed; z-index: 45; top: calc(var(--amb-size-menubar-height) + var(--amb-space-1_5)); right: var(--amb-space-2);
-  padding: var(--amb-size-control-center-padding); pointer-events: none;
+  position: fixed; z-index: 45; top: calc(var(--amb-size-menubar-height) + 12px); right: 14px;
+  pointer-events: none;
 }
 .cc.open { pointer-events: auto; }
-/* Pure blur, no tint. Its mask is a rounded rect (radius.controlCenter) with a
-   soft edge, drawn at the real size by preview.js. */
-.cc-blur {
-  --feather: var(--amb-space-4);
-  position: absolute; pointer-events: none; inset: calc(var(--feather) * -1);
-  -webkit-backdrop-filter: blur(var(--amb-material-backdrop-blur));
-  backdrop-filter: blur(var(--amb-material-backdrop-blur));
-  -webkit-mask: var(--cc-mask) 0 0 / 100% 100% no-repeat;
-  mask: var(--cc-mask) 0 0 / 100% 100% no-repeat;
-  opacity: 0; transition: opacity var(--amb-choreo-control-center-fade-out) var(--amb-fade-curve);
-}
-.cc.open .cc-blur { opacity: 1; transition: opacity var(--amb-choreo-control-center-blur-in) var(--amb-fade-curve); }
 /* Modules fade in place together: no scale, no slide. */
 .cc .module, .cc .edit-controls {
   opacity: 0;
@@ -319,11 +305,20 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
 }
 .module {
   border-radius: var(--amb-radius-module);
-  background: var(--amb-material-thin-tint);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.48), inset 0 -1px 0 rgb(255 255 255 / 0.20), 0 0 0 0.5px var(--amb-glass-edge);
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: var(--amb-material-clear-filter);
+  backdrop-filter: var(--amb-material-clear-filter);
+  color: var(--amb-label-primary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.88), inset 0 -1px 0 rgb(255 255 255 / 0.56), 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 6px 20px rgb(0 0 0 / 0.10);
+}
+[data-theme="dark"] .module {
+  background: rgb(28 28 30 / 0.24);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.48), inset 0 -1px 0 rgb(255 255 255 / 0.24), 0 0 0 0.5px rgb(255 255 255 / 0.18), 0 8px 24px rgb(0 0 0 / 0.28);
 }
 .module b { font: var(--amb-headline); letter-spacing: var(--amb-headline-tracking); }
 .module small { display: block; font: var(--amb-caption); color: var(--amb-label-secondary); }
+[data-theme="dark"] .module small { color: rgb(255 255 255 / 0.76); }
 .module.pill {
   display: flex; align-items: center; gap: var(--amb-space-3); text-align: left;
   padding: 0 var(--amb-space-3);
@@ -333,42 +328,50 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
 .toggle, .module.circle { display: grid; place-items: center; flex: none; border-radius: 50%; }
 .toggle {
   width: var(--amb-size-control-center-toggle); height: var(--amb-size-control-center-toggle);
-  background: var(--amb-fill-primary); color: var(--amb-label-primary);
+  background: rgb(0 0 0 / 0.08); color: var(--amb-label-primary);
   transition: background-color var(--amb-fade-fast), color var(--amb-fade-fast), transform var(--amb-spring-snappy);
 }
+[data-theme="dark"] .toggle { background: rgb(255 255 255 / 0.18); color: #fff; }
 .toggle .i { width: 18px; height: 18px; }
 .module.circle .i { width: 22px; height: 22px; }
 .toggle:active, .module.circle:active { transform: scale(0.92); }
-/* On: a solid circle. Accent with a white glyph in light, white with an accent glyph in dark. */
-.toggle.on, .module.circle.on { background: var(--amb-accent-bg); color: var(--amb-accent-fg); box-shadow: none; }
-[data-theme="dark"] .toggle.on, [data-theme="dark"] .module.circle.on { background: var(--amb-label-primary); color: var(--amb-accent-bg); }
+/* On: accent-blue disc with white glyph in Light; crisp white disc with accent glyph in Dark. */
+.toggle.on, .module.circle.on { background: var(--amb-accent-bg); color: #fff; box-shadow: none; }
+[data-theme="dark"] .toggle.on, [data-theme="dark"] .module.circle.on { background: #fff; color: var(--amb-accent-bg); }
 /* Closing drops the on-fills first; opening lights them up a beat after the modules. */
-.cc:not(.open) .toggle.on, .cc:not(.open) .module.circle.on { background: var(--amb-fill-primary); color: var(--amb-label-primary); }
+.cc:not(.open) .toggle.on, .cc:not(.open) .module.circle.on { background: rgb(0 0 0 / 0.08); color: var(--amb-label-primary); }
+[data-theme="dark"] .cc:not(.open) .toggle.on, [data-theme="dark"] .cc:not(.open) .module.circle.on { background: rgb(255 255 255 / 0.18); color: #fff; }
 .cc.opening .toggle.on, .cc.opening .module.circle.on {
   animation: cc-light-up var(--amb-choreo-control-center-light-up) var(--amb-fade-curve) var(--amb-choreo-control-center-light-up-delay) backwards;
 }
-@keyframes cc-light-up { from { background-color: var(--amb-fill-primary); color: var(--amb-label-primary); } }
+@keyframes cc-light-up { from { background-color: rgb(255 255 255 / 0.18); color: #fff; } }
 .module.tile { display: flex; flex-direction: column; padding: var(--amb-space-4) var(--amb-space-4) var(--amb-space-3); }
-.art { width: 36px; height: 36px; border-radius: var(--amb-radius-control); background: linear-gradient(135deg, var(--amb-yellow), var(--amb-orange) 55%, var(--amb-pink)); box-shadow: var(--amb-shadow-control); }
+.art { width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, var(--amb-yellow), var(--amb-orange) 55%, var(--amb-pink)); box-shadow: var(--amb-shadow-control); }
 .np-text { margin-top: auto; min-width: 0; }
 .np-text b, .np-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .transport { display: flex; justify-content: space-between; align-items: center; margin-top: var(--amb-space-2); padding: 0 var(--amb-space-1); color: var(--amb-label-secondary); }
+[data-theme="dark"] .transport { color: rgb(255 255 255 / 0.85); }
 .transport button { display: grid; place-items: center; transition: color var(--amb-fade-fast), transform var(--amb-spring-snappy); }
 .transport button:hover { color: var(--amb-label-primary); }
+[data-theme="dark"] .transport button:hover { color: #fff; }
 .transport button:active { transform: scale(0.9); }
 .transport .i { width: 20px; height: 20px; }
 .transport .big .i { width: 26px; height: 26px; }
 .module.bar { display: flex; flex-direction: column; justify-content: center; gap: var(--amb-space-2); padding: 0 var(--amb-space-4); }
 .slider { display: flex; align-items: center; gap: var(--amb-space-2); touch-action: none; }
 .slider .end { color: var(--amb-label-primary); }
+[data-theme="dark"] .slider .end { color: #fff; }
 .slider .end.small { width: 13px; height: 13px; }
 .slider .end.large { width: 19px; height: 19px; }
 .slider-track {
   position: relative; flex: 1; height: var(--amb-size-control-center-track);
-  border-radius: var(--amb-radius-capsule); background: var(--amb-fill-primary); overflow: hidden;
+  border-radius: var(--amb-radius-capsule); background: rgb(0 0 0 / 0.12); overflow: hidden;
 }
-.slider-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--value) * 100%); border-radius: inherit; background: var(--amb-label-primary); }
-.output { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--amb-fill-primary); }
+[data-theme="dark"] .slider-track { background: rgb(255 255 255 / 0.24); }
+.slider-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--value) * 100%); border-radius: inherit; background: var(--amb-accent-bg); }
+[data-theme="dark"] .slider-fill { background: #fff; }
+.output { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.08); color: var(--amb-label-primary); }
+[data-theme="dark"] .output { background: rgb(255 255 255 / 0.20); color: #fff; }
 .output .i { width: 15px; height: 15px; }
 .swatches { display: flex; justify-content: space-between; padding: 0 var(--amb-space-1); }
 .swatch {
@@ -377,14 +380,22 @@ input { font: inherit; color: inherit; background: none; border: 0; outline: 0; 
   transition: box-shadow var(--amb-fade-fast), transform var(--amb-spring-snappy);
 }
 .swatch:hover { transform: scale(1.1); }
-.swatch.on { box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15), 0 0 0 2px var(--amb-bg-elevated), 0 0 0 4px var(--swatch); }
+.swatch.on { box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15), 0 0 0 2px rgb(255 255 255 / 0.85), 0 0 0 4px var(--swatch); }
 .edit-controls {
   display: block; margin: var(--amb-space-3) auto 0; height: 26px; padding: 0 var(--amb-space-4);
-  border-radius: var(--amb-radius-capsule); box-shadow: inset 0 0 0 1px var(--amb-border);
-  font: var(--amb-callout); color: var(--amb-label-secondary);
+  border-radius: var(--amb-radius-capsule);
+  background: rgb(255 255 255 / 0.62); -webkit-backdrop-filter: var(--amb-material-clear-filter); backdrop-filter: var(--amb-material-clear-filter);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.88), 0 0 0 0.5px rgb(0 0 0 / 0.12);
+  font: var(--amb-callout); color: var(--amb-label-primary);
   transition: background-color var(--amb-fade-fast);
 }
-.edit-controls:hover { background: var(--amb-fill-tertiary); }
+[data-theme="dark"] .edit-controls {
+  background: rgb(28 28 30 / 0.24);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.36), 0 0 0 0.5px rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+.edit-controls:hover { background: rgb(255 255 255 / 0.78); }
+[data-theme="dark"] .edit-controls:hover { background: rgb(255 255 255 / 0.22); }
 
 /* Dock: macOS 26 crystal-clear Liquid Glass with zero drop shadow, snug end padding,
    vibrant running dots, and 75% separator. */
