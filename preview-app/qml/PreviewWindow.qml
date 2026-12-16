@@ -74,9 +74,7 @@ Window {
     // the app (MenuBar.qml). Yes or no, not a count: a missed word from
     // the bar must not leave the window lit for good.
     property bool shellOpen: false
-    // (Its inspector having the keys leaves it the window in front, as a
-    // Mac's stays the main window under a panel.)
-    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active || (inspector.item?.active ?? false)
+    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
     onActiveChanged: if (active) menusOpen = 0
@@ -218,22 +216,13 @@ Window {
         if (then)
             then();
     }
-    // Tools ▸ Show Inspector (⌘I): the panel that says what the document
-    // is (InspectorWindow.qml), over this window and gone with it.
+    // Tools ▸ Show Inspector (⌘I): macOS 26 270 pt right-hand inspector pane
+    // embedded inside the window body.
     property bool inspecting: false
+    readonly property real inspectorWidth: inspecting ? 270 : 0
     function inspect() {
         if (showsDocument || inspecting)
             inspecting = !inspecting;
-    }
-    Loader {
-        id: inspector
-        active: win.inspecting && win.visible
-        sourceComponent: InspectorWindow {
-            window: win
-            transientParent: win
-            visible: true
-            onClosing: Qt.callLater(() => win.inspecting = false)
-        }
     }
     // Go ▸ Go to Page…
     function goTo() {
@@ -518,7 +507,7 @@ Window {
                 id: viewLoader
                 x: win.side
                 y: win.markupUp ? Look.markupBar : 0
-                width: parent.width - x
+                width: parent.width - x - win.inspectorWidth
                 height: parent.height - y
                 sourceComponent: win.pdf ? pdfView : imageView
             }
@@ -527,8 +516,18 @@ Window {
                 visible: win.markupUp
                 x: win.side
                 y: 0
-                width: parent.width - x
+                width: parent.width - x - win.inspectorWidth
                 window: win
+            }
+            // macOS 26 270 pt right-hand Inspector pane.
+            Loader {
+                id: inspector
+                active: win.inspecting
+                x: parent.width - 270
+                y: 0
+                width: 270
+                height: parent.height
+                sourceComponent: InspectorWindow { window: win }
             }
             Component { id: pdfView; PdfView { window: win; doc: document; visible: win.showsDocument } }
             Component { id: imageView; ImageView { window: win } }
