@@ -90,7 +90,7 @@ Window {
             height: Look.titleBar
             topLeftRadius: win.corner
             topRightRadius: win.corner
-            color: Look.previewBarFill
+            color: Look.previewTitleFill
             DragHandler {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
@@ -111,7 +111,7 @@ Window {
                 color: win.looksActive ? Look.title : Look.titleInactive
             }
         }
-        Rectangle { y: Look.titleBar; width: parent.width; height: 1; color: Look.hairline }
+        Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.previewTitleRule }
 
         PrefPopup {
             x: 16
@@ -119,7 +119,7 @@ Window {
             width: 230
             below: true
             enabled: win.told.styles.length > 1
-            opacity: enabled ? 1 : 0.55
+            color: enabled ? Look.popUp : Look.popUpOff
             items: win.told.styles.map((style, index) => ({ text: style.name, value: index }))
             current: win.styleAt
             onChosen: (value) => win.styleAt = value
@@ -128,6 +128,7 @@ Window {
             x: 254
             y: 48
             width: 230
+            color: Look.popUp
             items: [{ text: "Default Sample", value: "sample" }, { text: "Repertoire", value: "repertoire" }]
             current: win.showing
             onChosen: (value) => win.showing = value
@@ -202,7 +203,7 @@ Window {
             bottomLeftRadius: win.corner
             bottomRightRadius: win.corner
             color: Look.previewBarFill
-            Rectangle { width: parent.width; height: 1; color: Look.previewRule }
+            Rectangle { width: parent.width; height: 0.5; color: Look.previewRule }
             Label {
                 id: failed
                 visible: false
@@ -225,8 +226,8 @@ Window {
             anchors.fill: parent
             radius: win.corner
             color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
+            border.width: 1
+            border.color: Look.previewOuterRim
         }
     }
 }
