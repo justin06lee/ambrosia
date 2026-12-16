@@ -17,30 +17,33 @@ Item {
     height: 2 * Finder.scopeRow
 
     Rectangle {
-        anchors.fill: parent
-        color: Finder.content
+        width: bar.width
+        height: Finder.scopeRow
+        color: Finder.columnGround
     }
-    Repeater {
-        model: [Finder.scopeRow - 1, 2 * Finder.scopeRow - 1]
-        Rectangle {
-            required property var modelData
-            y: modelData
-            width: bar.width
-            height: 1
-            color: Finder.separator
-        }
+    Rectangle {
+        y: Finder.scopeRow
+        width: bar.width
+        height: Finder.scopeRow
+        color: Finder.listHeaderFill
+    }
+    Rectangle {
+        y: 2 * Finder.scopeRow - 0.5
+        width: bar.width
+        height: 1 / Screen.devicePixelRatio
+        color: Finder.scopeRule
     }
 
     Row {
-        x: Finder.scopeX
+        x: Finder.scopeLabelX
         height: Finder.scopeRow
-        spacing: 2
+        spacing: 6
         Label {
             anchors.verticalCenter: parent.verticalCenter
             rightPadding: 4
             text: "Search:"
-            font.weight: 600
-            color: Theme.color.label.secondary
+            font.weight: 700
+            color: Finder.listSecondaryInk
         }
         Repeater {
             model: [
@@ -85,7 +88,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             text: "is"
-            color: Theme.color.label.secondary
+            color: Finder.listSecondaryInk
         }
         PopupButton {
             anchors.verticalCenter: parent.verticalCenter

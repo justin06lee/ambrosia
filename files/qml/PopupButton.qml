@@ -14,7 +14,7 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 44
     height: Finder.popupButton
-    radius: 5
+    radius: 6
     color: Finder.popupFill
 
     Label {
