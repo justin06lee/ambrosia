@@ -132,7 +132,7 @@ var glyphs = {
     },
     spotlight: { stroke: circle(10.5, 10.5, 6) + "M15 15l5 5", width: 2.4 },
     wallpaper: { fill: flower(12, 12) },
-    notifications: { stroke: rect(3.5, 6, 14.5, 14.5, 3.5), fill: circle(18.2, 5.8, 3.1), width: 2 },
+    notifications: { fill: "M12 3.2c-3.1 0-5.4 2.3-5.4 5.5v3.5l-1.5 2.4c-.4.6 0 1.4.8 1.4h12.2c.8 0 1.2-.8.8-1.4l-1.5-2.4V8.7c0-3.2-2.3-5.5-5.4-5.5zM9.6 17.4a2.4 2.4 0 0 0 4.8 0z" },
     // Play, in a ring (Sound's alert preview).
     play: { stroke: "M12 2.6a9.4 9.4 0 1 1 0 18.8a9.4 9.4 0 1 1 0-18.8z", width: 1.4, fill: "M10 8.2v7.6l6.2-3.8z" },
     // The ends of a volume slider: drawn at 13 and 17 points, each a point
