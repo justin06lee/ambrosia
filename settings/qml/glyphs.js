@@ -270,6 +270,7 @@ var glyphs = {
     readSpeak: { stroke: "M4.5 6.5h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4.5 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", fill: circle(8.5, 12, 1.2) + circle(12, 12, 1.2) + circle(15.5, 12, 1.2), width: 1.6 },
     audioDesc: { stroke: rect(3.5, 5.5, 17, 13, 2.5) + "M7.5 14.5l2-5 2 5M8.2 13h2.6M13.5 9.5v5h1.8a2.2 2.2 0 0 0 0-5h-1.8z", width: 1.5 },
     voiceWave: { stroke: "M5 10v4M8.5 7.5v9M12 5v14M15.5 7.5v9M19 10v4", width: 2 },
+    firewall: { fill: "M12 3.2L5 6.4v5.2c0 4.5 3 8.5 7 9.6 4-1.1 7-5.1 7-9.6V6.4z" },
 
     // General's pages
     desktop: { stroke: rect(3, 4, 18, 12.5, 2) + "M9 20.5h6M12 16.5v4", width: 1.9 },

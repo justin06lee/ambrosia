@@ -2,11 +2,8 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// Network, as System Settings lays it out: the services connected, the
-// VPNs, then Other Services. No Firewall row: Ambrosia ships no firewall
-// (docs/settings/PLAN.md). The ⋯ menu's Add Service… and Add VPN Configuration
-// open KDE's connection editor. Left out of it: Manage Virtual Interfaces…,
-// Set Service Order… and Locations (nothing on our side acts on them yet).
+// Network, as macOS 26 System Settings lays it out: connected services,
+// Firewall & VPN card, Other Services, and ⋯ v + ? Help footer.
 Page {
     id: page
 
@@ -22,16 +19,60 @@ Page {
         }
     }
     Box {
-        visible: Network.vpn.state !== undefined
         ServiceRow {
+            visible: Network.vpn.state !== undefined
             settings: page.settings
             service: ({ name: qsTr("VPN"), kind: "vpn", state: Network.vpn.state ?? "" })
+        }
+        Item {
+            width: parent.width
+            height: 52
+            PaneIcon {
+                x: 11
+                y: 12
+                size: 26
+                glyph: "firewall"
+                tint: "orange"
+            }
+            Label {
+                x: 48.5
+                y: 10.5
+                text: qsTr("Firewall")
+            }
+            Row {
+                x: 49
+                y: 28.5
+                spacing: 5
+                Rectangle {
+                    width: 6
+                    height: 6
+                    radius: 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: (Preferences.all.firewallEnabled ?? false) ? "#28cd41" : (Look.dark ? "#7d7b7a" : "#9c9c9c")
+                }
+                Label {
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: (Preferences.all.firewallEnabled ?? false) ? qsTr("Active") : qsTr("Inactive")
+                }
+            }
+            Glyph {
+                x: parent.width - 21
+                y: 19.5
+                name: "chevronRight"
+                size: 14
+                color: Theme.color.label.tertiary
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: firewallSheet.open = true
+            }
         }
     }
 
     SectionHeading {
         visible: othersBox.visible
-        first: Network.connected.length === 0 && Network.vpn.state === undefined
+        first: false
         text: qsTr("Other Services")
     }
     Box {
@@ -48,12 +89,16 @@ Page {
     }
     Item {
         width: Look.boxWidth
-        height: Look.popupHeight + Look.boxGap
-        MoreButton {
-            id: moreButton
-            x: parent.width - width
-            y: Look.boxGap
-            onClicked: moreMenu.openUnder(moreButton)
+        height: Look.popupHeight + 10
+        Row {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            spacing: 10
+            MoreButton {
+                id: moreButton
+                onClicked: moreMenu.openUnder(moreButton)
+            }
+            HelpButton {}
         }
     }
     PopupMenu {
@@ -63,5 +108,36 @@ Page {
             { text: qsTr("Add VPN Configuration…"), value: "vpn" },
         ]
         onChosen: App.openModule("kcm_networkmanagement")
+    }
+
+    Sheet {
+        id: firewallSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Firewall")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Firewall")
+                description: qsTr("Block unwanted incoming network connections.")
+                Switch {
+                    checked: Preferences.all.firewallEnabled ?? false
+                    onToggled: Preferences.set("firewallEnabled", !checked)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: firewallSheet.accepted()
+            }
+        ]
     }
 }
