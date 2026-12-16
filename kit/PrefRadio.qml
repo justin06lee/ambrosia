@@ -31,9 +31,9 @@ Item {
         width: 16
         height: 16
         radius: 8
-        color: control.chosen && control.front ? Theme.accent.bg
-             : control.chosen ? (control.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16))
-             : control.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
+        color: control.chosen && control.front ? "#007aff"
+             : control.chosen ? (control.dark ? "#545250" : "#d8d8d8")
+             : control.dark ? "#4a4744" : "#e4e4e4"
         Rectangle {
             anchors.centerIn: parent
             visible: control.chosen
