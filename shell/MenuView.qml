@@ -55,11 +55,11 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: a recessed macOS 26 search capsule the menu's width, and the gap under it.
-    readonly property int fieldHeight: 26
-    readonly property real fieldRoom: !search ? 0 : fieldHeight + (rows.implicitHeight > 0 ? Theme.space.s1 : 0)
+    // The field: exact macOS 26 Help search capsule (10pt inset, 24pt tall, full pill).
+    readonly property int fieldHeight: 24
+    readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 6 : 5))
 
-    implicitWidth: Math.max(search ? 280 : minWidth, rows.widest + 2 * padding)
+    implicitWidth: Math.max(search ? 340 : minWidth, rows.widest + 2 * padding)
     implicitHeight: rows.implicitHeight + 2 * padding + fieldRoom
     width: implicitWidth
     height: implicitHeight
@@ -157,40 +157,46 @@ Item {
     Rectangle {
         id: well
         visible: menu.search
-        x: menu.padding
-        y: menu.padding
-        width: menu.width - 2 * menu.padding
+        x: 10
+        y: 10
+        width: menu.width - 20
         height: menu.fieldHeight
         radius: height / 2
-        color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.08)
+        color: Theme.dark ? Qt.rgba(0.06, 0.06, 0.06, 0.80) : Qt.rgba(1, 1, 1, 0.90)
         border.width: 0.5
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+        border.color: Theme.dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.14)
 
         Icon {
             id: magnifier
-            x: 9
+            x: 8
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
-            size: 13.5
-            color: Theme.color.label.secondary
+            size: 13
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.55)
         }
         TextInput {
             id: field
             anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 6; rightMargin: 6; verticalCenter: parent.verticalCenter }
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
-            color: Theme.color.label.primary
+            color: Theme.dark ? "#ffffff" : "#1c1c1e"
             selectionColor: Theme.accent.highlight
             clip: true
             focus: menu.searching
             onTextChanged: if (menu.searching) Popups.query = text
             Keys.forwardTo: menu.keysTo ? [menu.keysTo] : []
+            cursorDelegate: Rectangle {
+                width: 1.5
+                radius: 0.75
+                color: Theme.accent.bg
+                visible: field.activeFocus && field.cursorVisible
+            }
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text === ""
                 text: "Search"
-                color: Theme.color.label.secondary
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.45)
             }
         }
         Rectangle {
@@ -202,13 +208,13 @@ Item {
             width: 14
             height: 14
             radius: 7
-            color: Theme.color.label.tertiary
+            color: Theme.dark ? "#9f9b99" : "#7f7d78"
             Label {
                 anchors.centerIn: parent
                 text: "×"
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: Theme.dark ? "#1e1e1e" : "#ffffff"
+                color: Theme.dark ? "#1c1a19" : "#ffffff"
             }
             MouseArea {
                 anchors.fill: parent
@@ -298,11 +304,12 @@ Item {
         readonly property bool checked: modelData.checked === true || modelData.checkState === Qt.Checked
         readonly property bool hasMark: !checked && !separator && (modelData.mark ?? "") !== ""
         readonly property bool hasIcon: !checked && !separator && (modelData.icon ?? "") !== ""
+        readonly property bool hasMenuGlyph: !checked && !separator && modelData.menuResult === true
         readonly property bool spotlighted: menu.spotlightText !== "" && !separator
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon) ? 34 : 12)
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 34 : 12)
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.
@@ -375,6 +382,32 @@ Item {
             x: 11.5
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
+        }
+
+        // macOS 26 miniature menu-card glyph on Help search Menu Items results
+        Rectangle {
+            visible: row.hasMenuGlyph
+            x: 11.5
+            anchors.verticalCenter: parent.verticalCenter
+            width: 15
+            height: 11
+            radius: 2
+            color: "transparent"
+            border.width: 1
+            border.color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.62))
+
+            Rectangle {
+                x: 2.5; y: 2.2; width: 10; height: 1.4; radius: 0.7
+                color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+            }
+            Rectangle {
+                x: 2.5; y: 4.8; width: 10; height: 2.0; radius: 0.8
+                color: row.highlighted ? Theme.accent.fg : Theme.accent.bg
+            }
+            Rectangle {
+                x: 2.5; y: 7.8; width: 7.5; height: 1.4; radius: 0.7
+                color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+            }
         }
 
         // A sign of a row's own in the check mark's place (a window in

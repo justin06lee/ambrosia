@@ -8,12 +8,12 @@ import "../../../out/build/qmlshot/shell"
 // rows when the pointer rests on it (`ambrosia window-menu`).
 Desk {
     then: () => {
-        Popups.openMenu(Quickshell.screens[0], "Window", bar.windowMenu(), 300, 0);
+        Popups.openMenu(Quickshell.screens[0], "Window", bar.windowMenu(), 400, 1);
         after.start();
     }
     Timer {
         id: after
         interval: 200
-        onTriggered: shotPointer.move(380, 28 + 6 + 3 * 24 + 13 + 12)
+        onTriggered: shotPointer.move(480, 31 + 5 + 4 * 24 + 11 + 12)
     }
 }

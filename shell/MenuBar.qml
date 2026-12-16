@@ -303,6 +303,7 @@ PanelWindow {
                 text: each.row.text,
                 shortcut: each.row.path.join(" ▸ "),
                 menuPath: each.row.path,
+                menuResult: true,
                 enabled: item.enabled !== false,
             };
             // An app's row is chosen as its own menu would choose it.
