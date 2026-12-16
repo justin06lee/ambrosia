@@ -54,12 +54,21 @@ Item {
             // Soft floating shadow under Light-mode specimen cards (as macOS 26 Font Book).
             Rectangle {
                 visible: !Look.dark
-                x: -2
-                y: 1
-                width: pane.card + 4
-                height: pane.card + 4
-                radius: Look.cardRadius * pane.card / Look.card + 2
-                color: "#06000000"
+                x: -3
+                y: 1.5
+                width: pane.card + 6
+                height: pane.card + 6
+                radius: Look.cardRadius * pane.card / Look.card + 3
+                color: "#05000000"
+            }
+            Rectangle {
+                visible: !Look.dark
+                x: -1
+                y: 0.5
+                width: pane.card + 2
+                height: pane.card + 2.5
+                radius: Look.cardRadius * pane.card / Look.card + 1
+                color: "#09000000"
             }
             Rectangle {
                 id: face
@@ -67,16 +76,16 @@ Item {
                 height: pane.card
                 radius: Look.cardRadius * pane.card / Look.card
                 color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedFill : Look.chosenInactive) : Look.cardFill
-                border.width: 1
+                border.width: Look.dark ? 1 : 0
                 border.color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedRim : Look.cardRim) : Look.cardRim
 
                 Glyph {
                     visible: cell.chosen && !cell.modelData.user
-                    x: parent.width - 17
-                    y: 7
+                    x: parent.width - 18.5
+                    y: 8.5
                     name: "lock"
-                    size: 11
-                    color: Look.note
+                    size: 10
+                    color: Look.cardLock
                 }
                 Text {
                     width: parent.width - 12
@@ -109,10 +118,10 @@ Item {
                 maximumLineCount: 2
                 elide: Text.ElideRight
                 text: cell.modelData.family
-                style: Theme.text.footnote
-                font.pixelSize: 12
+                style: Theme.text.caption
+                font.pixelSize: 11
                 font.weight: 500
-                lineHeight: 15
+                lineHeight: 14
                 lineHeightMode: Text.FixedHeight
                 color: pane.window.looksActive ? Look.text : Look.textInactive
             }
