@@ -15,32 +15,141 @@ Page {
     // Zoom
     Box {
         visible: page.kind === "zoom"
-        FormRow {
-            firstLine: Look.switchHeight
-            label: qsTr("Use keyboard shortcuts to zoom")
-            description: Access.zoomInKeys !== "" && Access.zoomOutKeys !== ""
-                ? qsTr("Zoom in: %1\nZoom out: %2").arg(Access.zoomInKeys).arg(Access.zoomOutKeys) : ""
+        Item {
+            width: parent.width
+            height: 80
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: zoomKeySwitch.x - x - 12
+                spacing: 2
+                Label { text: qsTr("Use keyboard shortcuts to zoom") }
+                Label {
+                    width: parent.width
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: Access.zoomInKeys !== "" && Access.zoomOutKeys !== ""
+                        ? qsTr("Toggle zoom: ⌥⌘8\nZoom in: %1\nZoom out: %2").arg(Access.zoomInKeys).arg(Access.zoomOutKeys)
+                        : qsTr("Toggle zoom: ⌥⌘8\nZoom in: ⌥⌘=\nZoom out: ⌥⌘-")
+                }
+            }
             Switch {
+                id: zoomKeySwitch
+                x: parent.width - Look.boxPadding - width
+                y: 11
                 checked: Access.zoom
                 onToggled: Access.zoom = !checked
             }
         }
-        FormRow {
-            visible: Access.zoom && Access.scrollZoomKeys !== ""
-            label: qsTr("Use scroll gesture with modifier keys to zoom")
-            value: Access.scrollZoomKeys
-        }
-        FormRow {
-            label: qsTr("Zoom style")
-            PopUpButton {
-                enabled: Access.zoom
-                items: [
-                    { text: qsTr("Full Screen"), value: "full" },
-                    { text: qsTr("Picture-in-Picture"), value: "lens" },
-                ]
-                current: Access.zoomStyle
-                onChosen: (value) => Access.zoomStyle = value
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: trackpadZoomSwitch.x - x - 12
+                spacing: 2
+                Label { text: qsTr("Use trackpad gesture to zoom") }
+                Label {
+                    width: parent.width
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Double-tap three fingers to toggle zoom\nDouble-tap three fingers and drag to change zoom")
+                }
             }
+            Switch {
+                id: trackpadZoomSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 11
+                checked: Preferences.all.zoomTrackpadGesture ?? false
+                onToggled: Preferences.set("zoomTrackpadGesture", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Use scroll gesture with modifier keys to zoom")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.zoomScrollGesture ?? false
+                onToggled: Preferences.set("zoomScrollGesture", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 43
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Modifier key for scroll gesture")
+            }
+            PopUpButton {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                items: [
+                    { text: qsTr("⌃ Control"), value: "control" },
+                    { text: qsTr("⌥ Option"), value: "option" },
+                    { text: qsTr("⌘ Command"), value: "command" },
+                ]
+                current: Preferences.all.zoomScrollModifier ?? "control"
+                onChosen: (v) => Preferences.set("zoomScrollModifier", v)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 44
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Zoom style")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Full Screen"), value: "full" },
+                        { text: qsTr("Picture-in-Picture"), value: "lens" },
+                    ]
+                    current: Access.zoomStyle
+                    onChosen: (value) => Access.zoomStyle = value
+                }
+                PushButton {
+                    text: qsTr("Choose Display…")
+                    onClicked: page.settings.choose("displays")
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 44
+            PushButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Advanced…")
+                onClicked: zoomAdvSheet.open = true
+            }
+        }
+    }
+    Item {
+        visible: page.kind === "zoom"
+        width: Look.boxWidth
+        height: Look.help + 10
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
@@ -99,19 +208,59 @@ Page {
     // Motion
     Box {
         visible: page.kind === "motion"
-        FormRow {
-            label: qsTr("Reduce motion")
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Reduce motion")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Access.reduceMotion
                 onToggled: Access.reduceMotion = !checked
             }
         }
-        FormRow {
-            label: qsTr("Prefer non-blinking cursor")
+        Item {
+            width: parent.width
+            height: 36
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Auto-play animated images")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.autoPlayAnimatedImages ?? true
+                onToggled: Preferences.set("autoPlayAnimatedImages", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Prefer non-blinking cursor")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Access.steadyCursor
                 onToggled: Access.steadyCursor = !checked
             }
+        }
+    }
+    Item {
+        visible: page.kind === "motion"
+        width: Look.boxWidth
+        height: Look.help + 10
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
@@ -215,5 +364,42 @@ Page {
                 onChosen: (value) => Trackpad.dragging = value
             }
         }
+    }
+
+    Sheet {
+        id: zoomAdvSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Zoom Options")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Smooth images")
+                Switch {
+                    checked: Preferences.all.zoomSmoothImages ?? true
+                    onToggled: Preferences.set("zoomSmoothImages", !checked)
+                }
+            }
+            FormRow {
+                label: qsTr("Zoom follows keyboard focus")
+                Switch {
+                    checked: Preferences.all.zoomFollowFocus ?? false
+                    onToggled: Preferences.set("zoomFollowFocus", !checked)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: zoomAdvSheet.accepted()
+            }
+        ]
     }
 }
