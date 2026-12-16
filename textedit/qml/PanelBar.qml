@@ -24,15 +24,15 @@ Rectangle {
     property bool forceActive: false
     readonly property bool key: panel.active || forceActive
     // The bar sits a little lighter than the panel's own ground in Dark.
-    property color band: dark ? "#272625" : "#ffffff"
-    property color line: dark ? "#2f2f2e" : "#e5e5e5"
+    property color band: dark ? "#2c2b2a" : "#ffffff"
+    property color line: dark ? "#363634" : "#e8e8e8"
     // Lit lights are glass: a ring brighter above and below (darker at
     // the sides in Light) round a fill shading top to bottom; [ring top,
     // ring sides, ring bottom, fill top, fill middle, fill bottom].
-    readonly property var closeGlass: dark ? ["#f8b8ae", "#ee5a50", "#f8c0b6", "#f05e54", "#ea4c42", "#e65a51"]
-                                           : ["#f0675f", "#a01e1a", "#e4766e", "#f76a60", "#f2736b", "#f0837b"]
-    readonly property var zoomGlass: dark ? ["#a8f590", "#38c030", "#b0f498", "#48ba33", "#28af2b", "#3cb62d"]
-                                          : ["#5ebc43", "#1e5a1f", "#84c26c", "#65c847", "#7bcf60", "#94d77b"]
+    readonly property var closeGlass: dark ? ["#f8b8ae", "#ee5a50", "#f8c0b6", "#f8655a", "#f55247", "#ef675f"]
+                                           : ["#fbada7", "#e0554d", "#f6b2b0", "#fe7066", "#fa7970", "#f78f8a"]
+    readonly property var zoomGlass: dark ? ["#aff58f", "#38c030", "#a5f58c", "#42c510", "#02bc00", "#52c33c"]
+                                          : ["#5cc42d", "#2c7a26", "#8fcf76", "#63cf30", "#7dd459", "#9fdf85"]
 
     z: 2
     width: parent.width
@@ -92,18 +92,18 @@ Rectangle {
                     anchors.fill: parent
                     radius: bar.lightSize / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: bar.dark ? "#b8b8b8" : "#e2e2e2" }
-                        GradientStop { position: 0.5; color: bar.dark ? "#4a4a4a" : "#999999" }
-                        GradientStop { position: 1.0; color: bar.dark ? "#acacac" : "#dcdcdc" }
+                        GradientStop { position: 0.0; color: bar.dark ? "#b4b4b4" : "#eaeaee" }
+                        GradientStop { position: 0.5; color: bar.dark ? "#545353" : "#c8c8cc" }
+                        GradientStop { position: 1.0; color: bar.dark ? "#aeaeae" : "#e7e7eb" }
                     }
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: bar.dark ? "#515151" : "#f5f5f5" }
-                            GradientStop { position: 0.5; color: bar.dark ? "#4b4b4b" : "#ececec" }
-                            GradientStop { position: 1.0; color: bar.dark ? "#464646" : "#f0f0f0" }
+                            GradientStop { position: 0.0; color: bar.dark ? "#545353" : "#f4f4f8" }
+                            GradientStop { position: 0.5; color: bar.dark ? "#4b4b4b" : "#eff0f1" }
+                            GradientStop { position: 1.0; color: bar.dark ? "#484747" : "#f6f7f8" }
                         }
                     }
                 }
@@ -127,13 +127,15 @@ Rectangle {
     }
 
     Text {
-        anchors.centerIn: parent
+        x: bar.standard ? 84.5 : Math.round((parent.width - width) / 2)
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: bar.standard ? 0.5 : 0
         text: bar.title
         font.family: Theme.uiFont
         font.pixelSize: bar.standard ? 13 : 11
         font.weight: bar.standard ? 700 : 600
-        font.letterSpacing: bar.standard ? 0 : -0.2
-        color: bar.standard ? (bar.key ? Look.title : Look.titleInactive)
+        font.letterSpacing: bar.standard ? 0.09 : -0.2
+        color: bar.standard ? (bar.key ? (bar.dark ? "#a4a2a2" : "#646464") : Look.titleInactive)
             : bar.key ? (bar.dark ? "#999999" : "#4c4c4c") : (bar.dark ? "#636261" : "#b5b5b5")
         renderType: Text.NativeRendering
     }
