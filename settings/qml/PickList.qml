@@ -15,6 +15,8 @@ Rectangle {
     // What's on the right of every row (Kind's Application).
     property string detail
     property bool canRemove: true
+    property int minRows: 3
+    property int bottomPad: 0
     signal addRequested()
     signal removeRequested(string value)
 
@@ -75,7 +77,7 @@ Rectangle {
             }
         }
         Repeater {
-            model: Math.max(3, list.items.length)
+            model: Math.max(list.minRows, list.items.length)
             Rectangle {
                 id: row
                 required property int index
@@ -106,6 +108,11 @@ Rectangle {
                     onClicked: list.chosen = row.entry.value
                 }
             }
+        }
+        Item {
+            visible: list.bottomPad > 0
+            width: parent.width
+            height: list.bottomPad
         }
         Rectangle {
             width: parent.width
