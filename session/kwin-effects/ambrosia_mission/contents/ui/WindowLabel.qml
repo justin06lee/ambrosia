@@ -21,9 +21,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.17, 0.74) : Qt.rgba(0.98, 0.98, 1.0, 0.82)
-        border.width: 0.5
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16)
+        color: Theme.dark ? Qt.rgba(0.16, 0.15, 0.15, 0.84) : Qt.rgba(0.98, 0.98, 0.98, 0.88)
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#18000000"
     }
 
     Loader {

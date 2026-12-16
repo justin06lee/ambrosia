@@ -584,8 +584,17 @@ Window {
                             height: 26
                             radius: 6
                             color: panel.field
-                            border.width: number.activeFocus && panel.active ? 2.5 : 0.5
-                            border.color: number.activeFocus && panel.active ? Theme.accent.bg : panel.fieldRim
+                            border.width: 1
+                            border.color: number.activeFocus && panel.active ? "transparent" : panel.fieldRim
+                            Rectangle {
+                                visible: number.activeFocus && panel.active
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: 9
+                                color: "transparent"
+                                border.width: 3
+                                border.color: panel.focusRing
+                            }
                             TextInput {
                                 id: number
                                 x: 7
