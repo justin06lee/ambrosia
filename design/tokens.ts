@@ -134,7 +134,8 @@ export const size = {
   sidebar: { width: 220, row: 28, rowInset: 10 },
   control: { small: 22, regular: 28, large: 36 },
   row: { compact: 24, regular: 28, large: 44 },
-  switch: { width: 36, height: 16, knobWidth: 16, knob: 12 },
+  // macOS 26 regular NSSwitch measured at 2x Retina: 52x24pt track, 2pt inset, horizontal pill thumb.
+  switch: { width: 52, height: 24, knobWidth: 24, knob: 20 },
   focusRing: { width: 3, offset: 1 },
   scrollbar: { thin: 7, hover: 11, inset: 2 },
   hitTarget: 24,
