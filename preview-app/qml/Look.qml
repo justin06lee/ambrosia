@@ -29,11 +29,15 @@ QtObject {
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property int sidebarButtonX: 96
-    readonly property int sidebarButtonWidth: 48
-    readonly property real titleX: 165.5
-    readonly property int titleAfterSidebar: 20
+    readonly property real sidebarButtonX: 95.5
+    readonly property real sidebarButtonWidth: 49
+    readonly property real titleX: 168
+    readonly property int titleAfterSidebar: 22
     readonly property real zoomWidth: 110
+    readonly property real highlightWidth: 75
+    readonly property real actionPdfWidth: 119.5
+    readonly property real actionImgWidth: 77.5
+    readonly property real infoShareWidth: 74
     // The Markup toolbar under it (measured live on macOS 26 Preview: 36 pt flush strip, hairline at y = 88).
     readonly property int markupBar: 36
     readonly property int markupControl: 30
@@ -55,21 +59,21 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#312e2d" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#32302d" : "#ffffff"
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRule: dark ? "#5a5554" : "#dbdad9"
-    readonly property color ground: dark ? "#272624" : "#ffffff"
+    readonly property color ground: dark ? "#292624" : "#ffffff"
     readonly property color hairline: dark ? "#393838" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#52504d" : "#fbfbfb"
-    readonly property color capsuleRim: dark ? "#706c6a" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#6b6865" : "#d8d8d8"
+    readonly property color capsule: dark ? "#52504d" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6e6b69" : "#f2f2f2"
+    readonly property color capsuleDivider: dark ? "#888583" : "#cfcfcf"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
-    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
-    readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
+    readonly property color glyphOff: dark ? "#878482" : "#b6b6b6"
     readonly property color title: dark ? "#ececec" : "#1d1d1d"
     readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
     readonly property color subtitle: dark ? "#9e9e9c" : "#808080"

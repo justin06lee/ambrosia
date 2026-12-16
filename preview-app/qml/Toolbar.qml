@@ -2,13 +2,11 @@ import QtQuick
 import Ambrosia
 import Preview
 
-// The toolbar, 52 tall, as Preview's: the lights, the sidebar's pop-down
-// (at the sidebar's edge while it shows), the file's name with what page is
-// in view under it, and from the right the search (a PDF's; a round button
-// until there is room or it is used) or a picture's Markup, Rotate Left,
-// and Zoom Out, Actual Size and Zoom In in one capsule. What a Mac's has
-// and this doesn't yet (highlighting, the inspector's button, Share) is
-// left out, not drawn dead.
+// The toolbar, 52 tall, matching macOS 26 Preview: traffic lights, sidebar
+// pop-down capsule (pinned to the sidebar's right edge when shown), document
+// title/subtitle, and right-aligned Liquid Glass tool capsules (Zoom,
+// Highlight & Notes, Background/Rotate/AutoFill, Markup, Info+Share, and
+// Search — collapsing overflow items behind >> on narrow windows).
 Item {
     id: toolbar
 
@@ -18,10 +16,16 @@ Item {
     readonly property bool ready: view !== null && window.showsDocument
     property alias search: field
 
-    // macOS 26 Preview keeps Search as a compact 36x36 circular Liquid Glass
-    // button at rest, expanding smoothly into a pill when clicked or focused (⌘F).
     readonly property real titleLeft: window.sidebarShown ? side + Look.titleAfterSidebar : Look.titleX
     readonly property bool searchWide: field.editing || field.text !== ""
+
+    // Full un-overflowed tool strip width (including right margin).
+    readonly property real actionWidth: toolbar.window.pdf ? Look.actionPdfWidth : Look.actionImgWidth
+    readonly property real fullToolsWidth: Look.zoomWidth + Look.gap + Look.highlightWidth + Look.gap
+        + actionWidth + Look.gap + Look.control + Look.gap + Look.infoShareWidth + Look.gap + Look.control + 8
+    // Collapse Markup + Info/Share behind >> when the window is too narrow to
+    // keep macOS 26's minimum title room (e.g. default 708 pt image window).
+    readonly property bool overflowing: !searchWide && (width - titleLeft - fullToolsWidth) < 140
 
     height: Look.toolbar
 
@@ -33,7 +37,7 @@ Item {
 
     Capsule {
         id: sidebarButton
-        x: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.gap - width : Look.sidebarButtonX
+        x: toolbar.window.sidebarShown ? Look.sidebarWidth - 8 - width : Look.sidebarButtonX
         y: (Look.toolbar - Look.control) / 2
         width: Look.sidebarButtonWidth
 
@@ -49,17 +53,17 @@ Item {
                 visible: sidebarArea.pressed || sidebarMenu.visible
             }
             Glyph {
-                x: 10
+                x: 8.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "sidebar"
-                size: 19
+                size: 21
                 color: !toolbar.ready ? Look.glyphOff : toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
             }
             Glyph {
-                x: 31
+                x: 32.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronDown"
-                size: 10
+                size: 11.5
                 color: !toolbar.ready ? Look.glyphOff : toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
             }
             MouseArea {
@@ -82,9 +86,9 @@ Item {
     Label {
         id: title
         x: toolbar.titleLeft
-        y: subtitle.visible ? 13 : (Look.toolbar - height) / 2
-        width: Math.max(0, tools.x - x - 12)
-        elide: Text.ElideMiddle
+        y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
+        width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 46 : 14))
+        elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         style: Theme.text.headline
         font.weight: 700
@@ -94,7 +98,7 @@ Item {
         id: subtitle
         visible: text !== ""
         x: title.x
-        y: 29
+        y: 30
         width: title.width
         elide: Text.ElideRight
         text: toolbar.window.subtitle
@@ -102,19 +106,23 @@ Item {
         color: toolbar.window.looksActive ? Look.subtitle : Look.titleInactive
     }
 
+    // Main tool capsules: right-aligned against Search on wide windows, or
+    // positioned after the title reserve when overflowed into >>.
     Row {
-        id: tools
-        anchors.right: parent.right
-        anchors.rightMargin: Look.gap
+        id: mainTools
+        x: toolbar.overflowing
+            ? Math.min(rightTools.x - Look.gap - width, toolbar.titleLeft + 144)
+            : rightTools.x - Look.gap - width
         y: (Look.toolbar - Look.control) / 2
         spacing: Look.gap
 
+        // 1. Zoom Out | Actual Size (1) | Zoom In capsule (110 pt).
         Capsule {
             width: Look.zoomWidth
             Repeater {
                 model: [
                     { glyph: "zoomOut", act: () => toolbar.view.zoomOut(), can: () => toolbar.view.zoom > toolbar.view.least + 1e-6 },
-                    { glyph: "zoomActual", act: () => toolbar.view.actualSize(), can: () => true },
+                    { glyph: "zoomActual", act: () => toolbar.view.actualSize(), can: () => Math.abs(toolbar.view.zoom - 1) > 0.01 },
                     { glyph: "zoomIn", act: () => toolbar.view.zoomIn(), can: () => toolbar.view.zoom < toolbar.view.most - 1e-6 },
                 ]
                 ToolButton {
@@ -123,41 +131,94 @@ Item {
                     window: toolbar.window
                     width: Look.zoomWidth / 3
                     glyph: modelData.glyph
+                    glyphSize: 20.5
                     usable: toolbar.ready && modelData.can()
                     onClicked: modelData.act()
 
-                    // Between it and the one before.
                     Rectangle {
                         visible: parent.index > 0
                         x: -0.5
                         anchors.verticalCenter: parent.verticalCenter
                         width: 1
-                        height: 18
+                        height: 20
                         color: Look.capsuleDivider
                     }
                 }
             }
         }
+
+        // 2. Highlight & Notes split capsule (75 pt; active on PDFs, dimmed on images).
         Capsule {
-            width: Look.control
+            id: highlightCapsule
+            width: Look.highlightWidth
             ToolButton {
                 window: toolbar.window
+                width: 37.5
+                glyph: "highlighter"
+                glyphSize: 19
+                usable: toolbar.ready && toolbar.window.pdf
+                onClicked: highlightMenu.openUnder(highlightCapsule)
+            }
+            Item {
+                width: 37.5
+                height: Look.control
+                Rectangle {
+                    x: -0.5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 20
+                    color: Look.capsuleDivider
+                }
+                ToolButton {
+                    window: toolbar.window
+                    width: parent.width
+                    glyph: "chevronDown"
+                    glyphSize: 13.5
+                    usable: toolbar.ready && toolbar.window.pdf
+                    onClicked: highlightMenu.openUnder(highlightCapsule)
+                }
+            }
+        }
+
+        // 3. Action capsule: Remove Background + Rotate Left (+ Form Fill on PDFs).
+        Capsule {
+            width: toolbar.overflowing ? Look.actionImgWidth : toolbar.actionWidth
+            ToolButton {
+                window: toolbar.window
+                width: 40
+                glyph: "removeBg"
+                glyphSize: 21
+                usable: false
+            }
+            ToolButton {
+                window: toolbar.window
+                width: toolbar.window.pdf && !toolbar.overflowing ? 39.5 : 37.5
                 glyph: "rotateLeft"
+                glyphSize: 19.5
                 usable: toolbar.ready
                 onClicked: toolbar.view.rotate(-1)
             }
+            ToolButton {
+                visible: toolbar.window.pdf && !toolbar.overflowing
+                window: toolbar.window
+                width: 40
+                glyph: "formFill"
+                glyphSize: 22
+                usable: false
+            }
         }
-        // Markup: the bar of drawing tools, shown and put away (lights up as a
-        // solid blue circular pill when active, matching macOS 26 Preview).
+
+        // 4. Markup circular button (36 pt; shown directly when not overflowing).
         Capsule {
-            visible: !toolbar.window.pdf
+            visible: !toolbar.overflowing
             width: Look.control
             ToolButton {
                 window: toolbar.window
                 glyph: "markup"
-                usable: toolbar.ready && toolbar.window.canMarkup
+                glyphSize: 19.5
+                usable: toolbar.ready && (toolbar.window.canMarkup || toolbar.window.pdf)
                 activeTint: toolbar.window.markupUp
-                onClicked: toolbar.window.toggleMarkup()
+                onClicked: if (toolbar.window.canMarkup) toolbar.window.toggleMarkup()
                 Rectangle {
                     z: -1
                     anchors.centerIn: parent
@@ -169,12 +230,17 @@ Item {
                 }
             }
         }
-        // Inspector (⌘I): circular Liquid Glass info button (lights up when open).
+
+        // 5. Inspector (serif i) + Share shared capsule (74 pt; shown when not overflowing).
         Capsule {
-            width: Look.control
+            id: infoShareCapsule
+            visible: !toolbar.overflowing
+            width: Look.infoShareWidth
             ToolButton {
                 window: toolbar.window
-                glyph: "info"
+                width: 37
+                glyph: "infoSerif"
+                glyphSize: 20
                 usable: toolbar.ready
                 activeTint: toolbar.window.inspecting
                 onClicked: toolbar.window.inspect()
@@ -188,13 +254,43 @@ Item {
                     visible: toolbar.window.inspecting
                 }
             }
+            ToolButton {
+                window: toolbar.window
+                width: 37
+                glyph: "share"
+                glyphSize: 19.5
+                usable: toolbar.ready
+                onClicked: shareMenu.openUnder(infoShareCapsule)
+            }
         }
+    }
+
+    // Right-pinned controls: >> Overflow (only when narrow) + Search circle/field.
+    Row {
+        id: rightTools
+        anchors.right: parent.right
+        anchors.rightMargin: 8
+        y: (Look.toolbar - Look.control) / 2
+        spacing: 8
+
+        Capsule {
+            id: overflowButton
+            visible: toolbar.overflowing
+            width: Look.control
+            ToolButton {
+                window: toolbar.window
+                glyph: "overflow"
+                glyphSize: 21.5
+                usable: toolbar.ready
+                onClicked: overflowMenu.openUnder(overflowButton)
+            }
+        }
+
         SearchField {
             id: field
-            visible: toolbar.window.pdf
             window: toolbar.window
             collapsed: !toolbar.searchWide
-            enabled: toolbar.ready
+            enabled: toolbar.ready && toolbar.window.canFind
             width: collapsed ? Look.control : Math.min(Look.searchWidth, Math.max(160, toolbar.width - toolbar.titleLeft - 240))
             Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             note: toolbar.window.doc.matchCount > 0 ? (toolbar.view?.currentMatch ?? -1) + 1 + " of " + toolbar.window.doc.matchCount
@@ -202,5 +298,57 @@ Item {
             onNext: (direction) => toolbar.view.findNext(direction)
             onDismissed: toolbar.window.takeKeys()
         }
+    }
+
+    PopupMenu {
+        id: highlightMenu
+        items: [
+            { text: "Yellow", value: "yellow" },
+            { text: "Green", value: "green" },
+            { text: "Blue", value: "blue" },
+            { text: "Pink", value: "pink" },
+            { text: "Purple", value: "purple" },
+            { text: "Underline", value: "underline" },
+            { text: "Strikethrough", value: "strike" },
+        ]
+        current: "yellow"
+        onClosed: toolbar.window.takeKeys()
+    }
+
+    PopupMenu {
+        id: shareMenu
+        items: [
+            { text: "Copy Path", value: "copy" },
+            { text: "Export…", value: "export" },
+            { text: "Print…", value: "print" },
+        ]
+        onChosen: (value) => {
+            if (value === "copy") {
+                const cur = toolbar.window.files[toolbar.window.pdf ? 0 : toolbar.window.index] ?? "";
+                App.copy(String(cur).replace(/^file:\/\//, ""));
+            } else if (value === "export") {
+                toolbar.window.exportAs(false);
+            } else if (value === "print") {
+                toolbar.window.printOut();
+            }
+        }
+        onClosed: toolbar.window.takeKeys()
+    }
+
+    PopupMenu {
+        id: overflowMenu
+        items: [
+            { text: toolbar.window.markupUp ? "Hide Markup Toolbar" : "Show Markup Toolbar", value: "markup", enabled: toolbar.window.canMarkup },
+            { text: "Show Inspector", value: "inspect", enabled: toolbar.ready },
+            { text: "Export…", value: "export", enabled: toolbar.ready },
+            { text: "Print…", value: "print", enabled: toolbar.ready },
+        ]
+        onChosen: (value) => {
+            if (value === "markup") toolbar.window.toggleMarkup();
+            else if (value === "inspect") toolbar.window.inspect();
+            else if (value === "export") toolbar.window.exportAs(false);
+            else if (value === "print") toolbar.window.printOut();
+        }
+        onClosed: toolbar.window.takeKeys()
     }
 }

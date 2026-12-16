@@ -37,14 +37,14 @@ Capsule {
         radius: height / 2
         color: "transparent"
         border.width: 3
-        border.color: Look.dark ? "#2c6f9e" : "#97b7fb"
+        border.color: Look.dark ? "#296c99" : "#97b7fb"
         visible: input.activeFocus
     }
     Glyph {
         x: field.collapsed ? (field.width - width) / 2 : 11
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
-        size: field.collapsed ? 18 : 17
+        size: field.collapsed ? 20 : 17
         color: !field.enabled ? Look.glyphOff : field.window.looksActive ? (field.collapsed ? Look.glyph : Look.subtitle) : Look.glyphInactive
     }
     TextInput {
