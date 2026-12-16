@@ -34,7 +34,7 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: "#33000000"
+    color: Theme.dark ? "#20000000" : "#2d000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -44,9 +44,9 @@ Rectangle {
         width: 350
         height: 135
         radius: 16
-        color: Theme.dark ? "#312d29" : "#ffffff"
-        border.width: Theme.dark ? 1 : 0
-        border.color: "#494643"
+        color: Theme.dark ? "#2a241f" : "#ffffff"
+        border.width: 1
+        border.color: Theme.dark ? "#3c3833" : "#e8e8e8"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -69,7 +69,7 @@ Rectangle {
             width: 310
             height: 47
             radius: 6
-            color: Theme.dark ? "#1a1919" : "#ffffff"
+            color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
             border.color: field.activeFocus ? "transparent" : (Theme.dark ? "#44413e" : "#e8e8e8")
             // The ring a Mac draws round the field that has the keys.
@@ -80,7 +80,7 @@ Rectangle {
                 visible: field.activeFocus
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                border.color: Theme.dark ? "#296c99" : "#97b7fb"
             }
             MouseArea {
                 anchors.fill: parent
@@ -115,9 +115,9 @@ Rectangle {
         PushButton {
             x: 20
             y: 99
-            width: 86
+            width: 86.5
             small: true
-            face: Theme.dark ? "#44403c" : "#efefef"
+            face: Theme.dark ? "#3d3834" : "#efefef"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
@@ -126,7 +126,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
-            face: Theme.dark ? "#44403c" : "#efefef"
+            face: Theme.dark ? "#3d3834" : "#efefef"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }
