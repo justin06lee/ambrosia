@@ -37,7 +37,7 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: Theme.dark ? "#66000000" : "#33000000"
+    color: "#33000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -46,10 +46,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 260
         height: column.height + 36
-        radius: 22
-        color: Theme.dark ? "#262524" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#38ffffff" : "#22000000"
+        radius: 16
+        color: Theme.dark ? "#2c2927" : "#ffffff"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -77,14 +77,24 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 8
                 Rectangle {
+                    id: pageBox
                     width: 64
                     height: 22
-                    radius: 5
-                    color: Theme.dark ? "#1c1a1a" : "#ffffff"
-                    border.width: entry.activeFocus ? 3 : 0.5
-                    border.color: entry.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#42413f" : "#cfcfcf")
+                    radius: 6
+                    color: Theme.dark ? "#191818" : "#ffffff"
+                    border.width: 1
+                    border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Page"
+                    Rectangle {
+                        visible: entry.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: pageBox.radius + 3
+                        color: "transparent"
+                        border.width: 3
+                        border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                    }
                     TextInput {
                         id: entry
                         anchors.fill: parent

@@ -86,7 +86,7 @@ Window {
 
     // The document's menus stay in the bar while the panel has the keys.
     MenuBar { preview: panel.window }
-    onVisibleChanged: if (visible) App.decorate(panel, 14)
+    onVisibleChanged: if (visible) App.decorate(panel, 16)
 
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: panel.close() }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: panel.close() }
@@ -101,8 +101,10 @@ Window {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: 14
+        radius: 16
         color: Look.toolbarFill
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
 
         // The bar: the panel moves by it. Close alone is lit; a panel
         // neither minimizes nor zooms.
