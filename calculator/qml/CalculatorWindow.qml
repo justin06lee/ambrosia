@@ -37,7 +37,7 @@ Window {
     readonly property int keyPitch: 54
     readonly property real keysX: 10
     readonly property real keysY: 133
-    readonly property color face: "#232120"
+    readonly property color face: "#272422"
 
     // "basic", "scientific" or "programmer": kept, as a Mac's view is
     // (changed by setMode: each has its own kind of sum).
@@ -496,25 +496,10 @@ Window {
         anchors.fill: parent
         radius: win.radius
         color: win.face
-        border.width: 0.5
-        border.color: "#1effffff"
+        border.width: 1
+        border.color: "#413f3c"
         focus: true
         Keys.onPressed: (event) => win.keyPressed(event)
-
-        // Subtle 1 pt top Liquid Glass edge sheen (measured on macOS 26.6.2 Calculator).
-        Rectangle {
-            anchors.fill: parent
-            radius: win.radius
-            color: "transparent"
-            clip: true
-            Rectangle {
-                x: win.radius * 0.5
-                y: 0
-                width: parent.width - win.radius
-                height: 1
-                color: "#2cffffff"
-            }
-        }
 
         // The window moves by anywhere that isn't a key.
         DragHandler {
@@ -710,7 +695,7 @@ Window {
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignBottom
                 text: win.shown.main
-                color: "#dedede"
+                color: "#e1e1e1"
                 font.family: Theme.uiFont
                 font.pixelSize: 31
                 font.weight: 450
