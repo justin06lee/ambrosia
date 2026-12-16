@@ -22,24 +22,27 @@ Item {
         width: 16
         height: 16
         radius: 8
-        color: row.checked ? Look.accentBlue : Look.face
+        color: row.checked && row.enabled ? Look.accentBlue : Look.face
+        opacity: row.enabled ? 1 : 0.6
         Rectangle {
             visible: row.checked
             anchors.centerIn: parent
             width: 6
             height: 6
             radius: 3
-            color: Theme.accent.fg
+            color: row.enabled ? Theme.accent.fg : Theme.color.label.secondary
         }
     }
     Label {
         id: label
         x: 21
         anchors.verticalCenter: parent.verticalCenter
+        opacity: row.enabled ? 1 : 0.45
         text: row.text
     }
     MouseArea {
         anchors.fill: parent
+        enabled: row.enabled
         onClicked: row.clicked()
     }
 }
