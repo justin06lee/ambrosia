@@ -48,7 +48,7 @@ Window {
 
     // The window's menus stay in the bar while the panel has the keys.
     MenuBar { photos: panel.window }
-    onVisibleChanged: if (visible) App.decorate(panel, 14)
+    onVisibleChanged: if (visible) App.decorate(panel, 16)
 
     // (⌘W and ⌘I come by the window's menus, which close what is in front.)
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: panel.window.act("info", panel.close) }
@@ -63,10 +63,10 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: 14
+        radius: 16
         color: Look.cardFill
-        border.width: 0.5
-        border.color: Look.rim
+        border.width: 1
+        border.color: Look.infoRim
 
         // The bar: the panel moves by it. Close alone is lit; a panel
         // neither minimizes nor zooms.
@@ -78,16 +78,16 @@ Window {
                 onActiveChanged: if (active) panel.startSystemMove()
             }
             Row {
-                x: 9
-                y: (panel.bar - Look.lightSize) / 2
-                spacing: Look.lightPitch - Look.lightSize
+                x: 10
+                y: (panel.bar - 12) / 2
+                spacing: 8
                 HoverHandler { id: overLights }
                 Repeater {
                     model: 3
                     Rectangle {
                         required property int index
                         readonly property bool lit: index === 0 && (panel.looksActive || overLights.hovered)
-                        width: Look.lightSize
+                        width: 12
                         height: width
                         radius: width / 2
                         color: lit ? Theme.windowControls.close : (Look.dark ? "#555551" : "#d9d9d9")
@@ -102,6 +102,12 @@ Window {
                 text: "Info"
                 font.weight: 700
                 color: panel.looksActive ? Look.title : Look.textInactive
+            }
+            Rectangle {
+                y: parent.height - 0.5
+                width: parent.width
+                height: 0.5
+                color: Look.dark ? "#383635" : "#e5e5e5"
             }
         }
 
@@ -196,8 +202,10 @@ Window {
             Rectangle {
                 width: parent.width
                 height: well.height
-                radius: 8
+                radius: 10
                 color: Look.well
+                border.width: 1
+                border.color: Look.wellLine
                 Column {
                     id: well
                     width: parent.width

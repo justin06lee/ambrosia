@@ -278,9 +278,9 @@ Window {
             y: 150
             width: parent.width - 40
             height: parent.height - y - 48
-            radius: 8
+            radius: 10
             color: Look.inspectorBox
-            border.width: 0.5
+            border.width: 1
             border.color: Look.inspectorBoxRim
 
             Column {
@@ -340,6 +340,7 @@ Window {
                 y: 22
                 width: parent.width - 24
                 height: parent.height - 34
+                radius: 6
                 color: Look.well
                 border.width: 1
                 border.color: Look.inspectorBoxRim
@@ -393,13 +394,21 @@ Window {
                         width: word.implicitWidth + 28
                         height: 24
                         Rectangle {
+                            visible: segment.index > 0 && win.tabIndex !== segment.index && win.tabIndex !== segment.index - 1
+                            x: 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 1
+                            height: 12
+                            color: Look.segmentRule
+                        }
+                        Rectangle {
                             anchors.fill: parent
                             anchors.margins: 2
                             radius: 6
                             visible: win.tabIndex === segment.index
                             color: Look.segmentChosen
                             border.width: 0.5
-                            border.color: Look.dark ? "#6d6c6b" : "#dcdcdc"
+                            border.color: Look.dark ? "#626160" : "#18000000"
                         }
                         Words {
                             id: word
@@ -436,8 +445,8 @@ Window {
             anchors.fill: parent
             radius: win.corner
             color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
+            border.width: 1
+            border.color: Look.inspectorRim
         }
     }
 }
