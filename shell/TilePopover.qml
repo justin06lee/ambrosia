@@ -18,7 +18,7 @@ Item {
 
     readonly property int caretH: 10
     readonly property real caretTipX: 26
-    readonly property real bodyW: 239
+    readonly property real bodyW: 240
     readonly property real bodyH: 192
     readonly property real rad: 12
 
@@ -82,8 +82,8 @@ Item {
         readonly property real cx: popover.caretTipX
 
         ShapePath {
-            fillColor: Theme.dark ? Qt.rgba(0.23, 0.22, 0.215, 0.94) : Qt.rgba(0.996, 0.996, 0.996, 0.96)
-            strokeColor: Theme.dark ? "#797674" : "#c8c8c8"
+            fillColor: Theme.dark ? "#43413f" : "#fefefe"
+            strokeColor: Theme.dark ? "#575554" : "#b1b1b1"
             strokeWidth: 1
             joinStyle: ShapePath.RoundJoin
 
@@ -148,13 +148,13 @@ Item {
             ? "#ffffff"
             : (mutedFrame
                 ? (Theme.dark ? "#969492" : "#a3a3a3")
-                : (Theme.dark ? "#e2e2e2" : "#2c2c2c"))
+                : (Theme.dark ? "#e5e5e4" : "#2c2c2c"))
         readonly property color primaryFill: hot
             ? "#ffffff"
-            : (Theme.dark ? "#e6e6e6" : "#2c2c2c")
+            : (Theme.dark ? "#e5e5e4" : "#2c2c2c")
         readonly property color secondaryFill: hot
             ? Qt.rgba(1, 1, 1, 0.55)
-            : (Theme.dark ? "#7d7b79" : "#c0c0c0")
+            : (Theme.dark ? "#787675" : "#c5c5c5")
 
         // Hover highlight pill (no resting box — matches real macOS 26!).
         Rectangle {
@@ -274,8 +274,8 @@ Item {
                 required property var modelData
                 required property int index
                 spec: modelData
-                x: Math.round(14 + index * 53.5)
-                y: 33
+                x: 15 + index * 53.5
+                y: 33.5
             }
         }
 
@@ -285,7 +285,7 @@ Item {
             y: 78
             width: 207
             height: 1
-            color: Theme.dark ? "#575554" : "#e3e3e3"
+            color: Theme.dark ? "#62605d" : "#e7e7e7"
         }
 
         // Section 2: Fill & Arrange
@@ -304,8 +304,8 @@ Item {
                 required property var modelData
                 required property int index
                 spec: modelData
-                x: Math.round(14 + index * 53.5)
-                y: 112
+                x: 15 + index * 53.5
+                y: 112.5
             }
         }
 
@@ -315,7 +315,7 @@ Item {
             y: 157
             width: 207
             height: 1
-            color: Theme.dark ? "#575554" : "#e3e3e3"
+            color: Theme.dark ? "#62605d" : "#e7e7e7"
         }
 
         // Bottom row: Full Screen (y = 157..192 pt)
