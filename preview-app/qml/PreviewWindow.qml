@@ -709,15 +709,6 @@ Window {
             window: win
         }
 
-        // The window's rim, over everything.
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
-        }
-
         // What asks over the window: before changes are lost, and for a
         // picture's new size.
         Alert {
