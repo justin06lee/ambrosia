@@ -744,7 +744,8 @@ Item {
         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
     }
 
-    // Bottom category strip: 9 categories + trailing '>' Symbols switcher (10 slots × 30 pt = 300 pt, centered)
+    // Bottom category strip: 9 categories (31.75 pt pitch) + trailing '>' Symbols
+    // switcher (18.5 pt slot) = 304.25 pt centered (measured live on macOS 26 Emoji Picker).
     Row {
         id: strip
         anchors { top: rule.bottom; horizontalCenter: parent.horizontalCenter }
@@ -764,7 +765,7 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool here: panel.wanted === "" && list.section === index
-                width: 300 / (strip.tabsModel.length + 1)
+                width: strip.tabsModel.length > 0 ? 285.75 / strip.tabsModel.length : 31.75
                 height: strip.height
 
                 Rectangle {
@@ -798,7 +799,7 @@ Item {
 
         // Trailing '>' button at far right of category strip (toggles Symbols / Character Viewer mode)
         Item {
-            width: 300 / (strip.tabsModel.length + 1)
+            width: 18.5
             height: strip.height
             Rectangle {
                 anchors.centerIn: parent
