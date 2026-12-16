@@ -30,17 +30,17 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Sampled directly from live macOS 26 NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#252525" : "#f2f2f2"
-    readonly property color right: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color barFill: dark ? "#232424" : "#ffffff"
-    readonly property color divider: dark ? "#383736" : "#e5e5e5"
-    readonly property color tile: dark ? "#1c1c1c" : "#ffffff"
+    // Sampled in true sRGB from live macOS 26 NSFontPanel (Dark & Light).
+    readonly property color left: dark ? "#2a2a2a" : "#f4f4f4"
+    readonly property color right: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color barFill: dark ? "#282827" : "#ffffff"
+    readonly property color divider: dark ? "#323232" : "#e8e8e8"
+    readonly property color tile: dark ? "#1e1e1e" : "#ffffff"
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
     readonly property color chosenFace: dark ? "#454341" : "#dcdcdc"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#d8d8d8"
-    readonly property color capsule: dark ? "#343434" : "#f2f2f2"
+    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
+    readonly property color capsule: dark ? "#414141" : "#eeeeee"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#c8c7c6" : "#1d1d1f"
     readonly property color faint: dark ? "#868584" : "#9c9c9e"
@@ -637,14 +637,6 @@ Window {
                 }
             }
         }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 14
-                color: "transparent"
-                border.width: 1
-                border.color: panel.dark ? "#43403e" : "#1a000000"
-            }
         }
     }
 }

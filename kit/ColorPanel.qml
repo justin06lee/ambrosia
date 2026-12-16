@@ -37,12 +37,12 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color raised: dark ? "#383736" : "#ececec"
     readonly property color chosenFill: dark ? "#444342" : "#e5e5e5"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#e2e2e2"
-    readonly property color rule: dark ? "#3f3e3d" : "#e5e5e5"
+    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#2c2c2c" : "#eeeeee"
+    readonly property color rule: dark ? "#404040" : "#e8e8e8"
     readonly property color cellRim: dark ? "#646261" : "#c8c8c8"
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
@@ -400,8 +400,7 @@ Window {
             anchors.fill: parent
             radius: 14
             color: panel.ground
-            border.width: 1
-            border.color: panel.dark ? "#43403e" : "#1a000000"
+            border.width: 0
             clip: true
 
             // Unified macOS 26 utility title bar: close-only lit traffic lights + centered charcoal title.
