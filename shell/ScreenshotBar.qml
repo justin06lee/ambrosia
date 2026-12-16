@@ -39,8 +39,8 @@ Item {
         material: "clear"
         radius: 25
         tint: Theme.dark ? Qt.rgba(0.10, 0.10, 0.11, 0.56) : Qt.rgba(1, 1, 1, 0.64)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.16)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.46) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.16)
         shadow: Theme.color.shadow.popover
         ring: true
     }

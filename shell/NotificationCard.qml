@@ -143,11 +143,33 @@ Item {
 
         Repeater {
             model: card.buttons
-            PushButton {
+            Rectangle {
+                id: actBtn
                 required property var modelData
                 width: (actions.width - (card.buttons.length - 1) * actions.spacing) / card.buttons.length
-                text: modelData.text
-                onClicked: modelData.invoke()
+                height: 26
+                radius: 13
+                color: actArea.pressed
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.18))
+                    : actArea.containsMouse
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.13))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08))
+                border.width: 0.5
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.72)
+
+                Label {
+                    anchors.centerIn: parent
+                    text: actBtn.modelData.text
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.88)
+                }
+                MouseArea {
+                    id: actArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: actBtn.modelData.invoke()
+                }
             }
         }
     }
@@ -157,17 +179,20 @@ Item {
         visible: card.closable && !card.blank && (area.containsMouse || closeArea.containsMouse)
         x: -6
         y: -6
-        width: 18
-        height: 18
-        radius: 9
-        color: Theme.color.bg.elevated
+        width: 20
+        height: 20
+        radius: 10
+        color: closeArea.containsMouse
+            ? (Theme.dark ? Qt.rgba(0.28, 0.28, 0.30, 0.92) : Qt.rgba(1, 1, 1, 0.98))
+            : (Theme.dark ? Qt.rgba(0.18, 0.18, 0.20, 0.86) : Qt.rgba(0.96, 0.96, 0.97, 0.92))
         border.width: 0.5
-        border.color: Theme.color.glass.edge
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.14)
 
-        Label {
+        Icon {
             anchors.centerIn: parent
-            text: "×"
-            style: Theme.text.callout
+            name: "close"
+            size: 10
+            weight: 2.0
             color: Theme.color.label.secondary
         }
         MouseArea {
