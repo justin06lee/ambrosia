@@ -83,12 +83,14 @@ Canvas {
             fill(below, () => middle, soft(down));
             line(above, up);
             line(below, down);
-            ctx.beginPath();
-            ctx.moveTo(0, middle);
-            ctx.lineTo(w, middle);
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = Qt.rgba(Look.statText.r, Look.statText.g, Look.statText.b, 0.85);
-            ctx.stroke();
+            if (n > 0) {
+                ctx.beginPath();
+                ctx.moveTo(n === 1 ? x(0) - step : x(0), middle);
+                ctx.lineTo(w, middle);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = Qt.rgba(Look.statText.r, Look.statText.g, Look.statText.b, 0.85);
+                ctx.stroke();
+            }
         } else {
             const floor = h - 0.5;
             const level = (i) => Math.min(floor, h - share(typeof at(i) === "number" ? at(i) : at(i).up) * (h - 1));
