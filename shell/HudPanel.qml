@@ -24,8 +24,8 @@ Item {
         material: "clear"
         radius: height / 2
         tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.28)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.86)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.16)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(1, 1, 1, 0.62)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -33,12 +33,12 @@ Item {
     Icon {
         id: mark
         visible: panel.text === ""
-        anchors { left: parent.left; leftMargin: Theme.size.hud.padding; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: 13; verticalCenter: parent.verticalCenter }
         name: panel.glyph === "speaker" ? "speakerHigh"
             : panel.glyph === "speakerOff" ? "speakerSlash"
             : panel.glyph
-        size: 28
-        weight: 2.0
+        size: 32
+        weight: 2.15
         color: Theme.dark ? "#ffffff" : Theme.color.label.primary
     }
 
@@ -47,7 +47,7 @@ Item {
         id: ticks
         visible: panel.text === ""
         anchors {
-            left: mark.right; leftMargin: Theme.size.hud.gap
+            left: parent.left; leftMargin: 62
             right: parent.right; rightMargin: 20
             verticalCenter: parent.verticalCenter
         }
