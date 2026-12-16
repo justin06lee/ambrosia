@@ -112,7 +112,7 @@ Window {
                 color: win.looksActive ? (Look.dark ? "#9e9d9d" : "#454545") : Look.titleInactive
             }
         }
-        Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.dark ? "#20000000" : "transparent" }
+        Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.previewTitleRule }
 
         PrefPopup {
             x: 16
@@ -205,7 +205,7 @@ Window {
             bottomLeftRadius: win.corner
             bottomRightRadius: win.corner
             color: Look.previewBarFill
-            Rectangle { width: parent.width; height: 0.5; color: Look.previewRule }
+            Rectangle { width: parent.width; height: 1; color: Look.previewRule }
             Label {
                 id: failed
                 visible: false
@@ -222,14 +222,6 @@ Window {
                 primary: win.looksActive
                 onClicked: win.install()
             }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 1
-            border.color: Look.previewOuterRim
         }
     }
 }
