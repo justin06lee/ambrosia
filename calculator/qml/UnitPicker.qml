@@ -68,7 +68,7 @@ Window {
     }
 
     width: 330 + 2 * margin
-    height: 444 + arrow + 2 * margin
+    height: 460 + arrow + 2 * margin
     flags: Qt.Popup | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint
     color: "transparent"
     transientParent: window
@@ -78,7 +78,7 @@ Window {
         x: picker.margin
         y: picker.margin
         width: 330
-        height: 444 + picker.arrow
+        height: 460 + picker.arrow
         focus: true
         Keys.onEscapePressed: picker.close()
 
@@ -105,7 +105,7 @@ Window {
                     strokeWidth: 1
                     joinStyle: ShapePath.RoundJoin
                     PathSvg {
-                        path: "M 16.5 0.5 L 313.5 0.5 Q 329.5 0.5 329.5 16.5 L 329.5 427.5 Q 329.5 443.5 313.5 443.5 L 179 443.5 Q 175 443.9 172.5 447.1 L 166.8 454.9 Q 165 456.9 163.2 454.9 L 157.5 447.1 Q 155 443.9 151 443.5 L 16.5 443.5 Q 0.5 443.5 0.5 427.5 L 0.5 16.5 Q 0.5 0.5 16.5 0.5 Z"
+                        path: "M 22.5 0.5 L 307.5 0.5 Q 329.5 0.5 329.5 22.5 L 329.5 437.5 Q 329.5 459.5 307.5 459.5 L 179 459.5 Q 175 459.9 172.5 463.1 L 166.8 470.9 Q 165 472.9 163.2 470.9 L 157.5 463.1 Q 155 459.9 151 459.5 L 22.5 459.5 Q 0.5 459.5 0.5 437.5 L 0.5 22.5 Q 0.5 0.5 22.5 0.5 Z"
                     }
                 }
             }
@@ -133,7 +133,7 @@ Window {
             }
 
             Shape {
-                x: 8
+                x: 7
                 y: 5.5
                 width: 13
                 height: 13
@@ -148,8 +148,8 @@ Window {
             }
             TextInput {
                 id: search
-                x: 26
-                width: parent.width - 36
+                x: 24
+                width: parent.width - 34
                 height: parent.height
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
@@ -177,9 +177,9 @@ Window {
         // The kinds of measure.
         ListView {
             id: kinds
-            x: 10
+            x: 0
             y: 42
-            width: 310
+            width: parent.width
             height: 49
             orientation: ListView.Horizontal
             clip: true
@@ -192,7 +192,7 @@ Window {
                 id: kind
                 required property var modelData
                 readonly property bool shown: picker.query.trim() === "" && picker.category === modelData.name
-                width: kindName.implicitWidth + 24
+                width: kindName.implicitWidth + 22
                 height: kinds.height
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
@@ -203,16 +203,16 @@ Window {
                     width: parent.width
                     height: 25
                     radius: 12.5
-                    color: "#575655"
+                    color: "#ff9300"
                 }
                 Text {
                     id: kindName
-                    x: 12
+                    x: 11
                     y: 3
                     height: 25
                     verticalAlignment: Text.AlignVCenter
                     text: kind.modelData.name
-                    color: kind.shown ? "white" : "#ff9a10"
+                    color: kind.shown ? "white" : "#ff9300"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 700
@@ -241,7 +241,7 @@ Window {
             id: list
             y: 92
             width: parent.width
-            height: (picker.money ? 320 : 352) - 4
+            height: (picker.money ? 320 : 368) - 4
             clip: true
             model: picker.listed
             delegate: Item {
@@ -267,12 +267,12 @@ Window {
                 Shape {
                     visible: row.inUse
                     x: 15
-                    y: 14
+                    y: 17
                     width: 12
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeColor: "#ff9a10"
+                        strokeColor: "#ff9300"
                         strokeWidth: 1.8
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
@@ -283,19 +283,19 @@ Window {
                 Text {
                     x: 34
                     width: parent.width - 34 - 20
-                    y: 19 - baselineOffset
+                    y: 23 - baselineOffset
                     elide: Text.ElideRight
                     text: row.modelData.name
-                    color: row.inUse ? "#ff9a10" : "white"
+                    color: row.inUse ? "#ff9300" : "white"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 500
                 }
                 Text {
                     x: 34
-                    y: 33 - baselineOffset
+                    y: 37 - baselineOffset
                     text: row.modelData.symbol
-                    color: row.inUse ? "#ff9a10" : "#7a7978"
+                    color: row.inUse ? "#ff9300" : "#7a7978"
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     font.weight: 500
@@ -331,7 +331,7 @@ Window {
             visible: picker.money
             y: 412
             width: parent.width
-            height: 32
+            height: 48
 
             Rectangle {
                 width: parent.width
@@ -349,7 +349,7 @@ Window {
                 renderType: Text.NativeRendering
             }
             Text {
-                x: parent.width - 16 - width
+                x: parent.width - 12 - width
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.updated(App.ratesAt, picker.now)
                 color: "#989796"
