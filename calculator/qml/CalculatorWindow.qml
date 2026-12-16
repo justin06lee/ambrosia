@@ -606,7 +606,7 @@ Window {
         }
         RoundButton {
             visible: !win.programmer && !win.rpn
-            x: win.sidebar ? 174 : 96
+            x: win.sidebar ? 176 : 96
             y: 8
             width: 36
             glyph: "sidebar"
