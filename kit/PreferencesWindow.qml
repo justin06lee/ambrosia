@@ -31,6 +31,7 @@ Window {
     property color strip: dark ? "#312e2c" : "#ffffff"
     property color ground: dark ? "#292623" : "#ffffff"
     property color hairline: dark ? "#3a3835" : "#e8e8e8"
+    property color accent: "#007aff"
     property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
                                                   : (dark ? "#6d6b69" : "#b0b0b0")
@@ -175,7 +176,7 @@ Window {
                         required property int index
                         readonly property bool chosen: index === prefs.current
                         readonly property var shape: typeof modelData.glyph === "string" ? prefs.glyphs[modelData.glyph] ?? ({}) : modelData.glyph ?? ({})
-                        readonly property color ink: chosen ? (prefs.looksActive ? "#007aff" : prefs.colors.label.primary)
+                        readonly property color ink: chosen ? (prefs.looksActive ? prefs.accent : prefs.colors.label.primary)
                             : (prefs.dark ? "#959493" : "#737373")
 
                         width: Math.max(56, Math.ceil(name.implicitWidth) + 12)
