@@ -252,6 +252,12 @@ var glyphs = {
     musicNote: { stroke: "M9 17.5V6.5l10-2v11", fill: circle(7, 17.5, 2.2) + circle(17, 15.5, 2.2), width: 1.8 },
     caching: { stroke: circle(12, 12, 8.2) + "M12 7.5v7.5M8.8 12.2L12 15.4l3.2-3.2", width: 1.8 },
     binoculars: { stroke: circle(7.5, 14.5, 3.8) + circle(16.5, 14.5, 3.8) + "M6 11l1.5-5h2.5M18 11l-1.5-5H14M10.5 13h3", width: 1.7 },
+    locationArrow: { fill: "M19.5 4.5L4.5 11.2l6.3 1.9 1.9 6.4z" },
+    calendarIcon: { stroke: rect(3.5, 5, 17, 15, 2.5) + "M3.5 9.5h17M8 3.2v3M16 3.2v3", width: 1.7 },
+    personCard: { stroke: rect(3.5, 4.5, 17, 15, 2.5) + "M8 16.5c.8-2 2.2-3 4-3s3.2 1 4 3", fill: circle(12, 9.8, 2.1), width: 1.6 },
+    house: { stroke: "M4 11.5L12 4.5l8 7M6.5 10v8.5h11V10", width: 1.8 },
+    key: { stroke: circle(8.5, 12, 4) + "M12.5 12h8M17.5 12v3M20 12v2.4", width: 1.8 },
+    photosIcon: { stroke: circle(12, 7.2, 3) + circle(16.2, 10.5, 3) + circle(14.6, 15.5, 3) + circle(9.4, 15.5, 3) + circle(7.8, 10.5, 3), width: 1.5 },
 
     // General's pages
     desktop: { stroke: rect(3, 4, 18, 12.5, 2) + "M9 20.5h6M12 16.5v4", width: 1.9 },
