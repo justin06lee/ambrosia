@@ -146,16 +146,22 @@ Item {
                 radius: 2
                 color: Look.track
                 opacity: sizer.usable ? 1 : 0.5
+                Rectangle {
+                    width: Math.max(0, knob.x - sizer.trackX + Look.sliderKnob / 2)
+                    height: parent.height
+                    radius: 2
+                    color: toolbar.front ? Look.trackFilledActive : Look.trackFilled
+                }
             }
             Rectangle {
                 id: knob
                 x: sizer.trackX + sizer.place * (Look.sliderTrack - Look.sliderKnob)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Look.sliderKnob
-                height: Look.sliderKnob
+                height: Look.sliderKnobHeight
                 radius: height / 2
                 color: Look.knob
-                border.width: 0.5
+                border.width: Look.dark ? 0 : 0.5
                 border.color: "#30000000"
                 opacity: !sizer.usable ? 0.4 : toolbar.front ? 1 : 0.6
                 // (A step of a grid's slides; a drag is followed as it goes.)
@@ -223,7 +229,7 @@ Item {
                     Label {
                         anchors.centerIn: parent
                         text: part.modelData.name
-                        font.weight: part.chosen ? 600 : 400
+                        font.weight: part.chosen ? 600 : 500
                         color: toolbar.front ? (part.chosen ? Look.glyph : Look.segmentInk) : (part.chosen ? Look.segmentChosenInactive : Look.segmentInkInactive)
                     }
                     MouseArea {

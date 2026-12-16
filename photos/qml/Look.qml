@@ -39,7 +39,8 @@ QtObject {
     readonly property int barGap: 8
     readonly property int slider: 132
     readonly property int sliderTrack: 64
-    readonly property int sliderKnob: 16
+    readonly property int sliderKnob: 18
+    readonly property int sliderKnobHeight: 12
     readonly property int segment: 84
     readonly property int searchEnd: 7
     readonly property int searchWidth: 210
@@ -95,8 +96,10 @@ QtObject {
     readonly property color segmentInk: dark ? "#d8d7d6" : "#1d1d1d"
     readonly property color segmentInkInactive: dark ? "#7a7978" : "#b4b4b4"
     readonly property color segmentChosenInactive: dark ? "#8e8d8c" : "#9a9a9a"
-    readonly property color track: dark ? "#6b6968" : "#d2d2d2"
-    readonly property color knob: dark ? "#e8e8e8" : "#ffffff"
+    readonly property color track: dark ? "#595857" : "#d8d8d8"
+    readonly property color trackFilled: dark ? "#727271" : "#bcbcbc"
+    readonly property color trackFilledActive: Theme.accent.bg
+    readonly property color knob: "#ffffff"
 
     readonly property color title: dark ? "#f0f0f0" : "#1d1d1d"
     readonly property color text: dark ? "#e1e1e1" : "#2b2b2b"

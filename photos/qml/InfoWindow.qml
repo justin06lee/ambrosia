@@ -21,7 +21,7 @@ Window {
     readonly property bool one: about.name !== undefined
     readonly property var exposure: [about.iso, about.focal, about.ev, about.aperture, about.shutter].filter(each => each !== undefined)
     readonly property bool looksActive: active || App.active
-    readonly property int bar: 28
+    readonly property int bar: 32
     readonly property int tall: bar + (one ? column.height + 28 : 96)
 
     // As tall as what it says, and no other size (as Preview's inspector).
@@ -77,31 +77,18 @@ Window {
                 target: null
                 onActiveChanged: if (active) panel.startSystemMove()
             }
-            Row {
-                x: 10
-                y: (panel.bar - 12) / 2
-                spacing: 8
-                HoverHandler { id: overLights }
-                Repeater {
-                    model: 3
-                    Rectangle {
-                        required property int index
-                        readonly property bool lit: index === 0 && (panel.looksActive || overLights.hovered)
-                        width: 12
-                        height: width
-                        radius: width / 2
-                        color: lit ? Theme.windowControls.close : (Look.dark ? "#52504e" : "#d9d9d9")
-                        border.width: 0.5
-                        border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, Theme.dark ? 0.25 : 0.12)
-                        TapHandler { enabled: parent.index === 0; onTapped: panel.close() }
-                    }
-                }
+            TrafficLights {
+                x: 9
+                y: 9
+                window: panel
+                minimizable: false
+                zoomable: false
             }
             Label {
                 anchors.centerIn: parent
                 text: "Info"
                 font.weight: 700
-                color: panel.looksActive ? Look.title : Look.textInactive
+                color: panel.looksActive ? (Look.dark ? "#9e9d9d" : "#454545") : Look.textInactive
             }
             Rectangle {
                 y: parent.height - 0.5
