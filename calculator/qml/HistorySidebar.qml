@@ -28,13 +28,13 @@ Rectangle {
     }
 
     width: 220
-    color: "#2b2723"
+    color: "#312b25"
 
     Rectangle {
         anchors.right: parent.right
-        width: 1
+        width: 1 / Screen.devicePixelRatio
         height: parent.height
-        color: "#383532"
+        color: "#544d4a"
         z: 1
     }
 
@@ -71,7 +71,7 @@ Rectangle {
                 height: 14
                 verticalAlignment: Text.AlignVCenter
                 text: row.modelData.heading ?? ""
-                color: "#807e7d"
+                color: "#847e7a"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 700
@@ -83,7 +83,7 @@ Rectangle {
                 width: parent.width
                 // One of the screen's dots.
                 height: 1 / Screen.devicePixelRatio
-                color: "#514f4d"
+                color: "#544e4a"
             }
 
             Rectangle {
@@ -96,7 +96,7 @@ Rectangle {
                 topRightRadius: row.joinedAbove ? 0 : 8
                 bottomLeftRadius: row.joinedBelow ? 0 : 8
                 bottomRightRadius: row.joinedBelow ? 0 : 8
-                color: sidebar.window.looksActive ? "#504f4d" : "#464646"
+                color: "#464646"
             }
             Text {
                 visible: !row.heading
@@ -107,7 +107,7 @@ Rectangle {
                 // A sum that was converted: what it came to with its
                 // unit, over the same in the other.
                 text: row.heading ? "" : sidebar.written(row.modelData.entry.unit ? Calc.format(row.modelData.entry.value, 3) + " " + row.modelData.entry.unit : row.modelData.entry.asked)
-                color: "#a8a7a7"
+                color: row.chosen ? "#b0b0b0" : "#a9a7a5"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 renderType: Text.NativeRendering
@@ -121,7 +121,7 @@ Rectangle {
                 text: row.heading ? "" : sidebar.written(row.modelData.entry.unit
                     ? (row.modelData.entry.money ? Calc.money(row.modelData.entry.other) : Calc.format(row.modelData.entry.other, 3)) + " " + row.modelData.entry.otherUnit
                     : Calc.format(row.modelData.entry.value, 3))
-                color: "#ececec"
+                color: row.chosen ? "#eeeeee" : "#ececeb"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
@@ -165,14 +165,14 @@ Rectangle {
     Item {
         visible: sidebar.window.history.length === 0
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 194
+        y: 195.5
         Shape {
             x: -15
             width: 30
             height: 30
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: "#a9a8a7"
+                strokeColor: "#aaa7a5"
                 strokeWidth: 2
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
@@ -182,9 +182,9 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 41
+            y: 43
             text: "No History"
-            color: "#a9a8a7"
+            color: "#aaa7a5"
             font.family: Theme.uiFont
             font.pixelSize: 17
             font.weight: 600

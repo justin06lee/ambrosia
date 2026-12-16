@@ -48,13 +48,15 @@ Item {
             x: 33
             width: parent.width - 43
             height: 40
-            y: 100 - 64 - height
+            y: 38 - height
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignBottom
             text: line.typedInto ? view.window.shown.main : view.otherText
-            color: line.typedInto ? "white" : "#a4a4a4"
+            color: line.typedInto ? "#e1e1e1" : "#a6a5a4"
             font.family: Theme.uiFont
-            font.pixelSize: 30
+            font.pixelSize: 31
+            font.weight: 450
+            font.letterSpacing: -0.7
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 11
         }
@@ -79,7 +81,7 @@ Item {
                 id: sign
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.unitOf(line.unit)?.symbol ?? ""
-                color: "#828281"
+                color: "#858381"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 500
@@ -91,7 +93,7 @@ Item {
                 width: 11.5
                 height: 12.5
                 radius: 3
-                color: unitArea.pressed ? "#858584" : "#6a6a69"
+                color: unitArea.pressed ? "#858584" : "#6d6b69"
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -115,7 +117,7 @@ Item {
     }
 
     Line { y: 64 }
-    Line { y: 126; below: true }
+    Line { y: 126.5; below: true }
 
     // The rule between the lines.
     Rectangle {
@@ -123,12 +125,12 @@ Item {
         y: 122
         width: parent.width - 43
         height: 1
-        color: "#434342"
+        color: "#464442"
     }
     // Swap Units: the typing moves to the other line, its number with it.
     Item {
         x: 2
-        y: 107
+        y: 105.5
         width: 34
         height: 30
         Accessible.role: Accessible.Button

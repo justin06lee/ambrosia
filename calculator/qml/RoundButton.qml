@@ -16,10 +16,10 @@ Item {
     signal clicked()
 
     readonly property color ink: lit ? "#ffffff" : "#8a8887"
-    readonly property color baseFill: onSidebar ? (lit ? "#44413e" : "#3a3836") : (lit ? "#494743" : "#3a3836")
+    readonly property color baseFill: onSidebar ? (lit ? "#534a45" : "#403b38") : (lit ? "#494743" : "#3a3836")
     readonly property color fillColor: area.pressed ? Qt.lighter(baseFill, 1.35) : baseFill
-    readonly property color rimTop: lit ? "#5f5b58" : "#52504d"
-    readonly property color rimBottom: lit ? "#5f5b58" : "#52504d"
+    readonly property color rimTop: onSidebar ? (lit ? "#837a73" : "#5e5854") : (lit ? "#5f5b58" : "#52504d")
+    readonly property color rimBottom: onSidebar ? (lit ? "#837a73" : "#5e5854") : (lit ? "#5f5b58" : "#52504d")
     readonly property real cornerRadius: Math.min(width, height) / 2
 
     width: 36
