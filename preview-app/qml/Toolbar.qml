@@ -160,8 +160,10 @@ Item {
                 onClicked: toolbar.window.toggleMarkup()
                 Rectangle {
                     z: -1
-                    anchors.fill: parent
-                    radius: height / 2
+                    anchors.centerIn: parent
+                    width: 30
+                    height: 28
+                    radius: 14
                     color: "#007aff"
                     visible: toolbar.window.markupUp
                 }
@@ -178,8 +180,10 @@ Item {
                 onClicked: toolbar.window.inspect()
                 Rectangle {
                     z: -1
-                    anchors.fill: parent
-                    radius: height / 2
+                    anchors.centerIn: parent
+                    width: 30
+                    height: 28
+                    radius: 14
                     color: Theme.accent.bg
                     visible: toolbar.window.inspecting
                 }
