@@ -303,19 +303,19 @@ PanelWindow {
         id: panel
         readonly property bool expanded: search.results.length > 0
         // macOS 26 Spotlight: full Liquid Glass capsule (radius = height/2) when
-        // compact, 24 pt corners when expanded with results.
-        readonly property real corner: expanded ? 24 : fieldRow.height / 2
+        // compact, 26 pt corners when expanded with results.
+        readonly property real corner: expanded ? 26 : fieldRow.height / 2
         x: (parent.width - width) / 2
         y: parent.height * 0.22
-        width: 630
+        width: 640
         height: fieldRow.height + (expanded ? list.height + 1 + 2 * Theme.space.s2 : 0)
 
         Glass {
             anchors.fill: parent
             material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.34)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.44 : 0.86)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.16)
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.34)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.82)
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.68) : Qt.rgba(0, 0, 0, 0.24)
             radius: panel.corner
             shadow: Theme.color.shadow.popover
             ring: true
@@ -332,12 +332,13 @@ PanelWindow {
 
             Icon {
                 id: magnifier
-                x: 22
+                x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 name: "search"
-                size: 26
-                weight: 1.9
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.78) : Qt.rgba(0, 0, 0, 0.66)
+                size: 31
+                weight: 1.55
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.56)
             }
 
             TextInput {
@@ -351,8 +352,9 @@ PanelWindow {
                 }
                 font.family: Theme.uiFont
                 font.pixelSize: 26
+                font.letterSpacing: -1.15
                 font.weight: Font.Normal
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.88)
+                color: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.80)
                 selectionColor: Theme.accent.highlight
                 clip: true
                 focus: search.open
@@ -360,7 +362,7 @@ PanelWindow {
                 cursorDelegate: Rectangle {
                     width: 2
                     radius: 1
-                    color: Theme.accent.bg
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.72)
                     visible: field.activeFocus && field.cursorVisible
                 }
 
@@ -410,7 +412,7 @@ PanelWindow {
                     text: "Spotlight Search"
                     font.pixelSize: field.font.pixelSize
                     font.weight: Font.Normal
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.38)
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.46)
                 }
             }
 
@@ -435,8 +437,8 @@ PanelWindow {
         Rectangle {
             visible: panel.expanded
             anchors.top: fieldRow.bottom
-            x: 16
-            width: parent.width - 32
+            x: 21
+            width: parent.width - 42
             height: 1
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
         }
