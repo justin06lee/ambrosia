@@ -150,7 +150,7 @@ Window {
                 window: win
             }
             Row {
-                x: 84
+                x: 76
                 width: parent.width - x - 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
@@ -193,7 +193,7 @@ Window {
                 // Its icon, name and size, when it last changed, and its tags.
                 Item {
                     width: parent.width
-                    height: 123 - win.titleBar
+                    height: 120 - win.titleBar
                     Thumbnail {
                         x: 10
                         y: 38 - win.titleBar
@@ -219,6 +219,7 @@ Window {
                         x: parent.width - 9 - width
                         y: 54 - win.titleBar - baselineOffset
                         font.pixelSize: 13
+                        font.weight: 700
                         text: info.size
                     }
                     Label {
@@ -232,9 +233,9 @@ Window {
                     }
                     // Its tags, a token each, then a field for another (top-aligned placeholder like macOS 26).
                     TagField {
-                        x: 4
-                        y: 83 - win.titleBar
-                        width: parent.width - 8
+                        x: 2
+                        y: 82 - win.titleBar
+                        width: parent.width - 4
                         height: 36
                         textTop: 4
                         placeholderSize: 12

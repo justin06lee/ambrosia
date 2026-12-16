@@ -177,7 +177,7 @@ QtObject {
     readonly property int lookRadius: 22
     readonly property int lookInnerRadius: 17
     readonly property int infoRadius: 16
-    readonly property int infoWidth: 268
+    readonly property int infoWidth: 265
 
     // The progress window: a row for each copy or move under way.
     readonly property int progressWidth: 420

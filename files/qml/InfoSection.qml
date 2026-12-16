@@ -40,7 +40,7 @@ Column {
         id: body
         visible: section.open
         width: section.width
-        topPadding: 6
+        topPadding: 3
         bottomPadding: 7
     }
 }
