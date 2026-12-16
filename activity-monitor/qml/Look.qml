@@ -98,23 +98,25 @@ QtObject {
     readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
     readonly property int menuRow: 24
 
-    // A process's inspector: 559 by 338 under a title bar 32 tall, labels
-    // at 20.5 and what they name at 109, 22 a line; three tabs on one face
-    // over a box.
+    // A process's inspector: 559 by 382 (32 pt title bar + 350 body), true sRGB
+    // measured from live macOS 26 Activity Monitor Inspector (Dark & Light).
     readonly property int inspectorWidth: 559
     readonly property int inspectorHeight: 382
     readonly property int inspectorRadius: 16
     readonly property int titleBar: 32
-    readonly property color inspectorBar: dark ? "#282727" : "#ffffff"
-    readonly property color inspectorGround: dark ? "#21201f" : "#ffffff"
-    readonly property color inspectorBox: dark ? "#282726" : "#f7f7f7"
-    readonly property color inspectorBoxRim: dark ? "#3c3a39" : "#e5e5e5"
-    readonly property color inspectorRim: dark ? "#43403e" : "#14000000"
-    readonly property color segments: dark ? "#333231" : "#eaeaea"
-    readonly property color segmentChosen: dark ? "#555453" : "#ffffff"
+    readonly property color inspectorBar: dark ? "#2d2c2c" : "#ffffff"
+    readonly property color inspectorBarRule: dark ? "#383735" : "#e8e8e8"
+    readonly property color inspectorTitle: dark ? "#a3a2a2" : "#565656"
+    readonly property color inspectorGround: dark ? "#242322" : "#ffffff"
+    readonly property color inspectorInk: dark ? "#e2e2e2" : "#2b2b2b"
+    readonly property color inspectorBox: dark ? "#2d2c2b" : "#f8f8f8"
+    readonly property color inspectorBoxRim: dark ? "#4b4a49" : "#efefef"
+    readonly property color segments: dark ? "#383737" : "#efefef"
+    readonly property color segmentChosen: dark ? "#5c5b5b" : "#f8f8f8"
+    readonly property color segmentChosenRim: dark ? "#858282" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
-    readonly property color link: dark ? "#419cff" : "#0068d9"
-    readonly property color well: dark ? "#191818" : "#ffffff"
+    readonly property color link: dark ? "#429cff" : "#0068da"
+    readonly property color well: dark ? "#181818" : "#ffffff"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;
