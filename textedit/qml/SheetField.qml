@@ -55,7 +55,7 @@ Rectangle {
         visible: input.activeFocus
         color: "transparent"
         border.width: 3
-        border.color: Theme.dark ? "#2f648f" : "#90aef5"
+        border.color: Theme.dark ? "#2f6490" : "#90aef5"
     }
     MouseArea {
         anchors.fill: parent

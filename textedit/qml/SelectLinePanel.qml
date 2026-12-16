@@ -71,7 +71,7 @@ Window {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: panel.dark ? "#2a5d89" : "#93b0f5"
+            border.color: panel.dark ? "#2f6490" : "#90aef5"
             visible: input.activeFocus
         }
         TextInput {

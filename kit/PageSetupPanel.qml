@@ -37,7 +37,7 @@ Window {
     readonly property color rule: dark ? "#42403e" : "#dfdfdf"
     readonly property color field: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#336895" : "#8caaf1"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color knob: dark ? "#3c3937" : "#e5e5e5"
     readonly property color push: dark ? "#383533" : "#e5e5e5"
     readonly property color ink: colors.label.primary

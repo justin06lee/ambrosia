@@ -49,7 +49,7 @@ Window {
     readonly property color rule: dark ? "#42403e" : "#dfdfdf"
     readonly property color field: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#336895" : "#8caaf1"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color knob: dark ? "#34312f" : "#ededed"
     readonly property color knobLow: dark ? "#2c2a28" : "#e0e0e0"
     readonly property color push: dark ? "#363331" : "#ececec"
