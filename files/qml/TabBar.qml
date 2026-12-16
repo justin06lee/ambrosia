@@ -35,7 +35,7 @@ Item {
         y: -16
         width: parent.width
         height: parent.height + 16
-        color: Finder.content
+        color: Finder.tabBarGround
     }
 
     Rectangle {
@@ -59,14 +59,9 @@ Item {
             width: trough.share
             height: 24
             radius: 12
+            color: Finder.tabFront
             border.width: 0.5
             border.color: Finder.tabFrontRim
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.dark ? "#545151" : "#ffffff" }
-                GradientStop { position: 0.14; color: Finder.tabFront }
-                GradientStop { position: 0.86; color: Finder.tabFront }
-                GradientStop { position: 1.0; color: Theme.dark ? "#545151" : "#ffffff" }
-            }
         }
         Repeater {
             model: bar.count
@@ -103,8 +98,8 @@ Item {
                     font.pixelSize: 12
                     font.weight: tab.front ? Font.Medium : Font.Normal
                     color: !bar.lit ? Theme.color.label.tertiary
-                         : tab.front ? Theme.color.label.primary
-                         : (Theme.dark ? "#8c8a88" : "#9c9c9c")
+                         : tab.front ? Finder.tabFrontInk
+                         : Finder.tabInactiveInk
                 }
                 // Close, while the pointer is over the tab.
                 Item {
@@ -339,7 +334,7 @@ Item {
             height: 10
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: bar.lit ? (Theme.dark ? "#e4e2e0" : "#1d1d1f") : Theme.color.label.tertiary
+                strokeColor: bar.lit ? (Theme.dark ? "#ffffff" : "#000000") : Theme.color.label.tertiary
                 strokeWidth: 1.4
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
