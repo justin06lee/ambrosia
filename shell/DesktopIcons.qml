@@ -458,9 +458,9 @@ Item {
                 width: thing.icon + 2 * Theme.space.s1
                 height: width
                 radius: 10
-                color: Qt.rgba(0, 0, 0, 0.28)
+                color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.14)
                 border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.34)
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.14)
                 visible: thing.picked
             }
 
@@ -548,9 +548,16 @@ Item {
                 width: parent.width - 4
                 height: Theme.text.callout.line + 6
                 radius: 5
-                color: Theme.dark ? "#171717" : "#ffffff"
-                border.width: 2
-                border.color: Theme.accent.highlight
+                color: Theme.dark ? "#191818" : "#ffffff"
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: -2.5
+                    radius: 7.5
+                    color: "transparent"
+                    border.width: 2.5
+                    border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                }
 
                 TextInput {
                     id: renameInput

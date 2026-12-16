@@ -31,9 +31,9 @@ Item {
         width: Math.min(320, parent.width - caption.implicitWidth - 48)
         height: 26
         radius: 6
-        color: Theme.dark ? "#171717" : "#ffffff"
-        border.width: input.activeFocus ? 0 : 0.75
-        border.color: Theme.dark ? "#383736" : "#e2e2e2"
+        color: Theme.dark ? "#191818" : "#ffffff"
+        border.width: 1
+        border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
 
         // The focus ring, outside the field.
         Rectangle {
@@ -43,7 +43,7 @@ Item {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Theme.accent.highlight
+            border.color: Theme.dark ? "#2f6490" : "#90aef5"
         }
         TextInput {
             id: input

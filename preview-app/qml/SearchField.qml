@@ -30,14 +30,14 @@ Capsule {
         width: field.width
         height: Look.control
 
-    // The focus ring (macOS 26 2.5 pt outer halo).
+    // The focus ring (macOS 26 3 pt outer halo).
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -2.5
+        anchors.margins: -3
         radius: height / 2
         color: "transparent"
-        border.width: 2.5
-        border.color: Look.dark ? "#3a6fa3" : "#7da2f3"
+        border.width: 3
+        border.color: Look.dark ? "#2f6490" : "#90aef5"
         visible: input.activeFocus
     }
     Glyph {

@@ -280,10 +280,16 @@ PreferencesWindow {
                                 sourceComponent: Rectangle {
                                     width: 268
                                     height: 22
-                                    radius: 4
-                                    color: page.dark ? "#212121" : "#ffffff"
-                                    border.width: 2
-                                    border.color: Theme.accent.highlight
+                                    radius: 5
+                                    color: page.dark ? "#191818" : "#ffffff"
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: -2.5
+                                        radius: 7.5
+                                        color: "transparent"
+                                        border.width: 2.5
+                                        border.color: page.dark ? "#2f6490" : "#90aef5"
+                                    }
 
                                     TextInput {
                                         id: typed
