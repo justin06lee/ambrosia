@@ -51,6 +51,7 @@ Item {
                 size: pane.size
                 locked: !cell.modelData.user
                 chosen: pane.window.selected === cell.modelData.family
+                multiStyle: cell.modelData.styles.length > 1
             }
             MouseArea {
                 anchors.fill: card
