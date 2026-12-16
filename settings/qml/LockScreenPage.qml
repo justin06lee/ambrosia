@@ -2,16 +2,22 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// Lock Screen: when the display turns off (PowerDevil), and when a password
-// is needed after it does (kscreenlocker). Left out: the user's name and
-// photo, password hints and a message on the lock screen (the lock screen
-// shows the name and photo always, and has neither of the others), the
-// login window's options (SDDM's, which only root may change), Accessibility
-// Options… and the help button.
+// Lock Screen, as macOS 26 System Settings lays it out: idle display-off &
+// password requirement, lock-screen user/hints/message/Live Activities toggles,
+// When Switching User (login window style + power buttons), Accessibility
+// Options…, and Help button.
 Page {
     id: page
 
     Component.onCompleted: Power.read()
+
+    readonly property bool showUser: Preferences.all.lockShowUser ?? true
+    readonly property bool showHints: Preferences.all.lockShowHints ?? false
+    readonly property bool showMessage: Preferences.all.lockShowMessage ?? false
+    readonly property string lockMessage: Preferences.all.lockMessage ?? ""
+    readonly property bool showLiveActivities: Preferences.all.lockShowLiveActivities ?? true
+    readonly property string loginWindowMode: Preferences.all.lockLoginWindowMode ?? "list"
+    readonly property bool showPowerButtons: Preferences.all.lockShowPowerButtons ?? true
 
     // Idle times, as the Mac offers them; one set some other way is offered too.
     function offItems(current) {
@@ -70,9 +76,22 @@ Page {
                 onChosen: (value) => Power.setDisplayOff("AC", value)
             }
         }
-        FormRow {
-            label: qsTr("Require password after display is turned off")
+        Item {
+            width: parent.width
+            height: 52
+            Label {
+                x: Look.boxPadding
+                y: 10
+                width: waitPopup.x - x - 16
+                text: qsTr("Require password after screen saver begins or display is turned off")
+                wrapMode: Text.WordWrap
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 16
+            }
             PopUpButton {
+                id: waitPopup
+                x: parent.width - Look.boxPadding - width
+                y: 7
                 items: page.waitItems
                 current: page.waitItems.some(item => item.value === Power.requirePasswordAfter)
                     ? Power.requirePasswordAfter
@@ -80,5 +99,138 @@ Page {
                 onChosen: (value) => Power.requirePasswordAfter = value
             }
         }
+    }
+
+    Box {
+        FormRow {
+            height: 36.5
+            label: qsTr("Show user name and photo")
+            Switch {
+                checked: page.showUser
+                onToggled: Preferences.set("lockShowUser", !page.showUser)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Show password hints")
+            Switch {
+                checked: page.showHints
+                onToggled: Preferences.set("lockShowHints", !page.showHints)
+            }
+        }
+        FormRow {
+            height: 40
+            label: qsTr("Show message when locked")
+            Row {
+                spacing: 16
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: page.showMessage
+                    onToggled: Preferences.set("lockShowMessage", !page.showMessage)
+                }
+                PushButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Set…")
+                    enabled: page.showMessage
+                    onClicked: {
+                        messageSheet.draft = page.lockMessage;
+                        messageSheet.open = true;
+                    }
+                }
+            }
+        }
+    }
+
+    Box {
+        FormRow {
+            height: 36.5
+            label: qsTr("Show Live Activities when locked")
+            Switch {
+                checked: page.showLiveActivities
+                onToggled: Preferences.set("lockShowLiveActivities", !page.showLiveActivities)
+            }
+        }
+    }
+
+    SectionHeading { text: qsTr("When Switching User") }
+    Box {
+        FormRow {
+            height: 36.5
+            label: qsTr("Login window shows")
+            Row {
+                spacing: 16
+                RadioRow {
+                    text: qsTr("List of users")
+                    checked: page.loginWindowMode !== "name"
+                    onClicked: Preferences.set("lockLoginWindowMode", "list")
+                }
+                RadioRow {
+                    text: qsTr("Name and password")
+                    checked: page.loginWindowMode === "name"
+                    onClicked: Preferences.set("lockLoginWindowMode", "name")
+                }
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Show the Sleep, Restart, and Shut Down buttons")
+            Switch {
+                checked: page.showPowerButtons
+                onToggled: Preferences.set("lockShowPowerButtons", !page.showPowerButtons)
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 44
+        Row {
+            anchors.right: parent.right
+            y: 12
+            spacing: 10
+            PushButton {
+                text: qsTr("Accessibility Options…")
+                onWindow: true
+                onClicked: if (page.settings && page.settings.choose) page.settings.choose("accessibility")
+            }
+            HelpButton {
+                onClicked: {}
+            }
+        }
+    }
+
+    Sheet {
+        id: messageSheet
+        settings: page.settings
+        sheetWidth: 420
+        property string draft: ""
+        onAccepted: {
+            Preferences.set("lockMessage", messageSheet.draft);
+            messageSheet.close();
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Lock message")
+                NameField {
+                    width: 240
+                    value: messageSheet.draft
+                    placeholder: qsTr("Enter lock screen message")
+                    onTextChanged: messageSheet.draft = text
+                    onCommitted: (text) => messageSheet.draft = text
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                onClicked: messageSheet.close()
+            },
+            PushButton {
+                text: qsTr("OK")
+                primary: true
+                onClicked: messageSheet.accepted()
+            }
+        ]
     }
 }
