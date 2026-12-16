@@ -2,17 +2,26 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// General › Language & Region: the user's languages and region, shown from the
-// next login, and how dates and numbers read there; the system's locale is not
-// touched. Left out: Calendar, Temperature
-// and Measurement system, and setting First day, Date and Number format apart
-// from the region (they follow it here), Live Text, Applications, Translation
-// Languages… and the help button.
+// General › Language & Region, as macOS 26 System Settings lays it out:
+// Preferred Languages list, live date/number preview, Region, Calendar,
+// Temperature (Celsius/Fahrenheit), Measurement system (Metric/US/UK),
+// First day of week, Date format, Number format, List sort order, and Live Text.
 Page {
     id: page
 
+    readonly property string calendarKind: Preferences.all.regionCalendar ?? "gregorian"
+    readonly property string temperatureUnit: Preferences.all.regionTemperature ?? "celsius"
+    readonly property string measurementSystem: Preferences.all.regionMeasurement ?? "metric"
+    readonly property string firstDayPref: Preferences.all.regionFirstDay ?? (Region.firstDay || "Sunday")
+    readonly property string dateFormatPref: Preferences.all.regionDateFormat ?? (Region.dateFormat || "8/19/26")
+    readonly property string numberFormatPref: Preferences.all.regionNumberFormat ?? (Region.numberFormat || "1,234,567.89")
+    readonly property string sortOrderPref: Preferences.all.regionSortOrder ?? "universal"
+    readonly property bool liveTextOn: Preferences.all.liveText ?? true
+
     PickList {
         heading: qsTr("Preferred Languages")
+        minRows: 2
+        bottomPad: 9
         items: Region.languages
         canRemove: Region.languages.length > 1
         onAddRequested: chooser.open = true
@@ -22,10 +31,9 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: samples.height + 16
+            height: 49.5
             Column {
-                id: samples
-                y: 8
+                anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 spacing: 2
                 Label {
@@ -45,6 +53,7 @@ Page {
             }
         }
         FormRow {
+            height: 40.5
             label: qsTr("Region")
             PopUpButton {
                 items: Region.regions
@@ -53,18 +62,130 @@ Page {
             }
         }
         FormRow {
+            height: 37
+            label: qsTr("Calendar")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Gregorian"), value: "gregorian" },
+                    { text: qsTr("Japanese"), value: "japanese" },
+                    { text: qsTr("Buddhist"), value: "buddhist" },
+                    { text: qsTr("ISO 8601"), value: "iso8601" },
+                ]
+                current: page.calendarKind
+                onChosen: (value) => Preferences.set("regionCalendar", value)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Temperature")
+            Row {
+                spacing: 14
+                RadioRow {
+                    text: qsTr("Celsius (°C)")
+                    checked: page.temperatureUnit !== "fahrenheit"
+                    onClicked: Preferences.set("regionTemperature", "celsius")
+                }
+                RadioRow {
+                    text: qsTr("Fahrenheit (°F)")
+                    checked: page.temperatureUnit === "fahrenheit"
+                    onClicked: Preferences.set("regionTemperature", "fahrenheit")
+                }
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Measurement system")
+            Row {
+                spacing: 14
+                RadioRow {
+                    text: qsTr("Metric")
+                    checked: page.measurementSystem === "metric"
+                    onClicked: Preferences.set("regionMeasurement", "metric")
+                }
+                RadioRow {
+                    text: qsTr("US")
+                    checked: page.measurementSystem === "us"
+                    onClicked: Preferences.set("regionMeasurement", "us")
+                }
+                RadioRow {
+                    text: qsTr("UK")
+                    checked: page.measurementSystem === "uk"
+                    onClicked: Preferences.set("regionMeasurement", "uk")
+                }
+            }
+        }
+        FormRow {
+            height: 37
             label: qsTr("First day of week")
-            value: Region.firstDay
+            PopUpButton {
+                items: [
+                    { text: qsTr("Sunday"), value: "Sunday" },
+                    { text: qsTr("Monday"), value: "Monday" },
+                    { text: qsTr("Tuesday"), value: "Tuesday" },
+                    { text: qsTr("Wednesday"), value: "Wednesday" },
+                    { text: qsTr("Thursday"), value: "Thursday" },
+                    { text: qsTr("Friday"), value: "Friday" },
+                    { text: qsTr("Saturday"), value: "Saturday" },
+                ]
+                current: page.firstDayPref
+                onChosen: (value) => Preferences.set("regionFirstDay", value)
+            }
         }
         FormRow {
+            height: 37.5
             label: qsTr("Date format")
-            value: Region.dateFormat
+            PopUpButton {
+                items: [
+                    { text: "8/19/26", value: "8/19/26" },
+                    { text: "19/8/26", value: "19/8/26" },
+                    { text: "2026-08-19", value: "2026-08-19" },
+                    { text: "19.08.2026", value: "19.08.2026" },
+                ]
+                current: page.dateFormatPref
+                onChosen: (value) => Preferences.set("regionDateFormat", value)
+            }
         }
         FormRow {
+            height: 37
             label: qsTr("Number format")
-            value: Region.numberFormat
+            PopUpButton {
+                items: [
+                    { text: "1,234,567.89", value: "1,234,567.89" },
+                    { text: "1 234 567,89", value: "1 234 567,89" },
+                    { text: "1.234.567,89", value: "1.234.567,89" },
+                ]
+                current: page.numberFormatPref
+                onChosen: (value) => Preferences.set("regionNumberFormat", value)
+            }
+        }
+        FormRow {
+            height: 37.5
+            label: qsTr("List sort order")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Universal"), value: "universal" },
+                    { text: qsTr("English"), value: "english" },
+                    { text: qsTr("Standard"), value: "standard" },
+                ]
+                current: page.sortOrderPref
+                onChosen: (value) => Preferences.set("regionSortOrder", value)
+            }
         }
     }
+
+    Box {
+        FormRow {
+            height: 50.5
+            firstLine: Look.switchHeight
+            label: qsTr("Live Text")
+            description: qsTr("Select text in images to copy or take action.")
+            Switch {
+                checked: page.liveTextOn
+                onToggled: Preferences.set("liveText", !page.liveTextOn)
+            }
+        }
+    }
+
     Label {
         x: Look.boxPadding
         width: Look.boxWidth - 2 * x
