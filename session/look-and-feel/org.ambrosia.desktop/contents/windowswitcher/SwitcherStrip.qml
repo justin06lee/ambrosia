@@ -64,7 +64,7 @@ Item {
         anchors.fill: parent
         material: "clear"
         tint: Theme.dark ? Qt.rgba(0.08, 0.08, 0.10, 0.06) : Qt.rgba(1, 1, 1, 0.08)
-        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.48 : 0.72)
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.56 : 0.42)
         edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.36 : 0.14)
         radius: strip.radius
         shadow: null
@@ -105,7 +105,7 @@ Item {
 
                     ShapePath {
                         strokeColor: "transparent"
-                        fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.27) : Qt.rgba(0, 0, 0, 0.27)
+                        fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.43)
                         PathSvg { path: Icons.squircle(0, 0, strip.haloSize, 0.33, 2.40) }
                     }
                 }
@@ -145,7 +145,7 @@ Item {
                 Label {
                     visible: app.current
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: strip.haloSize
+                    y: strip.haloSize + 1.5 * strip.scaleFactor
                     height: Math.round(22 * strip.scaleFactor)
                     text: app.current ? strip.nameOf(app.model) : ""
                     style: Theme.text.body

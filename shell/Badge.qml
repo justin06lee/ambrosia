@@ -22,7 +22,7 @@ Item {
     visible: count > 0
     x: Math.round(icon - width + tall * 0.22)
     y: Math.round(-tall * 0.27)
-    width: Math.max(tall, Math.ceil(label.implicitWidth + tall * 0.46))
+    width: count < 100 ? tall : Math.max(tall, Math.ceil(label.implicitWidth + tall * 0.40))
     height: tall
 
     RectangularShadow {
@@ -40,8 +40,8 @@ Item {
         anchors.fill: parent
         radius: badge.tall / 2
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#ef3e30" }
-            GradientStop { position: 1.0; color: "#f1463c" }
+            GradientStop { position: 0.0; color: Theme.dark ? "#f33932" : "#fa3f35" }
+            GradientStop { position: 1.0; color: "#f9473d" }
         }
 
         Label {
