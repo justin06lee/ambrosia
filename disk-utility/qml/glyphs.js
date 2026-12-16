@@ -33,9 +33,9 @@ var glyphs = {
     firstAid: { stroke: "M6 3.8v5.4a4.2 4.2 0 0 0 8.4 0V3.8M10.2 13.4v2.4a4 4 0 0 0 8 0v-1.2" + circle(18.2, 12.2, 2.3), fill: circle(6, 3.8, 0.9) + circle(14.4, 3.8, 0.9), width: 1.6 },
     // Erase: a drive with a cross on a disc at its corner.
     erase: { stroke: "M7.4 6.5h11a2 2 0 0 1 1.9 1.4l1.2 4.4v2.9a2 2 0 0 1-2 2h-6.2M11.2 12.3h10.3" + circle(6.6, 15.2, 4.4) + "M5 13.6l3.2 3.2M8.2 13.6L5 16.8", fill: circle(18.4, 14.8, 0.9), width: 1.4 },
-    // Unmount and mount: a drive's top with an arrow off it, or onto it.
-    unmount: { stroke: "M3.5 14.6h17M5.4 18.6h13.2M12 11V3.4M8.6 6.6L12 3.2l3.4 3.4", width: 1.6 },
-    mount: { stroke: "M3.5 14.6h17M5.4 18.6h13.2M12 3.4V11M8.6 7.6L12 11l3.4-3.4", width: 1.6 },
+    // Unmount and mount: triangles above and below twin bars (macOS 26 Disk Utility).
+    unmount: { stroke: "M5 9.2L12 3.8l7 5.4zM5 12h14M5 14.8h14M5 17.6L12 21.8l7-4.2z", width: 1.5 },
+    mount: { stroke: "M5 17.6L12 21.8l7-4.2zM5 14.8h14M5 12h14M5 9.2L12 3.8l7 5.4z", width: 1.5 },
     // About it: an i in a ring.
     info: { stroke: circle(12, 12, 9) + "M10.6 10.8h1.6v5.6M10 16.4h4.2", fill: circle(11.9, 7.7, 1.15), width: 1.5 },
     // Done, in a ring.
