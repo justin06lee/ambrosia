@@ -580,7 +580,7 @@ PanelWindow {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -0.5
             text: tip.at?.name ?? ""
-            font.pixelSize: 13.5
+            font.pixelSize: 14
             font.weight: Font.Normal
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(0, 0, 0, 0.88)
         }

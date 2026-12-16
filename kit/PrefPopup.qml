@@ -79,7 +79,7 @@ Rectangle {
         renderType: Text.NativeRendering
     }
     Shape {
-        x: button.width - 21
+        x: button.width - 20
         y: (button.height - 12) / 2
         width: 12
         height: 12
