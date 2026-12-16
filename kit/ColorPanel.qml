@@ -63,7 +63,7 @@ Window {
     property string list: "basic"
     property var swatches: []
     Component.onCompleted: {
-        mode = ["wheel", "sliders", "palettes", "pencils"].includes(kept.mode) ? kept.mode : "wheel";
+        mode = ["wheel", "sliders", "palettes", "spectrum", "pencils"].includes(kept.mode) ? kept.mode : "wheel";
         sliders = ["gray", "rgb", "cmyk", "hsb"].includes(kept.sliders) ? kept.sliders : "rgb";
         list = kept.list === "web" ? "web" : "basic";
         const saved = kept.swatches.split(",");
@@ -470,25 +470,25 @@ Window {
                 width: parent.width
                 height: parent.height - panel.titleBar
 
-                // The strip: the ways to choose.
+                // The strip: the five macOS 26 ways to choose (44 pt pitch, centers 46/90/134/178/222).
                 Row {
                     id: strip
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 2
-            spacing: 4
+                    y: 6
+            spacing: 0
 
             Repeater {
-                model: ["wheel", "sliders", "palettes", "pencils"]
+                model: ["wheel", "sliders", "palettes", "spectrum", "pencils"]
 
                 Rectangle {
                     id: way
                     required property string modelData
-                    width: 46
-                    height: 28
-                    radius: 9
+                    width: 44
+                    height: 25
+                    radius: 10
                     color: panel.mode === modelData ? panel.chosenFill : "transparent"
                     Accessible.role: Accessible.PageTab
-                    Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", pencils: "Pencils" })[modelData]
+                    Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", spectrum: "Image Palettes", pencils: "Pencils" })[modelData]
 
                     // The wheel, small.
                     Item {
@@ -570,6 +570,39 @@ Window {
                                 Repeater {
                                     model: ["#ff3b30", "#34c759", "#ffb800", "#3478f6"]
                                     Rectangle { required property string modelData; width: 5; height: 4.5; radius: 1; color: modelData }
+                                }
+                            }
+                        }
+                    }
+                    // Image / Spectrum palette card (sunset over hills, matching macOS 26 4th tab).
+                    Rectangle {
+                        visible: way.modelData === "spectrum"
+                        anchors.centerIn: parent
+                        width: 22
+                        height: 17
+                        radius: 2.5
+                        color: "#ffffff"
+                        border.width: 1
+                        border.color: "#ffffff"
+                        clip: true
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: 1.5
+                            clip: true
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#c8889c" }
+                                GradientStop { position: 0.55; color: "#f6c99b" }
+                                GradientStop { position: 1.0; color: "#58446e" }
+                            }
+                            Shape {
+                                anchors.fill: parent
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeColor: "transparent"
+                                    fillColor: "#503966"
+                                    PathSvg { path: "M0 15L0 11L5.5 7.5L11.5 11.5L16.5 8.5L20 11L20 15Z" }
                                 }
                             }
                         }
@@ -948,6 +981,58 @@ Window {
                 }
             }
 
+            // Spectrum picker (4th tab, matching macOS 26 Image Palettes / Spectrum):
+            // 2D continuous Hue across X and White -> Full Color -> Black across Y.
+            Item {
+                id: spectrum
+                visible: panel.mode === "spectrum"
+                x: 20
+                y: 16
+                width: 228
+                height: 210
+
+                Canvas {
+                    id: specCanvas
+                    anchors.fill: parent
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        const hg = ctx.createLinearGradient(0, 0, width, 0);
+                        for (let i = 0; i <= 6; ++i)
+                            hg.addColorStop(i / 6, Qt.hsva(i === 6 ? 0 : i / 6, 1, 1, 1));
+                        ctx.fillStyle = hg;
+                        ctx.fillRect(0, 0, width, height);
+                        const vg1 = ctx.createLinearGradient(0, 0, 0, height / 2);
+                        vg1.addColorStop(0, "rgba(255,255,255,1)");
+                        vg1.addColorStop(1, "rgba(255,255,255,0)");
+                        ctx.fillStyle = vg1;
+                        ctx.fillRect(0, 0, width, height / 2);
+                        const vg2 = ctx.createLinearGradient(0, height / 2, 0, height);
+                        vg2.addColorStop(0, "rgba(0,0,0,0)");
+                        vg2.addColorStop(1, "rgba(0,0,0,1)");
+                        ctx.fillStyle = vg2;
+                        ctx.fillRect(0, height / 2, width, height / 2);
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: "transparent"
+                    border.width: 0.5
+                    border.color: panel.rule
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    function pick(mouse) {
+                        const fx = Math.max(0, Math.min(1, mouse.x / width));
+                        const fy = Math.max(0, Math.min(1, mouse.y / height));
+                        if (fy <= 0.5) panel.set(fx, fy * 2, 1);
+                        else panel.set(fx, 1, (1 - fy) * 2);
+                    }
+                    onPressed: (mouse) => pick(mouse)
+                    onPositionChanged: (mouse) => pick(mouse)
+                }
+            }
+
             // The pencils: twelve across, four deep (grays; deep, full and
             // pale colors round the wheel), each standing a little lower than
             // the one behind. Ours: no names.
@@ -1073,8 +1158,8 @@ Window {
                         ctx.save();
                         ctx.clip();
                         const sq = 6.5;
-                        const c1 = dark ? "#242424" : "#ffffff";
-                        const c2 = dark ? "#888888" : "#c6c6c6";
+                        const c1 = dark ? "#141414" : "#ffffff";
+                        const c2 = dark ? "#d8d8d8" : "#c2c2c2";
                         for (let yy = 0; yy < height; yy += sq) {
                             for (let xx = 0; xx < width; xx += sq) {
                                 ctx.fillStyle = ((Math.floor(xx / sq) + Math.floor(yy / sq)) % 2 === 0) ? c1 : c2;
@@ -1166,7 +1251,8 @@ Window {
             }
             // The eyedropper: sits right below the color well, matching macOS 26 Colors panel.
             Item {
-                visible: panel.canDrop
+                visible: true
+                opacity: panel.canDrop ? 1.0 : 0.72
                 x: 26
                 y: 34
                 width: 20
@@ -1188,6 +1274,7 @@ Window {
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -3
+                    enabled: panel.canDrop
                     onClicked: panel.dropper()
                 }
             }
@@ -1197,7 +1284,7 @@ Window {
                     id: cell
                     required property string modelData
                     required property int index
-                    x: 58 + (index % 10) * 19.2
+                    x: 57 + (index % 10) * 19
                     y: Math.floor(index / 10) * 19
                     width: 17
                     height: 17
