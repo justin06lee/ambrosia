@@ -110,13 +110,13 @@ Item {
             cellHeight: 18
             lettersHeight: 17
             size: 11
-            disc: 18
+            disc: 20
             onPicked: (day) => week.window.goTo(day)
         }
         Label {
             visible: week.window.chosenEvent === null
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 286
+            y: 289
             text: "No Event Selected"
             font.pixelSize: 17
             color: Look.faint
@@ -216,7 +216,7 @@ Item {
             height: Look.weekHead
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 12
+                y: 15
                 height: 24
                 spacing: head.today ? 4 : 5
                 Label {
@@ -266,7 +266,7 @@ Item {
             y: Look.weekHead + 1
             width: week.columnX(index + 1) - x
             height: week.allDayHeight
-            color: week.days.length > 1 && modelData === week.window.picked ? Look.cellPicked : weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
+            color: week.days.length > 1 && modelData === week.window.picked ? Look.cellPicked : weekday === 0 || weekday === 6 ? Look.allDayWeekend : Look.allDayCell
             Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.line }
         }
     }
@@ -360,7 +360,7 @@ Item {
             }
         }
     }
-    Rectangle { y: Look.weekHead + 1 + week.allDayHeight; width: week.columnsRight; height: Look.allDayRule; color: Look.line }
+    Rectangle { y: Look.weekHead + 1 + week.allDayHeight; width: week.columnsRight; height: Look.allDayRule; color: Look.allDayRuleColor }
 
     // The hours.
     Flickable {
