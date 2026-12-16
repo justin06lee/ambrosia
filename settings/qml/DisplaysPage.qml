@@ -17,7 +17,7 @@ Page {
     // The band: each display's picture and name, the chosen one's in bold.
     Item {
         width: Look.boxWidth
-        height: Look.displayBand + Look.boxGap
+        height: Look.displayBand + 13
 
         Rectangle {
             x: -Look.margin
@@ -67,56 +67,102 @@ Page {
                 }
             }
         }
+        Rectangle {
+            id: addDisplayBtn
+            anchors.right: parent.right
+            y: Look.displayBand - 38
+            width: 60
+            height: Look.popupHeight
+            radius: Look.pushRadius
+            color: addDisplayMouse.pressed ? Look.facePressed : Look.windowFace
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Add Display")
+            Glyph {
+                x: 15
+                anchors.verticalCenter: parent.verticalCenter
+                name: "plus"
+                size: 13
+                color: Theme.color.label.primary
+            }
+            Glyph {
+                x: 38
+                anchors.verticalCenter: parent.verticalCenter
+                name: "chevronDown"
+                size: 11
+                color: Theme.color.label.primary
+            }
+            MouseArea {
+                id: addDisplayMouse
+                anchors.fill: parent
+                onClicked: addDisplayMenu.openUnder(addDisplayBtn)
+            }
+            PopupMenu {
+                id: addDisplayMenu
+                items: [
+                    { text: qsTr("Detect Displays"), value: "detect" },
+                    { text: qsTr("Display Arrangement…"), value: "arrange" },
+                ]
+                onChosen: (v) => {
+                    if (v === "detect") Displays.read();
+                    else advancedSheet.open = true;
+                }
+            }
+        }
     }
 
     // The scale, as what the display looks like: larger text to more space.
-    Box {
+    Item {
         visible: page.display !== null && !Displays.showAsList
-        Item {
-            id: scales
-            readonly property var choices: page.display?.scales ?? []
-            readonly property real pitch: Math.min(112, 336 / Math.max(1, choices.length - 1))
+        width: Look.boxWidth
+        height: 118
+        Box {
             width: parent.width
-            height: 108
+            Item {
+                id: scales
+                readonly property var choices: page.display?.scales ?? []
+                readonly property real pitch: Math.min(112, 368 / Math.max(1, choices.length - 1))
+                width: parent.width
+                height: 108
 
-            // Delicate macOS 26 horizontal guide line connecting "Larger Text" to "More Space".
-            Rectangle {
-                visible: scales.choices.length > 1
-                x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 46
-                y: 83
-                width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 92)
-                height: 0.5
-                color: Look.hairline
-            }
-            Repeater {
-                model: scales.choices
-                Item {
-                    id: choice
-                    required property var modelData
-                    required property int index
-                    readonly property bool isDefault: Math.abs(modelData.scale - page.display.defaultScale) < 0.01
-                    x: scales.width / 2 + (index - (scales.choices.length - 1) / 2) * scales.pitch - 25
-                    y: 19
-                    width: 50
-                    height: 50
+                // Delicate macOS 26 horizontal guide line connecting "Larger Text" to "More Space".
+                Rectangle {
+                    visible: scales.choices.length > 1
+                    x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 46
+                    y: 81
+                    width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 92)
+                    height: 0.5
+                    color: Look.hairline
+                }
+                Repeater {
+                    model: scales.choices
+                    Item {
+                        id: choice
+                        required property var modelData
+                        required property int index
+                        readonly property bool isDefault: Math.abs(modelData.scale - page.display.defaultScale) < 0.01
+                        x: scales.width / 2 + (index - (scales.choices.length - 1) / 2) * scales.pitch - 25
+                        y: 19
+                        width: 50
+                        height: 50
 
-                    ScaleTile {
-                        anchors.fill: parent
-                        factor: choice.modelData.scale
-                        chosen: Math.abs(page.display.scale - choice.modelData.scale) < 0.01
-                    }
-                    Label {
-                        x: (parent.width - width) / 2
-                        y: 55
-                        style: Theme.text.caption
-                        text: choice.isDefault ? qsTr("Default")
-                            : choice.index === 0 ? qsTr("Larger Text")
-                            : choice.index === scales.choices.length - 1 ? qsTr("More Space") : ""
-                        font.weight: choice.isDefault ? 600 : 400
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: Displays.setScale(page.display.id, choice.modelData.scale)
+                        ScaleTile {
+                            anchors.fill: parent
+                            factor: choice.modelData.scale
+                            chosen: Math.abs(page.display.scale - choice.modelData.scale) < 0.01
+                        }
+                        Label {
+                            x: (parent.width - width) / 2
+                            y: 55
+                            style: Theme.text.caption
+                            text: choice.isDefault ? qsTr("Default")
+                                : choice.index === 0 ? qsTr("Larger Text")
+                                : choice.index === scales.choices.length - 1 ? qsTr("More Space") : ""
+                            font.weight: choice.isDefault ? 600 : 400
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Displays.setScale(page.display.id, choice.modelData.scale)
+                        }
                     }
                 }
             }
@@ -175,30 +221,83 @@ Page {
 
     Box {
         visible: page.display !== null
-        FormRow {
-            height: 37
-            label: qsTr("Color profile")
+        Item {
+            width: parent.width
+            height: 37.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Color profile")
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 items: (page.display?.profiles ?? []).map(profile => ({ text: profile.name, value: profile.id }))
                 current: page.display?.profile ?? ""
                 onChosen: (value) => Displays.setProfile(page.display.id, value)
             }
         }
-        FormRow {
+    }
+    Box {
+        visible: page.display !== null
+        Item {
             visible: page.display !== null && (!page.display.builtIn || page.display.rates.length > 1)
+            width: parent.width
             height: 37
-            label: qsTr("Refresh rate")
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Refresh rate")
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 items: (page.display?.rates ?? []).map(rate => ({ text: rate.text, value: rate.id }))
                 current: page.display?.rate ?? ""
                 onChosen: (value) => Displays.setRate(page.display.id, value)
             }
         }
-        FormRow {
-            visible: page.display !== null && !page.display.builtIn
-            height: 37
-            label: qsTr("Rotation")
+        Item {
+            width: parent.width
+            height: 51.5
+            Column {
+                x: Look.boxPadding
+                y: 9
+                width: hdrSwitch.x - x - 14
+                spacing: 2
+                Label { text: qsTr("High Dynamic Range") }
+                Label {
+                    width: parent.width
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: qsTr("Automatically adjust the display to show high dynamic range content.")
+                }
+            }
+            Switch {
+                id: hdrSwitch
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.displayHdr ?? false
+                onToggled: Preferences.set("displayHdr", !checked)
+            }
+        }
+    }
+    Box {
+        visible: page.display !== null && !page.display.builtIn
+        Item {
+            width: parent.width
+            height: 37.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Rotation")
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Standard"), value: "0" },
                     { text: qsTr("90°"), value: "90" },
@@ -207,6 +306,42 @@ Page {
                 ]
                 current: page.display?.rotation ?? "0"
                 onChosen: (value) => Displays.setRotation(page.display.id, value)
+            }
+        }
+    }
+    Box {
+        visible: page.display !== null
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: tvPop.x - x - 14
+                spacing: 2
+                Label { text: qsTr("When connected to TV") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Choose what to show or use the TV as a secondary display.")
+                }
+            }
+            PopUpButton {
+                id: tvPop
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 7
+                items: [
+                    { text: qsTr("Ask What to Show"), value: "ask" },
+                    { text: qsTr("Mirror Display"), value: "mirror" },
+                    { text: qsTr("Extend Display"), value: "extend" },
+                ]
+                current: Preferences.all.tvConnectAction ?? "ask"
+                onChosen: (v) => Preferences.set("tvConnectAction", v)
             }
         }
     }
@@ -226,6 +361,7 @@ Page {
                 text: qsTr("Night Shift…")
                 onClicked: nightSheet.open = true
             }
+            HelpButton {}
         }
     }
     NightShiftSheet {
