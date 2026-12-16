@@ -20,9 +20,9 @@ Capsule {
         readonly property int at: Math.max(0, Monitor.tabs.findIndex(tab => tab.key === tabs.window.tabKey))
 
         Rectangle {
-            x: parent.at * Look.tabWidth + 3
+            x: parent.at * Look.tabWidth + 3.5
             y: (parent.height - Look.tabFace) / 2
-            width: Look.tabWidth - 6
+            width: Look.tabWidth - 7
             height: Look.tabFace
             radius: height / 2
             color: Look.tabChosen

@@ -11,8 +11,8 @@ function circle(cx, cy, r) {
 const ring = circle(12, 12, 9);
 
 var glyphs = {
-    // Quit the process: a cross in a ring.
-    stop: { stroke: ring + "M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4" },
+    // Quit the process: a cross in an octagon (macOS 26 Activity Monitor).
+    stop: { stroke: "M8.3 3.2h7.4l5.1 5.1v7.4l-5.1 5.1H8.3l-5.1-5.1V8.3zM9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6", width: 1.55 },
     // About the process: an i in a ring.
     info: { stroke: ring + "M12 11.2v5.3", fill: circle(12, 7.9, 1.05) },
     // Which processes to list: three dots in a ring.

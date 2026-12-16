@@ -23,18 +23,18 @@ QtObject {
     // pop-down, and Quit with Inspect in one capsule.
     readonly property int toolbar: 52
     readonly property int control: 36
-    readonly property real gap: 9
+    readonly property real gap: 7.5
     readonly property real edge: 8
     readonly property int lightsX: 19
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
     readonly property real titleX: 108.5
-    readonly property real searchWidth: 182
+    readonly property real searchWidth: 183.5
     readonly property int tabWidth: 74
     readonly property int tabFace: 28
-    readonly property real actionsWidth: 73
-    readonly property real viewsWidth: 44
+    readonly property real actionsWidth: 75
+    readonly property real viewsWidth: 45.5
 
     // The table: its header 28 under the toolbar, rows 24 with 5 above the
     // first, every other one a shade lighter all the way down. An icon is
@@ -61,22 +61,22 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#2c2b2a" : "#ffffff"
     readonly property color ground: dark ? "#272423" : "#ffffff"
     readonly property color band: dark ? "#33312f" : "#f5f5f5"
     readonly property color headerRule: dark ? "#4c4b4a" : "#e5e5e5"
     readonly property color columnRule: dark ? "#4a4a49" : "#e0e0e0"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#51504d" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6d6c6b" : "#ffffff"
+    readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6b6a69" : "#f0f0f0"
     readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
-    readonly property color tabChosen: dark ? "#656461" : "#e8e8e8"
+    readonly property color tabChosen: dark ? "#63625f" : "#eaeaea"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#797978" : "#bcbcbc"
-    readonly property color glyphOff: dark ? "#676766" : "#bdbdbd"
+    readonly property color glyphOff: dark ? "#858483" : "#b6b6b6"
     readonly property color title: dark ? "#ececec" : "#1d1d1d"
     readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
     readonly property color subtitle: dark ? "#9e9e9c" : "#808080"
@@ -116,7 +116,7 @@ QtObject {
     readonly property color segmentChosenRim: dark ? "#858282" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
     readonly property color link: dark ? "#429cff" : "#0068da"
-    readonly property color well: dark ? "#181818" : "#ffffff"
+    readonly property color well: dark ? "#191818" : "#ffffff"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;
