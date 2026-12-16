@@ -103,13 +103,13 @@ Window {
                 zoomable: true
             }
             Label {
-                x: 86
+                x: 84
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - 16
                 elide: Text.ElideRight
                 text: win.told.family
                 font.weight: 700
-                color: win.looksActive ? (Look.dark ? "#9e9d9d" : "#454545") : Look.titleInactive
+                color: win.looksActive ? (Look.dark ? "#a4a3a2" : "#565656") : Look.titleInactive
             }
         }
         Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.previewTitleRule }
@@ -144,9 +144,9 @@ Window {
             // As large as fits: a font with tall lines is drawn smaller.
             Text {
                 visible: win.showing === "sample"
-                x: 20
+                x: 16
                 y: 6
-                width: parent.width - 40
+                width: parent.width - 32
                 height: parent.height - 12
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -156,9 +156,9 @@ Window {
                 text: win.told.styles.length > 0 ? Book.specimen(win.told) : ""
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
-                font.pixelSize: 31
-                lineHeight: 1.08
-                color: win.ink
+                font.pixelSize: 32
+                lineHeight: 0.96
+                color: win.looksActive ? (Look.dark ? "#e2e1e1" : "#2c2c2c") : Look.textInactive
             }
             GridView {
                 visible: win.showing === "repertoire"
