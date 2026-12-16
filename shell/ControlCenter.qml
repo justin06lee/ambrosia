@@ -128,6 +128,14 @@ Item {
             height: cc.span(2)
             radius: 28
 
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    const pt = nowPlaying.mapToItem(null, nowPlaying.width / 2, 0);
+                    Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "nowplaying", pt.x);
+                }
+            }
+
             // Translucent rounded album-art placeholder when idle, real art when playing (macOS 26).
             Item {
                 id: art

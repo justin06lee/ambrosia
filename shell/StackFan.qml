@@ -98,7 +98,7 @@ Item {
         radius: 18
         color: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.86)
         border.width: 0.75
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.12)
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.12)
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -138,7 +138,7 @@ Item {
                 ? (Theme.dark ? Qt.rgba(0.24, 0.24, 0.26, 0.88) : Qt.rgba(1, 1, 1, 0.95))
                 : (Theme.dark ? Qt.rgba(0.12, 0.12, 0.13, 0.76) : Qt.rgba(0.97, 0.97, 0.98, 0.86))
             border.width: 0.75
-            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.40) : Qt.rgba(0, 0, 0, 0.14)
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
@@ -276,7 +276,7 @@ Item {
                     ? Theme.accent.bg
                     : (Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.88))
                 border.width: row.hot ? 0 : 0.75
-                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.13)
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.13)
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true

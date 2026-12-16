@@ -614,9 +614,8 @@ PanelWindow {
                     : "search"
                 readonly property bool popoverItem: modelData === "wifi" || modelData === "bluetooth"
                     || modelData === "sound" || modelData === "battery" || modelData === "focus"
-                menu: modelData === "input" ? bar.inputMenu
-                    : modelData === "nowplaying" ? bar.nowPlayingMenu
-                    : null
+                    || modelData === "nowplaying"
+                menu: modelData === "input" ? bar.inputMenu : null
                 visible: {
                     if (!bar.shows(modelData)) return false;
                     if (modelData === "input") return bar.always("input") || InputSources.multiple;
