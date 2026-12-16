@@ -13,7 +13,7 @@ QtObject {
     readonly property bool dark: Theme.dark
 
     readonly property int windowRadius: 26
-    readonly property int minWidth: 480
+    readonly property int minWidth: 708
     readonly property int minHeight: 300
     // What a new window leaves of the screen: the menu bar above, the Dock
     // below, a little at the sides.
@@ -55,13 +55,13 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#2a2928" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2a2624" : "#eeedec"
-    readonly property color ground: dark ? "#21201f" : "#f5f5f5"
-    readonly property color hairline: dark ? "#333131" : "#e5e5e5"
+    readonly property color toolbarFill: dark ? "#32302d" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
+    readonly property color ground: dark ? "#292624" : "#ffffff"
+    readonly property color hairline: dark ? "#3a3838" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#494644" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#696764" : "#18000000"
+    readonly property color capsule: dark ? "#524f4c" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#706c6a" : "#ffffff"
     readonly property color capsuleDivider: dark ? "#6b6865" : "#d8d8d8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph and the title: in the window in front, behind, and
