@@ -214,7 +214,7 @@ Item {
             width: Math.max(120, Math.min(182, parent.width - (pGroup.x + pGroup.width + 148)))
             height: 24
             radius: 6
-            color: Theme.dark ? "#181818" : "#ffffff"
+            color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
             border.color: panelSearchInput.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
 
@@ -225,7 +225,7 @@ Item {
                 radius: parent.radius + 3
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                border.color: Theme.dark ? "#296c99" : "#97b7fb"
             }
 
             Glyph {
@@ -276,21 +276,23 @@ Item {
         y: Finder.toolbarTop
         width: Finder.navWidth
         ToolButton {
+            width: 36.25
             glyph: "back"
-            glyphSize: 22
+            glyphSize: 19
             pillWidth: 30
             enabled_: toolbar.finder.canGoBack
             onClicked: toolbar.finder.back()
         }
         Rectangle {
-            width: 0.5
-            height: 16
+            width: 1
+            height: 20
             anchors.verticalCenter: parent.verticalCenter
             color: Finder.separator
         }
         ToolButton {
+            width: 36.25
             glyph: "forward"
-            glyphSize: 22
+            glyphSize: 19
             pillWidth: 30
             enabled_: toolbar.finder.canGoForward
             onClicked: toolbar.finder.forward()
@@ -315,14 +317,28 @@ Item {
         visible: !toolbar.isPanel && !toolbar.compact
         x: group.x - Finder.capsuleGap - width
         y: Finder.toolbarTop
-        padding: 2
+        padding: 2.5
+        readonly property var items: [["icon", "viewIcons"], ["list", "viewList"], ["column", "viewColumns"], ["gallery", "viewGallery"]]
+        readonly property int selectedIndex: items.findIndex(v => v[0] === toolbar.finder.view)
         Repeater {
-            model: [["icon", "viewIcons"], ["list", "viewList"], ["column", "viewColumns"], ["gallery", "viewGallery"]]
+            model: viewSwitcher.items
             ToolButton {
                 required property var modelData
+                required property int index
+                width: Finder.viewSegment
                 glyph: modelData[1]
                 selected: toolbar.finder.view === modelData[0]
                 onClicked: toolbar.finder.view = modelData[0]
+
+                // macOS 26 segmented view divider: shown between unselected neighbors only.
+                Rectangle {
+                    visible: parent.index > 0 && parent.index !== viewSwitcher.selectedIndex && (parent.index - 1) !== viewSwitcher.selectedIndex
+                    x: -0.5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 20
+                    color: Finder.separator
+                }
             }
         }
     }
@@ -366,9 +382,9 @@ Item {
         y: Finder.toolbarTop
         width: Finder.groupWidth
         ToolButton {
-            width: 30
+            width: 31
             glyph: "group"
-            glyphSize: 18
+            glyphSize: 21
         }
         Glyph {
             anchors.verticalCenter: parent.verticalCenter
@@ -383,6 +399,7 @@ Item {
         visible: !toolbar.isPanel
         x: (toolbar.compact ? overflow.x - 33 : search.x - Finder.searchGap) - width
         y: Finder.toolbarTop
+        padding: toolbar.compact ? 0 : 2
         ToolButton {
             id: shareButton
             glyph: "share"

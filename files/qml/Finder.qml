@@ -38,14 +38,15 @@ QtObject {
     readonly property int toolbarTop: 8
     readonly property int control: 36
     readonly property int toolbarGap: 8           // sidebar to the back/forward capsule
-    readonly property int navWidth: 73
-    readonly property int titleGap: 14
+    readonly property real navWidth: 73.5
+    readonly property int titleGap: 16
     readonly property int segment: 36
-    readonly property int segmentPillWidth: 34
+    readonly property real viewSegment: 39
+    readonly property int segmentPillWidth: 35
     readonly property int segmentPill: 28
-    readonly property int capsuleGap: 8
-    readonly property int searchGap: 8
-    readonly property int groupWidth: 48
+    readonly property real capsuleGap: 7.5
+    readonly property real searchGap: 7.5
+    readonly property real groupWidth: 47.5
     readonly property int toolbarGlyph: 20
 
     // The list (measured live at 2x Retina on macOS 26 Finder, Round 199)
@@ -218,7 +219,7 @@ QtObject {
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
-    readonly property color sidebarRim: dark ? "#4e4a48" : "#dbdad9"
+    readonly property color sidebarRim: dark ? "#4c4a48" : "#dadada"
     readonly property color listGround: dark ? "#272623" : "#ffffff"
     readonly property color listHeaderFill: dark ? "#312e2d" : "#ffffff"
     readonly property color listHeaderRule: dark ? "#4e4b4a" : "#e5e5e5"
@@ -230,10 +231,10 @@ QtObject {
     readonly property color listPrimaryInk: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color listSecondaryInk: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color stripe: dark ? "#33322f" : "#f4f5f5"
-    readonly property color separator: dark ? "#434243" : "#d3d5d5"
-    readonly property color capsule: dark ? "#494745" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#5e5c5b" : "#e9e9e9"
+    readonly property color separator: dark ? "#7f7d7c" : "#cfcfcf"
+    readonly property color capsule: dark ? "#494845" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6a6867" : "#ffffff"
+    readonly property color segmentSelected: dark ? "#5e5c5b" : "#eaeaea"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     readonly property color selectionInactive: dark ? "#464646" : "#dcdcdc"
     readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
