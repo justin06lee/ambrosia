@@ -12,7 +12,7 @@ Item {
     property bool first: false
 
     width: Look.boxWidth
-    height: (first ? Look.headingTop : Look.headingAbove) + label.implicitHeight
+    height: (first ? 0 : Look.headingAbove) + label.implicitHeight
 
     Label {
         id: label

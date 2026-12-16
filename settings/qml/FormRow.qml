@@ -25,7 +25,7 @@ Item {
     width: parent ? parent.width : Look.boxWidth
     implicitHeight: fromTop
         ? Math.max(Look.textRow, labels.implicitHeight + 2 * Look.boxPadding, slot.y + slot.height + Look.boxPadding)
-        : Math.max(icon !== "" ? Look.navRow : Look.textRow, labels.implicitHeight + 2 * Look.boxPadding, slot.height + 16)
+        : Math.max(icon !== "" ? Look.navRow : Look.textRow, labels.implicitHeight + 2 * Look.boxPadding, slot.height + 13.5)
 
     PaneIcon {
         visible: row.icon !== ""

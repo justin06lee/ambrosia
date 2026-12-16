@@ -20,10 +20,10 @@ Page {
             Column {
                 x: Look.boxPadding
                 y: Look.boxPadding
-                spacing: 6
+                spacing: 8
                 Label { text: qsTr("Key repeat rate") }
                 Slider {
-                    trackWidth: 210
+                    trackWidth: 221
                     ticks: 8
                     snaps: true
                     captions: [qsTr("Off"), qsTr("Fast")]
@@ -32,12 +32,12 @@ Page {
                 }
             }
             Column {
-                x: 240
+                x: 244
                 y: Look.boxPadding
-                spacing: 6
+                spacing: 8
                 Label { text: qsTr("Delay until repeat") }
                 Slider {
-                    trackWidth: 210
+                    trackWidth: 221
                     ticks: 6
                     snaps: true
                     captions: [qsTr("Long"), qsTr("Short")]

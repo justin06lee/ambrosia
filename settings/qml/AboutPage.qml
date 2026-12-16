@@ -9,6 +9,7 @@ import Settings
 // counterpart and are left out.
 Page {
     id: page
+    topPad: 0
 
     Component.onCompleted: About.refresh()
 
