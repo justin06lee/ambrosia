@@ -59,21 +59,24 @@ QtObject {
     readonly property int richInset: 5
     readonly property int plainInset: 10
 
-    readonly property color bar: dark ? "#302e2d" : "#ffffff"
+    readonly property color bar: dark ? "#312e2d" : "#ffffff"
     readonly property color barLine: dark ? "#383735" : "#e8e8e8"
-    readonly property color controlFill: dark ? "#4e4c4b" : "#ececec"
-    readonly property color controlChosen: Theme.accent.bg
+    readonly property color controlFill: dark ? "#4f4c4b" : "#ececec"
+    readonly property color controlChosen: dark ? "#1882ff" : "#0072f9"
     readonly property color controlPressed: dark ? "#525150" : "#dcdcdc"
+    readonly property color segmentRule: dark ? "#908e8d" : "#b5b5b5"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldButton: dark ? "#454342" : "#ececec"
+    readonly property color fieldRim: dark ? "#42403f" : "#e6e6e6"
+    readonly property color fieldButton: dark ? "#4f4c4b" : "#ececec"
     readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
     readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
     readonly property color rulerFill: dark ? "#262322" : "#ffffff"
-    readonly property color rulerMark: dark ? "#646261" : "#c5c5c5"
+    readonly property color rulerMark: dark ? "#636261" : "#c5c5c5"
+    readonly property color rulerEdgeTop: dark ? "#403e3c" : "#e8e8e8"
     readonly property color rulerEdge: dark ? "#323232" : "#e8e8e8"
-    readonly property color rulerNumber: dark ? "#dddddd" : "#272727"
-    readonly property color marker: dark ? "#a5a5a4" : "#858585"
+    readonly property color rulerNumber: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color marker: dark ? "#a5a5a4" : "#8a8a8a"
     readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
     // pages from the window's left edge, 5 apart, the paper's margins an

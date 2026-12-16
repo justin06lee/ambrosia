@@ -17,12 +17,12 @@ Rectangle {
     readonly property bool none: marker && current === ""
     signal chosen(string color)
 
-    width: Look.control
+    width: Look.control + 1
     height: Look.control
     radius: Look.controlRadius
-    color: none ? Look.field : shown
+    color: none ? Look.page : shown
     border.width: 0.5
-    border.color: Theme.dark ? "#28ffffff" : "#26000000"
+    border.color: Look.fieldRim
 
     Text {
         visible: well.marker

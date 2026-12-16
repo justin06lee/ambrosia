@@ -97,9 +97,9 @@ Item {
     }
     SizeField {
         id: size
-        x: 318.5
-        y: Look.controlY
-        width: 51
+        x: 317.5
+        y: Look.controlY - 1
+        width: 52
         size: bar.held ? 0 : bar.editor.size
         menuHeight: bar.menuHeight
         onChosen: (size) => bar.editor.setSize(size)
