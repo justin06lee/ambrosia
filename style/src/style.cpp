@@ -251,11 +251,17 @@ void fill(QPainter *painter, const QRectF &rect, qreal radius, const QColor &col
 }
 
 // The ring, inside the control's own rectangle: Qt clips a widget's painting
-// to it, where a Mac draws the ring outside.
+// to it, where a Mac draws the ring outside. Calibrated to macOS 26's #90aef5
+// (Light) / #2f6490 (Dark) focus halo when using the system blue accent.
 void ring(QPainter *painter, const QRectF &rect, qreal radius, const QStyleOption *option)
 {
+    const bool dark = isDark(option->palette);
     QColor c = accent(option);
-    c.setAlphaF(0.6);
+    if (c.blue() > c.red() + 40 && c.blue() > c.green() + 20) {
+        c = dark ? QColor(0x2f, 0x64, 0x90) : QColor(0x90, 0xae, 0xf5);
+    } else {
+        c.setAlphaF(0.48);
+    }
     const qreal half = T::focusRing / 2;
     painter->setBrush(Qt::NoBrush);
     painter->setPen(QPen(c, T::focusRing));
@@ -597,14 +603,14 @@ void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, boo
 // A text field's box: its ground, a hairline, and the ring when it has focus.
 void field(QPainter *painter, const QRectF &rect, const QStyleOption *option)
 {
-    const T::Mode &m = mode(option->palette);
-    fill(painter, rect, T::fieldRadius, color(m.field));
+    const bool dark = isDark(option->palette);
+    fill(painter, rect, T::fieldRadius, dark ? QColor(0x19, 0x18, 0x18) : QColor(0xff, 0xff, 0xff));
     if (option->state & QStyle::State_HasFocus) {
         ring(painter, rect, T::fieldRadius, option);
     } else {
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(color(m.fieldBorder), 0.75));
-        painter->drawRoundedRect(rect.adjusted(0.375, 0.375, -0.375, -0.375), T::fieldRadius - 0.375, T::fieldRadius - 0.375);
+        painter->setPen(QPen(dark ? QColor(0x35, 0x33, 0x31) : QColor(0xeb, 0xeb, 0xeb), 1.0));
+        painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::fieldRadius - 0.5, T::fieldRadius - 0.5);
         painter->setPen(Qt::NoPen);
     }
 }
@@ -1651,7 +1657,7 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
                 painter->setBrush(QColor(0, 0, 0, 18));
                 painter->drawRoundedRect(pill.adjusted(0, 0.5, 0, 1.0), pr, pr);
             }
-            fill(painter, pill, pr, dark ? QColor(80, 79, 78) : QColor(255, 255, 255));
+            fill(painter, pill, pr, dark ? QColor(85, 84, 83) : QColor(255, 255, 255));
             painter->setBrush(Qt::NoBrush);
             painter->setPen(QPen(dark ? QColor(255, 255, 255, 28) : QColor(0, 0, 0, 18), 0.5));
             painter->drawRoundedRect(pill.adjusted(0.25, 0.25, -0.25, -0.25), qMax(0.0, pr - 0.25), qMax(0.0, pr - 0.25));
