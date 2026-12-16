@@ -27,14 +27,15 @@ QtObject {
     readonly property int controlY: 8
     readonly property real labelY: 54
     readonly property real edge: 8
-    readonly property real toolGap: 16
+    readonly property real toolGap: 0
     readonly property int lightsX: 19
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property int viewAfterSidebar: 9
-    readonly property int viewWidth: 46
-    readonly property real titleAfterView: 14.5
+    readonly property int viewAfterSidebar: 8
+    readonly property int viewWidth: 49
+    readonly property real titleAfterView: 13
+    readonly property int volumeWidth: 74
 
     // The sidebar: 256 wide, flush and full height. Its headings 32 tall
     // (the words 23 down, 16 in), rows 32 with the chosen one's fill 10
@@ -107,26 +108,28 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302b27" : "#f1f0ef"
+    readonly property color toolbarFill: dark ? "#2d2c2b" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#302b28" : "#efefee"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color ground: dark ? "#272423" : "#ffffff"
-    readonly property color hairline: dark ? "#4e4a48" : "#d8dbdc"
+    readonly property color hairline: dark ? "#4e4b4b" : "#dbdbd9"
     readonly property color toolbarHairline: dark ? "#393837" : "#e8e8e8"
     readonly property color rule: dark ? "#464443" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#53514f" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#7c7b7a" : "#e8e8e8"
+    readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#7b7978" : "#eeeeee"
+    readonly property color capsuleRimBottom: dark ? "#81807f" : "#eeeeee"
+    readonly property color capsuleDivider: dark ? "#858482" : "#cfcfcf"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
     readonly property color glyph: dark ? "#ffffff" : "#000000"
     readonly property color glyphInactive: dark ? "#7a7878" : "#bcbcbc"
-    readonly property color glyphOff: dark ? "#868583" : "#b6b6b6"
+    readonly property color glyphOff: dark ? "#848382" : "#b6b6b6"
     readonly property color glyphOffInactive: dark ? "#555454" : "#d9d9d9"
     readonly property color toolLabel: dark ? "#9f9e9e" : "#7d7d7d"
     readonly property color toolLabelInactive: dark ? "#696868" : "#b9b9b9"
-    readonly property color toolLabelOff: dark ? "#6a6a69" : "#c5c5c5"
+    readonly property color toolLabelOff: dark ? "#696867" : "#c5c5c5"
     readonly property color toolLabelOffInactive: dark ? "#505050" : "#d6d6d6"
     readonly property color title: dark ? "#ececec" : "#575757"
     readonly property color titleInactive: dark ? "#696868" : "#b1b1b1"
