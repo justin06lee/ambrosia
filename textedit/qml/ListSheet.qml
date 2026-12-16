@@ -110,12 +110,18 @@ Sheet {
         enabled: sheet.counted
         onStep: (by) => sheet.start = Math.max(1, Math.min(10000, sheet.start + by))
     }
-    PrefCheck {
+    Words {
         x: 20
+        y: 96
+        text: "Prepend enclosing list marker"
+        opacity: sheet.marker !== "" && sheet.level > 0 ? 1 : 0.45
+    }
+    PrefCheck {
+        x: 194
         y: 95
         box: 14
         size: 11
-        text: "Prepend enclosing list marker"
+        text: ""
         checked: sheet.prepend
         enabled: sheet.marker !== "" && sheet.level > 0
         onToggled: sheet.prepend = !sheet.prepend

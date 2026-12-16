@@ -34,7 +34,7 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: Theme.dark ? "#1c000000" : "#14000000"
+    color: "#33000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -44,9 +44,9 @@ Rectangle {
         width: 350
         height: 135
         radius: 16
-        color: Theme.dark ? "#292321" : "#f7f7f7"
-        border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
+        color: Theme.dark ? "#2c2926" : "#ffffff"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#dcdcdc"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -69,9 +69,9 @@ Rectangle {
             width: 310
             height: 47
             radius: 6
-            color: Theme.dark ? "#191818" : "#ffffff"
+            color: Theme.dark ? "#191918" : "#ffffff"
             border.width: 1
-            border.color: Theme.dark ? "#35302e" : "#24000000"
+            border.color: field.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#e5e5e5")
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent
@@ -80,7 +80,7 @@ Rectangle {
                 visible: field.activeFocus
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.accent.highlight
+                border.color: Theme.dark ? "#2f648f" : "#90aef5"
             }
             MouseArea {
                 anchors.fill: parent

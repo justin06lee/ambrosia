@@ -42,9 +42,9 @@ Rectangle {
     width: 36.5
     height: 22
     radius: 6
-    color: Theme.dark ? "#191818" : "#ffffff"
+    color: Theme.dark ? "#191918" : "#ffffff"
     border.width: 1
-    border.color: Theme.dark ? "#35302e" : "#24000000"
+    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#e5e5e5")
     opacity: enabled ? 1 : 0.45
 
     // The ring a Mac draws round the field that has the keys.
@@ -55,7 +55,7 @@ Rectangle {
         visible: input.activeFocus
         color: "transparent"
         border.width: 3
-        border.color: Theme.accent.highlight
+        border.color: Theme.dark ? "#2f648f" : "#90aef5"
     }
     MouseArea {
         anchors.fill: parent
