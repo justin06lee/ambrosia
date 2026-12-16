@@ -2,11 +2,12 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// General › Login Items: what opens at login, added from the apps there are.
-// Left out: App Background Activity (services and timers are the system's to
-// run, not a list to switch off here), Extensions, and the help button.
+// General › Login Items: Open at Login list + Background App Activity toggles,
+// as macOS 26 System Settings lays it out.
 Page {
     id: page
+
+    property var shownBg: null
 
     Column {
         width: Look.boxWidth
@@ -28,9 +29,101 @@ Page {
         title: qsTr("Item")
         column: qsTr("Kind")
         detail: qsTr("Application")
+        minRows: 2
+        bottomPad: 20
         items: LoginItems.items
         onAddRequested: chooser.open = true
         onRemoveRequested: (value) => LoginItems.remove(value)
+    }
+
+    Column {
+        width: Look.boxWidth
+        spacing: 2
+        SectionHeading {
+            text: qsTr("Background App Activity")
+        }
+        Label {
+            x: Look.boxPadding
+            width: parent.width - 2 * Look.boxPadding
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            text: qsTr("These apps can automatically run in the background to do things like sync data and check for updates.")
+        }
+    }
+
+    Box {
+        Item {
+            visible: (LoginItems.background ?? []).length === 0
+            width: parent.width
+            height: 42
+            Label {
+                anchors.centerIn: parent
+                text: qsTr("No background items")
+                color: Theme.color.label.secondary
+            }
+        }
+        Repeater {
+            model: LoginItems.background ?? []
+            Item {
+                id: bgRow
+                required property var modelData
+                width: parent ? parent.width : Look.boxWidth
+                height: 52
+                PaneIcon {
+                    x: Look.boxPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 28
+                    glyph: "general"
+                    tint: "black"
+                }
+                Column {
+                    x: 48
+                    width: bgInfo.x - x - 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    Label {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: bgRow.modelData.name
+                    }
+                    Row {
+                        spacing: 5
+                        Rectangle {
+                            visible: bgRow.modelData.running === true
+                            width: 6
+                            height: 6
+                            radius: 3
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#28cd41"
+                        }
+                        Label {
+                            style: Theme.text.caption
+                            color: Theme.color.label.secondary
+                            text: bgRow.modelData.status
+                        }
+                    }
+                }
+                InfoButton {
+                    id: bgInfo
+                    x: bgSwitch.x - width - 10
+                    y: 11
+                    onClicked: {
+                        page.shownBg = bgRow.modelData;
+                        bgSheet.open = true;
+                    }
+                }
+                Switch {
+                    id: bgSwitch
+                    x: parent.width - Look.boxPadding - width
+                    y: 10
+                    checked: bgRow.modelData.enabled === true
+                    onToggled: LoginItems.setBackground(bgRow.modelData.id, !checked)
+                }
+            }
+        }
     }
 
     ChooserSheet {
@@ -39,5 +132,36 @@ Page {
         title: qsTr("Select an app to open at login")
         items: LoginItems.apps
         onPicked: (value) => LoginItems.add(value)
+    }
+
+    Sheet {
+        id: bgSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: page.shownBg?.name ?? ""
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Service")
+                value: page.shownBg?.id ?? ""
+            }
+            FormRow {
+                label: qsTr("Status")
+                value: page.shownBg?.status ?? ""
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: bgSheet.accepted()
+            }
+        ]
     }
 }
