@@ -19,6 +19,9 @@ Page {
         return user.fullName !== "" ? user.fullName : user.name;
     }
 
+    readonly property bool guestEnabled: Preferences.all.guestUserEnabled ?? false
+    readonly property string autoLoginUser: Preferences.all.autoLoginUser ?? "off"
+
     Box {
         Repeater {
             model: Accounts.users
@@ -26,7 +29,7 @@ Page {
                 id: row
                 required property var modelData
                 width: parent ? parent.width : Look.boxWidth
-                height: 52
+                height: 54
                 UserPicture {
                     x: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
@@ -56,15 +59,172 @@ Page {
                 }
             }
         }
+        Item {
+            width: parent ? parent.width : Look.boxWidth
+            height: 54
+            UserPicture {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                width: 32
+                height: 32
+                source: ""
+            }
+            Column {
+                x: 50
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                Label { text: qsTr("Guest User") }
+                Label {
+                    text: page.guestEnabled ? qsTr("On") : qsTr("Off")
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                }
+            }
+            InfoButton {
+                x: parent.width - Look.boxPadding - width - 2
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: guestSheet.open = true
+            }
+        }
     }
     Item {
-        width: parent.width
-        height: Look.popupHeight
-        PushButton {
+        width: Look.boxWidth
+        height: 44
+        Row {
             anchors.right: parent.right
-            text: qsTr("Add User…")
-            onClicked: addSheet.show()
+            y: 4
+            spacing: 10
+            PushButton {
+                text: qsTr("Add Group…")
+                onWindow: true
+                onClicked: groupSheet.open = true
+            }
+            PushButton {
+                text: qsTr("Add User…")
+                onWindow: true
+                onClicked: addSheet.show()
+            }
         }
+    }
+
+    Box {
+        FormRow {
+            height: 52
+            firstLine: Look.popupHeight
+            label: qsTr("Automatically log in as")
+            description: qsTr("Automatic login can't be turned on because FileVault is enabled.")
+            PopUpButton {
+                enabled: false
+                items: [{ text: qsTr("Off"), value: "off" }]
+                current: page.autoLoginUser
+                onChosen: (value) => Preferences.set("autoLoginUser", value)
+            }
+        }
+        FormRow {
+            height: 52
+            label: qsTr("Network account server")
+            PushButton {
+                text: qsTr("Edit…")
+                onClicked: networkServerSheet.open = true
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 36
+        HelpButton {
+            anchors.right: parent.right
+            y: 10
+            onClicked: {}
+        }
+    }
+
+    Sheet {
+        id: guestSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Allow guests to log in to this computer")
+                Switch {
+                    checked: page.guestEnabled
+                    onToggled: Preferences.set("guestUserEnabled", !page.guestEnabled)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Done")
+                primary: true
+                minimumWidth: 70
+                onClicked: guestSheet.close()
+            }
+        ]
+    }
+
+    Sheet {
+        id: groupSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Label {
+            text: qsTr("New Group")
+            font.weight: 600
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Group name")
+                NameField {
+                    width: 220
+                    placeholder: qsTr("Required")
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                onClicked: groupSheet.close()
+            },
+            PushButton {
+                text: qsTr("Create Group")
+                primary: true
+                onClicked: groupSheet.close()
+            }
+        ]
+    }
+
+    Sheet {
+        id: networkServerSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Network account server")
+                NameField {
+                    width: 220
+                    value: Preferences.all.networkAccountServer ?? ""
+                    placeholder: qsTr("Not joined")
+                    onCommitted: (text) => Preferences.set("networkAccountServer", text.trim())
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Done")
+                primary: true
+                minimumWidth: 70
+                onClicked: networkServerSheet.close()
+            }
+        ]
     }
 
     // A user's sheet: picture, full name, admin; Delete User… for anyone but you.
