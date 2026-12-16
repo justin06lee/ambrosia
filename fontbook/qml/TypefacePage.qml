@@ -45,14 +45,14 @@ Item {
             style: Theme.text.headline
             font.pixelSize: 15
             font.weight: 700
-            color: Look.heading
+            color: Look.pageHeading
         }
         Glyph {
             x: parent.width - 79 - width / 2
             anchors.verticalCenter: parent.verticalCenter
             name: heading.open ? "chevronDown" : "chevronRight"
             size: 12
-            color: Look.heading
+            color: Look.pageHeading
         }
         MouseArea { anchors.fill: parent; onClicked: heading.toggled() }
     }
@@ -129,7 +129,7 @@ Item {
                 radius: 7
                 color: Look.cardFill
                 border.width: 1
-                border.color: Look.cardRim
+                border.color: Look.glyphBoxRim
                 Text {
                     anchors.centerIn: parent
                     text: cell.glyph
@@ -148,7 +148,7 @@ Item {
         anchors.fill: parent
         topMargin: Look.pad
         bottomMargin: 18
-        spacing: Look.sampleGap
+        spacing: 9
         model: visible ? (page.family?.styles ?? []) : []
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
@@ -164,9 +164,8 @@ Item {
                 x: Look.pad
                 width: parent.width - Look.pad - Look.padRight
                 window: page.window
-                title: styleCell.modelData.name
-                subtitle: styleCell.modelData.postscript
-                footer: styleCell.modelData.format
+                styleCard: true
+                footer: styleCell.modelData.name
                 sample: page.family ? Book.line(page.family) : ""
                 family: page.family?.family ?? ""
                 styleName: styleCell.modelData.name

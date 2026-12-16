@@ -19,12 +19,13 @@ Rectangle {
     property bool locked: false
     property bool chosen: false
     property bool multiStyle: false
+    property bool styleCard: false
 
-    height: Math.round(196 + 1.3 * (size - 34))
+    height: styleCard ? (134.5 + Math.round(1.3 * (size - 34))) : Math.round(196 + 1.3 * (size - 34))
     radius: 14
-    color: chosen ? (window.looksActive ? Look.sampleSelectedFill : Look.chosenInactive) : Look.sampleFill
+    color: chosen ? (window.looksActive ? (styleCard ? Look.styleSelectedFill : Look.sampleSelectedFill) : Look.chosenInactive) : Look.sampleFill
     border.width: Look.dark ? 1 : 0
-    border.color: chosen ? (window.looksActive ? Look.sampleSelectedRim : Look.sampleRim) : Look.sampleRim
+    border.color: chosen ? (window.looksActive ? (styleCard ? Look.styleSelectedRim : Look.sampleSelectedRim) : Look.sampleRim) : Look.sampleRim
 
     // Soft floating shadow behind Light-mode sample cards (as macOS 26 Font Book).
     Rectangle {
@@ -47,6 +48,7 @@ Rectangle {
         color: Look.heading
     }
     Label {
+        visible: !card.styleCard && card.title !== ""
         x: 25
         y: 13
         width: parent.width - 70
@@ -58,14 +60,14 @@ Rectangle {
     Label {
         x: 25
         y: 31
-        visible: card.subtitle !== ""
+        visible: !card.styleCard && card.subtitle !== ""
         text: card.subtitle
         style: Theme.text.footnote
         font.pixelSize: 12
         color: Look.note
     }
     Glyph {
-        visible: card.locked
+        visible: !card.styleCard && card.locked
         x: parent.width - 18 - width
         y: 15
         name: "lock"
@@ -73,15 +75,15 @@ Rectangle {
         color: Look.heading
     }
     Item {
-        x: 25
-        y: 50
-        width: parent.width - 50
-        height: parent.height - 50 - 40
+        x: card.styleCard ? 16 : 25
+        y: card.styleCard ? 18 : 50
+        width: parent.width - (card.styleCard ? 24 : 50)
+        height: parent.height - (card.styleCard ? 46 : 90)
         clip: true
         Text {
             width: parent.width
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 4
+            anchors.verticalCenterOffset: card.styleCard ? 6 : 4
             text: card.sample
             font.family: card.family
             font.styleName: card.styleName
@@ -90,18 +92,18 @@ Rectangle {
         }
     }
     Rectangle {
-        visible: card.chosen && card.multiStyle && card.footer !== ""
-        x: 20
-        y: footerLabel.y - 2
-        width: footerLabel.implicitWidth + 10
-        height: footerLabel.implicitHeight + 4
-        radius: 5
-        color: Look.dark ? "#333130" : "#ffffff"
+        visible: card.chosen && (card.styleCard || card.multiStyle) && card.footer !== ""
+        x: card.styleCard ? 11 : 20
+        y: card.styleCard ? parent.height - 24.5 : footerLabel.y - 2
+        width: footerLabel.implicitWidth + (card.styleCard ? 10 : 10)
+        height: card.styleCard ? 15 : footerLabel.implicitHeight + 4
+        radius: card.styleCard ? 7.5 : 5
+        color: card.styleCard ? Look.stylePill : (Look.dark ? "#333130" : "#ffffff")
     }
     Label {
         id: footerLabel
-        x: 25
-        y: parent.height - 28 - height / 2
+        x: card.styleCard ? 16 : 25
+        y: card.styleCard ? parent.height - 17 - height / 2 : parent.height - 28 - height / 2
         text: card.footer
         style: Theme.text.caption
         color: Look.note
