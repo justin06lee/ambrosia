@@ -152,8 +152,6 @@ Window {
         radius: Look.windowRadius
         // Under the sidebar's glass the window is open to the desktop.
         color: sidebar.glassy ? "transparent" : Look.window
-        border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
 
         Backing {
             visible: sidebar.glassy

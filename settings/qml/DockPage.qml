@@ -19,7 +19,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 68
+            height: 69
             Column {
                 x: Look.boxPadding
                 y: Look.boxPadding
