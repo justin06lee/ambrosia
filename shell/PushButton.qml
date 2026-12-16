@@ -29,10 +29,10 @@ Item {
         anchors.centerIn: parent
         text: button.text
         style: Theme.text.body
-        font.weight: button.primary ? Font.Medium : Font.Normal
+        font.weight: Font.Medium
         color: !button.enabled
             ? (Theme.dark ? "#767574" : "#a8a8a8")
-            : (button.primary ? Theme.accent.fg : Theme.color.label.primary)
+            : (button.primary ? Theme.accent.fg : (Theme.dark ? "#e4e4e4" : "#272727"))
     }
 
     MouseArea {

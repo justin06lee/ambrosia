@@ -91,8 +91,8 @@ Item {
         material: "clear"
         radius: 26
         tint: Theme.dark ? "#3b3a39" : "#e8e8e8"
-        rimColor: Theme.dark ? "#545252" : "#ffffff"
-        edgeColor: Theme.dark ? "#545252" : "#22000000"
+        rimColor: Theme.dark ? "#72706e" : "#ffffff"
+        edgeColor: Theme.dark ? "#72706e" : "#22000000"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -105,25 +105,51 @@ Item {
     // left-aligned wrapping suppression checkbox, full-capsule 110x28 buttons.
     Column {
         id: content
-        x: 21
+        x: 22
         y: 20
-        width: 218
+        width: 216
         spacing: 0
 
         Item {
             width: 64
             height: 64
             readonly property bool isPower: dialog.confirmation?.glyph === "power"
+            Shape {
+                visible: parent.isPower
+                width: 64
+                height: 64
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Theme.dark ? "#aeadad" : "#7d7d7d"
+                    strokeWidth: 4.5
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    startX: 29.75; startY: 5.25
+                    PathLine { x: 29.75; y: 28.75 }
+                }
+                ShapePath {
+                    strokeColor: Theme.dark ? "#aeadad" : "#7d7d7d"
+                    strokeWidth: 4.5
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathAngleArc {
+                        centerX: 29.75; centerY: 31.5
+                        radiusX: 25.0; radiusY: 25.0
+                        startAngle: -49; sweepAngle: 278
+                    }
+                }
+            }
             Icon {
-                x: parent.isPower ? -11 : 0
-                y: parent.isPower ? -6 : 0
+                visible: !parent.isPower
+                x: 0
+                y: 0
                 name: dialog.confirmation?.glyph ?? "bowl"
-                size: parent.isPower ? 78 : 64
+                size: 64
                 color: Theme.dark ? "#aeadad" : "#7d7d7d"
             }
         }
 
-        Item { width: 1; height: 18 }
+        Item { width: 1; height: 16 }
 
         Label {
             width: parent.width
@@ -133,7 +159,7 @@ Item {
             font.weight: Font.Bold
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
-            color: Theme.color.label.primary
+            color: Theme.dark ? "#e4e4e4" : "#272727"
         }
 
         Item { visible: bodyText.visible; width: 1; height: 10 }
@@ -147,10 +173,10 @@ Item {
             font.pixelSize: 13
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
-            color: Theme.color.label.primary
+            color: Theme.dark ? "#e4e4e4" : "#272727"
         }
 
-        Item { visible: !!dialog.confirmation?.check; width: 1; height: 14 }
+        Item { visible: !!dialog.confirmation?.check; width: 1; height: 16 }
 
         Item {
             visible: !!dialog.confirmation?.check
@@ -158,7 +184,7 @@ Item {
             height: Math.max(16, checkLabel.implicitHeight)
 
             Rectangle {
-                x: 1
+                x: 0
                 y: 0
                 width: 16
                 height: 16
@@ -183,14 +209,14 @@ Item {
             }
             Label {
                 id: checkLabel
-                x: 24
-                width: parent.width - 24
+                x: 22
+                width: parent.width - 22
                 wrapMode: Text.Wrap
                 text: dialog.confirmation?.check?.text ?? ""
                 font.pixelSize: 13
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
-                color: Theme.color.label.primary
+                color: Theme.dark ? "#e4e4e4" : "#272727"
             }
             MouseArea {
                 anchors.fill: parent
@@ -202,7 +228,7 @@ Item {
 
         Rectangle {
             visible: dialog.confirmation?.password === true
-            x: -5
+            x: -6
             width: 228
             height: 26
             radius: 6
@@ -239,7 +265,7 @@ Item {
         Item { width: 1; height: 16 }
 
         Row {
-            x: -5
+            x: -6
             width: 228
             spacing: 8
 
