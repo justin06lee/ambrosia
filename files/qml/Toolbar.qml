@@ -9,16 +9,270 @@ Item {
     id: toolbar
 
     required property var finder // the FinderWindow
+    readonly property bool isPanel: finder.isPanel === true
     readonly property bool compact: finder.searchOpen
     function focusSearch() {
+        if (isPanel) {
+            panelSearchInput.forceActiveFocus();
+            return;
+        }
         if (search.item && search.item.focusField)
             search.item.focusField();
     }
 
-    height: Finder.control + Finder.toolbarTop
+    height: isPanel ? 46 : Finder.control + Finder.toolbarTop
+
+    // macOS 26 Open & Save panel compact toolbar: <|> nav, View pop-up, Group pop-up,
+    // Location ancestry pop-up with blue folder icon, and always-visible Search field.
+    Item {
+        id: panelBar
+        visible: toolbar.isPanel
+        anchors.fill: parent
+
+        readonly property color btnFill: Theme.dark ? "#323130" : "#ececec"
+        readonly property color btnHover: Theme.dark ? "#3e3d3c" : "#e2e2e2"
+        readonly property color btnRule: Theme.dark ? "#4a4948" : "#d4d4d4"
+
+        // < | > nav pill (46×24, r=6)
+        Rectangle {
+            id: pNav
+            x: 8
+            y: 11
+            width: 46
+            height: 24
+            radius: 6
+            color: panelBar.btnFill
+
+            Item {
+                width: 23; height: 24
+                opacity: toolbar.finder.canGoBack ? 1 : 0.35
+                Glyph { anchors.centerIn: parent; name: "back"; size: 15; color: Theme.color.label.primary }
+                MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoBack; onClicked: toolbar.finder.back() }
+            }
+            Rectangle {
+                x: 23; y: 5; width: 0.5; height: 14
+                color: panelBar.btnRule
+            }
+            Item {
+                x: 23; width: 23; height: 24
+                opacity: toolbar.finder.canGoForward ? 1 : 0.35
+                Glyph { anchors.centerIn: parent; name: "forward"; size: 15; color: Theme.color.label.primary }
+                MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoForward; onClicked: toolbar.finder.forward() }
+            }
+        }
+
+        // View pop-up (54×24, r=6)
+        Rectangle {
+            id: pView
+            x: pNav.x + pNav.width + 8
+            y: 11
+            width: 54
+            height: 24
+            radius: 6
+            color: pViewMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+
+            Glyph {
+                x: 11
+                anchors.verticalCenter: parent.verticalCenter
+                name: toolbar.views.find(v => v.value === toolbar.finder.view)?.glyph ?? "viewList"
+                size: 16
+                color: Theme.color.label.primary
+            }
+            Glyph {
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                name: "chevronDown"
+                size: 10
+                color: Theme.color.label.secondary
+            }
+            MouseArea {
+                id: pViewMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: pViewMenu.openOver(pView)
+            }
+            PopupMenu {
+                id: pViewMenu
+                items: toolbar.views
+                current: toolbar.finder.view
+                onChosen: (value) => toolbar.finder.view = value
+            }
+        }
+
+        // Group / Sort pop-up (54×24, r=6)
+        Rectangle {
+            id: pGroup
+            x: pView.x + pView.width + 8
+            y: 11
+            width: 54
+            height: 24
+            radius: 6
+            color: pGroupMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+
+            Glyph {
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                name: "group"
+                size: 15
+                color: Theme.color.label.primary
+            }
+            Glyph {
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                name: "chevronDown"
+                size: 10
+                color: Theme.color.label.secondary
+            }
+            MouseArea {
+                id: pGroupMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: pSortMenu.openOver(pGroup)
+            }
+            PopupMenu {
+                id: pSortMenu
+                items: [
+                    { value: "name", text: "Name" },
+                    { value: "date", text: "Date Modified" },
+                    { value: "size", text: "Size" },
+                    { value: "kind", text: "Kind" },
+                ]
+                current: toolbar.finder.sortKey ?? "name"
+                onChosen: (value) => { if (toolbar.finder.sortBy) toolbar.finder.sortBy(value); }
+            }
+        }
+
+        // Location pop-up button ([ 📁 <folder> ↕ ], height 24, r=6)
+        Rectangle {
+            id: pLoc
+            x: pGroup.x + pGroup.width + 8
+            y: 11
+            width: Math.max(120, Math.min(230, pSearch.x - x - 10))
+            height: 24
+            radius: 6
+            color: pLocMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+
+            // Two-tone macOS blue folder icon (14×12 pt)
+            Item {
+                x: 8
+                anchors.verticalCenter: parent.verticalCenter
+                width: 15
+                height: 12
+                Rectangle {
+                    x: 0; y: 0; width: 6.5; height: 4; radius: 1.5
+                    color: "#38a3f6"
+                }
+                Rectangle {
+                    x: 0; y: 2; width: 15; height: 10; radius: 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#58bdfc" }
+                        GradientStop { position: 1.0; color: "#2d92ec" }
+                    }
+                }
+            }
+            Label {
+                anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 22; verticalCenter: parent.verticalCenter }
+                text: toolbar.finder.placeName
+                elide: Text.ElideRight
+                color: Theme.color.label.primary
+            }
+            Glyph {
+                anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
+                name: "chevronUpDown"
+                size: 11
+                color: Theme.color.label.secondary
+            }
+            MouseArea {
+                id: pLocMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    const raw = toolbar.finder.url.toString();
+                    if (!raw.startsWith("file://")) return;
+                    const path = decodeURIComponent(raw.slice(7)).replace(/\/+$/, "") || "/";
+                    const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
+                    const list = [];
+                    for (let i = parts.length; i >= 1; i--) {
+                        const sub = "/" + parts.slice(0, i).join("/");
+                        list.push({ value: "file://" + sub, text: parts[i - 1] });
+                    }
+                    list.push({ value: "file:///", text: "/" });
+                    pLocMenu.items = list;
+                    pLocMenu.current = "file://" + path;
+                    pLocMenu.openOver(pLoc);
+                }
+            }
+            PopupMenu {
+                id: pLocMenu
+                onChosen: (value) => toolbar.finder.go(Qt.url(value))
+            }
+        }
+
+        // Always-visible compact Search field (w=172, h=24, r=6, 3pt outer focus ring)
+        Rectangle {
+            id: pSearch
+            anchors { right: parent.right; rightMargin: 16 }
+            y: 11
+            width: Math.max(120, Math.min(182, parent.width - (pGroup.x + pGroup.width + 148)))
+            height: 24
+            radius: 6
+            color: Theme.dark ? "#191818" : "#ffffff"
+            border.width: 1
+            border.color: panelSearchInput.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#dedede")
+
+            Rectangle {
+                visible: panelSearchInput.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: parent.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Theme.dark ? "#2f6490" : "#90aef5"
+            }
+
+            Glyph {
+                x: 8
+                anchors.verticalCenter: parent.verticalCenter
+                name: "search"
+                size: 13
+                color: Theme.color.label.secondary
+            }
+            TextInput {
+                id: panelSearchInput
+                anchors { left: parent.left; leftMargin: 25; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                clip: true
+                font.family: Theme.uiFont
+                font.pixelSize: Theme.text.body.size
+                color: Theme.color.label.primary
+                selectionColor: Theme.accent.highlight
+                selectedTextColor: Theme.color.label.primary
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                onTextEdited: {
+                    if (text !== "" && !toolbar.finder.searchOpen)
+                        toolbar.finder.openSearch();
+                    if (toolbar.finder.searchQuery !== undefined)
+                        toolbar.finder.searchQuery = text;
+                }
+                Label {
+                    visible: panelSearchInput.text === ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Search"
+                    color: Theme.color.label.tertiary
+                }
+            }
+        }
+
+        Rectangle {
+            y: parent.height - 0.5
+            x: -toolbar.x
+            width: parent.width + toolbar.x
+            height: 0.5
+            color: Theme.dark ? "#353433" : "#e5e5e5"
+        }
+    }
 
     Capsule {
         id: nav
+        visible: !toolbar.isPanel
         y: Finder.toolbarTop
         width: Finder.navWidth
         ToolButton {
@@ -44,6 +298,7 @@ Item {
     }
 
     Label {
+        visible: !toolbar.isPanel
         x: nav.width + Finder.titleGap
         y: Finder.toolbarTop
         height: Finder.control
@@ -57,7 +312,7 @@ Item {
 
     Capsule {
         id: viewSwitcher
-        visible: !toolbar.compact
+        visible: !toolbar.isPanel && !toolbar.compact
         x: group.x - Finder.capsuleGap - width
         y: Finder.toolbarTop
         padding: 2
@@ -81,7 +336,7 @@ Item {
     ]
     Capsule {
         id: viewButton
-        visible: toolbar.compact
+        visible: !toolbar.isPanel && toolbar.compact
         x: group.x - 17 - width
         y: Finder.toolbarTop
         width: Finder.groupWidth
@@ -106,6 +361,7 @@ Item {
 
     Capsule {
         id: group
+        visible: !toolbar.isPanel
         x: share.x - (toolbar.compact ? 15 : Finder.capsuleGap) - width
         y: Finder.toolbarTop
         width: Finder.groupWidth
@@ -124,6 +380,7 @@ Item {
 
     Capsule {
         id: share
+        visible: !toolbar.isPanel
         x: (toolbar.compact ? overflow.x - 33 : search.x - Finder.searchGap) - width
         y: Finder.toolbarTop
         ToolButton {
@@ -142,7 +399,7 @@ Item {
     // What doesn't fit beside the search field.
     Capsule {
         id: overflow
-        visible: toolbar.compact
+        visible: !toolbar.isPanel && toolbar.compact
         x: search.x - 8 - width
         y: Finder.toolbarTop
         width: Finder.control
@@ -160,6 +417,8 @@ Item {
 
     Loader {
         id: search
+        visible: !toolbar.isPanel
+        active: !toolbar.isPanel
         x: toolbar.width - Finder.toolbarTop - width
         y: Finder.toolbarTop
         width: toolbar.compact ? Finder.searchField : Finder.control

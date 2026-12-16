@@ -14,16 +14,16 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
-                   : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (Theme.dark ? "#383736" : "#eaeaea"))
-    opacity: enabled ? 1 : 0.45
+    color: !enabled ? (Theme.dark ? "#292828" : "#f5f5f5")
+                    : primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
+                              : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (Theme.dark ? "#323130" : "#ececec"))
     clip: true
     Accessible.role: Accessible.Button
     Accessible.name: text
 
-    // macOS 26 vertical Liquid Glass specular meniscus highlight on primary button; subtle top sheen in Dark.
+    // macOS 26 vertical Liquid Glass specular meniscus highlight on enabled primary button; subtle top sheen in Dark.
     Rectangle {
-        visible: button.primary || Theme.dark
+        visible: button.enabled && (button.primary || Theme.dark)
         anchors.fill: parent
         anchors.margins: 0.5
         radius: parent.radius - 0.5
@@ -40,7 +40,8 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
-        color: button.primary ? Theme.accent.fg : Theme.color.label.primary
+        color: !button.enabled ? (Theme.dark ? "#6c6b6a" : "#b5b5b5")
+                               : button.primary ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
         id: tap

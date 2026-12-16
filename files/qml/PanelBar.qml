@@ -15,18 +15,19 @@ Item {
 
     Rectangle {
         width: parent.width
-        height: 0.5
-        color: Finder.separator
+        height: 1
+        color: Theme.dark ? "#3c3b3b" : "#e5e5e5"
     }
 
     Row {
-        x: 16
+        x: 18
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         PushButton {
             visible: bar.saving
             enabled: bar.finder.local
             text: "New Folder"
+            width: Math.max(implicitWidth, 94)
             onClicked: bar.finder.newFolder()
         }
         PopupButton {
@@ -40,19 +41,19 @@ Item {
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 16
+        anchors.rightMargin: 18
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 12
+        spacing: 10
         PushButton {
             text: "Cancel"
-            width: Math.max(implicitWidth, accept.implicitWidth)
+            width: Math.max(implicitWidth, accept.implicitWidth, 78)
             onClicked: bar.finder.close()
         }
         PushButton {
             id: accept
             primary: true
             text: bar.finder.panelVerb
-            width: Math.max(implicitWidth, 64)
+            width: Math.max(implicitWidth, 78)
             enabled: bar.finder.panelCanChoose
             onClicked: bar.finder.panelChoose()
         }
