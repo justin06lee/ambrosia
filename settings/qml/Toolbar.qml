@@ -42,7 +42,7 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: button.modelData.glyph
-                    size: 22
+                    size: 19
                     color: button.modelData.enabled ? Theme.color.label.primary : Theme.color.label.tertiary
                 }
                 TapHandler {
@@ -58,7 +58,7 @@ Item {
         x: nav.x + Look.control
         y: nav.y + (Look.control - height) / 2
         width: 1
-        height: 18
+        height: 20
         color: Look.capsuleDivider
     }
 
