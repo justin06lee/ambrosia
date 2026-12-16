@@ -3,9 +3,9 @@ import QtQuick.Effects
 import Ambrosia
 import Preview
 
-// Go ▸ Go to Page…: the window dims and a card asks which page, of how
-// many. Return goes, Escape doesn't. A Mac's is a small sheet under the
-// toolbar; this is the card our other questions are, not measured.
+// Go ▸ Go to Page… (⌥⌘G), pixel-matched to macOS 26 Preview's 184×92 pt sheet
+// (radius 16): "Go to page:" (11 pt) beside a 74.5×22 left-aligned text field
+// with 3 pt focus ring, and two 66×24 rectangular buttons (Cancel, OK).
 Rectangle {
     id: sheet
 
@@ -37,19 +37,19 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: "#33000000"
+    color: Theme.dark ? "#20000000" : "#2d000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 260
-        height: column.height + 36
+        width: 184
+        height: 92
         radius: 16
-        color: Theme.dark ? "#312d29" : "#ffffff"
+        color: Theme.dark ? "#2b231f" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#4a4744" : "#14000000"
+        border.color: Theme.dark ? "#3d3733" : "#e8e8e8"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -60,68 +60,76 @@ Rectangle {
             blurMax: 48
         }
 
-        Column {
-            id: column
-            x: 18
-            y: 18
-            width: parent.width - 36
-            spacing: 12
+        Label {
+            x: 20.5
+            anchors.verticalCenter: pageBox.verticalCenter
+            text: "Go to page:"
+            style: Theme.text.caption
+            color: Theme.dark ? "#e4e4e4" : "#262626"
+        }
 
-            Label {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: "Go to Page"
-                style: Theme.text.headline
+        Rectangle {
+            id: pageBox
+            x: 89.5
+            y: 20
+            width: 74.5
+            height: 22
+            radius: 5
+            color: Theme.dark ? "#191818" : "#ffffff"
+            border.width: 1
+            border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#dcdcdc")
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Page"
+            Rectangle {
+                visible: entry.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 8
+                color: "transparent"
+                border.width: 3
+                border.color: Theme.dark ? "#296b99" : "#97b7fb"
             }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 8
-                Rectangle {
-                    id: pageBox
-                    width: 64
-                    height: 22
-                    radius: 6
-                    color: Theme.dark ? "#181818" : "#ffffff"
-                    border.width: 1
-                    border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
-                    Accessible.role: Accessible.EditableText
-                    Accessible.name: "Page"
-                    Rectangle {
-                        visible: entry.activeFocus
-                        anchors.fill: parent
-                        anchors.margins: -3
-                        radius: pageBox.radius + 3
-                        color: "transparent"
-                        border.width: 3
-                        border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
-                    }
-                    TextInput {
-                        id: entry
-                        anchors.fill: parent
-                        anchors.leftMargin: 7
-                        anchors.rightMargin: 7
-                        verticalAlignment: TextInput.AlignVCenter
-                        horizontalAlignment: TextInput.AlignRight
-                        font.family: Theme.uiFont
-                        font.pixelSize: 13
-                        color: Theme.color.label.primary
-                        selectionColor: Theme.accent.highlight
-                        selectedTextColor: Theme.color.label.primary
-                        selectByMouse: true
-                        clip: true
-                        validator: IntValidator { bottom: 1; top: 99999 }
-                        Keys.onReturnPressed: sheet.done(true)
-                        Keys.onEnterPressed: sheet.done(true)
-                        Keys.onEscapePressed: sheet.done(false)
-                    }
-                }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "of " + sheet.pages; color: Theme.color.label.secondary }
+            TextInput {
+                id: entry
+                anchors.fill: parent
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                horizontalAlignment: TextInput.AlignLeft
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: Theme.dark ? "#e4e4e4" : "#262626"
+                selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                selectedTextColor: Theme.dark ? "#e4e4e4" : "#262626"
+                selectByMouse: true
+                clip: true
+                validator: IntValidator { bottom: 1; top: 99999 }
+                Keys.onReturnPressed: sheet.done(true)
+                Keys.onEnterPressed: sheet.done(true)
+                Keys.onEscapePressed: sheet.done(false)
             }
-            Row {
-                spacing: 8
-                PushButton { width: (column.width - 8) / 2; height: 28; text: "Cancel"; onClicked: sheet.done(false) }
-                PushButton { width: (column.width - 8) / 2; height: 28; text: "OK"; primary: true; enabled: sheet.fine; onClicked: sheet.done(true) }
-            }
+        }
+
+        PushButton {
+            x: 20
+            y: 48
+            width: 66
+            height: 24
+            radius: 6
+            face: Theme.dark ? "#3e3734" : "#efefef"
+            text: "Cancel"
+            onClicked: sheet.done(false)
+        }
+        PushButton {
+            x: 98
+            y: 48
+            width: 66
+            height: 24
+            radius: 6
+            text: "OK"
+            primary: true
+            enabled: sheet.fine
+            onClicked: sheet.done(true)
         }
     }
 }
