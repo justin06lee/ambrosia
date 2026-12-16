@@ -20,7 +20,7 @@ Window {
 
     readonly property int bar: 38 // the title bar
     readonly property bool picture: info.preview === "image"
-    readonly property color toolInk: Theme.dark ? "#919191" : Theme.color.label.secondary
+    readonly property color toolInk: Finder.lookControl
     readonly property bool text: info.preview === "text"
     // A document of words, read whole (flow): a Mac shows rich text and an
     // OpenDocument text in a text view on the panel's page, a Word document
@@ -207,7 +207,7 @@ Window {
         // The name, beside the circles, over a picture or text.
         Label {
             visible: look.picture || look.text || look.flowed
-            x: 52
+            x: 52.5
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2 - 0.5
             width: (look.picture && !look.full ? shareButton.x - 92 : shareButton.x) - x - 12
@@ -215,7 +215,7 @@ Window {
             font.weight: 700
             text: info.title
             elide: Text.ElideMiddle
-            color: look.full ? "#e6e6e6" : Theme.color.label.primary
+            color: look.full ? "#e6e6e6" : Finder.lookTitle
         }
 
         // Share action beside "Open with …" (or right-aligned on folders), matching macOS 26 Quick Look.
@@ -223,14 +223,14 @@ Window {
             id: shareButton
             x: (openButton.visible ? openButton.x - 12 : panel.width - 12) - width
             anchors.verticalCenter: parent.top
-            anchors.verticalCenterOffset: look.bar / 2
+            anchors.verticalCenterOffset: look.bar / 2 - 1
             width: 24
             height: 24
             Glyph {
                 anchors.centerIn: parent
                 name: "share"
                 size: 17
-                // Grey as a Mac's (#919191 in Dark), full ink under the pointer.
+                // Grey as a Mac's (#9c9c9c Dark / #7e7e7e Light), full ink under the pointer.
                 color: look.full ? "#e6e6e6" : shareHover.hovered ? Theme.color.label.primary : look.toolInk
             }
             HoverHandler { id: shareHover }
@@ -254,14 +254,14 @@ Window {
             }
         }
         // A picture's Rotate and Markup, left of Share as a Mac's: their
-        // centers 38.5 and 80 points left of Share's.
+        // centers 38.75 and 80.25 points left of Share's.
         Repeater {
             model: look.picture && !look.full ? [
-                { glyph: "rotateLeft", from: 38.5, act: () => {
+                { glyph: "rotateLeft", from: 38.75, dy: -1.25, act: () => {
                     look.finder.rotateLeft([info.url]);
                     turned.restart();
                 } },
-                { glyph: "markup", from: 80, act: () => {
+                { glyph: "markup", from: 80.25, dy: -0.25, act: () => {
                     App.markup(info.url);
                     look.finder.closeLook();
                 } }
@@ -271,7 +271,7 @@ Window {
                 required property var modelData
                 x: shareButton.x + shareButton.width / 2 - modelData.from - width / 2
                 anchors.verticalCenter: parent.top
-                anchors.verticalCenterOffset: look.bar / 2
+                anchors.verticalCenterOffset: look.bar / 2 + modelData.dy
                 width: 24
                 height: 24
                 Glyph {
@@ -292,12 +292,11 @@ Window {
             x: visible ? panel.width - 8 - width : panel.width
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
-            width: openText.implicitWidth + 24
+            width: Math.round(openText.implicitWidth) + 21
             height: 24
             radius: height / 2
             color: Finder.lookButton
-            border.width: 0.5
-            border.color: Theme.dark ? "#16ffffff" : "#10000000"
+            border.width: 0
             Label {
                 id: openText
                 anchors.centerIn: parent
