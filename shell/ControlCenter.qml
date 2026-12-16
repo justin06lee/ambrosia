@@ -35,8 +35,8 @@ Item {
     readonly property color ccInk: Qt.rgba(1, 1, 1, 0.96)
     readonly property color ccSubInk: Qt.rgba(1, 1, 1, 0.80)
     readonly property color ccGlassTint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.06, 0.08, 0.14, 0.15)
-    readonly property color ccRimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.60 : 0.85)
-    readonly property color ccEdgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.34 : 0.16)
+    readonly property color ccRimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.62)
+    readonly property color ccEdgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.22 : 0.12)
 
     readonly property int unit: Theme.size.controlCenter.unit
     readonly property int gap: Theme.size.controlCenter.gap
@@ -140,13 +140,13 @@ Item {
             Item {
                 id: art
                 x: 14
-                y: 14
-                width: 44
-                height: 44
+                y: 15
+                width: 42
+                height: 42
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: 12
+                    radius: 10
                     color: Qt.rgba(1, 1, 1, 0.14)
                     visible: nowPlaying.player === null
                 }
@@ -198,7 +198,9 @@ Item {
             }
 
             Column {
-                anchors { left: parent.left; right: parent.right; bottom: transport.top; leftMargin: 14; rightMargin: 14; bottomMargin: 10 }
+                x: 15
+                y: nowPlaying.player !== null ? 67 : 72
+                width: parent.width - 30
 
                 Label {
                     width: parent.width
@@ -219,7 +221,7 @@ Item {
 
             Row {
                 id: transport
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 14 }
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 11 }
                 spacing: (width - 24 - 28 - 24) / 2
                 enabled: nowPlaying.player !== null
 
@@ -461,7 +463,7 @@ Item {
             onClicked: pill.toggled()
         }
         Column {
-            anchors { left: pillToggle.right; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            anchors { left: pillToggle.right; right: parent.right; leftMargin: 7; rightMargin: 10; verticalCenter: parent.verticalCenter }
 
             Label {
                 width: parent.width
@@ -594,7 +596,7 @@ Item {
         opacity: enabled ? 1 : 0.5
 
         Column {
-            anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; right: parent.right; leftMargin: 17; rightMargin: 14; top: parent.top; topMargin: 11 }
             spacing: 4
 
             Label {
@@ -672,9 +674,9 @@ Item {
                     id: end
                     visible: barModule.endButton !== ""
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 28
-                    height: 28
-                    radius: 14
+                    width: 30
+                    height: 30
+                    radius: 15
                     color: Qt.rgba(1, 1, 1, 0.16)
                     scale: endArea.pressed ? 0.92 : 1
                     Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
