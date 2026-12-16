@@ -48,11 +48,12 @@ QtObject {
     readonly property int sidebarMin: 240
     readonly property int sidebarMax: 480
     readonly property int tileInset: 14
-    readonly property int tileTop: 3
-    readonly property int tileHeight: 60
-    readonly property int tileGap: 6
-    readonly property int tileRadius: 10
+    readonly property int tileTop: 4
+    readonly property int tileHeight: 62
+    readonly property int tileGap: 8
+    readonly property int tileRadius: 12
     readonly property int tilePad: 10
+    readonly property int tileDisc: 26
     readonly property int headingGap: 13
     readonly property int heading: 22
     readonly property int headingX: 21
@@ -142,15 +143,21 @@ QtObject {
         return dark ? (darker[String(color).toUpperCase()] ?? color) : color;
     }
 
-    // A smart list's tile. Dark: as seen (faded) on a Mac; the chosen one
-    // a little lighter. Light: its color, pale; chosen, less pale.
-    readonly property var tiles: ({ today: "#485d74", scheduled: "#744a4a", all: "#313030", flagged: "#77604e", completed: "#515456" })
-    function tile(key, color, chosen) {
-        if (dark)
-            return chosen ? Qt.lighter(tiles[key], 1.22) : tiles[key];
-        const ink = color === "" ? "#6e6e73" : color;
-        return Qt.tint(sidebarFill, Qt.alpha(ink, chosen ? 0.34 : 0.16));
+    // macOS 26 Smart List tiles: neutral elevated cards (#363433 Dark / #ffffff Light)
+    // carrying a vibrant 26x26 circular icon disc; ONLY the selected tile fills solid
+    // with its vivid accent color and flips its disc to white with an accent glyph.
+    readonly property var tileAccentsDark: ({ today: "#0a84ff", scheduled: "#ff453a", all: "#5c5c60", flagged: "#ff9f0a", completed: "#636366" })
+    readonly property var tileAccentsLight: ({ today: "#007aff", scheduled: "#ff3b30", all: "#4a4a4e", flagged: "#ff9500", completed: "#6e6e73" })
+    function tileAccent(key, color) {
+        const map = dark ? tileAccentsDark : tileAccentsLight;
+        if (map[key]) return map[key];
+        return color === "" ? (dark ? "#636366" : "#6e6e73") : shown(color);
     }
-    readonly property color tileInk: dark ? "#f2ffffff" : "#2b2b2b"
-    readonly property color tileName: dark ? "#d9ffffff" : "#5a5a5a"
+    function tile(key, color, chosen) {
+        if (chosen) return tileAccent(key, color);
+        return dark ? "#363433" : "#ffffff";
+    }
+    readonly property color tileRim: dark ? "#464443" : "#dfdedd"
+    readonly property color tileInk: dark ? "#ffffff" : "#1d1d1f"
+    readonly property color tileName: dark ? "#a6a5a3" : "#636366"
 }

@@ -81,7 +81,8 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool chosen: !sidebar.window.searching && sidebar.window.view === modelData.key
-                    readonly property color ink: Look.dark ? Look.tileInk : Look.shown(modelData.color === "" ? "#6E6E73" : modelData.color)
+                    readonly property color accent: Look.tileAccent(modelData.key, modelData.color)
+                    readonly property color glyphInk: chosen ? accent : "#ffffff"
 
                     x: (index % 2) * (tiles.wide + Look.tileGap)
                     y: Math.floor(index / 2) * (Look.tileHeight + Look.tileGap)
@@ -89,53 +90,63 @@ Item {
                     height: Look.tileHeight
                     radius: Look.tileRadius
                     color: Look.tile(modelData.key, modelData.color, chosen)
-                    border.width: chosen ? 1 : 0
-                    border.color: Look.dark ? "#3dffffff" : Qt.alpha(ink, 0.45)
-                    opacity: sidebar.front ? 1 : 0.8
+                    border.width: chosen ? 0 : 0.5
+                    border.color: Look.tileRim
+                    opacity: sidebar.front ? 1 : 0.85
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.name
 
-                    Glyph {
-                        id: mark
-                        x: Look.tilePad - 1
-                        y: Look.tilePad
-                        name: tile.modelData.glyph
-                        size: 21
-                        weight: 1.6
-                        color: tile.ink
-                    }
-                    // Today's leaf holds the day's number.
-                    Label {
-                        visible: tile.modelData.key === "today"
-                        x: mark.x
-                        y: mark.y + 8.6
-                        width: mark.size
-                        height: 9.5
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: new Date(sidebar.window.now).getDate()
-                        font.pixelSize: 8
-                        font.weight: 700
-                        color: tile.ink
+                    // macOS 26 26x26 circular icon disc: colored when idle, pure white when selected
+                    Rectangle {
+                        id: disc
+                        x: Look.tilePad
+                        y: 8
+                        width: Look.tileDisc
+                        height: Look.tileDisc
+                        radius: Look.tileDisc / 2
+                        color: tile.chosen ? "#ffffff" : tile.accent
+
+                        Glyph {
+                            id: mark
+                            anchors.centerIn: parent
+                            name: tile.modelData.glyph
+                            size: 15
+                            weight: 1.65
+                            color: tile.glyphInk
+                        }
+                        // Today's calendar leaf holds the day's number.
+                        Label {
+                            visible: tile.modelData.key === "today"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: mark.y + 6.4
+                            width: mark.size
+                            height: 7.5
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: new Date(sidebar.window.now).getDate()
+                            font.pixelSize: 7
+                            font.weight: 800
+                            color: tile.glyphInk
+                        }
                     }
                     Label {
                         visible: tile.modelData.key !== "completed"
                         x: parent.width - Look.tilePad - width
                         y: 8
                         text: sidebar.window.tally[tile.modelData.key] ?? 0
-                        font.pixelSize: 17
+                        font.pixelSize: 20
                         font.weight: 700
-                        color: Look.dark ? Look.tileInk : Look.text
+                        color: tile.chosen ? "#ffffff" : Look.tileInk
                     }
                     Label {
                         x: Look.tilePad
-                        y: parent.height - 12 - baselineOffset
+                        y: parent.height - 9 - baselineOffset
                         width: parent.width - 2 * Look.tilePad
                         elide: Text.ElideRight
                         text: tile.modelData.name
                         font.pixelSize: 13
                         font.weight: 600
-                        color: Look.tileName
+                        color: tile.chosen ? "#ffffff" : Look.tileName
                     }
                     MouseArea {
                         anchors.fill: parent
