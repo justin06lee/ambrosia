@@ -1799,33 +1799,73 @@ Window {
             y: Look.lightsY
             window: win
         }
-        Image {
+        // Miniature macOS 26 document proxy icon beside the filename (crisp vector
+        // fallback when image://icon/ is unavailable in standalone or stripped sessions).
+        Item {
             id: icon
             visible: win.file !== ""
             x: Look.titleIconX
             y: 8
-            width: 16
+            width: 14
             height: 16
-            sourceSize: Qt.size(16, 16)
-            source: win.file !== "" ? "image://icon/" + App.iconName(win.file) : ""
             opacity: win.looksActive ? 1 : 0.5
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 2
+                color: Look.dark ? "#e8e8e6" : "#ffffff"
+                border.width: 0.75
+                border.color: Look.dark ? "#9a9a98" : "#bdbdbd"
+                // Miniature folded top-right dog-ear + text lines
+                Rectangle {
+                    anchors { top: parent.top; right: parent.right }
+                    width: 4; height: 4
+                    color: Look.dark ? "#bdbdbb" : "#e2e2e2"
+                }
+                Column {
+                    x: 2.5; y: 5; spacing: 1.5
+                    Rectangle { width: 8; height: 1; color: "#9e9e9e" }
+                    Rectangle { width: 9; height: 1; color: "#9e9e9e" }
+                    Rectangle { width: 6; height: 1; color: "#9e9e9e" }
+                }
+            }
+            Image {
+                anchors.fill: parent
+                sourceSize: Qt.size(32, 32)
+                source: win.file !== "" ? "image://icon/" + App.iconName(win.file) : ""
+                visible: status === Image.Ready && implicitWidth > 1
+            }
         }
         Row {
             x: icon.visible ? Look.titleX : Look.titleIconX
             height: 32
+            spacing: 4
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: win.name
                 font.weight: 700
                 elide: Text.ElideMiddle
-                width: Math.min(implicitWidth, win.width - parent.x - 90)
+                width: Math.min(implicitWidth, win.width - parent.x - 104)
                 color: win.looksActive ? Look.title : Look.titleInactive
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: win.edited
-                text: " — Edited"
+                text: "— Edited"
                 color: win.looksActive ? Look.titleNote : Look.titleInactive
+            }
+            Glyph {
+                visible: win.file !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
+                name: "chevronDown"
+                size: 11
+                color: win.looksActive ? Look.titleNote : Look.titleInactive
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    onClicked: win.saveAs()
+                }
             }
         }
         FormatBar {

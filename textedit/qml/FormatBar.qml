@@ -145,4 +145,20 @@ Item {
         menuHeight: bar.menuHeight
         onChosen: (spacing) => bar.editor.setSpacing(spacing)
     }
+    Segments {
+        x: 581.5
+        y: Look.controlY
+        width: 48
+        visible: bar.width >= 636
+        segments: [
+            { key: "highlight", glyph: "highlighter", on: !bar.held && bar.editor.highlight.valid },
+            { key: "styles", glyph: "stylesRing", on: false },
+        ]
+        onTapped: (key) => {
+            if (key === "highlight")
+                bar.editor.setHighlight(bar.editor.highlight.valid ? "" : "#fff59d");
+            else if (key === "styles")
+                bar.window.showStyles();
+        }
+    }
 }
