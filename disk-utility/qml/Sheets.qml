@@ -604,11 +604,11 @@ Rectangle {
         Column {
             id: alertBody
             visible: card.narrow
-            x: 21
-            width: card.width - 42
-            topPadding: 99
+            x: 23
+            width: card.width - 46
+            topPadding: 103
             bottomPadding: 16
-            spacing: 8
+            spacing: 10
             Label {
                 width: parent.width
                 wrapMode: Text.Wrap
@@ -621,9 +621,9 @@ Rectangle {
                 wrapMode: Text.Wrap
                 text: sheets.detail
             }
-            Item { width: 1; height: 6 }
             Row {
-                x: -5
+                x: -7
+                topPadding: 4
                 spacing: 8
                 Repeater {
                     model: sheets.buttons

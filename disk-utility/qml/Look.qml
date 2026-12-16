@@ -27,7 +27,7 @@ QtObject {
     readonly property int controlY: 8
     readonly property real labelY: 54
     readonly property real edge: 8
-    readonly property real toolGap: 15
+    readonly property real toolGap: 16
     readonly property int lightsX: 19
     readonly property int lightsY: 19
     readonly property int lightSize: 14
@@ -45,7 +45,7 @@ QtObject {
     readonly property int sidebarTop: 52
     readonly property int sidebarRow: 32
     readonly property int sidebarInset: 10
-    readonly property real sidebarIndent: 16.5
+    readonly property real sidebarIndent: 16.0
     readonly property real sidebarChevronX: 18.5
     readonly property real sidebarGlyphX: 42
     readonly property real sidebarTextX: 63
@@ -108,27 +108,27 @@ QtObject {
     readonly property int infoRow: 19
 
     readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#312c28" : "#f0efef"
+    readonly property color sidebarFill: dark ? "#302b27" : "#f1f0ef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color ground: dark ? "#272423" : "#ffffff"
-    readonly property color hairline: dark ? "#4e4a46" : "#dbdada"
+    readonly property color hairline: dark ? "#4e4a48" : "#d8dbdc"
     readonly property color toolbarHairline: dark ? "#393837" : "#e8e8e8"
     readonly property color rule: dark ? "#464443" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#4f4d4c" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6e6d6b" : "#ffffff"
+    readonly property color capsule: dark ? "#53514f" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#7c7b7a" : "#e8e8e8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
-    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#ffffff" : "#000000"
     readonly property color glyphInactive: dark ? "#7a7878" : "#bcbcbc"
-    readonly property color glyphOff: dark ? "#656463" : "#bdbdbd"
+    readonly property color glyphOff: dark ? "#868583" : "#b6b6b6"
     readonly property color glyphOffInactive: dark ? "#555454" : "#d9d9d9"
-    readonly property color toolLabel: dark ? "#bcbbbb" : "#4a4a4a"
+    readonly property color toolLabel: dark ? "#9f9e9e" : "#7d7d7d"
     readonly property color toolLabelInactive: dark ? "#696868" : "#b9b9b9"
-    readonly property color toolLabelOff: dark ? "#757474" : "#b8b8b8"
+    readonly property color toolLabelOff: dark ? "#6a6a69" : "#c5c5c5"
     readonly property color toolLabelOffInactive: dark ? "#505050" : "#d6d6d6"
-    readonly property color title: dark ? "#ececec" : "#1d1d1d"
+    readonly property color title: dark ? "#ececec" : "#575757"
     readonly property color titleInactive: dark ? "#696868" : "#b1b1b1"
     // What a page says.
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
@@ -159,23 +159,25 @@ QtObject {
         return Qt.rgba((line.r + under.r) / 2, (line.g + under.g) / 2, (line.b + under.b) / 2, 1);
     }
 
-    readonly property color sidebarHeading: dark ? "#959190" : "#808080"
+    readonly property color sidebarHeading: dark ? "#837e7b" : "#949392"
     readonly property color sidebarHeadingInactive: dark ? "#666360" : "#b9b9b9"
-    readonly property color sidebarText: dark ? "#e8e7e6" : "#1d1d1d"
+    readonly property color sidebarText: dark ? "#ffffff" : "#000000"
     readonly property color sidebarTextInactive: dark ? "#bfbcba" : "#757575"
-    readonly property color sidebarDim: dark ? "#7a7574" : "#a8a8a8"
+    readonly property color sidebarDim: dark ? "#696460" : "#ababaa"
     readonly property color sidebarDimInactive: dark ? "#605b59" : "#c7c7c7"
     readonly property color sidebarGlyph: Theme.accent.bg
+    readonly property color sidebarChevron: dark ? "#a5a19e" : "#706f6e"
+    readonly property color sidebarEject: dark ? "#575553" : "#bfbfbf"
     readonly property color sidebarGlyphInactive: dark ? "#a2a09e" : "#a4a4a4"
-    readonly property color sidebarChosen: Theme.accent.bg
-    readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
+    readonly property color sidebarChosen: dark ? "#007aff" : "#0170f5"
+    readonly property color sidebarChosenInactive: dark ? "#52504e" : "#d5d4d4"
 
     readonly property color sheetFill: dark ? "#312d29" : "#ffffff"
-    readonly property color alertFill: dark ? "#3e3a3a" : "#efefef"
-    readonly property color sheetRim: dark ? "#545252" : "#ffffff"
+    readonly property color alertFill: dark ? "#3e3d3d" : "#efefef"
+    readonly property color sheetRim: dark ? "#737271" : "#ffffff"
     readonly property color formRim: dark ? "#4a4744" : "#14000000"
     readonly property color formPush: dark ? "#3e3a38" : "#efefef"
-    readonly property color dim: dark ? "#41000000" : "#2d000000"
+    readonly property color dim: dark ? "#20000000" : "#2d000000"
     readonly property color field: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"

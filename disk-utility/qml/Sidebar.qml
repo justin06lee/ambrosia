@@ -173,7 +173,7 @@ Item {
                                 x: Look.sidebarInset
                                 width: parent.width - Look.sidebarInset * 2
                                 height: parent.height
-                                radius: 10
+                                radius: 6
                                 color: sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive
                             }
                             MouseArea {
@@ -208,7 +208,7 @@ Item {
                                     anchors.centerIn: parent
                                     name: row.modelData.shut ? "chevronRight" : "chevronDown"
                                     size: 11
-                                    color: row.activeChosen ? "#ffffff" : sidebar.window.looksActive ? Look.sidebarGlyph : Look.sidebarGlyphInactive
+                                    color: row.activeChosen ? "#ffffff" : sidebar.window.looksActive ? Look.sidebarChevron : Look.sidebarGlyphInactive
                                 }
                                 MouseArea {
                                     anchors.fill: parent
@@ -242,7 +242,7 @@ Item {
                                     anchors.centerIn: parent
                                     name: "eject"
                                     size: 13
-                                    color: ejectArea.pressed ? Look.sidebarText : sidebar.window.looksActive ? Look.sidebarHeading : Look.sidebarHeadingInactive
+                                    color: ejectArea.pressed ? Look.sidebarText : sidebar.window.looksActive ? Look.sidebarEject : Look.sidebarHeadingInactive
                                 }
                                 MouseArea {
                                     id: ejectArea
