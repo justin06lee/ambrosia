@@ -59,22 +59,22 @@ QtObject {
     readonly property int richInset: 5
     readonly property int plainInset: 10
 
-    readonly property color bar: dark ? "#2a2928" : "#ffffff"
-    readonly property color barLine: dark ? "#363635" : "#e5e5e5"
-    readonly property color controlFill: dark ? "#444342" : "#e9e9e9"
+    readonly property color bar: dark ? "#302e2d" : "#ffffff"
+    readonly property color barLine: dark ? "#383735" : "#e8e8e8"
+    readonly property color controlFill: dark ? "#4e4c4b" : "#ececec"
     readonly property color controlChosen: Theme.accent.bg
     readonly property color controlPressed: dark ? "#525150" : "#dcdcdc"
-    readonly property color field: dark ? "#1c1c1b" : "#ffffff"
-    readonly property color fieldButton: dark ? "#3d3c3b" : "#e9e9e9"
+    readonly property color field: dark ? "#1a1a19" : "#ffffff"
+    readonly property color fieldButton: dark ? "#454342" : "#ececec"
     readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
     readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
-    readonly property color rulerFill: dark ? "#22201f" : "#ffffff"
-    readonly property color rulerMark: dark ? "#595756" : "#bdbdbd"
-    readonly property color rulerEdge: dark ? "#2c2c2c" : "#e2e2e2"
+    readonly property color rulerFill: dark ? "#262322" : "#ffffff"
+    readonly property color rulerMark: dark ? "#646261" : "#c5c5c5"
+    readonly property color rulerEdge: dark ? "#323232" : "#e8e8e8"
     readonly property color rulerNumber: dark ? "#dddddd" : "#272727"
     readonly property color marker: dark ? "#a5a5a4" : "#858585"
-    readonly property color page: paperDark ? "#1c1c1c" : "#ffffff"
+    readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
     // pages from the window's left edge, 5 apart, the paper's margins an
     // inch; nothing marks a page in Dark but a hairline box one out from
