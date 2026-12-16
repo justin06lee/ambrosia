@@ -2,41 +2,48 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// Accessibility, as macOS 26 lists it: the sections that have something
-// here to act on (Access), each row opening its page. Left out: VoiceOver
-// and the spoken features (no screen reader is installed), Hover Text,
-// captions, Voice and Switch Control, Speech, Siri and the shortcut.
+// Accessibility, as macOS 26 System Settings lays it out: header card with
+// Learn more…, Vision (VoiceOver, Zoom, Hover Text, Display, Motion, Read &
+// Speak, Audio Descriptions), Physical and Motor (Voice Control, Keyboard,
+// Pointer Control), and Hearing (Audio).
 Page {
     id: page
 
+    property var activeToggleRow: null
+
     readonly property var sections: [
         { name: qsTr("Vision"), rows: [
-            { id: "zoom", name: qsTr("Zoom"), glyph: "search", tint: "black" },
-            { id: "display", name: qsTr("Display"), glyph: "displays", tint: "blue" },
-            { id: "motion", name: qsTr("Motion"), glyph: "play", tint: "green" },
+            { id: "voiceover", name: qsTr("VoiceOver"), glyph: "voiceOver", tint: "black", pref: "a11yVoiceOver", note: qsTr("Hear descriptions of every item on the screen and control this computer using your keyboard or gestures.") },
+            { id: "zoom", name: qsTr("Zoom"), glyph: "search", tint: "black", subpage: true },
+            { id: "hovertext", name: qsTr("Hover Text"), glyph: "hoverText", tint: "blue", pref: "a11yHoverText", note: qsTr("Display a larger, high-resolution version of text under the pointer when pressing the activation key.") },
+            { id: "display", name: qsTr("Display"), glyph: "displays", tint: "blue", subpage: true },
+            { id: "motion", name: qsTr("Motion"), glyph: "play", tint: "green", subpage: true },
+            { id: "readspeak", name: qsTr("Read & Speak"), glyph: "readSpeak", tint: "black", pref: "a11yReadSpeak", note: qsTr("Speak selected text, items under the pointer, or announcements aloud.") },
+            { id: "audiodesc", name: qsTr("Audio Descriptions"), glyph: "audioDesc", tint: "blue", pref: "a11yAudioDesc", note: qsTr("Play audio descriptions of visual content in media when available.") },
         ] },
         { name: qsTr("Physical and Motor"), rows: [
-            { id: "keyboard", name: qsTr("Keyboard"), glyph: "keyboard", tint: "gray" },
-            { id: "pointer", name: qsTr("Pointer Control"), glyph: "mouse", tint: "blue" },
+            { id: "voicecontrol", name: qsTr("Voice Control"), glyph: "voiceWave", tint: "blue", pref: "a11yVoiceControl", note: qsTr("Navigate and interact with this computer using spoken commands.") },
+            { id: "keyboard", name: qsTr("Keyboard"), glyph: "keyboard", tint: "gray", subpage: true },
+            { id: "pointer", name: qsTr("Pointer Control"), glyph: "mouse", tint: "blue", subpage: true },
         ] },
         { name: qsTr("Hearing"), rows: [
-            { id: "audio", name: qsTr("Audio"), glyph: "sound", tint: "red" },
+            { id: "audio", name: qsTr("Audio"), glyph: "sound", tint: "red", subpage: true },
         ] },
     ]
 
     Box {
         Item {
             width: parent.width
-            height: 70
+            height: 65.5
             PaneIcon {
                 x: Look.boxPadding
                 y: Look.boxPadding
                 glyph: "accessibility"
                 tint: "blue"
-                size: 32
+                size: 28
             }
             Column {
-                x: 54
+                x: 48
                 y: Look.boxPadding
                 width: parent.width - x - Look.boxPadding
                 spacing: 2
@@ -51,7 +58,9 @@ Page {
                     color: Theme.color.label.secondary
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
-                    text: qsTr("Personalize this computer in ways that work best for you, with accessibility features for vision, hearing and motor.")
+                    textFormat: Text.RichText
+                    text: qsTr("Personalize this computer in ways that work best for you with accessibility features for vision, hearing, motor, speech, and cognition.")
+                        + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
                 }
             }
         }
@@ -74,7 +83,7 @@ Page {
                         id: row
                         required property var modelData
                         width: parent ? parent.width : Look.boxWidth
-                        height: Look.navRow
+                        height: 42
                         PaneIcon {
                             x: Look.navIconX
                             anchors.verticalCenter: parent.verticalCenter
@@ -95,11 +104,55 @@ Page {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: page.settings.choose("accessibility-options?" + row.modelData.id)
+                            onClicked: {
+                                if (row.modelData.subpage) {
+                                    page.settings.choose("accessibility-options?" + row.modelData.id);
+                                } else {
+                                    page.activeToggleRow = row.modelData;
+                                    featureSheet.open = true;
+                                }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    Sheet {
+        id: featureSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: page.activeToggleRow?.name ?? ""
+        }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: page.activeToggleRow?.note ?? ""
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: page.activeToggleRow?.name ?? ""
+                Switch {
+                    checked: page.activeToggleRow ? (Preferences.all[page.activeToggleRow.pref] ?? false) : false
+                    onToggled: if (page.activeToggleRow) Preferences.set(page.activeToggleRow.pref, !checked)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: featureSheet.accepted()
+            }
+        ]
     }
 }

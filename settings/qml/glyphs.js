@@ -265,6 +265,11 @@ var glyphs = {
     book: { stroke: "M12 6.5c-2-1.5-5-1.5-7.5-.5v12.5c2.5-1 5.5-1 7.5.5m0-12.5c2-1.5 5-1.5 7.5-.5v12.5c-2.5-1-5.5-1-7.5.5V6.5z", width: 1.7 },
     hammer: { stroke: "M14.5 5.5l4 4-8.5 8.5-4-4zM12 8l-3-3a3 3 0 0 1 4.2 0l1.3 1.3", width: 1.7 },
     docIcon: { stroke: "M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4M9 12h6M9 15.5h4.5", width: 1.6 },
+    voiceOver: { stroke: circle(12, 12, 8.2) + "M7.5 8.5l4.5 8 4.5-8", width: 1.8 },
+    hoverText: { stroke: rect(3.5, 4.5, 17, 15, 2.5) + "M8 15.5l2.5-7 2.5 7M8.8 13.5h3.4M15 9.5v6M14 9.5h2M14 15.5h2", width: 1.6 },
+    readSpeak: { stroke: "M4.5 6.5h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4.5 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", fill: circle(8.5, 12, 1.2) + circle(12, 12, 1.2) + circle(15.5, 12, 1.2), width: 1.6 },
+    audioDesc: { stroke: rect(3.5, 5.5, 17, 13, 2.5) + "M7.5 14.5l2-5 2 5M8.2 13h2.6M13.5 9.5v5h1.8a2.2 2.2 0 0 0 0-5h-1.8z", width: 1.5 },
+    voiceWave: { stroke: "M5 10v4M8.5 7.5v9M12 5v14M15.5 7.5v9M19 10v4", width: 2 },
 
     // General's pages
     desktop: { stroke: rect(3, 4, 18, 12.5, 2) + "M9 20.5h6M12 16.5v4", width: 1.9 },
