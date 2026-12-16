@@ -554,13 +554,6 @@ Window {
                 onTapped: win.takeKeys()
                 onDoubleTapped: win.toggleZoom()
             }
-            Rectangle {
-                y: parent.height
-                width: parent.width
-                height: 1
-                color: Look.hairline
-                visible: win.opened !== "" || win.view !== "list"
-            }
         }
         Toolbar {
             id: toolbar
@@ -584,15 +577,6 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
-        }
-
-        // The window's rim, over everything.
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
         }
 
         // Resizing by the edges and corners.
