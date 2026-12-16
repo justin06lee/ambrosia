@@ -9,7 +9,7 @@ Rectangle {
     signal closed()
 
     anchors.fill: parent
-    color: Look.dark ? "#99000000" : "#55000000"
+    color: Look.sheetScrim
     z: 45
 
     function openSheet() {
@@ -38,19 +38,19 @@ Rectangle {
     Rectangle {
         anchors.centerIn: parent
         width: 430
-        height: 300
-        radius: 20
-        color: Look.dark ? "#2a2928" : "#fafafa"
-        border.width: 0.5
-        border.color: Look.sidebarRim
+        height: 292
+        radius: 16
+        color: Look.sheetFill
+        border.width: 1
+        border.color: Look.sheetRim
 
         Column {
-            anchors { fill: parent; margins: 22 }
+            anchors { fill: parent; margins: 20 }
             spacing: 12
 
             Text {
                 text: "Connect Mac iMessage Relay"
-                font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
             }
@@ -68,13 +68,22 @@ Rectangle {
                 property alias text: inp.text
                 property alias input: inp
                 property bool secret: false
-                width: parent.width; height: 32; radius: 8
-                color: Look.dark ? "#1c1b1a" : "#ffffff"
-                border.width: inp.activeFocus ? 2 : 0.5
-                border.color: inp.activeFocus ? Look.imessageBlue : Look.hairline
+                width: parent.width; height: 28; radius: 6
+                color: Look.fieldFill
+                border.width: 1
+                border.color: inp.activeFocus ? "transparent" : Look.fieldRim
+                Rectangle {
+                    visible: inp.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: parent.radius + 3
+                    color: "transparent"
+                    border.width: 3
+                    border.color: Look.focusRing
+                }
                 TextInput {
                     id: inp
-                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: secret ? TextInput.Password : TextInput.Normal
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
@@ -82,7 +91,7 @@ Rectangle {
                 Text {
                     id: ph
                     visible: inp.text === ""
-                    x: 10; anchors.verticalCenter: parent.verticalCenter
+                    x: 8; anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering
                 }
@@ -101,12 +110,12 @@ Rectangle {
             }
 
             Item {
-                width: parent.width; height: 36
+                width: parent.width; height: 32
                 Rectangle {
                     visible: MessagesClient.connected
                     anchors { left: parent.left; bottom: parent.bottom }
-                    width: 96; height: 28; radius: 14; color: Look.pillFill
-                    Text { anchors.centerIn: parent; text: "Disconnect"; font.family: Theme.uiFont; font.pixelSize: 12; color: "#ff3b30"; renderType: Text.NativeRendering }
+                    width: 90; height: 24; radius: 6; color: Look.formPush
+                    Text { anchors.centerIn: parent; text: "Disconnect"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ff3b30"; renderType: Text.NativeRendering }
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
@@ -118,16 +127,16 @@ Rectangle {
                 }
                 Row {
                     anchors { right: parent.right; bottom: parent.bottom }
-                    spacing: 8
+                    spacing: 10
                     Rectangle {
-                        width: 76; height: 28; radius: 14; color: Look.pillFill
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                        width: 76; height: 24; radius: 6; color: Look.formPush
+                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 96; height: 28; radius: 14; color: Look.imessageBlue
+                        width: 84; height: 24; radius: 6; color: Look.imessageBlue
                         opacity: MessagesClient.busy ? 0.55 : 1
-                        Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             enabled: !MessagesClient.busy && urlIn.text.trim() !== ""

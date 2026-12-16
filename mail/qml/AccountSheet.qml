@@ -8,7 +8,7 @@ Rectangle {
     signal closed()
 
     anchors.fill: parent
-    color: Look.dark ? "#99000000" : "#55000000"
+    color: Look.sheetScrim
     z: 45
 
     MouseArea { anchors.fill: parent; onClicked: {} }
@@ -16,11 +16,11 @@ Rectangle {
     Rectangle {
         anchors.centerIn: parent
         width: 410
-        height: 354
-        radius: 20
-        color: Look.dark ? "#2a2928" : "#fafafa"
-        border.width: 0.5
-        border.color: Look.sidebarRim
+        height: 348
+        radius: 16
+        color: Look.sheetFill
+        border.width: 1
+        border.color: Look.sheetRim
 
         Column {
             anchors { fill: parent; margins: 20 }
@@ -28,7 +28,7 @@ Rectangle {
 
             Text {
                 text: "Add Mail Account"
-                font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
             }
@@ -44,14 +44,15 @@ Rectangle {
                     ]
                     Rectangle {
                         required property var modelData
-                        width: plbl.implicitWidth + 24; height: 26; radius: 13
-                        color: imapIn.text === modelData.imap && modelData.imap !== "" ? Look.accent : Look.pillFill
+                        readonly property bool chosen: imapIn.text === modelData.imap && modelData.imap !== ""
+                        width: plbl.implicitWidth + 22; height: 24; radius: 12
+                        color: chosen ? Look.accent : Look.formPush
                         Text {
                             id: plbl
                             anchors.centerIn: parent
                             text: modelData.label
                             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
-                            color: imapIn.text === modelData.imap && modelData.imap !== "" ? "#ffffff" : Look.ink
+                            color: parent.chosen ? "#ffffff" : Look.ink
                             renderType: Text.NativeRendering
                         }
                         MouseArea {
@@ -69,11 +70,21 @@ Rectangle {
             component InputLine: Rectangle {
                 property alias placeholder: ph.text
                 property alias text: inp.text
+                property alias input: inp
                 property bool secret: false
-                width: parent.width; height: 30; radius: 7
-                color: Look.dark ? "#1c1b1a" : "#ffffff"
-                border.width: inp.activeFocus ? 2 : 0.5
-                border.color: inp.activeFocus ? Look.accent : Look.hairline
+                width: parent.width; height: 28; radius: 6
+                color: Look.fieldFill
+                border.width: 1
+                border.color: inp.activeFocus ? "transparent" : Look.fieldRim
+                Rectangle {
+                    visible: inp.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: parent.radius + 3
+                    color: "transparent"
+                    border.width: 3
+                    border.color: Look.focusRing
+                }
                 TextInput {
                     id: inp
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
@@ -97,18 +108,18 @@ Rectangle {
             InputLine { id: passIn; placeholder: "App Password"; secret: true }
 
             Item {
-                width: parent.width; height: 34
+                width: parent.width; height: 32
                 Row {
                     anchors { right: parent.right; bottom: parent.bottom }
-                    spacing: 8
+                    spacing: 10
                     Rectangle {
-                        width: 76; height: 28; radius: 14; color: Look.pillFill
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                        width: 76; height: 24; radius: 6; color: Look.formPush
+                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 96; height: 28; radius: 14; color: Look.accent
-                        Text { anchors.centerIn: parent; text: "Sign In"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold; color: "#ffffff"; renderType: Text.NativeRendering }
+                        width: 84; height: 24; radius: 6; color: Look.accent
+                        Text { anchors.centerIn: parent; text: "Sign In"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {

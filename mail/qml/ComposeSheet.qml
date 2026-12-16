@@ -13,7 +13,7 @@ Rectangle {
     signal closed()
 
     anchors.fill: parent
-    color: Look.dark ? "#99000000" : "#55000000"
+    color: Look.sheetScrim
     z: 40
 
     function openWith(toAddr, subj, bodyText, dId) {
@@ -33,10 +33,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 560
         height: 440
-        radius: 20
-        color: Look.dark ? "#2a2928" : "#fafafa"
-        border.width: 0.5
-        border.color: Look.sidebarRim
+        radius: 16
+        color: Look.sheetFill
+        border.width: 1
+        border.color: Look.sheetRim
 
         Column {
             anchors { fill: parent; margins: 20 }
@@ -46,7 +46,7 @@ Rectangle {
                 width: parent.width; height: 28
                 Text {
                     text: "New Message"
-                    font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
+                    font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                     color: Look.ink
                     anchors.verticalCenter: parent.verticalCenter
                     renderType: Text.NativeRendering
@@ -55,15 +55,15 @@ Rectangle {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 8
                     Rectangle {
-                        width: 72; height: 26; radius: 13
-                        color: Look.pillFill
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                        width: 72; height: 24; radius: 6
+                        color: Look.formPush
+                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 86; height: 26; radius: 13
-                        color: Look.pillFill
-                        Text { anchors.centerIn: parent; text: "Save Draft"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                        width: 86; height: 24; radius: 6
+                        color: Look.formPush
+                        Text { anchors.centerIn: parent; text: "Save Draft"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
@@ -74,9 +74,9 @@ Rectangle {
                         }
                     }
                     Rectangle {
-                        width: 72; height: 26; radius: 13
+                        width: 72; height: 24; radius: 6
                         color: Look.accent
-                        Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
@@ -112,9 +112,9 @@ Rectangle {
                 width: parent.width
                 height: matches.length * 30 + 8
                 radius: 10
-                color: Look.dark ? "#343332" : "#ffffff"
-                border.width: 0.5
-                border.color: Look.sidebarRim
+                color: Look.sheetFill
+                border.width: 1
+                border.color: Look.sheetRim
                 z: 10
 
                 Column {

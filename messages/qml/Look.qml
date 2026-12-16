@@ -31,4 +31,13 @@ QtObject {
     readonly property color imessageBlue: Theme.accent.bg
     readonly property color smsGreen: dark ? "#30d158" : "#34c759"
     readonly property color incomingBubble: dark ? "#302f2e" : "#e9e9eb"
+
+    // macOS 26 modal form sheets (Connect Relay, New Chat)
+    readonly property color sheetScrim: "#33000000"
+    readonly property color sheetFill: dark ? "#2c2927" : "#ffffff"
+    readonly property color sheetRim: dark ? "#43403e" : "#14000000"
+    readonly property color fieldFill: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color formPush: dark ? "#383736" : "#eaeaea"
 }
