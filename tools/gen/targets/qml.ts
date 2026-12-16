@@ -116,7 +116,7 @@ QtObject {
     property bool dark: false
     property string accentName: ${JSON.stringify(t.accent.default)}
 
-    readonly property string uiFont: ${JSON.stringify(t.font.ui[0])}
+    readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}
     readonly property string monoFont: ${JSON.stringify(t.font.mono[0])}
 
     // The icon theme's names that are drawn on a whole tile, margin and all
