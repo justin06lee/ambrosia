@@ -22,38 +22,58 @@ Page {
             height: 69
             Column {
                 x: Look.boxPadding
-                y: Look.boxPadding
-                spacing: 6
+                y: 8
+                spacing: 4
                 Label { text: qsTr("Size") }
                 // From 28 to 96 points; our 52 is a little over a third along.
                 Slider {
-                    trackWidth: 196
-                    ticks: 3
+                    trackWidth: 204
+                    ticks: 0
                     captions: [qsTr("Small"), qsTr("Large")]
                     value: (Preferences.dockSize - 28) / 68
                     onMoved: (value) => Preferences.dockSize = Math.round(28 + value * 68)
                 }
             }
             Column {
-                x: 234
-                y: Look.boxPadding
-                spacing: 6
+                x: 242
+                y: 8
+                spacing: 4
                 Label { text: qsTr("Magnification") }
-                Slider {
-                    trackWidth: 216
-                    ticks: 3
-                    captions: [qsTr("Off"), qsTr("Large")]
-                    value: Preferences.dockMagnification
-                    onMoved: (value) => Preferences.dockMagnification = value < 0.03 ? 0 : value
+                Item {
+                    width: 218
+                    height: magSlider.implicitHeight
+                    Slider {
+                        id: magSlider
+                        trackWidth: 218
+                        ticks: 0
+                        captions: [qsTr("Off"), qsTr("Large")]
+                        value: Preferences.dockMagnification
+                        onMoved: (value) => Preferences.dockMagnification = value < 0.03 ? 0 : value
+                    }
+                    Label {
+                        x: 26
+                        y: Look.sliderKnobHeight + 2
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
+                        text: qsTr("Small")
+                    }
                 }
             }
         }
     }
     Box {
-        FormRow {
-            label: qsTr("Dock position on screen")
-            firstLine: Look.popupHeight
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Dock position on screen")
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Left"), value: "left" },
                     { text: qsTr("Bottom"), value: "bottom" },
@@ -63,10 +83,18 @@ Page {
                 onChosen: (value) => Preferences.dockPosition = value
             }
         }
-        FormRow {
-            label: qsTr("Minimized window animation")
-            firstLine: Look.popupHeight
+        Item {
+            width: parent.width
+            height: 37.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Minimized window animation")
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Genie Effect"), value: "genie" },
                     { text: qsTr("Scale Effect"), value: "scale" },
@@ -75,10 +103,18 @@ Page {
                 onChosen: (value) => Windowing.minimizeEffect = value
             }
         }
-        FormRow {
-            label: qsTr("Window title bar double-click action")
-            firstLine: Look.popupHeight
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Window title bar double-click action")
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Zoom"), value: "Maximize" },
                     { text: qsTr("Minimize"), value: "Minimize" },
@@ -88,34 +124,142 @@ Page {
                 onChosen: (value) => Windowing.titleBarDoubleClick = value
             }
         }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Minimize windows into application icon")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.dockMinimizeToApp ?? false
+                onToggled: Preferences.set("dockMinimizeToApp", !checked)
+            }
+        }
     }
     Box {
-        FormRow {
-            label: qsTr("Automatically hide and show the Dock")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Automatically hide and show the Dock")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.dockAutohide
                 onToggled: Preferences.dockAutohide = !Preferences.dockAutohide
             }
         }
-        FormRow {
-            label: qsTr("Animate opening applications")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Animate opening applications")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.dockBounce
                 onToggled: Preferences.dockBounce = !Preferences.dockBounce
             }
         }
-        FormRow {
-            label: qsTr("Show indicators for open applications")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show indicators for open applications")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.dockIndicators
                 onToggled: Preferences.dockIndicators = !Preferences.dockIndicators
             }
         }
-        FormRow {
-            label: qsTr("Show suggested and recent apps in Dock")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show suggested and recent apps in Dock")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.dockRecents ?? true
                 onToggled: Preferences.set("dockRecents", !checked)
+            }
+        }
+    }
+
+    SectionHeading { text: qsTr("Desktop & Stage Manager") }
+    Box {
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show items")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 14
+                CheckBox {
+                    text: qsTr("On Desktop")
+                    checked: Preferences.all.desktopShowItems ?? true
+                    onToggled: Preferences.set("desktopShowItems", !checked)
+                }
+                CheckBox {
+                    text: qsTr("In Stage Manager")
+                    checked: Preferences.all.stageManagerShowItems ?? false
+                    onToggled: Preferences.set("stageManagerShowItems", !checked)
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: wallClickPop.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Click wallpaper to show desktop") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Click wallpaper to move windows out of the way, revealing your desktop items and widgets.")
+                }
+            }
+            PopUpButton {
+                id: wallClickPop
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 7
+                items: [
+                    { text: qsTr("Always"), value: "always" },
+                    { text: qsTr("Only in Stage Manager"), value: "stage" },
+                ]
+                current: Preferences.all.clickWallpaperToShowDesktop ?? "always"
+                onChosen: (v) => Preferences.set("clickWallpaperToShowDesktop", v)
             }
         }
     }
