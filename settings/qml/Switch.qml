@@ -29,7 +29,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         // Under a sheet (disabled there), gray; a sheet's own keeps the accent.
-        color: !control.checked ? Look.switchOff : !control.enabled && control.Window.window?.underSheet ? Look.switchInactive : Theme.accent.bg
+        color: !control.checked ? Look.switchOff : !control.enabled && control.Window.window?.underSheet ? Look.switchInactive : Look.accentBlue
         Behavior on color { enabled: control.animated; ColorAnimation { duration: Theme.fade.fast } }
     }
     Rectangle {

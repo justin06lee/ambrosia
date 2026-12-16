@@ -29,7 +29,7 @@ Item {
     signal moved(real value)
 
     implicitWidth: lead + trackWidth + (maxGlyph !== "" ? maxGap + maxSize + endPad : 0)
-    implicitHeight: captions.length > 0 ? 31 : ticks > 0 ? Look.sliderKnobHeight + 2 : Look.sliderKnobHeight
+    implicitHeight: captions.length > 0 ? 30 : ticks > 0 ? Look.sliderKnobHeight + 2 : Look.sliderKnobHeight
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Slider
 
@@ -58,7 +58,7 @@ Item {
             width: knob.x + knob.width / 2
             height: Look.sliderTrack
             radius: height / 2
-            color: Theme.accent.bg
+            color: Look.accentBlue
         }
         Repeater {
             model: slider.ticks

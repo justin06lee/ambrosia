@@ -142,6 +142,7 @@ QtObject {
     // A push button's corners, not a capsule's.
     readonly property int pushRadius: 6
     readonly property color track: dark ? "#474644" : "#e3e3e3"
+    readonly property color accentBlue: dark ? "#127eff" : "#0078fa"
     readonly property color switchOff: dark ? "#474644" : "#e1e1e1"
     // On, under a sheet (the window drawn inactive): gray, not the accent;
     // dark measured through the sheet's dim, light a guess.

@@ -9,6 +9,7 @@ import Settings
 // TV's options are Apple's and left out.
 Page {
     id: page
+    topPad: 0
 
     property int chosen: 0
     readonly property var display: Displays.list[Math.min(chosen, Displays.list.length - 1)] ?? null
