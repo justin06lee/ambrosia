@@ -61,16 +61,16 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#272625" : "#ffffff"
-    readonly property color ground: dark ? "#1f1e1e" : "#ffffff"
-    readonly property color band: dark ? "#292829" : "#f2f3f3"
-    readonly property color headerRule: dark ? "#3f3f3e" : "#e5e5e5"
+    readonly property color toolbarFill: dark ? "#2c2b2a" : "#ffffff"
+    readonly property color ground: dark ? "#222121" : "#ffffff"
+    readonly property color band: dark ? "#2e2e2e" : "#f5f5f5"
+    readonly property color headerRule: dark ? "#494847" : "#e5e5e5"
     readonly property color columnRule: dark ? "#4a4a49" : "#e0e0e0"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#444342" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
+    readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6d6c6b" : "#ffffff"
     readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
-    readonly property color tabChosen: dark ? "#575655" : "#e5e5e5"
+    readonly property color tabChosen: dark ? "#636261" : "#ebebeb"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
@@ -85,8 +85,8 @@ QtObject {
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     // The chosen row behind other windows; in front it is the accent.
     readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
-    readonly property color boxFill: dark ? "#282727" : "#ffffff"
-    readonly property color boxRule: dark ? "#6e6e6c" : "#c6c6c6"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#ffffff"
+    readonly property color boxRule: dark ? "#a6a6a6" : "#c5c5c5"
     readonly property color statText: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color graphTitle: dark ? "#a9a9a9" : "#707070"
     readonly property color red: dark ? "#ff4245" : "#ff3b30"

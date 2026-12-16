@@ -399,15 +399,6 @@ Window {
             window: win
         }
 
-        // The window's rim, over everything.
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
-        }
-
         // Resizing by the edges and corners.
         Repeater {
             model: win.maximized ? [] : [
