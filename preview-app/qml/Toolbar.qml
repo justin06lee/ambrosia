@@ -162,7 +162,7 @@ Item {
                     z: -1
                     anchors.fill: parent
                     radius: height / 2
-                    color: Theme.accent.bg
+                    color: "#007aff"
                     visible: toolbar.window.markupUp
                 }
             }

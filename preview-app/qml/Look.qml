@@ -34,8 +34,8 @@ QtObject {
     readonly property real titleX: 165.5
     readonly property int titleAfterSidebar: 20
     readonly property real zoomWidth: 110
-    // The Markup toolbar under it (measured live on macOS 26 Preview: 38 pt flush strip).
-    readonly property int markupBar: 38
+    // The Markup toolbar under it (measured live on macOS 26 Preview: 36 pt flush strip, hairline at y = 88).
+    readonly property int markupBar: 36
     readonly property int markupControl: 30
     readonly property real searchWidth: 288.5
 

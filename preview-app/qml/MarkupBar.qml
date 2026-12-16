@@ -27,13 +27,13 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Look.toolbarFill
+        color: Look.dark ? "#302e2d" : "#ffffff"
     }
     Rectangle {
         y: parent.height - 0.5
         width: parent.width
         height: 0.5
-        color: Look.hairline
+        color: Look.dark ? "#393837" : "#e8e8e8"
     }
     // (A click on the bar's ground is not the picture's.)
     MouseArea { anchors.fill: parent; onPressed: bar.window.takeKeys() }
@@ -42,7 +42,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 1
         height: 18
-        color: Look.dark ? "#424140" : "#e0e0e0"
+        color: Look.dark ? "#4e4c4b" : "#f3f3f3"
     }
 
     component Tool: Item {

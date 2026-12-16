@@ -14,23 +14,11 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
-                   : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (Theme.dark ? "#383736" : "#eaeaea"))
+    color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
+                   : (tap.pressed ? (Theme.dark ? "#4a4746" : "#d6d5d4") : (Theme.dark ? "#3d3a39" : "#efefef"))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text
-
-    Rectangle {
-        visible: button.primary
-        anchors.fill: parent
-        radius: button.radius
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#28ffffff" }
-            GradientStop { position: 0.22; color: "transparent" }
-            GradientStop { position: 0.80; color: "transparent" }
-            GradientStop { position: 1.0; color: "#14ffffff" }
-        }
-    }
 
     Label {
         id: label
