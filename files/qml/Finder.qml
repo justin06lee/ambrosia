@@ -158,9 +158,10 @@ QtObject {
     readonly property int tabTop: 52
     readonly property int tabStrip: 36
     readonly property int scopeRow: 32
-    readonly property int scopeX: 7           // from the content's left
-    readonly property int scopePill: 20
-    readonly property int popupButton: 21
+    readonly property int scopeX: 7           // criteria row, from the content's left
+    readonly property real scopeLabelX: 10.5  // "Search:" row, from the content's left
+    readonly property int scopePill: 19
+    readonly property int popupButton: 20
     readonly property int menuRow: 24
     // The shortcut menu: its least width, and the row of tag colors (dots,
     // the gap between them, the row with the line under it that says what a
@@ -262,13 +263,14 @@ QtObject {
     readonly property color progressTrackRim: dark ? "#464443" : "#dcdcdc"
     readonly property color progressStopFill: dark ? "#8e8d8b" : "#b2b2b2"
     readonly property color searchFill: dark ? "#141414" : "#ffffff"
-    readonly property color suggestFill: dark ? "#656563" : "#e6e6e3"
-    readonly property color suggestRule: dark ? "#7e7e7c" : "#d8d8d8"
+    readonly property color suggestFill: dark ? "#616060" : "#e6e6e5"
+    readonly property color suggestRule: dark ? "#717171" : "#d1d1d0"
     readonly property color tokenMode: dark ? "#797979" : "#c1c1c1"
     readonly property color tokenText: dark ? "#555555" : "#e2e2e2"
     readonly property color clearFill: dark ? "#a5a5a5" : "#afafaf"
-    readonly property color scopePillFill: dark ? "#656565" : "#dfdfdf"
-    readonly property color popupFill: dark ? "#434341" : "#e9e9e9"
+    readonly property color scopePillFill: dark ? "#474644" : "#e2e3e3"
+    readonly property color scopeRule: dark ? "#545250" : "#dddddd"
+    readonly property color popupFill: dark ? "#4f4c4b" : "#ececec"
     readonly property color menu: dark ? "#312d29" : "#f7f7f7"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
