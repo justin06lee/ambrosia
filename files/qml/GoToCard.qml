@@ -103,9 +103,9 @@ Item {
         width: 460
         height: 183
         radius: 16
-        color: Theme.dark ? "#272625" : "#ffffff"
+        color: Theme.dark ? "#2c2b2a" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#464543" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -122,7 +122,7 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Top 36 pt path input header.
+        // Top 35.5 pt path input header (34.5 pt fill + 1 pt divider at y=34.5).
         Rectangle {
             id: topBar
             x: 0.5
@@ -131,7 +131,7 @@ Item {
             height: 35
             topLeftRadius: 15.5
             topRightRadius: 15.5
-            color: Theme.dark ? "#232221" : "#ffffff"
+            color: Theme.dark ? "#272624" : "#ffffff"
 
             TextInput {
                 id: input
@@ -141,7 +141,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 15
                 color: Theme.dark ? "#ffffff" : "#000000"
-                selectionColor: Theme.dark ? "#3b587d" : "#add1fb"
+                selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
                 selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
                 clip: true
                 selectByMouse: true
@@ -164,7 +164,7 @@ Item {
             Rectangle {
                 visible: input.text.length > 0
                 anchors.right: parent.right
-                anchors.rightMargin: 14
+                anchors.rightMargin: 16.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 14
                 height: 14
@@ -175,7 +175,7 @@ Item {
                     anchors.centerIn: parent
                     name: "close"
                     size: 8
-                    color: Theme.dark ? "#232221" : "#ffffff"
+                    color: Theme.dark ? "#272624" : "#ffffff"
                 }
                 MouseArea {
                     id: clearArea
@@ -192,15 +192,15 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 0.5
-                color: Theme.dark ? "#3d3c3b" : "#e5e5e5"
+                height: 1
+                color: Theme.dark ? "#464644" : "#e8e8e8"
             }
         }
 
         // "Go to:" section label.
         Label {
             x: 19
-            y: 47
+            y: 49
             text: "Go to:"
             font.pixelSize: 12
             font.weight: 600
@@ -211,11 +211,11 @@ Item {
         Rectangle {
             visible: input.text.trim().length > 0
             x: 10
-            y: 66
+            y: 68
             width: parent.width - 20
             height: 22
             radius: 7
-            color: Theme.accent.bg
+            color: Theme.dark ? "#0059d1" : "#0064e1"
             clip: true
 
             Row {
