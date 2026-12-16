@@ -57,13 +57,12 @@ QtObject {
     readonly property int control: 36
     readonly property int titleX: 325
 
-    // The content: boxes 20 in from the sidebar's column and the window's
-    // edge, 10 apart; section headings 30 below the box above and 26 above
-    // their own.
+    // The content: boxes 20 in from the sidebar's column and 16 from the window's
+    // right edge (measured from macOS 26 System Settings: card x=252..724, y=238).
     readonly property int contentX: 232
     readonly property int margin: 20
     readonly property int displayBand: 158     // Displays' band, under the toolbar
-    readonly property int boxWidth: 468
+    readonly property int boxWidth: 472
     readonly property int boxRadius: 12
     readonly property int boxGap: 10
     readonly property int boxPadding: 10
@@ -71,16 +70,16 @@ QtObject {
     readonly property int headingTop: 4        // a page that starts with a heading
     readonly property int textRow: 36          // a row of text, or a switch
     readonly property int controlRow: 40       // a row holding a 24 tall control
-    readonly property int navRow: 42           // a row that opens a page
-    readonly property int navIconX: 10         // from the box's left
-    readonly property int navLabelX: 40
+    readonly property int navRow: 48           // a row that opens a page (49pt pitch w/ 1pt hairline)
+    readonly property int navIconX: 12         // from the box's left (macOS 26: 12.5pt)
+    readonly property int navLabelX: 44
     readonly property int chevronRight: 10     // from the box's right
-    // A parent pane's header: its icon, name and what it holds, centred.
-    readonly property int headerHeight: 164
-    readonly property int headerIcon: 52
-    readonly property int headerIconY: 24
-    readonly property int headerTitleY: 86
-    readonly property int headerTextY: 112
+    // A parent pane's header: its icon, name and what it holds, centred (macOS 26: About card at y=238).
+    readonly property int headerHeight: 176
+    readonly property int headerIcon: 64
+    readonly property int headerIconY: 36
+    readonly property int headerTitleY: 106
+    readonly property int headerTextY: 132
     readonly property int headerTextWidth: 397
     readonly property int helpGap: 20
 

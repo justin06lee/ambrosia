@@ -16,6 +16,7 @@ Item {
     PaneIcon {
         x: Look.navIconX
         anchors.verticalCenter: parent.verticalCenter
+        size: 22
         glyph: row.pane.glyph
         tint: row.pane.tint
     }
