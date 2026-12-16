@@ -145,9 +145,10 @@ Window {
                 }
             }
 
-            // Centered bold 13 pt title in the top 32 pt bar.
+            // Bold 13 pt title in the top 32 pt bar: centered over tabs, left-aligned
+            // at x = 84.5 after the traffic lights on single-page Settings windows.
             Text {
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: prefs.stripped ? 84.5 : Math.round((parent.width - width) / 2)
                 y: Math.round((prefs.titleBar - height) / 2)
                 text: prefs.title
                 color: prefs.titleInk

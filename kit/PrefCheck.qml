@@ -26,6 +26,7 @@ Item {
     property bool dark: Theme.dark
     property color offFill: dark ? "#41403c" : "#e9e9e9"
     property color accent: dark ? "#127eff" : "#0078fa"
+    property color checkInk: Theme.accent.fg
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     property bool front: Window.active
 
@@ -55,7 +56,7 @@ Item {
             visible: control.checked
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: control.front ? Theme.accent.fg : control.dark ? "#e1e1e1" : "#ffffff"
+                strokeColor: control.front ? control.checkInk : control.dark ? "#e1e1e1" : "#ffffff"
                 strokeWidth: 1.9
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
