@@ -96,12 +96,11 @@ export const size = {
    *  so many across and at most so many rows before it scrolls; a cell, the
    *  icon in it, and the panel's own padding. By eye, not measured yet. */
   stack: { columns: 4, rows: 4, cell: 96, icon: 56, padding: 16, newest: 24 },
-  /** The emoji picker (⌃⌘Space): so many across and so many rows showing
-   *  before it scrolls; a cell and the emoji drawn in it, the row a group's
-   *  name gets, the strip of groups along the bottom, the field on top, and
-   *  the panel's own padding. `recent` is how many it remembers. By eye
-   *  from macOS 26, not measured yet. */
-  emoji: { columns: 8, rows: 6, cell: 40, glyph: 28, heading: 26, bar: 38, field: 28, padding: 10, recent: 24 },
+  /** The emoji picker (⌃⌘Space): measured from live macOS 26 (320×480 pt,
+   *  6 columns × 8 visible rows, 44 pt row pitch, 30 pt emoji glyphs,
+   *  5 rows = 30 Frequently Used starters, 28 pt search capsule, 44 pt
+   *  bottom category strip). */
+  emoji: { columns: 6, rows: 8, cell: 44, glyph: 30, heading: 12, bar: 44, field: 28, padding: 10, recent: 30 },
   /** A new account's welcome: the panel, the mark on its first page, a
    *  picture of each look (`look`, with the ring round the chosen one and
    *  the gap to it) and the room between pictures. By eye from macOS 26's
