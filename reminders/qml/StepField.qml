@@ -113,7 +113,7 @@ Rectangle {
         radius: field.radius + 2.5
         color: "transparent"
         border.width: 2.5
-        border.color: Theme.dark ? "#336895" : "#8caaf1"
+        border.color: Look.focusRing
     }
     activeFocusOnTab: true
     Accessible.role: Accessible.EditableText

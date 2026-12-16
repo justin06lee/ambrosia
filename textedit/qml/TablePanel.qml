@@ -30,12 +30,13 @@ Window {
     readonly property color ground: dark ? "#1f1f1e" : "#ffffff"
     readonly property color ink: dark ? "#e8e8e7" : "#1d1d1d"
     readonly property color faint: dark ? "#686766" : "#a8a8a8"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353433" : "#e5e5e5"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color face: dark ? "#383736" : "#eaeaea"
     readonly property color faceOff: dark ? "#2c2b2a" : "#f4f4f4"
     readonly property color pressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color chosen: dark ? "#4e4d4c" : "#d4d4d4"
+    readonly property color chosen: dark ? "#555453" : "#ffffff"
     readonly property color rule: dark ? "#3a3a39" : "#e5e5e5"
 
     title: "Table"
@@ -89,8 +90,17 @@ Window {
         radius: 6
         color: panel.field
         border.width: 1
-        border.color: panel.fieldRim
+        border.color: digits.activeFocus ? "transparent" : panel.fieldRim
         opacity: panel.on ? 1 : 0.5
+        Rectangle {
+            visible: digits.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: 8.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: panel.focusRing
+        }
         TextInput {
             id: digits
             anchors.fill: parent
@@ -185,9 +195,12 @@ Window {
                 height: 24
                 Rectangle {
                     anchors.fill: parent
-                    radius: 6
+                    anchors.margins: 1
+                    radius: 5
                     visible: panel.on && (four.current === part.modelData || press.pressed)
                     color: panel.chosen
+                    border.width: panel.dark ? 0 : 0.5
+                    border.color: "#18000000"
                 }
                 Rectangle {
                     visible: part.index > 0 && four.current !== part.modelData && four.current !== four.keys[part.index - 1]
