@@ -52,8 +52,8 @@ QtObject {
     // on 39.5; a rule under each from 35 to 16 short of the right.
     readonly property int listWidth: 280
     readonly property real listTitleX: 21
-    readonly property real listTitleBase: 24
-    readonly property real listCountBase: 38
+    readonly property real listTitleBase: 24.5
+    readonly property real listCountBase: 37.5
     readonly property int listHeading: 40
     readonly property real listHeadingX: 17
     readonly property real listHeadingBase: 24.5
@@ -95,15 +95,15 @@ QtObject {
     readonly property color listFill: dark ? "#242323" : "#ffffff"
     readonly property color listBar: dark ? "#2e2d2c" : "#ffffff"
     readonly property color noteFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color noteBar: dark ? "#222121" : "#ffffff"
-    readonly property color hairline: dark ? "#4e4b49" : "#dbd9d8"
+    readonly property color noteBar: dark ? "#212121" : "#ffffff"
+    readonly property color hairline: dark ? "#4c4c49" : "#dadad9"
     readonly property color divider: dark ? "#454343" : "#e8e8e8"
     readonly property color rule: dark ? "#454343" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#494847" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#797878" : "#ffffff"
+    readonly property color capsule: dark ? "#464443" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#646363" : "#f0f0f0"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
-    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#b8b8b8"
     readonly property color glyphOff: dark ? "#656463" : "#cccccc"
     readonly property color title: dark ? "#ececec" : "#1e1e1e"
