@@ -588,10 +588,19 @@ Window {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 220
                     height: 28
-                    radius: 7
-                    color: Look.capsule
-                    border.width: password.activeFocus ? 3 : 0.5
-                    border.color: password.activeFocus ? Theme.accent.highlight : Look.capsuleRim
+                    radius: 6
+                    color: Theme.dark ? "#191818" : "#ffffff"
+                    border.width: 1
+                    border.color: password.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+                    Rectangle {
+                        visible: password.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: parent.radius + 3
+                        color: "transparent"
+                        border.width: 3
+                        border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                    }
                     TextInput {
                         id: password
                         anchors.fill: parent

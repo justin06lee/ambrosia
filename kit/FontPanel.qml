@@ -323,8 +323,17 @@ Window {
                 height: 20
                 radius: 6
                 color: panel.field
-                border.width: sizeInput.activeFocus ? 2.5 : 1
-                border.color: sizeInput.activeFocus ? Theme.accent.highlight : panel.fieldRim
+                border.width: 1
+                border.color: sizeInput.activeFocus ? "transparent" : panel.fieldRim
+                Rectangle {
+                    visible: sizeInput.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -2.5
+                    radius: parent.radius + 2.5
+                    color: "transparent"
+                    border.width: 2.5
+                    border.color: panel.dark ? "#2f6490" : "#90aef5"
+                }
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Size"
                 readonly property string shownSize: String(Math.round(panel.size * 10) / 10)

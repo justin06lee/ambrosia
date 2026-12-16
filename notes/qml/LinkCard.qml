@@ -39,7 +39,7 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: Theme.dark ? "#66000000" : "#33000000"
+    color: Look.dim
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -52,11 +52,20 @@ Rectangle {
         function take() { entry.forceActiveFocus(); }
         activeFocusOnTab: false
         onActiveFocusChanged: if (activeFocus) entry.forceActiveFocus()
-        height: 22
-        radius: 5
-        color: Theme.dark ? "#1c1a1a" : "#ffffff"
-        border.width: entry.activeFocus ? 3 : 0.5
-        border.color: entry.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#42413f" : "#cfcfcf")
+        height: 24
+        radius: 6
+        color: Look.field
+        border.width: 1
+        border.color: entry.activeFocus ? "transparent" : Look.fieldRim
+        Rectangle {
+            visible: entry.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: parent.radius + 2.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: Look.focusRing
+        }
         Accessible.role: Accessible.EditableText
         Accessible.name: name
         Label {
@@ -91,10 +100,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 360
         height: column.height + 36
-        radius: 22
-        color: Theme.dark ? "#262524" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#3cffffff" : "#1e000000"
+        radius: 16
+        color: Look.sheetFill
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -132,18 +141,18 @@ Rectangle {
             Item { width: 1; height: 2 }
             Item {
                 width: parent.width
-                height: 28
+                height: 24
                 PushButton {
                     visible: sheet.editing
-                    height: 28
+                    height: 24
                     text: "Remove Link"
                     onClicked: sheet.done({ remove: true })
                 }
                 Row {
                     anchors.right: parent.right
                     spacing: 8
-                    PushButton { width: 76; height: 28; text: "Cancel"; onClicked: sheet.done(null) }
-                    PushButton { width: 76; height: 28; text: "Done"; primary: true; enabled: sheet.address !== ""; onClicked: sheet.done({ link: sheet.address, name: named.text.trim() }) }
+                    PushButton { width: 76; height: 24; text: "Cancel"; onClicked: sheet.done(null) }
+                    PushButton { width: 76; height: 24; text: "Done"; primary: true; enabled: sheet.address !== ""; onClicked: sheet.done({ link: sheet.address, name: named.text.trim() }) }
                 }
             }
         }
