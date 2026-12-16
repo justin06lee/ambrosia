@@ -134,10 +134,10 @@ Item {
         Rectangle {
             id: face
             anchors.fill: parent
-            radius: 14
+            radius: 16
             color: Look.cardFill
-            border.width: 0.5
-            border.color: Look.rim
+            border.width: 1
+            border.color: Look.formRim
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
