@@ -19,7 +19,7 @@ Rectangle {
     radius: height / 2
     color: Look.search
     border.width: 0.5
-    border.color: Theme.dark ? "#3cffffff" : "#18000000"
+    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#3cffffff" : "#18000000")
 
     // The focus ring.
     Rectangle {
@@ -28,7 +28,7 @@ Rectangle {
         radius: height / 2
         color: "transparent"
         border.width: 3
-        border.color: Theme.accent.highlight
+        border.color: Look.focusRing
         visible: input.activeFocus
     }
     Glyph {

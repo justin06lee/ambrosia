@@ -166,15 +166,16 @@ QtObject {
     // A sheet taller than the window allows (Wi-Fi's Advanced…) runs from
     // the toolbar's foot to this far above the window's, its page scrolling.
     readonly property int sheetBelow: 41
-    readonly property color sheet: dark ? "#2b2c28" : "#ffffff"
-    readonly property color sheetOutline: dark ? "#020202" : "#33000000"
-    readonly property color sheetRim: dark ? "#5b5c5a" : "#ffffff"
-    readonly property color sheetRule: dark ? "#373733" : "#e4e4e4"
+    readonly property color sheet: dark ? "#2c2927" : "#ffffff"
+    readonly property color sheetOutline: dark ? "#080808" : "#18000000"
+    readonly property color sheetRim: dark ? "#43403e" : "#ffffff"
+    readonly property color sheetRule: dark ? "#3a3837" : "#e5e5e5"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
-    readonly property color helpFace: dark ? "#3f3f3b" : "#efefef"
-    readonly property color menu: dark ? "#2b2b28" : "#f4f4f4"
-    readonly property color menuRim: dark ? "#585856" : "#d8d8d8"
-    readonly property color menuRule: dark ? "#484845" : "#dfdfdf"
+    readonly property color helpFace: dark ? "#393837" : "#eaeaea"
+    readonly property color menu: dark ? "#2c2927" : "#f5f5f5"
+    readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
+    readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // A table across the foot of a box (Sound's devices): its fill, the rule
     // under its header, a row chosen while the table hasn't the focus.
     readonly property color tableFill: dark ? "#302f2e" : "#efefef"
