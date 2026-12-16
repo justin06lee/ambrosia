@@ -173,9 +173,9 @@ QtObject {
     readonly property int contextTagGap: 9
     readonly property int contextTagRow: 46
 
-    // Quick Look's panel and the Info window (macOS 26 Quick Look 22pt outer / 17pt concentric inner)
+    // Quick Look's panel and the Info window (macOS 26 Quick Look 22pt outer / 14pt inner)
     readonly property int lookRadius: 22
-    readonly property int lookInnerRadius: 17
+    readonly property int lookInnerRadius: 14
     readonly property int infoRadius: 16
     readonly property int infoWidth: 265
 
@@ -231,11 +231,12 @@ QtObject {
     readonly property color previewPaneFootFill: dark ? "#282726" : "#f9f9f9"
     readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
     readonly property color previewPaneRule: dark ? "#3a3735" : "#dcdbd9"
-    readonly property color lookFill: dark ? "#202020" : "#f0f0f2"
-    readonly property color lookRim: dark ? "#3f3f3f" : "#ffffff"
-    readonly property color lookControl: dark ? "#919191" : "#6c6c6e"
-    readonly property color lookButton: dark ? "#3a3a3a" : "#e0e0e2"
-    readonly property color lookButtonText: dark ? "#f5f5f7" : "#1d1d1f"
+    readonly property color lookFill: dark ? "#222222" : "#fefefe"
+    readonly property color lookRim: dark ? "#5b5b5b" : "#ffffff"
+    readonly property color lookControl: dark ? "#9c9c9c" : "#7e7e7e"
+    readonly property color lookTitle: dark ? "#ebebeb" : "#565656"
+    readonly property color lookButton: dark ? "#424242" : "#eaeaea"
+    readonly property color lookButtonText: dark ? "#eeeeee" : "#505050"
     readonly property color lookPage: dark ? "#1c1c1c" : "#ffffff"
     readonly property color infoTitleBar: dark ? "#2c2a28" : "#ffffff"
     readonly property color infoRule: dark ? "#3a3836" : "#e5e5e5"

@@ -10,3 +10,4 @@ Categories=Qt;Graphics;Viewer;
 Keywords=preview;picture;image;photo;pdf;viewer;
 StartupNotify=true
 StartupWMClass=org.ambrosia.preview
+InitialPreference=20
