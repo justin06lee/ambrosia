@@ -41,9 +41,9 @@ Item {
     // scrim so they stay legible on any photo in Light or Dark mode.
     readonly property real u: Math.max(1, height / 900)
     readonly property color ink: Qt.rgba(1, 1, 1, 0.96)
-    readonly property color faint: Qt.rgba(1, 1, 1, 0.78)
-    readonly property color glass: Qt.rgba(1, 1, 1, root.night ? 0.19 : 0.24)
-    readonly property color rim: Qt.rgba(1, 1, 1, root.night ? 0.42 : 0.56)
+    readonly property color faint: Qt.rgba(1, 1, 1, 0.80)
+    readonly property color glass: Qt.rgba(1, 1, 1, root.night ? 0.22 : 0.28)
+    readonly property color rim: Qt.rgba(1, 1, 1, root.night ? 0.44 : 0.62)
 
     // Who is logging in, and into what: the last of each to start with.
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -219,16 +219,16 @@ Item {
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "black"
-                shadowOpacity: root.night ? 0.26 : 0.22
-                shadowBlur: 0.6
-                shadowVerticalOffset: 3
+                shadowOpacity: root.night ? 0.24 : 0.14
+                shadowBlur: 0.7
+                shadowVerticalOffset: 2
                 blurMax: 24
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDate(root.now, "dddd, MMMM d")
-                color: Qt.rgba(1, 1, 1, 0.92)
+                color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
                 font.pixelSize: 21 * root.u
                 font.weight: Font.DemiBold
@@ -246,7 +246,7 @@ Item {
                     }
                     return s;
                 }
-                color: Qt.rgba(1, 1, 1, 0.86)
+                color: Qt.rgba(1, 1, 1, 0.90)
                 font.family: Theme.uiFont
                 font.pixelSize: 112 * root.u
                 font.weight: Font.Bold
@@ -387,8 +387,8 @@ Item {
             Rectangle {
                 id: field
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 184 * root.u
-                height: 30 * root.u
+                width: 172 * root.u
+                height: 28 * root.u
                 radius: height / 2
                 color: root.glass
                 border.width: 0.75
@@ -459,6 +459,7 @@ Item {
 
                     Text {
                         anchors.fill: parent
+                        horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         visible: password.text === ""
                         text: "Enter Password"
@@ -497,6 +498,26 @@ Item {
                         anchors.fill: parent
                         onClicked: root.login()
                     }
+                }
+            }
+
+            // Quiet macOS 26 Lock Screen hint under the password pill.
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.lockScreen && !root.busy
+                text: "Your password is required to unlock"
+                color: Qt.rgba(1, 1, 1, 0.72)
+                font.family: Theme.uiFont
+                font.pixelSize: 11 * root.u
+                font.weight: Font.Medium
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: "black"
+                    shadowOpacity: 0.34
+                    shadowBlur: 0.45
+                    shadowVerticalOffset: 1
+                    blurMax: 10
                 }
             }
         }
