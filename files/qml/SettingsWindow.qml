@@ -29,7 +29,10 @@ PreferencesWindow {
         y: mid - height / 2
         color: settings.colors.label.primary
     }
-    component Pop: PrefPopup { dark: settings.dark }
+    component Pop: PrefPopup {
+        dark: settings.dark
+        color: settings.dark ? "#3b3937" : "#efefef"
+    }
 
     Component {
         id: general
@@ -71,7 +74,7 @@ PreferencesWindow {
         Item {
             id: page
 
-            implicitHeight: 503
+            implicitHeight: 502.5
             focus: true
 
             readonly property bool dark: settings.dark
@@ -156,7 +159,7 @@ PreferencesWindow {
                 height: 249.5
                 color: "transparent"
                 border.width: 1
-                border.color: page.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.16)
+                border.color: page.dark ? "#3a3a3a" : "#e8e8e8"
 
                 Flickable {
                     id: flick
@@ -185,7 +188,7 @@ PreferencesWindow {
                             width: flick.width
                             height: 20
                             visible: index % 2 === 1
-                            color: page.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.04)
+                            color: page.dark ? "#33312f" : "#f4f5f5"
                         }
                     }
                     Repeater {
@@ -198,12 +201,12 @@ PreferencesWindow {
                             required property int index
                             readonly property string name: modelData.name
                             readonly property bool picked: page.chosen === name
-                            readonly property bool lit: picked && settings.active && page.editing !== name
+                            readonly property bool lit: picked && settings.looksActive && page.editing !== name
 
                             y: index * 20
                             width: flick.width
                             height: 20
-                            color: !picked ? "transparent" : settings.active ? Theme.accent.bg
+                            color: !picked ? "transparent" : settings.looksActive ? Theme.accent.bg
                                  : page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
 
                             Rectangle {
@@ -270,6 +273,7 @@ PreferencesWindow {
                                 y: 3
                                 box: 14
                                 dark: settings.dark
+                                front: settings.looksActive
                                 checked: !row.modelData.hidden
                                 Accessible.name: row.name
                                 onToggled: Tags.setShown(row.name, row.modelData.hidden)
@@ -347,11 +351,11 @@ PreferencesWindow {
                 width: 47
                 height: 24
                 radius: 6
-                color: page.dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.06)
+                color: page.dark ? "#3a3837" : "#efefef"
 
                 Rectangle { x: 6; y: 11.4; width: 11; height: 1.3; radius: 0.65; color: settings.colors.label.primary }
                 Rectangle { x: 10.85; y: 6.5; width: 1.3; height: 11; radius: 0.65; color: settings.colors.label.primary }
-                Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14) }
+                Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: page.dark ? "#72706f" : "#bdbdbd" }
                 Rectangle {
                     x: 30; y: 11.4; width: 11; height: 1.3; radius: 0.65
                     color: settings.colors.label.primary
@@ -375,8 +379,8 @@ PreferencesWindow {
                 }
             }
 
-            Line { x: 28; mid: 339.5; text: "Drag your favorite tags to the area below to make them" }
-            Line { x: 28; mid: 354; text: "available for quick use in Files menus." }
+            Line { x: 28; mid: 339.5; style: Theme.text.caption; text: "Drag your favorite tags to the area below to make them" }
+            Line { x: 28; mid: 354; style: Theme.text.caption; text: "available for quick use in Files menus." }
 
             Rectangle {
                 id: well
@@ -387,7 +391,7 @@ PreferencesWindow {
                 radius: 6
                 color: "transparent"
                 border.width: 1
-                border.color: page.overWell ? Theme.accent.bg : page.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.25)
+                border.color: page.overWell ? Theme.accent.bg : page.dark ? "#646360" : "#c5c5c5"
 
                 Line { x: 22; mid: 14.5; text: "Tags…"; color: settings.colors.label.secondary }
                 Repeater {
@@ -444,18 +448,18 @@ PreferencesWindow {
                 width: 335
                 height: 35
                 radius: 8
-                color: page.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.035)
+                color: page.dark ? "#302d2b" : "#f8f8f8"
 
                 Line { x: 8; mid: 17.5; text: "Tint folders based on tags" }
                 Rectangle {
                     id: tint
                     x: 265.5
-                    y: 6.5
+                    y: 5
                     width: 54
-                    height: 22
-                    radius: 11
+                    height: 24
+                    radius: 12
                     color: !Prefs.tintFolders ? (page.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14))
-                         : settings.active ? Theme.accent.bg : page.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.26)
+                         : settings.looksActive ? (page.dark ? "#127dfd" : "#0077f9") : page.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.26)
                     activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
                     Accessible.name: "Tint folders based on tags"
@@ -465,11 +469,11 @@ PreferencesWindow {
                     Behavior on color { ColorAnimation { duration: Theme.fade.fast } }
 
                     Rectangle {
-                        x: Prefs.tintFolders ? 20.5 : 1.5
-                        y: 2.5
+                        x: Prefs.tintFolders ? 20 : 2
+                        y: 2
                         width: 32
-                        height: 17
-                        radius: 8.5
+                        height: 20
+                        radius: 10
                         color: "#ffffff"
                         Behavior on x { NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
                     }
