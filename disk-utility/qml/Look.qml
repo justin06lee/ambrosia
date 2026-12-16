@@ -107,15 +107,16 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#282726" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2a2524" : "#eeedec"
+    readonly property color toolbarFill: dark ? "#2d2c2b" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#302928" : "#f0efee"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color ground: dark ? "#211f1f" : "#ffffff"
-    readonly property color hairline: dark ? "#383635" : "#d8d7d6"
-    readonly property color rule: dark ? "#424140" : "#e5e5e5"
+    readonly property color ground: dark ? "#252222" : "#ffffff"
+    readonly property color hairline: dark ? "#4e4a4b" : "#d8d9db"
+    readonly property color toolbarHairline: dark ? "#383636" : "#e8e8e8"
+    readonly property color rule: dark ? "#454242" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#454444" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#6d6c6c" : "#18000000"
+    readonly property color capsule: dark ? "#4f4d4c" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6e6d6b" : "#ffffff"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
@@ -134,8 +135,8 @@ QtObject {
     readonly property color note: dark ? "#a5a4a4" : "#707070"
     readonly property color faint: dark ? "#717171" : "#7e7e7e"
     readonly property color boxRim: dark ? "#8e8d8b" : "#9c9c9c"
-    readonly property color tableFill: dark ? "#2a2828" : "#ffffff"
-    readonly property color tableRim: dark ? "#6a6968" : "#c8c8c8"
+    readonly property color tableFill: dark ? "#302d2d" : "#ffffff"
+    readonly property color tableRim: dark ? "#808080" : "#d1d1d1"
     // The bar: a part is drawn in its color at half strength inside a line
     // of the color itself; room not in use is the table's fill.
     readonly property var partColors: dark
