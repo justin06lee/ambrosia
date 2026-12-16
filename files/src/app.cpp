@@ -22,6 +22,7 @@
 #include <QMessageBox>
 #include <QDir>
 #include <QFileInfo>
+#include <QProcess>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -501,6 +502,12 @@ QVariantList App::shareWays(const QList<QUrl> &urls)
     return ways;
 }
 
+void App::markup(const QUrl &url)
+{
+    if (url.isLocalFile())
+        QProcess::startDetached(QStringLiteral("ambrosia-preview"), {QStringLiteral("--markup"), url.toLocalFile()});
+}
+
 void App::share(const QString &id)
 {
     auto *menu = qobject_cast<Purpose::Menu *>(m_share);
@@ -795,7 +802,22 @@ void App::shown(QQuickWindow *window, double loadMs, double firstMs)
         std::printf("first_ms=%.2f load_ms=%.2f\n", firstMs, loadMs);
         std::fflush(stdout);
     }
-    if (!m_options.grab.isEmpty()) {
+    if (m_options.look) {
+        // Quick Look on the selection, and its panel grabbed once drawn.
+        QMetaObject::invokeMethod(window, "toggleLook");
+        if (!m_options.grab.isEmpty()) {
+            QTimer::singleShot(1500, window, [this, window] {
+                for (QWindow *other : QGuiApplication::topLevelWindows()) {
+                    auto *look = qobject_cast<QQuickWindow *>(other);
+                    if (look && look != window && look->isVisible()) {
+                        look->grabWindow().save(m_options.grab);
+                        break;
+                    }
+                }
+                QGuiApplication::quit();
+            });
+        }
+    } else if (!m_options.grab.isEmpty()) {
         // Two frames later everything (fonts, images) has been drawn.
         QTimer::singleShot(300, window, [this, window] {
             window->grabWindow().save(m_options.grab);

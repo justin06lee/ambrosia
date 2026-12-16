@@ -151,7 +151,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption benchThumbsOption(QStringLiteral("bench-thumbs"),
                                                QStringLiteral("Time thumbnails on thumbfix.sh's fixtures in this folder, with no window, then quit."),
                                                QStringLiteral("folder"));
-    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, unarchive, benchSearchOption, benchThumbsOption});
+    const QCommandLineOption lookOpt(QStringLiteral("look"), QStringLiteral("Open Quick Look on the selected item; --grab then saves it (for grabs)."));
+    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, unarchive, benchSearchOption, benchThumbsOption, lookOpt});
     parser.addPositionalArgument(QStringLiteral("urls"), QStringLiteral("Folders to open."), QStringLiteral("[urls...]"));
     parser.process(app);
 
@@ -173,6 +174,7 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     options.panel = parser.value(panel);
     options.settings = parser.value(settingsOpt);
+    options.look = parser.isSet(lookOpt);
     // The sidebar, from the command line or ~/.config/ambrosia/files.conf.
     const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files.conf"),
                              QSettings::IniFormat);
