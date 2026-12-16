@@ -35,6 +35,7 @@
 namespace {
 
 const char commentKey[] = "user.xdg.comment";
+const char stationeryKey[] = "user.ambrosia.stationery";
 
 // Where a URL's item is on this computer: its own path, or for the home
 // Trash (trash:/0-name/...), the file KIO keeps it in.
@@ -151,6 +152,8 @@ void ItemInfo::read(bool recount)
     m_entryName.clear();
     m_entryIcon.clear();
     m_comment.clear();
+    m_locked = false;
+    m_stationery = false;
     m_tags.clear();
     m_access.clear();
     m_permissions.clear();
@@ -261,11 +264,15 @@ void ItemInfo::read(bool recount)
     const ssize_t got = getxattr(native.constData(), commentKey, value, sizeof value);
     if (got > 0)
         m_comment = QString::fromUtf8(value, got);
+    char statVal[8];
+    const ssize_t statGot = getxattr(native.constData(), stationeryKey, statVal, sizeof statVal);
+    m_stationery = statGot > 0 && statVal[0] == '1';
     m_tags = Tags::read(path);
 
     const passwd *owner = getpwuid(sx.stx_uid);
     const group *grp = getgrgid(sx.stx_gid);
     const uint mode = sx.stx_mode;
+    m_locked = (mode & S_IWUSR) == 0;
     QString ownerName = owner ? QString::fromLocal8Bit(owner->pw_name) : QString::number(sx.stx_uid);
     if (sx.stx_uid == getuid())
         ownerName += QStringLiteral(" (Me)");
@@ -428,6 +435,37 @@ void ItemInfo::setComment(const QString &comment)
         return;
     }
     m_comment = comment;
+    Q_EMIT changed();
+}
+
+void ItemInfo::setLocked(bool locked)
+{
+    if (locked == m_locked || !m_exists)
+        return;
+    const QByteArray native = QFile::encodeName(localPath(m_url));
+    struct stat st;
+    if (stat(native.constData(), &st) != 0)
+        return;
+    const mode_t next = locked ? (st.st_mode & ~mode_t(S_IWUSR)) : (st.st_mode | mode_t(S_IWUSR));
+    if (::chmod(native.constData(), next & 07777) != 0) {
+        qWarning("Files: couldn't change lock on %s: %s", native.constData(), strerror(errno));
+        return;
+    }
+    read(false);
+}
+
+void ItemInfo::setStationery(bool stationery)
+{
+    if (stationery == m_stationery || !m_exists)
+        return;
+    const QByteArray native = QFile::encodeName(localPath(m_url));
+    const int result = stationery ? setxattr(native.constData(), stationeryKey, "1", 1, 0)
+                                  : removexattr(native.constData(), stationeryKey);
+    if (result != 0 && !(!stationery && errno == ENODATA)) {
+        qWarning("Files: couldn't keep stationery flag on %s: %s", native.constData(), strerror(errno));
+        return;
+    }
+    m_stationery = stationery;
     Q_EMIT changed();
 }
 

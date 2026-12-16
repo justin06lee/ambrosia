@@ -397,6 +397,12 @@ void App::openInfo(const QUrl &url)
     auto *window = qobject_cast<QQuickWindow *>(object);
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     m_infos << window;
+    if (!m_options.info.isEmpty() && !m_options.grab.isEmpty()) {
+        QTimer::singleShot(1000, window, [this, window] {
+            window->grabWindow().save(m_options.grab);
+            QCoreApplication::quit();
+        });
+    }
 }
 
 void App::openProgress()

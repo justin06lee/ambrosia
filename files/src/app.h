@@ -49,6 +49,7 @@ public:
         QString sidebar;    // which sidebar windows have
         QString panel;      // the first window as an Open or Save panel: open, folder, save
         QString settings;   // open Files Settings on general, tags, sidebar or advanced (for grabs)
+        QString info;       // open Get Info on this path (for grabs)
         bool look = false;  // open Quick Look on the selected item and grab it instead (for grabs)
     };
 

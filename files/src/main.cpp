@@ -152,7 +152,8 @@ int main(int argc, char *argv[])
                                                QStringLiteral("Time thumbnails on thumbfix.sh's fixtures in this folder, with no window, then quit."),
                                                QStringLiteral("folder"));
     const QCommandLineOption lookOpt(QStringLiteral("look"), QStringLiteral("Open Quick Look on the selected item; --grab then saves it (for grabs)."));
-    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, unarchive, benchSearchOption, benchThumbsOption, lookOpt});
+    const QCommandLineOption infoOpt(QStringLiteral("info"), QStringLiteral("Open Get Info on this path; --grab then saves it (for grabs)."), QStringLiteral("path"));
+    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, unarchive, benchSearchOption, benchThumbsOption, lookOpt, infoOpt});
     parser.addPositionalArgument(QStringLiteral("urls"), QStringLiteral("Folders to open."), QStringLiteral("[urls...]"));
     parser.process(app);
 
@@ -174,6 +175,7 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     options.panel = parser.value(panel);
     options.settings = parser.value(settingsOpt);
+    options.info = parser.value(infoOpt);
     options.look = parser.isSet(lookOpt);
     // The sidebar, from the command line or ~/.config/ambrosia/files.conf.
     const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files.conf"),
@@ -181,7 +183,7 @@ int main(int argc, char *argv[])
     options.sidebar = parser.isSet(sidebar) ? parser.value(sidebar) : settings.value(QStringLiteral("sidebar"), QStringLiteral("flush")).toString();
     if (const QStringList wh = parser.value(size).split(QLatin1Char('x')); wh.size() == 2)
         options.size = QSize(wh[0].toInt(), wh[1].toInt());
-    const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty() || !options.settings.isEmpty();
+    const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty() || !options.settings.isEmpty() || !options.info.isEmpty();
     const bool expanding = parser.isSet(unarchive);
     const bool quiet = expanding || (parser.isSet(background) && urls.isEmpty());
 
@@ -236,6 +238,8 @@ int main(int argc, char *argv[])
     const int came = oneShot ? 0 : files.restore();
     if (!options.settings.isEmpty())
         files.openSettings(options.settings);
+    else if (!options.info.isEmpty())
+        files.openInfo(QUrl::fromUserInput(options.info, QDir::currentPath(), QUrl::AssumeLocalFile));
     else if (expanding)
         files.Expand(urls);
     else if (!quiet && (came == 0 || !urls.isEmpty() || parser.isSet(newWindow)))
