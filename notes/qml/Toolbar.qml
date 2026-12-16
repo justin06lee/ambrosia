@@ -62,7 +62,7 @@ Item {
         visible: toolbar.window.sidebarShown
         x: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
         glyph: "folderPlus"
-        glyphSize: 20
+        glyphSize: 21
         name: "New Folder"
         onClicked: toolbar.window.newFolder()
     }
@@ -70,7 +70,7 @@ Item {
         id: shut
         x: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
         glyph: "sidebar"
-        glyphSize: 19
+        glyphSize: 20.5
         name: toolbar.window.sidebarShown ? "Hide Folders" : "Show Folders"
         onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
     }
@@ -110,24 +110,17 @@ Item {
         onClicked: optionsMenu.open(underOptions)
     }
 
-    // Subtle macOS 26 vertical pipe between list actions and compose button.
-    Rectangle {
-        x: toolbar.noteX - 1
-        y: Look.controlY + 7
-        width: 1
-        height: Look.control - 14
-        color: Look.divider
-    }
-
     Round {
         id: compose
         x: toolbar.noteX + Look.composeX
         glyph: "compose"
-        glyphSize: 18
+        glyphSize: 19.5
         name: "New Note"
         onClicked: toolbar.window.newNote()
     }
 
+    // 6-button macOS 26 Notes Format & Tools capsule (229 pt wide: Aa, Checklist,
+    // Table, Attach, Markup, Writing Tools).
     Capsule {
         id: group
         x: Math.max(compose.x + Look.control + 12, Math.round(compose.x + Look.control + (more.x - (compose.x + Look.control) - width) / 2))
@@ -135,7 +128,7 @@ Item {
         visible: compose.x + Look.control + 12 + width < more.x - 10
         // Aa, as the Mac writes it.
         Item {
-            width: Look.groupCell
+            width: 41
             height: Look.control
             Accessible.role: Accessible.Button
             Accessible.name: "Format"
@@ -163,44 +156,93 @@ Item {
             }
         }
         ToolButton {
-            width: Look.groupCell
+            width: 38
             window: toolbar.window
             glyph: "checklist"
-            glyphSize: 19
+            glyphSize: 20
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Checklist"
             onClicked: toolbar.window.format("check")
         }
         ToolButton {
-            width: Look.groupCell
+            width: 38
             window: toolbar.window
             glyph: "table"
-            glyphSize: 19
+            glyphSize: 20
             usable: toolbar.window.editable && !toolbar.window.inTable
             Accessible.role: Accessible.Button
             Accessible.name: "Table"
             onClicked: toolbar.window.table("insert")
         }
+        ToolButton {
+            width: 37
+            window: toolbar.window
+            glyph: "attach"
+            glyphSize: 19.5
+            usable: toolbar.window.editable
+            Accessible.role: Accessible.Button
+            Accessible.name: "Attach"
+            onClicked: toolbar.window.formatShown = !toolbar.window.formatShown
+        }
+        ToolButton {
+            width: 37
+            window: toolbar.window
+            glyph: "markup"
+            glyphSize: 19.5
+            usable: toolbar.window.editable
+            Accessible.role: Accessible.Button
+            Accessible.name: "Markup"
+            onClicked: toolbar.window.formatShown = !toolbar.window.formatShown
+        }
+        ToolButton {
+            width: 38
+            window: toolbar.window
+            glyph: "writingTools"
+            glyphSize: 20.5
+            usable: toolbar.window.editable
+            Accessible.role: Accessible.Button
+            Accessible.name: "Writing Tools"
+            onClicked: toolbar.window.formatShown = !toolbar.window.formatShown
+        }
     }
 
-    Round {
+    // Shared Share + More (...) pill capsule (82 pt wide, matching macOS 26 Notes).
+    Capsule {
         id: more
         visible: !toolbar.window.searching || toolbar.width >= 820
-        x: (toolbar.searchExpanded ? finder.x : search.x) - Look.gap - Look.control
-        glyph: "more"
-        glyphSize: 18
-        name: "More"
-        usable: toolbar.window.open !== null
-        Item { id: underMore; y: Look.control + 4; width: 1; height: 1 }
-        onClicked: moreMenu.open(underMore)
+        x: (toolbar.searchExpanded ? finder.x : search.x) - Look.gap - width
+        y: Look.controlY
+        width: 82
+        ToolButton {
+            width: 40
+            window: toolbar.window
+            glyph: "share"
+            glyphSize: 19.5
+            usable: toolbar.window.open !== null
+            Accessible.role: Accessible.Button
+            Accessible.name: "Share"
+            Item { id: underShare; y: Look.control + 4; width: 1; height: 1 }
+            onClicked: shareMenu.open(underShare)
+        }
+        ToolButton {
+            width: 42
+            window: toolbar.window
+            glyph: "more"
+            glyphSize: 18
+            usable: toolbar.window.open !== null
+            Accessible.role: Accessible.Button
+            Accessible.name: "More"
+            Item { id: underMore; y: Look.control + 4; width: 1; height: 1 }
+            onClicked: moreMenu.open(underMore)
+        }
     }
     Round {
         id: search
         visible: !toolbar.searchExpanded
         x: toolbar.width - Look.edge - Look.control
         glyph: "search"
-        glyphSize: 18
+        glyphSize: 20
         name: "Search"
         onClicked: toolbar.focusSearch()
     }
@@ -293,6 +335,15 @@ Item {
         Tick { text: "Sort by Title"; checked: Prefs.sortBy === "title"; onTriggered: Prefs.sortBy = "title" }
         Platform.MenuSeparator {}
         Tick { text: "Group Notes by Date"; checked: Prefs.grouped; enabled: Prefs.sortBy !== "title"; onTriggered: Prefs.grouped = !Prefs.grouped }
+    }
+    Platform.Menu {
+        id: shareMenu
+        Platform.MenuItem { text: "Export as PDF…"; onTriggered: toolbar.window.exportPdf() }
+        Platform.MenuItem {
+            text: toolbar.window.open?.pinned ? "Unpin Note" : "Pin Note"
+            visible: !toolbar.window.inDeleted
+            onTriggered: toolbar.window.togglePin(toolbar.window.chosen)
+        }
     }
     Platform.Menu {
         id: moreMenu

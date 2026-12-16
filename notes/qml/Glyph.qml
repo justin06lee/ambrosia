@@ -53,5 +53,12 @@ Item {
             fillRule: ShapePath.WindingFill
             PathSvg { path: glyph.shape.dim ?? "" }
         }
+        ShapePath {
+            strokeColor: glyph.shape.cut ? (Theme.dark ? "#464443" : "#fcfcfc") : "transparent"
+            strokeWidth: 1.75
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            PathSvg { path: glyph.shape.cut ?? "" }
+        }
     }
 }
