@@ -586,8 +586,8 @@ PanelWindow {
 
     // A menu above an item, or beside it, opened on the Overlay of this screen.
     function openMenu(item, items) {
-        // The Overlay starts below the menu bar; menus are placed in its frame.
-        const menuHeight = items.reduce((h, entry) => h + (entry.separator ? 2 * Theme.space.s1_5 + 1 : Theme.size.row.compact), 2 * Theme.space.s1_5);
+        // Match MenuView.qml's exact measured macOS 26 heights (padding 5, row 24, separator 11).
+        const menuHeight = items.reduce((h, entry) => h + (entry.separator ? 11 : 24), 10);
         if (dock.vertical) {
             const point = item.mapToItem(dock.contentItem, 0, item.height / 2);
             const x = dock.side === "left" ? body.x + body.width + Theme.space.s2
@@ -596,7 +596,7 @@ PanelWindow {
             Popups.openMenu(dock.screen, "dock", items, x, point.y - menuHeight / 2);
             return;
         }
-        // Over the middle of the item, a little clear of the Dock's glass.
+        // Over the middle of the item, cleanly clear of the Dock's glass rim.
         const point = item.mapToItem(dock.contentItem, item.width / 2, 0);
         const top = dock.screen.height - dock.height + body.y;
         Popups.openMenu(dock.screen, "dock", items, point.x - 118, top - Theme.size.menubar.height - menuHeight - Theme.space.s2);

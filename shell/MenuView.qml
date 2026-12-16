@@ -317,7 +317,7 @@ Item {
         implicitWidth: separator || lifted ? 0 : textLeft + label.implicitWidth + 12
             + (shortcut.text ? Theme.space.s6 + shortcut.implicitWidth : 0)
             + (hasSubmenu ? Theme.space.s6 + 12 : 0)
-        onImplicitWidthChanged: rows.measure()
+        onImplicitWidthChanged: Qt.callLater(rows.measure)
 
         function activate() {
             if (separator || !enabled) return;
