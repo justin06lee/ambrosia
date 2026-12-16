@@ -179,10 +179,10 @@ QtObject {
     readonly property int infoRadius: 16
     readonly property int infoWidth: 265
 
-    // The progress window: a row for each copy or move under way.
-    readonly property int progressWidth: 420
-    readonly property int progressTitleBar: 28
-    readonly property int progressRow: 70
+    // The progress window: a row for each copy or move under way (macOS 26 true sRGB).
+    readonly property int progressWidth: 378
+    readonly property int progressTitleBar: 32
+    readonly property int progressRow: 74
     readonly property int progressMargin: 20
     readonly property int progressBar: 6
     readonly property int progressStop: 16
@@ -241,8 +241,12 @@ QtObject {
     readonly property color infoBarHairline: dark ? "#3a3838" : "#e8e8e8"
     readonly property color infoRule: dark ? "#474644" : "#e8e8e8"
     readonly property color infoPage: dark ? "#292624" : "#ffffff"
-    readonly property color progressTrack: dark ? "#4f4f47" : "#e7e7e7"
-    readonly property color progressStopFill: dark ? "#959591" : "#b2b2b2"
+    readonly property color progressTitleFill: dark ? "#302e2e" : "#ffffff"
+    readonly property color progressTitleRule: dark ? "#393838" : "#e8e8e8"
+    readonly property color progressGround: dark ? "#272624" : "#ffffff"
+    readonly property color progressTrack: dark ? "#3d3b3a" : "#e6e6e6"
+    readonly property color progressTrackRim: dark ? "#464443" : "#dcdcdc"
+    readonly property color progressStopFill: dark ? "#8e8d8b" : "#b2b2b2"
     readonly property color searchFill: dark ? "#141414" : "#ffffff"
     readonly property color suggestFill: dark ? "#656563" : "#e6e6e3"
     readonly property color suggestRule: dark ? "#7e7e7c" : "#d8d8d8"
