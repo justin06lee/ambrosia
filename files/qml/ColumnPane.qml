@@ -176,20 +176,34 @@ FocusScope {
                             PreviewColumn { owner: pane }
                         }
 
-                        // The divider on the column's right; dragging it sizes
-                        // the column (with Option, every column).
+                        // macOS 26 Column View vertical gutter track (11pt pill)
+                        // with bottom || two-bar resize grip (1.5x5pt bars, 2pt gap).
+                        // Dragging anywhere along the gutter resizes the column
+                        // (with Option, every column).
                         Rectangle {
-                            x: parent.width - 1
-                            y: Finder.columnTop
-                            width: 1
-                            height: parent.height - y
-                            color: Finder.separator
+                            id: colGutter
+                            visible: !slot.preview
+                            x: parent.width - 12
+                            y: Finder.columnTop + 6
+                            width: 11
+                            height: Math.max(24, parent.height - y - 20)
+                            radius: 5.5
+                            color: Finder.columnGutter
+                            Row {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 5
+                                spacing: 2
+                                Rectangle { width: 1.5; height: 5; radius: 0.75; color: Finder.columnGrip }
+                                Rectangle { width: 1.5; height: 5; radius: 0.75; color: Finder.columnGrip }
+                            }
                         }
                         Item {
-                            x: parent.width - 4
+                            visible: !slot.preview
+                            x: parent.width - 13
                             y: Finder.columnTop
-                            width: 8
-                            height: parent.height - y
+                            width: 14
+                            height: parent.height - y - 16
                             HoverHandler { cursorShape: Qt.SizeHorCursor }
                             DragHandler {
                                 property real from: 0
@@ -216,11 +230,14 @@ FocusScope {
 
             Controls.ScrollBar.horizontal: Controls.ScrollBar {
                 policy: Controls.ScrollBar.AsNeeded
+                bottomPadding: 4
+                leftPadding: 4
+                rightPadding: 4
                 contentItem: Rectangle {
-                    implicitHeight: Theme.size.scrollbar.thin
+                    implicitHeight: 9
                     radius: height / 2
-                    color: Theme.color.label.tertiary
-                    opacity: parent.active && parent.size < 1 ? 1 : 0
+                    color: Theme.dark ? "#9e9c9b" : "#808080"
+                    opacity: parent.size < 1 ? (parent.active ? 0.95 : 0.85) : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
                 }
                 background: null
@@ -389,12 +406,14 @@ FocusScope {
 
             Controls.ScrollBar.vertical: Controls.ScrollBar {
                 policy: Controls.ScrollBar.AsNeeded
-                topPadding: Finder.columnTop + 2
+                topPadding: Finder.columnTop + 8
+                bottomPadding: 34
+                rightPadding: 3
                 contentItem: Rectangle {
-                    implicitWidth: Theme.size.scrollbar.thin
+                    implicitWidth: 6.5
                     radius: width / 2
-                    color: Theme.color.label.tertiary
-                    opacity: parent.active && parent.size < 1 ? 1 : 0
+                    color: Theme.dark ? "#a5a3a2" : "#808080"
+                    opacity: parent.active && parent.size < 1 ? 0.92 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
                 }
                 background: null
@@ -423,7 +442,7 @@ FocusScope {
 
                 Rectangle {
                     x: Finder.columnInset
-                    width: parent.width - 2 * Finder.columnInset
+                    width: parent.width - 2 * Finder.columnInset - 10
                     height: parent.height
                     radius: Finder.rowRadius
                     visible: rowItem.chosen || drops.row === rowItem.index
@@ -443,7 +462,7 @@ FocusScope {
                 // Its tags, before the chevron.
                 TagDots {
                     id: dots
-                    x: parent.width - Finder.columnChevron - 18 - width
+                    x: parent.width - Finder.columnChevron - 24 - width
                     anchors.verticalCenter: parent.verticalCenter
                     colors: rowItem.tags
                     ring: rowItem.lit ? Theme.accent.bg : rowItem.chosen ? Finder.selectionInactive : Finder.content
@@ -452,9 +471,10 @@ FocusScope {
                     id: nameLabel
                     visible: !rowItem.renaming
                     x: Finder.columnText
-                    width: parent.width - x - Finder.columnChevron - 10 - (dots.width > 0 ? dots.width + 8 : 0)
+                    width: parent.width - x - Finder.columnChevron - 16 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     text: rowItem.name
+                    font.weight: rowItem.lit ? Font.DemiBold : Font.Normal
                     elide: Text.ElideMiddle
                     color: rowItem.ink
                 }

@@ -75,12 +75,12 @@ QtObject {
     readonly property int columnMin: 120
     readonly property int columnTop: 52      // the dividers' top, under the toolbar
     readonly property int columnRowsTop: 58
-    readonly property int columnRow: 24
+    readonly property int columnRow: 22
     readonly property real columnInset: 10.5 // a selection's, either side
     readonly property int columnIcon: 18
     readonly property int columnIconX: 16
     readonly property int columnText: 40
-    readonly property int columnChevron: 20  // the chevron's right, from the column's right
+    readonly property int columnChevron: 22  // the chevron's right, from the column's right (clear of 11pt gutter)
     readonly property int previewIcon: 128
 
     // The gallery view: the item selected, large, over the filmstrip
@@ -134,8 +134,8 @@ QtObject {
     readonly property real quickActionBase: 51.5
 
     readonly property int pathBar: 28
-    // The status bar under it (View ▸ Show Status Bar). By eye.
-    readonly property int statusBar: 24
+    // The status bar under it (View ▸ Show Status Bar): measured 28 pt exact on macOS 26.
+    readonly property int statusBar: 28
     // Another app's Open or Save panel: measured from live macOS 26 NSOpenPanel & expanded NSSavePanel.
     readonly property int panelBar: 58
     readonly property int panelName: 102
@@ -253,10 +253,16 @@ QtObject {
     readonly property color menu: dark ? "#2c2927" : "#f7f7f7"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
-    // The Mac's, measured in a window behind others in Dark (19 and 13
-    // lighter than the window's ground); light is ours.
-    readonly property color tabTrough: dark ? "#43433e" : "#eeeeee"
-    readonly property color tabFront: dark ? "#3d3d37" : "#f8f8f8"
-    readonly property color tabRim: dark ? "#555550" : "#e4e4e4"
+    // Tab bar, column gutter/grip, and status bar rule: measured live at 2x
+    // Retina on macOS 26 Finder (Dark + Light, Round 113).
+    readonly property color columnGutter: dark ? "#2d2b2a" : "#f3f3f3"
+    readonly property color columnGrip: dark ? "#61605f" : "#b6b6b6"
+    readonly property color statusBarRule: dark ? "#0f0e0e" : "#d4d4d4"
+    readonly property color tabTrough: dark ? "#3c3a38" : "#e8e8e8"
+    readonly property color tabFront: dark ? "#413e3e" : "#fdfdfd"
+    readonly property color tabFrontRim: dark ? "#72706e" : "#ffffff"
+    readonly property color tabRim: dark ? "#4c4a48" : "#dcdcdc"
     readonly property color tabRule: dark ? "#5d5c58" : "#d5d5d5"
+    readonly property color tabPlusFill: dark ? "#42403e" : "#f8f8f8"
+    readonly property color tabPlusRim: dark ? "#5a5856" : "#dcdcdc"
 }

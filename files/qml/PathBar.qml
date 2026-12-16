@@ -44,9 +44,9 @@ Item {
     }
 
     Row {
-        x: 13
+        x: 14
         height: parent.height
-        spacing: 3
+        spacing: 5
         Repeater {
             model: bar.crumbs
             Row {
@@ -54,12 +54,12 @@ Item {
                 required property var modelData
                 required property int index
                 height: bar.height
-                spacing: 3
+                spacing: 4
                 Glyph {
                     visible: crumb.index > 0
                     anchors.verticalCenter: parent.verticalCenter
                     name: "pathSeparator"
-                    size: 12
+                    size: 10
                     color: Theme.color.label.secondary
                 }
                 Glyph {
@@ -72,7 +72,7 @@ Item {
                 FileIcon {
                     visible: crumb.modelData.root !== true
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 14
+                    size: 15
                     kind: crumb.modelData.item === true ? "document" : "folder"
                 }
                 Label {

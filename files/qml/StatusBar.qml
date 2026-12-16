@@ -30,7 +30,7 @@ Item {
     Rectangle {
         width: parent.width
         height: 1
-        color: Finder.separator
+        color: Finder.statusBarRule
     }
 
     Label {
