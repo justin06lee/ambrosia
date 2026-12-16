@@ -309,7 +309,7 @@ Item {
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 34 : 12)
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 30 : 12)
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.
@@ -379,7 +379,7 @@ Item {
             visible: row.hasIcon
             name: row.modelData.icon ?? ""
             size: 14
-            x: 11.5
+            x: 10
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
         }

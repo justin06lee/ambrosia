@@ -87,7 +87,7 @@ export const size = {
   controlCenter: { unit: 64, gap: 12, padding: 14, columns: 4, toggle: 36, track: 4 },
   /** What the volume and brightness keys show: a 306x66 clear Liquid Glass
    *  capsule with 16 segmented ticks, matched to live macOS 27.2.1. */
-  hud: { width: 302, height: 62, padding: 20, glyph: 24, gap: 14 },
+  hud: { width: 300, height: 62, padding: 20, glyph: 24, gap: 14 },
   /** A screenshot just taken, floating in the screen's bottom right corner:
    *  the box the picture is fitted in, how far from the screen's edges, its
    *  white edge and its corners. By eye, not measured yet. */
@@ -303,7 +303,7 @@ export const status = { destructive: "red", error: "red", warning: "orange", suc
 export const accent = {
   default: "blue",
   options: {
-    blue: { light: "oklch(0.577 0.218 261.4)", dark: "oklch(0.577 0.218 261.4)" },
+    blue: { light: "oklch(0.6015 0.2180 257.45)", dark: "oklch(0.6015 0.2180 257.45)" },
     purple: { light: "oklch(0.56 0.2 300)", dark: "oklch(0.64 0.19 300)" },
     pink: { light: "oklch(0.62 0.21 355)", dark: "oklch(0.68 0.2 355)" },
     red: { light: "oklch(0.6 0.21 25)", dark: "oklch(0.66 0.2 25)" },
