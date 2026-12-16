@@ -32,12 +32,12 @@ Item {
         NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic }
     }
 
-    readonly property int pad: 24
+    readonly property int pad: 27
     readonly property int nameRow: 24
     readonly property int closedHeight: Theme.size.mission.bar
     readonly property int openHeight: 146
     readonly property int shotHeight: 92
-    readonly property int shotWidth: Math.round(shotHeight * aspect)
+    readonly property int shotWidth: Math.round(91.125 * aspect)
 
     // The row a point of the bar is on, or -1: where a dragged window lands.
     function indexAt(x, y) {
@@ -135,14 +135,14 @@ Item {
                         layer.enabled: true
                     }
 
-                    // The active desktop: crisp 3pt Apple blue ring (#418EF5) measured on macOS 26.
+                    // The active desktop: crisp 3pt Apple blue ring (#3b99fc) measured in true sRGB on macOS 26.
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: -3
                         radius: 4
                         color: "transparent"
                         border.width: 3
-                        border.color: space.current ? "#418EF5" : Qt.rgba(1, 1, 1, over.hovered ? 0.55 : 0)
+                        border.color: space.current ? "#3b99fc" : Qt.rgba(1, 1, 1, over.hovered ? 0.55 : 0)
                     }
 
                     // Removes the desktop; its windows go to the one beside it.
@@ -179,7 +179,7 @@ Item {
                     id: name
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: (bar.closedHeight - height) / 2 * (1 - bar.reveal)
-                        + (bar.pad + bar.shotHeight + 4) * bar.reveal
+                        + (bar.pad + bar.shotHeight) * bar.reveal
                     height: bar.nameRow
                     text: space.modelData.name
                     style: Theme.text.callout
