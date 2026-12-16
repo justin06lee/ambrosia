@@ -151,6 +151,7 @@ Sheet {
         PushButton {
             id: cancelButton
             text: qsTr("Cancel")
+            onWindow: true
             onClicked: sheet.close()
         },
         PushButton {

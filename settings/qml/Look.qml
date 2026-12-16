@@ -138,7 +138,9 @@ QtObject {
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
     readonly property color face: dark ? "#41403f" : "#e7e7e7"
-    readonly property color windowFace: dark ? "#393837" : "#efefef"
+    readonly property color windowFace: dark ? "#3b3837" : "#efefef"
+    readonly property color faceDisabled: dark ? "#322e2d" : "#f6f6f6"
+    readonly property color inkDisabled: dark ? "#6b6968" : "#bebebe"
     readonly property color facePressed: dark ? "#4a4948" : "#d8d8d8"
     // A push button's corners, not a capsule's.
     readonly property int pushRadius: 6
