@@ -37,9 +37,9 @@ Row {
             height: width
             radius: width / 2
             readonly property bool lit: !modelData.off && (lights.active || hover.hovered)
-            color: lit ? modelData.color : (Look.dark ? "#555551" : "#d9d9d9")
-            border.width: lit ? 0.5 : 0
-            border.color: lit ? modelData.rim : "transparent"
+            color: lit ? modelData.color : (Look.dark ? "#52504e" : "#d9d9d9")
+            border.width: lit ? 0.75 : 0.5
+            border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Look.dark ? 0.28 : 0.14)
 
             // macOS 26 Liquid Glass lower caustic dome glow + specular meniscus on lit orbs.
             Rectangle {
