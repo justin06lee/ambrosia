@@ -79,7 +79,7 @@ Item {
                             id: row
                             required property var modelData
                             readonly property bool chosen: sidebar.window.section === modelData.key
-                            readonly property bool accentIcon: modelData.badge === undefined && modelData.key !== "fixed"
+                            readonly property bool accentIcon: modelData.badge === undefined && modelData.glyph !== "gear"
                             readonly property bool renaming: modelData.collection !== undefined && sidebar.window.renaming === modelData.collection
                             readonly property color ink: sidebar.window.looksActive ? Look.sidebarText : Look.sidebarTextInactive
                             width: column.width

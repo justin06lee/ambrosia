@@ -37,7 +37,7 @@ var glyphs = {
     // A typeface's page as a specimen: lines of text.
     viewSpecimen: { stroke: "M4 6h16M4 10h16M4 14h16M4 18h10" },
     // About the typeface: a plain i.
-    info: { stroke: "M9.8 10.2h2.4v7.6M9.2 17.8h5.6", fill: circle(11.9, 6.3, 1.25), width: 1.6 },
+    info: { stroke: "M10.4 10.2h2.2l-1.1 8.0M9.0 18.2h5.2", fill: circle(12.6, 5.8, 1.3), width: 1.65 },
     infoRing: { stroke: circle(12, 12, 9.6) + "M10.6 10.6h1.6v5.9M10 16.5h4.2", fill: circle(11.9, 7.6, 1.1), width: 1.3 },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },

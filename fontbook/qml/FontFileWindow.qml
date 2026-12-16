@@ -31,6 +31,7 @@ Window {
         keys.forceActiveFocus();
     }
     function toggleZoom() {
+        visibility = visibility === Window.Maximized ? Window.Windowed : Window.Maximized;
     }
     function install() {
         const done = Library.install([win.file]);
@@ -99,7 +100,7 @@ Window {
                 x: 9
                 y: 9
                 window: win
-                zoomable: false
+                zoomable: true
             }
             Label {
                 x: 86
@@ -108,10 +109,10 @@ Window {
                 elide: Text.ElideRight
                 text: win.told.family
                 font.weight: 700
-                color: win.looksActive ? Look.title : Look.titleInactive
+                color: win.looksActive ? (Look.dark ? "#9e9d9d" : "#454545") : Look.titleInactive
             }
         }
-        Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.previewTitleRule }
+        Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.dark ? "#20000000" : "transparent" }
 
         PrefPopup {
             x: 16
@@ -155,7 +156,8 @@ Window {
                 text: win.told.styles.length > 0 ? Book.specimen(win.told) : ""
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
-                font.pixelSize: 34
+                font.pixelSize: 31
+                lineHeight: 1.08
                 color: win.ink
             }
             GridView {
