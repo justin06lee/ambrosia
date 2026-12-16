@@ -161,7 +161,7 @@ QtObject {
     readonly property int scopeX: 7           // from the content's left
     readonly property int scopePill: 20
     readonly property int popupButton: 21
-    readonly property int menuRow: 22
+    readonly property int menuRow: 24
     // The shortcut menu: its least width, and the row of tag colors (dots,
     // the gap between them, the row with the line under it that says what a
     // click does).
@@ -251,9 +251,9 @@ QtObject {
     readonly property color clearFill: dark ? "#a5a5a5" : "#afafaf"
     readonly property color scopePillFill: dark ? "#656565" : "#dfdfdf"
     readonly property color popupFill: dark ? "#434341" : "#e9e9e9"
-    readonly property color menu: dark ? "#2b2b28" : "#f4f4f4"
-    readonly property color menuRim: dark ? "#585856" : "#d8d8d8"
-    readonly property color menuRule: dark ? "#484845" : "#dfdfdf"
+    readonly property color menu: dark ? "#2c2927" : "#f7f7f7"
+    readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
+    readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // The Mac's, measured in a window behind others in Dark (19 and 13
     // lighter than the window's ground); light is ours.
     readonly property color tabTrough: dark ? "#43433e" : "#eeeeee"

@@ -103,9 +103,9 @@ Item {
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
         onClosed: bar.window.takeKeys()
         background: Rectangle {
-            radius: 10
+            radius: 12
             color: Look.menu
-            border.width: 0.5
+            border.width: 1
             border.color: Look.menuRim
             layer.enabled: true
             layer.effect: MultiEffect {

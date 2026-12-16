@@ -219,9 +219,9 @@ Item {
         y: field.height
         width: field.width - 2
         height: Finder.suggestHeight
-        radius: 10
+        radius: 12
         color: Finder.suggestFill
-        border.width: 0.5
+        border.width: 1
         border.color: Finder.menuRim
 
         Repeater {
@@ -249,7 +249,7 @@ Item {
                     y: 18
                     width: parent.width - 14
                     height: 22
-                    radius: 5
+                    radius: 7
                     color: Theme.accent.bg
                 }
                 Label {

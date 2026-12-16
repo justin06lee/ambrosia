@@ -209,9 +209,9 @@ Controls.Popup {
     implicitWidth: Math.max(Finder.contextMenuWidth, rows.implicitWidth + 2 * padding)
 
     background: Rectangle {
-        radius: 8
+        radius: 12
         color: Finder.menu
-        border.width: 0.5
+        border.width: 1
         border.color: Finder.menuRim
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -282,7 +282,7 @@ Controls.Popup {
                 Rectangle {
                     visible: row.lit
                     anchors.fill: parent
-                    radius: 5
+                    radius: 7
                     color: Theme.accent.bg
                 }
                 Glyph {
