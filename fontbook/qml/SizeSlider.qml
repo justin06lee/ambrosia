@@ -26,12 +26,12 @@ Item {
     }
 
     Label {
-        x: 10.5
+        x: 11
         anchors.verticalCenter: parent.verticalCenter
         text: "A"
-        font.pixelSize: 9
-        font.weight: 600
-        color: slider.ink
+        font.pixelSize: 8
+        font.weight: 500
+        color: Qt.alpha(slider.ink, 0.78)
         MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: slider.set(slider.value - 0.1) }
     }
     Rectangle {
@@ -70,12 +70,12 @@ Item {
         onPositionChanged: (mouse) => { if (pressed) at(mouse.x); }
     }
     Label {
-        x: 101
+        x: 101.5
         anchors.verticalCenter: parent.verticalCenter
         text: "A"
-        font.pixelSize: 13
-        font.weight: 600
-        color: slider.ink
+        font.pixelSize: 11
+        font.weight: 500
+        color: Qt.alpha(slider.ink, 0.78)
         MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: slider.set(slider.value + 0.1) }
     }
 }
