@@ -31,10 +31,11 @@ Page {
         : Power.state === "pending" ? qsTr("Not charging, %1%").arg(Power.percentage)
         : qsTr("%1%").arg(Power.percentage)
 
-    // Energy
+    // Energy (desktop Macs / machines without a battery)
     Box {
         visible: !Power.hasBattery && Power.lowPowerAvailable
         FormRow {
+            height: 36.5
             label: qsTr("Low Power Mode")
             Switch {
                 checked: Power.lowPower
@@ -43,13 +44,57 @@ Page {
         }
     }
     Box {
-        visible: !Power.hasBattery && Power.canSleep
+        visible: !Power.hasBattery
         FormRow {
+            height: 36.5
             label: qsTr("Prevent automatic sleeping when the display is off")
             Switch {
                 checked: Power.preventSleep
                 onToggled: Power.preventSleep = !checked
             }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Put hard disks to sleep when possible")
+            Switch {
+                checked: Preferences.all.energyDiskSleep ?? false
+                onToggled: Preferences.set("energyDiskSleep", !(Preferences.all.energyDiskSleep ?? false))
+            }
+        }
+        FormRow {
+            height: 66
+            firstLine: Look.switchHeight
+            label: qsTr("Wake for network access")
+            description: qsTr("While sleeping, your computer can receive incoming network traffic, such as messages and iCloud updates, to keep your applications up to date.")
+            Switch {
+                checked: Preferences.all.energyWakeNetwork ?? true
+                onToggled: Preferences.set("energyWakeNetwork", !(Preferences.all.energyWakeNetwork ?? true))
+            }
+        }
+        FormRow {
+            height: 52
+            firstLine: Look.popupHeight
+            label: qsTr("Start up when power is connected")
+            description: qsTr("Automatically start after a power failure.")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Never"), value: "never" },
+                    { text: qsTr("After power failure"), value: "failure" },
+                    { text: qsTr("Always"), value: "always" },
+                ]
+                current: Preferences.all.energyAutoStart ?? "failure"
+                onChosen: (value) => Preferences.set("energyAutoStart", value)
+            }
+        }
+    }
+    Item {
+        visible: !Power.hasBattery
+        width: Look.boxWidth
+        height: 36
+        HelpButton {
+            anchors.right: parent.right
+            y: 10
+            onClicked: {}
         }
     }
 
