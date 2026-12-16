@@ -267,23 +267,256 @@ Page {
     // Audio
     Box {
         visible: page.kind === "audio"
-        FormRow {
-            label: qsTr("Flash the screen when an alert sound occurs")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Flash the screen when an alert sound occurs")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Access.flashScreen
                 onToggled: Access.flashScreen = !checked
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Play stereo audio as mono")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.monoAudio ?? false
+                onToggled: Preferences.set("monoAudio", !checked)
+            }
+        }
+    }
+    SectionHeading {
+        visible: page.kind === "audio"
+        text: qsTr("Background Sounds")
+    }
+    Box {
+        visible: page.kind === "audio"
+        Item {
+            width: parent.width
+            height: 94
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: bgSoundSwitch.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Background sounds") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    textFormat: Text.RichText
+                    text: qsTr("Plays background sounds to mask unwanted environmental noise. These sounds can minimize distractions, increase sense of focus, and help you cope with symptoms related to tinnitus.")
+                        + "<br><font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
+                }
+            }
+            Switch {
+                id: bgSoundSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 11
+                checked: Preferences.all.bgSoundsEnabled ?? false
+                onToggled: Preferences.set("bgSoundsEnabled", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 40
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Background sound")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.color.label.secondary
+                    text: Preferences.all.bgSoundKind ?? qsTr("Rain")
+                }
+                PushButton {
+                    text: qsTr("Choose…")
+                    onClicked: bgSoundSheet.open = true
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 38.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Background sounds volume")
+            }
+            Slider {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                trackWidth: 201
+                endPad: 4
+                minGlyph: "volumeLow"
+                maxGlyph: "volumeHigh"
+                value: Preferences.all.bgSoundVolume ?? 0.60
+                onMoved: (v) => Preferences.set("bgSoundVolume", v)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 52
+            Column {
+                x: Look.boxPadding
+                y: 10
+                spacing: 2
+                Label { text: qsTr("Equalizer") }
+                Label {
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: qsTr("Personalize your listening experience to minimize distractions.")
+                }
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 7
+                spacing: 8
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.color.label.secondary
+                    text: Preferences.all.bgSoundEq ?? qsTr("Off")
+                }
+                PushButton {
+                    text: qsTr("Choose…")
+                    onClicked: bgSoundSheet.open = true
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 40
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Timer")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.color.label.secondary
+                    text: Preferences.all.bgSoundTimer ?? qsTr("Off")
+                }
+                PushButton {
+                    text: qsTr("Choose…")
+                    onClicked: bgSoundSheet.open = true
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: bgIdleSwitch.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Turn off background sounds when your computer is not in use") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Turn off background sounds automatically with lock screen and screen saver modes.")
+                }
+            }
+            Switch {
+                id: bgIdleSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 11
+                checked: Preferences.all.bgSoundOffWhenIdle ?? false
+                onToggled: Preferences.set("bgSoundOffWhenIdle", !checked)
             }
         }
     }
     Box {
         visible: page.kind === "audio"
-        FormRow {
-            label: qsTr("System volume can be adjusted in Sound settings.")
-            muted: true
+        Item {
+            width: parent.width
+            height: 44
+            Label {
+                x: Look.boxPadding
+                y: 10
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                text: qsTr("System volume can be adjusted in Sound settings.")
+            }
             PushButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Sound Settings…")
                 onClicked: page.settings.choose("sound")
             }
+        }
+    }
+    SectionHeading {
+        visible: page.kind === "audio"
+        text: qsTr("Headphone Accommodations")
+    }
+    Box {
+        visible: page.kind === "audio"
+        Item {
+            width: parent.width
+            height: 54
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: hpAccommSwitch.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Headphone Accommodations") }
+                Label {
+                    width: parent.width
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: qsTr("Customize audio for supported headphones.")
+                }
+            }
+            Switch {
+                id: hpAccommSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 11
+                checked: Preferences.all.headphoneAccommodations ?? false
+                onToggled: Preferences.set("headphoneAccommodations", !checked)
+            }
+        }
+    }
+    Item {
+        visible: page.kind === "audio"
+        width: Look.boxWidth
+        height: Look.help + 10
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
@@ -399,6 +632,43 @@ Page {
                 minimumWidth: 70
                 text: qsTr("Done")
                 onClicked: zoomAdvSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: bgSoundSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Background Sound")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Sound")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Rain"), value: "Rain" },
+                        { text: qsTr("Ocean"), value: "Ocean" },
+                        { text: qsTr("Stream"), value: "Stream" },
+                        { text: qsTr("Balanced Noise"), value: "Balanced Noise" },
+                        { text: qsTr("Dark Noise"), value: "Dark Noise" },
+                    ]
+                    current: Preferences.all.bgSoundKind ?? "Rain"
+                    onChosen: (v) => Preferences.set("bgSoundKind", v)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: bgSoundSheet.accepted()
             }
         ]
     }
