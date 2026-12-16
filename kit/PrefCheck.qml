@@ -25,6 +25,7 @@ Item {
 
     property bool dark: Theme.dark
     property color offFill: dark ? "#41403c" : "#e9e9e9"
+    property color accent: dark ? "#127eff" : "#0078fa"
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     property bool front: Window.active
 
@@ -42,7 +43,7 @@ Item {
         width: control.box
         height: control.box
         radius: control.box * 0.28
-        color: control.checked && control.front ? (control.dark ? "#127eff" : "#0078fa")
+        color: control.checked && control.front ? control.accent
              : control.checked ? (control.dark ? "#545250" : "#d8d8d8")
              : control.offFill
 
