@@ -71,6 +71,6 @@ Item {
         radius: 8
         color: "transparent"
         border.width: 2.5
-        border.color: Theme.accent.bg
+        border.color: Look.accentBlue
     }
 }

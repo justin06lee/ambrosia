@@ -18,7 +18,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 86
+            height: 87.5
             Label {
                 x: Look.boxPadding
                 y: 12
@@ -33,12 +33,12 @@ Page {
             Rectangle {
                 id: bar
                 x: Look.boxPadding
-                y: 36
+                y: 40
                 width: parent.width - 2 * x
-                height: 20
+                height: 21
                 radius: 4
                 clip: true
-                color: Look.dark ? "#434241" : "#dcdcdc"
+                color: Look.dark ? "#504f4d" : "#dbdbdb"
                 // Immediate used-space bar fill even while categories are still calculating
                 Rectangle {
                     visible: Storage.total > 0 && Storage.used > 0
@@ -82,7 +82,7 @@ Page {
             }
             Row {
                 x: Look.boxPadding
-                y: 63
+                y: 66
                 spacing: 14
                 Repeater {
                     model: Storage.categories

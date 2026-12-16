@@ -21,7 +21,7 @@ Page {
                 text: qsTr("Appearance")
             }
             Row {
-                x: 212
+                x: 220
                 y: 10
                 spacing: 8
                 Repeater {

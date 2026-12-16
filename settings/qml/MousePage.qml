@@ -67,9 +67,11 @@ Page {
     }
     Item {
         width: parent.width
-        height: Look.popupHeight
+        height: Look.popupHeight + 10
         PushButton {
             anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            onWindow: true
             text: qsTr("Advanced…")
             onClicked: advanced.open = true
         }

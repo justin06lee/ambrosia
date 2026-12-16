@@ -84,7 +84,7 @@ Sheet {
                 width: parent.width
                 height: network ? 47.5 : Look.row
                 radius: Look.rowRadius
-                color: chosen ? Theme.accent.bg : "transparent"
+                color: chosen ? Look.accentBlue : "transparent"
                 PaneIcon {
                     visible: entry.network
                     x: 6

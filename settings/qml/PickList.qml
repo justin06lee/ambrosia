@@ -23,6 +23,7 @@ Rectangle {
     width: parent ? parent.width : Look.boxWidth
     height: column.height
     radius: Look.boxRadius
+    clip: true
     color: Look.box
 
     Column {
@@ -45,10 +46,13 @@ Rectangle {
                 color: Look.hairline
             }
         }
-        Item {
+        Rectangle {
             visible: list.title !== ""
             width: parent.width
-            height: 28
+            height: 27
+            topLeftRadius: list.heading === "" ? Look.boxRadius : 0
+            topRightRadius: list.heading === "" ? Look.boxRadius : 0
+            color: Look.tableFill
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -63,26 +67,34 @@ Rectangle {
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
             }
+            Rectangle {
+                y: parent.height - 1
+                width: parent.width
+                height: 1
+                color: Look.dark ? "#464443" : "#e8e8e8"
+            }
         }
         Repeater {
-            model: list.items
+            model: Math.max(3, list.items.length)
             Rectangle {
                 id: row
-                required property var modelData
                 required property int index
-                readonly property bool isChosen: list.chosen === modelData.value
+                readonly property var entry: index < list.items.length ? list.items[index] : null
+                readonly property bool isChosen: entry !== null && list.chosen === entry.value
                 width: column.width
                 height: 24
-                color: isChosen ? Theme.accent.bg : index % 2 ? "transparent" : Look.hairline
+                color: isChosen ? Look.accentBlue : (index % 2 === 1 ? Look.tableFill : Look.box)
                 Label {
+                    visible: row.entry !== null
                     x: Look.boxPadding
                     width: list.detail !== "" ? 226 : parent.width - 2 * x
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
-                    text: row.modelData.text
+                    text: row.entry ? row.entry.text : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
                 }
                 Label {
+                    visible: row.entry !== null
                     x: 242
                     anchors.verticalCenter: parent.verticalCenter
                     text: list.detail
@@ -90,61 +102,64 @@ Rectangle {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: list.chosen = row.modelData.value
+                    enabled: row.entry !== null
+                    onClicked: list.chosen = row.entry.value
                 }
             }
-        }
-        Item {
-            visible: list.items.length === 0
-            width: parent.width
-            height: 24
         }
         Rectangle {
             width: parent.width
             height: 1
-            color: Look.hairline
+            color: Look.dark ? "#474644" : "#e8e8e8"
         }
-        Row {
-            x: 4
+        Rectangle {
+            width: parent.width
             height: Look.editListBar - 1
-            Item {
-                width: 25
+            bottomLeftRadius: Look.boxRadius
+            bottomRightRadius: Look.boxRadius
+            color: Look.dark ? "#3b3a39" : "#f2f2f2"
+            Row {
+                x: 4
                 height: parent.height
-                Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Add")
-                Label {
-                    anchors.centerIn: parent
-                    text: "+"
+                Item {
+                    width: 25
+                    height: parent.height
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Add")
+                    Label {
+                        anchors.centerIn: parent
+                        text: "+"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: list.addRequested()
+                    }
                 }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: list.addRequested()
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: 12
+                    color: Look.hairline
                 }
-            }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1
-                height: 12
-                color: Look.hairline
-            }
-            Item {
-                readonly property bool usable: list.chosen !== "" && list.canRemove
-                width: 25
-                height: parent.height
-                Accessible.role: Accessible.Button
-                Accessible.name: qsTr("Remove")
-                Label {
-                    anchors.centerIn: parent
-                    text: "−"
-                    color: parent.usable ? Theme.color.label.primary : Theme.color.label.tertiary
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: parent.usable
-                    onClicked: {
-                        const value = list.chosen;
-                        list.chosen = "";
-                        list.removeRequested(value);
+                Item {
+                    readonly property bool usable: list.chosen !== "" && list.canRemove
+                    width: 25
+                    height: parent.height
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Remove")
+                    Label {
+                        anchors.centerIn: parent
+                        text: "−"
+                        color: parent.usable ? Theme.color.label.primary : Theme.color.label.tertiary
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: parent.usable
+                        onClicked: {
+                            const value = list.chosen;
+                            list.chosen = "";
+                            list.removeRequested(value);
+                        }
                     }
                 }
             }

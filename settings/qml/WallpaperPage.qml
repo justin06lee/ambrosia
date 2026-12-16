@@ -94,6 +94,7 @@ Item {
 
     Page {
         settings: root.settings
+        topPad: 0
         y: 142
         width: parent.width
         height: parent.height - y

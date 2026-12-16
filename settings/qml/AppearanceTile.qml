@@ -27,7 +27,7 @@ Item {
         radius: 9
         color: "transparent"
         border.width: 2.5
-        border.color: Theme.accent.bg
+        border.color: Look.accentBlue
     }
     Image {
         x: 3.5

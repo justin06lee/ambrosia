@@ -22,7 +22,7 @@ Item {
         width: 16
         height: 16
         radius: 8
-        color: row.checked ? Theme.accent.bg : Look.face
+        color: row.checked ? Look.accentBlue : Look.face
         Rectangle {
             visible: row.checked
             anchors.centerIn: parent

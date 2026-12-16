@@ -50,7 +50,7 @@ Item {
                     required property int index
                     width: column.width
                     height: Look.editListRow
-                    color: list.chosen === index && list.items.length > 0 ? Theme.accent.bg : "transparent"
+                    color: list.chosen === index && list.items.length > 0 ? Look.accentBlue : "transparent"
                     Label {
                         x: Look.boxPadding
                         anchors.verticalCenter: parent.verticalCenter
