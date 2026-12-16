@@ -150,13 +150,13 @@ Window {
     Text { id: probe; visible: false }
 
     title: "Fonts"
-    flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
+    flags: Qt.Tool | Qt.FramelessWindowHint
     width: 470
     height: 270
     minimumWidth: 470
     minimumHeight: 200
     maximumWidth: 470
-    color: right
+    color: "transparent"
 
     // ⌘W closes the panel. Not by a Shortcut: the key is the menu's Close
     // too, and with the panel belonging to a document's window Qt takes
@@ -178,10 +178,6 @@ Window {
         id: keys
         anchors.fill: parent
         focus: true
-        Rectangle {
-            anchors.fill: parent
-            color: panel.right
-        }
         Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
         Keys.onPressed: (event) => {
             if (panel.claims(event)) {
@@ -190,27 +186,116 @@ Window {
             }
         }
 
-        // The families: macOS 26 flush full-height sidebar (#f2f2f2 / #252525) with 1pt right divider.
         Rectangle {
-            id: sidebarCard
-            x: 0
-            y: 0
-            width: 235
-            height: parent.height
-            color: panel.left
+            id: shell
+            anchors.fill: parent
+            radius: 14
+            color: panel.right
             clip: true
 
-            Words {
-                x: 14
-                y: 16 - height / 2
-                text: "All Fonts"
-                font.pixelSize: 12
-                font.weight: 600
-                color: panel.faint
-            }
-            ListView {
-                id: names
-                y: 30
+            // The families: macOS 26 flush full-height sidebar (#f2f2f2 / #252525) with 1pt right divider.
+            Rectangle {
+                id: sidebarCard
+                x: 0
+                y: 0
+                width: 235
+                height: parent.height
+                topLeftRadius: 14
+                bottomLeftRadius: 14
+                color: panel.left
+                clip: true
+
+                Item {
+                    width: parent.width
+                    height: 38
+                    DragHandler {
+                        target: null
+                        onActiveChanged: if (active) panel.startSystemMove()
+                    }
+                    Row {
+                        x: 12
+                        y: 13.5
+                        spacing: 7
+                        HoverHandler { id: fontLightsHover }
+                        Repeater {
+                            model: 3
+                            Rectangle {
+                                id: fLight
+                                required property int index
+                                readonly property bool lit: index === 0 && (panel.active || fontLightsHover.hovered)
+                                width: 11.5
+                                height: 11.5
+                                radius: 5.75
+                                color: lit ? Theme.windowControls.close : (panel.dark ? "#52504e" : "#d9d9d9")
+                                border.width: lit ? 0.6 : 0.5
+                                border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
+                                Rectangle {
+                                    visible: fLight.lit
+                                    anchors.fill: parent
+                                    anchors.margins: 0.5
+                                    radius: width / 2
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: panel.dark ? "#28ffffff" : "#32ffffff" }
+                                        GradientStop { position: 0.3; color: "transparent" }
+                                        GradientStop { position: 0.7; color: "transparent" }
+                                        GradientStop { position: 1.0; color: panel.dark ? "#24ffffff" : "#28ffffff" }
+                                    }
+                                }
+                                Shape {
+                                    anchors.fill: parent
+                                    visible: fontLightsHover.hovered && fLight.index === 0
+                                    scale: fLight.width / Theme.size.windowControls.diameter
+                                    transformOrigin: Item.TopLeft
+                                    preferredRendererType: Shape.CurveRenderer
+                                    ShapePath {
+                                        strokeWidth: -1
+                                        fillColor: Theme.windowControls.closeGlyph
+                                        PathSvg { path: Theme.windowGlyphs.close }
+                                    }
+                                }
+                                TapHandler { enabled: fLight.index === 0; onTapped: panel.close() }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        x: 68
+                        y: 7
+                        width: allLabel.implicitWidth + 32
+                        height: 24
+                        radius: 12
+                        color: panel.dark ? "#353433" : "#e7e7e7"
+                        border.width: 0.5
+                        border.color: panel.dark ? "#4b4a49" : "#d0d0d0"
+                        Words {
+                            id: allLabel
+                            x: 11
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "All Fonts"
+                            font.pixelSize: 12
+                            font.weight: 500
+                            color: panel.dark ? "#b5b4b3" : "#555555"
+                        }
+                        Shape {
+                            x: parent.width - 17
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 10
+                            height: 10
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeColor: panel.dark ? "#9e9d9c" : "#666666"
+                                strokeWidth: 1.4
+                                fillColor: "transparent"
+                                capStyle: ShapePath.RoundCap
+                                joinStyle: ShapePath.RoundJoin
+                                PathSvg { path: "M2.2 3.8L5 6.6L7.8 3.8" }
+                            }
+                        }
+                    }
+                }
+                ListView {
+                    id: names
+                    y: 38
+                    topMargin: 10
                 width: parent.width
                 height: parent.height - y
                 clip: true
@@ -234,14 +319,14 @@ Window {
                     readonly property bool heading: modelData.family === ""
                     readonly property bool chosen: !heading && modelData.family === panel.family
                     width: names.width
-                    height: heading ? 28 : 34
+                    height: heading ? 24 : 32
                     Accessible.role: heading ? Accessible.Heading : Accessible.ListItem
                     Accessible.name: heading ? modelData.letter : modelData.family
 
                     Words {
                         visible: row.heading
                         x: 14
-                        y: 16 - height / 2
+                        y: 12 - height / 2
                         text: row.modelData.letter
                         font.pixelSize: 11
                         font.weight: 700
@@ -252,14 +337,14 @@ Window {
                         x: 8
                         y: 1
                         width: parent.width - 16
-                        height: 32
+                        height: 30
                         radius: 8
                         color: panel.chosenFamily
                     }
                     Rectangle {
                         visible: !row.heading
                         x: 13
-                        y: 4
+                        y: 3
                         width: 26
                         height: 26
                         radius: 6
@@ -306,7 +391,12 @@ Window {
             x: 236
             width: parent.width - x
             height: 38
+            topRightRadius: 14
             color: panel.barFill
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) panel.startSystemMove()
+            }
 
             Rectangle {
                 y: parent.height - 0.5
@@ -317,10 +407,10 @@ Window {
 
             Rectangle {
                 id: sizeField
-                x: 4
-                y: 9
-                width: 55
-                height: 20
+                x: 5
+                y: 8
+                width: 56
+                height: 22
                 radius: 6
                 color: panel.field
                 border.width: 1
@@ -492,9 +582,9 @@ Window {
         Words {
             visible: panel.faces.length === 0
             x: 236
-            y: 38
+            y: 0
             width: parent.width - x
-            height: parent.height - y
+            height: parent.height
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: "Please select a font."
@@ -545,6 +635,15 @@ Window {
                     anchors.fill: parent
                     onClicked: panel.chooseFace(faceRow.modelData)
                 }
+            }
+        }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 14
+                color: "transparent"
+                border.width: 1
+                border.color: panel.dark ? "#43403e" : "#1a000000"
             }
         }
     }

@@ -37,7 +37,7 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color ground: dark ? "#1c1c1c" : "#ffffff"
     readonly property color raised: dark ? "#383736" : "#ececec"
     readonly property color chosenFill: dark ? "#444342" : "#e5e5e5"
     readonly property color field: dark ? "#171717" : "#ffffff"
@@ -134,19 +134,20 @@ Window {
         return (two(color.r) + two(color.g) + two(color.b)).toUpperCase();
     }
 
-    // The page of each way is this tall (macOS 26 layout + Opacity slider).
+    // The page of each way is this tall (macOS 26 exact 268x454 pt layout + Opacity slider + unified utility bar).
+    readonly property real titleBar: 22
     readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
-    readonly property real opacityHeight: showsAlpha ? 52 : 0
-    readonly property real tall: 42 + pageHeight + opacityHeight + 1 + 12 + 56 + 18
+    readonly property real opacityHeight: showsAlpha ? 50 : 0
+    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 57 + 18
     title: "Colors"
-    flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
-    width: 256
+    flags: Qt.Tool | Qt.FramelessWindowHint
+    width: 268
     height: tall
-    minimumWidth: 256
-    maximumWidth: 256
+    minimumWidth: 268
+    maximumWidth: 268
     minimumHeight: tall
     maximumHeight: tall
-    color: ground
+    color: "transparent"
 
     // ⌘W closes the panel. Not by a Shortcut: the key is the menu's Close
     // too, and with the panel belonging to a document's window Qt takes
@@ -386,10 +387,6 @@ Window {
         id: keys
         anchors.fill: parent
         focus: true
-        Rectangle {
-            anchors.fill: parent
-            color: panel.ground
-        }
         Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
         Keys.onPressed: (event) => {
             if (panel.claims(event)) {
@@ -398,11 +395,87 @@ Window {
             }
         }
 
-        // The strip: the ways to choose.
-        Row {
-            id: strip
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 6
+        Rectangle {
+            id: card
+            anchors.fill: parent
+            radius: 14
+            color: panel.ground
+            border.width: 1
+            border.color: panel.dark ? "#43403e" : "#1a000000"
+            clip: true
+
+            // Unified macOS 26 utility title bar: close-only lit traffic lights + centered charcoal title.
+            Item {
+                width: parent.width
+                height: panel.titleBar
+                DragHandler {
+                    target: null
+                    onActiveChanged: if (active) panel.startSystemMove()
+                }
+                Row {
+                    x: 10
+                    y: 5.5
+                    spacing: 7
+                    HoverHandler { id: colorLightsHover }
+                    Repeater {
+                        model: 3
+                        Rectangle {
+                            id: cLight
+                            required property int index
+                            readonly property bool lit: index === 0 && (panel.active || colorLightsHover.hovered)
+                            width: 11
+                            height: 11
+                            radius: 5.5
+                            color: lit ? Theme.windowControls.close : (panel.dark ? "#52504e" : "#d9d9d9")
+                            border.width: lit ? 0.6 : 0.5
+                            border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
+                            Rectangle {
+                                visible: cLight.lit
+                                anchors.fill: parent
+                                anchors.margins: 0.5
+                                radius: width / 2
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: panel.dark ? "#28ffffff" : "#32ffffff" }
+                                    GradientStop { position: 0.3; color: "transparent" }
+                                    GradientStop { position: 0.7; color: "transparent" }
+                                    GradientStop { position: 1.0; color: panel.dark ? "#24ffffff" : "#28ffffff" }
+                                }
+                            }
+                            Shape {
+                                anchors.fill: parent
+                                visible: colorLightsHover.hovered && cLight.index === 0
+                                scale: cLight.width / Theme.size.windowControls.diameter
+                                transformOrigin: Item.TopLeft
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeWidth: -1
+                                    fillColor: Theme.windowControls.closeGlyph
+                                    PathSvg { path: Theme.windowGlyphs.close }
+                                }
+                            }
+                            TapHandler { enabled: cLight.index === 0; onTapped: panel.close() }
+                        }
+                    }
+                }
+                Words {
+                    anchors.centerIn: parent
+                    text: "Colors"
+                    font.pixelSize: 12
+                    font.weight: 700
+                    color: panel.active ? (panel.dark ? "#9e9d9d" : "#454545") : panel.faint
+                }
+            }
+
+            Item {
+                y: panel.titleBar
+                width: parent.width
+                height: parent.height - panel.titleBar
+
+                // The strip: the ways to choose.
+                Row {
+                    id: strip
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 2
             spacing: 4
 
             Repeater {
@@ -538,7 +611,7 @@ Window {
         // The page.
         Item {
             id: page
-            y: 42
+            y: 38
             width: parent.width
             height: panel.pageHeight
 
@@ -549,9 +622,9 @@ Window {
                 id: wheel
                 visible: panel.mode === "wheel"
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 22
-                width: 177
-                height: 177
+                y: 28
+                width: 178
+                height: 178
                 readonly property real r: width / 2
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "Color wheel"
@@ -630,8 +703,9 @@ Window {
             Bar {
                 visible: panel.mode === "wheel"
                 x: 20
-                y: 224
+                y: 226.5
                 width: panel.width - 40
+                height: 22
                 verticalThumb: false
                 centerTick: false
                 name: "Brightness"
@@ -950,14 +1024,14 @@ Window {
             }
         }
 
-        // macOS 26 Opacity slider row (label + track with ticks + vertical pill thumb + percentage box).
+        // macOS 26 Opacity slider row (label + checkerboard pill track + percentage box).
         Item {
             id: opacityRow
             visible: panel.showsAlpha
             x: 20
-            y: 40 + panel.pageHeight
+            y: 38 + panel.pageHeight + 2
             width: panel.width - 40
-            height: 46
+            height: 44
 
             Words {
                 x: 0
@@ -971,8 +1045,8 @@ Window {
             Item {
                 id: opTrackArea
                 x: 0
-                y: 19
-                width: parent.width - 62
+                y: 17
+                width: parent.width - 58
                 height: 20
 
                 Canvas {
@@ -1052,8 +1126,8 @@ Window {
 
             Figure {
                 anchors { right: parent.right; verticalCenter: opTrackArea.verticalCenter }
-                width: 54
-                height: 24
+                width: 50
+                height: 22
                 name: "Opacity"
                 value: Math.round(panel.colorAlpha * 100) + "%"
                 onEntered: (text) => {
@@ -1065,37 +1139,37 @@ Window {
         }
 
         Rectangle {
-            x: 16
-            y: 42 + panel.pageHeight + panel.opacityHeight
-            width: panel.width - 32
+            x: 20
+            y: 38 + panel.pageHeight + panel.opacityHeight
+            width: panel.width - 40
             height: 1
             color: panel.rule
         }
 
-        // The color itself (32x32 rounded well) + eyedropper beside it + 3x10 rounded swatch grid.
+        // The color itself (32x28 rounded well) + eyedropper beneath it + 3x10 rounded swatch grid.
         Item {
             id: bottom
-            y: 42 + panel.pageHeight + panel.opacityHeight + 12
+            y: 38 + panel.pageHeight + panel.opacityHeight + 13
             width: parent.width
-            height: 56
+            height: 57
 
             Rectangle {
-                x: 18
-                y: 2
+                x: 20
+                y: 0
                 width: 32
-                height: 32
-                radius: 8
+                height: 28
+                radius: 6
                 color: panel.value
                 border.width: 1
                 border.color: panel.dark ? "#40ffffff" : "#22000000"
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "Current color"
             }
-            // The eyedropper: sits beside the color well, matching macOS 26 Colors panel.
+            // The eyedropper: sits right below the color well, matching macOS 26 Colors panel.
             Item {
                 visible: panel.canDrop
-                x: 54
-                y: 8
+                x: 26
+                y: 34
                 width: 20
                 height: 20
                 Accessible.role: Accessible.Button
@@ -1124,11 +1198,11 @@ Window {
                     id: cell
                     required property string modelData
                     required property int index
-                    x: 80 + (index % 10) * 16.5
-                    y: 2 + Math.floor(index / 10) * 17
-                    width: 14.5
-                    height: 14.5
-                    radius: 3
+                    x: 58 + (index % 10) * 19.2
+                    y: Math.floor(index / 10) * 19
+                    width: 17
+                    height: 17
+                    radius: 3.5
                     color: modelData === "" ? "transparent" : modelData
                     border.width: 1
                     border.color: modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000")
@@ -1147,6 +1221,8 @@ Window {
                         }
                     }
                 }
+            }
+        }
             }
         }
     }
