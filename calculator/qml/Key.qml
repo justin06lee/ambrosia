@@ -26,19 +26,19 @@ Item {
     property real textSize: 0
     signal pressed()
 
-    readonly property color face: kind === "operator" ? (lit ? "#fe9405" : "#676662")
-        : kind === "function" ? (lit ? "#8e8c8a" : "#676662") : kind === "science" ? "#53524f" : "#676662"
+    readonly property color face: kind === "operator" ? (lit ? "#ff9d00" : "#73716f")
+        : kind === "function" ? (lit ? "#9a9896" : "#73716f") : kind === "science" ? "#5b5a57" : "#73716f"
     readonly property bool down: usable && (area.pressed || flashed || held)
     property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
-    // macOS 26 vertical Liquid Glass specular meniscus rims (measured at 270° top & 90° bottom).
+    // macOS 26 true-sRGB vertical Liquid Glass specular meniscus rims.
     readonly property color rimTop: !usable ? "#5a5957"
-        : kind === "operator" ? (lit ? "#ffaa04" : "#8d8a88")
-        : kind === "function" ? (lit ? "#a8a6a4" : "#8d8a88")
-        : "#8d8a88"
+        : kind === "operator" ? (lit ? "#ffaf00" : "#989593")
+        : kind === "function" ? (lit ? "#afadab" : "#989593")
+        : "#989593"
     readonly property color rimBottom: !usable ? "#5a5957"
-        : kind === "operator" ? (lit ? "#ffb404" : "#908e89")
-        : kind === "function" ? (lit ? "#b9b6b5" : "#908e89")
-        : "#908e89"
+        : kind === "operator" ? (lit ? "#ffaf00" : "#8c8a88")
+        : kind === "function" ? (lit ? "#b3b1af" : "#8c8a88")
+        : "#8c8a88"
     readonly property real cornerRadius: Math.min(width, height) / 2
     // True geometric operator glyphs (÷ × − + =) match macOS SF Symbol stroke weight exactly.
     readonly property bool isOpGlyph: kind === "operator" && textSize === 0 && (label === "÷" || label === "×" || label === "−" || label === "+" || label === "=")
