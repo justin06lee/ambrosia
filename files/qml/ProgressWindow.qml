@@ -47,21 +47,22 @@ Window {
     Rectangle {
         anchors.fill: parent
         radius: Finder.infoRadius
-        color: Finder.content
-        border.width: 1
-        border.color: Theme.dark ? "#4a4744" : "#14000000"
+        color: Finder.progressGround
 
-        // The title bar: the lights and the window's name, centered.
-        Item {
+        // The title bar: 32 pt macOS 26 bar with lights at (9, 9) and 0.5 pt rule.
+        Rectangle {
             width: parent.width
             height: Finder.progressTitleBar
+            topLeftRadius: Finder.infoRadius
+            topRightRadius: Finder.infoRadius
+            color: Finder.progressTitleFill
             DragHandler {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TrafficLights {
-                x: 8
-                y: 7
+                x: 9
+                y: 9
                 window: win
             }
             Label {
@@ -72,8 +73,14 @@ Window {
                 font.pixelSize: 13
                 font.weight: 700
                 text: win.title
-                color: win.active ? Theme.color.label.primary : Theme.color.label.secondary
+                color: win.looksActive ? (Theme.dark ? "#a4a3a2" : "#565656") : Theme.color.label.secondary
             }
+        }
+        Rectangle {
+            y: Finder.progressTitleBar
+            width: parent.width
+            height: 0.5
+            color: Finder.progressTitleRule
         }
 
         Column {
@@ -100,20 +107,23 @@ Window {
                     }
                     Label {
                         x: Finder.progressMargin
-                        y: 8
+                        y: 12
                         width: parent.width - 2 * x
                         font.pixelSize: 13
+                        font.weight: 700
                         text: row.title
                         elide: Text.ElideMiddle
                     }
                     Rectangle {
                         id: track
                         x: Finder.progressMargin
-                        y: 33
+                        y: 41
                         width: stop.x - 10 - x
                         height: Finder.progressBar
                         radius: height / 2
                         color: Finder.progressTrack
+                        border.width: 0.5
+                        border.color: Finder.progressTrackRim
                         clip: true
                         Rectangle {
                             id: fill
@@ -150,14 +160,14 @@ Window {
                             anchors.centerIn: parent
                             name: "close"
                             size: 12
-                            color: Finder.content
+                            color: Finder.progressGround
                         }
                         HoverHandler { id: overStop }
                         TapHandler { onTapped: FileOps.jobs.stop(row.index) }
                     }
                     Label {
                         x: Finder.progressMargin
-                        y: 45
+                        y: 52
                         width: parent.width - 2 * x
                         font.pixelSize: 11
                         text: row.detail
