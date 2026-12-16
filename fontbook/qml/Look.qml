@@ -81,12 +81,13 @@ QtObject {
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color sidebarRule: dark ? "#4e4948" : "#dbdad9"
-    readonly property color ground: dark ? "#242323" : "#ffffff"
+    readonly property color ground: dark ? "#262423" : "#ffffff"
     readonly property color hairline: dark ? "#343433" : "#ececec"
     readonly property color cardFill: dark ? "#2e2e2e" : "#ffffff"
     readonly property color cardRim: dark ? "#474747" : "#f5f5f5"
-    readonly property color sampleFill: dark ? "#2b2827" : "#ffffff"
-    readonly property color sampleRim: dark ? "#494745" : "#f5f5f5"
+    readonly property color sampleFill: dark ? "#2d2b28" : "#ffffff"
+    readonly property color sampleRim: dark ? "#4b4946" : "transparent"
+    readonly property color sampleSelectedRim: dark ? "#474747" : "transparent"
     readonly property color band: dark ? "#32312f" : "#f4f5f5"
     readonly property color headerRule: dark ? "#514f4b" : "#e6e6e6"
     readonly property color listHeaderFill: dark ? "#2c2a27" : "#ffffff"
@@ -141,7 +142,7 @@ QtObject {
     readonly property color popUpOff: dark ? "#33312f" : "#f6f6f6"
     readonly property color cardSelectedFill: dark ? "#2f425a" : "#daebff"
     readonly property color cardSelectedRim: dark ? "#485b6e" : "#daebff"
-    readonly property color sampleSelectedFill: dark ? "#2f425a" : "#e8f2ff"
+    readonly property color sampleSelectedFill: dark ? "#282828" : "#f4f5f5"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;
