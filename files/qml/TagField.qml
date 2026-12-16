@@ -16,11 +16,13 @@ Rectangle {
     property real textTop: 9
     property int placeholderSize: 13
     property color placeholderColor: Theme.color.label.secondary
+    property real boxRadius: 5
+    property color ruleColor: Finder.infoRule
 
-    radius: 5
+    radius: boxRadius
     color: "transparent"
     border.width: ruled ? 1 : 0
-    border.color: tagInput.activeFocus ? "transparent" : (field.item.tags.length === 0 ? Finder.infoRule : "transparent")
+    border.color: tagInput.activeFocus ? "transparent" : (field.item.tags.length === 0 ? field.ruleColor : "transparent")
     Rectangle {
         visible: field.ruled && tagInput.activeFocus
         anchors.fill: parent

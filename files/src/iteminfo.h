@@ -59,6 +59,10 @@ class ItemInfo : public QObject
     Q_PROPERTY(QString appIcon READ appIcon NOTIFY changed)
     // Get Info's Comments, kept where Dolphin keeps them (user.xdg.comment).
     Q_PROPERTY(QString comment READ comment WRITE setComment NOTIFY changed)
+    // General checkboxes: Locked toggles owner write permission; Stationery pad
+    // is stored on local files as user.ambrosia.stationery.
+    Q_PROPERTY(bool locked READ locked WRITE setLocked NOTIFY changed)
+    Q_PROPERTY(bool stationery READ stationery WRITE setStationery NOTIFY changed)
     // Its tags' names, in the order they were given.
     Q_PROPERTY(QStringList tags READ tags NOTIFY changed)
     // A folder's first colored tag's color, which its icon takes.
@@ -102,6 +106,10 @@ public:
     QString tint() const { return m_isDir ? Tags::instance()->colorsOf(m_tags).value(0) : QString(); }
     QString thumb() const;
     void setComment(const QString &comment);
+    bool locked() const { return m_locked; }
+    void setLocked(bool locked);
+    bool stationery() const { return m_stationery; }
+    void setStationery(bool stationery);
     QString access() const { return m_access; }
     QVariantList permissions() const { return m_permissions; }
 
@@ -131,6 +139,8 @@ private:
     QVariantList m_permissions, m_details;
     QStringList m_tags;
     bool m_isDir = false;
+    bool m_locked = false;
+    bool m_stationery = false;
     // A folder that is one document (Format::isPackage): shown as a file,
     // counted as a folder.
     bool m_package = false;

@@ -13,12 +13,12 @@ Window {
 
     required property url startUrl
     readonly property url url: info.url
-    readonly property bool looksActive: active
+    readonly property bool looksActive: active || App.active
     readonly property Appearance appearance: Appearance {}
-    readonly property int titleBar: 31
+    readonly property int titleBar: 32
 
     width: Finder.infoWidth
-    height: Math.min(titleBar + sections.height, Screen.desktopAvailableHeight - 40)
+    height: Math.min(titleBar + sections.height + 1.5, Screen.desktopAvailableHeight - 40)
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -80,26 +80,74 @@ Window {
         property string value
         property bool wrap: false
         width: parent ? parent.width : 0
-        height: Math.max(15, valLbl.implicitHeight + 1)
+        height: Math.max(14, valLbl.lineCount * 14)
         Label {
-            x: 68.5 - width
-            y: 1
+            x: 66.5 - width
+            y: 0
             font.pixelSize: 11
             font.weight: 600
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             text: field.label
         }
         Label {
             id: valLbl
-            x: 73
-            y: 1
+            x: 72.5
+            y: 0
             width: field.width - x - 10
             font.pixelSize: 11
             font.weight: 500
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             text: field.value
             wrapMode: field.wrap ? Text.Wrap : Text.NoWrap
             maximumLineCount: field.wrap ? 2 : 1
             elide: Text.ElideMiddle
         }
+    }
+
+    // macOS 26 Get Info checkbox (Stationery pad, Locked).
+    component CheckRow: Item {
+        id: chk
+        property string text
+        property bool checked: false
+        signal toggled()
+        width: parent ? parent.width : 0
+        height: 20
+        Rectangle {
+            x: 55
+            y: 0
+            width: 14
+            height: 14
+            radius: 4
+            color: chk.checked ? "#007aff" : (Theme.dark ? "#41403f" : "#e9e9e9")
+            Canvas {
+                visible: chk.checked
+                anchors.fill: parent
+                onPaint: {
+                    const c = getContext("2d");
+                    c.clearRect(0, 0, width, height);
+                    c.strokeStyle = "#ffffff";
+                    c.lineWidth = 1.6;
+                    c.lineCap = "round";
+                    c.lineJoin = "round";
+                    c.beginPath();
+                    c.moveTo(3.4, 7.2);
+                    c.lineTo(6.0, 9.8);
+                    c.lineTo(10.7, 4.3);
+                    c.stroke();
+                }
+            }
+        }
+        Label {
+            x: 73.5
+            y: 0
+            height: 14
+            verticalAlignment: Text.AlignVCenter
+            font.pixelSize: 11
+            text: chk.text
+        }
+        TapHandler { onTapped: chk.toggled() }
     }
 
     // A box a field is edited in.
@@ -127,30 +175,28 @@ Window {
         anchors.fill: parent
         radius: Finder.infoRadius
         color: Finder.infoPage
-        border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
 
-        // The title bar: elevated macOS 26 Dark bar (#2c2a28) / white Light bar,
+        // The title bar: elevated macOS 26 Dark bar (#32302d) / white Light bar,
         // traffic lights, item icon, and bold title.
         Rectangle {
-            width: parent.width - 1
-            x: 0.5
-            y: 0.5
-            height: win.titleBar - 0.5
-            topLeftRadius: Finder.infoRadius - 0.5
-            topRightRadius: Finder.infoRadius - 0.5
+            width: parent.width
+            x: 0
+            y: 0
+            height: win.titleBar
+            topLeftRadius: Finder.infoRadius
+            topRightRadius: Finder.infoRadius
             color: Finder.infoTitleBar
             DragHandler {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TrafficLights {
-                x: 8
-                y: 8
+                x: 9
+                y: 9
                 window: win
             }
             Row {
-                x: 76
+                x: 84
                 width: parent.width - x - 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
@@ -167,14 +213,14 @@ Window {
                     font.pixelSize: 13
                     font.weight: 700
                     text: win.title
-                    color: win.active ? (Theme.dark ? "#9e9d9d" : "#454545") : Theme.color.label.secondary
+                    color: win.looksActive ? (Theme.dark ? "#a7a5a3" : "#565656") : Theme.color.label.secondary
                 }
             }
             Rectangle {
-                y: parent.height - 0.5
+                y: win.titleBar
                 width: parent.width
                 height: 0.5
-                color: Finder.infoRule
+                color: Finder.infoBarHairline
             }
         }
 
@@ -193,7 +239,7 @@ Window {
                 // Its icon, name and size, when it last changed, and its tags.
                 Item {
                     width: parent.width
-                    height: 120 - win.titleBar
+                    height: 119.5 - win.titleBar
                     Thumbnail {
                         x: 10
                         y: 38 - win.titleBar
@@ -228,16 +274,19 @@ Window {
                         width: parent.width - x - 9
                         font.pixelSize: 11
                         text: "Modified: " + info.modified
-                        color: Theme.color.label.secondary
+                        color: Theme.dark ? "#a6a5a5" : "#8b8b8b"
                         elide: Text.ElideRight
                     }
                     // Its tags, a token each, then a field for another (top-aligned placeholder like macOS 26).
                     TagField {
-                        x: 2
-                        y: 82 - win.titleBar
-                        width: parent.width - 4
-                        height: 36
-                        textTop: 4
+                        x: 4
+                        y: 83 - win.titleBar
+                        width: parent.width - 8
+                        height: 33
+                        boxRadius: 0
+                        ruleColor: Theme.dark ? "#3a3a3a" : "#e8e8e8"
+                        placeholderColor: Theme.dark ? "#a6a5a5" : "#8b8b8b"
+                        textTop: 2
                         placeholderSize: 12
                         item: info
                     }
@@ -255,6 +304,19 @@ Window {
                             value: modelData[1]
                             wrap: modelData[0] === "Where:"
                         }
+                    }
+                    Item { width: 1; height: 12.5 }
+                    CheckRow {
+                        visible: !info.isDir
+                        text: "Stationery pad"
+                        checked: info.stationery
+                        onToggled: info.stationery = !info.stationery
+                    }
+                    CheckRow {
+                        height: 14
+                        text: "Locked"
+                        checked: info.locked
+                        onToggled: info.locked = !info.locked
                     }
                 }
 
@@ -355,6 +417,8 @@ Window {
 
                 InfoSection {
                     title: "Preview:"
+                    topPad: 5.5
+                    bottomPad: 8.5
                     width: parent.width
                     Item {
                         width: parent.width
@@ -362,8 +426,8 @@ Window {
                         Image {
                             id: picture
                             visible: info.preview === "image"
-                            x: 16.5
-                            width: parent.width - 33
+                            x: 16
+                            width: parent.width - 32
                             height: info.pictureSize.width > 0 ? Math.min(480, Math.round(width * info.pictureSize.height / info.pictureSize.width)) : 0
                             source: visible ? (info.thumb !== "" ? info.thumb : info.fileUrl) : ""
                             asynchronous: true
