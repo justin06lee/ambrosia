@@ -12,7 +12,8 @@ Row {
 
     required property Window window
     readonly property bool active: window.looksActive
-    // A window of one size has no zoom.
+    // A window of one size has no zoom; a utility panel has no minimize either.
+    property bool minimizable: true
     property bool zoomable: true
 
     spacing: Look.lightPitch - Look.lightSize
@@ -23,7 +24,9 @@ Row {
         model: [
             { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph,
               act: () => lights.window.close() },
-            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
+            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph,
+              off: !lights.minimizable,
+              act: () => lights.window.showMinimized() },
             { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph,
               off: !lights.zoomable, // Full screen, as a Mac's green light; with Option, the zoom.
               act: (keys) => (keys & Qt.AltModifier) ? lights.window.toggleZoom()

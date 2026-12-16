@@ -166,6 +166,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData.name ?? ""
+                        font.weight: row.chosen ? Font.DemiBold : Font.Medium
                         color: sidebar.front ? Look.text : Look.textInactive
                     }
                     // The name, being changed.
