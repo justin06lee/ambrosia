@@ -35,6 +35,7 @@ QtObject {
     readonly property int lightPitch: 23
     readonly property real listButtonX: 91.5
     readonly property int circle: 38
+    readonly property int listCapsule: 74
     readonly property int circleY: 7
     readonly property int listButtonEnd: 4
     readonly property int addGap: 9

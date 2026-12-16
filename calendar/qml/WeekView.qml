@@ -396,23 +396,25 @@ Item {
                 width: flick.width
                 Rectangle { x: Look.gutter; width: parent.width - x; height: 1; color: Look.line }
                 Row {
-                    // (Not where the red time stands.)
-                    visible: week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18
+                    // Hide labels clipped at the viewport's top/bottom edges or behind the red now-time badge.
+                    visible: (mark.y - flick.contentY) >= 8 && (mark.y - flick.contentY) <= flick.height - 8
+                             && (week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18)
                     x: Look.gutter - Look.gutterEnd - width
                     y: -height / 2
                     spacing: 2
                     Label {
                         id: hourText
                         text: mark.said.text
-                        font.pixelSize: mark.said.half === "" && !App.hour24 ? 11 : 13
-                        font.weight: 600
-                        color: week.front ? Look.text : Look.textInactive
+                        font.pixelSize: 11
+                        font.weight: 500
+                        color: week.front ? Look.second : Look.textInactive
                     }
                     Label {
                         visible: text !== ""
                         anchors.baseline: hourText.baseline
                         text: mark.said.half
-                        font.pixelSize: 9
+                        font.pixelSize: 8
+                        font.weight: 500
                         color: Look.second
                     }
                 }

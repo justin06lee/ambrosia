@@ -41,7 +41,8 @@ Flickable {
             height: 150
             Label {
                 text: Logic.months[month.index]
-                font.pixelSize: 17
+                font.pixelSize: 15
+                font.weight: 500
                 color: Look.monthName
                 Accessible.role: Accessible.Button
                 MouseArea {
@@ -52,15 +53,15 @@ Flickable {
             }
             MiniMonth {
                 id: small
-                y: 26
+                y: 23
                 window: year.window
                 month: parent.first
                 busy: year.busy
                 cellWidth: Look.yearMonth / 7
                 cellHeight: 17.6
-                lettersHeight: 20
-                size: 11
-                disc: 17
+                lettersHeight: 18
+                size: 10
+                disc: 16
                 onPicked: (day) => year.window.listDay(day, small, small.cellRect(day))
                 onOpened: (day) => year.window.goTo(day, "day")
             }
