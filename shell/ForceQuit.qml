@@ -22,11 +22,11 @@ Item {
         if (!app) return false;
         return app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
     }
-    readonly property color ground: Theme.dark ? "#1f1e1e" : "#ffffff"
-    readonly property color ink: Theme.dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color titleInk: Theme.dark ? "#9a9a9a" : "#595959"
-    readonly property color wellBorder: Theme.dark ? "#333333" : "#e5e5e5"
-    readonly property color selFill: Theme.dark ? "#1b4fc4" : "#1e59d5"
+    readonly property color ground: Theme.dark ? "#222121" : "#ffffff"
+    readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color titleInk: Theme.dark ? "#a4a4a4" : "#646464"
+    readonly property color wellBorder: Theme.dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color selFill: Theme.dark ? "#0059d1" : "#0064e1"
 
     function refresh() {
         const list = [];
@@ -102,7 +102,7 @@ Item {
             width: parent.width
             height: 32
 
-            // Red close orb (x=9, y=9, 14x14).
+            // Red close orb (x=9, y=9, 14x14) — exact macOS 26 sRGB glass gradient.
             Rectangle {
                 x: 9
                 y: 9
@@ -110,11 +110,20 @@ Item {
                 height: 14
                 radius: 7
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#ff726a" }
-                    GradientStop { position: 1.0; color: "#ee4b43" }
+                    GradientStop { position: 0.0; color: Theme.dark ? "#f8b8ae" : "#fbada7" }
+                    GradientStop { position: 0.5; color: Theme.dark ? "#ee5a50" : "#e0554d" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#f8c0b6" : "#f6b2b0" }
                 }
-                border.width: 0.5
-                border.color: Theme.dark ? "#44ffffff" : "#28000000"
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Theme.dark ? "#f8655a" : "#fe7066" }
+                        GradientStop { position: 0.5; color: Theme.dark ? "#f55247" : "#fa7970" }
+                        GradientStop { position: 1.0; color: Theme.dark ? "#ef675f" : "#f78f8a" }
+                    }
+                }
                 MouseArea {
                     id: closeHit
                     anchors.fill: parent
@@ -138,11 +147,20 @@ Item {
                 height: 14
                 radius: 7
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#575757" : "#f4f4f4" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#3a3a3a" : "#e2e2e2" }
+                    GradientStop { position: 0.0; color: Theme.dark ? "#b4b4b4" : "#eaeaee" }
+                    GradientStop { position: 0.5; color: Theme.dark ? "#545353" : "#c8c8cc" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#aeaeae" : "#e7e7eb" }
                 }
-                border.width: 0.5
-                border.color: Theme.dark ? "#666666" : "#cbcbcb"
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Theme.dark ? "#545353" : "#f4f4f8" }
+                        GradientStop { position: 0.5; color: Theme.dark ? "#4b4b4b" : "#eff0f1" }
+                        GradientStop { position: 1.0; color: Theme.dark ? "#484747" : "#f6f7f8" }
+                    }
+                }
             }
             // Green zoom orb (x=55, y=9, 14x14).
             Rectangle {
@@ -152,11 +170,20 @@ Item {
                 height: 14
                 radius: 7
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#42dc56" : "#6ed466" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#20b234" : "#45b93f" }
+                    GradientStop { position: 0.0; color: Theme.dark ? "#aff58f" : "#5cc42d" }
+                    GradientStop { position: 0.5; color: Theme.dark ? "#38c030" : "#2c7a26" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#a5f58c" : "#8fcf76" }
                 }
-                border.width: 0.5
-                border.color: Theme.dark ? "#44ffffff" : "#28000000"
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Theme.dark ? "#42c510" : "#63cf30" }
+                        GradientStop { position: 0.5; color: Theme.dark ? "#02bc00" : "#7dd459" }
+                        GradientStop { position: 1.0; color: Theme.dark ? "#52c33c" : "#9fdf85" }
+                    }
+                }
             }
 
             Text {
@@ -284,11 +311,11 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.letterSpacing: -0.12
-            color: Theme.dark ? "#dddddd" : "#272727"
+            color: panel.ink
             renderType: Text.NativeRendering
         }
 
-        // Bottom-right full-capsule primary button (h=28, r=14, #246ef7).
+        // Bottom-right full-capsule primary button (h=28, r=14, true sRGB #007aff).
         Rectangle {
             id: quit
             anchors.right: parent.right
@@ -298,7 +325,7 @@ Item {
             height: 28
             radius: 14
             opacity: panel.running.length > 0 ? 1.0 : 0.45
-            color: quitHit.pressed ? "#1b58d4" : "#246ef7"
+            color: quitHit.pressed ? "#0062cc" : "#007aff"
 
             Text {
                 id: quitLabel
@@ -316,15 +343,6 @@ Item {
                 enabled: panel.running.length > 0
                 onClicked: panel.accept()
             }
-        }
-
-        // Crisp outer hairline rim.
-        Rectangle {
-            anchors.fill: parent
-            radius: 16
-            color: "transparent"
-            border.width: 0.5
-            border.color: Theme.dark ? "#3cffffff" : "#1e000000"
         }
     }
 }

@@ -20,7 +20,8 @@ Window {
     // The document's window.
     required property var doc
 
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
+    property bool forceActive: false
 
     readonly property int titleBar: 32
     title: "Select Line"
@@ -56,9 +57,8 @@ Window {
     Rectangle {
         anchors.fill: parent
         radius: 14
-        color: panel.dark ? "#21201f" : "#ffffff"
-        border.width: 1
-        border.color: panel.dark ? "#43403e" : "#18000000"
+        color: panel.dark ? "#242322" : "#ffffff"
+        border.width: 0
         clip: true
 
         PanelBar {
@@ -66,6 +66,9 @@ Window {
             title: "Select Line"
             dark: panel.dark
             standard: true
+            forceActive: panel.forceActive
+            band: panel.dark ? "#2f2c2c" : "#ffffff"
+            line: panel.dark ? "#383735" : "#e8e8e8"
         }
 
         Item {
@@ -74,25 +77,34 @@ Window {
             height: parent.height - panel.titleBar
 
             // AppKit's field in macOS 26 draws a point outside its frame:
-            // 142.5 by 26, corners 8, its rim a tenth of white in Dark and
-            // of black in Light.
+            // 142.5 by 26, corners 8, true sRGB fill & focus ring.
             Rectangle {
                 x: 19
                 y: 19
                 width: 142.5
                 height: 26
                 radius: 8
-                color: panel.dark ? "#171717" : "#ffffff"
+                readonly property bool lit: (input.activeFocus && panel.active) || panel.forceActive
+                color: panel.dark ? "#181818" : "#ffffff"
                 border.width: 1
-                border.color: panel.dark ? "#353534" : "#d9d9d9"
+                border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : (panel.dark ? "#313030" : "#eeeeee")
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: -2
                     radius: parent.radius + 2
                     color: "transparent"
                     border.width: 2
-                    border.color: panel.dark ? "#2a5f8c" : "#90aef5"
-                    visible: input.activeFocus && panel.active
+                    border.color: panel.dark ? "#256b9a" : "#97b7fb"
+                    visible: parent.lit
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: parent.radius - 1
+                    color: "transparent"
+                    border.width: 0.5
+                    border.color: panel.dark ? "#1e6796" : "#97b7fb"
+                    visible: parent.lit
                 }
                 Text {
                     anchors.fill: input
@@ -121,16 +133,30 @@ Window {
                     onAccepted: panel.select()
                 }
             }
-            PushButton {
+            Rectangle {
+                id: selectBtn
                 x: 170.5
                 y: 18
                 width: 62.5
-                // A twelfth of white over the panel in Dark, of black in Light.
-                face: panel.dark ? "#323130" : "#ebebeb"
-                // (Blue only while the panel is the key window, as AppKit's.)
-                primary: panel.active
-                text: "Select"
-                onClicked: panel.select()
+                height: 24
+                radius: 6
+                readonly property bool isPrimary: panel.active || panel.forceActive
+                color: isPrimary ? (selectTap.pressed ? "#0062cc" : "#007aff")
+                                 : (selectTap.pressed ? (panel.dark ? "#464544" : "#dcdcdc") : (panel.dark ? "#373736" : "#efefef"))
+                Text {
+                    anchors.centerIn: parent
+                    text: "Select"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    color: selectBtn.isPrimary ? "#ffffff" : (panel.dark ? "#dddddd" : "#272727")
+                    renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    id: selectTap
+                    anchors.fill: parent
+                    onClicked: panel.select()
+                }
             }
         }
     }

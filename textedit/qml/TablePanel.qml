@@ -28,27 +28,28 @@ Window {
     property bool dark: Theme.dark
     readonly property var table: editor.table
     readonly property bool on: table.rows !== undefined
-    // Sampled directly from live macOS 26 TextEdit Table panel (Dark & Light).
-    readonly property color ground: dark ? "#1f1f1e" : "#ffffff"
+    // Sampled in true sRGB from live macOS 26 TextEdit Table panel (Dark & Light, inactive & active).
+    readonly property color ground: dark ? "#222221" : "#ffffff"
     readonly property color ink: dark ? "#dddddd" : "#272727"
     readonly property color faint: dark ? "#5c5c5c" : "#b6b6b6"
     readonly property color digitsOff: dark ? "#515151" : "#bfbfbf"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#2a2a29" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
-    readonly property color face: dark ? "#383736" : "#eaeaea"
-    readonly property color faceOff: dark ? "#272727" : "#f5f5f5"
+    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#30302e" : "#eeeeee"
+    readonly property color focusRing: dark ? "#256b9a" : "#97b7fb"
+    readonly property color face: dark ? "#373736" : "#efefef"
+    readonly property color faceOff: dark ? "#2c2c2b" : "#f6f6f6"
     // The joined buttons' face, chosen part, parting and marks while off.
-    readonly property color groupOff: dark ? "#30302f" : "#ececec"
-    readonly property color chosenOff: dark ? "#3d3d3c" : "#dddddd"
+    readonly property color groupOff: dark ? "#373736" : "#efefef"
+    readonly property color chosenOff: dark ? "#464644" : "#e1e1e1"
+    readonly property color partOn: dark ? "#6f6f6e" : "#bdbdbd"
     readonly property color partOff: dark ? "#646463" : "#b5b5b5"
     readonly property color markOff: dark ? "#6d6d6c" : "#a4a4a4"
-    // A stepper's chevrons and the line between its halves while off.
+    // A stepper's chevrons and the line between its halves.
     readonly property color arrowOff: dark ? "#9e9e9e" : "#7b7b7b"
-    readonly property color stepLine: dark ? "#474747" : "#d5d5d5"
+    readonly property color stepLine: on ? (dark ? "#5a5a59" : "#d2d2d2") : (dark ? "#51514f" : "#dadada")
     readonly property color pressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color chosen: dark ? "#555453" : "#ffffff"
-    readonly property color rule: dark ? "#3a3a39" : "#e5e5e5"
+    readonly property color chosen: dark ? "#545453" : "#d5d5d5"
+    readonly property color rule: dark ? "#424241" : "#e8e8e8"
 
     // The joined buttons' marks, each in its 17 by 24 part: five lines a
     // point thick two apart, or a bar and arrows with heads 6 by 3.
@@ -239,7 +240,7 @@ Window {
                     y: 5
                     width: 1
                     height: 14
-                    color: panel.on ? panel.rule : panel.partOff
+                    color: panel.on ? panel.partOn : panel.partOff
                 }
                 Shape {
                     anchors.fill: parent
@@ -269,7 +270,7 @@ Window {
         width: 80
         height: 26
         radius: 13
-        color: able ? (panel.dark ? "#353535" : "#e5e5e5") : (panel.dark ? "#2a2a2a" : "#f2f2f2")
+        color: able ? (panel.dark ? "#3d3d3b" : "#e9e9e9") : (panel.dark ? "#30302e" : "#f4f4f4")
         // The color at half strength while off, its rim a little lighter
         // in Dark and a little darker in Light.
         Rectangle {
@@ -292,8 +293,7 @@ Window {
         anchors.fill: parent
         radius: 14
         color: panel.ground
-        border.width: 1
-        border.color: panel.dark ? "#43403e" : "#18000000"
+        border.width: 0
         clip: true
 
         PanelBar {
@@ -368,7 +368,7 @@ Window {
         x: 130
         y: 210
         able: panel.on
-        shown: panel.table.borderColor ?? "#bfbfbf"
+        shown: panel.table.borderColor ?? "#cbcbcb"
         onPicked: (color) => panel.editor.setCellBorderColor(String(color).slice(0, 7))
     }
 
@@ -421,7 +421,7 @@ Window {
         id: fillWell
         x: 130
         y: 272
-        able: panel.on
+        able: panel.on && fillChoice.filled
         // (The last fill chosen stays in the well while there is none.)
         property color kept: "white"
         shown: (panel.table.fill ?? "") !== "" ? panel.table.fill : kept

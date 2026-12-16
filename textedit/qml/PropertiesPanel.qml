@@ -25,13 +25,13 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
-    // Sampled directly from live macOS 26 TextEdit Document Properties panel (Dark & Light).
-    readonly property color ground: dark ? "#21201f" : "#ffffff"
+    // Sampled in true sRGB from live macOS 26 TextEdit Document Properties panel (Dark & Light).
+    readonly property color ground: dark ? "#242322" : "#ffffff"
     readonly property color ink: dark ? "#dddddd" : "#272727"
     readonly property color faint: dark ? "#979797" : "#858585"
-    readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#2b2a2a" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2a5f8c" : "#90aef5"
+    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color focusRing: dark ? "#256b9a" : "#97b7fb"
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     readonly property int titleBar: 24
@@ -81,7 +81,7 @@ Window {
         radius: 6
         color: panel.field
         border.width: 1
-        border.color: lit ? (panel.dark ? "#2f6491" : "#86a4eb") : panel.fieldRim
+        border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : panel.fieldRim
         // AppKit's ring: 2 pt outside the field, its rim tinted, and a
         // half-point line just inside.
         Rectangle {
@@ -99,7 +99,7 @@ Window {
             radius: parent.radius - 1
             color: "transparent"
             border.width: 0.5
-            border.color: panel.dark ? "#255b88" : "#90aef5"
+            border.color: panel.dark ? "#1e6796" : "#97b7fb"
             visible: parent.lit
         }
     }
@@ -145,8 +145,7 @@ Window {
         anchors.fill: parent
         radius: 14
         color: panel.ground
-        border.width: 1
-        border.color: panel.dark ? "#43403e" : "#18000000"
+        border.width: 0
         clip: true
 
         PanelBar {
@@ -155,8 +154,8 @@ Window {
             dark: panel.dark
             zoomable: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#282726" : "#ffffff"
-            line: panel.dark ? "#31302f" : "#e5e5e5"
+            band: panel.dark ? "#2d2c2b" : "#ffffff"
+            line: panel.dark ? "#383735" : "#e8e8e8"
         }
 
         Item {
