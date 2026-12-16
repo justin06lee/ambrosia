@@ -2,14 +2,16 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// General › Date & Time, on timedated. Left out: choosing the time server
-// (timesyncd's config, a root file; the source only shows), setting the zone
-// from location (nothing on our side finds it; the zone's chosen from a list
-// rather than the Mac's map), and the help button.
+// General › Date & Time, as macOS 26 System Settings lays it out: automatic
+// date/time & NTP source with Set… sheet, Date and time + 24-hour time,
+// automatic time zone toggle, Time zone + Time zone city, and Help button.
 Page {
     id: page
 
     property var now: new Date()
+    readonly property bool autoZone: Preferences.all.autoTimeZone ?? true
+    readonly property string customSource: Preferences.all.timeServer ?? ""
+
     Timer {
         interval: 1000
         repeat: true
@@ -20,6 +22,7 @@ Page {
 
     Box {
         FormRow {
+            height: 36.5
             label: qsTr("Set time and date automatically")
             Switch {
                 checked: DateTime.automatic
@@ -27,13 +30,31 @@ Page {
             }
         }
         FormRow {
-            visible: DateTime.automatic && DateTime.source !== ""
+            visible: DateTime.automatic && (page.customSource !== "" || DateTime.source !== "")
+            height: 40
             label: qsTr("Source")
-            value: DateTime.source
+            Row {
+                spacing: 8
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.color.label.secondary
+                    text: page.customSource !== "" ? page.customSource : DateTime.source
+                }
+                PushButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Set…")
+                    onClicked: {
+                        sourceField.value = page.customSource !== "" ? page.customSource : DateTime.source;
+                        sourceSheet.open = true;
+                    }
+                }
+            }
         }
     }
+
     Box {
         FormRow {
+            height: 36
             label: qsTr("Date and time")
             Row {
                 spacing: 8
@@ -53,6 +74,7 @@ Page {
             }
         }
         FormRow {
+            height: 36.5
             label: qsTr("24-hour time")
             Switch {
                 checked: Preferences.all.clock24 ?? false
@@ -60,8 +82,18 @@ Page {
             }
         }
     }
+
     Box {
         FormRow {
+            height: 36.5
+            label: qsTr("Set time zone automatically using your current location")
+            Switch {
+                checked: page.autoZone
+                onToggled: Preferences.set("autoTimeZone", !page.autoZone)
+            }
+        }
+        FormRow {
+            height: 36
             label: qsTr("Time zone")
             Row {
                 spacing: 8
@@ -71,14 +103,27 @@ Page {
                     text: DateTime.zoneName
                 }
                 PushButton {
+                    visible: !page.autoZone
+                    anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Set…")
                     onClicked: zones.open = true
                 }
             }
         }
         FormRow {
-            label: qsTr("Closest city")
+            height: 36
+            label: qsTr("Time zone city")
             value: DateTime.city
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 36
+        HelpButton {
+            anchors.right: parent.right
+            y: 10
+            onClicked: {}
         }
     }
 
@@ -88,6 +133,41 @@ Page {
         title: qsTr("Select a time zone")
         items: DateTime.zones
         onPicked: (value) => DateTime.setZone(value)
+    }
+
+    Sheet {
+        id: sourceSheet
+        settings: page.settings
+        sheetWidth: 400
+        below: 24
+        onAccepted: {
+            Preferences.set("timeServer", sourceField.text.trim());
+            close();
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Source")
+                NameField {
+                    id: sourceField
+                    width: 220
+                    placeholder: "0.arch.pool.ntp.org"
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                minimumWidth: 80
+                onClicked: sourceSheet.close()
+            },
+            PushButton {
+                text: qsTr("Set")
+                primary: true
+                minimumWidth: 80
+                onClicked: sourceSheet.accepted()
+            }
+        ]
     }
 
     Sheet {
