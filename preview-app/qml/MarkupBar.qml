@@ -41,7 +41,7 @@ Item {
     component Divider: Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 1
-        height: 18
+        height: 19
         color: Look.dark ? "#4e4c4b" : "#f3f3f3"
     }
 
@@ -231,11 +231,11 @@ Item {
             onClicked: borderColors.openUnder(colorTool)
             Rectangle {
                 anchors.centerIn: parent
-                width: 16
-                height: 16
-                radius: 4
+                width: 14
+                height: 14
+                radius: 3.5
                 color: "transparent"
-                border.width: 3
+                border.width: 2
                 border.color: bar.style.color
                 opacity: bar.ready ? 1 : 0.4
             }
@@ -249,22 +249,22 @@ Item {
             Rectangle {
                 id: fillChip
                 anchors.centerIn: parent
-                width: 16
-                height: 16
-                radius: 4
+                width: 14
+                height: 14
+                radius: 3.5
                 color: bar.style.fill !== "" ? bar.style.fill : "transparent"
                 border.width: bar.style.fill !== "" ? 0.5 : 1
                 border.color: bar.style.fill !== "" ? (Theme.dark ? "#40ffffff" : "#30000000") : bar.ink
                 opacity: bar.ready ? 1 : 0.4
                 clip: true
-                // No fill: a line across it.
+                // No fill: a crisp red line across it.
                 Rectangle {
                     visible: bar.style.fill === ""
                     anchors.centerIn: parent
-                    width: 20
+                    width: 18
                     height: 1.5
                     rotation: -45
-                    color: "#e0312f"
+                    color: Look.dark ? "#ff453a" : "#ff3b30"
                 }
             }
         }
