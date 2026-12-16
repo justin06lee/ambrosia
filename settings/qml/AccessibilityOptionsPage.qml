@@ -1008,17 +1008,198 @@ Page {
     SectionHeading {
         visible: page.kind === "pointer"
         first: true
+        text: qsTr("Mouse & Trackpad")
+    }
+    Box {
+        visible: page.kind === "pointer"
+        Item {
+            width: parent.width
+            height: 39.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Double-click speed")
+            }
+            Slider {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                trackWidth: 188
+                ticks: 11
+                minGlyph: "tortoise"
+                maxGlyph: "hare"
+                minSize: 18
+                maxSize: 18
+                lead: 24
+                maxGap: 6
+                endPad: 4.5
+                value: Preferences.all.a11yDoubleClickSpeed ?? 0.81
+                onMoved: (v) => Preferences.set("a11yDoubleClickSpeed", v)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Spring-loading")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.springLoading ?? true
+                onToggled: Preferences.set("springLoading", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 39
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Spring-loading speed")
+            }
+            Slider {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                trackWidth: 188
+                ticks: 5
+                minGlyph: "tortoise"
+                maxGlyph: "hare"
+                minSize: 18
+                maxSize: 18
+                lead: 24
+                maxGap: 6
+                endPad: 4.5
+                value: Preferences.all.springLoadingSpeed ?? 0.50
+                onMoved: (v) => Preferences.set("springLoadingSpeed", v)
+            }
+        }
+    }
+    Item {
+        visible: page.kind === "pointer"
+        width: Look.boxWidth
+        height: 24
+        PushButton {
+            anchors.right: parent.right
+            y: 0
+            onWindow: true
+            text: qsTr("Mouse Options…")
+            onClicked: page.settings.choose("mouse")
+        }
+    }
+    SectionHeading {
+        visible: page.kind === "pointer"
         text: qsTr("Alternate Control Methods")
     }
     Box {
         visible: page.kind === "pointer"
-        FormRow {
-            firstLine: Look.switchHeight
-            label: qsTr("Mouse Keys")
-            description: qsTr("Move the pointer with the numeric keypad.")
-            Switch {
-                checked: Access.mouseKeys
-                onToggled: Access.mouseKeys = !checked
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: mouseKeysRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Mouse Keys") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Allows the pointer to be controlled using the keyboard keys or number pad.")
+                }
+            }
+            Row {
+                id: mouseKeysRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Access.mouseKeys
+                    onToggled: Access.mouseKeys = !checked
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { pointerOptionsSheet.heading = qsTr("Mouse Keys"); pointerOptionsSheet.open = true }
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: altPtrRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Alternate pointer actions") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Allows a switch or facial expression to be used in place of mouse buttons or pointer actions like left-click and right-click.")
+                }
+            }
+            Row {
+                id: altPtrRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Preferences.all.alternatePointerActions ?? false
+                    onToggled: Preferences.set("alternatePointerActions", !checked)
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { pointerOptionsSheet.heading = qsTr("Alternate Pointer Actions"); pointerOptionsSheet.open = true }
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: headPtrRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Head pointer") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Allows the pointer to be controlled using the movement of your head captured by a camera; requires an available camera.")
+                }
+            }
+            Row {
+                id: headPtrRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Preferences.all.headPointer ?? false
+                    onToggled: Preferences.set("headPointer", !checked)
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { pointerOptionsSheet.heading = qsTr("Head Pointer"); pointerOptionsSheet.open = true }
+                }
             }
         }
     }
@@ -1046,6 +1227,15 @@ Page {
                 current: Trackpad.dragging
                 onChosen: (value) => Trackpad.dragging = value
             }
+        }
+    }
+    Item {
+        visible: page.kind === "pointer"
+        width: Look.boxWidth
+        height: Look.help + 10
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
@@ -1193,6 +1383,44 @@ Page {
                 minimumWidth: 70
                 text: qsTr("Done")
                 onClicked: kbOptionsSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: pointerOptionsSheet
+        property string heading: qsTr("Pointer Options")
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: pointerOptionsSheet.heading
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Press Option key five times to toggle Mouse Keys")
+                Switch {
+                    checked: Preferences.all.mouseKeysOptionToggle ?? false
+                    onToggled: Preferences.set("mouseKeysOptionToggle", !checked)
+                }
+            }
+            FormRow {
+                label: qsTr("Ignore built-in trackpad when Mouse Keys is on")
+                Switch {
+                    checked: Preferences.all.mouseKeysIgnoreTrackpad ?? false
+                    onToggled: Preferences.set("mouseKeysIgnoreTrackpad", !checked)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: pointerOptionsSheet.accepted()
             }
         ]
     }
