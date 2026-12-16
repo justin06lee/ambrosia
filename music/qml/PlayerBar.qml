@@ -89,7 +89,7 @@ Item {
                     width: cb.glyphSize
                     height: cb.glyphSize
                     filled: cb.filled
-                    color: cb.active ? Look.accent : (Library.currentTrack.path || cb.glyph === "play" ? Look.ink : Look.tertiary)
+                    color: cb.active ? Look.accent : ((Library.currentTrack && Library.currentTrack.path) || cb.glyph === "play" ? Look.ink : Look.tertiary)
                 }
                 MouseArea {
                     id: cbMouse
@@ -117,7 +117,7 @@ Item {
 
             // Idle emblem when nothing is playing
             Glyph {
-                visible: !Library.currentTrack.path
+                visible: !(Library.currentTrack && Library.currentTrack.path)
                 anchors.centerIn: parent
                 name: "note"
                 width: 22
@@ -127,7 +127,7 @@ Item {
 
             // Active track display + scrub progress bar
             Item {
-                visible: !!Library.currentTrack.path
+                visible: !!(Library.currentTrack && Library.currentTrack.path)
                 anchors.fill: parent
 
                 Rectangle {

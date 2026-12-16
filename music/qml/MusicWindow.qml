@@ -202,8 +202,18 @@ Window {
                     height: 36
                     radius: 18
                     color: Look.cardFill
-                    border.width: searchInput.activeFocus ? 2 : 0.5
-                    border.color: searchInput.activeFocus ? Look.accent : Look.hairline
+                    border.width: 1
+                    border.color: searchInput.activeFocus ? "transparent" : Look.hairline
+
+                    Rectangle {
+                        visible: searchInput.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: parent.radius + 3
+                        color: "transparent"
+                        border.width: 3
+                        border.color: Look.dark ? "#9c2a3a" : "#f58a99"
+                    }
 
                     Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "search"; width: 15; height: 15; color: Look.secondary }
                     TextInput {
