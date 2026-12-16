@@ -21,11 +21,11 @@ Rectangle {
         return Math.abs(value - Math.round(value)) < 0.005 ? String(Math.round(value)) : String(Math.round(value * 10) / 10);
     }
 
-    height: Look.control
+    height: Look.control + 2
     radius: Look.controlRadius
     color: Look.field
-    border.width: input.activeFocus ? 0 : 0.5
-    border.color: Look.dark ? "#22ffffff" : "#22000000"
+    border.width: input.activeFocus ? 0 : 1
+    border.color: Look.fieldRim
     onSizeChanged: if (!input.activeFocus) input.text = show(size)
 
     Rectangle {

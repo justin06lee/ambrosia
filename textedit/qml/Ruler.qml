@@ -49,7 +49,8 @@ Item {
     Rectangle { anchors.fill: parent; color: Look.rulerFill }
     Rectangle { width: parent.width; height: 0.5; color: Look.barLine }
     Rectangle { y: ruler.line; width: parent.width; height: 1; color: Look.rulerMark }
-    Rectangle { y: parent.height - 1.5; width: parent.width; height: 1; color: Look.rulerEdge }
+    Rectangle { y: parent.height - 1.5; width: parent.width; height: 1; color: Look.rulerEdgeTop }
+    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.rulerEdge }
 
     Repeater {
         model: Math.ceil(ruler.width / (ruler.mark * ruler.zoom)) + 1
@@ -62,6 +63,14 @@ Item {
                 y: ruler.line
                 width: 1
                 height: tick.numbered ? 11 : 5.5
+                color: Look.rulerMark
+            }
+            // Half-mark minor tick (0.5 cm or 0.25 in), as macOS 26 TextEdit draws.
+            Rectangle {
+                x: ruler.mark * ruler.zoom / 2
+                y: ruler.line
+                width: 1
+                height: 3.5
                 color: Look.rulerMark
             }
             Text {

@@ -46,7 +46,7 @@ Rectangle {
                 y: 5
                 width: 1
                 height: parent.height - 10
-                color: Look.glyphDim
+                color: Look.segmentRule
             }
             Glyph {
                 visible: !!segment.modelData.glyph
