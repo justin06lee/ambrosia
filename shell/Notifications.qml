@@ -44,7 +44,8 @@ Scope {
             }
             anchors { top: true; right: true }
             // Room for the shadow on the left and below; 12pt below bar, 16pt from right edge (macOS 26).
-            margins.top: 12
+            // When MenuBar drops to WlrLayer.Top (autohide), add its height since Overlay excludes only Overlay.
+            margins.top: (Settings.menuBarAutohide === "never" ? 0 : Theme.size.menubar.height) + 12
             implicitWidth: bannerWidth + Theme.space.s8 + 16
             implicitHeight: Math.max(1, stack.height + Theme.space.s8)
             exclusionMode: ExclusionMode.Normal
@@ -103,7 +104,7 @@ Scope {
                     id: banner
                     required property int nid
                     readonly property var notification: NotificationStore.live(nid)
-                    readonly property Region blurArea: Region { item: banner; radius: Theme.radius.panel }
+                    readonly property Region blurArea: Region { item: banner; radius: 22 }
                     readonly property var entry: notification ? NotificationStore.entryOf(notification) : null
 
                     width: banners.bannerWidth

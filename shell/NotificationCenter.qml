@@ -179,7 +179,7 @@ Item {
                 // The day and its month, as the Calendar widget under a Mac's notifications.
                 CalendarWidget {
                     id: calendar
-                    readonly property Region blurArea: Region { item: calendar; radius: Theme.radius.panel }
+                    readonly property Region blurArea: Region { item: calendar; radius: 22 }
                 }
             }
         }
@@ -471,7 +471,7 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property var notification: NotificationStore.live(modelData.nid)
-                readonly property Region blurArea: Region { item: card; radius: Theme.radius.panel }
+                readonly property Region blurArea: Region { item: card; radius: 22 }
 
                 // A stack's top card sits over its peeks.
                 parent: group.isSpread ? group : stack

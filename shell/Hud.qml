@@ -108,7 +108,7 @@ Scope {
             screen: modelData
             visible: hud.up || panel.opacity > 0
             anchors { top: true; right: true }
-            margins.top: 10
+            margins.top: (Settings.menuBarAutohide === "never" ? 0 : Theme.size.menubar.height) + 10
             // Room for the shadow on the left and below; 32pt right margin aligns with macOS 26 HUD.
             implicitWidth: Theme.size.hud.width + Theme.space.s8 + 32
             implicitHeight: Theme.size.hud.height + Theme.space.s8
