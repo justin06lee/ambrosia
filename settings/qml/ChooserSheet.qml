@@ -45,12 +45,28 @@ Sheet {
             height: 26
             radius: 13
             color: Look.face
+            Rectangle {
+                visible: search.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 16
+                color: "transparent"
+                border.width: 3
+                border.color: Look.focusRing
+            }
             Glyph {
                 x: 8
                 anchors.verticalCenter: parent.verticalCenter
                 size: 14
                 name: "search"
                 color: Theme.color.label.secondary
+            }
+            Label {
+                visible: search.text === ""
+                x: 26
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Search")
+                color: Theme.color.label.tertiary
             }
             TextInput {
                 id: search
@@ -84,8 +100,8 @@ Sheet {
                 required property var modelData
                 readonly property bool isChosen: sheet.chosen === modelData.value
                 width: ListView.view.width
-                height: 23
-                radius: 4
+                height: 24
+                radius: 6
                 color: isChosen ? Theme.accent.bg : "transparent"
                 Label {
                     x: 12

@@ -30,7 +30,7 @@ Window {
     readonly property color faint: dark ? "#979797" : "#858585"
     readonly property color field: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#2b2a2a" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2a5d89" : "#93b0f5"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     title: "Document Properties"

@@ -336,7 +336,7 @@ Item {
                 radius: well.radius + 3
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2f648f" : "#90aef5"
+                border.color: Theme.dark ? "#2f6490" : "#90aef5"
             }
 
             Icon {
