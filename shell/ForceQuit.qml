@@ -36,10 +36,15 @@ Item {
             const appId = Apps.get(index, TaskManager.AbstractTasksModel.AppId) || "";
             const name = Apps.get(index, TaskManager.AbstractTasksModel.AppName) || Apps.get(index, Qt.DisplayRole) || "";
             const entry = Apps.entryFor(appId, name);
-            list.push({ row: row, appId: appId, name: entry?.name || name, icon: entry?.icon ?? "" });
+            list.push({ row: row, appId: appId, name: entry?.name || name, icon: entry?.icon ?? "",
+                        active: !!Apps.get(index, TaskManager.AbstractTasksModel.IsActive) });
         }
+        // As a Mac's: by name, the file manager always last, the app in
+        // front chosen.
+        const files = (app) => app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
+        list.sort((a, b) => (files(a) - files(b)) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
         running = list;
-        current = 0;
+        current = Math.max(0, list.findIndex(app => app.active));
     }
     function move(step) {
         if (running.length > 0) current = Math.max(0, Math.min(running.length - 1, current + step));
@@ -157,10 +162,12 @@ Item {
             Text {
                 x: 84
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Force Quit Applications"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
+                font.letterSpacing: 0.09
                 color: panel.titleInk
                 renderType: Text.NativeRendering
             }
@@ -169,7 +176,7 @@ Item {
         // Dynamic instruction copy matching macOS 26 verbatim.
         Text {
             x: 20
-            y: 52
+            y: 52.5
             width: parent.width - 40
             wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
@@ -177,6 +184,7 @@ Item {
             text: "If an app doesn’t respond for a while, select its name and click " + (panel.isFiles ? "Relaunch." : "Force Quit.")
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: 0.12
             color: panel.ink
             renderType: Text.NativeRendering
         }
@@ -269,13 +277,14 @@ Item {
         // Bottom-left shortcut hint.
         Text {
             x: 20
-            y: 266
+            y: 266.5
             lineHeightMode: Text.FixedHeight
-            lineHeight: 13.5
+            lineHeight: 13
             text: "You can open this window by pressing\nCommand-Option-Escape."
             font.family: Theme.uiFont
-            font.pixelSize: 11
-            color: Theme.dark ? "#dcdcdc" : "#222222"
+            font.pixelSize: 10
+            font.letterSpacing: -0.12
+            color: Theme.dark ? "#dddddd" : "#272727"
             renderType: Text.NativeRendering
         }
 
@@ -285,7 +294,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 16
             y: 266
-            width: Math.max(84, quitLabel.implicitWidth + 32)
+            width: Math.max(84, quitLabel.implicitWidth + 20)
             height: 28
             radius: 14
             opacity: panel.running.length > 0 ? 1.0 : 0.45
