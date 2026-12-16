@@ -16,24 +16,24 @@ FocusScope {
     property real dateW: Finder.dateColumn
     property real sizeW: Finder.sizeColumn
     property real kindW: Finder.kindColumn
-    readonly property real kindX: stripeRight - kindW
+    readonly property real kindX: stripeRight - 1 - kindW
     readonly property real sizeX: kindX - sizeW
     readonly property real dateX: sizeX - dateW
     // Search results take Finder's columns instead: Name, Kind and Date
     // Last Opened (the Date column's width, with what it shows changed).
     readonly property bool searchColumns: finder.searching
-    readonly property real openedX: stripeRight - dateW
+    readonly property real openedX: stripeRight - 1 - dateW
     readonly property real kindSearchX: openedX - kindW
     readonly property real nameEnd: searchColumns ? kindSearchX : dateX
     readonly property var columns: searchColumns ? [
-        { column: "name", title: "Name", left: 0, textX: Finder.nameText, end: kindSearchX },
-        { column: "kind", title: "Kind", left: kindSearchX, textX: kindSearchX + 8, end: openedX },
-        { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 8, end: stripeRight },
+        { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: kindSearchX },
+        { column: "kind", title: "Kind", left: kindSearchX, textX: kindSearchX + 7, end: openedX },
+        { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 7, end: stripeRight - 1 },
     ] : [
-        { column: "name", title: "Name", left: 0, textX: Finder.nameText, end: dateX },
-        { column: "date", title: "Date Modified", left: dateX, textX: dateX + 8, end: sizeX },
-        { column: "size", title: "Size", left: sizeX, textX: sizeX + 7.5, end: kindX },
-        { column: "kind", title: "Kind", left: kindX, textX: kindX + 8, end: stripeRight },
+        { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: dateX },
+        { column: "date", title: "Date Modified", left: dateX, textX: dateX + 7, end: sizeX },
+        { column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX },
+        { column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: stripeRight - 1 },
     ]
 
     // A divider trades width between the columns either side of it; the
@@ -104,6 +104,12 @@ FocusScope {
         value: dateProbe0.implicitWidth <= pane.dateWidth ? 0 : dateProbe1.implicitWidth <= pane.dateWidth ? 1 : 2
     }
 
+    // List ground behind rows and empty space below.
+    Rectangle {
+        anchors.fill: parent
+        color: Finder.listGround
+    }
+
     // Column headers
     Item {
         id: header
@@ -112,13 +118,13 @@ FocusScope {
         width: parent.width
         height: Finder.headerHeight
 
-        // Behind the headers and up to below the window's rounded corners,
-        // the rows that slid up out of view all but vanish, as in Finder.
+        // macOS 26 raised toolbar+header surface (#312e2d Dark / #ffffff Light)
+        // extending to the window top so scrolled rows sit cleanly underneath.
         Rectangle {
-            y: Finder.windowRadius - Finder.headerTop
+            y: -Finder.headerTop
             width: parent.width
-            height: parent.height - y
-            color: Qt.alpha(Finder.content, 0.95)
+            height: parent.height + Finder.headerTop
+            color: Finder.listHeaderFill
         }
 
         Repeater {
@@ -142,23 +148,23 @@ FocusScope {
                     style: Theme.text.caption
                     elide: Text.ElideRight
                     font.weight: column.sorted ? 700 : 400
-                    color: column.sorted ? Theme.color.label.primary : Theme.color.label.secondary
+                    color: column.sorted ? Finder.listHeaderSortedInk : Finder.listHeaderInk
                 }
                 Glyph {
                     visible: column.sorted
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
+                    anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     name: pane.model.ascending ? "sortUp" : "sortDown"
-                    size: 14
-                    color: Theme.color.label.secondary
+                    size: 12
+                    color: Finder.listHeaderSortedInk
                 }
                 Rectangle {
                     visible: column.index > 0
+                    y: 8
                     width: 1
                     height: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Finder.separator
+                    color: Finder.listHeaderDivider
                 }
                 TapHandler {
                     onTapped: (point) => {
@@ -187,11 +193,25 @@ FocusScope {
                 }
             }
         }
+        // Rightmost column edge divider (end of Kind column, x = stripeRight - 1).
+        Rectangle {
+            x: pane.stripeRight - 1
+            y: 8
+            width: 1
+            height: 16
+            color: Finder.listHeaderDivider
+        }
         Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 1
-            color: Finder.separator
+            color: Finder.listHeaderRule
+        }
+        Rectangle {
+            anchors.top: parent.bottom
+            width: parent.width
+            height: 1 / Screen.devicePixelRatio
+            color: Finder.listHeaderRuleLip
         }
     }
 
@@ -290,7 +310,7 @@ FocusScope {
                     readonly property real phase: (list.contentY + list.topMargin - list.originY) % (2 * Finder.row)
                     x: pane.stripeLeft
                     width: pane.stripeRight - pane.stripeLeft
-                    y: list.topMargin + (2 * index - 1) * Finder.row - phase
+                    y: list.topMargin + (2 * index + 1) * Finder.row - phase
                     height: Finder.row
                     radius: Finder.rowRadius
                     color: Finder.stripe
@@ -370,10 +390,10 @@ FocusScope {
                     height: parent.height
                     radius: Finder.rowRadius
                     visible: rowItem.selected
-                    color: pane.finder.looksActive ? Theme.accent.bg : Finder.selectionInactive
+                    color: pane.finder.looksActive ? Finder.listSelection : Finder.selectionInactive
                 }
-                readonly property color ink: selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
-                readonly property color softInk: selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.secondary
+                readonly property color ink: selected && pane.finder.looksActive ? Theme.accent.fg : Finder.listPrimaryInk
+                readonly property color softInk: selected && pane.finder.looksActive ? Theme.accent.fg : Finder.listSecondaryInk
 
                 readonly property real indent: depth * Finder.indent
 
@@ -430,7 +450,7 @@ FocusScope {
                     }
                 }
                 Label {
-                    x: (pane.searchColumns ? pane.openedX : pane.dateX) + 8
+                    x: (pane.searchColumns ? pane.openedX : pane.dateX) + 8.5
                     width: pane.dateW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     text: pane.searchColumns ? rowItem.openedText : rowItem.dateText
@@ -440,7 +460,7 @@ FocusScope {
                 Label {
                     visible: !pane.searchColumns
                     x: pane.sizeX
-                    width: pane.sizeW - 4.5
+                    width: pane.sizeW - 6
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
                     text: rowItem.sizeText
@@ -449,7 +469,7 @@ FocusScope {
                 // Finder cuts a kind in the middle, after trying its short name.
                 Label {
                     id: kindLabel
-                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 8
+                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 9
                     width: pane.kindW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     text: kindFull.width > width ? rowItem.kindShort : rowItem.kind

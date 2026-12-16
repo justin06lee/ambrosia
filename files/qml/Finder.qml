@@ -48,21 +48,22 @@ QtObject {
     readonly property int groupWidth: 48
     readonly property int toolbarGlyph: 20
 
-    // The list
+    // The list (measured live at 2x Retina on macOS 26 Finder, Round 199)
     readonly property int headerTop: 50
     readonly property int headerHeight: 30
     readonly property int rowsTop: 85
     readonly property int row: 20
-    readonly property real rowInsetLeft: 10.5
-    readonly property real rowInsetRight: 10.5
-    readonly property int nameText: 47        // from the list's left edge
-    readonly property int disclosureX: 18
+    readonly property real rowInsetLeft: 10
+    readonly property real rowInsetRight: 10
+    readonly property int nameText: 48        // from the list's left edge
+    readonly property real nameHeaderText: 55.5
+    readonly property real disclosureX: 18.5
     readonly property int indent: 15          // each level of an open folder
-    readonly property int rowRadius: 6
+    readonly property int rowRadius: 8
     readonly property int listIcon: 16
-    readonly property int dateColumn: 180
+    readonly property int dateColumn: 181
     readonly property int sizeColumn: 97
-    readonly property int kindColumn: 122
+    readonly property int kindColumn: 121
 
     // The icon view
     readonly property int iconSize: 64
@@ -217,7 +218,17 @@ QtObject {
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
     readonly property color sidebarRim: dark ? "#4e4a48" : "#dbdad9"
-    readonly property color stripe: dark ? "#2b2a2a" : "#f2f3f3"
+    readonly property color listGround: dark ? "#272623" : "#ffffff"
+    readonly property color listHeaderFill: dark ? "#312e2d" : "#ffffff"
+    readonly property color listHeaderRule: dark ? "#4e4b4a" : "#e5e5e5"
+    readonly property color listHeaderRuleLip: dark ? "#393837" : "#e8e8e8"
+    readonly property color listHeaderDivider: dark ? "#555352" : "#e5e5e5"
+    readonly property color listHeaderSortedInk: dark ? "#ffffff" : "#575757"
+    readonly property color listHeaderInk: dark ? "#a6a4a3" : "#808080"
+    readonly property color listSelection: dark ? "#0059d1" : "#0064e1"
+    readonly property color listPrimaryInk: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color listSecondaryInk: dark ? "#a6a5a4" : "#8b8b8b"
+    readonly property color stripe: dark ? "#33322f" : "#f4f5f5"
     readonly property color separator: dark ? "#434243" : "#d3d5d5"
     readonly property color capsule: dark ? "#494745" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
