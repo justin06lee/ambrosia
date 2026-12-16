@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
+import QtQuick.Shapes
 import Ambrosia
 import DiskUtility
 import "disks.mjs" as Logic
@@ -209,13 +210,23 @@ Rectangle {
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
     component Field: Rectangle {
+        id: fbox
         property alias input: input
         width: 256
         height: 24
         radius: 6
         color: Look.field
-        border.width: input.activeFocus ? 2.5 : 0.5
-        border.color: input.activeFocus ? Theme.accent.bg : Look.fieldRim
+        border.width: 1
+        border.color: input.activeFocus ? "transparent" : Look.fieldRim
+        Rectangle {
+            visible: input.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: fbox.radius + 3
+            color: "transparent"
+            border.width: 3
+            border.color: Look.focusRing
+        }
         TextInput {
             id: input
             x: 7
@@ -273,8 +284,8 @@ Rectangle {
               : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
         color: narrow ? Look.alertFill : Look.sheetFill
-        border.width: narrow ? 1 : 0.5
-        border.color: Look.sheetRim
+        border.width: 1
+        border.color: narrow ? Look.sheetRim : Look.formRim
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -327,6 +338,7 @@ Rectangle {
                 x: 145
                 y: 138
                 width: 256
+                color: Look.formPush
                 items: sheets.formats.map(entry => ({ text: entry.name, value: entry.type }))
                 current: sheets.format
                 onChosen: (value) => sheets.format = value
@@ -337,6 +349,7 @@ Rectangle {
                 x: 145
                 y: 170
                 width: 256
+                color: Look.formPush
                 items: Logic.schemes.map(entry => ({ text: entry.name, value: entry.key }))
                 current: sheets.scheme
                 onChosen: (value) => sheets.scheme = value
@@ -358,6 +371,8 @@ Rectangle {
                 y: 55
                 width: saveForm.field - 32
                 height: 26
+                color: Look.formPush
+                textInset: 31
                 // Tab goes from field to field, as on a Mac.
                 activeFocusOnTab: false
                 // Where it goes, the places at hand, and any other.
@@ -367,6 +382,24 @@ Rectangle {
                     .concat([{ text: "" }, { text: "Other…", value: "other:" }])
                 current: sheets.folder
                 onChosen: (value) => value === "other:" ? App.chooseFolder(sheets.folder) : sheets.folder = value
+                Shape {
+                    x: 10
+                    y: 6
+                    width: 15
+                    height: 13
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: -1
+                        fillColor: "#3aaaf6"
+                        PathSvg { path: "M1.5 0.5h3.8c.5 0 .9.2 1.2.6l.8 1.0H13.5c.8 0 1.5.7 1.5 1.5v7.9c0 .8-.7 1.5-1.5 1.5h-12C.7 13 0 12.3 0 11.5V2C0 1.2.7.5 1.5.5z" }
+                    }
+                    ShapePath {
+                        strokeWidth: 0.5
+                        strokeColor: "#2e96dc"
+                        fillColor: "#63c8ff"
+                        PathSvg { path: "M1.5 3.3h12c.8 0 1.5.7 1.5 1.5v6.7c0 .8-.7 1.5-1.5 1.5h-12C.7 13 0 12.3 0 11.5V4.8c0-.8.7-1.5 1.5-1.5z" }
+                    }
+                }
             }
             // Any other folder, in the panel that shows them all.
             Rectangle {
@@ -411,6 +444,7 @@ Rectangle {
                 y: 176
                 width: saveForm.field
                 height: 26
+                color: Look.formPush
                 activeFocusOnTab: false
                 items: sheets.formats.map(entry => ({ text: entry.name, value: entry.type }))
                 current: sheets.format
@@ -422,6 +456,7 @@ Rectangle {
                 y: 208
                 width: saveForm.field
                 height: 26
+                color: Look.formPush
                 activeFocusOnTab: false
                 items: Logic.imageSchemes.map(entry => ({ text: entry.name, value: entry.key }))
                 current: sheets.imageScheme
@@ -597,6 +632,7 @@ Rectangle {
                         width: sheets.buttons.length === 1 ? 228 : 110
                         height: 28
                         radius: 14
+                        alert: true
                         text: modelData.text
                         primary: !!modelData.primary
                         onClicked: sheets.answer(modelData.role)

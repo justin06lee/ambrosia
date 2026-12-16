@@ -165,12 +165,15 @@ QtObject {
     readonly property color sidebarChosen: Theme.accent.bg
     readonly property color sidebarChosenInactive: dark ? "#3f3b39" : "#e7e7e7"
 
-    readonly property color sheetFill: dark ? "#262524" : "#ffffff"
+    readonly property color sheetFill: dark ? "#2a2623" : "#ffffff"
     readonly property color alertFill: dark ? "#353333" : "#ededed"
     readonly property color sheetRim: dark ? "#545252" : "#ffffff"
+    readonly property color formRim: dark ? "#43403e" : "#14000000"
+    readonly property color formPush: dark ? "#3a3633" : "#ececec"
     readonly property color dim: "#33000000"
-    readonly property color field: dark ? "#181717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383736" : "#d8d8d8"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
     readonly property color infoBar: dark ? "#2b2a29" : "#ffffff"

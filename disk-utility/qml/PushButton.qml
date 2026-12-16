@@ -9,13 +9,15 @@ Rectangle {
 
     property string text
     property bool primary: false
+    property bool alert: false
     signal clicked()
 
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
     color: primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
-                   : (tap.pressed ? (Theme.dark ? "#545353" : "#cecece") : (Theme.dark ? "#464545" : "#dbdbdb"))
+                   : alert ? (tap.pressed ? (Theme.dark ? "#545353" : "#cecece") : (Theme.dark ? "#464545" : "#dbdbdb"))
+                           : (tap.pressed ? (Theme.dark ? "#494542" : "#dcdcdc") : (Theme.dark ? "#3a3633" : "#ececec"))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text
