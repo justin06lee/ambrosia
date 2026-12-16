@@ -897,12 +897,6 @@ Window {
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TapHandler { onDoubleTapped: win.toggleZoom() }
-            Rectangle {
-                y: parent.height - 0.5
-                width: parent.width
-                height: 0.5
-                color: Look.hairline
-            }
         }
         Rectangle {
             x: win.noteX
@@ -915,24 +909,6 @@ Window {
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TapHandler { onDoubleTapped: win.toggleZoom() }
-            Rectangle {
-                y: parent.height - 0.5
-                width: parent.width
-                height: 0.5
-                color: Look.hairline
-            }
-        }
-        // Subtle floating toolbar bottom sheen (measured y=52..56 on macOS 26.6.2 Notes).
-        Rectangle {
-            visible: !Look.dark
-            x: win.listX
-            y: Look.toolbar
-            width: parent.width - x
-            height: 5
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#0c000000" }
-                GradientStop { position: 1.0; color: "#00000000" }
-            }
         }
         Toolbar {
             id: toolbar
@@ -981,15 +957,6 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
-        }
-
-        // The window's rim, over everything.
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
         }
 
         // Resizing by the edges and corners.

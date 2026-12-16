@@ -299,12 +299,6 @@ Window {
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TapHandler { onDoubleTapped: win.toggleZoom() }
-            Rectangle {
-                y: parent.height - 0.5
-                width: parent.width
-                height: 0.5
-                color: Look.hairline
-            }
         }
         TrafficLights {
             x: Look.lightsX
@@ -397,15 +391,6 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
-        }
-
-        // The window's rim, over everything.
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
         }
 
         // Resizing by the edges and corners.
