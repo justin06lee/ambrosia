@@ -143,10 +143,16 @@ Item {
                                 width: parent.width - x - 14
                                 height: 22
                                 anchors.verticalCenter: parent.verticalCenter
-                                radius: 4
-                                color: Look.ground
-                                border.width: 2
-                                border.color: Theme.accent.bg
+                                radius: 5
+                                color: Look.dark ? "#191818" : "#ffffff"
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: -2.5
+                                    radius: 7.5
+                                    color: "transparent"
+                                    border.width: 2.5
+                                    border.color: Look.dark ? "#2f6490" : "#90aef5"
+                                }
                                 TextInput {
                                     id: nameField
                                     x: 5

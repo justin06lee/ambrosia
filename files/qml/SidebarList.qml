@@ -134,10 +134,16 @@ Flickable {
                                         list.finder.go(Places.sections.flatMap(section => section.items).find(item => item.color !== undefined && item.name === to.trim())?.url ?? Places.place("home"));
                                 }
                                 height: input.contentHeight + 4
-                                radius: 3
-                                color: Finder.content
-                                border.width: 1
-                                border.color: Theme.accent.bg
+                                radius: 5
+                                color: Theme.dark ? "#191818" : "#ffffff"
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: -2.5
+                                    radius: 7.5
+                                    color: "transparent"
+                                    border.width: 2.5
+                                    border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                                }
                                 TextInput {
                                     id: input
                                     anchors.fill: parent

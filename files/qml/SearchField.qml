@@ -41,7 +41,7 @@ Item {
         radius: height / 2
         color: "transparent"
         border.width: Finder.searchRing
-        border.color: Qt.alpha(Theme.accent.bg, 0.55)
+        border.color: Theme.dark ? "#2f6490" : "#90aef5"
     }
     Rectangle {
         anchors.fill: parent

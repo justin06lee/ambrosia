@@ -142,8 +142,14 @@ Rectangle {
                     sourceComponent: Rectangle {
                         radius: 5
                         color: Look.field
-                        border.width: 2
-                        border.color: Theme.accent.bg
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: -2.5
+                            radius: 7.5
+                            color: "transparent"
+                            border.width: 2.5
+                            border.color: Look.focusRing
+                        }
                         TextInput {
                             id: input
                             x: 5

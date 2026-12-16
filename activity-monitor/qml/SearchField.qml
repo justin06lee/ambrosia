@@ -36,7 +36,7 @@ Capsule {
         radius: height / 2
         color: "transparent"
         border.width: 3
-        border.color: Theme.accent.highlight
+        border.color: Look.dark ? "#2f6490" : "#90aef5"
         visible: input.activeFocus
     }
     Glyph {
