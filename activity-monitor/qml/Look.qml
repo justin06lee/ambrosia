@@ -108,11 +108,13 @@ QtObject {
     readonly property color inspectorBar: dark ? "#282727" : "#ffffff"
     readonly property color inspectorGround: dark ? "#21201f" : "#ffffff"
     readonly property color inspectorBox: dark ? "#282726" : "#f7f7f7"
-    readonly property color inspectorBoxRim: dark ? "#41403f" : "#e5e5e5"
-    readonly property color segments: dark ? "#333231" : "#ebebeb"
-    readonly property color segmentChosen: dark ? "#4d4c4c" : "#ffffff"
+    readonly property color inspectorBoxRim: dark ? "#3c3a39" : "#e5e5e5"
+    readonly property color inspectorRim: dark ? "#43403e" : "#14000000"
+    readonly property color segments: dark ? "#333231" : "#eaeaea"
+    readonly property color segmentChosen: dark ? "#555453" : "#ffffff"
+    readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
     readonly property color link: dark ? "#419cff" : "#0068d9"
-    readonly property color well: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color well: dark ? "#191818" : "#ffffff"
 
     function chosen(active) {
         return active ? Theme.accent.bg : chosenInactive;
