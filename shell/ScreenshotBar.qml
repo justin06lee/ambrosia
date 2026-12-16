@@ -357,7 +357,7 @@ Item {
         }
     }
 
-    // Primary Capture / Record button: x=464, y=7, 76x36, concentric full-pill radius=18 (25-7)
+    // Primary Capture / Record button: x=464, y=7, 76x36, flat true-sRGB #007aff full-pill radius=18 (25-7)
     Rectangle {
         id: actionBtn
         x: 464
@@ -365,21 +365,7 @@ Item {
         width: 76
         height: 36
         radius: height / 2
-        color: actMouse.pressed ? Qt.darker(Theme.accent.bg, 1.12) : Theme.accent.bg
-        clip: true
-
-        // Vertical top/bottom macOS 26 Liquid Glass specular meniscus highlight
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            radius: parent.radius - 0.5
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.26) }
-                GradientStop { position: 0.28; color: "transparent" }
-                GradientStop { position: 0.78; color: "transparent" }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.14) }
-            }
-        }
+        color: actMouse.pressed ? "#0064d6" : Theme.accent.bg
 
         Label {
             anchors.centerIn: parent

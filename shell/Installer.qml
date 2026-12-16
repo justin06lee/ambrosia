@@ -446,7 +446,7 @@ PanelWindow {
                     PushButton {
                         id: joinButton
                         text: installer.joining ? "Joining…" : "Join"
-                        opacity: installer.joining ? 0.5 : 1
+                        enabled: !installer.joining
                         onClicked: installer.join()
                     }
                 }
@@ -679,7 +679,7 @@ PanelWindow {
                     : installer.page !== "end" ? "Continue"
                     : installer.failed ? "Close" : "Restart"
                 primary: true
-                opacity: installer.ready ? 1 : 0.4
+                enabled: installer.ready
                 onClicked: installer.next()
             }
         }
