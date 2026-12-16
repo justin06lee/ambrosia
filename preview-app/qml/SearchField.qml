@@ -44,8 +44,8 @@ Capsule {
         x: field.collapsed ? (field.width - width) / 2 : 11
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
-        size: 17
-        color: !field.enabled ? Look.glyphOff : field.window.looksActive ? Look.subtitle : Look.glyphInactive
+        size: field.collapsed ? 18 : 17
+        color: !field.enabled ? Look.glyphOff : field.window.looksActive ? (field.collapsed ? Look.glyph : Look.subtitle) : Look.glyphInactive
     }
     TextInput {
         id: input

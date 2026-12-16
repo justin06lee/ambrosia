@@ -18,12 +18,10 @@ Item {
     readonly property bool ready: view !== null && window.showsDocument
     property alias search: field
 
-    // The search field is whole when the title keeps 150 beside it, or
-    // while it is being used.
+    // macOS 26 Preview keeps Search as a compact 36x36 circular Liquid Glass
+    // button at rest, expanding smoothly into a pill when clicked or focused (⌘F).
     readonly property real titleLeft: window.sidebarShown ? side + Look.titleAfterSidebar : Look.titleX
-    readonly property real toolsNarrow: Look.zoomWidth + 2 * Look.control + 3 * Look.gap
-    readonly property bool roomy: width - titleLeft - toolsNarrow - (Look.searchWidth - Look.control) >= 150
-    readonly property bool searchWide: roomy || field.editing || field.text !== ""
+    readonly property bool searchWide: field.editing || field.text !== ""
 
     height: Look.toolbar
 
@@ -149,9 +147,8 @@ Item {
                 onClicked: toolbar.view.rotate(-1)
             }
         }
-        // Markup: the bar of drawing tools, shown and put away (a
-        // picture's; a PDF's window has the search here instead).
-        // Lights up as a solid blue circular pill when active (macOS 26).
+        // Markup: the bar of drawing tools, shown and put away (lights up as a
+        // solid blue circular pill when active, matching macOS 26 Preview).
         Capsule {
             visible: !toolbar.window.pdf
             width: Look.control
@@ -170,13 +167,32 @@ Item {
                 }
             }
         }
+        // Inspector (⌘I): circular Liquid Glass info button (lights up when open).
+        Capsule {
+            width: Look.control
+            ToolButton {
+                window: toolbar.window
+                glyph: "info"
+                usable: toolbar.ready
+                activeTint: toolbar.window.inspecting
+                onClicked: toolbar.window.inspect()
+                Rectangle {
+                    z: -1
+                    anchors.fill: parent
+                    radius: height / 2
+                    color: Theme.accent.bg
+                    visible: toolbar.window.inspecting
+                }
+            }
+        }
         SearchField {
             id: field
             visible: toolbar.window.pdf
             window: toolbar.window
             collapsed: !toolbar.searchWide
             enabled: toolbar.ready
-            width: collapsed ? Look.control : Look.searchWidth
+            width: collapsed ? Look.control : Math.min(Look.searchWidth, Math.max(160, toolbar.width - toolbar.titleLeft - 240))
+            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
             note: toolbar.window.doc.matchCount > 0 ? (toolbar.view?.currentMatch ?? -1) + 1 + " of " + toolbar.window.doc.matchCount
                 : toolbar.window.doc.searching || toolbar.window.doc.find === "" ? "" : "Not found"
             onNext: (direction) => toolbar.view.findNext(direction)
