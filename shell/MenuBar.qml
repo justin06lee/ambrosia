@@ -132,7 +132,7 @@ PanelWindow {
     // (docs/keyboard.md): only chords that do the row's thing are named.
     function ambrosiaMenu() {
         return [
-            { text: "About This Computer", icon: "bowl", action: () => Session.settings("about") },
+            { text: "About This Computer", icon: "computer", action: () => Session.settings("about") },
             { separator: true },
             { text: "System Settings…", icon: "gear", action: () => Session.settings() },
             { separator: true },

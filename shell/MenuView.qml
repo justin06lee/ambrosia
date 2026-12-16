@@ -129,7 +129,9 @@ Item {
         anchors.fill: parent
         material: "clear"
         tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.24)
-        radius: 12
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.26 : 0.44)
+        edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.36 : 0.14)
+        radius: 14
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -309,7 +311,7 @@ Item {
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 30 : 12)
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 34 : 12)
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.
@@ -361,7 +363,7 @@ Item {
         Rectangle {
             visible: !row.separator
             anchors.fill: parent
-            radius: 7
+            radius: 8
             color: Theme.accent.bg
             opacity: row.highlighted ? 1 : 0
         }
@@ -379,7 +381,7 @@ Item {
             visible: row.hasIcon
             name: row.modelData.icon ?? ""
             size: 14
-            x: 10
+            x: 11.5
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
         }
