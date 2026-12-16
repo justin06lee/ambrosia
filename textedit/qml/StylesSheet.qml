@@ -142,8 +142,8 @@ Sheet {
         y: 20
         width: 219
         height: 20
-        radius: 5.5
-        color: Theme.dark ? "#18ffffff" : "#e7e7e7"
+        radius: 6
+        color: Theme.dark ? "#363331" : "#eaeaea"
         Accessible.role: Accessible.PageTabList
         Repeater {
             model: ["Document Styles", "Favorite Styles"]
@@ -152,13 +152,14 @@ Sheet {
                 required property string modelData
                 required property int index
                 readonly property bool on: sheet.favorites === (index === 1)
-                x: index * 109.5
-                width: 109.5
-                height: 20
-                radius: 5.5
-                color: on ? (Theme.dark ? "#40ffffff" : "#ffffff") : "transparent"
-                border.width: on && !Theme.dark ? 0.5 : 0
-                border.color: "#20000000"
+                x: index * 109.5 + (on ? 1 : 0)
+                y: on ? 1 : 0
+                width: 109.5 - (on ? 2 : 0)
+                height: on ? 18 : 20
+                radius: 5
+                color: on ? (Theme.dark ? "#555453" : "#ffffff") : "transparent"
+                border.width: on ? 0.5 : 0
+                border.color: Theme.dark ? "#626160" : "#18000000"
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData
                 Words { anchors.centerIn: parent; text: part.modelData }
@@ -212,8 +213,8 @@ Sheet {
         y: 151
         width: 140
         height: 22
-        radius: 5.5
-        color: Theme.dark ? "#18ffffff" : "#e7e7e7"
+        radius: 6
+        color: Theme.dark ? "#363331" : "#eaeaea"
         Repeater {
             model: [
                 { to: "first", glyph: "stepFirst", name: "First style", can: sheet.at > 0 },
@@ -234,11 +235,11 @@ Sheet {
                 Accessible.name: modelData.name
                 Rectangle {
                     anchors.fill: parent
-                    radius: 5.5
+                    radius: 6
                     visible: press.pressed && cell.modelData.can
-                    color: Theme.dark ? "#2cffffff" : "#d8d8d8"
+                    color: Theme.dark ? "#484644" : "#dcdcdc"
                 }
-                Rectangle { visible: cell.index > 0; y: 5; width: 0.5; height: 12; color: Theme.dark ? "#30ffffff" : "#28000000" }
+                Rectangle { visible: cell.index > 0; y: 5; width: 0.5; height: 12; color: Theme.dark ? "#4b4947" : "#cfcfcf" }
                 Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 14 }
                 MouseArea { id: press; anchors.fill: parent; onClicked: if (cell.modelData.can) sheet.step(cell.modelData.to) }
             }

@@ -156,7 +156,9 @@ QtObject {
     readonly property color menuFill: dark ? "#333231" : "#f7f7f7"
     readonly property color menuRim: dark ? "#33ffffff" : "#26000000"
     readonly property color menuLit: dark ? "#1affffff" : "#12000000"
-    readonly property color sheetFill: dark ? "#343231" : "#f7f7f7"
-    readonly property color dim: dark ? "#66000000" : "#33000000"
-    readonly property color field: dark ? "#222120" : "#ffffff"
+    readonly property color sheetFill: dark ? "#2c2927" : "#ffffff"
+    readonly property color dim: "#33000000"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#8a7316" : "#f3d76d"
 }
