@@ -5,15 +5,12 @@ import QtQuick.Effects
 import Ambrosia
 
 // A Mac app's Settings window, as an app of ours shows its own from the
-// menu named for it (Preferences.qml shows it). Measured from macOS 27's
-// Finder Settings in Dark (2026-11-27): 377 wide; under the 32 bar a strip
-// 56 tall, the bar's color, with the tabs in its middle, each a glyph over
-// its name on a 48-tall rounded fill when chosen (55 wide at least, the
-// name and 13 otherwise, 1 apart); a hairline, then the tab's page on a
-// ground a little darker. The window is as tall as its page asks, and
-// changes with the tab. Ours is a plain window in the session's frame.
-// One source for every app: each compiles it in (its CMakeLists.txt takes
-// ../kit).
+// menu named for it (Preferences.qml shows it). Measured in true sRGB from
+// live macOS 26 Finder Settings (Dark & Light, 2× Retina): 377 wide frameless
+// rounded window (radius 16) with unified 32 pt title bar (red close + unlit
+// yellow/green lights, centered bold 13 pt title) seamless into a 56 pt tab
+// strip (total 88 pt header, #312e2c Dark / #ffffff Light), 0.5 pt hairline
+// (#3a3837 / #e8e8e8), then the tab's page on #292623 / #ffffff.
 Window {
     id: prefs
 
@@ -23,19 +20,23 @@ Window {
     property var tabs: []
     property int current: 0
 
-    readonly property real bar: Theme.size.titlebar.height
+    readonly property real titleBar: 32
+    readonly property real bar: titleBar
     // Follows Theme.dark (bound by each app's Appearance) and can be overridden.
     property bool dark: Theme.dark
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Measured from macOS 26 Finder Settings: elevated dark strip (#2b2927)
-    // over #242220 ground; pure #ffffff in Light with #e5e5e5 hairline.
-    readonly property color strip: dark ? "#2b2927" : "#ffffff"
-    readonly property color ground: dark ? "#242220" : "#ffffff"
+    // True sRGB measured from live macOS 26 Finder Settings (Dark & Light).
+    readonly property color strip: dark ? "#312e2c" : "#ffffff"
+    readonly property color ground: dark ? "#292623" : "#ffffff"
+    readonly property color hairline: dark ? "#3a3837" : "#e8e8e8"
+    readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
+                                                  : (dark ? "#6d6b69" : "#b0b0b0")
     // One page: no strip of tabs over it (Notes' Settings).
     readonly property bool stripped: tabs.length < 2
     readonly property real stripHeight: stripped ? 0 : 56
+    readonly property real headerHeight: titleBar + stripHeight
 
     // The glyphs tabs are commonly given, drawn by us in a 24 box.
     readonly property var glyphs: ({
@@ -48,9 +49,9 @@ Window {
         page: { stroke: "M7 3.5h6.5L18.5 8.5v10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5zM13.5 3.5V8.5h5M8.8 12.3h6.4M8.8 15.3h6.4" },
     })
 
-    flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinimizeButtonHint
-    // As tall as the page; fixed (no zoom, no resizing by hand).
-    readonly property real tall: (stripped ? 0 : stripHeight + 0.5) + (page.item?.implicitHeight ?? 100)
+    flags: Qt.Window | Qt.FramelessWindowHint
+    // As tall as the unified header + page; fixed (no zoom, no resizing by hand).
+    readonly property real tall: headerHeight + 0.5 + (page.item?.implicitHeight ?? 100)
     // Finder Settings' width; Preview's is 500.
     property real wide: 377
     width: wide
@@ -59,153 +60,233 @@ Window {
     maximumWidth: wide
     minimumHeight: tall
     maximumHeight: tall
-    color: ground
+    color: "transparent"
 
     Rectangle {
         anchors.fill: parent
+        radius: 16
         color: prefs.ground
-    }
+        clip: true
 
-    Rectangle {
-        visible: !prefs.stripped
-        width: prefs.width
-        height: prefs.stripHeight
-        color: prefs.strip
+        // Unified seamless header: 32 pt title bar + 56 pt tab strip (88 pt total).
+        Rectangle {
+            id: header
+            width: parent.width
+            height: prefs.headerHeight
+            color: prefs.strip
 
-        Row {
-            id: row
-            anchors.centerIn: parent
-            spacing: 2
-            // A window that isn't in front has its tabs dimmed.
-            opacity: prefs.looksActive ? 1 : 0.78
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) prefs.startSystemMove()
+            }
 
-            Repeater {
-                model: prefs.tabs
+            // Traffic lights: red close lit, yellow & green disabled (macOS 26 Settings).
+            Row {
+                x: 9
+                y: 9
+                spacing: 9
+                HoverHandler { id: lightHover }
 
-                Item {
-                    id: tab
-
-                    required property var modelData
-                    required property int index
-                    readonly property bool chosen: index === prefs.current
-                    readonly property var shape: typeof modelData.glyph === "string" ? prefs.glyphs[modelData.glyph] ?? ({}) : modelData.glyph ?? ({})
-                    readonly property color ink: chosen ? (prefs.looksActive ? Theme.accent.bg : prefs.colors.label.primary)
-                        : (prefs.dark ? "#959493" : "#737373")
-
-                    width: Math.max(55, Math.ceil(name.implicitWidth) + 13)
-                    height: 48
-                    Accessible.role: Accessible.PageTab
-                    Accessible.name: modelData.title
-
-                    // Floating Liquid Glass card behind the selected tab:
-                    // pure white w/ soft drop shadow in Light, #4a4745 with
-                    // symmetric vertical top/bottom specular meniscus in Dark.
-                    Rectangle {
-                        id: tabLightShadowSrc
-                        visible: false
-                        anchors.fill: parent
-                        radius: 10
-                        color: "#ffffff"
-                    }
-                    MultiEffect {
-                        visible: tab.chosen && !prefs.dark
-                        anchors.fill: parent
-                        source: tabLightShadowSrc
-                        shadowEnabled: true
-                        shadowColor: Qt.rgba(0, 0, 0, 0.10)
-                        shadowBlur: 0.32
-                        shadowVerticalOffset: 1.5
-                        shadowHorizontalOffset: 0
-                        paddingRect: Qt.rect(6, 4, 6, 8)
+                Rectangle {
+                    id: closeLight
+                    width: 14
+                    height: 14
+                    radius: 7
+                    readonly property bool lit: prefs.looksActive || lightHover.hovered
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#f8b8ae" : "#fbada7") : (prefs.dark ? "#b4b4b4" : "#eaeaee") }
+                        GradientStop { position: 0.5; color: closeLight.lit ? (prefs.dark ? "#ee5a50" : "#e0554d") : (prefs.dark ? "#545353" : "#c8c8cc") }
+                        GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#f8c0b6" : "#f6b2b0") : (prefs.dark ? "#aeaeae" : "#e7e7eb") }
                     }
                     Rectangle {
-                        visible: tab.chosen
                         anchors.fill: parent
-                        radius: 10
-                        color: prefs.dark ? "#484543" : "#fcfcfc"
-                        border.width: 0.5
-                        border.color: prefs.dark ? "#53504d" : "#e5e5e5"
-
-                        // Symmetric top/bottom specular meniscus on Dark glass pill
-                        Shape {
-                            visible: prefs.dark
-                            anchors.fill: parent
-                            preferredRendererType: Shape.CurveRenderer
-                            ShapePath {
-                                fillColor: "transparent"
-                                strokeWidth: 1.0
-                                strokeGradient: LinearGradient {
-                                    x1: 0; y1: 0
-                                    x2: 0; y2: tab.height
-                                    GradientStop { position: 0.0; color: "#787672" }
-                                    GradientStop { position: 0.22; color: "#504d4a" }
-                                    GradientStop { position: 0.78; color: "#504d4a" }
-                                    GradientStop { position: 1.0; color: "#767270" }
-                                }
-                                PathMove { x: 10; y: 0.5 }
-                                PathLine { x: tab.width - 10; y: 0.5 }
-                                PathArc { x: tab.width - 0.5; y: 10; radiusX: 9.5; radiusY: 9.5 }
-                                PathLine { x: tab.width - 0.5; y: tab.height - 10 }
-                                PathArc { x: tab.width - 10; y: tab.height - 0.5; radiusX: 9.5; radiusY: 9.5 }
-                                PathLine { x: 10; y: tab.height - 0.5 }
-                                PathArc { x: 0.5; y: tab.height - 10; radiusX: 9.5; radiusY: 9.5 }
-                                PathLine { x: 0.5; y: 10 }
-                                PathArc { x: 10; y: 0.5; radiusX: 9.5; radiusY: 9.5 }
-                            }
-                        }
-                    }
-
-                    Shape {
-                        x: (tab.width - 24) / 2
-                        y: 4
-                        width: 24
-                        height: 24
-                        preferredRendererType: Shape.CurveRenderer
-
-                        ShapePath {
-                            strokeColor: tab.shape.stroke ? tab.ink : "transparent"
-                            strokeWidth: tab.shape.width ?? 1.4
-                            fillColor: "transparent"
-                            capStyle: ShapePath.RoundCap
-                            joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: tab.shape.stroke ?? "" }
-                        }
-                        ShapePath {
-                            strokeColor: "transparent"
-                            fillColor: tab.shape.fill ? tab.ink : "transparent"
-                            fillRule: ShapePath.WindingFill
-                            PathSvg { path: tab.shape.fill ?? "" }
+                        anchors.margins: 0.75
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#f8655a" : "#fe7066") : (prefs.dark ? "#545353" : "#f4f4f8") }
+                            GradientStop { position: 0.5; color: closeLight.lit ? (prefs.dark ? "#f55247" : "#fa7970") : (prefs.dark ? "#4b4b4b" : "#eff0f1") }
+                            GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#ef675f" : "#f78f8a") : (prefs.dark ? "#484747" : "#f6f7f8") }
                         }
                     }
                     Text {
-                        id: name
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 41 - baselineOffset
-                        text: tab.modelData.title
-                        color: tab.ink
-                        font.family: Theme.uiFont
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        renderType: Text.NativeRendering
+                        visible: lightHover.hovered
+                        anchors.centerIn: parent
+                        text: "×"
+                        font.pixelSize: 10
+                        font.weight: Font.Bold
+                        color: "#4c0000"
                     }
-                    TapHandler { onTapped: prefs.current = tab.index }
+                    TapHandler { onTapped: prefs.close() }
+                }
+                Repeater {
+                    model: 2
+                    Rectangle {
+                        width: 14
+                        height: 14
+                        radius: 7
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: prefs.dark ? "#b4b4b4" : "#eaeaee" }
+                            GradientStop { position: 0.5; color: prefs.dark ? "#545353" : "#c8c8cc" }
+                            GradientStop { position: 1.0; color: prefs.dark ? "#aeaeae" : "#e7e7eb" }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 0.75
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: prefs.dark ? "#545353" : "#f4f4f8" }
+                                GradientStop { position: 0.5; color: prefs.dark ? "#4b4b4b" : "#eff0f1" }
+                                GradientStop { position: 1.0; color: prefs.dark ? "#484747" : "#f6f7f8" }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Centered bold 13 pt title in the top 32 pt bar.
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: Math.round((prefs.titleBar - height) / 2)
+                text: prefs.title
+                color: prefs.titleInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                renderType: Text.NativeRendering
+            }
+
+            // Tab strip (y = 32..80, 48 pt tall selected pill).
+            Row {
+                id: row
+                visible: !prefs.stripped
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: prefs.titleBar
+                spacing: 0
+                opacity: prefs.looksActive ? 1 : 0.78
+
+                Repeater {
+                    model: prefs.tabs
+
+                    Item {
+                        id: tab
+
+                        required property var modelData
+                        required property int index
+                        readonly property bool chosen: index === prefs.current
+                        readonly property var shape: typeof modelData.glyph === "string" ? prefs.glyphs[modelData.glyph] ?? ({}) : modelData.glyph ?? ({})
+                        readonly property color ink: chosen ? (prefs.looksActive ? "#007aff" : prefs.colors.label.primary)
+                            : (prefs.dark ? "#959493" : "#737373")
+
+                        width: Math.max(56, Math.ceil(name.implicitWidth) + 12)
+                        height: 48
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: modelData.title
+
+                        Rectangle {
+                            id: tabLightShadowSrc
+                            visible: false
+                            anchors.fill: parent
+                            radius: 10
+                            color: "#ffffff"
+                        }
+                        MultiEffect {
+                            visible: tab.chosen && !prefs.dark
+                            anchors.fill: parent
+                            source: tabLightShadowSrc
+                            shadowEnabled: true
+                            shadowColor: Qt.rgba(0, 0, 0, 0.08)
+                            shadowBlur: 0.30
+                            shadowVerticalOffset: 1.5
+                            shadowHorizontalOffset: 0
+                            paddingRect: Qt.rect(6, 4, 6, 8)
+                        }
+                        Rectangle {
+                            visible: tab.chosen
+                            anchors.fill: parent
+                            radius: 10
+                            color: prefs.dark ? "#55524f" : "#fdfdfd"
+                            border.width: 0.5
+                            border.color: prefs.dark ? "#63605d" : "#eeeeee"
+
+                            Shape {
+                                visible: prefs.dark
+                                anchors.fill: parent
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    fillColor: "transparent"
+                                    strokeWidth: 1.0
+                                    strokeGradient: LinearGradient {
+                                        x1: 0; y1: 0
+                                        x2: 0; y2: tab.height
+                                        GradientStop { position: 0.0; color: "#83817d" }
+                                        GradientStop { position: 0.22; color: "#585552" }
+                                        GradientStop { position: 0.78; color: "#585552" }
+                                        GradientStop { position: 1.0; color: "#767270" }
+                                    }
+                                    PathMove { x: 10; y: 0.5 }
+                                    PathLine { x: tab.width - 10; y: 0.5 }
+                                    PathArc { x: tab.width - 0.5; y: 10; radiusX: 9.5; radiusY: 9.5 }
+                                    PathLine { x: tab.width - 0.5; y: tab.height - 10 }
+                                    PathArc { x: tab.width - 10; y: tab.height - 0.5; radiusX: 9.5; radiusY: 9.5 }
+                                    PathLine { x: 10; y: tab.height - 0.5 }
+                                    PathArc { x: 0.5; y: tab.height - 10; radiusX: 9.5; radiusY: 9.5 }
+                                    PathLine { x: 0.5; y: 10 }
+                                    PathArc { x: 10; y: 0.5; radiusX: 9.5; radiusY: 9.5 }
+                                }
+                            }
+                        }
+
+                        Shape {
+                            x: (tab.width - 24) / 2
+                            y: 4
+                            width: 24
+                            height: 24
+                            preferredRendererType: Shape.CurveRenderer
+
+                            ShapePath {
+                                strokeColor: tab.shape.stroke ? tab.ink : "transparent"
+                                strokeWidth: tab.shape.width ?? 1.4
+                                fillColor: "transparent"
+                                capStyle: ShapePath.RoundCap
+                                joinStyle: ShapePath.RoundJoin
+                                PathSvg { path: tab.shape.stroke ?? "" }
+                            }
+                            ShapePath {
+                                strokeColor: "transparent"
+                                fillColor: tab.shape.fill ? tab.ink : "transparent"
+                                fillRule: ShapePath.WindingFill
+                                PathSvg { path: tab.shape.fill ?? "" }
+                            }
+                        }
+                        Text {
+                            id: name
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 40 - baselineOffset
+                            text: tab.modelData.title
+                            color: tab.ink
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
+                            renderType: Text.NativeRendering
+                        }
+                        TapHandler { onTapped: prefs.current = tab.index }
+                    }
                 }
             }
         }
-    }
-    Rectangle {
-        visible: !prefs.stripped
-        y: prefs.stripHeight
-        width: prefs.width
-        height: 0.5
-        color: prefs.dark ? "#333130" : "#e5e5e5"
-    }
-    Loader {
-        id: page
-        y: prefs.stripped ? 0 : prefs.stripHeight + 0.5
-        width: prefs.width
-        sourceComponent: prefs.tabs[prefs.current]?.page ?? null
+        Rectangle {
+            y: prefs.headerHeight
+            width: parent.width
+            height: 0.5
+            color: prefs.hairline
+        }
+        Loader {
+            id: page
+            y: prefs.headerHeight + 0.5
+            width: parent.width
+            sourceComponent: prefs.tabs[prefs.current]?.page ?? null
+        }
     }
 
-    Shortcut { sequences: ["Ctrl+W"]; onActivated: prefs.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: prefs.close() }
 }
