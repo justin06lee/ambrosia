@@ -20,7 +20,7 @@ Rectangle {
     implicitHeight: small ? 20 : 24
     radius: small ? 5 : 6
     color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
-                   : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#504f4f" : "#e0e0e0") : face))
+                   : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#4c4b4b" : "#e0e0e0") : face))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text
@@ -30,6 +30,7 @@ Rectangle {
         anchors.centerIn: parent
         text: button.text
         style: button.small ? Theme.text.caption : Theme.text.body
+        font.weight: button.onAlert ? 500 : style.weight
         color: button.primary ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
