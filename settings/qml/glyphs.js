@@ -258,6 +258,13 @@ var glyphs = {
     house: { stroke: "M4 11.5L12 4.5l8 7M6.5 10v8.5h11V10", width: 1.8 },
     key: { stroke: circle(8.5, 12, 4) + "M12.5 12h8M17.5 12v3M20 12v2.4", width: 1.8 },
     photosIcon: { stroke: circle(12, 7.2, 3) + circle(16.2, 10.5, 3) + circle(14.6, 15.5, 3) + circle(9.4, 15.5, 3) + circle(7.8, 10.5, 3), width: 1.5 },
+    cloud: { fill: "M7.2 18.2h10.2a4.1 4.1 0 0 0 .6-8.15A5.5 5.5 0 0 0 7.5 8.8 4.4 4.4 0 0 0 7.2 18.2z" },
+    tvScreen: { stroke: rect(3, 5.5, 18, 12.5, 2.2) + "M8.5 20.5h7", fill: "M10.2 9.4v5l4.4-2.5z", width: 1.7 },
+    trashCan: { stroke: "M4.5 7h15M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 12.5a1.8 1.8 0 0 0 1.8 1.7h5.4a1.8 1.8 0 0 0 1.8-1.7L17.5 7M10 10.5v7M14 10.5v7", width: 1.6 },
+    appsA: { stroke: "M12 4.5L5.5 18.5M12 4.5l6.5 14M7.2 15h9.6", width: 2 },
+    book: { stroke: "M12 6.5c-2-1.5-5-1.5-7.5-.5v12.5c2.5-1 5.5-1 7.5.5m0-12.5c2-1.5 5-1.5 7.5-.5v12.5c-2.5-1-5.5-1-7.5.5V6.5z", width: 1.7 },
+    hammer: { stroke: "M14.5 5.5l4 4-8.5 8.5-4-4zM12 8l-3-3a3 3 0 0 1 4.2 0l1.3 1.3", width: 1.7 },
+    docIcon: { stroke: "M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4M9 12h6M9 15.5h4.5", width: 1.6 },
 
     // General's pages
     desktop: { stroke: rect(3, 4, 18, 12.5, 2) + "M9 20.5h6M12 16.5v4", width: 1.9 },
