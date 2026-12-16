@@ -206,9 +206,9 @@ Item {
             width: 228
             height: 26
             radius: 6
-            color: Theme.dark ? "#191818" : "#ffffff"
+            color: Theme.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: password.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+            border.color: password.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
 
             Rectangle {
                 visible: password.activeFocus

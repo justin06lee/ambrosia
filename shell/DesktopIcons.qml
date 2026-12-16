@@ -551,7 +551,7 @@ Item {
                 width: parent.width - 4
                 height: Theme.text.callout.line + 6
                 radius: 5
-                color: Theme.dark ? "#191818" : "#ffffff"
+                color: Theme.dark ? "#181818" : "#ffffff"
 
                 Rectangle {
                     anchors.fill: parent
