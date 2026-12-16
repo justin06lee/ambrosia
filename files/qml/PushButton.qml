@@ -14,27 +14,12 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: !enabled ? (Theme.dark ? "#292828" : "#f5f5f5")
-                    : primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
-                              : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (Theme.dark ? "#323130" : "#ececec"))
+    color: !enabled ? (Theme.dark ? "#2e2d2d" : "#f6f6f6")
+                    : primary ? (tap.pressed ? "#0064d6" : "#007aff")
+                              : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (Theme.dark ? "#383737" : "#efefef"))
     clip: true
     Accessible.role: Accessible.Button
     Accessible.name: text
-
-    // macOS 26 vertical Liquid Glass specular meniscus highlight on enabled primary button; subtle top sheen in Dark.
-    Rectangle {
-        visible: button.enabled && (button.primary || Theme.dark)
-        anchors.fill: parent
-        anchors.margins: 0.5
-        radius: parent.radius - 0.5
-        color: "transparent"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: button.primary ? Qt.rgba(1, 1, 1, Theme.dark ? 0.24 : 0.30) : Qt.rgba(1, 1, 1, 0.08) }
-            GradientStop { position: 0.28; color: "transparent" }
-            GradientStop { position: 0.78; color: "transparent" }
-            GradientStop { position: 1.0; color: button.primary ? Qt.rgba(1, 1, 1, 0.14) : "transparent" }
-        }
-    }
 
     Label {
         id: label
