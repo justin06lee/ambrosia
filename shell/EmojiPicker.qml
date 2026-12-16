@@ -297,9 +297,9 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 22
-        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.66) : Qt.rgba(1, 1, 1, 0.74)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
+        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.11, 0.86) : Qt.rgba(0.97, 0.97, 0.98, 0.88)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.90)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -324,9 +324,20 @@ Item {
             id: well
             anchors { left: parent.left; right: modeBtn.left; rightMargin: 6; top: parent.top; bottom: parent.bottom }
             radius: height / 2
-            color: Theme.dark ? "#38000000" : "#0e000000"
+            color: Theme.dark ? "#565554" : "#e8e8ea"
             border.width: 0.5
-            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
+            border.color: field.activeFocus ? "transparent" : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08))
+
+            // macOS 26 full-capsule blue outer focus ring on the Emoji Search pill.
+            Rectangle {
+                visible: field.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: well.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Theme.dark ? "#2f648f" : "#90aef5"
+            }
 
             Icon {
                 id: magnifier
@@ -397,8 +408,8 @@ Item {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === ""
-                    text: panel.symbolsMode ? "Search Symbols" : "Search Emoji"
-                    color: Theme.color.label.tertiary
+                    text: panel.symbolsMode ? "Search Symbols" : "Search"
+                    color: Theme.dark ? "#b8b7b6" : Theme.color.label.tertiary
                 }
             }
 
@@ -631,16 +642,18 @@ Item {
                     anchors.centerIn: parent
                     width: 28
                     height: 28
-                    radius: 8
+                    radius: 14
                     color: tab.here
-                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08))
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.09))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
+                    border.width: tab.here ? 0.5 : 0
+                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.08)
                 }
                 Icon {
                     anchors.centerIn: parent
                     name: tab.modelData.glyph
                     size: 17
-                    color: tab.here ? Theme.accent.bg : Theme.color.label.secondary
+                    color: tab.here ? Theme.color.label.primary : Theme.color.label.secondary
                 }
                 MouseArea {
                     id: press
