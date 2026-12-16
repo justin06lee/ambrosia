@@ -720,7 +720,7 @@ Window {
                 visible: win.rpn
                 x: 10
                 y: 52
-                width: parent.width - 20 - (win.scientific ? 60 : 0)
+                width: parent.width - 20 - (win.scientific ? 64 : 0)
                 height: 138
                 clip: true
                 interactive: contentHeight > height
@@ -737,7 +737,7 @@ Window {
                     Rectangle {
                         width: parent.width
                         height: 1
-                        color: "#424241"
+                        color: "#4b4a49"
                     }
                     Text {
                         width: parent.width
@@ -745,9 +745,9 @@ Window {
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignVCenter
                         text: stackRow.modelData
-                        color: "white"
+                        color: "#ffffff"
                         font.family: Theme.uiFont
-                        font.pixelSize: 25
+                        font.pixelSize: 27
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 11
                     }
@@ -760,11 +760,12 @@ Window {
                     required property var modelData
                     required property int index
                     x: win.scientific ? 614 : win.keysX + index * win.keyPitch
-                    y: win.scientific ? 55 + index * 34.67 : 190
+                    y: win.scientific ? 55.5 + index * 34.5 : 190
                     width: win.scientific ? 50 : win.keySize
                     height: 28
                     name: modelData.name
                     label: modelData.label
+                    kind: "science"
                     textSize: 13
                     lit: win.looksActive
                     onPressed: win.press(modelData.name)
@@ -829,7 +830,7 @@ Window {
                     label: modelData.name === "ac" ? win.clearLabel : modelData.name === "=" && win.rpn ? "enter" : modelData.label ?? ""
                     glyph: modelData.glyph ?? ""
                     kind: modelData.kind ?? "digit"
-                    textSize: modelData.name === "=" && win.rpn ? 14 : 0
+                    textSize: modelData.name === "=" && win.rpn ? (win.scientific ? 19 : 17) : 0
                     lit: win.looksActive
                     flashed: win.flashed === modelData.name
                     onPressed: win.press(modelData.name)
@@ -851,6 +852,7 @@ Window {
                     label: now.name === "rad" ? ((win.sum.radians ?? false) ? "Deg" : "Rad") : now.label
                     kind: "science"
                     lit: win.looksActive
+                    dimmed: win.rpn && (now.name === "(" || now.name === ")")
                     held: now.name === "2nd" && win.second
                     flashed: win.flashed === now.name
                     onPressed: win.press(now.name)

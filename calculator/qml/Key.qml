@@ -22,13 +22,15 @@ Item {
     // Stays down (2nd while it is on).
     property bool held: false
     property bool usable: true
+    // Dimmed key (e.g. parentheses in Scientific RPN): keeps its fill, dims its label.
+    property bool dimmed: false
     // The label's size, when not its kind's.
     property real textSize: 0
     signal pressed()
 
     readonly property color face: kind === "operator" ? (lit ? "#ff9d00" : "#72716f")
         : kind === "function" ? (lit ? "#999797" : "#72716f") : kind === "science" ? "#5f5c5b" : "#72716f"
-    readonly property bool down: usable && (area.pressed || flashed || held)
+    readonly property bool down: usable && !dimmed && (area.pressed || flashed || held)
     property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
     // macOS 26 true-sRGB vertical Liquid Glass specular meniscus rims.
     readonly property color rimTop: !usable ? "#5a5957"
@@ -91,7 +93,7 @@ Item {
         anchors.centerIn: parent
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
-        color: key.usable ? "#f6f6f6" : "#888787"
+        color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
         font.family: Theme.uiFont
         font.pixelSize: key.textSize > 0 ? key.textSize
             : key.kind === "science" ? 16
@@ -154,7 +156,7 @@ Item {
     MouseArea {
         id: area
         anchors.fill: parent
-        enabled: key.usable
+        enabled: key.usable && !key.dimmed
         onClicked: key.pressed()
     }
 }
