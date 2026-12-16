@@ -423,7 +423,8 @@ Item {
 
         Item {
             id: pages
-            x: Math.round((flick.contentWidth - width) / 2)
+            readonly property real trackInset: flick.contentHeight > flick.height ? 17 : 0
+            x: Math.round((Math.max(flick.contentWidth - trackInset, width) - width) / 2)
             y: Math.round(Math.max(0, (flick.height - height) / 2))
             width: view.plan.width
             height: view.plan.height
