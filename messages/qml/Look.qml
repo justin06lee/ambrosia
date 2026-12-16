@@ -33,11 +33,11 @@ QtObject {
     readonly property color incomingBubble: dark ? "#302f2e" : "#e9e9eb"
 
     // macOS 26 modal form sheets (Connect Relay, New Chat)
-    readonly property color sheetScrim: "#33000000"
-    readonly property color sheetFill: dark ? "#312d29" : "#ffffff"
-    readonly property color sheetRim: dark ? "#4a4744" : "#14000000"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color sheetScrim: dark ? "#20000000" : "#2d000000"
+    readonly property color sheetFill: dark ? "#2a241f" : "#ffffff"
+    readonly property color sheetRim: dark ? "#3c3833" : "#e8e8e8"
+    readonly property color fieldFill: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color formPush: dark ? "#383737" : "#efefef"
+    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color formPush: dark ? "#3d3834" : "#efefef"
 }

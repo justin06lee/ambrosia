@@ -14,9 +14,6 @@ PreferencesWindow {
     dark: App.dark
     forceActive: App.active
     wide: 440
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
-    hairline: dark ? "#383737" : "#e8e8e8"
     title: "Reminders Settings"
     tabs: [{ title: "General", glyph: "gear", page: general }]
 

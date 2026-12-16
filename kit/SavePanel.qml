@@ -40,9 +40,9 @@ Window {
     readonly property color ground: dark ? "#272624" : "#ffffff"
     readonly property color panelRim: dark ? "#403e3d" : "#14000000"
     readonly property color rule: dark ? "#3f3d3b" : "#e5e5e5"
-    readonly property color field: dark ? "#191918" : "#ffffff"
+    readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#333231" : "#eeeeee"
-    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
+    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
     readonly property color push: dark ? "#3a3938" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#a7a5a4" : "#7a7a7a"
