@@ -73,7 +73,7 @@ Item {
         x: 14
         y: Math.round((card.bodyHeight - height) / 2)
         width: parent.width - 14 - 16
-        spacing: 12
+        spacing: 13
 
         // 32 pt visible squircle tile (scaled 256/208 for the tile canvas), vertically centered.
         Item {
