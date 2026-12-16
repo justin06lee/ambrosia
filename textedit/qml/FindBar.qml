@@ -27,16 +27,16 @@ Rectangle {
     }
 
     height: replacing ? 58 : 32
-    color: Look.dark ? "#211f1f" : "#ffffff"
+    color: Look.dark ? "#252222" : "#ffffff"
 
-    readonly property color btnFill: Look.dark ? "#383736" : "#eaeaea"
+    readonly property color btnFill: Look.dark ? "#383737" : "#efefef"
     readonly property color btnPress: Look.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnRule: Look.dark ? "#656464" : "#b5b5b5"
+    readonly property color btnRule: Look.dark ? "#706f6f" : "#bdbdbd"
     readonly property color btnText: Look.dark ? "#dfdfdf" : "#242424"
-    readonly property color fieldFill: Look.dark ? "#181717" : "#ffffff"
-    readonly property color fieldRim: Look.dark ? "#2b2a2a" : "#dcdcdc"
+    readonly property color fieldFill: Look.dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: Look.dark ? "#313030" : "#eeeeee"
 
-    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#3f3e3d" : "#dddddd" }
+    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484646" : "#e8e8e8" }
 
     component Field: Rectangle {
         id: field
@@ -51,7 +51,7 @@ Rectangle {
         height: 22
         radius: pill ? height / 2 : 6
         color: bar.fieldFill
-        border.width: entry.activeFocus ? 0 : 0.5
+        border.width: entry.activeFocus ? 0 : 1
         border.color: bar.fieldRim
         // macOS 26 outer focus ring around the field.
         Rectangle {
@@ -61,7 +61,7 @@ Rectangle {
             radius: parent.radius + 2.5
             color: "transparent"
             border.width: 2.5
-            border.color: Look.dark ? "#2f6490" : "#90aef5"
+            border.color: Look.dark ? "#2c6f9d" : "#97b7fb"
         }
         Glyph {
             visible: field.glyph !== ""
@@ -159,9 +159,9 @@ Rectangle {
 
     Field {
         id: search
-        x: 8
+        x: 7
         y: 5
-        width: bar.width - 16 - arrows.width - 8 - doneButton.width - 8 - replaceCheck.width - 8
+        width: arrows.x - x - 6
         hint: "Find"
         glyph: "search"
         clearable: true
@@ -171,7 +171,7 @@ Rectangle {
     }
     Rectangle {
         id: arrows
-        x: search.x + search.width + 8
+        x: doneButton.x - width - 8
         y: 5
         width: 33
         height: 22
@@ -223,7 +223,7 @@ Rectangle {
     }
     Rectangle {
         id: doneButton
-        x: arrows.x + arrows.width + 8
+        x: replaceCheck.x - width - 8
         y: 5
         width: 48
         height: 22
@@ -244,7 +244,7 @@ Rectangle {
     // The Replace check box.
     Item {
         id: replaceCheck
-        x: doneButton.x + doneButton.width + 8
+        x: bar.width - Math.max(68.5, width + 4)
         y: 5
         width: box.width + 5 + replaceLabel.implicitWidth
         height: 22
@@ -254,7 +254,7 @@ Rectangle {
             width: 14
             height: 14
             radius: 4
-            color: bar.replacing ? Theme.accent.bg : (Look.dark ? "#373635" : "#e6e6e6")
+            color: bar.replacing ? (Look.dark ? "#127eff" : "#0078fa") : (Look.dark ? "#373635" : "#e6e6e6")
             Glyph {
                 visible: bar.replacing
                 anchors.centerIn: parent
@@ -280,7 +280,7 @@ Rectangle {
     Field {
         id: replace
         visible: bar.replacing
-        x: 8
+        x: 7
         y: 31
         width: search.width
         hint: "Replace"
@@ -290,16 +290,16 @@ Rectangle {
     Rectangle {
         id: replaceGroup
         visible: bar.replacing
-        x: replace.x + replace.width + 8
+        x: replace.x + replace.width + 6
         y: 31
-        width: 95
+        width: 97
         height: 22
         radius: 6
         color: bar.btnFill
         readonly property bool canReplace: bar.matches > 0
         Rectangle {
             anchors.left: parent.left
-            width: 62
+            width: 64
             height: parent.height
             topLeftRadius: 6; bottomLeftRadius: 6
             color: repOneArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
@@ -318,7 +318,7 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 62
+            x: 64
             y: 5
             width: 1
             height: 12
