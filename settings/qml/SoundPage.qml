@@ -36,12 +36,21 @@ Page {
 
     SectionHeading { first: true; text: qsTr("Sound Effects") }
     Box {
-        FormRow {
-            label: qsTr("Alert sound")
-            firstLine: Look.popupHeight
-            enabled: Sound.themes.length > 0
+        Item {
+            width: parent.width
+            height: 40
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Alert sound")
+                opacity: Sound.themes.length > 0 ? 1 : 0.45
+            }
             Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
                 spacing: 9
+                enabled: Sound.themes.length > 0
                 PopUpButton {
                     anchors.verticalCenter: parent.verticalCenter
                     items: Sound.themes.map(theme => ({ text: theme.title, value: theme.name }))
@@ -64,22 +73,39 @@ Page {
                 }
             }
         }
-        FormRow {
-            label: qsTr("Play sound effects through")
-            firstLine: Look.popupHeight
-            enabled: Sound.hasAlerts
+        Item {
+            width: parent.width
+            height: 37.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Play sound effects through")
+                opacity: Sound.hasAlerts ? 1 : 0.45
+            }
             PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: Sound.hasAlerts
                 items: [{ text: qsTr("Selected Sound Output Device"), value: "" }]
                     .concat(Sound.outputs.map(device => ({ text: device.title, value: device.name })))
                 current: Sound.alertDevice
                 onChosen: (value) => Sound.setAlertDevice(value)
             }
         }
-        FormRow {
-            label: qsTr("Alert volume")
-            firstLine: Look.sliderKnobHeight
-            enabled: Sound.hasAlerts
+        Item {
+            width: parent.width
+            height: 38.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Alert volume")
+                opacity: Sound.hasAlerts ? 1 : 0.45
+            }
             Slider {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: Sound.hasAlerts
                 minGlyph: "volumeLow"
                 maxGlyph: "volumeHigh"
                 ticks: 7
@@ -87,9 +113,47 @@ Page {
                 onMoved: (value) => Sound.setAlertVolume(value)
             }
         }
-        FormRow {
-            label: qsTr("Play feedback when volume is changed")
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Play sound on startup")
+            }
             Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.startupSound ?? true
+                onToggled: Preferences.set("startupSound", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Play user interface sound effects")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.uiSoundEffects ?? true
+                onToggled: Preferences.set("uiSoundEffects", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Play feedback when volume is changed")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
                 checked: Sound.feedback
                 onToggled: Sound.setFeedback(!Sound.feedback)
             }
@@ -125,6 +189,7 @@ Page {
                     minGlyph: "volumeLow"
                     maxGlyph: "volumeHigh"
                     ticks: 7
+                    enabled: !Sound.outputMuted
                     value: Sound.outputVolume
                     onMoved: (value) => Sound.setOutputVolume(value)
                 }
