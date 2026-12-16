@@ -23,7 +23,7 @@ Item {
     Rectangle {
         width: parent.width
         height: 1
-        color: Look.headerRule
+        color: Look.boxRule
     }
 
     component Pane: Item {
