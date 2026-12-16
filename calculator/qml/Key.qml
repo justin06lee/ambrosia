@@ -26,8 +26,8 @@ Item {
     property real textSize: 0
     signal pressed()
 
-    readonly property color face: kind === "operator" ? (lit ? "#ff9d00" : "#73716f")
-        : kind === "function" ? (lit ? "#9a9896" : "#73716f") : kind === "science" ? "#5b5a57" : "#73716f"
+    readonly property color face: kind === "operator" ? (lit ? "#ff9d00" : "#72716f")
+        : kind === "function" ? (lit ? "#999797" : "#72716f") : kind === "science" ? "#5f5c5b" : "#72716f"
     readonly property bool down: usable && (area.pressed || flashed || held)
     property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
     // macOS 26 true-sRGB vertical Liquid Glass specular meniscus rims.
