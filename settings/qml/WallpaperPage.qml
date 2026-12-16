@@ -58,35 +58,78 @@ Item {
     Rectangle {
         x: 186
         y: 16
-        width: 298
-        height: 37
+        width: 308
+        height: 74
         radius: Look.boxRadius
         color: Look.box
-        Label {
-            x: Look.boxPadding
-            width: 150
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.currentName
-            elide: Text.ElideMiddle
+        Item {
+            width: parent.width
+            height: 36
+            Label {
+                x: Look.boxPadding
+                width: 160
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.currentName
+                elide: Text.ElideMiddle
+            }
+            PopUpButton {
+                visible: !root.isColor
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                items: [
+                    { text: qsTr("Fill Screen"), value: "fill" },
+                    { text: qsTr("Fit to Screen"), value: "fit" },
+                    { text: qsTr("Stretch to Fill Screen"), value: "stretch" },
+                    { text: qsTr("Center"), value: "center" },
+                    { text: qsTr("Tile"), value: "tile" },
+                ]
+                current: Preferences.wallpaperFit
+                onChosen: (value) => Preferences.wallpaperFit = value
+            }
         }
-        PopUpButton {
-            visible: !root.isColor
-            x: parent.width - Look.boxPadding - width
-            anchors.verticalCenter: parent.verticalCenter
-            items: [
-                { text: qsTr("Fill Screen"), value: "fill" },
-                { text: qsTr("Fit to Screen"), value: "fit" },
-                { text: qsTr("Stretch to Fill Screen"), value: "stretch" },
-                { text: qsTr("Center"), value: "center" },
-                { text: qsTr("Tile"), value: "tile" },
-            ]
-            current: Preferences.wallpaperFit
-            onChosen: (value) => Preferences.wallpaperFit = value
+        Rectangle {
+            x: Look.boxPadding
+            y: 36
+            width: parent.width - 2 * Look.boxPadding
+            height: 1
+            color: Look.hairline
+        }
+        Item {
+            y: 37
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show on all Spaces")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.wallpaperAllSpaces ?? true
+                onToggled: Preferences.set("wallpaperAllSpaces", !checked)
+            }
+        }
+    }
+
+    Row {
+        x: 186 + 308 - width
+        y: 100
+        spacing: 8
+        PushButton {
+            onWindow: true
+            text: qsTr("Screen Saver…")
+            onClicked: screenSaverSheet.open = true
+        }
+        PushButton {
+            onWindow: true
+            text: qsTr("Clock Appearance…")
+            onClicked: clockSheet.open = true
         }
     }
 
     Rectangle {
-        y: 141
+        y: 140
         width: parent.width
         height: 1
         color: Look.bandRule
@@ -95,18 +138,28 @@ Item {
     Page {
         settings: root.settings
         topPad: 0
-        y: 142
+        y: 141
         width: parent.width
         height: parent.height - y
 
         Column {
             topPadding: 20
 
-            Label {
+            Item {
+                width: Look.boxWidth
                 height: 25.5
-                text: qsTr("Dynamic Wallpapers")
-                style: Theme.text.headline
-                font.weight: 700
+                Label {
+                    text: qsTr("Dynamic Wallpapers")
+                    style: Theme.text.headline
+                    font.weight: 700
+                }
+                Label {
+                    anchors.right: parent.right
+                    y: 2
+                    text: qsTr("Show All")
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                }
             }
             WallpaperTile {
                 source: root.folder + "/nectar-day.png"
@@ -228,5 +281,77 @@ Item {
                 }
             }
         }
+    }
+
+    Sheet {
+        id: screenSaverSheet
+        settings: root.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Screen Saver")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Show as screen saver")
+                Switch {
+                    checked: Preferences.all.wallpaperAsScreenSaver ?? true
+                    onToggled: Preferences.set("wallpaperAsScreenSaver", !checked)
+                }
+            }
+            FormRow {
+                label: qsTr("Show with clock")
+                Switch {
+                    checked: Preferences.all.screenSaverClock ?? true
+                    onToggled: Preferences.set("screenSaverClock", !checked)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: screenSaverSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: clockSheet
+        settings: root.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Clock Appearance")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Show large clock")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("On Screen Saver and Lock Screen"), value: "both" },
+                        { text: qsTr("On Lock Screen"), value: "lock" },
+                        { text: qsTr("Never"), value: "never" },
+                    ]
+                    current: Preferences.all.largeClock ?? "both"
+                    onChosen: (v) => Preferences.set("largeClock", v)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: clockSheet.accepted()
+            }
+        ]
     }
 }
