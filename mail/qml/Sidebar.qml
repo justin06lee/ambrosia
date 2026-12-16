@@ -82,15 +82,15 @@ Item {
                     name: br.iconName
                     width: 16
                     height: 16
-                    color: br.selected ? Look.accent : Look.ink
+                    color: br.key === "flagged" ? (Look.dark ? "#ff9f0a" : "#ff9500") : Look.accent
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
                     text: br.label
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: br.selected ? Font.Medium : Font.Normal
-                    color: br.selected ? Look.accent : Look.ink
+                    font.weight: br.selected ? Font.DemiBold : Font.Medium
+                    color: Look.ink
                     elide: Text.ElideRight
                     width: parent.width - 24
                     anchors.verticalCenter: parent.verticalCenter
