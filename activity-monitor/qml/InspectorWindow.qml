@@ -121,8 +121,8 @@ Window {
 
     component Words: Text {
         font.family: Theme.uiFont
-        font.pixelSize: 13
-        color: Look.statText
+        font.pixelSize: 11
+        color: Look.inspectorInk
         renderType: Text.NativeRendering
     }
     // Where what the names name begins: a Mac's place, or past the longest
@@ -130,13 +130,13 @@ Window {
     FontMetrics {
         id: letters
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 11
     }
     function past(names, least) {
-        return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 8));
+        return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 6));
     }
     readonly property real whoAt: past(["Executable Path:", "Parent Process:", "Process Group:"], 88.5)
-    readonly property real memoryAt: past(["Virtual Memory Size:", "Private Memory Size:"], 118)
+    readonly property real memoryAt: past(["Virtual Memory Size:", "Private Memory Size:"], 117)
     readonly property real countsAt: past(["Context Switches:"], 101)
 
     // A name and, at `at`, what it names; 22 a line.
@@ -185,13 +185,13 @@ Window {
             y: Look.titleBar
             width: parent.width
             height: 0.5
-            color: Look.dark ? "#31302f" : "#e5e5e5"
+            color: Look.inspectorBarRule
         }
         TrafficLights {
-            x: 13
-            y: (Look.titleBar - Look.lightSize) / 2
+            x: 9
+            y: 9
             window: win
-            zoomable: false
+            zoomable: true
         }
         Label {
             x: 85
@@ -202,7 +202,7 @@ Window {
             text: win.title
             style: Theme.text.headline
             font.weight: 700
-            color: win.looksActive ? Look.title : Look.titleInactive
+            color: win.looksActive ? Look.inspectorTitle : Look.titleInactive
         }
 
         // Who it is.
@@ -280,12 +280,12 @@ Window {
             height: parent.height - y - 48
             radius: 10
             color: Look.inspectorBox
-            border.width: 1
+            border.width: 0.5
             border.color: Look.inspectorBoxRim
 
             Column {
                 visible: win.tabIndex === 0
-                x: 23
+                x: 24
                 y: 33
                 Repeater {
                     model: [
@@ -403,17 +403,20 @@ Window {
                         }
                         Rectangle {
                             anchors.fill: parent
-                            anchors.margins: 2
                             radius: 6
                             visible: win.tabIndex === segment.index
                             color: Look.segmentChosen
                             border.width: 0.5
-                            border.color: Look.dark ? "#626160" : "#18000000"
+                            border.color: Look.segmentChosenRim
                         }
-                        Words {
+                        Text {
                             id: word
                             anchors.centerIn: parent
                             text: segment.modelData
+                            font.family: Theme.uiFont
+                            font.pixelSize: 13
+                            color: Look.inspectorInk
+                            renderType: Text.NativeRendering
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -425,10 +428,11 @@ Window {
         }
 
         PushButton {
-            x: 23
-            y: parent.height - 38
-            height: 24
-            radius: 6
+            x: 20
+            y: parent.height - 40
+            width: 59
+            height: 20
+            radius: 5
             visible: win.pid > 1
             enabled: !win.gone
             text: "Quit"
@@ -439,14 +443,6 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 1
-            border.color: Look.inspectorRim
         }
     }
 }
