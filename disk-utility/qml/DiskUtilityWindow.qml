@@ -552,10 +552,10 @@ Window {
                 onDoubleTapped: win.toggleZoom()
             }
             Rectangle {
-                y: parent.height - 0.5
+                y: parent.height
                 width: parent.width
                 height: 0.5
-                color: Look.hairline
+                color: Look.toolbarHairline
             }
         }
         Toolbar {
@@ -568,15 +568,6 @@ Window {
             id: sheets
             anchors.fill: parent
             window: win
-        }
-
-        // The window's rim, over everything.
-        Rectangle {
-            anchors.fill: parent
-            radius: win.corner
-            color: "transparent"
-            border.width: 0.5
-            border.color: Look.rim
         }
 
         // Resizing by the edges and corners.

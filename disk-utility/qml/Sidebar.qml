@@ -41,7 +41,7 @@ Item {
     }
     Rectangle {
         anchors.right: parent.right
-        width: 1
+        width: 0.5
         height: parent.height
         color: Look.hairline
     }
