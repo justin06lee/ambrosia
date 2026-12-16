@@ -18,8 +18,8 @@ Item {
     readonly property var rows: Book.rows(window.listedFamilies, window.expanded)
     readonly property int perRow: 1
     readonly property int pageRows: Math.max(1, Math.floor((height - Look.header) / row) - 1)
-    readonly property real stylesX: Math.round(width * 0.52)
-    readonly property real formatX: Math.round(width * 0.75)
+    readonly property real stylesX: Math.round(width * 0.516)
+    readonly property real formatX: Math.round(width * 0.745)
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
 
     // The row of a typeface's own line.
@@ -31,6 +31,13 @@ Item {
     }
 
     clip: true
+
+    Rectangle {
+        y: Look.header
+        width: parent.width
+        height: parent.height - y
+        color: Look.listGround
+    }
 
     ListView {
         id: list
@@ -57,7 +64,7 @@ Item {
                 visible: line.chosen || line.index % 2 === 1
                 x: Look.listInset
                 y: 0.5
-                width: parent.width - Look.listInset - 28
+                width: parent.width - Look.listInset - 27
                 height: parent.height - 1
                 radius: 5
                 color: line.chosen ? Look.chosen(pane.window.looksActive) : Look.band
@@ -86,7 +93,7 @@ Item {
             }
             Glyph {
                 visible: line.family && !line.modelData.user
-                x: pane.stylesX - 17 - 32
+                x: pane.stylesX - 17 - 21
                 anchors.verticalCenter: parent.verticalCenter
                 name: "lock"
                 size: 11
@@ -100,7 +107,7 @@ Item {
                 elide: Text.ElideRight
                 text: line.family ? Book.stylesText(line.modelData.styles) : ""
                 font.pixelSize: pane.size
-                color: line.ink
+                color: line.chosen && pane.window.looksActive ? Theme.accent.fg : Look.listSecondary
             }
             Label {
                 visible: line.family
@@ -110,7 +117,7 @@ Item {
                 elide: Text.ElideRight
                 text: line.family ? (line.modelData.format ?? "") : ""
                 font.pixelSize: pane.size
-                color: line.ink
+                color: line.chosen && pane.window.looksActive ? Theme.accent.fg : Look.listSecondary
             }
             MouseArea {
                 anchors.fill: parent
@@ -138,11 +145,17 @@ Item {
         onPressed: pane.window.select("")
     }
 
-    // The headings stand on the toolbar's color over a rule.
+    // The headings stand on the list header's surface between top and bottom rules.
     Rectangle {
         width: parent.width
         height: Look.header
-        color: Look.toolbarFill
+        color: Look.listHeaderFill
+        Rectangle {
+            y: 0
+            width: parent.width
+            height: 0.5
+            color: Look.listHeaderTopRule
+        }
         Rectangle {
             y: parent.height - 1
             width: parent.width

@@ -67,7 +67,7 @@ QtObject {
     readonly property int listInset: 10
     readonly property int scroller: 17
     readonly property int infoWidth: 250
-    readonly property int infoPad: 17
+    readonly property int infoPad: 16
 
     // A font file's preview: 500 by 432 under a title bar 32 tall; two
     // pop-ups 230 by 24 at 16, 48; the buttons' bar 45 tall.
@@ -78,7 +78,7 @@ QtObject {
     readonly property int previewBar: 45
 
     readonly property color toolbarFill: dark ? "#242323" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2f2a2a" : "#f0efef"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color sidebarRule: dark ? "#4e4948" : "#dbdad9"
     readonly property color ground: dark ? "#242323" : "#ffffff"
@@ -87,8 +87,16 @@ QtObject {
     readonly property color cardRim: dark ? "#474747" : "#f5f5f5"
     readonly property color sampleFill: dark ? "#2b2827" : "#ffffff"
     readonly property color sampleRim: dark ? "#494745" : "#f5f5f5"
-    readonly property color band: dark ? "#2e2e2e" : "#f4f5f5"
-    readonly property color headerRule: dark ? "#484746" : "#e4e4e4"
+    readonly property color band: dark ? "#32312f" : "#f4f5f5"
+    readonly property color headerRule: dark ? "#514f4b" : "#e6e6e6"
+    readonly property color listHeaderFill: dark ? "#2c2a27" : "#ffffff"
+    readonly property color listHeaderTopRule: dark ? "#3e3b39" : "#e8e8e8"
+    readonly property color listGround: dark ? "#262423" : "#ffffff"
+    readonly property color listSecondary: dark ? "#a5a5a4" : "#8b8b8b"
+    readonly property color infoFill: dark ? "#302b28" : "#f0efee"
+    readonly property color infoLeftRule: dark ? "#4f4a48" : "#dad9d8"
+    readonly property color infoRule: dark ? "#474240" : "#dfdedd"
+    readonly property color infoHeading: dark ? "#837e7c" : "#939291"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color capsule: dark ? "#484747" : "#fdfdfd"
     readonly property color capsuleRim: dark ? "#666565" : "#ffffff"

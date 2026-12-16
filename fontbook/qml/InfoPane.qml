@@ -22,8 +22,8 @@ Item {
 
     width: Look.infoWidth
 
-    Rectangle { anchors.fill: parent; color: Look.sidebarFill }
-    Rectangle { width: 1; height: parent.height; color: Look.sidebarRule }
+    Rectangle { anchors.fill: parent; color: Look.infoFill }
+    Rectangle { width: 0.5; height: parent.height; color: Look.infoLeftRule }
     // Nothing under it takes the wheel or a click meant for it.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
 
@@ -63,7 +63,7 @@ Item {
         readonly property bool isOpen: pane.open[key] === true
         default property alias body: content.data
         width: pane.inner
-        Rectangle { width: parent.width; height: 1; color: Look.sidebarRule }
+        Rectangle { width: parent.width; height: 1; color: Look.infoRule }
         Item {
             width: parent.width
             height: 52
@@ -72,14 +72,14 @@ Item {
                 text: part.title
                 font.pixelSize: 15
                 font.weight: 700
-                color: Look.heading
+                color: Look.infoHeading
             }
             Glyph {
                 x: parent.width - width - 4
                 anchors.verticalCenter: parent.verticalCenter
                 name: part.isOpen ? "chevronDown" : "chevronRight"
                 size: 11
-                color: Look.heading
+                color: Look.infoHeading
             }
             MouseArea {
                 anchors.fill: parent
@@ -146,7 +146,7 @@ Item {
         Column {
             id: column
             x: Look.infoPad
-            y: 15
+            y: 17
             width: pane.inner
 
             Label {
@@ -171,6 +171,7 @@ Item {
                 font.family: pane.family?.family ?? ""
                 font.styleName: pane.family ? pane.window.plain(pane.family).name : ""
                 font.pixelSize: 18
+                lineHeight: 1.15
                 color: pane.ink
             }
             Item { width: 1; height: 16 }
@@ -205,7 +206,7 @@ Item {
                 title: "Details"
                 Rows { model: pane.told?.details ?? [] }
             }
-            Rectangle { width: parent.width; height: 1; color: Look.sidebarRule }
+            Rectangle { width: parent.width; height: 1; color: Look.infoRule }
         }
     }
 }
