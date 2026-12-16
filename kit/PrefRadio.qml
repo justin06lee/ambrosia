@@ -31,9 +31,9 @@ Item {
         width: 16
         height: 16
         radius: 8
-        color: control.chosen && control.front ? "#007aff"
+        color: control.chosen && control.front ? (control.dark ? "#147eff" : "#0278fa")
              : control.chosen ? (control.dark ? "#545250" : "#d8d8d8")
-             : control.dark ? "#4a4744" : "#e4e4e4"
+             : control.dark ? "#3f3e3c" : "#e9e9e9"
         Rectangle {
             anchors.centerIn: parent
             visible: control.chosen
