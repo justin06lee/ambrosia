@@ -152,8 +152,10 @@ QtObject {
     readonly property color connecting: Theme.color.palette.yellow
     // Displays: seamless window ground across the top band with a delicate 0.5 pt
     // divider rule matching macOS 26 Displays.
-    readonly property color band: window
-    readonly property color bandRule: dark ? "#353433" : "#e5e5e5"
+    readonly property color bandTop: dark ? "#272524" : "#fefefe"
+    readonly property color bandBottom: dark ? "#32312f" : "#f5f5f5"
+    readonly property color band: bandTop
+    readonly property color bandRule: dark ? "#403f3d" : "#e9e9e9"
     // Wallpaper: crisp rounded 8 pt tiles with clean selection ring.
     readonly property color tileRing: dark ? "#78ffffff" : "#c8c8c8"
     readonly property int tileRadius: 8
@@ -175,9 +177,9 @@ QtObject {
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // A table across the foot of a box (Sound's devices): its fill, the rule
     // under its header, a row chosen while the table hasn't the focus.
-    readonly property color tableFill: dark ? "#302f2e" : "#efefef"
+    readonly property color tableFill: dark ? "#3b3a39" : "#f1f1f1"
     readonly property color tableRule: dark ? "#3e3d3c" : "#e5e5e5"
-    readonly property color tableChosen: dark ? "#585757" : "#e3e3e3"
+    readonly property color tableChosen: dark ? "#696867" : "#e3e3e3"
 
     // The pane icons' colors: each a rounded square lit from above, as
     // System Settings' are (top, bottom).

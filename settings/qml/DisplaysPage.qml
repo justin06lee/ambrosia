@@ -22,13 +22,16 @@ Page {
             x: -Look.margin
             width: page.width
             height: Look.displayBand
-            color: Look.band
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Look.bandTop }
+                GradientStop { position: 1.0; color: Look.bandBottom }
+            }
         }
         Rectangle {
             x: -Look.margin
-            y: Look.displayBand
+            y: Look.displayBand - 1
             width: page.width
-            height: 0.5
+            height: 1
             color: Look.bandRule
         }
         Row {

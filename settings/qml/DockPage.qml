@@ -52,6 +52,7 @@ Page {
     Box {
         FormRow {
             label: qsTr("Dock position on screen")
+            firstLine: Look.popupHeight
             PopUpButton {
                 items: [
                     { text: qsTr("Left"), value: "left" },
@@ -64,6 +65,7 @@ Page {
         }
         FormRow {
             label: qsTr("Minimized window animation")
+            firstLine: Look.popupHeight
             PopUpButton {
                 items: [
                     { text: qsTr("Genie Effect"), value: "genie" },
@@ -75,6 +77,7 @@ Page {
         }
         FormRow {
             label: qsTr("Window title bar double-click action")
+            firstLine: Look.popupHeight
             PopUpButton {
                 items: [
                     { text: qsTr("Zoom"), value: "Maximize" },

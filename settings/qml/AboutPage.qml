@@ -16,11 +16,11 @@ Page {
     // under it and the maker under that.
     Item {
         width: Look.boxWidth
-        height: 197
+        height: 209
 
         Image {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 10
+            y: 18
             width: 128
             height: 128
             sourceSize: Qt.size(256, 256)
@@ -28,13 +28,13 @@ Page {
         }
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 140
+            y: 150
             text: About.model
             style: Theme.text.largeTitle
         }
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 173
+            y: 183
             visible: About.maker !== ""
             text: About.maker
             style: Theme.text.caption
