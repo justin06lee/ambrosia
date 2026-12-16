@@ -38,7 +38,7 @@ Item {
             required property var modelData
             readonly property real middle: actions.width / 2 + (index - (actions.buttons.length - 1) / 2) * actions.pitch
             readonly property bool works: actions.acts
-            readonly property color ink: !works ? Theme.color.label.tertiary : press.pressed ? Theme.color.label.primary : Theme.color.label.secondary
+            readonly property color ink: !works ? Theme.color.label.tertiary : press.pressed ? Theme.color.label.primary : Finder.listSecondaryInk
             enabled: works
 
             Glyph {

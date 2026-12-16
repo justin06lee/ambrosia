@@ -71,16 +71,16 @@ QtObject {
     readonly property int iconTop: 55
     readonly property int iconLeft: 9
 
-    // The column view
+    // The column view (measured live at 2x Retina on macOS 26 Finder, Round 200)
     readonly property int columnWidth: 245
     readonly property int columnMin: 120
     readonly property int columnTop: 52      // the dividers' top, under the toolbar
     readonly property int columnRowsTop: 58
     readonly property int columnRow: 22
-    readonly property real columnInset: 10.5 // a selection's, either side
+    readonly property real columnInset: 13.5 // a selection's, either side
     readonly property int columnIcon: 18
-    readonly property int columnIconX: 16
-    readonly property int columnText: 40
+    readonly property int columnIconX: 19
+    readonly property int columnText: 43
     readonly property int columnChevron: 22  // the chevron's right, from the column's right (clear of 11pt gutter)
     readonly property int previewIcon: 128
 
@@ -121,10 +121,10 @@ QtObject {
     // top, 3/5 of the height left above the quick actions but no taller than
     // a page; the name's baseline 42 below it, the kind's 20 below that and
     // Information's 24 lower. Narrowed to fit the window, as Finder's.
-    readonly property int previewSlotTop: 61
-    readonly property real previewSlotShare: 0.6
+    readonly property int previewSlotTop: 67
+    readonly property real previewSlotShare: 0.62
     readonly property real previewSlotAspect: 1.32
-    readonly property int previewNameGap: 42
+    readonly property int previewNameGap: 48
     readonly property int previewKindGap: 20
     readonly property int previewInfoGap: 24
     readonly property int previewColumnMin: 200
@@ -234,13 +234,13 @@ QtObject {
     readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
     readonly property color segmentSelected: dark ? "#5e5c5b" : "#e9e9e9"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
-    readonly property color selectionInactive: dark ? "#505050" : "#dcdcdc"
+    readonly property color selectionInactive: dark ? "#464646" : "#dcdcdc"
     readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
     readonly property color gallerySelected: dark ? "#646362" : "#c5c5c5"
     readonly property color previewPaneFill: dark ? "#302b28" : "#f0efee"
     readonly property color previewPaneFootFill: dark ? "#262423" : "#ffffff"
-    readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
-    readonly property color previewPaneRule: dark ? "#504945" : "#dcd8d7"
+    readonly property color previewLink: dark ? "#429cff" : "#0068da" // Show More
+    readonly property color previewPaneRule: dark ? "#464443" : "#e8e8e8"
     readonly property color lookFill: dark ? "#222222" : "#fefefe"
     readonly property color lookRim: dark ? "#5b5b5b" : "#ffffff"
     readonly property color lookControl: dark ? "#9c9c9c" : "#7e7e7e"
@@ -269,10 +269,12 @@ QtObject {
     readonly property color menu: dark ? "#312d29" : "#f7f7f7"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
-    // Tab bar, column gutter/grip, and status bar rule: measured live at 2x
-    // Retina on macOS 26 Finder (Dark + Light, Round 113).
-    readonly property color columnGutter: dark ? "#32312f" : "#f5f5f5"
-    readonly property color columnGrip: dark ? "#61605f" : "#b6b6b6"
+    // Tab bar, column ground/gutter/grip/scroll thumb: measured live at 2x
+    // Retina on macOS 26 Finder (Dark + Light, Round 200).
+    readonly property color columnGround: dark ? "#272423" : "#ffffff"
+    readonly property color columnGutter: dark ? "#33312f" : "#f5f5f5"
+    readonly property color columnGrip: dark ? "#6c6b6a" : "#bebebe"
+    readonly property color columnScrollThumb: dark ? "#aaa9a9" : "#858585"
     // Path bar: calibrated against true-sRGB macOS 26 Finder (Round 187).
     readonly property color pathBarFill: dark ? "#272423" : "#ffffff"
     readonly property color pathBarRule: dark ? "#4b4948" : "#e1e1e1"

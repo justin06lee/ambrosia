@@ -18,6 +18,13 @@ FocusScope {
     readonly property var model: finder.model
     // Where the sidebar ends, left of this pane: how far the columns run on under it.
     property real sidebarEdge: 0
+    readonly property bool hscroll: strip.contentWidth > strip.width
+
+    Rectangle {
+        anchors.fill: parent
+        color: Finder.columnGround
+        z: -1
+    }
 
     function clean(u) { return u.toString().replace(/\/+$/, ""); }
 
@@ -236,11 +243,16 @@ FocusScope {
                 contentItem: Rectangle {
                     implicitHeight: 9
                     radius: height / 2
-                    color: Theme.dark ? "#9e9c9b" : "#808080"
+                    color: Finder.columnScrollThumb
                     opacity: parent.size < 1 ? (parent.active ? 0.95 : 0.85) : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
                 }
-                background: null
+                background: Rectangle {
+                    visible: parent.size < 1
+                    implicitHeight: 11
+                    radius: height / 2
+                    color: Finder.columnGutter
+                }
             }
         }
     }
@@ -252,9 +264,9 @@ FocusScope {
         width: parent.width + pane.sidebarEdge
         height: Finder.columnTop - y
         gradient: Gradient {
-            GradientStop { position: 0; color: Finder.content }
-            GradientStop { position: 0.3; color: Qt.alpha(Finder.content, 0.62) }
-            GradientStop { position: 1; color: Qt.alpha(Finder.content, 0) }
+            GradientStop { position: 0; color: Finder.columnGround }
+            GradientStop { position: 0.3; color: Qt.alpha(Finder.columnGround, 0.62) }
+            GradientStop { position: 1; color: Qt.alpha(Finder.columnGround, 0) }
         }
     }
 
@@ -412,7 +424,7 @@ FocusScope {
                 contentItem: Rectangle {
                     implicitWidth: 6.5
                     radius: width / 2
-                    color: Theme.dark ? "#a5a3a2" : "#808080"
+                    color: Finder.columnScrollThumb
                     opacity: parent.active && parent.size < 1 ? 0.92 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
                 }
@@ -442,13 +454,13 @@ FocusScope {
 
                 Rectangle {
                     x: Finder.columnInset
-                    width: parent.width - 2 * Finder.columnInset - 10
+                    width: parent.width - 12 - 2 * Finder.columnInset
                     height: parent.height
                     radius: Finder.rowRadius
                     visible: rowItem.chosen || drops.row === rowItem.index
-                    color: rowItem.lit ? Theme.accent.bg : Finder.selectionInactive
+                    color: rowItem.lit ? Finder.listSelection : Finder.selectionInactive
                 }
-                readonly property color ink: lit ? Theme.accent.fg : Theme.color.label.primary
+                readonly property color ink: lit ? Theme.accent.fg : Finder.listPrimaryInk
 
                 FileIcon {
                     x: Finder.columnIconX
@@ -465,7 +477,7 @@ FocusScope {
                     x: parent.width - Finder.columnChevron - 24 - width
                     anchors.verticalCenter: parent.verticalCenter
                     colors: rowItem.tags
-                    ring: rowItem.lit ? Theme.accent.bg : rowItem.chosen ? Finder.selectionInactive : Finder.content
+                    ring: rowItem.lit ? Finder.listSelection : rowItem.chosen ? Finder.selectionInactive : Finder.columnGround
                 }
                 Label {
                     id: nameLabel
@@ -572,8 +584,9 @@ FocusScope {
         // edge; a picture's corners are rounded.
         readonly property bool page: !picture || /\.(pdf|svgz?)$/i.test(info.name ?? "")
 
-        readonly property real foot: height - Finder.previewPaneFoot
-        readonly property real slotWidth: width - Finder.previewPaneTextX - Finder.previewPaneValueRight
+        readonly property real foot: height - Finder.previewPaneFoot - 17
+        readonly property real textX: 13.5
+        readonly property real slotWidth: width - textX - Finder.previewPaneValueRight
         readonly property real slotHeight: Math.min(Finder.previewSlotShare * (foot - Finder.previewSlotTop), Finder.previewSlotAspect * slotWidth)
         readonly property real nameBase: Finder.previewSlotTop + slotHeight + Finder.previewNameGap
 
@@ -600,7 +613,7 @@ FocusScope {
 
             Item {
                 id: slot
-                x: Finder.previewPaneTextX
+                x: preview.textX
                 y: Finder.previewSlotTop
                 width: preview.slotWidth
                 height: preview.slotHeight
@@ -674,7 +687,7 @@ FocusScope {
             }
 
             Label {
-                x: Finder.previewPaneTextX
+                x: preview.textX
                 y: preview.nameBase - baselineOffset
                 width: preview.slotWidth
                 style: nameStyle
@@ -682,13 +695,13 @@ FocusScope {
                 elide: Text.ElideMiddle
             }
             Label {
-                x: Finder.previewPaneTextX
+                x: preview.textX
                 y: preview.nameBase + Finder.previewKindGap - baselineOffset
                 width: preview.slotWidth
                 font.pixelSize: 14
                 text: [preview.info.kind, preview.info.sizeText].filter(s => s && s !== "--").join(" - ")
                 elide: Text.ElideRight
-                color: Theme.color.label.secondary
+                color: Finder.listSecondaryInk
             }
             PreviewDetails {
                 id: details
@@ -696,9 +709,9 @@ FocusScope {
                 finder: preview.owner.finder
                 item: fileInfo
                 infoBase: preview.nameBase + Finder.previewKindGap + Finder.previewInfoGap
-                textX: Finder.previewPaneTextX
+                textX: preview.textX
                 valueRight: Finder.previewPaneValueRight + 1
-                rule: Finder.infoRule
+                rule: Finder.previewPaneRule
                 dates: [["Created", preview.times.created], ["Modified", preview.times.modified]]
             }
         }
@@ -708,7 +721,7 @@ FocusScope {
             y: preview.foot - 0.5
             width: parent.width
             height: 1
-            color: Finder.infoRule
+            color: Finder.previewPaneRule
         }
         QuickActions {
             y: preview.foot
