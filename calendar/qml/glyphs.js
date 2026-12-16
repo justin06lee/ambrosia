@@ -20,10 +20,14 @@ var glyphs = {
     check: { stroke: "M5 12.8l4.4 4.4L19 6.8", width: 2.6 },
     chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 2.2 },
     chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
-    // A calendar's leaf with its days as dots: the calendar list.
+    // A calendar's leaf with filled top bar and day dots: the calendar list.
     calendars: {
-        stroke: leaf + "M3.4 9.4h17.2",
-        fill: circle(8, 13, 1) + circle(12, 13, 1) + circle(16, 13, 1) + circle(8, 16.7, 1) + circle(12, 16.7, 1) + circle(16, 16.7, 1),
+        stroke: leaf,
+        fill: "M3.4 9.2V8.2a3.8 3.8 0 0 1 3.8-3.8h9.6a3.8 3.8 0 0 1 3.8 3.8v1.0z" +
+            circle(7.4, 12.2, 0.85) + circle(10.5, 12.2, 0.85) + circle(13.5, 12.2, 0.85) + circle(16.6, 12.2, 0.85) +
+            circle(7.4, 15.0, 0.85) + circle(10.5, 15.0, 0.85) + circle(13.5, 15.0, 0.85) + circle(16.6, 15.0, 0.85) +
+            circle(7.4, 17.8, 0.85) + circle(10.5, 17.8, 0.85) + circle(13.5, 17.8, 0.85),
+        width: 1.55,
     },
     // An inbox tray with a recessed front dip: invitations.
     inbox: {

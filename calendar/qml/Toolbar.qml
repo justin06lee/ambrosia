@@ -70,13 +70,13 @@ Item {
                 color: Look.pill
                 opacity: toolbar.out
             }
-            // Subtle vertical divider between Calendar List and Inbox.
+            // Crisp 20 pt vertical divider between Calendar List and Inbox.
             Rectangle {
                 x: Math.round(listButton.halfWidth)
-                y: (listButton.height - 14) / 2
-                width: 0.5
-                height: 14
-                color: Look.divider
+                y: (listButton.height - 20) / 2
+                width: 1
+                height: 20
+                color: Look.capsuleDivider
                 opacity: 1 - Math.max(toolbar.out, toolbar.inboxOpen ? 1 : 0) * 0.5
             }
             // Lit pill behind Inbox when invitations popover is open.
@@ -90,21 +90,23 @@ Item {
                 opacity: toolbar.inboxOpen ? 1 : 0
             }
             ToolButton {
-                x: 1
-                y: 1
+                x: 2
+                y: 0
+                width: listButton.halfWidth - 2
                 window: toolbar.window
                 glyph: "calendars"
-                glyphSize: 19
+                glyphSize: 20
                 Accessible.role: Accessible.Button
                 Accessible.name: toolbar.window.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
                 onClicked: toolbar.window.toggleSidebar()
             }
             ToolButton {
-                x: listButton.halfWidth + 1
-                y: 1
+                x: listButton.halfWidth
+                y: 0
+                width: listButton.halfWidth - 2
                 window: toolbar.window
                 glyph: "inbox"
-                glyphSize: 19
+                glyphSize: 20
                 Accessible.role: Accessible.Button
                 Accessible.name: "Invitations"
                 onClicked: toolbar.inboxOpen = !toolbar.inboxOpen
@@ -131,7 +133,7 @@ Item {
     }
     Capsule {
         id: add
-        x: listButton.x + Look.listCapsule + 8.5 + (Look.listButtonEnd + Look.addGap - 8.5) * toolbar.out
+        x: listButton.x + Look.listCapsule + 7.5 + (Look.listButtonEnd + Look.addGap - 7.5) * toolbar.out
         y: Look.controlY
         width: Look.control
         Accessible.role: Accessible.Button
@@ -158,24 +160,11 @@ Item {
         Item {
             width: switcher.width
             height: switcher.height
-            // Subtle 14 pt vertical dividers between unselected segments (as macOS 26 Calendar).
-            Repeater {
-                model: 3
-                Rectangle {
-                    required property int index
-                    visible: switcher.at !== index && switcher.at !== index + 1
-                    x: (index + 1) * Look.segment
-                    y: (switcher.height - 14) / 2
-                    width: 0.5
-                    height: 14
-                    color: Look.divider
-                }
-            }
             Rectangle {
-                x: 4 + switcher.at * Look.segment
-                y: 5
-                width: Look.segment - 8
-                height: parent.height - 10
+                x: 3 + switcher.at * Look.segment
+                y: 4
+                width: Look.segment - 6
+                height: parent.height - 8
                 radius: height / 2
                 color: Look.pill
                 Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -225,10 +214,10 @@ Item {
             height: finder.height
             clip: true
             Glyph {
-                x: 11
+                x: finder.wide ? 11 : (finder.width - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 16
+                size: finder.wide ? 16 : 20
                 color: toolbar.front ? (finder.wide ? Look.second : Look.glyph) : Look.glyphInactive
             }
             MouseArea {
