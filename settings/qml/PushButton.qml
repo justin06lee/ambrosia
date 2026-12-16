@@ -17,9 +17,9 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, minimumWidth, label.implicitWidth + 26)
     implicitHeight: Look.popupHeight
     radius: Look.pushRadius
-    color: primary ? (tap.pressed ? "#0062cc" : "#007aff")
+    color: !enabled ? Look.faceDisabled
+         : primary ? (tap.pressed ? "#0062cc" : "#007aff")
                    : (tap.pressed ? Look.facePressed : (onWindow ? Look.windowFace : Look.face))
-    opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: text
@@ -30,7 +30,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
-        color: button.primary ? Theme.accent.fg : Theme.color.label.primary
+        color: !button.enabled ? Look.inkDisabled : button.primary ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
         anchors.fill: parent
