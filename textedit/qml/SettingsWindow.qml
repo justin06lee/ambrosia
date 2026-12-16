@@ -22,32 +22,32 @@ Window {
     id: settings
 
     readonly property Appearance appearance: Appearance {}
-    readonly property real bar: Theme.size.titlebar.height
+    readonly property real bar: 0
     readonly property bool dark: App.dark
     readonly property bool looksActive: active || App.active
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
-    // Sampled directly from macOS 26 TextEdit Settings (Dark & Light).
-    readonly property color ground: dark ? "#222120" : "#ffffff"
-    readonly property color boxFill: dark ? "#292827" : "#f7f7f7"
-    readonly property color boxEdge: dark ? "#434241" : "#e5e5e5"
-    readonly property color face: dark ? "#393837" : "#e4e4e4"
-    readonly property color restoreFace: dark ? "#323130" : "#ececec"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldEdge: dark ? "#3c3b3a" : "#dedede"
+    // True sRGB measured from live macOS 26 TextEdit Settings (Dark & Light).
+    readonly property color ground: dark ? "#262423" : "#ffffff"
+    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
+    readonly property color boxEdge: dark ? "#4c4b4a" : "#efefef"
+    readonly property color face: dark ? "#41403f" : "#e7e7e7"
+    readonly property color restoreFace: dark ? "#393837" : "#efefef"
+    readonly property color fieldFill: dark ? "#1a1919" : "#fefefe"
+    readonly property color fieldEdge: dark ? "#3a3938" : "#e7e7e7"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     property int tab: 0
 
     title: "Settings"
-    flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint | Qt.WindowMinimizeButtonHint
-    readonly property real tall: 595 - bar
+    flags: Qt.Window | Qt.FramelessWindowHint
+    readonly property real tall: 595
     width: 439
     height: tall
     minimumWidth: 439
     maximumWidth: 439
     minimumHeight: tall
     maximumHeight: tall
-    color: ground
+    color: "transparent"
 
     // Text on a line whose middle is at the Mac's y.
     component Line: Text {
@@ -64,11 +64,12 @@ Window {
     }
     component Check: PrefCheck {
         property real mid
-        x: 50
+        x: 43
         y: mid - settings.bar - 7
         box: 14
         size: 11
         dark: settings.dark
+        offFill: settings.dark ? "#474644" : "#e3e3e3"
         front: settings.looksActive
         // (Its words end inside the box: any too long stand a little closer.)
         room: 409 - x - 14 - 4
@@ -81,7 +82,7 @@ Window {
         property bool chosen
         property string text
         signal picked()
-        x: 50
+        x: 43
         y: mid - settings.bar - 7
         width: 14 + 4 + label.implicitWidth
         height: 14
@@ -92,9 +93,9 @@ Window {
             width: 14
             height: 14
             radius: 7
-            color: radio.chosen && settings.looksActive ? Theme.accent.bg
-                 : radio.chosen ? (settings.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16))
-                 : settings.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.07)
+            color: radio.chosen && settings.looksActive ? (settings.dark ? "#147eff" : "#0278fa")
+                 : radio.chosen ? (settings.dark ? "#545250" : "#d8d8d8")
+                 : settings.dark ? "#474644" : "#e2e2e2"
             Rectangle {
                 anchors.centerIn: parent
                 visible: radio.chosen
@@ -127,7 +128,7 @@ Window {
         signal took(int value)
         x: 90
         y: mid - settings.bar - 11
-        width: 47
+        width: 40
         height: 22
         radius: 5
         color: settings.fieldFill
@@ -243,30 +244,49 @@ Window {
         MouseArea { id: pushTap; anchors.fill: parent; onClicked: push.clicked() }
     }
 
-    // The box, 65 to 546 down in the Mac's terms: 18 under its last row's
+    Rectangle {
+        id: frame
+        anchors.fill: parent
+        radius: 16
+        color: settings.ground
+        clip: true
+
+        PanelBar {
+            panel: settings
+            title: "Settings"
+            dark: settings.dark
+            standard: true
+            forceActive: settings.looksActive
+            band: settings.dark ? "#302d2c" : "#ffffff"
+            line: settings.dark ? "#383837" : "#e8e8e8"
+            topLeftRadius: 16
+            topRightRadius: 16
+        }
+
+    // The box, 64 to 546 down in the Mac's terms: 18 under its last row's
     // middle, as a Mac's ends under its own (at 626, with four rows more).
     Rectangle {
-        x: 22
-        y: 65 - settings.bar
-        width: settings.width - 44
-        height: 481
+        x: 20
+        y: 64 - settings.bar
+        width: settings.width - 40
+        height: 482
         radius: 6
         color: settings.boxFill
-        border.width: 1
+        border.width: 0.5
         border.color: settings.boxEdge
     }
     // The tabs, astride the box's top edge.
     Rectangle {
         id: tabs
         readonly property var names: ["New Document", "Open and Save"]
-        x: (settings.width - width) / 2
-        y: 53 - settings.bar
-        width: 240
+        x: 99
+        y: 52.5 - settings.bar
+        width: 241
         height: 24
         radius: 7
-        color: settings.dark ? "#333231" : "#ececec"
+        color: settings.dark ? "#393837" : "#efefef"
         border.width: 0.5
-        border.color: settings.dark ? "#464544" : "#dfdfdf"
+        border.color: settings.dark ? "#4c4b4a" : "#e5e5e5"
         Repeater {
             model: tabs.names
             Rectangle {
@@ -278,9 +298,9 @@ Window {
                 width: tabs.width / 2 - 2
                 height: tabs.height - 2
                 radius: 6
-                color: !on ? "transparent" : settings.dark ? "#4f4e4c" : "#ffffff"
+                color: !on ? "transparent" : settings.dark ? "#585755" : "#f6f6f6"
                 border.width: on ? 0.5 : 0
-                border.color: settings.dark ? "#6a6967" : "#d4d4d4"
+                border.color: settings.dark ? "#7a7976" : "#dcdcdc"
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
@@ -303,16 +323,16 @@ Window {
         Line { x: 43; mid: 113; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: "Use the Format menu to choose settings for an open document." }
         Radio { mid: 131; text: "Rich text"; chosen: Prefs.rich; onPicked: Prefs.rich = true }
         // Beside the two (its box 7 right of its frame in the nib, as the others' are of theirs).
-        Check { x: 217; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
+        Check { x: 210; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
         Radio { mid: 148.5; text: "Plain text"; chosen: !Prefs.rich; onPicked: Prefs.rich = false }
 
         Heading { mid: 175.5; text: "Window Size" }
         Line { x: 43; mid: 197.5; text: "Width:" }
         NumberField { mid: 197.5; value: Prefs.columns; least: 20; most: 400; onTook: (value) => Prefs.columns = value }
-        Line { x: 146; mid: 197.5; text: "characters" }
+        Line { x: 137; mid: 197.5; text: "characters" }
         Line { x: 43; mid: 226; text: "Height:" }
         NumberField { mid: 226; value: Prefs.lines; least: 5; most: 200; onTook: (value) => Prefs.lines = value }
-        Line { x: 146; mid: 226; text: "lines" }
+        Line { x: 137; mid: 226; text: "lines" }
 
         Heading { mid: 253; text: "Font" }
         // The two buttons start where the longer label ends (127 on a Mac).
@@ -329,7 +349,7 @@ Window {
         Text {
             x: 43
             y: 333 - settings.bar
-            width: 353
+            width: 342
             height: 42
             wrapMode: Text.Wrap
             fontSizeMode: Text.VerticalFit
@@ -354,8 +374,8 @@ Window {
         Heading { mid: 466; text: "Options" }
         Check { mid: 488; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
         Check { mid: 508; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
-        Check { x: 293; mid: 488; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
-        Check { x: 293; mid: 508; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
+        Check { x: 286; mid: 488; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
+        Check { x: 286; mid: 508; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
         Check { mid: 528; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
     }
 
@@ -378,6 +398,8 @@ Window {
             y: mid - settings.bar - 10
             width: 403 - x
             small: true
+            dark: settings.dark
+            color: settings.face
         }
 
         Heading { mid: 93; text: "When Opening a File:" }
@@ -436,6 +458,7 @@ Window {
         big: true
         text: "Restore All Defaults"
         onClicked: Prefs.restore()
+    }
     }
 
     // Change…: the Fonts panel (the kit's), on the font in use by the
