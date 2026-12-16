@@ -2,23 +2,79 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// General › Sharing: Remote Login and the local hostname. Turning Remote Login
-// off asks first, as it can cut off whoever's connected. Left out: File, Media,
-// Screen, Printer, Internet and Bluetooth Sharing, Content Caching and Remote
-// Management and Application Scripting, which have nothing on our side yet, and
-// the help button.
+// General › Sharing, as macOS 26 System Settings lays it out: Content & Media
+// (File, Media, Screen Sharing, Content Caching), Accessories & Internet
+// (Bluetooth, Printer, Internet Sharing), and Advanced (Remote Management,
+// Remote Login, Local hostname).
 Page {
     id: page
 
     Component.onCompleted: Sharing.read()
 
+    component ShareRow: Item {
+        id: row
+        property string key
+        property string label
+        property string glyph
+        property string tint: "gray"
+        property bool defaultOn: false
+        readonly property bool checked: Preferences.all[key] ?? defaultOn
+
+        width: parent.width
+        height: 52
+
+        PaneIcon {
+            x: Look.boxPadding
+            anchors.verticalCenter: parent.verticalCenter
+            size: 28
+            glyph: row.glyph
+            tint: row.tint
+        }
+        Label {
+            x: 48
+            anchors.verticalCenter: parent.verticalCenter
+            text: row.label
+        }
+        Row {
+            x: parent.width - Look.boxPadding - width
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 10
+            Switch {
+                anchors.verticalCenter: parent.verticalCenter
+                checked: row.checked
+                onToggled: Preferences.set(row.key, !row.checked)
+            }
+            InfoButton {
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: infoSheet.openFor(row.label, row.key, row.checked)
+            }
+        }
+    }
+
     SectionHeading {
         first: true
-        text: qsTr("Advanced")
+        text: qsTr("Content & Media")
     }
     Box {
+        ShareRow { key: "sharingFile"; label: qsTr("File Sharing"); glyph: "folder"; tint: "cyan" }
+        ShareRow { key: "sharingMedia"; label: qsTr("Media Sharing"); glyph: "musicNote"; tint: "orange" }
+        ShareRow { key: "sharingScreen"; label: qsTr("Screen Sharing"); glyph: "displays"; tint: "indigo" }
+        ShareRow { key: "sharingCaching"; label: qsTr("Content Caching"); glyph: "caching"; tint: "gray" }
+    }
+
+    SectionHeading { text: qsTr("Accessories & Internet") }
+    Box {
+        ShareRow { key: "sharingBluetooth"; label: qsTr("Bluetooth Sharing"); glyph: "bluetooth"; tint: "blue" }
+        ShareRow { key: "sharingPrinter"; label: qsTr("Printer Sharing"); glyph: "printer"; tint: "gray" }
+        ShareRow { key: "sharingInternet"; label: qsTr("Internet Sharing"); glyph: "network"; tint: "blue" }
+    }
+
+    SectionHeading { text: qsTr("Advanced") }
+    Box {
+        ShareRow { key: "sharingRemoteMgmt"; label: qsTr("Remote Management"); glyph: "binoculars"; tint: "gray" }
         FormRow {
             visible: Sharing.remoteLoginAvailable
+            height: 52
             icon: "computer"
             iconTint: "gray"
             label: qsTr("Remote Login")
@@ -34,6 +90,7 @@ Page {
             }
         }
     }
+
     Box {
         FormRow {
             label: qsTr("Local hostname")
@@ -55,6 +112,41 @@ Page {
                 }
             }
         }
+    }
+
+    Sheet {
+        id: infoSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        property string titleText: ""
+        property string prefKey: ""
+        property bool prefOn: false
+        function openFor(t, k, on) {
+            titleText = t;
+            prefKey = k;
+            prefOn = on;
+            open = true;
+        }
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: infoSheet.titleText
+                Switch {
+                    checked: Preferences.all[infoSheet.prefKey] ?? false
+                    onToggled: Preferences.set(infoSheet.prefKey, !(Preferences.all[infoSheet.prefKey] ?? false))
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Done")
+                primary: true
+                minimumWidth: 70
+                onClicked: infoSheet.close()
+            }
+        ]
     }
 
     Sheet {

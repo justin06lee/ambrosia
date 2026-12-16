@@ -248,6 +248,10 @@ var glyphs = {
     mouse: { stroke: rect(7, 3.5, 10, 17, 5) + "M12 7v3", width: 1.9 },
     trackpad: { stroke: rect(4, 5, 16, 14, 2.5) + "M4 14.5h16M12 14.5V19", width: 1.8 },
     printer: { stroke: "M7 9V4h10v5M7 14.5h10V20H7z" + rect(3.5, 9, 17, 8, 2), width: 1.8 },
+    folder: { stroke: "M3 7.5a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", width: 1.8 },
+    musicNote: { stroke: "M9 17.5V6.5l10-2v11", fill: circle(7, 17.5, 2.2) + circle(17, 15.5, 2.2), width: 1.8 },
+    caching: { stroke: circle(12, 12, 8.2) + "M12 7.5v7.5M8.8 12.2L12 15.4l3.2-3.2", width: 1.8 },
+    binoculars: { stroke: circle(7.5, 14.5, 3.8) + circle(16.5, 14.5, 3.8) + "M6 11l1.5-5h2.5M18 11l-1.5-5H14M10.5 13h3", width: 1.7 },
 
     // General's pages
     desktop: { stroke: rect(3, 4, 18, 12.5, 2) + "M9 20.5h6M12 16.5v4", width: 1.9 },
