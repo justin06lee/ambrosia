@@ -4,12 +4,13 @@ import Files
 
 // The path bar along the window's bottom: each folder from the computer down
 // to this one, separated by chevrons; a click goes there.
-Item {
+Rectangle {
     id: bar
 
     required property var finder
 
     height: Finder.pathBar
+    color: Finder.pathBarFill
 
     // [{name, url}] from the root down: to this folder, or in a search to
     // the item selected, as Finder's search shows where it is.
@@ -39,14 +40,14 @@ Item {
 
     Rectangle {
         width: parent.width
-        height: 1
-        color: Finder.separator
+        height: 0.5
+        color: Finder.pathBarRule
     }
 
     Row {
         x: 14
         height: parent.height
-        spacing: 5
+        spacing: 4
         Repeater {
             model: bar.crumbs
             Row {
@@ -59,27 +60,30 @@ Item {
                     visible: crumb.index > 0
                     anchors.verticalCenter: parent.verticalCenter
                     name: "pathSeparator"
-                    size: 10
-                    color: Theme.color.label.secondary
+                    size: 11
+                    color: Finder.pathBarInk
                 }
                 Glyph {
                     visible: crumb.modelData.root === true
                     anchors.verticalCenter: parent.verticalCenter
                     name: crumb.modelData.glyph ?? "drive"
-                    size: 14
-                    color: Theme.color.label.secondary
+                    size: 13
+                    color: Finder.pathBarInk
                 }
                 FileIcon {
                     visible: crumb.modelData.root !== true
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 15
+                    size: 14
                     kind: crumb.modelData.item === true ? "document" : "folder"
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: crumb.modelData.name
                     style: Theme.text.callout
-                    color: drop.containsDrag ? Theme.accent.bg : Theme.color.label.secondary
+                    font.pixelSize: 11
+                    font.letterSpacing: 0
+                    font.weight: Font.Normal
+                    color: drop.containsDrag ? Theme.accent.bg : Finder.pathBarInk
                     TapHandler { onTapped: crumb.modelData.item === true ? bar.finder.openSelection() : bar.finder.go(crumb.modelData.url) }
                     // Each folder takes drops, as Finder's path bar does.
                     DropArea {

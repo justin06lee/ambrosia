@@ -258,6 +258,10 @@ QtObject {
     // Retina on macOS 26 Finder (Dark + Light, Round 113).
     readonly property color columnGutter: dark ? "#32312f" : "#f5f5f5"
     readonly property color columnGrip: dark ? "#61605f" : "#b6b6b6"
+    // Path bar: calibrated against true-sRGB macOS 26 Finder (Round 187).
+    readonly property color pathBarFill: dark ? "#272423" : "#ffffff"
+    readonly property color pathBarRule: dark ? "#4b4948" : "#e1e1e1"
+    readonly property color pathBarInk: dark ? "#a6a5a4" : "#8a8a8a"
     // Status bar & Icon-Size Slider: calibrated against true-sRGB macOS 26 Finder (Round 186).
     readonly property color statusBarFill: dark ? "#242323" : "#ffffff"
     readonly property color statusBarBevel: dark ? "#383737" : "#e8e8e8"
