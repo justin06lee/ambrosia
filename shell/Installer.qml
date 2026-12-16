@@ -401,10 +401,10 @@ PanelWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: installer.sizes.list
                     height: installer.sizes.row * 5
-                    radius: Theme.radius.control
-                    color: Theme.color.bg.control
+                    radius: 10
+                    color: Theme.dark ? "#191818" : "#ffffff"
                     border.width: 1
-                    border.color: Theme.color.border
+                    border.color: Theme.dark ? "#353331" : "#ebebeb"
                     visible: installer.hasWifi
                     clip: true
 
@@ -591,10 +591,10 @@ PanelWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: installer.sizes.list
                     height: installer.sizes.row * 6
-                    radius: Theme.radius.control
-                    color: Theme.color.bg.control
+                    radius: 10
+                    color: Theme.dark ? "#191818" : "#ffffff"
                     border.width: 1
-                    border.color: Theme.color.border
+                    border.color: Theme.dark ? "#353331" : "#ebebeb"
                     clip: true
 
                     ListView {
@@ -747,10 +747,19 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.radius.control
-            color: Theme.color.bg.control
-            border.width: input.activeFocus ? Theme.size.focusRing.width : 1
-            border.color: input.activeFocus ? Theme.accent.highlight : Theme.color.border
+            radius: 6
+            color: Theme.dark ? "#191818" : "#ffffff"
+            border.width: 1
+            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+            Rectangle {
+                visible: input.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: parent.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Theme.dark ? "#2f6490" : "#90aef5"
+            }
         }
         Label {
             anchors { fill: input }
@@ -836,7 +845,7 @@ PanelWindow {
 
         Rectangle {
             anchors { fill: parent; leftMargin: Theme.space.s1; rightMargin: Theme.space.s1; topMargin: 2; bottomMargin: 2 }
-            radius: Theme.radius.minimum
+            radius: 6
             color: choice.chosen ? Theme.accent.bg : "transparent"
         }
         Label {

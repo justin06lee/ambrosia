@@ -256,12 +256,16 @@ PanelWindow {
                                 border.color: Theme.accent.bg
                                 visible: look.chosen
                             }
-                            Item {
+                            ClippingRectangle {
                                 id: picture
                                 x: look.room
                                 y: look.room
                                 width: welcome.size.lookWidth
                                 height: welcome.size.lookHeight
+                                radius: Theme.radius.card
+                                color: "transparent"
+                                border.width: 1
+                                border.color: Theme.dark ? "#28ffffff" : "#18000000"
 
                                 // Auto is both: light on the left, dark on the right.
                                 Mini {
@@ -341,34 +345,37 @@ PanelWindow {
                 height: Math.round(parent.height * 0.07)
                 color: Qt.alpha(mini.look.bg.window, 0.6)
             }
-            // A window: a sidebar, its lights, a default button.
+            // A window: a floating sidebar, its lights, a default button.
             Rectangle {
                 x: Math.round(parent.width * 0.2)
                 y: Math.round(parent.height * 0.2)
                 width: Math.round(parent.width * 0.6)
                 height: Math.round(parent.height * 0.5)
-                radius: Theme.radius.minimum
+                radius: 6
                 color: mini.look.bg.window
                 border.width: 1
                 border.color: mini.look.separator
                 clip: true
 
                 Rectangle {
-                    width: Math.round(parent.width * 0.3)
-                    height: parent.height
+                    x: 3
+                    y: 3
+                    width: Math.round(parent.width * 0.28)
+                    height: parent.height - 6
+                    radius: 4
                     color: mini.look.bg.sidebar
                 }
                 Row {
-                    x: 5
-                    y: 5
+                    x: 6
+                    y: 6
                     spacing: 3
                     Repeater {
                         model: [Theme.windowControls.close, Theme.windowControls.minimize, Theme.windowControls.zoom]
                         Rectangle {
                             required property color modelData
-                            width: 5
-                            height: 5
-                            radius: 2.5
+                            width: 4.5
+                            height: 4.5
+                            radius: 2.25
                             color: modelData
                         }
                     }
@@ -377,17 +384,19 @@ PanelWindow {
                     anchors { right: parent.right; bottom: parent.bottom; margins: 6 }
                     width: 22
                     height: 8
-                    radius: 3
+                    radius: 4
                     color: mini.look.accents[Settings.accent].bg
                 }
             }
-            // The Dock.
+            // The Dock (full-capsule Liquid Glass pill).
             Rectangle {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
-                width: Math.round(parent.width * 0.42)
+                width: Math.round(parent.width * 0.44)
                 height: Math.round(parent.height * 0.11)
-                radius: height / 3
-                color: Qt.alpha(mini.look.bg.window, 0.7)
+                radius: height / 2
+                color: Qt.alpha(mini.look.bg.window, 0.72)
+                border.width: 0.5
+                border.color: mini.night ? "#38ffffff" : "#30ffffff"
             }
         }
     }
