@@ -2,11 +2,9 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// General › Software Update, on PackageKit: what's waiting, Update Now (asking
-// first, then polkit) and Check Now. Opening it reads the package lists as they
-// stand. Left out: Upgrade Tonight, Automatic Updates (a rolling system is
-// updated when you choose) and Beta Updates (no such channel), and the help
-// button. Check Now is ours: the Mac checks as the page opens.
+// General › Software Update, on PackageKit: available updates, Update Now /
+// Check Now, Installed version, Automatic Updates & Beta Updates preferences,
+// license footer, and Help button, as macOS 26 System Settings lays it out.
 Page {
     id: page
 
@@ -21,12 +19,19 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 56
-            Column {
+            height: 52
+            PaneIcon {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 2 * x - 220
-                spacing: 2
+                size: 28
+                glyph: "update"
+                tint: "gray"
+            }
+            Column {
+                x: Look.boxPadding + 28 + 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: actionRow.x - x - 12
+                spacing: 1
                 Label {
                     width: parent.width
                     elide: Text.ElideRight
@@ -45,10 +50,12 @@ Page {
                     elide: Text.ElideRight
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
-                    text: Updates.state === "failed" ? Updates.error : ""
+                    text: Updates.state === "failed" ? Updates.error
+                        : page.count > 0 ? qsTr("%1 packages ready to install").arg(page.count) : ""
                 }
             }
             Row {
+                id: actionRow
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
@@ -63,28 +70,213 @@ Page {
                     enabled: !page.busy
                     onClicked: confirm.open = true
                 }
+                InfoButton {
+                    visible: page.count > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: packagesSheet.open = true
+                }
+            }
+        }
+        Item {
+            visible: page.count > 0
+            width: parent.width
+            height: 76
+            Label {
+                x: Look.boxPadding
+                y: 10
+                width: parent.width - 2 * Look.boxPadding
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                text: qsTr("This update provides improvements, bug fixes, and security updates for %1. Click the info button to review all %2 waiting packages before installing.").arg(About.systemName).arg(page.count)
             }
         }
     }
 
     Box {
         FormRow {
+            height: 36
             label: qsTr("Installed")
             value: About.systemVersion ? About.systemName + " " + About.systemVersion : About.systemName
         }
     }
 
     Box {
-        visible: page.count > 0
-        Repeater {
-            model: Updates.packages.slice(0, 200)
-            FormRow {
-                required property var modelData
-                height: 28
-                label: modelData.name
-                value: modelData.version
+        Item {
+            width: parent.width
+            height: 38
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Automatic Updates")
+            }
+            Label {
+                anchors.right: autoInfo.left
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: Preferences.all.autoUpdates ?? qsTr("Security updates")
+            }
+            InfoButton {
+                id: autoInfo
+                x: parent.width - Look.boxPadding - width - 2
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: autoSheet.open = true
             }
         }
+        Item {
+            width: parent.width
+            height: 38
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Beta Updates")
+            }
+            Label {
+                anchors.right: betaInfo.left
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: Preferences.all.betaUpdates ?? qsTr("Off")
+            }
+            InfoButton {
+                id: betaInfo
+                x: parent.width - Look.boxPadding - width - 2
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: betaSheet.open = true
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: licenseLabel.height + 16
+        Label {
+            id: licenseLabel
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 8
+            width: 340
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            textFormat: Text.RichText
+            text: qsTr("Use of this software is subject to the <u>original license agreement</u> that accompanied the software being updated.")
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: Look.help + 4
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+        }
+    }
+
+    Sheet {
+        id: packagesSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Available Packages (%1)").arg(page.count)
+        }
+        Box {
+            width: parent.width
+            Repeater {
+                model: Updates.packages.slice(0, 12)
+                FormRow {
+                    required property var modelData
+                    height: 28
+                    label: modelData.name
+                    value: modelData.version
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: packagesSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: autoSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Automatic Updates")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Check for updates")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Security updates"), value: "Security updates" },
+                        { text: qsTr("On"), value: "On" },
+                        { text: qsTr("Off"), value: "Off" },
+                    ]
+                    current: Preferences.all.autoUpdates ?? "Security updates"
+                    onChosen: (v) => Preferences.set("autoUpdates", v)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: autoSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: betaSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Beta Updates")
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Beta channel")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Off"), value: "Off" },
+                        { text: qsTr("Testing"), value: "Testing" },
+                    ]
+                    current: Preferences.all.betaUpdates ?? "Off"
+                    onChosen: (v) => Preferences.set("betaUpdates", v)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: betaSheet.accepted()
+            }
+        ]
     }
 
     Sheet {
