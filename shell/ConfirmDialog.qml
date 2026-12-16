@@ -198,9 +198,19 @@ Item {
             width: 228
             height: 26
             radius: 6
-            color: Theme.dark ? "#171717" : "#ffffff"
-            border.width: password.activeFocus ? 2.5 : 0.75
-            border.color: password.activeFocus ? Theme.accent.highlight : (Theme.dark ? "#383736" : "#d8d8d8")
+            color: Theme.dark ? "#191818" : "#ffffff"
+            border.width: 1
+            border.color: password.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+
+            Rectangle {
+                visible: password.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: parent.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Theme.dark ? "#2f6490" : "#90aef5"
+            }
 
             TextInput {
                 id: password
