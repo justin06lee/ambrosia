@@ -98,6 +98,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/TablePanel.qml
         qml/PropertiesPanel.qml
         qml/SelectLinePanel.qml
+        qml/PanelBar.qml
         qml/Segments.qml
         qml/PopUp.qml
         qml/SizeField.qml

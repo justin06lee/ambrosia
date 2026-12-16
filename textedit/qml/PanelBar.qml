@@ -1,0 +1,147 @@
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Window
+import Ambrosia
+import TextEditor
+
+// A utility panel's own bar, as AppKit draws one in macOS 26: 24 pt, the
+// lights 10 across at 8 from the left and the top, 17 apart; the title at
+// 11, dim while the panel isn't the key window; a half-point line under
+// it. Close is the only light that lights unless `zoomable`. Measured from
+// TextEdit's Table and Properties panels, Dark and Light, laid over ours.
+Rectangle {
+    id: bar
+
+    required property Window panel
+    required property string title
+    property bool dark: Theme.dark
+    property bool zoomable: false
+    // A panel with an ordinary title bar (Select Line's): 32 tall, the
+    // lights and title as a document window's.
+    property bool standard: false
+    readonly property real lightSize: standard ? Look.lightSize : 10
+    // A grab can ask for the key window's look.
+    property bool forceActive: false
+    readonly property bool key: panel.active || forceActive
+    // The bar sits a little lighter than the panel's own ground in Dark.
+    property color band: dark ? "#272625" : "#ffffff"
+    property color line: dark ? "#2f2f2e" : "#e5e5e5"
+    // Lit lights are glass: a ring brighter above and below (darker at
+    // the sides in Light) round a fill shading top to bottom; [ring top,
+    // ring sides, ring bottom, fill top, fill middle, fill bottom].
+    readonly property var closeGlass: dark ? ["#f8b8ae", "#ee5a50", "#f8c0b6", "#f05e54", "#ea4c42", "#e65a51"]
+                                           : ["#f0675f", "#a01e1a", "#e4766e", "#f76a60", "#f2736b", "#f0837b"]
+    readonly property var zoomGlass: dark ? ["#a8f590", "#38c030", "#b0f498", "#48ba33", "#28af2b", "#3cb62d"]
+                                          : ["#5ebc43", "#1e5a1f", "#84c26c", "#65c847", "#7bcf60", "#94d77b"]
+
+    z: 2
+    width: parent.width
+    height: standard ? 32 : 24
+    topLeftRadius: 14
+    topRightRadius: 14
+    color: band
+
+    DragHandler {
+        target: null
+        onActiveChanged: if (active) bar.panel.startSystemMove()
+    }
+
+    Row {
+        x: bar.standard ? Look.lightsX : 8
+        y: bar.standard ? Look.lightsY : 8
+        spacing: bar.standard ? Look.lightPitch - Look.lightSize : 7
+        HoverHandler { id: hover }
+        Repeater {
+            model: [
+                { glass: bar.closeGlass, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, on: true },
+                { glass: bar.closeGlass, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, on: false },
+                { glass: bar.zoomGlass, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, on: bar.zoomable }
+            ]
+            Item {
+                id: light
+                required property var modelData
+                required property int index
+                readonly property bool lit: modelData.on && (bar.key || hover.hovered)
+                width: bar.lightSize
+                height: bar.lightSize
+
+                Rectangle {
+                    visible: light.lit
+                    anchors.fill: parent
+                    radius: bar.lightSize / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: light.modelData.glass[0] }
+                        GradientStop { position: 0.5; color: light.modelData.glass[1] }
+                        GradientStop { position: 1.0; color: light.modelData.glass[2] }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 0.75
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: light.modelData.glass[3] }
+                            GradientStop { position: 0.5; color: light.modelData.glass[4] }
+                            GradientStop { position: 1.0; color: light.modelData.glass[5] }
+                        }
+                    }
+                }
+                // Unlit: grey glass, its ring catching light above and
+                // below in Dark and darker at the sides in Light.
+                Rectangle {
+                    visible: !light.lit
+                    anchors.fill: parent
+                    radius: bar.lightSize / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: bar.dark ? "#b8b8b8" : "#e2e2e2" }
+                        GradientStop { position: 0.5; color: bar.dark ? "#4a4a4a" : "#999999" }
+                        GradientStop { position: 1.0; color: bar.dark ? "#acacac" : "#dcdcdc" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 0.75
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: bar.dark ? "#515151" : "#f5f5f5" }
+                            GradientStop { position: 0.5; color: bar.dark ? "#4b4b4b" : "#ececec" }
+                            GradientStop { position: 1.0; color: bar.dark ? "#464646" : "#f0f0f0" }
+                        }
+                    }
+                }
+                Shape {
+                    anchors.fill: parent
+                    visible: hover.hovered && light.modelData.on
+                    scale: light.width / Theme.size.windowControls.diameter
+                    transformOrigin: Item.TopLeft
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: -1
+                        fillColor: light.modelData.glyphColor
+                        PathSvg { path: light.modelData.glyph }
+                    }
+                }
+                // (Zoom lights on a fixed-size panel as a Mac's does, and
+                // does nothing there either.)
+                TapHandler { enabled: light.index === 0; onTapped: bar.panel.close() }
+            }
+        }
+    }
+
+    Text {
+        anchors.centerIn: parent
+        text: bar.title
+        font.family: Theme.uiFont
+        font.pixelSize: bar.standard ? 13 : 11
+        font.weight: bar.standard ? 700 : 600
+        font.letterSpacing: bar.standard ? 0 : -0.2
+        color: bar.standard ? (bar.key ? Look.title : Look.titleInactive)
+            : bar.key ? (bar.dark ? "#999999" : "#4c4c4c") : (bar.dark ? "#636261" : "#b5b5b5")
+        renderType: Text.NativeRendering
+    }
+
+    Rectangle {
+        y: bar.height
+        width: bar.width
+        height: 0.5
+        color: bar.line
+    }
+}
