@@ -124,12 +124,12 @@ QtObject {
     readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
-    readonly property color cardFill: dark ? "#312d29" : "#ffffff"
-    readonly property color formRim: dark ? "#4a4744" : "#14000000"
-    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color cardFill: dark ? "#2a241f" : "#ffffff"
+    readonly property color formRim: dark ? "#3c3833" : "#e8e8e8"
+    readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color dim: "#33000000"
+    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color dim: dark ? "#20000000" : "#2d000000"
 
     // A list's color as Dark shows it (a file holds the Light one).
     readonly property var darker: ({

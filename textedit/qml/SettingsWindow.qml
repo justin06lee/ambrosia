@@ -35,7 +35,7 @@ Window {
     readonly property color restoreFace: dark ? "#393837" : "#efefef"
     readonly property color fieldFill: dark ? "#1a1919" : "#fefefe"
     readonly property color fieldEdge: dark ? "#3a3938" : "#e7e7e7"
-    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
+    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
     property int tab: 0
 
     title: "Settings"

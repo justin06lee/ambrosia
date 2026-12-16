@@ -36,9 +36,9 @@ Window {
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#3a3939" : "#efefef"
-    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
+    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
     readonly property color push: dark ? "#4c4b4b" : "#e0e0e0"
     readonly property color ink: dark ? "#e4e4e4" : "#282828"
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
