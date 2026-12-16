@@ -57,9 +57,9 @@ Item {
 
     // The field: exact macOS 26 Help search capsule (10pt inset, 24pt tall, full pill).
     readonly property int fieldHeight: 24
-    readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 6 : 5))
+    readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 10 : 5))
 
-    implicitWidth: Math.max(search ? 340 : minWidth, rows.widest + 2 * padding)
+    implicitWidth: Math.max(search ? 360 : minWidth, rows.widest + 2 * padding)
     implicitHeight: rows.implicitHeight + 2 * padding + fieldRoom
     width: implicitWidth
     height: implicitHeight

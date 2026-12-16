@@ -307,7 +307,7 @@ PanelWindow {
         readonly property real corner: expanded ? 24 : fieldRow.height / 2
         x: (parent.width - width) / 2
         y: parent.height * 0.22
-        width: 640
+        width: 630
         height: fieldRow.height + (expanded ? list.height + 1 + 2 * Theme.space.s2 : 0)
 
         Glass {
@@ -328,7 +328,7 @@ PanelWindow {
         Item {
             id: fieldRow
             width: parent.width
-            height: 57
+            height: 58
 
             Icon {
                 id: magnifier
@@ -345,7 +345,7 @@ PanelWindow {
                 anchors {
                     left: magnifier.right
                     right: topHitTile.visible ? topHitTile.left : parent.right
-                    leftMargin: 14
+                    leftMargin: 12
                     rightMargin: topHitTile.visible ? 12 : 20
                     verticalCenter: parent.verticalCenter
                 }
