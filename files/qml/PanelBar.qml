@@ -16,7 +16,7 @@ Item {
     Rectangle {
         width: parent.width
         height: 1
-        color: Theme.dark ? "#3c3b3b" : "#e5e5e5"
+        color: Theme.dark ? "#454343" : "#e8e8e8"
     }
 
     Row {

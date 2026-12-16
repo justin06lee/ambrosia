@@ -34,14 +34,16 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Sampled directly from live macOS 26 compact NSSavePanel sheet (Dark & Light).
-    readonly property color ground: dark ? "#2b2927" : "#ffffff"
+    // Sampled directly in true sRGB from live macOS 26 compact NSSavePanel (Dark & Light).
+    readonly property color titleBar: dark ? "#30302d" : "#ffffff"
+    readonly property color titleBarLine: dark ? "#393838" : "#e8e8e8"
+    readonly property color ground: dark ? "#272624" : "#ffffff"
     readonly property color panelRim: dark ? "#403e3d" : "#14000000"
     readonly property color rule: dark ? "#3f3d3b" : "#e5e5e5"
     readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
-    readonly property color push: dark ? "#3b3937" : "#ececec"
+    readonly property color fieldRim: dark ? "#333231" : "#eeeeee"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
+    readonly property color push: dark ? "#3a3938" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#a7a5a4" : "#7a7a7a"
 
@@ -179,11 +181,11 @@ Window {
     title: job?.title ?? "Save"
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
-    readonly property int formTop: 135
+    readonly property int formTop: 163
     readonly property int rowsHeight: rows.length === 0 ? 0
         : rowTops[rows.length - 1] + rowHeight(rows[rows.length - 1]) + 12
     readonly property int tall: taken !== "" ? Math.max(145, Math.ceil(19 + alert.height + 19 + 24 + 20))
-                              : rows.length === 0 ? 182 : formTop + 1 + rowsHeight + 1 + 21 + 24 + 20
+                              : rows.length === 0 ? 210 : formTop + 1 + rowsHeight + 1 + 21 + 24 + 20
     readonly property int wide: 370
     width: wide
     height: tall
@@ -247,7 +249,7 @@ Window {
         height: 24
         radius: 6
         readonly property bool lit: primary && enabled && panel.looksActive
-        color: lit ? Theme.accent.bg : panel.push
+        color: lit ? "#007aff" : panel.push
         Accessible.role: Accessible.Button
         Accessible.name: text
         Rectangle {
@@ -271,8 +273,30 @@ Window {
         anchors.fill: parent
         radius: 16
         color: panel.ground
-        border.width: 1
-        border.color: panel.panelRim
+
+        // 32 pt macOS 26 compact Save titlebar.
+        Rectangle {
+            width: parent.width
+            height: 32
+            topLeftRadius: 16
+            topRightRadius: 16
+            color: panel.titleBar
+            Words {
+                x: 20
+                anchors.verticalCenter: parent.verticalCenter
+                text: panel.title
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                color: panel.looksActive ? panel.ink : panel.quiet
+            }
+            DragHandler { target: null; onActiveChanged: if (active) panel.startSystemMove() }
+        }
+        Rectangle {
+            y: 32
+            width: parent.width
+            height: 0.5
+            color: panel.titleBarLine
+        }
 
         // The panel moves with its window; a drag on it does nothing.
         FocusScope {
@@ -283,11 +307,11 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 92 - implicitWidth; y: 20 + (26 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 47 + (26 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
             Item {
-                x: 100
-                y: 20
-                width: 230
+                x: 99
+                y: 47
+                width: 232
                 height: 26
                 Rectangle {
                     visible: input.activeFocus && panel.looksActive
@@ -325,11 +349,11 @@ Window {
                     Keys.onPressed: (event) => panel.typed(event)
                 }
             }
-            Words { x: 92 - implicitWidth; y: 55 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 83 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
             Item {
-                x: 100
-                y: 55
-                width: 230
+                x: 99
+                y: 83
+                width: 232
                 height: 26
                 Rectangle {
                     visible: tagsInput.activeFocus && panel.looksActive
@@ -366,11 +390,11 @@ Window {
                     Keys.onPressed: (event) => panel.typed(event)
                 }
             }
-            Words { x: 92 - implicitWidth; y: 93 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 121 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
             PrefPopup {
                 id: where
                 x: 100
-                y: 93
+                y: 121
                 width: 198
                 height: 24
                 dark: panel.dark
@@ -408,7 +432,7 @@ Window {
             // The whole browser.
             Rectangle {
                 x: 306
-                y: 93
+                y: 121
                 width: 24
                 height: 24
                 radius: 6
