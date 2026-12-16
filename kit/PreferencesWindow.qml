@@ -28,9 +28,9 @@ Window {
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB measured from live macOS 26 Finder Settings (Dark & Light).
-    property color strip: dark ? "#312e2c" : "#ffffff"
-    property color ground: dark ? "#292623" : "#ffffff"
-    property color hairline: dark ? "#3a3835" : "#e8e8e8"
+    property color strip: dark ? "#302d2c" : "#ffffff"
+    property color ground: dark ? "#272422" : "#ffffff"
+    property color hairline: dark ? "#393835" : "#e8e8e8"
     property color accent: "#007aff"
     property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
@@ -207,7 +207,7 @@ Window {
                             visible: prefs.tabPill && tab.chosen
                             anchors.fill: parent
                             radius: 10
-                            color: prefs.dark ? "#524f4c" : "#fdfdfd"
+                            color: prefs.dark ? "#524e4d" : "#fdfdfd"
                             border.width: 0.5
                             border.color: prefs.dark ? "#63605d" : "#eeeeee"
 
