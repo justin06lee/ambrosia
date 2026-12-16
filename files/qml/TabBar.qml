@@ -41,7 +41,7 @@ Item {
     Rectangle {
         id: trough
         x: 8
-        width: bar.width - 8 - 8 - 28 - 6
+        width: bar.width - 8 - 8 - 28 - 4
         height: 28
         radius: 14
         color: Finder.tabTrough
@@ -59,7 +59,14 @@ Item {
             width: trough.share
             height: 24
             radius: 12
-            color: Finder.tabFront
+            border.width: 0.5
+            border.color: Finder.tabFrontRim
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Theme.dark ? "#545151" : "#ffffff" }
+                GradientStop { position: 0.14; color: Finder.tabFront }
+                GradientStop { position: 0.86; color: Finder.tabFront }
+                GradientStop { position: 1.0; color: Theme.dark ? "#545151" : "#ffffff" }
+            }
         }
         Repeater {
             model: bar.count
@@ -93,8 +100,11 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: bar.names[tab.index] ?? ""
-                    font.pixelSize: 11
-                    color: !bar.lit ? Theme.color.label.tertiary : tab.front ? Theme.color.label.primary : Theme.color.label.secondary
+                    font.pixelSize: 12
+                    font.weight: tab.front ? Font.Medium : Font.Normal
+                    color: !bar.lit ? Theme.color.label.tertiary
+                         : tab.front ? Theme.color.label.primary
+                         : (Theme.dark ? "#8c8a88" : "#9c9c9c")
                 }
                 // Close, while the pointer is over the tab.
                 Item {
@@ -312,9 +322,9 @@ Item {
         width: 28
         height: 28
         radius: 14
-        color: Finder.tabTrough
+        color: Finder.tabPlusFill
         border.width: 0.5
-        border.color: Finder.tabRim
+        border.color: Finder.tabPlusRim
         Accessible.role: Accessible.Button
         Accessible.name: "New Tab"
         Rectangle {
@@ -329,7 +339,7 @@ Item {
             height: 10
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: bar.lit ? Theme.color.label.secondary : Theme.color.label.tertiary
+                strokeColor: bar.lit ? (Theme.dark ? "#e4e2e0" : "#1d1d1f") : Theme.color.label.tertiary
                 strokeWidth: 1.4
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
