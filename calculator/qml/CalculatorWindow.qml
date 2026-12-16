@@ -879,7 +879,7 @@ Window {
             visible: win.deleting
             anchors.fill: parent
             radius: win.radius
-            color: "#66000000"
+            color: "#33000000"
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true }
 
             Rectangle {
@@ -887,9 +887,9 @@ Window {
                 width: 260
                 height: 138
                 radius: 26
-                color: "#363433"
-                border.width: 0.5
-                border.color: "#33ffffff"
+                color: "#353333"
+                border.width: 1
+                border.color: "#545252"
                 Text {
                     x: 21
                     y: 19
@@ -912,23 +912,23 @@ Window {
                     font.pixelSize: 13
                 }
                 Repeater {
-                    model: [{ text: "Cancel", x: 15, act: () => win.deleting = false },
-                            { text: History.deleteWords(win.chosen.length, win.history.length).button, x: 133, act: () => win.deleteEntry() }]
+                    model: [{ text: "Cancel", x: 16, destructive: false, act: () => win.deleting = false },
+                            { text: History.deleteWords(win.chosen.length, win.history.length).button, x: 134, destructive: true, act: () => win.deleteEntry() }]
                     Rectangle {
                         id: answer
                         required property var modelData
                         x: modelData.x
-                        y: 93
-                        width: 112
-                        height: 30
-                        radius: 15
-                        color: answerArea.pressed ? "#696766" : "#545250"
+                        y: 94
+                        width: 110
+                        height: 28
+                        radius: 14
+                        color: answerArea.pressed ? "#545353" : "#464545"
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.text
                         Text {
                             anchors.centerIn: parent
                             text: answer.modelData.text
-                            color: "white"
+                            color: answer.modelData.destructive ? "#ff453a" : "white"
                             font.family: Theme.uiFont
                             font.pixelSize: 13
                             font.weight: 500
