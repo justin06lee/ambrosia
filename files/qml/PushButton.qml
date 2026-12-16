@@ -9,6 +9,7 @@ Rectangle {
 
     property string text
     property bool primary: false
+    property bool onAlert: false
     signal clicked()
 
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
@@ -16,7 +17,7 @@ Rectangle {
     radius: 6
     color: !enabled ? (Theme.dark ? "#2e2d2d" : "#f6f6f6")
                     : primary ? (tap.pressed ? "#0064d6" : "#007aff")
-                              : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (Theme.dark ? "#383737" : "#efefef"))
+                              : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#504f4f" : "#e0e0e0") : (Theme.dark ? "#383737" : "#efefef")))
     clip: true
     Accessible.role: Accessible.Button
     Accessible.name: text

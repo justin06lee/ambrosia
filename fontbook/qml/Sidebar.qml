@@ -151,7 +151,7 @@ Item {
                                     radius: 7.5
                                     color: "transparent"
                                     border.width: 2.5
-                                    border.color: Look.dark ? "#2f6490" : "#90aef5"
+                                    border.color: Look.dark ? "#2c6f9d" : "#97b7fb"
                                 }
                                 TextInput {
                                     id: nameField

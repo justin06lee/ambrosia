@@ -174,7 +174,7 @@ QtObject {
     readonly property color dim: dark ? "#41000000" : "#2d000000"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
     readonly property color infoBar: dark ? "#31302e" : "#ffffff"

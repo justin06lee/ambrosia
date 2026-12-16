@@ -38,6 +38,6 @@ QtObject {
     readonly property color sheetRim: dark ? "#43403e" : "#14000000"
     readonly property color fieldFill: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color formPush: dark ? "#383736" : "#eaeaea"
 }

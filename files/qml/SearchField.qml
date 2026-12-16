@@ -41,7 +41,7 @@ Item {
         radius: height / 2
         color: "transparent"
         border.width: Finder.searchRing
-        border.color: Theme.dark ? "#2f6490" : "#90aef5"
+        border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
     }
     Rectangle {
         anchors.fill: parent

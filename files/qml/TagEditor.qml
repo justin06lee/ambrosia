@@ -74,7 +74,7 @@ Controls.Popup {
                 radius: tagField.radius + 2.5
                 color: "transparent"
                 border.width: 2.5
-                border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
             }
             TapHandler { onTapped: input.forceActiveFocus() }
             Flow {

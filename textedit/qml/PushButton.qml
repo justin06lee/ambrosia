@@ -10,6 +10,7 @@ Rectangle {
 
     property string text
     property bool primary: false
+    property bool onAlert: false
     property bool small: false
     // The face when not the default button.
     property color face: Theme.dark ? "#45413d" : "#efefef"
@@ -19,7 +20,7 @@ Rectangle {
     implicitHeight: small ? 20 : 24
     radius: small ? 5 : 6
     color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
-                   : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : face)
+                   : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#504f4f" : "#e0e0e0") : face))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text
