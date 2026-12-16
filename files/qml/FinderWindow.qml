@@ -57,6 +57,9 @@ Window {
     readonly property bool pathBarShown: (Prefs.pathBar && !isPanel) || searching
     readonly property bool statusBarShown: Prefs.statusBar && !isPanel
     readonly property int footer: (pathBarShown ? Finder.pathBar : 0) + (statusBarShown ? Finder.statusBar : 0)
+    // Icon view size controlled by the Status Bar slider (24..204 pt, default 64 pt).
+    property int iconSize: Finder.iconSize
+    readonly property int iconCell: Math.max(88, iconSize + 48)
     readonly property int tabStrip: tabBarShown ? Finder.tabStrip : 0
     readonly property var tabNames: tabs.map((each, at) => at === tabAt ? placeName : each.name)
     function tabState() {
@@ -1593,7 +1596,7 @@ Window {
             event.accepted = true;
             return;
         }
-        const columns = win.view === "icon" ? Math.max(1, Math.floor((main.width - Finder.iconLeft) / Finder.iconCell)) : 1;
+        const columns = win.view === "icon" ? Math.max(1, Math.floor((main.width - Finder.iconLeft) / win.iconCell)) : 1;
         switch (event.key) {
         case Qt.Key_Down:
             if (ctrl) win.openSelection();

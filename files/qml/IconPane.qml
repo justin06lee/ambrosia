@@ -170,8 +170,8 @@ FocusScope {
             focus: true
             model: pane.model
             reuseItems: true
-            cellWidth: Finder.iconCell
-            cellHeight: Finder.iconCell
+            cellWidth: pane.finder.iconCell
+            cellHeight: pane.finder.iconCell
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             acceptedButtons: Qt.NoButton // the mouse drags items, not the grid
@@ -217,8 +217,8 @@ FocusScope {
                     // Finder's selected icon sits on a soft rounded square.
                     anchors.horizontalCenter: icon.horizontalCenter
                     anchors.verticalCenter: icon.verticalCenter
-                    width: Finder.iconSize + 12
-                    height: Finder.iconSize + 12
+                    width: pane.finder.iconSize + 12
+                    height: pane.finder.iconSize + 12
                     radius: 8
                     color: Finder.iconSelected
                     visible: cell.selected
@@ -227,7 +227,7 @@ FocusScope {
                     id: icon
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 12
-                    size: Finder.iconSize
+                    size: pane.finder.iconSize
                     kind: cell.isDir ? "folder" : "document"
                     badge: cell.badge
                     thumb: cell.thumb
