@@ -17,7 +17,8 @@ Item {
     readonly property real barWidth: inner - Look.barInsetLeft - Look.barInsetRight
     readonly property real total: parts.reduce((sum, part) => sum + part.bytes, 0)
     readonly property int legendRows: Math.max(1, Math.ceil(parts.length / perRow))
-    readonly property int perRow: Math.max(1, Math.floor((inner + 12) / Look.legendColumn))
+    readonly property int perRow: Math.max(1, Math.min(3, Math.floor((inner + 12) / 220)))
+    readonly property real legendCol: (inner + 4) / perRow
     readonly property real tableY: Look.legendY + (legendRows - 1) * Look.legendRow + Look.tableAfterLegend
     readonly property int rows: Math.max(told?.left.length ?? 0, told?.right.length ?? 0)
 
@@ -150,9 +151,9 @@ Item {
         Item {
             required property var modelData
             required property int index
-            x: Look.pad + Look.barInsetLeft + (index % page.perRow) * Look.legendColumn
+            x: Look.pad + Look.barInsetLeft + (index % page.perRow) * page.legendCol
             y: Look.legendY + Math.floor(index / page.perRow) * Look.legendRow
-            width: Look.legendColumn - 12
+            width: page.legendCol - 12
             height: 36
             Rectangle {
                 width: 10
@@ -198,7 +199,7 @@ Item {
         readonly property real half: Math.round(width / 2)
 
         Rectangle {
-            x: table.half - 0.5
+            x: table.half - 1.5
             y: 10
             width: 1
             height: parent.height - 20
@@ -245,7 +246,7 @@ Item {
                         Rectangle {
                             visible: row.index < column.modelData.length - 1
                             x: 10
-                            y: parent.height - 1
+                            y: parent.height
                             width: parent.width - 20
                             height: 1
                             color: Look.tableRim
