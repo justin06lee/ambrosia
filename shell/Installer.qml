@@ -374,8 +374,8 @@ PanelWindow {
                 material: "clear"
                 radius: 26
                 tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.72) : Qt.rgba(1, 1, 1, 0.80)
-                rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(1, 1, 1, 0.88)
-                edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.14)
+                rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.88)
+                edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
                 shadow: Theme.color.shadow.window
                 ring: true
             }
