@@ -54,6 +54,7 @@ Page {
             height: 36
             Label {
                 anchors.centerIn: parent
+                style: Theme.text.caption
                 text: Printers.running ? qsTr("No Printers") : qsTr("Printing isn't running on this computer")
                 color: Theme.color.label.secondary
             }
@@ -105,13 +106,17 @@ Page {
     Item {
         width: parent.width
         height: Look.popupHeight + 10
-        PushButton {
+        Row {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            onWindow: true
-            enabled: Printers.running
-            text: qsTr("Add Printer…")
-            onClicked: addSheet.show()
+            spacing: 8
+            PushButton {
+                onWindow: true
+                enabled: Printers.running
+                text: qsTr("Add Printer, Scanner, or Fax…")
+                onClicked: addSheet.show()
+            }
+            HelpButton {}
         }
     }
 
