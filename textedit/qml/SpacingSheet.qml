@@ -74,6 +74,7 @@ Sheet {
             x: 68.5
             y: 5
             text: row.unit
+            opacity: row.on ? 1 : 0.45
         }
     }
     // One of the joined buttons before a line height's field: a sign on a
@@ -86,15 +87,13 @@ Sheet {
         width: 22
         height: 20
         radius: 5.5
-        color: chosen ? (Theme.dark ? "#40ffffff" : "#ffffff") : "transparent"
-        border.width: chosen && !Theme.dark ? 0.5 : 0
-        border.color: "#20000000"
+        color: chosen ? Theme.accent.bg : "transparent"
         Glyph {
             anchors.centerIn: parent
             name: sign.glyph
             size: 14
             weight: 1.8
-            color: Theme.color.label.primary
+            color: sign.chosen ? Theme.accent.fg : Theme.color.label.primary
         }
         MouseArea {
             anchors.fill: parent
@@ -113,7 +112,7 @@ Sheet {
         width: 44
         height: 20
         radius: 5.5
-        color: Theme.dark ? "#18ffffff" : "#e7e7e7"
+        color: Theme.dark ? "#3c3936" : "#ececec"
         Sign { glyph: "equal"; chosen: sheet.exact; onTapped: sheet.exact = true }
         Sign { x: 22; glyph: "atLeast"; chosen: !sheet.exact; onTapped: sheet.exact = false }
     }
@@ -126,15 +125,13 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? (Theme.dark ? "#40ffffff" : "#ffffff") : (Theme.dark ? "#18ffffff" : "#e7e7e7")
-        border.width: sheet.capped && !sheet.exact && !Theme.dark ? 0.5 : 0
-        border.color: "#20000000"
+        color: sheet.capped && !sheet.exact ? Theme.accent.bg : (Theme.dark ? "#3c3936" : "#ececec")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"
             size: 14
             weight: 1.8
-            color: Theme.color.label.primary
+            color: sheet.capped && !sheet.exact ? Theme.accent.fg : Theme.color.label.primary
         }
         MouseArea {
             anchors.fill: parent

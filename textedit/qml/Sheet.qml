@@ -29,7 +29,7 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: Theme.dark ? "#1c000000" : "#14000000"
+    color: "#33000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -39,9 +39,9 @@ Rectangle {
         width: sheet.cardWidth
         height: sheet.cardHeight
         radius: 16
-        color: Theme.dark ? "#262524" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#3cffffff" : "#1e000000"
+        color: Theme.dark ? "#2c2926" : "#ffffff"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#dcdcdc"
         focus: true
         Keys.onReturnPressed: sheet.accepted()
         Keys.onEnterPressed: sheet.accepted()
