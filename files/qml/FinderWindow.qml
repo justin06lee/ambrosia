@@ -452,6 +452,7 @@ Window {
     readonly property string panelKind: panel?.kind ?? ""
     property int panelFilter: panel?.filter ?? -1
     property string panelName: panel?.name ?? ""
+    property string panelTags: ""
     // The choice: the items' URLs, and the filter that was showing.
     signal panelAccepted(var urls, int filter)
     // What can't be chosen is dimmed, as on a Mac: when opening, a file

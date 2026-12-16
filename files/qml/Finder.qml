@@ -136,10 +136,9 @@ QtObject {
     readonly property int pathBar: 28
     // The status bar under it (View ▸ Show Status Bar). By eye.
     readonly property int statusBar: 24
-    // Another app's Open or Save panel: the bar of buttons under the
-    // folder, and the row a save's name has over it. By eye.
-    readonly property int panelBar: 52
-    readonly property int panelName: 40
+    // Another app's Open or Save panel: measured from live macOS 26 NSOpenPanel & expanded NSSavePanel.
+    readonly property int panelBar: 58
+    readonly property int panelName: 102
 
     // Search: the toolbar's field (Finder's search button opened), its
     // suggestions, the token a suggestion makes, and the scope bar's two

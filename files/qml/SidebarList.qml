@@ -66,8 +66,10 @@ Flickable {
                         // Under a drag, but for the blink before it springs open.
                         readonly property bool dropLit: drop.containsDrag && !(list.finder.springDim && !row.current)
                         readonly property bool renaming: modelData.color !== undefined && list.finder.tagRenaming === modelData.name
+                        readonly property bool hiddenInPanel: list.finder.isPanel && place.startsWith("trash:")
+                        visible: !hiddenInPanel
                         width: section.width
-                        height: Finder.sidebarRow
+                        height: hiddenInPanel ? 0 : Finder.sidebarRow
                         opacity: busy && !ejectable ? 0.5 : 1 // being mounted
 
                         Rectangle {
