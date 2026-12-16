@@ -35,11 +35,11 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#353333" : "#ededed"
-    readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
-    readonly property color push: dark ? "#464545" : "#dbdbdb"
+    readonly property color ground: dark ? "#3e3a3a" : "#efefef"
+    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
+    readonly property color push: dark ? "#504f4f" : "#e0e0e0"
     readonly property color ink: colors.label.primary
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
@@ -107,7 +107,7 @@ Window {
         radius: 26
         color: alert.ground
         border.width: 1
-        border.color: alert.dark ? "#545252" : "#ffffff"
+        border.color: alert.dark ? "#585656" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -192,7 +192,7 @@ Window {
                         Keys.onEscapePressed: alert.cancel()
                     }
                 }
-                Item { width: 1; height: 15 }
+                Item { width: 1; height: 18 }
                 Row {
                     x: -5
                     spacing: 8
@@ -206,7 +206,7 @@ Window {
                             width: alert.shown.length === 1 ? 228 : (228 - 8 * (alert.shown.length - 1)) / alert.shown.length
                             height: 28
                             radius: 14
-                            color: lit ? Theme.accent.bg : alert.push
+                            color: lit ? "#007aff" : alert.push
                             border.width: 0
                             border.color: alert.fieldRim
                             Accessible.role: Accessible.Button
