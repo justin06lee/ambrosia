@@ -68,12 +68,21 @@ Page {
     Item {
         width: parent.width
         height: Look.popupHeight + 10
-        PushButton {
+        Row {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            onWindow: true
-            text: qsTr("Advanced…")
-            onClicked: advanced.open = true
+            spacing: 10
+            PushButton {
+                onWindow: true
+                text: qsTr("Advanced…")
+                onClicked: advanced.open = true
+            }
+            PushButton {
+                onWindow: true
+                text: qsTr("Set Up Bluetooth Mouse…")
+                onClicked: page.settings.choose("bluetooth")
+            }
+            HelpButton {}
         }
     }
 
