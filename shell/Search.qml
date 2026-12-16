@@ -193,19 +193,19 @@ PanelWindow {
         const found = [];
         const answer = off.includes("calculator") ? undefined : calculate(q);
         if (answer !== undefined)
-            found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", rank: 9, open: () => { Quickshell.clipboardText = answer; } });
+            found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
         for (const entry of off.includes("apps") ? [] : DesktopEntries.applications.values) {
             if (entry.noDisplay) continue;
             const name = entry.name.toLowerCase();
             const rank = score(q, name, [name, entry.genericName.toLowerCase()].concat(entry.keywords.map(k => k.toLowerCase())));
             if (rank > 0)
-                found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, app: true, rank: rank + 0.5, open: () => Session.launch(entry.id) });
+                found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank: rank + 0.5, open: () => Session.launch(entry.id) });
         }
         for (const [id, title, keywords] of off.includes("settings") ? [] : panes) {
             const name = title.toLowerCase().replace("‑", "-");
             const rank = score(q, name, [name].concat(keywords.split(" ")));
             if (rank > 0)
-                found.push({ name: title, detail: "System Settings", icon: "org.ambrosia.settings", rank, open: () => Session.settings(id) });
+                found.push({ name: title, detail: "System Settings", icon: "org.ambrosia.settings", category: "System Settings", rank, open: () => Session.settings(id) });
         }
         // The last answer's files that still match what's typed now, so they
         // narrow with each letter until the next answer comes.
@@ -214,13 +214,57 @@ PanelWindow {
         for (const file of files) {
             const name = file.path.slice(file.path.lastIndexOf("/") + 1), folded = fold(name);
             if (shown === 6 || off.includes(file.dir ? "folders" : "files") || !words.every(word => folded.includes(word))) continue;
-            if (!file.dir && off.includes("files:" + kindOf(name))) continue;
+            const fk = file.dir ? "Folders" : kindOf(name);
+            if (!file.dir && off.includes("files:" + fk)) continue;
+            const cat = file.dir ? "Folders"
+                : fk === "developer" ? "Developer"
+                : fk === "documents" ? "Documents"
+                : fk === "images" ? "Images"
+                : fk === "pdfs" ? "PDF Documents"
+                : "Files";
             found.push({ name, detail: where(file.path.slice(0, file.path.lastIndexOf("/"))), picture: file.thumb, path: file.path,
                 icon: file.dir ? "ambrosia-folder" : "ambrosia-document", fallback: file.dir ? "folder" : "text-x-generic",
-                rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
+                category: cat, rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
         }
         found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
-        return found.slice(0, maxRows);
+        const sliced = found.slice(0, maxRows);
+        // Group after Top Hit by category so macOS 26 section headings never repeat out of order.
+        if (sliced.length <= 1) return sliced;
+        const top = sliced[0];
+        const rest = sliced.slice(1);
+        const order = ["Applications", "System Settings", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files"];
+        rest.sort((a, b) => {
+            const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
+            return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);
+        });
+        return [top].concat(rest);
+    }
+
+    // Visual display rows: section headings + selectable result items (keeping `resultIndex` for keyboard nav).
+    readonly property var displayRows: {
+        const out = [];
+        let lastCat = "";
+        for (let i = 0; i < results.length; i++) {
+            const r = results[i];
+            const cat = i === 0 ? (r.calc ? "Calculator" : "Top Hit") : (r.category || "Other");
+            if (cat !== lastCat) {
+                out.push({ heading: true, title: cat, divider: i > 0 });
+                lastCat = cat;
+            }
+            out.push({ heading: false, item: r, resultIndex: i });
+        }
+        return out;
+    }
+
+    // Inline macOS 26 type-ahead ghost completion for the active selection (e.g. "cal" -> "culator — Application")
+    readonly property string ghostCompletion: {
+        const q = query;
+        const hit = results[current] ?? results[0];
+        if (!q || !hit || hit.calc) return "";
+        const low = q.toLowerCase();
+        if (hit.name.toLowerCase().startsWith(low) && hit.name.length > q.length)
+            return hit.name.slice(q.length) + (hit.app ? " — Application" : hit.category ? " — " + hit.category : "");
+        return "";
     }
 
     // reveal: show a file in its folder instead of opening it (⌘Return).
@@ -270,8 +314,8 @@ PanelWindow {
             anchors.fill: parent
             material: "clear"
             tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.34)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.56 : 0.82)
-            edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.56 : 0.24)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.44 : 0.86)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.16)
             radius: panel.corner
             shadow: Theme.color.shadow.popover
             ring: true
@@ -313,11 +357,23 @@ PanelWindow {
                 clip: true
                 focus: search.open
                 onTextChanged: search.query = text
+                cursorDelegate: Rectangle {
+                    width: 2
+                    radius: 1
+                    color: Theme.accent.bg
+                    visible: field.activeFocus && field.cursorVisible
+                }
 
                 Keys.onPressed: event => {
                     switch (event.key) {
                     case Qt.Key_Escape:
                         Popups.searchOpen = false;
+                        break;
+                    case Qt.Key_Tab:
+                        if (search.ghostCompletion !== "" && (search.results[search.current] ?? search.results[0])) {
+                            field.text = (search.results[search.current] ?? search.results[0]).name;
+                            field.cursorPosition = field.text.length;
+                        }
                         break;
                     case Qt.Key_Down:
                         search.current = Math.min(search.current + 1, search.results.length - 1);
@@ -333,6 +389,19 @@ PanelWindow {
                         return;
                     }
                     event.accepted = true;
+                }
+
+                // Inline type-ahead ghost completion immediately after typed text
+                Label {
+                    x: field.contentWidth + 1
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: field.text !== "" && search.ghostCompletion !== ""
+                    width: Math.max(0, parent.width - x)
+                    elide: Text.ElideRight
+                    text: search.ghostCompletion
+                    font.pixelSize: field.font.pixelSize
+                    font.weight: Font.Normal
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.40) : Qt.rgba(0, 0, 0, 0.34)
                 }
 
                 Label {
@@ -374,78 +443,135 @@ PanelWindow {
 
         Column {
             id: list
-            anchors { top: fieldRow.bottom; topMargin: 1 + Theme.space.s2; left: parent.left; right: parent.right; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
+            anchors { top: fieldRow.bottom; topMargin: 1 + Theme.space.s1; left: parent.left; right: parent.right; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
 
             Repeater {
-                model: search.results
+                model: search.displayRows
 
                 Item {
-                    id: result
+                    id: rowWrap
                     required property var modelData
-                    required property int index
-                    readonly property bool highlighted: search.current === index
+                    readonly property bool isHeading: modelData.heading === true
+                    readonly property var item: isHeading ? null : modelData.item
+                    readonly property bool isCalcHero: !isHeading && item.calc === true
+                    readonly property bool highlighted: !isHeading && search.current === modelData.resultIndex
                     width: list.width
-                    height: search.rowHeight
+                    height: isHeading ? (modelData.divider ? 28 : 22) : (isCalcHero ? 56 : search.rowHeight)
 
+                    // Subtle inset divider before subsequent category headings
                     Rectangle {
-                        anchors.fill: parent
-                        radius: 12
-                        color: Theme.accent.bg
-                        visible: result.highlighted
+                        visible: rowWrap.isHeading && rowWrap.modelData.divider === true
+                        x: 10
+                        y: 3
+                        width: parent.width - 20
+                        height: 0.5
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
                     }
 
-                    // An app's icon without a tile of its own gets a plain one.
+                    // macOS 26 Spotlight category section header
+                    Label {
+                        visible: rowWrap.isHeading
+                        x: 10
+                        anchors { bottom: parent.bottom; bottomMargin: 3 }
+                        text: rowWrap.isHeading ? rowWrap.modelData.title : ""
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.46)
+                    }
+
+                    // Selection pill
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 10
+                        color: Theme.accent.bg
+                        visible: !rowWrap.isHeading && rowWrap.highlighted
+                    }
+
+                    // Prominent Calculator hero row (large answer + expression)
+                    Item {
+                        visible: rowWrap.isCalcHero
+                        anchors.fill: parent
+
+                        AppTile {
+                            id: calcIcon
+                            x: Theme.space.s2
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 34
+                            height: 34
+                            tiled: true
+                            IconImage {
+                                anchors.fill: parent
+                                source: Quickshell.iconPath(Apps.iconName("accessories-calculator"), "accessories-calculator-symbolic")
+                            }
+                        }
+                        Label {
+                            anchors { left: calcIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                            text: rowWrap.isCalcHero ? ("= " + rowWrap.item.name) : ""
+                            font.pixelSize: 26
+                            font.weight: Font.Normal
+                            color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.primary
+                        }
+                        Label {
+                            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                            text: rowWrap.isCalcHero ? (rowWrap.item.expr + " · ↩ Copy") : ""
+                            style: Theme.text.caption
+                            color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.secondary
+                            opacity: rowWrap.highlighted ? 0.85 : 1
+                        }
+                    }
+
+                    // Standard result row
                     AppTile {
                         id: appIcon
+                        visible: !rowWrap.isHeading && !rowWrap.isCalcHero
                         x: Theme.space.s2
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 32
-                        height: 32
-                        tiled: !result.modelData.app || Theme.tileIcons.includes(result.modelData.icon)
+                        width: 30
+                        height: 30
+                        tiled: !rowWrap.item || !rowWrap.item.app || Theme.tileIcons.includes(rowWrap.item.icon)
                         IconImage {
                             anchors.fill: parent
-                            source: result.modelData.picture ? "file://" + result.modelData.picture
-                                : Quickshell.iconPath(Apps.iconName(result.modelData.icon), result.modelData.fallback
-                                    ?? (result.modelData.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
+                            source: !rowWrap.item ? "" : rowWrap.item.picture ? "file://" + rowWrap.item.picture
+                                : Quickshell.iconPath(Apps.iconName(rowWrap.item.icon), rowWrap.item.fallback
+                                    ?? (rowWrap.item.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
                         }
                     }
 
                     Column {
+                        visible: !rowWrap.isHeading && !rowWrap.isCalcHero
                         anchors { left: appIcon.right; right: parent.right; leftMargin: Theme.space.s3; rightMargin: Theme.space.s3; verticalCenter: parent.verticalCenter }
 
                         Label {
                             width: parent.width
-                            text: result.modelData.name
+                            text: rowWrap.item ? rowWrap.item.name : ""
                             style: Theme.text.body
-                            color: result.highlighted ? Theme.accent.fg : Theme.color.label.primary
+                            color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.primary
                             elide: Text.ElideRight
                         }
                         Label {
                             width: parent.width
                             visible: text !== ""
-                            text: result.modelData.detail
+                            text: rowWrap.item ? rowWrap.item.detail : ""
                             style: Theme.text.caption
-                            color: result.highlighted ? Theme.accent.fg : Theme.color.label.secondary
-                            opacity: result.highlighted ? 0.8 : 1
+                            color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.secondary
+                            opacity: rowWrap.highlighted ? 0.8 : 1
                             elide: Text.ElideRight
                         }
                     }
 
-                    // The pointer chooses a row only by moving: a row that
-                    // comes up under a resting pointer isn't chosen, or
-                    // Return would open it instead of the best match.
                     MouseArea {
+                        visible: !rowWrap.isHeading
                         anchors.fill: parent
                         hoverEnabled: true
                         function point() {
                             const at = mapToItem(null, mouseX, mouseY);
                             const moved = search.pointer !== undefined && (at.x !== search.pointer.x || at.y !== search.pointer.y);
                             search.pointer = at;
-                            if (moved) search.current = result.index;
+                            if (moved) search.current = rowWrap.modelData.resultIndex;
                         }
                         onEntered: point()
                         onPositionChanged: point()
-                        onClicked: search.launch(result.modelData)
+                        onClicked: search.launch(rowWrap.item)
                     }
                 }
             }
