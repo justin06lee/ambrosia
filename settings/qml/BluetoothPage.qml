@@ -25,30 +25,32 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 70
+            height: 68
             PaneIcon {
                 x: Look.boxPadding
                 y: 12
-                size: 32
+                size: 28
                 glyph: "bluetooth"
                 tint: "blue"
             }
             Label {
-                x: 54
+                x: 48
                 y: 11
                 text: qsTr("Bluetooth")
                 font.weight: 600
             }
             Label {
-                x: 54
-                y: 29
-                width: 322
+                x: 48
+                y: 28
+                width: 340
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 15
+                lineHeight: 14
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
+                textFormat: Text.RichText
                 text: qsTr("Connect to accessories you can use for activities such as streaming music, typing, and gaming.")
+                    + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
             }
             Switch {
                 x: parent.width - Look.boxPadding - width
@@ -63,13 +65,13 @@ Page {
         }
         Item {
             width: parent.width
-            height: note.height + 20
+            height: 50
             visible: Bluetooth.enabled
             Label {
                 id: note
                 x: Look.boxPadding
                 y: 10
-                width: 407
+                width: 420
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 15
@@ -99,6 +101,15 @@ Page {
                     deviceSheet.open = true;
                 }
             }
+        }
+    }
+    Item {
+        visible: Bluetooth.enabled
+        width: Look.boxWidth
+        height: Look.help
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
