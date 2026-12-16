@@ -40,10 +40,10 @@ Item {
     Rectangle {
         width: control.box
         height: control.box
-        radius: control.box * 0.3
-        color: control.checked && control.front ? Theme.accent.bg
-             : control.checked ? (control.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.16))
-             : control.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
+        radius: control.box * 0.28
+        color: control.checked && control.front ? (control.dark ? "#127eff" : "#0078fa")
+             : control.checked ? (control.dark ? "#545250" : "#d8d8d8")
+             : control.dark ? "#41403c" : "#e9e9e9"
 
         Shape {
             anchors.centerIn: parent
@@ -70,7 +70,7 @@ Item {
     }
     Text {
         id: label
-        x: control.box + (control.size < 13 ? 4 : 8.5)
+        x: control.box + (control.size < 13 ? 4 : 7)
         anchors.verticalCenter: parent.verticalCenter
         text: control.text
         color: control.colors.label.primary

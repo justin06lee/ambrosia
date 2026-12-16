@@ -30,7 +30,7 @@ Window {
     // True sRGB measured from live macOS 26 Finder Settings (Dark & Light).
     readonly property color strip: dark ? "#312e2c" : "#ffffff"
     readonly property color ground: dark ? "#292623" : "#ffffff"
-    readonly property color hairline: dark ? "#3a3837" : "#e8e8e8"
+    readonly property color hairline: dark ? "#3a3835" : "#e8e8e8"
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
                                                   : (dark ? "#6d6b69" : "#b0b0b0")
     // One page: no strip of tabs over it (Notes' Settings).
@@ -204,7 +204,7 @@ Window {
                             visible: tab.chosen
                             anchors.fill: parent
                             radius: 10
-                            color: prefs.dark ? "#55524f" : "#fdfdfd"
+                            color: prefs.dark ? "#524f4c" : "#fdfdfd"
                             border.width: 0.5
                             border.color: prefs.dark ? "#63605d" : "#eeeeee"
 
