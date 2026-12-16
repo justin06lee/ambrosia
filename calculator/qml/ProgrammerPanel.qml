@@ -31,7 +31,7 @@ Item {
         signal picked(string name)
         height: 24
         radius: 6
-        color: "#323130"
+        color: "#393837"
         width: row.width
         Row {
             id: row
@@ -47,7 +47,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: 6
-                        color: segments.accent && panel.window.looksActive ? "#f98e30" : "#545454"
+                        color: segments.accent && panel.window.looksActive ? "#ff9614" : "#545454"
                         visible: cell.on
                     }
                     // A rule between two that are both unchosen.
@@ -90,7 +90,7 @@ Item {
         width: hide.implicitWidth + 22
         height: 24
         radius: 6
-        color: hideArea.pressed ? "#4c4a49" : "#323130"
+        color: hideArea.pressed ? "#4c4a49" : "#393837"
         Accessible.role: Accessible.Button
         Accessible.name: hide.text
         Text {
