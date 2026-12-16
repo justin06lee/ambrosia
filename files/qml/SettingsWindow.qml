@@ -29,7 +29,7 @@ PreferencesWindow {
         y: mid - height / 2
         color: settings.colors.label.primary
     }
-    component Pop: PrefPopup {}
+    component Pop: PrefPopup { dark: settings.dark }
 
     Component {
         id: general
@@ -269,6 +269,7 @@ PreferencesWindow {
                                 x: 305.5
                                 y: 3
                                 box: 14
+                                dark: settings.dark
                                 checked: !row.modelData.hidden
                                 Accessible.name: row.name
                                 onToggled: Tags.setShown(row.name, row.modelData.hidden)
@@ -638,6 +639,7 @@ PreferencesWindow {
                         x: 41
                         y: -7
                         box: 14
+                        dark: settings.dark
                         front: settings.looksActive
                         checked: row.shows
                         Accessible.name: row.modelData.text ?? ""
@@ -680,6 +682,7 @@ PreferencesWindow {
 
             PrefCheck {
                 x: 28; y: 20
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before changing an extension"
                 checked: Prefs.warnExtension
@@ -687,6 +690,7 @@ PreferencesWindow {
             }
             PrefCheck {
                 x: 28; y: 46
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before emptying the Trash"
                 checked: Prefs.warnEmptyTrash
@@ -694,6 +698,7 @@ PreferencesWindow {
             }
             PrefCheck {
                 x: 28; y: 72
+                dark: settings.dark
                 front: settings.looksActive
                 text: "Remove items from the Trash after 30 days"
                 checked: Prefs.trashExpires
@@ -702,6 +707,7 @@ PreferencesWindow {
             Line { x: 28; mid: 106.5; text: "Keep folders on top:" }
             PrefCheck {
                 x: 50; y: 124
+                dark: settings.dark
                 front: settings.looksActive
                 text: "In windows when sorting by name"
                 checked: Prefs.foldersFirst
