@@ -10,6 +10,53 @@ FocusScope {
     required property var finder
     readonly property var model: finder.model
 
+    FontMetrics {
+        id: labelMetrics
+        font.family: Theme.uiFont
+        font.pixelSize: Theme.text.callout.size
+        font.weight: Theme.text.callout.weight
+    }
+    // Qt's multi-line Text ignores Text.ElideMiddle; compute macOS Finder's
+    // exact 2-line wrap + middle ellipsis (breaking after spaces/'-'/'_' and
+    // always preserving the file extension on Line 2).
+    function middleLabel(raw, maxW) {
+        if (!raw || maxW <= 0) return "";
+        if (labelMetrics.advanceWidth(raw) <= maxW) return raw;
+        let breakAt = raw.length, lastBreak = -1;
+        for (let i = 0; i < raw.length; i++) {
+            if (labelMetrics.advanceWidth(raw.slice(0, i + 1)) > maxW) {
+                breakAt = lastBreak > 0 ? lastBreak : Math.max(1, i);
+                break;
+            }
+            const ch = raw[i];
+            if (ch === " ") lastBreak = i;
+            else if ((ch === "-" || ch === "_") && i + 1 < raw.length) lastBreak = i + 1;
+        }
+        const line1 = raw.slice(0, breakAt).replace(/\s+$/, "");
+        const rest = raw.slice(breakAt).replace(/^\s+/, "");
+        if (!rest || labelMetrics.advanceWidth(rest) <= maxW)
+            return line1 + (rest ? "\n" + rest : "");
+        const ell = "…";
+        const budget = maxW - labelMetrics.advanceWidth(ell) - 2;
+        if (budget <= 0) return line1 + "\n" + ell;
+        const tailBudget = Math.max(budget * 0.52, Math.min(budget * 0.72, labelMetrics.advanceWidth(".jpeg") + 20));
+        const headBudget = Math.max(8, budget - tailBudget);
+        let tail = "";
+        for (let i = rest.length - 1; i >= 0; i--) {
+            const next = rest[i] + tail;
+            if (labelMetrics.advanceWidth(next) > tailBudget) break;
+            tail = next;
+        }
+        let head = "";
+        const lim = rest.length - tail.length;
+        for (let i = 0; i < lim; i++) {
+            const next = head + rest[i];
+            if (labelMetrics.advanceWidth(next) > headBudget) break;
+            head = next;
+        }
+        return line1 + "\n" + head.replace(/\s+$/, "") + ell + tail.replace(/^\s+/, "");
+    }
+
     // An icon in view, below the toolbar, scrolling as little as it takes.
     function positionAt(row) {
         const columns = Math.max(1, Math.floor(grid.width / grid.cellWidth));
@@ -199,8 +246,8 @@ FocusScope {
                     anchors.centerIn: name
                     anchors.horizontalCenterOffset: name.leftPadding / 2
                     width: name.paintedWidth + 10
-                    height: name.paintedHeight + 2
-                    radius: 4
+                    height: name.paintedHeight + 3
+                    radius: 5
                     visible: cell.selected && !cell.renaming
                     color: pane.finder.looksActive ? Theme.accent.bg : Finder.selectionInactive
                 }
@@ -226,10 +273,10 @@ FocusScope {
                     width: parent.width - 8
                     leftPadding: dots.width > 0 ? dots.width + 4 : 0
                     horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.Wrap
+                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     maximumLineCount: 2
-                    elide: Text.ElideMiddle
-                    text: cell.name
+                    elide: Text.ElideRight
+                    text: pane.middleLabel(cell.name, width - leftPadding)
                     style: Theme.text.callout
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
                 }
