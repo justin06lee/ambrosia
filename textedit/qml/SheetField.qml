@@ -42,7 +42,7 @@ Rectangle {
     width: 36.5
     height: 22
     radius: 6
-    color: Theme.dark ? "#1a1a19" : "#ffffff"
+    color: Theme.dark ? "#1a1919" : "#ffffff"
     border.width: 1
     border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#3e3a36" : "#eeeeee")
 

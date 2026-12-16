@@ -143,7 +143,7 @@ Sheet {
         width: 219
         height: 20
         radius: 6
-        color: Theme.dark ? "#383737" : "#efefef"
+        color: Theme.dark ? "#45403d" : "#efefef"
         Accessible.role: Accessible.PageTabList
         Repeater {
             model: ["Document Styles", "Favorite Styles"]
@@ -152,17 +152,20 @@ Sheet {
                 required property string modelData
                 required property int index
                 readonly property bool on: sheet.favorites === (index === 1)
-                x: index * 109.5 + (on ? 1 : 0)
-                y: on ? 1 : 0
-                width: 109.5 - (on ? 2 : 0)
-                height: on ? 18 : 20
-                radius: 5
-                color: on ? (Theme.dark ? "#5c5b5b" : "#ffffff") : "transparent"
-                border.width: on ? 0.5 : 0
-                border.color: Theme.dark ? "#626160" : "#18000000"
+                x: index * 109.5
+                y: 0
+                width: 109.5
+                height: 20
+                radius: 6
+                color: on ? (Theme.dark ? "#127eff" : "#0078fa") : "transparent"
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData
-                Words { anchors.centerIn: parent; text: part.modelData }
+                Words {
+                    anchors.centerIn: parent
+                    text: part.modelData
+                    font.weight: part.on ? 600 : 400
+                    color: part.on ? "#ffffff" : Theme.color.label.primary
+                }
                 MouseArea { anchors.fill: parent; onClicked: sheet.favorites = part.index === 1 }
             }
         }
@@ -175,21 +178,19 @@ Sheet {
         width: 410
         height: 95
         radius: 6
-        color: Look.page
-        border.width: 0.5
-        border.color: Look.pageLine
+        color: Theme.dark ? "#292624" : "#ffffff"
         clip: true
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 33.5 - height / 2
-            text: sheet.favorites ? sheet.favorite.name : "Sample"
+            text: sheet.favorites ? sheet.favorite.name : (sheet.look.family || "Helvetica")
             font.family: sheet.shown.font && sheet.look.family ? sheet.look.family : Theme.uiFont
             font.pixelSize: sheet.shown.font && sheet.look.size ? Math.max(6, Math.min(44, Math.round(sheet.look.size))) : 13
             font.weight: sheet.look.bold ? 700 : 400
             font.italic: sheet.look.italic === true
             font.underline: sheet.look.underline === true
             font.strikeout: sheet.look.strike === true
-            color: sheet.look.color ? sheet.hands.shownName(sheet.look.color) : Look.paperDark ? "#ffffff" : "#000000"
+            color: sheet.look.color ? sheet.hands.shownName(sheet.look.color) : Theme.dark ? "#ffffff" : "#000000"
             renderType: Text.NativeRendering
         }
         Text {
@@ -201,20 +202,18 @@ Sheet {
             text: sheet.said(sheet.shown)
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: Look.paperDark ? "#99ffffff" : "#99000000"
+            color: Theme.dark ? "#99ffffff" : "#99000000"
             renderType: Text.NativeRendering
         }
     }
 
-    // Through the document's styles.
-    Rectangle {
+    // Through the document's styles (five separate bordered pills as macOS 26).
+    Item {
         visible: !sheet.favorites
-        x: 155
-        y: 151
-        width: 140
-        height: 22
-        radius: 6
-        color: Theme.dark ? "#383737" : "#efefef"
+        x: 156
+        y: 153.5
+        width: 138
+        height: 16
         Repeater {
             model: [
                 { to: "first", glyph: "stepFirst", name: "First style", can: sheet.at > 0 },
@@ -223,24 +222,20 @@ Sheet {
                 { to: "on", glyph: "stepOn", name: "Next style", can: sheet.at < sheet.found.length - 1 },
                 { to: "last", glyph: "stepLast", name: "Last style", can: sheet.at < sheet.found.length - 1 },
             ]
-            Item {
+            Rectangle {
                 id: cell
                 required property var modelData
                 required property int index
                 x: index * 28
-                width: 28
-                height: 22
-                opacity: modelData.can ? 1 : 0.35
+                width: 26
+                height: 16
+                radius: 4
+                color: press.pressed && cell.modelData.can ? (Theme.dark ? "#45403d" : "#efefef") : (Theme.dark ? "#322d2b" : "#ffffff")
+                border.width: 1
+                border.color: Theme.dark ? "#3d3835" : "#f5f5f5"
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 6
-                    visible: press.pressed && cell.modelData.can
-                    color: Theme.dark ? "#484644" : "#dcdcdc"
-                }
-                Rectangle { visible: cell.index > 0; y: 5; width: 0.5; height: 12; color: Theme.dark ? "#4b4947" : "#cfcfcf" }
-                Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 14 }
+                Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can ? 1 : 0.6 }
                 MouseArea { id: press; anchors.fill: parent; onClicked: if (cell.modelData.can) sheet.step(cell.modelData.to) }
             }
         }
