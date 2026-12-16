@@ -33,15 +33,15 @@ QtObject {
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property real listButtonX: 91.5
+    readonly property real listButtonX: 92
     readonly property int circle: 36
-    readonly property int listCapsule: 74
+    readonly property int listCapsule: 78
     readonly property int circleY: 8
     readonly property int listButtonEnd: 4
     readonly property int addGap: 9
-    readonly property int switcher: 242
-    readonly property real segment: 60.5
-    readonly property int searchEnd: 7
+    readonly property int switcher: 240
+    readonly property real segment: 60
+    readonly property int searchEnd: 8
     readonly property int searchWidth: 210
 
     // Under the bar the title, about 32 from 15 across, 59 down (41
@@ -139,15 +139,16 @@ QtObject {
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color divider: dark ? "#363635" : "#e5e5e5"
 
-    readonly property color capsule: dark ? "#4f4d4c" : "#fdfdfd"
-    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
-    readonly property color pill: dark ? "#646362" : "#ececec"
+    readonly property color capsule: dark ? "#504f4c" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6d6b69" : "#18000000"
+    readonly property color capsuleDivider: dark ? "#83827f" : "#cfcfcf"
+    readonly property color pill: dark ? "#656461" : "#ebebeb"
     readonly property color navFill: dark ? "#424140" : "#efefef"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
-    readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
-    readonly property color segmentInk: dark ? "#d8d7d6" : "#1d1d1d"
+    readonly property color segmentInk: dark ? "#ffffff" : "#1d1d1d"
     readonly property color segmentInkInactive: dark ? "#7a7978" : "#b4b4b4"
     readonly property color segmentChosenInactive: dark ? "#8e8d8c" : "#9a9a9a"
 
