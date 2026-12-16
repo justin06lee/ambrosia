@@ -58,9 +58,9 @@ Rectangle {
         width: 260
         height: column.height + 36
         radius: 26
-        color: Theme.dark ? "#353333" : "#ededed"
+        color: Theme.dark ? "#3e3a3a" : "#efefef"
         border.width: 1
-        border.color: Theme.dark ? "#545252" : "#ffffff"
+        border.color: Theme.dark ? "#585656" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -102,6 +102,7 @@ Rectangle {
                     width: (column.width - 10) / 2
                     height: 28
                     radius: 14
+                    onAlert: true
                     text: alert.acceptText
                     onClicked: {
                         const then = alert.then;
@@ -120,6 +121,7 @@ Rectangle {
                     width: (column.width - 10) / 2
                     height: 28
                     radius: 14
+                    onAlert: true
                     primary: true
                     text: alert.cancelText
                     onClicked: alert.dismiss()

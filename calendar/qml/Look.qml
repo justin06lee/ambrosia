@@ -169,7 +169,7 @@ QtObject {
     readonly property color formRim: dark ? "#43403e" : "#14000000"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color dim: "#33000000"
 
     // An event's colors, from its calendar's: a bar or a block is the

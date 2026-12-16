@@ -103,6 +103,7 @@ Rectangle {
                     width: column.width
                     height: 28
                     radius: 14
+                    onAlert: true
                     text: modelData.text
                     primary: !!modelData.primary
                     onClicked: alert.answer(modelData.role)

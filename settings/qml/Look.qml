@@ -167,7 +167,7 @@ QtObject {
     readonly property color sheetOutline: dark ? "#080808" : "#18000000"
     readonly property color sheetRim: dark ? "#43403e" : "#ffffff"
     readonly property color sheetRule: dark ? "#3a3837" : "#e5e5e5"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
     readonly property color helpFace: dark ? "#393837" : "#eaeaea"
     readonly property color menu: dark ? "#2c2927" : "#f5f5f5"
