@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import QtQuick
@@ -10,16 +11,18 @@ import Ambrosia
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
 // meniscus, header title + toggle switch (or live Sound slider), 26x26 circular
 // white/blue active device badges, and a Settings footer row.
-// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus".
+// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "nowplaying".
 Item {
     id: pop
 
     property string kind: "sound"
     property var demoItems: null // optional static list for offline sheet/harness verification
 
+    readonly property bool isNowPlaying: kind === "nowplaying"
+    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     readonly property Region blurArea: Region { item: pop; radius: 20 }
-    readonly property color ink: Theme.dark ? "#ffffff" : "#1c1c1e"
-    readonly property color subInk: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
+    readonly property color ink: (Theme.dark || isNowPlaying) ? "#ffffff" : "#1c1c1e"
+    readonly property color subInk: (Theme.dark || isNowPlaying) ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
     readonly property color ruleColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
     readonly property color hoverFill: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
     readonly property color offDisc: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.11)
@@ -130,15 +133,19 @@ Item {
         return [];
     }
 
-    // Exact measured macOS 26 geometry: 308 pt wide, 290 pt tall for 5 outputs.
+    // Exact measured macOS 26 geometry: 308 pt wide; Now Playing idle is 76 pt
+    // tall (102 pt with progress bar when playing); Sound/Wi-Fi/BT size to rows.
     width: 308
-    height: content.implicitHeight + 18
+    height: isNowPlaying ? (npScrubVisible ? 102 : 76) : (content.implicitHeight + 18)
+    readonly property bool npScrubVisible: isNowPlaying && player !== null && (player.length ?? 0) > 0
 
     Glass {
         anchors.fill: parent
         material: "clear"
         radius: 20
-        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34)
+        tint: isNowPlaying
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(0.12, 0.14, 0.22, 0.26))
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34))
         rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(1, 1, 1, 0.88)
         edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
         shadow: Theme.color.shadow.popover
@@ -146,6 +153,153 @@ Item {
     }
 
     MouseArea { anchors.fill: parent }
+
+    // macOS 26 Now Playing compact horizontal Liquid Glass popover (308×76 idle)
+    Item {
+        id: npPane
+        visible: pop.isNowPlaying
+        anchors.fill: parent
+
+        // 40×40 rounded album art tile (translucent placeholder when idle)
+        Rectangle {
+            id: npArt
+            x: 14
+            y: 18
+            width: 40
+            height: 40
+            radius: 10
+            color: Qt.rgba(1, 1, 1, 0.14)
+            clip: true
+
+            Image {
+                anchors.fill: parent
+                source: pop.player?.trackArtUrl ?? ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                visible: status === Image.Ready
+            }
+        }
+
+        Column {
+            anchors {
+                left: npArt.right; leftMargin: 12
+                right: npTransport.left; rightMargin: 10
+                verticalCenter: npArt.verticalCenter
+            }
+            spacing: 1
+
+            Label {
+                width: parent.width
+                text: pop.player?.trackTitle || "Not Playing"
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: "#ffffff"
+                elide: Text.ElideRight
+            }
+            Label {
+                width: parent.width
+                visible: text !== ""
+                text: pop.player?.trackArtist ?? ""
+                font.pixelSize: 11
+                color: Qt.rgba(1, 1, 1, 0.68)
+                elide: Text.ElideRight
+            }
+        }
+
+        Row {
+            id: npTransport
+            anchors { right: parent.right; rightMargin: 16; verticalCenter: npArt.verticalCenter }
+            spacing: 4
+
+            // Back button shown when a track is active
+            Item {
+                visible: pop.player !== null
+                width: 26; height: 26
+                Icon {
+                    anchors.centerIn: parent
+                    name: "back"
+                    size: 22
+                    color: "#ffffff"
+                    opacity: (pop.player?.canGoPrevious ?? false) ? (prevArea.containsMouse ? 1.0 : 0.88) : 0.40
+                }
+                MouseArea {
+                    id: prevArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: pop.player?.canGoPrevious ?? false
+                    onClicked: pop.player.previous()
+                }
+            }
+            Item {
+                width: 28; height: 28
+                Icon {
+                    anchors.centerIn: parent
+                    name: pop.player?.isPlaying ? "pause" : "play"
+                    size: 27
+                    color: "#ffffff"
+                    opacity: (pop.player?.canTogglePlaying ?? false) ? (playArea.containsMouse ? 1.0 : 0.94) : 0.62
+                }
+                MouseArea {
+                    id: playArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: pop.player?.canTogglePlaying ?? false
+                    onClicked: pop.player.togglePlaying()
+                }
+            }
+            Item {
+                width: 28; height: 28
+                Icon {
+                    anchors.centerIn: parent
+                    name: "forward"
+                    size: 27
+                    color: "#ffffff"
+                    opacity: (pop.player?.canGoNext ?? false) ? (nextArea.containsMouse ? 1.0 : 0.88) : 0.56
+                }
+                MouseArea {
+                    id: nextArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: pop.player?.canGoNext ?? false
+                    onClicked: pop.player.next()
+                }
+            }
+        }
+
+        // Elapsed / duration scrubber bar when active track exposes length
+        Item {
+            visible: pop.npScrubVisible
+            x: 14
+            y: 72
+            width: parent.width - 28
+            height: 18
+
+            readonly property real frac: (pop.player && (pop.player.length ?? 0) > 0)
+                ? Math.max(0, Math.min(1, (pop.player.position ?? 0) / pop.player.length)) : 0
+
+            Rectangle {
+                y: 4
+                width: parent.width
+                height: 4
+                radius: 2
+                color: Qt.rgba(1, 1, 1, 0.22)
+                Rectangle {
+                    width: parent.width * parent.parent.frac
+                    height: parent.height
+                    radius: 2
+                    color: "#ffffff"
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: pop.player?.canSeek ?? false
+                onClicked: mouse => {
+                    if (pop.player && pop.player.length > 0)
+                        pop.player.position = Math.max(0, Math.min(1, mouse.x / width)) * pop.player.length;
+                }
+            }
+        }
+    }
 
     // Inline macOS 26 pill toggle switch (40×22, #246EF7 on / translucent off)
     component PillSwitch: Item {
@@ -178,6 +332,7 @@ Item {
 
     Column {
         id: content
+        visible: !pop.isNowPlaying
         x: 0
         y: 10
         width: parent.width
