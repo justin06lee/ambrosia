@@ -68,12 +68,85 @@ Page {
     }
     Item {
         width: Look.boxWidth
-        height: Look.popupHeight + Look.boxGap
+        height: Look.popupHeight + 10
         PushButton {
-            x: parent.width - width
-            y: Look.boxGap
-            text: qsTr("Add VPN…")
-            onClicked: App.openModule("kcm_networkmanagement")
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            onWindow: true
+            text: qsTr("About VPNs & Privacy…")
+            onClicked: privacySheet.open = true
         }
+        Row {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            spacing: 10
+            Rectangle {
+                id: addButton
+                width: 60
+                height: Look.popupHeight
+                radius: Look.pushRadius
+                color: addMouse.pressed ? Look.facePressed : Look.windowFace
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Add VPN Configuration")
+                Glyph {
+                    x: 15
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "plus"
+                    size: 13
+                    color: Theme.color.label.primary
+                }
+                Glyph {
+                    x: 38
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevronDown"
+                    size: 11
+                    color: Theme.color.label.primary
+                }
+                MouseArea {
+                    id: addMouse
+                    anchors.fill: parent
+                    onClicked: addMenu.openUnder(addButton)
+                }
+            }
+            HelpButton {}
+        }
+    }
+
+    PopupMenu {
+        id: addMenu
+        items: [
+            { text: qsTr("Add WireGuard Configuration…"), value: "wg" },
+            { text: qsTr("Add OpenVPN Configuration…"), value: "ovpn" },
+            { text: qsTr("Add L2TP over IPSec Configuration…"), value: "l2tp" },
+            { text: qsTr("Add IKEv2 Configuration…"), value: "ikev2" },
+        ]
+        onChosen: App.openModule("kcm_networkmanagement")
+    }
+
+    Sheet {
+        id: privacySheet
+        settings: page.settings
+        sheetWidth: 400
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("VPNs & Privacy")
+        }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: qsTr("A Virtual Private Network (VPN) routes your network traffic through a configured provider or private server. Network connections are managed by NetworkManager.")
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: privacySheet.accepted()
+            }
+        ]
     }
 }
