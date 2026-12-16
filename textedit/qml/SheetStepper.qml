@@ -7,24 +7,58 @@ import TextEditor
 Rectangle {
     id: stepper
 
+    property bool downEnabled: true
     signal step(int by)
 
     width: 20
     height: 24
     radius: 6
-    color: tap.pressed ? (Theme.dark ? "#2cffffff" : "#d8d8d8") : (Theme.dark ? "#18ffffff" : "#e7e7e7")
-    opacity: enabled ? 1 : 0.45
+    color: !enabled ? (Theme.dark ? "#3c3834" : "#f6f6f6")
+         : (tap.pressed ? (Theme.dark ? "#55524e" : "#d8d8d8") : (Theme.dark ? "#45413d" : "#efefef"))
+
+    Item {
+        visible: stepper.enabled && !stepper.downEnabled
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: parent.height / 2
+        clip: true
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: stepper.height
+            radius: stepper.radius
+            color: Theme.dark ? "#3c3834" : "#f6f6f6"
+        }
+    }
 
     Glyph {
-        anchors.centerIn: parent
-        name: "chevronUpDown"
-        size: 15
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.5 - 11
+        name: "chevronDown"
+        rotation: 180
+        size: 11
         weight: 1.9
         color: Theme.color.label.primary
+        opacity: stepper.enabled ? 1 : 0.35
+    }
+    Glyph {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height * 0.5
+        name: "chevronDown"
+        size: 11
+        weight: 1.9
+        color: Theme.color.label.primary
+        opacity: stepper.enabled && stepper.downEnabled ? 1 : 0.35
     }
     MouseArea {
         id: tap
         anchors.fill: parent
-        onClicked: (mouse) => stepper.step(mouse.y < height / 2 ? 1 : -1)
+        onClicked: (mouse) => {
+            const by = mouse.y < height / 2 ? 1 : -1;
+            if (by > 0 || stepper.downEnabled)
+                stepper.step(by);
+        }
     }
 }

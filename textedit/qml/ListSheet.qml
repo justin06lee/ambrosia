@@ -58,21 +58,22 @@ Sheet {
 
     Words { x: 20; y: 16; text: "Prefix" }
     Words { x: 74.5; y: 16; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: "Bullet/Number" }
-    Words { x: 175.5; y: 16; text: "Suffix" }
+    Words { x: 177.5; y: 16; text: "Suffix" }
     SheetField {
         id: prefix
         x: 20
         y: 34
-        width: 40.5
+        width: 36
         align: TextInput.AlignRight
         next: suffix
     }
     PopUp {
-        x: 68.5
+        x: 64
         y: 35
-        width: 91
+        width: 100.5
         height: 20
         radius: 5.5
+        face: Theme.dark ? "#45413d" : "#efefef"
         text: (sheet.rows.find(row => row.value === sheet.marker) ?? { text: sheet.others[sheet.marker] ?? "•" }).text
         items: sheet.rows
         current: sheet.marker
@@ -89,18 +90,18 @@ Sheet {
     }
     SheetField {
         id: suffix
-        x: 167.5
+        x: 172
         y: 34
-        width: 40.5
+        width: 36
         next: prefix
     }
 
     Words { x: 20; y: 70; text: "Start at:"; opacity: sheet.counted ? 1 : 0.45 }
     Words {
+        visible: sheet.counted
         x: 185 - implicitWidth
         y: 70
         text: String(sheet.start)
-        opacity: sheet.counted ? 1 : 0.45
     }
     SheetStepper {
         x: 191
@@ -108,23 +109,33 @@ Sheet {
         width: 17
         height: 20
         enabled: sheet.counted
+        downEnabled: sheet.start > 1
         onStep: (by) => sheet.start = Math.max(1, Math.min(10000, sheet.start + by))
     }
     Words {
         x: 20
         y: 96
         text: "Prepend enclosing list marker"
-        opacity: sheet.marker !== "" && sheet.level > 0 ? 1 : 0.45
     }
-    PrefCheck {
+    Rectangle {
         x: 194
         y: 95
-        box: 14
-        size: 11
-        text: ""
-        checked: sheet.prepend
-        enabled: sheet.marker !== "" && sheet.level > 0
-        onToggled: sheet.prepend = !sheet.prepend
+        width: 14
+        height: 14
+        radius: 4
+        color: sheet.prepend ? "#007aff" : (Theme.dark ? "#4a4743" : "#e9e9e9")
+        Glyph {
+            anchors.centerIn: parent
+            visible: sheet.prepend
+            name: "check"
+            size: 11
+            weight: 2.2
+            color: "#ffffff"
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: sheet.prepend = !sheet.prepend
+        }
     }
 
     PushButton {
