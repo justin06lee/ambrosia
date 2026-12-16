@@ -30,7 +30,7 @@ Column {
         Label {
             x: 21.5
             anchors.verticalCenter: parent.verticalCenter
-            font.pixelSize: 12
+            font.pixelSize: 11
             font.weight: 600
             text: section.title
         }

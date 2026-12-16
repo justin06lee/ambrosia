@@ -64,8 +64,8 @@ QString Format::longDate(qint64 secs)
     if (secs <= 0)
         return QStringLiteral("--");
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
-    const QLocale locale;
-    return QStringLiteral("%1 at %2").arg(locale.toString(when.date(), QStringLiteral("dddd, MMMM d, yyyy")),
+    const QLocale locale = QLocale().language() == QLocale::C ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale();
+    return QStringLiteral("%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMMM d, yyyy")),
                                           locale.toString(when.time(), QLocale::ShortFormat));
 }
 
@@ -91,7 +91,8 @@ QString Format::bytes(qint64 bytes)
         return QStringLiteral("Zero bytes");
     if (bytes == 1)
         return QStringLiteral("1 byte");
-    return QStringLiteral("%1 bytes").arg(QLocale().toString(bytes));
+    const QLocale locale = QLocale().language() == QLocale::C ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale();
+    return QStringLiteral("%1 bytes").arg(locale.toString(bytes));
 }
 
 namespace {
