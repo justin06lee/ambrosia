@@ -22,7 +22,7 @@ Row {
             width: 7
             height: 15
             radius: width / 2
-            color: (index + 0.5) / meter.count <= meter.level ? Theme.accent.bg : Look.track
+            color: (index + 0.5) / meter.count <= meter.level ? Look.accentBlue : Look.track
         }
     }
 }

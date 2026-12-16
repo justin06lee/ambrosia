@@ -102,7 +102,7 @@ Sheet {
                 width: ListView.view.width
                 height: 24
                 radius: 6
-                color: isChosen ? Theme.accent.bg : "transparent"
+                color: isChosen ? Look.accentBlue : "transparent"
                 Label {
                     x: 12
                     width: parent.width - 24

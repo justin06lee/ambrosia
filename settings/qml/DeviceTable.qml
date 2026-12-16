@@ -63,7 +63,7 @@ FocusScope {
             y: 1 + Look.tableHeader + index * Look.tableRow
             width: table.width
             height: Look.tableRow
-            color: !modelData.current ? "transparent" : emphasized ? Theme.accent.bg : Look.tableChosen
+            color: !modelData.current ? "transparent" : emphasized ? Look.accentBlue : Look.tableChosen
             bottomLeftRadius: last ? Look.boxRadius : 0
             bottomRightRadius: last ? Look.boxRadius : 0
             Accessible.role: Accessible.Row

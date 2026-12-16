@@ -175,7 +175,7 @@ Item {
                     height: parent.height
                     radius: 10
                     visible: appleCard.current
-                    color: appleCard.lit ? Theme.accent.bg : sidebar.settings.underSheet ? Look.selectionUnderSheet : Look.selectionInactive
+                    color: appleCard.lit ? Look.sidebarSelected : sidebar.settings.underSheet ? Look.selectionUnderSheet : Look.selectionInactive
                 }
 
                 Rectangle {
@@ -265,7 +265,7 @@ Item {
                                 height: parent.height
                                 radius: Look.rowRadius
                                 visible: row.current
-                                color: row.lit ? Theme.accent.bg : sidebar.settings.underSheet ? Look.selectionUnderSheet : Look.selectionInactive
+                                color: row.lit ? Look.sidebarSelected : sidebar.settings.underSheet ? Look.selectionUnderSheet : Look.selectionInactive
                             }
                             PaneIcon {
                                 x: Look.rowIconX - sidebar.inset

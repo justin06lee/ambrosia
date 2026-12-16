@@ -51,7 +51,7 @@ Page {
         Item {
             visible: Printers.printers.length === 0
             width: parent.width
-            height: 34
+            height: 36
             Label {
                 anchors.centerIn: parent
                 text: Printers.running ? qsTr("No Printers") : qsTr("Printing isn't running on this computer")
@@ -104,9 +104,11 @@ Page {
     }
     Item {
         width: parent.width
-        height: Look.popupHeight
+        height: Look.popupHeight + 10
         PushButton {
             anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            onWindow: true
             enabled: Printers.running
             text: qsTr("Add Printer…")
             onClicked: addSheet.show()

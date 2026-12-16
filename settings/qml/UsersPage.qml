@@ -186,7 +186,7 @@ Page {
                         radius: width / 2
                         color: "transparent"
                         border.width: 3
-                        border.color: Theme.accent.bg
+                        border.color: Look.accentBlue
                         visible: area.containsMouse
                     }
                     MouseArea {

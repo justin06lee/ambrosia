@@ -10,6 +10,7 @@ Rectangle {
 
     property string text
     property bool primary: false
+    property bool onWindow: false
     property real minimumWidth: 0
     signal clicked()
 
@@ -17,7 +18,7 @@ Rectangle {
     implicitHeight: Look.popupHeight
     radius: Look.pushRadius
     color: primary ? (tap.pressed ? "#0062cc" : Look.accentBlue)
-                   : (tap.pressed ? Look.facePressed : Look.face)
+                   : (tap.pressed ? Look.facePressed : (onWindow ? Look.windowFace : Look.face))
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
     Accessible.role: Accessible.Button

@@ -26,7 +26,7 @@ Item {
         width: Look.check
         height: Look.check
         radius: Look.checkRadius
-        color: control.checked ? Theme.accent.bg : Look.track
+        color: control.checked ? Look.accentBlue : Look.track
         Behavior on color { ColorAnimation { duration: Theme.fade.fast } }
         Glyph {
             anchors.centerIn: parent

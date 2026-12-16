@@ -142,7 +142,7 @@ Page {
                                 color: Look.dark ? "#3b3c40" : "#f7f7f9"
                                 border.width: 0.5
                                 border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16)
-                                Rectangle { x: 4; y: 5; width: 30; height: 6; radius: 2; color: Theme.accent.bg }
+                                Rectangle { x: 4; y: 5; width: 30; height: 6; radius: 2; color: Look.accentBlue }
                                 Rectangle { x: 4; y: 15; width: 22; height: 3; radius: 1.5; color: Theme.color.label.tertiary }
                                 Rectangle { x: 4; y: 21; width: 26; height: 3; radius: 1.5; color: Theme.color.label.tertiary }
                             }
@@ -172,7 +172,7 @@ Page {
                             radius: width / 2
                             color: "transparent"
                             border.width: 1.5
-                            border.color: Theme.accent.bg
+                            border.color: Look.accentBlue
                             opacity: Math.max(0, 1 - stage.phase)
                         }
                     }
@@ -200,7 +200,7 @@ Page {
                                 width: 14
                                 height: 14
                                 radius: 7
-                                color: Theme.accent.bg
+                                color: Look.accentBlue
                                 opacity: (page.previewGesture === "tap" || page.previewGesture === "secondary")
                                     ? (0.45 + 0.55 * Math.sin(stage.phase * Math.PI))
                                     : 0.88

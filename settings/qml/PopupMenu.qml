@@ -134,7 +134,7 @@ Controls.Popup {
                     visible: row.lit
                     anchors.fill: parent
                     radius: 7
-                    color: Theme.accent.bg
+                    color: Look.accentBlue
                 }
                 Glyph {
                     visible: !row.separator && menu.current === row.modelData.value
