@@ -19,6 +19,10 @@ const DARK_FG: RGBA = { r: 0, g: 0, b: 0, a: 0.8 };
 function roles(m: ResolvedMode, mode: Mode): Record<string, RGBA> {
   const a = m.accents[t.accent.default]!;
   const fg = m.label.primary;
+  // True sRGB surfaces calibrated against macOS 26 (sips --matchTo sRGB).
+  const win: RGBA = mode === "light" ? { r: 0xff, g: 0xff, b: 0xff, a: 1 } : { r: 0x24, g: 0x23, b: 0x22, a: 1 };
+  const view: RGBA = mode === "light" ? { r: 0xff, g: 0xff, b: 0xff, a: 1 } : { r: 0x1e, g: 0x1e, b: 0x1e, a: 1 };
+  const side: RGBA = mode === "light" ? { r: 0xf0, g: 0xef, b: 0xee, a: 1 } : { r: 0x30, g: 0x2b, b: 0x28, a: 1 };
   return {
     "accent-bg-color": a.bg,
     "accent-fg-color": a.fg,
@@ -31,32 +35,32 @@ function roles(m: ResolvedMode, mode: Mode): Record<string, RGBA> {
     "warning-fg-color": DARK_FG,
     "error-bg-color": m.status.error,
     "error-fg-color": WHITE,
-    "window-bg-color": m.bg.window,
+    "window-bg-color": win,
     "window-fg-color": fg,
-    "view-bg-color": m.bg.content,
+    "view-bg-color": view,
     "view-fg-color": fg,
-    "headerbar-bg-color": m.bg.window,
+    "headerbar-bg-color": win,
     "headerbar-fg-color": fg,
     "headerbar-border-color": m.separator,
-    "headerbar-backdrop-color": m.bg.window,
+    "headerbar-backdrop-color": win,
     "headerbar-shade-color": m.separator,
     "headerbar-darker-shade-color": m.fill.primary,
-    "sidebar-bg-color": m.bg.sidebar,
+    "sidebar-bg-color": side,
     "sidebar-fg-color": fg,
-    "sidebar-backdrop-color": m.bg.sidebar,
+    "sidebar-backdrop-color": side,
     "sidebar-border-color": m.separator,
     "sidebar-shade-color": m.separator,
-    "secondary-sidebar-bg-color": m.bg.sidebar,
+    "secondary-sidebar-bg-color": side,
     "secondary-sidebar-fg-color": fg,
-    "secondary-sidebar-backdrop-color": m.bg.sidebar,
+    "secondary-sidebar-backdrop-color": side,
     "secondary-sidebar-border-color": m.separator,
     "secondary-sidebar-shade-color": m.separator,
-    "card-bg-color": mode === "light" ? m.bg.content : m.fill.tertiary,
+    "card-bg-color": mode === "light" ? view : m.fill.tertiary,
     "card-fg-color": fg,
     "card-shade-color": m.separator,
-    "overview-bg-color": m.bg.window,
+    "overview-bg-color": win,
     "overview-fg-color": fg,
-    "thumbnail-bg-color": m.bg.content,
+    "thumbnail-bg-color": view,
     "thumbnail-fg-color": fg,
     "active-toggle-bg-color": mode === "light" ? m.bg.control : m.fill.primary,
     "active-toggle-fg-color": fg,
@@ -256,13 +260,13 @@ export function gtk3(r: Resolved, mode: Mode): string {
   const m = r.modes[mode];
   const named = roles(m, mode);
   const legacy: Record<string, RGBA> = {
-    theme_bg_color: m.bg.window,
+    theme_bg_color: named["window-bg-color"]!,
     theme_fg_color: m.label.primary,
-    theme_base_color: m.bg.content,
+    theme_base_color: named["view-bg-color"]!,
     theme_text_color: m.label.primary,
     theme_selected_bg_color: m.accents[t.accent.default]!.bg,
     theme_selected_fg_color: m.accents[t.accent.default]!.fg,
-    theme_unfocused_bg_color: m.bg.window,
+    theme_unfocused_bg_color: named["window-bg-color"]!,
     theme_unfocused_fg_color: m.label.secondary,
     borders: m.border,
     unfocused_borders: m.separator,

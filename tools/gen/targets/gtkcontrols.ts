@@ -19,10 +19,10 @@ export type Gtk = 3 | 4;
 
 const C = t.controls;
 
-/** A switch that is off (measured live on macOS 27.2.1: rgb(60, 59, 59) in Dark). */
+/** A switch that is off (true sRGB calibrated from macOS 26: #e1e1e1 Light / #474644 Dark). */
 const SWITCH_OFF: Record<Mode, RGBA> = {
-  light: { r: 0xdd, g: 0xdd, b: 0xdd, a: 1 },
-  dark: { r: 0x3c, g: 0x3b, b: 0x3b, a: 1 },
+  light: { r: 0xe1, g: 0xe1, b: 0xe1, a: 1 },
+  dark: { r: 0x47, g: 0x46, b: 0x44, a: 1 },
 };
 
 /** The colors the rules below name, for one mode. */
@@ -31,25 +31,27 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
   const own = Object.fromEntries(Object.entries(t.controlColor).map(([key, pair]) => [key, rgba(pair[mode])]));
   return {
     ...own,
+    face: mode === "light" ? { r: 0xef, g: 0xef, b: 0xef, a: 1 } : { r: 0x38, g: 0x37, b: 0x37, a: 1 },
+    faceDisabled: mode === "light" ? { r: 0xf6, g: 0xf6, b: 0xf6, a: 1 } : { r: 0x2e, g: 0x2d, b: 0x2c, a: 1 },
+    field: mode === "light" ? { r: 0xff, g: 0xff, b: 0xff, a: 1 } : { r: 0x18, g: 0x18, b: 0x18, a: 1 },
+    fieldBorder: mode === "light" ? { r: 0xee, g: 0xee, b: 0xee, a: 1 } : { r: 0x31, g: 0x30, b: 0x30, a: 1 },
     accent: accent.bg,
     accentFg: accent.fg,
     accentText: accent.text,
     accentPressed: accent.pressed,
-    ring: mode === "light" ? { r: 0x90, g: 0xae, b: 0xf5, a: 1 } : { r: 0x2f, g: 0x64, b: 0x90, a: 1 },
+    ring: mode === "light" ? { r: 0x97, g: 0xb7, b: 0xfb, a: 1 } : { r: 0x2c, g: 0x6f, b: 0x9d, a: 1 },
     fg: m.label.primary,
     fg2: m.label.secondary,
     fg3: m.label.tertiary,
-    window: m.bg.window,
+    window: mode === "light" ? { r: 0xff, g: 0xff, b: 0xff, a: 1 } : { r: 0x24, g: 0x23, b: 0x22, a: 1 },
     content: m.bg.content,
-    sidebar: m.bg.sidebar,
+    sidebar: mode === "light" ? { r: 0xf0, g: 0xef, b: 0xee, a: 1 } : { r: 0x30, g: 0x2b, b: 0x28, a: 1 },
     separator: m.separator,
     destructive: m.status.destructive,
     switchOff: SWITCH_OFF[mode],
-    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 85, g: 84, b: 83, a: 1 },
+    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 0x5c, g: 0x5b, b: 0x5b, a: 1 },
     segRim: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.08 } : { r: 255, g: 255, b: 255, a: 0.11 },
     segShadow: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.10 } : { r: 0, g: 0, b: 0, a: 0.28 },
-    btnSheenTop: { r: 255, g: 255, b: 255, a: mode === "light" ? 0.30 : 0.24 },
-    btnSheenBot: { r: 255, g: 255, b: 255, a: mode === "light" ? 0.14 : 0.12 },
     knobShadow: { ...m.shadow, a: mode === "light" ? 0.22 : 0.5 },
     knobEdge: { r: 0, g: 0, b: 0, a: mode === "light" ? 0.1 : 0.3 },
     menuShadow: { ...m.shadow, a: mode === "light" ? 0.22 : 0.5 },
@@ -164,7 +166,7 @@ link, button.link, button.link > label { color: ${k.accentText}; }
 textview border { background-color: ${k.window}; color: ${k.fg2}; }
 label { color: inherit; }
 label:disabled, .dim-label, label.separator { color: ${k.fg3}; }
-headerbar, .titlebar:not(headerbar), headerbar:backdrop { color: ${k.fg}; background-color: ${k.window}; background-image: none; border-color: ${k.separator}; box-shadow: none; text-shadow: none; }
+headerbar, headerbar.titlebar, headerbar.default-decoration, .titlebar, headerbar:backdrop, .titlebar:backdrop { color: ${k.fg}; background-color: ${k.window}; background-image: none; border-color: ${k.separator}; box-shadow: none; text-shadow: none; }
 headerbar .title { font-weight: bold; }
 headerbar .subtitle { color: ${k.fg2}; }
 .sidebar, stacksidebar, placessidebar { background-color: ${k.sidebar}; border-color: ${k.separator}; }
@@ -196,7 +198,7 @@ button {
 button:active, button.keyboard-activating, button:checked { background-color: ${k.facePressed}; }
 ${g4 ? "" : `button:backdrop, button:disabled, button:hover { color: ${k.fg}; }
 button label { color: inherit; }
-button:disabled { background-color: ${k.box}; color: ${k.fg3}; }
+button:disabled { background-color: ${k.faceDisabled}; color: ${k.fg3}; }
 button:disabled label { color: ${k.fg3}; }
 `}button.image-button { min-width: 16px; padding: 0 4px; }
 button.text-button.image-button, button.image-text-button { padding: 0 ${push.padding - 4}px; }
@@ -206,8 +208,7 @@ button.pill { padding: 6px 24px; }
 
 /* The one Return presses, and the one that destroys. */
 button.suggested-action, button.suggested-action:hover, button.suggested-action:backdrop, button.default:not(.flat) {
-  background-color: ${k.accent}; color: ${k.accentFg};
-  box-shadow: inset 0 0.75px 0 ${k.btnSheenTop}, inset 0 -0.75px 0 ${k.btnSheenBot};
+  background-color: ${k.accent}; color: ${k.accentFg}; box-shadow: none;
 }
 button.suggested-action label, button.default:not(.flat) label { color: ${k.accentFg}; }
 button.suggested-action:active, button.suggested-action:checked, button.default:not(.flat):active { background-color: ${k.accentPressed}; }
@@ -259,7 +260,7 @@ entry > text > placeholder, spinbutton > text > placeholder { color: ${k.fg3}; }
 entry.flat, entry.flat:focus-within { background-color: transparent; box-shadow: none; }`
     : `entry:focus, spinbutton:focus:not(.vertical) { border-color: ${k.ring}; box-shadow: inset 0 0 0 ${ring.width - 1}px ${k.ring}; }
 entry:backdrop, spinbutton:backdrop:not(.vertical) { background-color: ${k.field}; border-color: ${k.fieldBorder}; color: ${k.fg}; box-shadow: none; }
-entry:disabled, spinbutton:disabled:not(.vertical) { background-color: ${k.box}; border-color: ${k.fieldBorder}; color: ${k.fg3}; }
+entry:disabled, spinbutton:disabled:not(.vertical) { background-color: ${k.faceDisabled}; border-color: ${k.fieldBorder}; color: ${k.fg3}; }
 entry image, entry image:hover { color: ${k.fg2}; }
 entry.flat, entry.flat:focus { background-color: transparent; border-color: transparent; box-shadow: none; }`}
 entry.search { border-radius: 9999px; }
