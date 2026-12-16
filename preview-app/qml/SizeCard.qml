@@ -3,42 +3,105 @@ import QtQuick.Effects
 import Ambrosia
 import Preview
 
-// Tools ▸ Adjust Size…: the window dims and a card asks for the picture's
-// width and height in pixels, the one following the other while Scale
-// proportionally is checked, and says what share of its size that is.
-// Return is OK, Escape Cancel. A Mac's is a sheet with units, resolution
-// and Fit into; this is from memory of it, not measured (it is Preview's
-// own sheet: it can't be raised behind everything).
+// Tools ▸ Adjust Size…: macOS 26 Preview's 415×414 pt sheet measured in true
+// sRGB from live macOS 26 Dark & Light captures (out/ref/preview-sizecard-r195/):
+// Image Dimensions card (Fit into presets, Width/Height fields with proportional
+// lock bracket, unit pop-up, Resolution + unit pop-up, Scale proportionally &
+// Resample image checkboxes), Resulting Size card, and Cancel / OK buttons.
 Rectangle {
     id: sheet
 
     required property var window
     property size was: Qt.size(0, 0)
     property bool locked: true
+    property bool resample: true
+    property string fitPreset: "custom"
+    property string unit: "pixels"
+    property real dpi: 144
+    property string dpiUnit: "ppi"
     property var then: null
-    readonly property int across: parseInt(wide.input.text) || 0
-    readonly property int down: parseInt(tall.input.text) || 0
+
+    readonly property real pxPerUnit: {
+        const effDpi = dpiUnit === "ppcm" ? dpi * 2.54 : dpi;
+        if (unit === "pixels") return 1;
+        if (unit === "inches") return effDpi;
+        if (unit === "cm") return effDpi / 2.54;
+        if (unit === "mm") return effDpi / 25.4;
+        if (unit === "points") return effDpi / 72.0;
+        return 1; // percent handled per-axis
+    }
+    readonly property int across: {
+        const v = parseFloat(wide.input.text);
+        if (!(v > 0)) return 0;
+        return unit === "percent" ? Math.max(1, Math.round(was.width * v / 100)) : Math.max(1, Math.round(v * pxPerUnit));
+    }
+    readonly property int down: {
+        const v = parseFloat(tall.input.text);
+        if (!(v > 0)) return 0;
+        return unit === "percent" ? Math.max(1, Math.round(was.height * v / 100)) : Math.max(1, Math.round(v * pxPerUnit));
+    }
     readonly property bool fine: across >= 1 && down >= 1 && across <= 30000 && down <= 30000
-    // One side typed: the other follows while they are held together.
-    // (Read from the field itself: `across` and `down` hear of the typing
-    // only after the field's own signal.)
+
+    function formatAxis(px, isWidth) {
+        if (unit === "pixels") return String(Math.round(px));
+        if (unit === "percent") {
+            const base = isWidth ? was.width : was.height;
+            return base > 0 ? (100 * px / base).toFixed(2).replace(/\.00$/, "") : "100";
+        }
+        return (px / pxPerUnit).toFixed(2);
+    }
+
+    function syncFieldsFromPixels(wPx, hPx) {
+        wide.input.text = formatAxis(wPx, true);
+        tall.input.text = formatAxis(hPx, false);
+    }
+
     function follow(typedWidth) {
+        fitPreset = "custom";
         if (!locked || was.width <= 0 || was.height <= 0)
             return;
-        const typed = parseInt((typedWidth ? wide : tall).input.text) || 0;
-        if (typed < 1)
+        const typed = parseFloat((typedWidth ? wide : tall).input.text);
+        if (!(typed > 0))
             return;
+        if (unit === "percent") {
+            if (typedWidth) tall.input.text = wide.input.text;
+            else wide.input.text = tall.input.text;
+            return;
+        }
+        const px = typed * pxPerUnit;
         if (typedWidth)
-            tall.input.text = Math.max(1, Math.round(typed * was.height / was.width));
+            tall.input.text = formatAxis(Math.max(1, px * was.height / was.width), false);
         else
-            wide.input.text = Math.max(1, Math.round(typed * was.width / was.height));
+            wide.input.text = formatAxis(Math.max(1, px * was.width / was.height), true);
+    }
+
+    function applyPreset(key) {
+        fitPreset = key;
+        const presets = {
+            "320x240": [320, 240], "640x480": [640, 480], "800x600": [800, 600],
+            "1024x768": [1024, 768], "1280x1024": [1280, 1024], "1920x1080": [1920, 1080]
+        };
+        const target = presets[key];
+        if (!target || was.width <= 0 || was.height <= 0)
+            return;
+        if (locked) {
+            const s = Math.min(target[0] / was.width, target[1] / was.height);
+            syncFieldsFromPixels(Math.max(1, Math.round(was.width * s)), Math.max(1, Math.round(was.height * s)));
+        } else {
+            syncFieldsFromPixels(target[0], target[1]);
+        }
     }
 
     function ask(size, then) {
         was = size;
         locked = true;
-        wide.input.text = size.width;
-        tall.input.text = size.height;
+        resample = true;
+        fitPreset = "custom";
+        unit = "pixels";
+        dpi = 144;
+        dpiUnit = "ppi";
+        resField.input.text = "144";
+        syncFieldsFromPixels(size.width, size.height);
         sheet.then = then;
         visible = true;
         wide.input.forceActiveFocus();
@@ -58,29 +121,37 @@ Rectangle {
     visible: false
     radius: window.corner
     color: "#33000000"
-    // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+
+    readonly property color sheetBg: Theme.dark ? "#312c28" : "#ffffff"
+    readonly property color cardBg: Theme.dark ? "#383331" : "#f8f8f8"
+    readonly property color popupBg: Theme.dark ? "#4a4543" : "#e7e7e7"
+    readonly property color fieldBg: Theme.dark ? "#1c1a1a" : "#fefefe"
+    readonly property color fieldRim: Theme.dark ? "#3a3735" : "#e5e5e5"
+    readonly property color cancelBg: Theme.dark ? "#443f3b" : "#efefef"
+    readonly property color ink: Theme.dark ? "#e1e1e1" : "#1d1d1d"
+    readonly property color headingInk: Theme.dark ? "#e1e1e1" : "#262626"
 
     component Field: Rectangle {
         id: field
         property alias input: entry
         property string name
         signal typed()
-        width: 76
-        height: 22
+        width: 106
+        height: 24
         radius: 6
-        color: Theme.dark ? "#181818" : "#ffffff"
-        border.width: 1
-        border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
+        color: sheet.fieldBg
+        border.width: entry.activeFocus ? 0 : 1
+        border.color: sheet.fieldRim
         Accessible.role: Accessible.EditableText
         Accessible.name: name
         Rectangle {
             visible: entry.activeFocus
             anchors.fill: parent
-            anchors.margins: -3
-            radius: field.radius + 3
+            anchors.margins: -2.5
+            radius: field.radius + 2.5
             color: "transparent"
-            border.width: 3
+            border.width: 2.5
             border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
         }
         TextInput {
@@ -89,15 +160,15 @@ Rectangle {
             anchors.leftMargin: 7
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
-            horizontalAlignment: TextInput.AlignRight
+            horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: Theme.color.label.primary
+            color: sheet.ink
             selectionColor: Theme.accent.highlight
-            selectedTextColor: Theme.color.label.primary
+            selectedTextColor: sheet.ink
+            renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
-            validator: IntValidator { bottom: 1; top: 30000 }
             onTextEdited: field.typed()
             Keys.onReturnPressed: sheet.done(true)
             Keys.onEnterPressed: sheet.done(true)
@@ -108,87 +179,305 @@ Rectangle {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 280
-        height: column.height + 36
-        radius: 16
-        color: Theme.dark ? "#312d29" : "#ffffff"
-        border.width: 1
-        border.color: Theme.dark ? "#4a4744" : "#14000000"
+        width: 415
+        height: 414
+        radius: 26
+        color: sheet.sheetBg
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: 0.3
+            shadowOpacity: 0.34
             shadowBlur: 1
-            shadowVerticalOffset: 8
+            shadowVerticalOffset: 10
             blurMax: 48
         }
 
-        Column {
-            id: column
-            x: 18
+        // Section 1 heading: Image Dimensions.
+        Text {
+            x: 31
             y: 18
-            width: parent.width - 36
-            spacing: 10
+            text: "Image Dimensions"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
 
-            Label {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                text: "Adjust Size"
-                style: Theme.text.headline
+        // Section 1 grouped card (x=20, y=31.5, 375×222, r=10).
+        Rectangle {
+            id: dimCard
+            x: 20
+            y: 31.5
+            width: 375
+            height: 222
+            radius: 10
+            color: sheet.cardBg
+
+            // Fit into row (y=20).
+            Text {
+                x: 8
+                y: 20 + Math.round((24 - height) / 2)
+                width: 72
+                horizontalAlignment: Text.AlignRight
+                text: "Fit into:"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
             }
+            PrefPopup {
+                x: 89
+                y: 20
+                width: 124
+                color: sheet.popupBg
+                items: [
+                    { text: "Custom", value: "custom" },
+                    { text: "320 × 240", value: "320x240" },
+                    { text: "640 × 480", value: "640x480" },
+                    { text: "800 × 600", value: "800x600" },
+                    { text: "1024 × 768", value: "1024x768" },
+                    { text: "1280 × 1024", value: "1280x1024" },
+                    { text: "1920 × 1080", value: "1920x1080" }
+                ]
+                current: sheet.fitPreset
+                onChosen: (v) => sheet.applyPreset(v)
+            }
+            Text {
+                x: 221
+                y: 20 + Math.round((24 - height) / 2)
+                text: "pixels"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+
+            // Width row (y=63.5).
+            Text {
+                x: 8
+                y: 63.5 + Math.round((24 - height) / 2)
+                width: 72
+                horizontalAlignment: Text.AlignRight
+                text: "Width:"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+            Field {
+                id: wide
+                x: 88
+                y: 63.5
+                name: "Width"
+                input.KeyNavigation.tab: tall.input
+                input.KeyNavigation.backtab: resField.input
+                onTyped: sheet.follow(true)
+            }
+
+            // Height row (y=97.5).
+            Text {
+                x: 8
+                y: 97.5 + Math.round((24 - height) / 2)
+                width: 72
+                horizontalAlignment: Text.AlignRight
+                text: "Height:"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+            Field {
+                id: tall
+                x: 88
+                y: 97.5
+                name: "Height"
+                input.KeyNavigation.tab: resField.input
+                input.KeyNavigation.backtab: wide.input
+                onTyped: sheet.follow(false)
+            }
+
+            // Proportional lock bracket connecting Width and Height.
             Item {
-                width: parent.width
-                height: 22
-                Label { width: 78; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Width:" }
-                Field {
-                    id: wide
-                    x: 86
-                    name: "Width"
-                    input.KeyNavigation.tab: tall.input
-                    input.KeyNavigation.backtab: tall.input
-                    onTyped: sheet.follow(true)
+                visible: sheet.locked
+                x: 202
+                y: 76.5
+                width: 24
+                height: 33
+                Rectangle { x: 0; y: 0; width: 10; height: 1; color: Theme.dark ? "#0c0b0b" : "#1d1d1d" }
+                Rectangle { x: 9; y: 0; width: 1; height: 33; color: Theme.dark ? "#0c0b0b" : "#1d1d1d" }
+                Rectangle { x: 0; y: 32; width: 10; height: 1; color: Theme.dark ? "#0c0b0b" : "#1d1d1d" }
+                Glyph {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "lock"
+                    size: 11
+                    color: Theme.dark ? "#9e9c9a" : "#7c7c7c"
                 }
-                Label { x: 170; anchors.verticalCenter: parent.verticalCenter; text: "pixels" }
             }
-            Item {
-                width: parent.width
-                height: 22
-                Label { width: 78; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Height:" }
-                Field {
-                    id: tall
-                    x: 86
-                    name: "Height"
-                    input.KeyNavigation.tab: wide.input
-                    input.KeyNavigation.backtab: wide.input
-                    onTyped: sheet.follow(false)
+
+            // Units pop-up (x=235, y=81, w=124).
+            PrefPopup {
+                x: 235
+                y: 81
+                width: 124
+                color: sheet.popupBg
+                items: [
+                    { text: "pixels", value: "pixels" },
+                    { text: "percent", value: "percent" },
+                    { text: "inches", value: "inches" },
+                    { text: "cm", value: "cm" },
+                    { text: "mm", value: "mm" },
+                    { text: "points", value: "points" }
+                ]
+                current: sheet.unit
+                onChosen: (v) => {
+                    const wPx = sheet.across || sheet.was.width;
+                    const hPx = sheet.down || sheet.was.height;
+                    sheet.unit = v;
+                    sheet.syncFieldsFromPixels(wPx, hPx);
                 }
-                Label { x: 170; anchors.verticalCenter: parent.verticalCenter; text: "pixels" }
             }
+
+            // Resolution row (y=132).
+            Text {
+                x: 4
+                y: 132 + Math.round((24 - height) / 2)
+                width: 76
+                horizontalAlignment: Text.AlignRight
+                text: "Resolution:"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+            Field {
+                id: resField
+                x: 88
+                y: 132
+                name: "Resolution"
+                input.text: "144"
+                input.KeyNavigation.tab: wide.input
+                input.KeyNavigation.backtab: tall.input
+                onTyped: {
+                    const v = parseFloat(input.text);
+                    if (v > 0) sheet.dpi = v;
+                }
+            }
+            PrefPopup {
+                x: 235
+                y: 132
+                width: 124
+                color: sheet.popupBg
+                items: [
+                    { text: "pixels/inch", value: "ppi" },
+                    { text: "pixels/cm", value: "ppcm" }
+                ]
+                current: sheet.dpiUnit
+                onChosen: (v) => sheet.dpiUnit = v
+            }
+
+            // Checkboxes (x=89, y=164 & y=186).
             PrefCheck {
-                x: 86
+                x: 89
+                y: 164
                 text: "Scale proportionally"
                 checked: sheet.locked
                 onToggled: {
                     sheet.locked = !sheet.locked;
-                    // Checked again: the height follows the width as it stands.
                     sheet.follow(true);
                 }
             }
-            Label {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                style: Theme.text.caption
-                color: Theme.color.label.secondary
+            PrefCheck {
+                x: 89
+                y: 186
+                text: "Resample image"
+                checked: sheet.resample
+                onToggled: sheet.resample = !sheet.resample
+            }
+        }
+
+        // Section 2 heading: Resulting Size.
+        Text {
+            x: 31
+            y: 260
+            text: "Resulting Size"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+
+        // Section 2 grouped card (x=20, y=273.5, 375×76, r=10).
+        Rectangle {
+            x: 20
+            y: 273.5
+            width: 375
+            height: 76
+            radius: 10
+            color: sheet.cardBg
+
+            Text {
+                x: 16
+                y: 11
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
-                    : "Resulting size: " + Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent of "
-                      + sheet.was.width + " × " + sheet.was.height
+                    : Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
             }
-            Row {
-                spacing: 8
-                PushButton { width: (column.width - 8) / 2; height: 28; text: "Cancel"; onClicked: sheet.done(false) }
-                PushButton { width: (column.width - 8) / 2; height: 28; text: "OK"; primary: true; enabled: sheet.fine; onClicked: sheet.done(true) }
+            Text {
+                x: 16
+                y: 47
+                text: !sheet.fine || sheet.was.width <= 0 ? " "
+                    : sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
             }
+        }
+
+        // Bottom Cancel & OK buttons (y=369.5, h=24, w=66 each).
+        Rectangle {
+            x: 251
+            y: 369.5
+            width: 66
+            height: 24
+            radius: 6
+            color: cancelArea.pressed ? (Theme.dark ? "#544f4b" : "#dedede") : sheet.cancelBg
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cancel"
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.done(false) }
+        }
+        Rectangle {
+            x: 329
+            y: 369.5
+            width: 66
+            height: 24
+            radius: 6
+            color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? "#0064d6" : "#007aff")
+            Accessible.role: Accessible.Button
+            Accessible.name: "OK"
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 500
+                color: !sheet.fine ? (Theme.dark ? "#767574" : "#a8a8a8") : "#ffffff"
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: okArea; anchors.fill: parent; enabled: sheet.fine; onClicked: sheet.done(true) }
         }
     }
 }
