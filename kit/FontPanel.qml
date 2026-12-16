@@ -33,7 +33,7 @@ Window {
     // Sampled in true sRGB from live macOS 26 NSFontPanel (Dark & Light).
     readonly property color left: dark ? "#2a2a2a" : "#f4f4f4"
     readonly property color right: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color barFill: dark ? "#282827" : "#ffffff"
+    readonly property color barFill: dark ? "#282728" : "#ffffff"
     readonly property color divider: dark ? "#323232" : "#e8e8e8"
     readonly property color tile: dark ? "#1e1e1e" : "#ffffff"
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
@@ -295,7 +295,7 @@ Window {
                 ListView {
                     id: names
                     y: 38
-                    topMargin: 10
+                    topMargin: 8
                 width: parent.width
                 height: parent.height - y
                 clip: true
@@ -326,7 +326,7 @@ Window {
                     Words {
                         visible: row.heading
                         x: 14
-                        y: 12 - height / 2
+                        y: 8 - height / 2
                         text: row.modelData.letter
                         font.pixelSize: 11
                         font.weight: 700
@@ -407,7 +407,7 @@ Window {
 
             Rectangle {
                 id: sizeField
-                x: 5
+                x: 2
                 y: 8
                 width: 56
                 height: 22
@@ -422,7 +422,7 @@ Window {
                     radius: parent.radius + 2.5
                     color: "transparent"
                     border.width: 2.5
-                    border.color: panel.dark ? "#2c6f9d" : "#97b7fb"
+                    border.color: panel.dark ? "#296c99" : "#97b7fb"
                 }
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Size"
@@ -515,15 +515,74 @@ Window {
                 }
             }
 
+            // macOS 26 Text Effects / Typography ("Aa") pill button right of size combobox.
+            Rectangle {
+                id: effectsBtn
+                visible: !panel.searching
+                x: 67
+                y: 7.5
+                width: 24.5
+                height: 22.5
+                radius: height / 2
+                color: panel.capsule
+                border.width: 0.5
+                border.color: panel.dark ? "#4b4a49" : "#dcdcdc"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Text Effects"
+                Words {
+                    anchors.centerIn: parent
+                    text: "Aa"
+                    font.pixelSize: 11
+                    font.weight: 500
+                    color: panel.faint
+                }
+            }
+
+            // macOS 26 overflow / typography menu ("»") pill button left of Search.
+            Rectangle {
+                id: moreBtn
+                visible: !panel.searching
+                x: 158
+                y: 8
+                width: 24
+                height: 22
+                radius: height / 2
+                color: panel.capsule
+                border.width: 0.5
+                border.color: panel.dark ? "#4b4a49" : "#dcdcdc"
+                Accessible.role: Accessible.Button
+                Accessible.name: "Font Actions"
+                Shape {
+                    anchors.centerIn: parent
+                    width: 11
+                    height: 10
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeColor: panel.faint
+                        strokeWidth: 1.35
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.RoundJoin
+                        PathSvg { path: "M2 1.8L5.2 5L2 8.2M6 1.8L9.2 5L6 8.2" }
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: sizes.open(moreBtn)
+                }
+            }
+
             // The search: a round button that opens into a field.
             Rectangle {
                 id: search
-                x: panel.searching ? 66 : parent.width - 44
+                x: panel.searching ? 66 : 189.5
                 y: 8
-                width: panel.searching ? parent.width - 66 - 22.5 : 21.5
-                height: 21.5
+                width: panel.searching ? parent.width - 66 - 22.5 : 22
+                height: 22
                 radius: height / 2
                 color: panel.capsule
+                border.width: 0.5
+                border.color: panel.dark ? "#4b4a49" : "#dcdcdc"
                 Accessible.role: panel.searching ? Accessible.EditableText : Accessible.Button
                 Accessible.name: "Search"
                 Shape {
