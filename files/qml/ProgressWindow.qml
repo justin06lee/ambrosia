@@ -48,8 +48,8 @@ Window {
         anchors.fill: parent
         radius: Finder.infoRadius
         color: Finder.content
-        border.width: 0.5
-        border.color: Theme.dark ? "#33ffffff" : "#26000000"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
 
         // The title bar: the lights and the window's name, centered.
         Item {

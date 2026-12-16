@@ -42,10 +42,10 @@ Controls.Popup {
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
 
     background: Rectangle {
-        radius: 10
+        radius: 14
         color: Finder.menu
-        border.width: 0.5
-        border.color: Finder.menuRim
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -60,12 +60,22 @@ Controls.Popup {
     contentItem: Column {
         spacing: 8
         Rectangle {
+            id: tagField
             width: editor.availableWidth
             height: Math.max(26, tokens.implicitHeight + 8)
             radius: 6
             color: Finder.searchFill
             border.width: 1
-            border.color: input.activeFocus ? Qt.alpha(Theme.accent.bg, 0.6) : Finder.capsuleRim
+            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+            Rectangle {
+                visible: input.activeFocus
+                anchors.fill: parent
+                anchors.margins: -2.5
+                radius: tagField.radius + 2.5
+                color: "transparent"
+                border.width: 2.5
+                border.color: Theme.dark ? "#2f6490" : "#90aef5"
+            }
             TapHandler { onTapped: input.forceActiveFocus() }
             Flow {
                 id: tokens
