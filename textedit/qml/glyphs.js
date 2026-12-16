@@ -39,4 +39,7 @@ var glyphs = {
     uprightBaseline: { stroke: "M5 4.5h14M5 8h14M12 20v-8M8 15.5l4-4 4 4", width: 1.8 },
     uprightMiddle: { stroke: "M5 12h14M12 3v5.5M9.2 6l2.8 2.8L14.8 6M12 21v-5.5M9.2 18l2.8-2.8 2.8 2.8", width: 1.8 },
     uprightBottom: { stroke: "M5 19.5h14M12 4v11M8 11.5l4 4 4-4", width: 1.8 },
+    // Format bar right-hand quick actions (Highlight / Styles, matching macOS 26 TextEdit).
+    highlighter: { stroke: "M4.5 19.5l3.2-.8 10.6-10.6-2.4-2.4L5.3 16.3l-.8 3.2zM13.5 8.1l2.4 2.4", width: 1.6 },
+    stylesRing: { stroke: "M12 4.5a7.5 7.5 0 0 1 6.5 3.75M19.5 12a7.5 7.5 0 0 1-3.75 6.5M12 19.5a7.5 7.5 0 0 1-6.5-3.75M4.5 12a7.5 7.5 0 0 1 3.75-6.5", width: 1.6 },
 };
