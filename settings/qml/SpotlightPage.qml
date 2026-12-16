@@ -2,16 +2,17 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// Spotlight, as System Settings lays it out, for our Search (Super+Space):
-// which kinds of result it shows. The shell keeps the kinds turned off
-// (settings.json's searchOff) and goes by them from the next letter typed.
-// Left out: what Search doesn't have (related content, quick keys, a
-// history, the clipboard, other apps' content, iPhone apps, menu items),
-// Search Privacy… and the help button. Files' ⓘ opens its sheet of kinds.
+// Spotlight, as macOS 26 System Settings lays it out, for our Search
+// (Super+Space): header card, Show Related Content, Reset Quick Keys & Search
+// History, Help Improve Search, Results from System (Apps, Files ⓘ, Folders),
+// and Results from Apps (Calculator, System Settings).
 Page {
     id: page
 
     readonly property var off: Preferences.all.searchOff ?? []
+    readonly property bool relatedContent: Preferences.all.searchRelatedContent ?? true
+    readonly property bool improveSearch: Preferences.all.searchImprove ?? true
+
     function allow(kind, on) {
         Preferences.set("searchOff", on ? off.filter(each => each !== kind) : off.concat([kind]));
     }
@@ -19,7 +20,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: about.height + 2 * Look.boxPadding
+            height: 79.5
             PaneIcon {
                 x: Look.boxPadding
                 y: Look.boxPadding
@@ -28,7 +29,6 @@ Page {
                 size: 28
             }
             Column {
-                id: about
                 x: 48
                 y: Look.boxPadding
                 width: parent.width - x - Look.boxPadding
@@ -44,11 +44,166 @@ Page {
                     color: Theme.color.label.secondary
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
-                    text: qsTr("Spotlight helps you quickly find things on this computer: apps, settings, files and folders, and the answers to sums.")
+                    text: qsTr("Spotlight helps you quickly find things on your computer and shows suggestions from the Internet, Music, App Store, movie showtimes, locations nearby, and more.")
                 }
             }
         }
     }
+
+    Box {
+        Item {
+            width: parent.width
+            height: 70.5
+            Label {
+                x: Look.boxPadding
+                y: 12
+                text: qsTr("Show Related Content")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                y: 10
+                checked: page.relatedContent
+                onToggled: Preferences.set("searchRelatedContent", !page.relatedContent)
+            }
+            Label {
+                x: Look.boxPadding
+                y: 33
+                width: parent.width - 2 * Look.boxPadding
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                textFormat: Text.RichText
+                text: qsTr("Allow content from partners to be shown when searching or when looking up text or objects and photos.")
+                    + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("About Search & Privacy…") + "</font>"
+            }
+        }
+    }
+
+    Box {
+        Item {
+            width: parent.width
+            height: 51.5
+            Label {
+                x: Look.boxPadding
+                y: 11
+                text: qsTr("Reset Quick Keys")
+            }
+            Label {
+                x: Look.boxPadding
+                y: 28
+                width: resetKeysBtn.x - x - 12
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                text: qsTr("Restore Spotlight Quick Keys to their default settings.")
+            }
+            PushButton {
+                id: resetKeysBtn
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Reset Quick Keys…")
+                onClicked: Preferences.set("searchQuickKeys", [])
+            }
+        }
+        Item {
+            width: parent.width
+            height: 44
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Spotlight Search History")
+            }
+            PushButton {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Delete Search History…")
+                onClicked: Preferences.set("searchHistory", [])
+            }
+        }
+    }
+
+    Box {
+        Item {
+            width: parent.width
+            height: 32.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Help Improve Search")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: page.improveSearch
+                onToggled: Preferences.set("searchImprove", !page.improveSearch)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 86
+            Label {
+                x: Look.boxPadding
+                y: 10
+                width: parent.width - 2 * Look.boxPadding
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 13.5
+                textFormat: Text.RichText
+                text: qsTr("Help improve Search by allowing local search ranking to learn from your Spotlight and Lookup queries. The information stays private and is used to improve search results.<br>Searches include general knowledge queries and requests to do things like play music and get directions.")
+                    + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("About Search & Privacy…") + "</font>"
+            }
+        }
+    }
+
+    Box {
+        Item {
+            width: parent.width
+            height: 51.5
+            Label {
+                x: Look.boxPadding
+                y: 11
+                text: qsTr("Results from System")
+            }
+            Label {
+                x: Look.boxPadding
+                y: 28
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                text: qsTr("Allows items and their content to appear in Spotlight.")
+            }
+        }
+        Repeater {
+            model: [
+                { kind: "apps", name: qsTr("Apps") },
+                { kind: "files", name: qsTr("Files") },
+                { kind: "folders", name: qsTr("Folders") },
+            ]
+            FormRow {
+                id: kind
+                required property var modelData
+                height: 35
+                label: modelData.name
+                Row {
+                    spacing: 7
+                    // Files' ⓘ: which kinds of file.
+                    InfoButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: kind.modelData.kind === "files"
+                        onClicked: fileKinds.open = true
+                    }
+                    Switch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: !page.off.includes(kind.modelData.kind)
+                        onToggled: page.allow(kind.modelData.kind, !checked)
+                    }
+                }
+            }
+        }
+    }
+
     Box {
         FormRow {
             label: qsTr("Results from Apps")
@@ -82,38 +237,6 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: !page.off.includes(app.modelData.kind)
                     onToggled: page.allow(app.modelData.kind, !checked)
-                }
-            }
-        }
-    }
-    Box {
-        FormRow {
-            label: qsTr("Results from System")
-            description: qsTr("Allows items to appear in Spotlight.")
-        }
-        Repeater {
-            model: [
-                { kind: "apps", name: qsTr("Apps") },
-                { kind: "files", name: qsTr("Files") },
-                { kind: "folders", name: qsTr("Folders") },
-            ]
-            FormRow {
-                id: kind
-                required property var modelData
-                label: modelData.name
-                Row {
-                    spacing: 7
-                    // Files' ⓘ: which kinds of file.
-                    InfoButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: kind.modelData.kind === "files"
-                        onClicked: fileKinds.open = true
-                    }
-                    Switch {
-                        anchors.verticalCenter: parent.verticalCenter
-                        checked: !page.off.includes(kind.modelData.kind)
-                        onToggled: page.allow(kind.modelData.kind, !checked)
-                    }
                 }
             }
         }
