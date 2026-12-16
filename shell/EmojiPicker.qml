@@ -23,6 +23,8 @@ Item {
     property int current: 0
     // Where the pointer last was over the grid, while open.
     property var pointer: undefined
+    // Whether the user has hovered or arrow-navigated (no stale selection box on initial open, matching macOS 26).
+    property bool highlightActive: false
     // False = Emoji mode; True = Character Viewer / Unicode Symbols mode.
     property bool symbolsMode: false
 
@@ -126,8 +128,14 @@ Item {
         items: g.items.map(pair => ({ emoji: pair[0], name: pair[1], key: pair[1].toLowerCase(), words: g.title.toLowerCase(), isSymbol: true })),
     }))
 
-    // The ones chosen lately, newest first, kept between logins.
-    readonly property var starters: ["😀", "😂", "🥰", "😎", "🤔", "😭", "👍", "🙏", "👏", "🎉", "❤️", "🔥", "✨", "✅", "👀", "💯", "🙌", "😅"]
+    // The ones chosen lately, newest first, kept between logins (30 = 5 rows × 6 cols, matching macOS 26).
+    readonly property var starters: [
+        "😂", "😭", "🥲", "😔", "🔥", "✋",
+        "💯", "🧊", "💪", "❤️", "😍", "😒",
+        "👌", "☺️", "😊", "😘", "😩", "💕",
+        "😏", "😁", "😳", "👍", "✌️", "😉",
+        "😌", "💁", "🙈", "😎", "🎶", "👀",
+    ]
     FileView {
         path: Quickshell.statePath("emoji.json")
         printErrors: false
@@ -158,7 +166,7 @@ Item {
         for (const group of groups)
             for (const item of group.items) byEmoji[item.emoji] = item;
         const lately = kept.recent.concat(starters.filter(e => !kept.recent.includes(e)))
-            .slice(0, 2 * size.columns).map(e => byEmoji[stripTone(e)] ? Object.assign({}, byEmoji[stripTone(e)], { emoji: e }) : null)
+            .slice(0, 5 * size.columns).map(e => byEmoji[stripTone(e)] ? Object.assign({}, byEmoji[stripTone(e)], { emoji: e }) : null)
             .filter(item => item);
         return [{ title: "Frequently Used", glyph: "clock", items: lately }].concat(groups);
     }
@@ -169,7 +177,10 @@ Item {
         const rows = [], flat = [], starts = [];
         sections.forEach((section, at) => {
             starts.push(rows.length);
-            if (section.title !== "") rows.push({ heading: section.title, section: at, cells: [] });
+            // macOS 26 compact Emoji picker separates groups with a clean 10 pt gap (no uppercase text banners);
+            // Symbols mode keeps quiet category headers so Technical/Arrows/Math/Greek stay legible.
+            if (section.title !== "" && (panel.symbolsMode || at > 0))
+                rows.push({ heading: panel.symbolsMode ? section.title : "", gap: !panel.symbolsMode, section: at, cells: [] });
             for (let i = 0; i < section.items.length; i += size.columns) {
                 const cells = section.items.slice(i, i + size.columns).map((item, column) => {
                     const shownChar = item.isSymbol ? item.emoji : displayEmoji(item.emoji);
@@ -185,13 +196,14 @@ Item {
                     flat.push(cell);
                     return cell;
                 });
-                rows.push({ heading: "", section: at, cells: cells });
+                rows.push({ heading: "", gap: false, section: at, cells: cells });
             }
         });
         panel.flat = flat;
         panel.starts = starts;
         panel.rows = rows;
         current = 0;
+        highlightActive = false;
         tonePopup = null;
         list.positionViewAtBeginning();
     }
@@ -246,6 +258,7 @@ Item {
             next = cells[Math.min(cell.column, cells.length - 1)].index;
         }
         current = next;
+        highlightActive = true;
         list.positionViewAtIndex(flat[next].row, ListView.Contain);
     }
     function accept() {
@@ -284,22 +297,24 @@ Item {
         field.text = "";
         current = 0;
         pointer = undefined;
+        highlightActive = false;
         tonePopup = null;
         list.positionViewAtBeginning();
         field.forceActiveFocus();
         field.cursorVisible = true;
     }
 
-    width: size.columns * size.cell + 2 * size.padding
-    height: size.padding + size.field + Theme.space.s2 + list.height + 24 + 1 + size.bar
+    // Exact measured macOS 26 Emoji & Symbols geometry: 320 × 481 pt.
+    width: 320
+    height: 481
 
     Glass {
         anchors.fill: parent
         material: "clear"
         radius: 22
-        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.11, 0.86) : Qt.rgba(0.97, 0.97, 0.98, 0.88)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.90)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.46) : Qt.rgba(0.98, 0.98, 0.99, 0.58)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.42) : Qt.rgba(0, 0, 0, 0.18)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -312,47 +327,164 @@ Item {
         }
     }
 
-    // Header row: pill Search field + macOS Character Viewer / Symbols toggle button (⌘).
+    // Top utility row: macOS 26 circular Close (×) button on top-left & Character Viewer toggle on top-right.
+    Item {
+        id: topBar
+        x: 0
+        y: 0
+        width: parent.width
+        height: 36
+
+        // Close (×) circle at (11, 11), 13×13 pt
+        Rectangle {
+            id: closeBtn
+            x: 11
+            y: 11
+            width: 13
+            height: 13
+            radius: 6.5
+            color: Theme.dark
+                ? Qt.rgba(1, 1, 1, closeMouse.containsMouse ? 0.82 : 0.62)
+                : Qt.rgba(0.24, 0.14, 0.10, closeMouse.containsMouse ? 0.86 : 0.72)
+
+            Shape {
+                anchors.centerIn: parent
+                width: 7
+                height: 7
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Theme.dark ? Qt.rgba(0.16, 0.12, 0.15, 0.92) : Qt.rgba(1, 0.96, 0.95, 0.95)
+                    strokeWidth: 1.4
+                    capStyle: ShapePath.RoundCap
+                    fillColor: "transparent"
+                    PathMove { x: 1.5; y: 1.5 }
+                    PathLine { x: 5.5; y: 5.5 }
+                    PathMove { x: 5.5; y: 1.5 }
+                    PathLine { x: 1.5; y: 5.5 }
+                }
+            }
+
+            MouseArea {
+                id: closeMouse
+                anchors.fill: parent
+                anchors.margins: -4
+                hoverEnabled: true
+                onClicked: Popups.close()
+            }
+        }
+
+        // Top-right Character Viewer / Symbols mode toggle ([... ⌘]) at (292, 12), 16×12 pt
+        Rectangle {
+            id: modeBtn
+            x: 292
+            y: 12
+            width: 16
+            height: 12
+            radius: 2.5
+            color: panel.symbolsMode
+                ? Theme.accent.bg
+                : (modeMouse.containsMouse ? Theme.color.fill.secondary : "transparent")
+            border.width: 1.25
+            border.color: panel.symbolsMode
+                ? Theme.accent.bg
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.84) : Qt.rgba(0, 0, 0, 0.82))
+
+            // Three tiny header dots on top-left inside the mini Character Viewer glyph
+            Row {
+                x: 2.5
+                y: 2.5
+                spacing: 1
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 1.2
+                        height: 1.2
+                        radius: 0.6
+                        color: panel.symbolsMode
+                            ? Theme.accent.fg
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.84) : Qt.rgba(0, 0, 0, 0.82))
+                    }
+                }
+            }
+            // Tiny rule + ⌘ glyph inside the right half
+            Rectangle {
+                x: 2.5
+                y: 5.5
+                width: 4.5
+                height: 1
+                color: panel.symbolsMode ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.72))
+            }
+            Rectangle {
+                x: 2.5
+                y: 8
+                width: 4.5
+                height: 1
+                color: panel.symbolsMode ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.72))
+            }
+            Text {
+                anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+                text: "⌘"
+                font.family: Theme.uiFont
+                font.pixelSize: 7
+                font.weight: Font.Bold
+                color: panel.symbolsMode ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86))
+            }
+
+            MouseArea {
+                id: modeMouse
+                anchors.fill: parent
+                anchors.margins: -4
+                hoverEnabled: true
+                onClicked: {
+                    panel.tonePopup = null;
+                    panel.symbolsMode = !panel.symbolsMode;
+                    field.forceActiveFocus();
+                }
+            }
+        }
+    }
+
+    // Full-width macOS 26 Search capsule: x=10, y=43, w=300, h=28, radius=14
     Item {
         id: header
-        x: panel.size.padding
-        y: panel.size.padding
-        width: parent.width - 2 * panel.size.padding
-        height: panel.size.field
+        x: 10
+        y: 43
+        width: 300
+        height: 28
 
         Rectangle {
             id: well
-            anchors { left: parent.left; right: modeBtn.left; rightMargin: 6; top: parent.top; bottom: parent.bottom }
+            anchors.fill: parent
             radius: height / 2
-            color: Theme.dark ? "#565554" : "#e8e8ea"
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.04)
             border.width: 0.5
-            border.color: field.activeFocus ? "transparent" : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08))
+            border.color: (field.activeFocus && field.text !== "") ? "transparent" : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18))
 
-            // macOS 26 full-capsule blue outer focus ring on the Emoji Search pill.
+            // macOS 26 full-capsule blue outer focus ring when actively typing/focused
             Rectangle {
-                visible: field.activeFocus
+                visible: field.activeFocus && field.text !== ""
                 anchors.fill: parent
-                anchors.margins: -3
-                radius: well.radius + 3
+                anchors.margins: -2.5
+                radius: well.radius + 2.5
                 color: "transparent"
-                border.width: 3
+                border.width: 2.5
                 border.color: Theme.dark ? "#2f6490" : "#90aef5"
             }
 
             Icon {
                 id: magnifier
-                x: Theme.space.s2
+                x: 9
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
                 size: 14
-                color: Theme.color.label.secondary
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.52)
             }
 
             TextInput {
                 id: field
-                anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: Theme.space.s1_5; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+                anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 6; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 font.family: Theme.uiFont
-                font.pixelSize: Theme.text.body.size
+                font.pixelSize: 14
                 color: Theme.color.label.primary
                 selectionColor: Theme.accent.highlight
                 clip: true
@@ -409,7 +541,8 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
-                    color: Theme.dark ? "#b8b7b6" : Theme.color.label.tertiary
+                    font.pixelSize: 14
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.50)
                 }
             }
 
@@ -435,48 +568,15 @@ Item {
                 }
             }
         }
-
-        // Character Viewer / Symbols mode toggle pill (⌘)
-        Rectangle {
-            id: modeBtn
-            anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-            width: height
-            radius: height / 2
-            color: panel.symbolsMode
-                ? Theme.accent.bg
-                : (modeMouse.containsMouse ? Theme.color.fill.primary : Theme.color.fill.secondary)
-            border.width: 0.5
-            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
-
-            Text {
-                anchors.centerIn: parent
-                text: panel.symbolsMode ? "😀" : "⌘"
-                font.family: panel.symbolsMode ? "Noto Color Emoji" : Theme.uiFont
-                font.pixelSize: panel.symbolsMode ? 14 : 13
-                font.weight: Font.Medium
-                color: panel.symbolsMode ? Theme.accent.fg : Theme.color.label.primary
-            }
-
-            MouseArea {
-                id: modeMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: {
-                    panel.tonePopup = null;
-                    panel.symbolsMode = !panel.symbolsMode;
-                    field.forceActiveFocus();
-                }
-            }
-        }
     }
 
-    // The grid: a list of its lines, so only the ones in view are drawn.
+    // The grid: 6 columns × 48 pt wide = 288 pt, 8 visible rows × 44 pt tall = 356 pt
     ListView {
         id: list
-        anchors { top: header.bottom; topMargin: Theme.space.s2 }
-        x: panel.size.padding
-        width: panel.size.columns * panel.size.cell
-        height: panel.size.rows * panel.size.cell
+        x: 8
+        y: 80
+        width: 288
+        height: 356
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: panel.rows
@@ -487,12 +587,12 @@ Item {
             id: line
             required property var modelData
             width: list.width
-            height: modelData.heading !== "" ? panel.size.heading : panel.size.cell
+            height: modelData.gap ? 10 : (modelData.heading !== "" ? 24 : 44)
 
             Label {
                 visible: line.modelData.heading !== ""
-                x: Theme.space.s1
-                anchors { bottom: parent.bottom; bottomMargin: Theme.space.s1 }
+                x: 8
+                anchors { bottom: parent.bottom; bottomMargin: 3 }
                 text: line.modelData.heading.toUpperCase()
                 style: Theme.text.caption
                 font.weight: Font.DemiBold
@@ -507,30 +607,31 @@ Item {
                     Item {
                         id: cell
                         required property var modelData
-                        readonly property bool chosen: modelData.index === panel.current
+                        readonly property bool chosen: panel.highlightActive && modelData.index === panel.current
                         readonly property bool hasTones: !modelData.isSymbol && panel.supportsTone(modelData.base)
-                        width: panel.size.cell
-                        height: panel.size.cell
+                        width: 48
+                        height: 44
 
                         Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 1
-                            radius: 8
-                            color: Theme.color.fill.primary
+                            anchors.centerIn: parent
+                            width: 40
+                            height: 40
+                            radius: 9
+                            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08)
                             visible: cell.chosen
                         }
                         Text {
                             anchors.centerIn: parent
                             text: cell.modelData.emoji
                             font.family: cell.modelData.isSymbol ? Theme.uiFont : "Noto Color Emoji"
-                            font.pixelSize: cell.modelData.isSymbol ? 18 : panel.size.glyph
+                            font.pixelSize: cell.modelData.isSymbol ? 20 : 30
                             color: Theme.color.label.primary
                             renderType: Text.QtRendering
                         }
                         // Tiny bottom-right skin-tone dot indicator on tone-capable emojis when hovered
                         Rectangle {
                             visible: cell.chosen && cell.hasTones
-                            anchors { right: parent.right; bottom: parent.bottom; rightMargin: 3; bottomMargin: 3 }
+                            anchors { right: parent.right; bottom: parent.bottom; rightMargin: 5; bottomMargin: 4 }
                             width: 4
                             height: 4
                             radius: 2
@@ -545,7 +646,10 @@ Item {
                                 const at = mapToItem(null, mouseX, mouseY);
                                 const moved = panel.pointer !== undefined && (at.x !== panel.pointer.x || at.y !== panel.pointer.y);
                                 panel.pointer = at;
-                                if (moved) panel.current = cell.modelData.index;
+                                if (moved) {
+                                    panel.current = cell.modelData.index;
+                                    panel.highlightActive = true;
+                                }
                             }
                             function openTones() {
                                 if (!cell.hasTones) return;
@@ -580,46 +684,71 @@ Item {
         }
     }
 
-    // macOS Emoji / Character name footer bar (shows hovered/selected name + skin-tone hint)
-    Item {
-        id: nameBar
-        anchors.top: list.bottom
-        x: panel.size.padding
-        width: list.width
-        height: 24
+    // macOS 26 overlay capsule scrollbar on the right edge (x=306, y=84, w=10, h=349)
+    Rectangle {
+        id: scrollTrack
+        visible: list.contentHeight > list.height
+        x: 306
+        y: 84
+        width: 10
+        height: 349
+        radius: 5
+        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.22)
 
+        Rectangle {
+            id: scrollThumb
+            width: parent.width
+            radius: 5
+            height: Math.max(22, parent.height * Math.min(1, list.visibleArea.heightRatio))
+            y: Math.max(0, Math.min(parent.height - height, list.visibleArea.yPosition * parent.height))
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.68) : Qt.rgba(0.24, 0.08, 0.08, 0.78)
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            function jumpTo(my) {
+                const maxY = Math.max(0, list.contentHeight - list.height);
+                const frac = Math.max(0, Math.min(1, (my - scrollThumb.height / 2) / Math.max(1, scrollTrack.height - scrollThumb.height)));
+                list.contentY = frac * maxY;
+            }
+            onPressed: mouse => jumpTo(mouse.y)
+            onPositionChanged: mouse => { if (pressed) jumpTo(mouse.y); }
+        }
+    }
+
+    // Subtle hover name label centered in the empty top utility bar (never occludes grid emojis)
+    Row {
+        visible: panel.highlightActive && panel.currentCell !== null && panel.tonePopup === null
+        anchors { top: parent.top; topMargin: 10; horizontalCenter: parent.horizontalCenter }
+        spacing: 5
         Label {
-            anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
-            width: toneHint.visible ? parent.width - toneHint.width - 12 : parent.width - 8
-            elide: Text.ElideRight
             text: panel.currentCell ? panel.currentCell.name : ""
             style: Theme.text.caption
             font.weight: Font.Medium
-            color: Theme.color.label.secondary
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.62)
         }
         Label {
-            id: toneHint
             visible: panel.currentCell !== null && !panel.currentCell.isSymbol && panel.supportsTone(panel.currentCell.base)
-            anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
-            text: "Hold for tone"
+            text: "· Hold for tone"
             style: Theme.text.caption
-            color: Theme.color.label.tertiary
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(0, 0, 0, 0.42)
         }
     }
 
     Rectangle {
         id: rule
-        anchors.top: nameBar.bottom
+        x: 0
+        y: 437
         width: parent.width
-        height: 1
-        color: Theme.color.separator
+        height: 0.5
+        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
     }
 
-    // Category strip at the bottom.
+    // Bottom category strip: 9 categories + trailing '>' Symbols switcher (10 slots × 30 pt = 300 pt, centered)
     Row {
         id: strip
         anchors { top: rule.bottom; horizontalCenter: parent.horizontalCenter }
-        height: panel.size.bar
+        height: 43
         opacity: panel.wanted === "" ? 1 : 0.35
 
         readonly property var tabsModel: {
@@ -635,7 +764,7 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool here: panel.wanted === "" && list.section === index
-                width: strip.tabsModel.length > 0 ? list.width / strip.tabsModel.length : 32
+                width: 300 / (strip.tabsModel.length + 1)
                 height: strip.height
 
                 Rectangle {
@@ -644,16 +773,18 @@ Item {
                     height: 28
                     radius: 14
                     color: tab.here
-                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.09))
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
                     border.width: tab.here ? 0.5 : 0
-                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.08)
+                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.10)
                 }
                 Icon {
                     anchors.centerIn: parent
                     name: tab.modelData.glyph
                     size: 17
-                    color: tab.here ? Theme.color.label.primary : Theme.color.label.secondary
+                    color: tab.here
+                        ? (Theme.dark ? "#ffffff" : "#000000")
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86))
                 }
                 MouseArea {
                     id: press
@@ -661,6 +792,35 @@ Item {
                     hoverEnabled: true
                     enabled: panel.wanted === ""
                     onClicked: panel.jump(tab.index)
+                }
+            }
+        }
+
+        // Trailing '>' button at far right of category strip (toggles Symbols / Character Viewer mode)
+        Item {
+            width: 300 / (strip.tabsModel.length + 1)
+            height: strip.height
+            Rectangle {
+                anchors.centerIn: parent
+                width: 26
+                height: 26
+                radius: 13
+                color: nextMouse.containsMouse ? Theme.color.fill.secondary : "transparent"
+            }
+            Icon {
+                anchors.centerIn: parent
+                name: "right"
+                size: 16
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86)
+            }
+            MouseArea {
+                id: nextMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    panel.tonePopup = null;
+                    panel.symbolsMode = !panel.symbolsMode;
+                    field.forceActiveFocus();
                 }
             }
         }
