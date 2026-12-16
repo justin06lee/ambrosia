@@ -788,34 +788,219 @@ Page {
     // Keyboard
     Box {
         visible: page.kind === "keyboard"
-        FormRow {
-            firstLine: Look.switchHeight
-            label: qsTr("Sticky Keys")
-            description: qsTr("Press modifier keys one at a time for a key combination, without holding them.")
-            Switch {
-                checked: Access.stickyKeys
-                onToggled: Access.stickyKeys = !checked
+        Item {
+            width: parent.width
+            height: 183
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: fkaRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Full Keyboard Access") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Full Keyboard Access allows the computer to be controlled with a keyboard. Use keyboard shortcuts to navigate through all controls and perform actions.")
+                }
+                Item { width: 1; height: 2 }
+                Label {
+                    width: parent.width
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 13.5
+                    text: qsTr("• To show help: Tab H\n• To move forward: Tab\n• To move backward: ⇧ Tab\n• To activate: Space\n• To move inside groups: ↑, ↓, ←, and →\n• To move to next item: ⌃ Tab\n• To move to previous item: ⌃ ⇧ Tab")
+                }
+            }
+            Row {
+                id: fkaRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Preferences.all.fullKeyboardAccess ?? false
+                    onToggled: Preferences.set("fullKeyboardAccess", !checked)
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { kbOptionsSheet.heading = qsTr("Full Keyboard Access"); kbOptionsSheet.open = true }
+                }
             }
         }
-        FormRow {
-            firstLine: Look.switchHeight
-            label: qsTr("Slow Keys")
-            description: qsTr("A key must be held for a moment before it's taken.")
-            Switch {
-                checked: Access.slowKeys
-                onToggled: Access.slowKeys = !checked
+        Item {
+            width: parent.width
+            height: 48
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                width: kbSettingsBtn.x - x - 14
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                text: qsTr("Additional keyboard shortcuts can be set in Keyboard settings.")
+            }
+            PushButton {
+                id: kbSettingsBtn
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Keyboard Settings…")
+                onClicked: page.settings.choose("keyboard")
             }
         }
     }
     Box {
         visible: page.kind === "keyboard"
-        FormRow {
-            label: qsTr("Additional keyboard shortcuts can be set in Keyboard settings.")
-            muted: true
-            PushButton {
-                text: qsTr("Keyboard Settings…")
-                onClicked: page.settings.choose("keyboard")
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: stickyRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Sticky Keys") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Sticky Keys allows modifier keys to be set without having to hold the key down.")
+                }
             }
+            Row {
+                id: stickyRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Access.stickyKeys
+                    onToggled: Access.stickyKeys = !checked
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { kbOptionsSheet.heading = qsTr("Sticky Keys"); kbOptionsSheet.open = true }
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: slowRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Slow Keys") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Slow Keys adjusts the amount of time between when a key is pressed and when it is activated.")
+                }
+            }
+            Row {
+                id: slowRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Access.slowKeys
+                    onToggled: Access.slowKeys = !checked
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { kbOptionsSheet.heading = qsTr("Slow Keys"); kbOptionsSheet.open = true }
+                }
+            }
+        }
+    }
+    Box {
+        visible: page.kind === "keyboard"
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: a11yKbRight.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Accessibility Keyboard") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("The Accessibility Keyboard lets you type and interact with Ambrosia without using a hardware keyboard.")
+                }
+            }
+            Row {
+                id: a11yKbRight
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: Preferences.all.accessibilityKeyboard ?? false
+                    onToggled: Preferences.set("accessibilityKeyboard", !checked)
+                }
+                InfoButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: { kbOptionsSheet.heading = qsTr("Accessibility Keyboard"); kbOptionsSheet.open = true }
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 48
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                width: panelEditorBtn.x - x - 14
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                text: qsTr("The Panel Editor allows you to customize the panels shown by Accessibility Keyboard.")
+            }
+            PushButton {
+                id: panelEditorBtn
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Panel Editor…")
+                onClicked: { kbOptionsSheet.heading = qsTr("Panel Editor"); kbOptionsSheet.open = true }
+            }
+        }
+    }
+    Item {
+        visible: page.kind === "keyboard"
+        width: Look.boxWidth
+        height: Look.help + 10
+        HelpButton {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
         }
     }
 
@@ -970,6 +1155,44 @@ Page {
                 minimumWidth: 70
                 text: qsTr("Done")
                 onClicked: textSizeSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: kbOptionsSheet
+        property string heading: qsTr("Keyboard Options")
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: kbOptionsSheet.heading
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Beep when a modifier key is set")
+                Switch {
+                    checked: Preferences.all.stickyKeysBeep ?? true
+                    onToggled: Preferences.set("stickyKeysBeep", !checked)
+                }
+            }
+            FormRow {
+                label: qsTr("Display pressed keys on screen")
+                Switch {
+                    checked: Preferences.all.stickyKeysOverlay ?? true
+                    onToggled: Preferences.set("stickyKeysOverlay", !checked)
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: kbOptionsSheet.accepted()
             }
         ]
     }
