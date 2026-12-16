@@ -20,17 +20,6 @@ Rectangle {
     Accessible.role: Accessible.Button
     Accessible.name: text
 
-    Rectangle {
-        visible: button.primary
-        anchors.fill: parent
-        radius: button.radius
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#28ffffff" }
-            GradientStop { position: 0.22; color: "transparent" }
-            GradientStop { position: 0.80; color: "transparent" }
-            GradientStop { position: 1.0; color: "#14ffffff" }
-        }
-    }
 
     Label {
         id: label
