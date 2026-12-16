@@ -60,6 +60,7 @@ Item {
                 window: toolbar.window
                 width: Look.actionsWidth / 2
                 glyph: "stop"
+                glyphSize: 20
                 usable: toolbar.window.canQuit
                 onClicked: toolbar.window.quitSelected()
             }
@@ -67,6 +68,7 @@ Item {
                 window: toolbar.window
                 width: Look.actionsWidth / 2
                 glyph: "info"
+                glyphSize: 20
                 usable: toolbar.window.selected >= 0
                 onClicked: toolbar.window.inspectSelected()
             }
@@ -86,17 +88,17 @@ Item {
                     visible: viewsArea.pressed || viewsMenu.visible
                 }
                 Glyph {
-                    x: 7
+                    x: 7.5
                     anchors.verticalCenter: parent.verticalCenter
                     name: "more"
-                    size: 19
+                    size: 20.5
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: 28
+                    x: 30
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
-                    size: 10
+                    size: 11
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 MouseArea {

@@ -36,20 +36,20 @@ Capsule {
         radius: height / 2
         color: "transparent"
         border.width: 3
-        border.color: Look.dark ? "#2c6f9d" : "#97b7fb"
+        border.color: Look.dark ? "#296c99" : "#97b7fb"
         visible: input.activeFocus
     }
     Glyph {
-        x: field.collapsed ? (field.width - width) / 2 : 11
+        x: field.collapsed ? (field.width - width) / 2 : 10
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
-        size: 17
+        size: 18
         color: !field.enabled ? Look.glyphOff : field.window.looksActive ? Look.subtitle : Look.glyphInactive
     }
     TextInput {
         id: input
         visible: !field.collapsed
-        x: 36
+        x: 34
         width: parent.width - x - 12 - (count.visible ? count.width + 8 : 0) - (clear.visible ? 22 : 0)
         anchors.verticalCenter: parent.verticalCenter
         font.family: Theme.uiFont
