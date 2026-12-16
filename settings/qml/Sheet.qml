@@ -20,6 +20,7 @@ Item {
     required property var settings
     property bool open: false
     property real sheetWidth: 490
+    property real margin: Look.margin
     property real pageX: 0
     property real bodyHeight: 0
     // Room under the last box (24 under Wi-Fi's Other… form).
@@ -145,7 +146,7 @@ Item {
             width: parent.width - x
             height: sheet.bodyHeight > 0 ? sheet.bodyHeight
                 : Math.min(contentHeight, sheet.height - Look.toolbar - Look.sheetBelow - panel.foot)
-            contentHeight: column.height + Look.margin + sheet.below
+            contentHeight: column.height + sheet.margin + sheet.below
             clip: contentHeight > height
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
@@ -153,9 +154,9 @@ Item {
             property bool scrolling: false
             Column {
                 id: column
-                x: Look.margin
-                y: Look.margin
-                width: body.width - 2 * Look.margin
+                x: sheet.margin
+                y: sheet.margin
+                width: body.width - 2 * sheet.margin
                 spacing: Look.boxGap
             }
         }

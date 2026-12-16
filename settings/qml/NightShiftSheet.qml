@@ -18,7 +18,7 @@ Sheet {
             x: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
             topPadding: 10
-            bottomPadding: 5
+            bottomPadding: 8
             wrapMode: Text.WordWrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 15
@@ -59,7 +59,7 @@ Sheet {
             }
         }
         FormRow {
-            height: 38
+            height: 37
             label: qsTr("Turn on until tomorrow")
             Switch {
                 checked: NightShift.manual
@@ -80,6 +80,7 @@ Sheet {
         }
     }
 
+    leading: HelpButton {}
     trailing: PushButton {
         text: qsTr("Done")
         primary: true

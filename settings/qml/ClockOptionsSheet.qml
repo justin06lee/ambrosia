@@ -11,6 +11,11 @@ Sheet {
     below: 24
     onAccepted: close()
 
+    SectionHeading {
+        first: true
+        width: parent.width
+        text: qsTr("Date")
+    }
     Box {
         width: parent.width
         FormRow {
@@ -27,6 +32,10 @@ Sheet {
                 onToggled: Preferences.set("clockWeekday", !checked)
             }
         }
+    }
+    SectionHeading {
+        width: parent.width
+        text: qsTr("Time")
     }
     Box {
         width: parent.width
