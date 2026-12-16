@@ -2,18 +2,26 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// General › Storage: the disk's use, what takes it, sized in the background at
-// the lowest priority while the page shows. Left out: All Volumes…, iCloud and
-// the other Recommendations, each row's ⓘ, Apple's other categories, and the
-// help button. Empty Trash Automatically is KDE's own setting, after 30 days.
+// General › Storage: the disk's use, Recommendations (Store in iCloud,
+// Optimize Storage, Empty Trash automatically), and categorized storage rows
+// with ⓘ details, as macOS 26 System Settings lays them out.
 Page {
     id: page
 
-    readonly property var colors: [Theme.color.palette.red, Theme.color.palette.orange, Theme.color.palette.yellow, Look.dark ? "#767574" : "#989898"]
-    readonly property var glyphs: ["general", "storage", "storage", "general"]
-    readonly property var tints: ["gray", "gray", "gray", "gray"]
+    readonly property var colors: [Theme.color.palette.red, Theme.color.palette.orange, Theme.color.palette.yellow, Look.dark ? "#767574" : "#989898", Theme.color.palette.blue, Theme.color.palette.purple]
+    property var shownCategory: null
     Component.onCompleted: Storage.start()
     Component.onDestruction: Storage.stop()
+
+    function iconFor(name) {
+        const key = (name ?? "").toLowerCase();
+        if (key.includes("application")) return { glyph: "appsA", tint: "gray" };
+        if (key.includes("book")) return { glyph: "book", tint: "orange" };
+        if (key.includes("developer")) return { glyph: "hammer", tint: "gray" };
+        if (key.includes("document")) return { glyph: "docIcon", tint: "gray" };
+        if (key.includes("trash")) return { glyph: "trashCan", tint: "gray" };
+        return { glyph: "general", tint: "gray" };
+    }
 
     Box {
         Item {
@@ -61,7 +69,7 @@ Page {
                             height: bar.height
                             topLeftRadius: index === 0 ? bar.radius : 0
                             bottomLeftRadius: index === 0 ? bar.radius : 0
-                            color: page.colors[index]
+                            color: page.colors[index % page.colors.length]
                             Rectangle {
                                 visible: parent.width > 4
                                 anchors.right: parent.right
@@ -89,13 +97,14 @@ Page {
                     Row {
                         required property var modelData
                         required property int index
+                        visible: index < 4
                         spacing: 5
                         Rectangle {
                             y: 3.5
                             width: 8
                             height: 8
                             radius: 4
-                            color: page.colors[parent.index]
+                            color: page.colors[parent.index % page.colors.length]
                         }
                         Label {
                             text: parent.modelData.name
@@ -112,34 +121,107 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 54
+            height: 94
             PaneIcon {
                 x: Look.boxPadding
-                anchors.verticalCenter: parent.verticalCenter
+                y: 13
                 size: 28
-                glyph: "storage"
-                tint: "gray"
+                glyph: "cloud"
+                tint: "white"
+                glyphColor: "#2e9df7"
             }
             Column {
                 x: Look.boxPadding + 28 + 10
-                width: parent.width - x - Look.boxPadding - trashSwitch.width - 12
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 1
-                Label { text: qsTr("Empty Trash Automatically") }
+                y: 11
+                width: icloudBtn.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Store in iCloud") }
                 Label {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
-                    text: qsTr("Erase items that have been in the Trash for more than 30 days.")
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Store all files, photos, and messages in iCloud and save space by keeping only recent files and optimized photos on this computer when storage space is needed.")
                 }
             }
-            Switch {
-                id: trashSwitch
+            PushButton {
+                id: icloudBtn
                 x: parent.width - Look.boxPadding - width
-                anchors.verticalCenter: parent.verticalCenter
-                checked: Storage.emptyTrash
-                onToggled: Storage.emptyTrash = !Storage.emptyTrash
+                y: 8
+                text: qsTr("Store in iCloud…")
+                onClicked: page.settings.choose("apple-account")
+            }
+        }
+        Item {
+            width: parent.width
+            height: 70
+            PaneIcon {
+                x: Look.boxPadding
+                y: 13
+                size: 28
+                glyph: "tvScreen"
+                tint: "black"
+                glyphColor: "white"
+            }
+            Column {
+                x: Look.boxPadding + 28 + 10
+                y: 11
+                width: optBtn.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Optimize Storage") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Save space by automatically removing movies and TV shows that you've already watched from this computer.")
+                }
+            }
+            PushButton {
+                id: optBtn
+                x: parent.width - Look.boxPadding - width
+                y: 8
+                text: (Preferences.all.optimizeStorage ?? false) ? qsTr("Turn Off") : qsTr("Optimize…")
+                onClicked: optimizeSheet.open = true
+            }
+        }
+        Item {
+            width: parent.width
+            height: 70
+            PaneIcon {
+                x: Look.boxPadding
+                y: 13
+                size: 28
+                glyph: "trashCan"
+                tint: "gray"
+                glyphColor: "white"
+            }
+            Column {
+                x: Look.boxPadding + 28 + 10
+                y: 11
+                width: trashBtn.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Empty Trash automatically") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Save space by automatically erasing items that have been in the Trash for more than 30 days.")
+                }
+            }
+            PushButton {
+                id: trashBtn
+                x: parent.width - Look.boxPadding - width
+                y: 8
+                text: Storage.emptyTrash ? qsTr("Turn Off") : qsTr("Turn On…")
+                onClicked: Storage.emptyTrash = !Storage.emptyTrash
             }
         }
     }
@@ -148,29 +230,110 @@ Page {
         Repeater {
             model: Storage.categories
             Item {
+                id: catRow
                 required property var modelData
                 required property int index
-                width: parent.width
-                height: Look.navRow
+                readonly property var iconInfo: page.iconFor(modelData.name)
+                readonly property bool busy: modelData.bytes < 0
+                width: parent ? parent.width : Look.boxWidth
+                height: 42
                 PaneIcon {
                     x: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     size: 22
-                    glyph: page.glyphs[index] ?? "storage"
-                    tint: page.tints[index] ?? "gray"
+                    glyph: catRow.iconInfo.glyph
+                    tint: catRow.iconInfo.tint
                 }
                 Label {
                     x: Look.boxPadding + 22 + 10
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.name
                 }
+                Spinner {
+                    visible: catRow.busy
+                    anchors.right: sizeLabel.left
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                }
                 Label {
-                    x: parent.width - Look.boxPadding - width
+                    id: sizeLabel
+                    anchors.right: catRow.busy ? parent.right : catInfo.left
+                    anchors.rightMargin: catRow.busy ? Look.boxPadding : 8
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.color.label.secondary
                     text: modelData.text
                 }
+                InfoButton {
+                    id: catInfo
+                    visible: !catRow.busy
+                    x: parent.width - Look.boxPadding - width - 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: {
+                        page.shownCategory = catRow.modelData;
+                        categorySheet.open = true;
+                    }
+                }
             }
         }
+    }
+
+    Sheet {
+        id: optimizeSheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: {
+            Preferences.set("optimizeStorage", !(Preferences.all.optimizeStorage ?? false));
+            close();
+        }
+        Label {
+            font.weight: 600
+            text: qsTr("Optimize Storage")
+        }
+        Label {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: qsTr("Automatically remove watched movies and TV shows when storage space is needed.")
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                onClicked: optimizeSheet.close()
+            },
+            PushButton {
+                primary: true
+                text: (Preferences.all.optimizeStorage ?? false) ? qsTr("Turn Off") : qsTr("Optimize")
+                onClicked: optimizeSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: categorySheet
+        settings: page.settings
+        sheetWidth: 380
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: page.shownCategory?.name ?? ""
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Size")
+                value: page.shownCategory?.text ?? ""
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: categorySheet.accepted()
+            }
+        ]
     }
 }
