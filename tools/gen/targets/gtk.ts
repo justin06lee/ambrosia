@@ -221,7 +221,7 @@ const vars = (entries: Record<string, RGBA>, indent: string) =>
 
 export function gtk4(r: Resolved): string {
   const fonts = [
-    `  --document-font-family: ${fontStack(t.font.ui, t.font.fallback.ui)};`,
+    `  --document-font-family: ${fontStack([...t.font.uiPreferred, ...t.font.ui], t.font.fallback.ui)};`,
     `  --document-font-size: ${pt(t.type.body.size)}pt;`,
     `  --monospace-font-family: ${fontStack(t.font.mono, t.font.fallback.mono)};`,
     `  --monospace-font-size: ${pt(t.type.body.size)}pt;`,

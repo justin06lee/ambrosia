@@ -19,9 +19,15 @@ const white = (a: number) => `oklch(1 0 0 / ${a})`;
 // Typography ----------------------------------------------------------------
 
 export const font = {
+  // Logical UI alias resolved by fontconfig (50-ambrosia.conf): prefers
+  // locally user-installed SF Pro when present (~/.local/share/fonts/),
+  // falling back cleanly to Inter Variable. No Apple fonts are ever bundled.
+  uiAlias: "Ambrosia UI",
+  uiPreferred: ["SF Pro Text", "SF Pro Display", "SF Pro"],
   // The variable face first: Qt maps the static Inter.ttc (13 MB, every cut
   // in one file) once per weight, which costs each app about 50–75 MB.
   ui: ["Inter Variable", "Inter"],
+  monoPreferred: ["SF Mono"],
   mono: ["JetBrains Mono"],
   fallback: { ui: "sans-serif", mono: "monospace" },
 } as const;

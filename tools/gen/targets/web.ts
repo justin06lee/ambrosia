@@ -15,7 +15,7 @@ const block = (selector: string, vars: [string, string][], indent = "") =>
 
 function staticVars(r: Resolved): [string, string][] {
   const v: [string, string][] = [
-    ["font-ui", fontStack(t.font.ui, t.font.fallback.ui)],
+    ["font-ui", fontStack([...t.font.uiPreferred, ...t.font.ui], t.font.fallback.ui)],
     ["font-mono", fontStack(t.font.mono, t.font.fallback.mono)],
   ];
   for (const [name, s] of Object.entries(t.type)) {

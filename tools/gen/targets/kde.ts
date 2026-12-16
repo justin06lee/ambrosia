@@ -105,7 +105,7 @@ const qfont = (family: string, px: number, weight: number) => `${family},${pt(px
  * the light scheme plus the type scale's fonts. A user's own settings win.
  */
 export function kdeglobals(r: Resolved): string {
-  const ui = t.font.ui[0];
+  const ui = t.font.uiAlias;
   const mono = t.font.mono[0];
   const { body, callout, footnote, headline } = t.type;
   return kde(r, "light", {

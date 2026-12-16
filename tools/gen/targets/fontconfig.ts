@@ -15,6 +15,9 @@ ${families.map((f) => `      <family>${f}</family>`).join("\n")}
 const assign = (name: string, value: string) =>
   `    <edit name="${name}" mode="assign">${value}</edit>`;
 
+const uiStack = [...t.font.uiPreferred, ...t.font.ui];
+const monoStack = [...t.font.monoPreferred, ...t.font.mono];
+
 export const fontconfig = () => `<?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
 <!-- ${HEADER} -->
@@ -28,9 +31,10 @@ ${assign("lcdfilter", "<const>lcdnone</const>")}
 ${assign("embeddedbitmap", "<bool>false</bool>")}
   </match>
 
-${prefer("sans-serif", t.font.ui)}
-${prefer("system-ui", t.font.ui)}
-${prefer("monospace", t.font.mono)}
+${prefer(t.font.uiAlias, uiStack)}
+${prefer("sans-serif", uiStack)}
+${prefer("system-ui", uiStack)}
+${prefer("monospace", monoStack)}
 </fontconfig>
 `;
 
