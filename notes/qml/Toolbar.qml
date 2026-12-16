@@ -53,8 +53,9 @@ Item {
         }
     }
 
-    // Wide windows keep the Liquid Glass search pill open on the right, as macOS 26 Notes does.
-    readonly property bool searchExpanded: toolbar.window.searching || toolbar.width >= 820
+    // macOS 26 Notes keeps Search as a compact 36×36 circular glass button at
+    // rest and expands it into a pill on click or ⌥⌘F.
+    readonly property bool searchExpanded: toolbar.window.searching
     readonly property real searchWidth: Math.min(200, Math.max(148, (toolbar.width - toolbar.noteX) * 0.36))
 
     Round {

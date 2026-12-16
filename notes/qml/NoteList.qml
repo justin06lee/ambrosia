@@ -197,7 +197,7 @@ Item {
                     width: parent.width - 2 * Look.listInset
                     height: parent.height
                     radius: 8
-                    color: !list.front ? Look.chosenNoteInactive : list.keyed ? Look.chosenNote : Look.chosenNoteQuiet
+                    color: !list.front ? Look.chosenNoteInactive : Look.chosenNote
                 }
                 // A note with pictures shows its first, small, at the
                 // row's end.
@@ -258,7 +258,7 @@ Item {
                     elide: Text.ElideRight
                     text: cell.modelData.heading ? "" : cell.modelData.row.snippet
                     style: Theme.text.callout
-                    color: cell.chosen && list.front && list.keyed && Look.dark ? Look.text : Look.note
+                    color: cell.chosen && list.front ? (Look.dark ? Qt.rgba(1, 1, 1, 0.80) : Qt.rgba(0, 0, 0, 0.56)) : Look.note
                 }
                 // The rule under a row: not under the chosen one, nor the
                 // one over it, nor a section's last.
