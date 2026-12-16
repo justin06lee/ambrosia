@@ -113,10 +113,10 @@ QtObject {
     readonly property color bandRim: dark ? "#8cffffff" : "#66000000"
 
     // The Info window: a card's ground, a well in it, its lines.
-    readonly property color cardFill: dark ? "#2c2927" : "#ffffff"
-    readonly property color infoRim: dark ? "#43403e" : "#14000000"
+    readonly property color cardFill: dark ? "#312d29" : "#ffffff"
+    readonly property color infoRim: dark ? "#4a4744" : "#14000000"
     readonly property color well: dark ? "#343231" : "#f4f4f4"
     readonly property color wellLine: dark ? "#464443" : "#e5e5e5"
-    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color field: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
 }

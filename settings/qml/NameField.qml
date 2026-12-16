@@ -55,7 +55,7 @@ TextInput {
         width: Math.min(field.width, field.contentWidth) + 10
         height: field.height + 6
         radius: 6
-        color: Theme.dark ? "#191818" : "#ffffff"
+        color: Theme.dark ? "#181818" : "#ffffff"
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3

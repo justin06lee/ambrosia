@@ -44,9 +44,9 @@ QtObject {
 
     // macOS 26 modal form sheets (Add Account, Compose)
     readonly property color sheetScrim: "#33000000"
-    readonly property color sheetFill: dark ? "#2c2927" : "#ffffff"
-    readonly property color sheetRim: dark ? "#43403e" : "#14000000"
-    readonly property color fieldFill: dark ? "#191818" : "#ffffff"
+    readonly property color sheetFill: dark ? "#312d29" : "#ffffff"
+    readonly property color sheetRim: dark ? "#4a4744" : "#14000000"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color formPush: dark ? "#383737" : "#efefef"

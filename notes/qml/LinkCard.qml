@@ -103,7 +103,7 @@ Rectangle {
         radius: 16
         color: Look.sheetFill
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#4a4744" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

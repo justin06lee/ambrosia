@@ -394,9 +394,9 @@ Page {
                         width: 40
                         height: 46
                         radius: 8
-                        color: Look.dark ? "#191818" : "#ffffff"
+                        color: Look.dark ? "#181818" : "#ffffff"
                         border.width: 1
-                        border.color: focusedCell ? "transparent" : (Look.dark ? "#353331" : "#ebebeb")
+                        border.color: focusedCell ? "transparent" : (Look.dark ? "#313030" : "#eeeeee")
 
                         Rectangle {
                             visible: parent.focusedCell

@@ -100,8 +100,8 @@ Window {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    fillColor: "#2c2927"
-                    strokeColor: "#43403e"
+                    fillColor: "#312d29"
+                    strokeColor: "#4a4744"
                     strokeWidth: 1
                     joinStyle: ShapePath.RoundJoin
                     PathSvg {
@@ -118,9 +118,9 @@ Window {
             width: 310
             height: 24
             radius: 12
-            color: "#191818"
+            color: "#181818"
             border.width: 1
-            border.color: search.activeFocus ? "transparent" : "#353331"
+            border.color: search.activeFocus ? "transparent" : "#313030"
 
             Rectangle {
                 visible: search.activeFocus

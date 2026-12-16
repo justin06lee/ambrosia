@@ -104,7 +104,7 @@ Window {
         radius: 16
         color: Look.toolbarFill
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#4a4744" : "#14000000"
 
         // The bar: the panel moves by it. Close alone is lit; a panel
         // neither minimizes nor zooms.

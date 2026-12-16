@@ -281,7 +281,7 @@ PreferencesWindow {
                                     width: 268
                                     height: 22
                                     radius: 5
-                                    color: page.dark ? "#191818" : "#ffffff"
+                                    color: page.dark ? "#181818" : "#ffffff"
                                     Rectangle {
                                         anchors.fill: parent
                                         anchors.margins: -2.5

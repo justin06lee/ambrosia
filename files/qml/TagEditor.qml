@@ -45,7 +45,7 @@ Controls.Popup {
         radius: 14
         color: Finder.menu
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#4a4744" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -66,7 +66,7 @@ Controls.Popup {
             radius: 6
             color: Finder.searchFill
             border.width: 1
-            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
             Rectangle {
                 visible: input.activeFocus
                 anchors.fill: parent

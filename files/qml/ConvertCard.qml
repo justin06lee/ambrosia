@@ -50,9 +50,9 @@ Rectangle {
         width: 320
         height: column.height + 36
         radius: 16
-        color: Theme.dark ? "#2c2927" : "#ffffff"
+        color: Theme.dark ? "#312d29" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#14000000"
+        border.color: Theme.dark ? "#4a4744" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

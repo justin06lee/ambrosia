@@ -128,7 +128,7 @@ QtObject {
     readonly property color previewBarFill: dark ? "#2f2b2b" : "#ecebea"
     readonly property color previewGround: dark ? "#2a2726" : "#ffffff"
     readonly property color previewRule: dark ? "#424140" : "#e9e9e9"
-    readonly property color previewOuterRim: dark ? "#43403e" : "#14000000"
+    readonly property color previewOuterRim: dark ? "#4a4744" : "#14000000"
     readonly property color popUp: dark ? "#3d3a39" : "#efefef"
     readonly property color popUpOff: dark ? "#33312f" : "#f6f6f6"
     readonly property color cardSelectedFill: dark ? "#2f425a" : "#daebff"

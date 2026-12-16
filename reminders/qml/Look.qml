@@ -112,7 +112,7 @@ QtObject {
     readonly property color ring: dark ? "#6f6f6f" : "#c2c2c2"
     readonly property color red: dark ? "#ff453a" : "#ff3b30"
     readonly property color orange: dark ? "#ff9f0a" : "#ff9500"
-    readonly property color rowChosen: dark ? "#3a3837" : "#e4e4e4"
+    readonly property color rowChosen: dark ? "#454343" : "#e8e8e8"
     readonly property color rowChosenInactive: dark ? "#302f2e" : "#ececec"
     readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
     // Tags: under a title, and the sidebar's buttons for them (ours).
@@ -124,9 +124,9 @@ QtObject {
     readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
-    readonly property color cardFill: dark ? "#2c2927" : "#ffffff"
-    readonly property color formRim: dark ? "#43403e" : "#14000000"
-    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color cardFill: dark ? "#312d29" : "#ffffff"
+    readonly property color formRim: dark ? "#4a4744" : "#14000000"
+    readonly property color field: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color dim: "#33000000"
