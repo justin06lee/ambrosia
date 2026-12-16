@@ -97,15 +97,18 @@ Item {
         if (!raw || maxW <= 0) return "";
         if (labelMetrics.advanceWidth(raw) <= maxW)
             return raw;
-        // Find Line 1 break (prefer word boundary, else character boundary).
+        // Find Line 1 break (prefer space, hyphen, or underscore boundary — keeping
+        // '-'/'_' on Line 1 — so file extensions never split across lines).
         let breakAt = raw.length;
-        let lastSpace = -1;
+        let lastBreak = -1;
         for (let i = 0; i < raw.length; i++) {
-            if (raw[i] === " ") lastSpace = i;
             if (labelMetrics.advanceWidth(raw.slice(0, i + 1)) > maxW) {
-                breakAt = lastSpace > 0 ? lastSpace : Math.max(1, i);
+                breakAt = lastBreak > 0 ? lastBreak : Math.max(1, i);
                 break;
             }
+            const ch = raw[i];
+            if (ch === " ") lastBreak = i;
+            else if ((ch === "-" || ch === "_") && i + 1 < raw.length) lastBreak = i + 1;
         }
         const line1 = raw.slice(0, breakAt).replace(/\s+$/, "");
         const rest = raw.slice(breakAt).replace(/^\s+/, "");

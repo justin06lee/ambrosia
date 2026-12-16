@@ -28,13 +28,17 @@ Item {
     function middleLabel(raw, maxW) {
         if (!raw || maxW <= 0) return "";
         if (nameMetrics.advanceWidth(raw) <= maxW) return raw;
-        let breakAt = raw.length, lastSpace = -1;
+        // Prefer breaking at spaces, hyphens, or underscores (keeping '-'/'_' at
+        // the end of Line 1, as macOS Finder does) so extensions like '.pdf' never split.
+        let breakAt = raw.length, lastBreak = -1;
         for (let i = 0; i < raw.length; i++) {
-            if (raw[i] === " ") lastSpace = i;
             if (nameMetrics.advanceWidth(raw.slice(0, i + 1)) > maxW) {
-                breakAt = lastSpace > 0 ? lastSpace : Math.max(1, i);
+                breakAt = lastBreak > 0 ? lastBreak : Math.max(1, i);
                 break;
             }
+            const ch = raw[i];
+            if (ch === " ") lastBreak = i;
+            else if ((ch === "-" || ch === "_") && i + 1 < raw.length) lastBreak = i + 1;
         }
         const line1 = raw.slice(0, breakAt).replace(/\s+$/, "");
         const rest = raw.slice(breakAt).replace(/^\s+/, "");
