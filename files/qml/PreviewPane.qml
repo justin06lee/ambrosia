@@ -56,17 +56,11 @@ Item {
         Rectangle { width: parent.radius; height: parent.height; color: parent.color }
     }
     Rectangle {
-        y: parent.height - Finder.previewPaneFoot
-        width: parent.width
-        height: 0.5
-        color: Finder.previewPaneRule
-    }
-    Rectangle {
         x: 0
         y: 0
-        width: 0.5
+        width: 1 / Screen.devicePixelRatio
         height: parent.height
-        color: Finder.previewPaneRule
+        color: Finder.previewPaneBorder
     }
 
     Item {
@@ -124,7 +118,7 @@ Item {
             item: fileInfo
             infoBase: Finder.previewPaneInfoBase
             dates: preview.dates
-            fieldFill: Finder.content
+            fieldFill: Finder.columnGround
         }
         QuickActions {
             visible: preview.one

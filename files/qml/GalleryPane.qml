@@ -15,6 +15,20 @@ FocusScope {
     function positionAt(row) { strip.positionViewAtIndex(row, ListView.Contain); }
     Component.onCompleted: if (finder.current >= 0) Qt.callLater(positionAt, finder.current)
 
+    // macOS 26 Gallery stage & filmstrip ground (#272423 Dark / #ffffff Light)
+    // with 0.5 pt hairline under the toolbar.
+    Rectangle {
+        anchors.fill: parent
+        color: Finder.columnGround
+    }
+    Rectangle {
+        y: Finder.galleryTop
+        width: parent.width
+        height: 1 / Screen.devicePixelRatio
+        color: Finder.galleryTopRule
+        z: 1
+    }
+
     // The item selected, as large as the space allows.
     Item {
         id: stage

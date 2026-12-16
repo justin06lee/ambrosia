@@ -16,7 +16,7 @@ Item {
     property real infoBase: 0
     property real textX: Finder.previewPaneTextX
     property real valueRight: Finder.previewPaneValueRight
-    property color rule: Finder.previewPaneRule
+    property color rule: Finder.previewDetailsRule
     property color fieldFill: "transparent"
 
     readonly property var rows: {
