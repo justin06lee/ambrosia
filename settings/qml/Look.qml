@@ -14,7 +14,7 @@ QtObject {
 
     // The window: as wide as macOS 27.2.1 System Settings, which only grows taller.
     readonly property int windowWidth: 740
-    readonly property int windowHeight: 744
+    readonly property int windowHeight: 620
     readonly property int minHeight: 420
     readonly property int windowRadius: 16
 
@@ -57,19 +57,19 @@ QtObject {
     readonly property int control: 36
     readonly property int titleX: 325
 
-    // The content: boxes 20 in from the sidebar's column and 16 from the window's
-    // right edge (measured from macOS 26 System Settings: card x=252..724, y=238).
+    // The content: boxes 20 in from the sidebar's column and 20 from the window's
+    // right edge (measured from macOS 26 System Settings: card x=252..720).
     readonly property int contentX: 232
     readonly property int margin: 20
     readonly property int displayBand: 158     // Displays' band, under the toolbar
-    readonly property int boxWidth: 472
+    readonly property int boxWidth: 468
     readonly property int boxRadius: 12
     readonly property int boxGap: 10
     readonly property int boxPadding: 10
     readonly property int headingAbove: 20     // plus the gap between boxes
-    readonly property int headingTop: 4        // a page that starts with a heading
+    readonly property int headingTop: 12       // a page that starts with a heading
     readonly property int textRow: 36          // a row of text, or a switch
-    readonly property int controlRow: 40       // a row holding a 24 tall control
+    readonly property int controlRow: 37       // a row holding a 24 tall control
     readonly property int navRow: 48           // a row that opens a page (49pt pitch w/ 1pt hairline)
     readonly property int navIconX: 12         // from the box's left (macOS 26: 12.5pt)
     readonly property int navLabelX: 44
@@ -115,16 +115,14 @@ QtObject {
     readonly property int help: 24
     readonly property int menuRow: 24
 
-    // Colors, light and dark (neutral dark measured directly at 2x Retina on
-    // live macOS 27.2.1: window rgb(33,32,32), sidebar rgb(41,38,38), card
-    // rgb(40,39,39), switch off rgb(60,59,59), track rgb(61,60,60)).
-    readonly property color window: dark ? "#222120" : "#ffffff"
-    readonly property color sidebar: dark ? "#2a2624" : "#eeedec"
+    // Colors, light and dark (true sRGB calibrated from macOS 26 System Settings).
+    readonly property color window: dark ? "#262423" : "#ffffff"
+    readonly property color sidebar: dark ? "#302b28" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.88 : 0.90)
-    readonly property color sidebarRim: dark ? "#44413f" : "#d5d4d3"
-    readonly property color search: dark ? "#2effffff" : "#0b000000"
+    readonly property color sidebarRim: dark ? "#4e4a48" : "#dad9d8"
+    readonly property color search: dark ? "#66615d" : "#eeedec"
     readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
     // Under a sheet the sidebar's labels fade to this, its icons and search
     // to the second, and the selection is this gray (dark measured on the
@@ -132,19 +130,19 @@ QtObject {
     readonly property real sheetFade: 0.12
     readonly property real sheetFadeIcon: 0.2
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
-    readonly property color box: dark ? "#292827" : "#f7f7f7"
-    readonly property color hairline: dark ? "#383736" : "#eaeaea"
-    readonly property color capsule: dark ? "#4a4747" : "#fbfbfb"
-    readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
+    readonly property color box: dark ? "#2e2d2c" : "#f8f8f8"
+    readonly property color hairline: dark ? "#3a3938" : "#eeeeee"
+    readonly property color capsule: dark ? "#494845" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#686665" : "#ffffff"
     readonly property color capsuleDivider: dark ? "#2affffff" : "#efefef"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
-    readonly property color face: dark ? "#393837" : "#e4e4e4"
+    readonly property color face: dark ? "#41403f" : "#e7e7e7"
     readonly property color facePressed: dark ? "#4a4948" : "#d8d8d8"
     // A push button's corners, not a capsule's.
     readonly property int pushRadius: 6
-    readonly property color track: dark ? "#3d3c3c" : "#e3e3e3"
-    readonly property color switchOff: dark ? "#3c3b3b" : "#e1e1e1"
+    readonly property color track: dark ? "#474644" : "#e3e3e3"
+    readonly property color switchOff: dark ? "#474644" : "#e1e1e1"
     // On, under a sheet (the window drawn inactive): gray, not the accent;
     // dark measured through the sheet's dim, light a guess.
     readonly property color switchInactive: dark ? "#565555" : "#cbcbcb"

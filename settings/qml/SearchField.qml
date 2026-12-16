@@ -19,7 +19,7 @@ Rectangle {
     radius: height / 2
     color: Look.search
     border.width: 0.5
-    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#3cffffff" : "#18000000")
+    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#958f8b" : "#dedddc")
 
     // The focus ring.
     Rectangle {
