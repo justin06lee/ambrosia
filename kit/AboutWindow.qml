@@ -33,8 +33,8 @@ Window {
     // letter that takes no room (a zero-width space).
     title: "\u200B"
     flags: Qt.Dialog | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
-    // The Mac's size, less the frame's bar; fixed (no zoom, no resizing).
-    readonly property real tall: 204 - bar
+    // The Mac's size (284×206 pt measured on macOS 26), less the frame's bar; fixed.
+    readonly property real tall: 206 - bar
     width: 284
     height: tall
     minimumWidth: 284
@@ -71,10 +71,10 @@ Window {
         sourceSize: Qt.size(138, 138)
         source: about.icon ? "file:///usr/share/icons/Ambrosia/apps/scalable/" + about.icon + ".svg" : ""
     }
-    Line { line: 126.5; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
-    Line { line: 147; text: "Version " + about.version }
-    Line { line: 168; text: "Part of Ambrosia." }
-    Line { line: 181; text: "Released under the MIT License." }
+    Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
+    Line { line: 148.0; text: "Version " + about.version }
+    Line { line: 169.0; text: "Part of Ambrosia."; font.pixelSize: 12 }
+    Line { line: 183.0; text: "Released under the MIT License."; font.pixelSize: 12 }
 
-    Shortcut { sequences: ["Ctrl+W"]; onActivated: about.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: about.close() }
 }

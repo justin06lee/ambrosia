@@ -35,7 +35,7 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
     accentFg: accent.fg,
     accentText: accent.text,
     accentPressed: accent.pressed,
-    ring: withAlpha(accent.bg, 0.6),
+    ring: mode === "light" ? { r: 0x90, g: 0xae, b: 0xf5, a: 1 } : { r: 0x2f, g: 0x64, b: 0x90, a: 1 },
     fg: m.label.primary,
     fg2: m.label.secondary,
     fg3: m.label.tertiary,
@@ -45,7 +45,7 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
     separator: m.separator,
     destructive: m.status.destructive,
     switchOff: SWITCH_OFF[mode],
-    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 80, g: 79, b: 78, a: 1 },
+    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 85, g: 84, b: 83, a: 1 },
     segRim: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.08 } : { r: 255, g: 255, b: 255, a: 0.11 },
     segShadow: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.10 } : { r: 0, g: 0, b: 0, a: 0.28 },
     btnSheenTop: { r: 255, g: 255, b: 255, a: mode === "light" ? 0.30 : 0.24 },
@@ -251,10 +251,10 @@ stackswitcher > button.text-button { min-width: 64px; }
 ${g4 ? "entry, spinbutton, editablelabel > stack > text" : "entry, spinbutton:not(.vertical)"} {
   min-height: ${g4 ? field.height : field.height - 2}px; padding: 0 ${field.padding}px;
   border-radius: ${field.radius}px; background-color: ${k.field}; background-image: none; color: ${k.fg};
-  ${g4 ? `border: none; box-shadow: inset 0 0 0 1px ${k.fieldBorder}; outline: 0 solid transparent; outline-offset: -1px;` : `border: 1px solid ${k.fieldBorder}; box-shadow: none; -gtk-outline-radius: ${field.radius}px;`}
+  ${g4 ? `border: none; box-shadow: inset 0 0 0 1px ${k.fieldBorder}; outline: 0 solid transparent; outline-offset: 0px;` : `border: 1px solid ${k.fieldBorder}; box-shadow: none; -gtk-outline-radius: ${field.radius}px;`}
 }
 ${g4
-    ? `entry:focus-within, spinbutton:focus-within { outline: ${ring.width}px solid ${k.ring}; outline-offset: -1px; }
+    ? `entry:focus-within, spinbutton:focus-within { box-shadow: none; outline: ${ring.width}px solid ${k.ring}; outline-offset: 0px; }
 entry > text > placeholder, spinbutton > text > placeholder { color: ${k.fg3}; }
 entry.flat, entry.flat:focus-within { background-color: transparent; box-shadow: none; }`
     : `entry:focus, spinbutton:focus:not(.vertical) { border-color: ${k.ring}; box-shadow: inset 0 0 0 ${ring.width - 1}px ${k.ring}; }
