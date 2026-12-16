@@ -2,15 +2,24 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// Notifications, as System Settings lays it out: what banners show, and each
-// app that has sent one, the shell keeping the list. An app's row has its own
-// switch, as allowing it is all there is to say: the shell's banners have no
-// styles, badges or sounds to set. Left out: Notification Center and its
-// heading (we have only banners), When Unlocked and the sleeping, locked and
-// mirroring options (the lock screen shows none), Learn more… and the help
-// button.
+// Notifications, as macOS 26 System Settings lays it out: header card with bell
+// icon, Notification Center heading + description, Show previews (Always /
+// When Unlocked / Never), indented Show Notifications toggles (sleeping,
+// locked, mirroring/sharing), Summarize notifications row, and Application
+// Notifications list.
 Page {
     id: page
+
+    readonly property string previewMode: {
+        const mode = Preferences.all.notificationPreviewsMode;
+        if (mode === "always" || mode === "unlocked" || mode === "never")
+            return mode;
+        return (Preferences.all.notificationPreviews === false) ? "never" : "unlocked";
+    }
+    readonly property bool allowWhenSleeping: Preferences.all.notificationsWhenSleeping ?? false
+    readonly property bool allowWhenLocked: Preferences.all.notificationsWhenLocked ?? true
+    readonly property string mirroringMode: Preferences.all.notificationsWhenMirroring ?? "off"
+    readonly property bool summarizeOn: Preferences.all.notificationsSummarize ?? false
 
     readonly property var apps: (Preferences.all.notificationApps ?? []).map(each => {
         const parts = each.split("\t");
@@ -21,7 +30,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 65
+            height: 65.5
             PaneIcon {
                 x: 10
                 y: 10
@@ -38,26 +47,140 @@ Page {
             Label {
                 x: 48
                 y: 27.5
-                width: parent.width - x - 20
+                width: parent.width - x - 16
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
-                text: qsTr("Customize what notifications show, and which apps can send them.")
+                textFormat: Text.RichText
+                text: qsTr("Customize when and how notifications appear, if they play a sound, and which apps can send them.")
+                    + " <font color='" + Look.accentBlue + "'>" + qsTr("Learn more…") + "</font>"
             }
         }
     }
+
+    Item {
+        width: Look.boxWidth
+        height: 65.5
+        Label {
+            x: Look.boxPadding
+            y: 20
+            text: qsTr("Notification Center")
+            font.weight: 600
+        }
+        Label {
+            x: Look.boxPadding
+            y: 38
+            width: parent.width - 2 * Look.boxPadding
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            wrapMode: Text.WordWrap
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            text: qsTr("Notification Center shows your notifications in the top-right corner of your screen.\nYou can show and hide Notification Center by clicking the clock in the menu bar.")
+        }
+    }
+
     Box {
         FormRow {
             label: qsTr("Show previews")
             PopUpButton {
                 items: [
-                    { text: qsTr("Always"), value: true },
-                    { text: qsTr("Never"), value: false },
+                    { text: qsTr("Always"), value: "always" },
+                    { text: qsTr("When Unlocked"), value: "unlocked" },
+                    { text: qsTr("Never"), value: "never" },
                 ]
-                current: Preferences.all.notificationPreviews ?? true
-                onChosen: (value) => Preferences.set("notificationPreviews", value)
+                current: page.previewMode
+                onChosen: (value) => {
+                    Preferences.set("notificationPreviewsMode", value);
+                    Preferences.set("notificationPreviews", value !== "never");
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show Notifications:")
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: 42
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("when display is sleeping")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: page.allowWhenSleeping
+                onToggled: Preferences.set("notificationsWhenSleeping", !page.allowWhenSleeping)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: 42
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("when screen is locked")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: page.allowWhenLocked
+                onToggled: Preferences.set("notificationsWhenLocked", !page.allowWhenLocked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: 42
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("when mirroring or sharing the display")
+            }
+            PopUpButton {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                items: [
+                    { text: qsTr("Notifications Off"), value: "off" },
+                    { text: qsTr("Allow Notifications"), value: "allow" },
+                ]
+                current: page.mirroringMode
+                onChosen: (value) => Preferences.set("notificationsWhenMirroring", value)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Summarize notifications")
+            }
+            Label {
+                x: summarizeChevron.x - width - 6
+                anchors.verticalCenter: parent.verticalCenter
+                text: page.summarizeOn ? qsTr("On") : qsTr("Off")
+                color: Theme.color.label.secondary
+            }
+            Glyph {
+                id: summarizeChevron
+                x: parent.width - Look.chevronRight - width + 3
+                anchors.verticalCenter: parent.verticalCenter
+                name: "chevronRight"
+                size: 12
+                color: Theme.color.label.tertiary
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: Preferences.set("notificationsSummarize", !page.summarizeOn)
             }
         }
     }
