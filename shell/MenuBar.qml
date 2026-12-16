@@ -246,7 +246,7 @@ PanelWindow {
         if (words.length === 0) return Array.from(own ?? []).filter(item => item);
         const found = bar.findRows(words);
         if (found.length === 0) return [{ text: "No Results", enabled: false }];
-        return [{ text: "Menu Items", heading: true, enabled: false }].concat(found);
+        return found;
     }
     // Every row of every menu of the bar that does something, ours and the
     // app's, as { text, path, item }. An app's are read from what it has
