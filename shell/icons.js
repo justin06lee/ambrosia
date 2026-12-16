@@ -107,6 +107,10 @@ var glyphs = {
         stroke: circle(12, 12, 3) + circle(12, 12, 6.5) +
             "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
     },
+    // Compact desktop computer glyph for "About This Computer" (macOS 26 Apple menu).
+    computer: {
+        evenOddFill: rect(2, 8.2, 20, 7.6, 2.4) + rect(5.5, 11.3, 6.5, 1.4, 0.7) + circle(17.8, 12, 1.05),
+    },
     folder: { stroke: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },
     download: { stroke: circle(12, 12, 8.5) + "M12 7.5v8M8.5 12.5 12 16l3.5-3.5" },
     trash: { stroke: "M5 7h14M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6" },
