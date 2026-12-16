@@ -44,8 +44,17 @@ Rectangle {
         height: 22
         radius: 6
         color: Look.field
-        border.width: entry.activeFocus ? 2.5 : 0.5
-        border.color: entry.activeFocus ? Look.tint : Look.rule
+        border.width: 1
+        border.color: entry.activeFocus ? "transparent" : Look.fieldRim
+        Rectangle {
+            visible: entry.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: parent.radius + 2.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: Look.focusRing
+        }
         Accessible.role: Accessible.EditableText
         Accessible.name: hint
         Glyph {
@@ -108,7 +117,7 @@ Rectangle {
         signal tapped()
         width: 26
         height: 22
-        color: press.pressed ? (Look.dark ? "#2cffffff" : "#d8d8d8") : (Look.dark ? "#18ffffff" : "#e7e7e7")
+        color: press.pressed ? (Look.dark ? "#484746" : "#dcdcdc") : (Look.dark ? "#383736" : "#eaeaea")
         opacity: enabled ? 1 : 0.45
         Accessible.role: Accessible.Button
         Accessible.name: name

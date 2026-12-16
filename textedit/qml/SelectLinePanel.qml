@@ -19,7 +19,7 @@ Window {
     // The document's window.
     required property var doc
 
-    readonly property bool dark: Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+    readonly property bool dark: Theme.dark
 
     title: "Select Line"
     flags: Qt.Tool | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowCloseButtonHint
@@ -29,7 +29,7 @@ Window {
     maximumWidth: 253
     minimumHeight: 62
     maximumHeight: 62
-    color: dark ? "#242221" : "#ffffff"
+    color: dark ? "#21201f" : "#ffffff"
 
     function select() {
         if (panel.doc.selectLine(input.text))
@@ -52,21 +52,26 @@ Window {
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: panel.close() }
 
     Rectangle {
+        anchors.fill: parent
+        color: panel.dark ? "#21201f" : "#ffffff"
+    }
+
+    Rectangle {
         x: 20
         y: 20
         width: 140.5
         height: 24
         radius: 6
-        color: panel.dark ? "#181818" : "#ffffff"
+        color: panel.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: panel.dark ? "#343434" : "#cfcfcf"
+        border.color: input.activeFocus ? "transparent" : (panel.dark ? "#2b2a2a" : "#ebebeb")
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Qt.alpha(Theme.accent.bg, 0.55)
+            border.color: panel.dark ? "#2a5d89" : "#93b0f5"
             visible: input.activeFocus
         }
         TextInput {
@@ -89,7 +94,7 @@ Window {
     }
     PushButton {
         x: 170.5
-        y: 18
+        y: 20
         width: 62.5
         primary: true
         text: "Select"
