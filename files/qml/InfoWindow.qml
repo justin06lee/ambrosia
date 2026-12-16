@@ -98,12 +98,22 @@ Window {
 
     // A box a field is edited in.
     component Box: Rectangle {
+        property bool focused: false
         x: 12
         width: (parent ? parent.width : 0) - 24
         radius: 5
-        color: Finder.infoPage
+        color: Theme.dark ? "#191818" : "#ffffff"
         border.width: 1
-        border.color: Finder.infoRule
+        border.color: focused ? "transparent" : Finder.infoRule
+        Rectangle {
+            visible: parent.focused
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: parent.radius + 2.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: Theme.dark ? "#2f6490" : "#90aef5"
+        }
     }
 
     Rectangle {
@@ -111,8 +121,8 @@ Window {
         anchors.fill: parent
         radius: Finder.infoRadius
         color: Finder.infoPage
-        border.width: 0.5
-        border.color: Theme.dark ? "#38ffffff" : "#26000000"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
 
         // The title bar: elevated macOS 26 Dark bar (#2c2a28) / white Light bar,
         // traffic lights, item icon, and bold title.
@@ -257,6 +267,7 @@ Window {
                     width: parent.width
                     Box {
                         height: 22
+                        focused: nameInput.activeFocus
                         TextInput {
                             id: nameInput
                             anchors.fill: parent
@@ -288,6 +299,7 @@ Window {
                     width: parent.width
                     Box {
                         height: 52
+                        focused: comments.activeFocus
                         TextEdit {
                             id: comments
                             anchors.fill: parent
