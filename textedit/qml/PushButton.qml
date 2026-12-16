@@ -12,29 +12,18 @@ Rectangle {
     property bool primary: false
     property bool small: false
     // The face when not the default button.
-    property color face: Theme.dark ? "#383736" : "#eaeaea"
+    property color face: Theme.dark ? "#45413d" : "#efefef"
     signal clicked()
 
     implicitWidth: Math.max(primary && !small ? 64 : 0, label.implicitWidth + (small ? 20 : 26))
     implicitHeight: small ? 20 : 24
     radius: small ? 5 : 6
-    color: primary ? (tap.pressed ? Qt.darker(Theme.accent.bg, Theme.dark ? 0.8 : 1.08) : Theme.accent.bg)
+    color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
                    : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : face)
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text
 
-    Rectangle {
-        visible: button.primary
-        anchors.fill: parent
-        radius: button.radius
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#28ffffff" }
-            GradientStop { position: 0.22; color: "transparent" }
-            GradientStop { position: 0.80; color: "transparent" }
-            GradientStop { position: 1.0; color: "#14ffffff" }
-        }
-    }
     Label {
         id: label
         anchors.centerIn: parent

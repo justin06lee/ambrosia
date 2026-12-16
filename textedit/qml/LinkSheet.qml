@@ -44,9 +44,9 @@ Rectangle {
         width: 350
         height: 135
         radius: 16
-        color: Theme.dark ? "#2c2926" : "#ffffff"
-        border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#dcdcdc"
+        color: Theme.dark ? "#312d29" : "#ffffff"
+        border.width: Theme.dark ? 1 : 0
+        border.color: "#494643"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -69,9 +69,9 @@ Rectangle {
             width: 310
             height: 47
             radius: 6
-            color: Theme.dark ? "#191918" : "#ffffff"
+            color: Theme.dark ? "#1a1919" : "#ffffff"
             border.width: 1
-            border.color: field.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#e5e5e5")
+            border.color: field.activeFocus ? "transparent" : (Theme.dark ? "#44413e" : "#e8e8e8")
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent
@@ -80,7 +80,7 @@ Rectangle {
                 visible: field.activeFocus
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
             }
             MouseArea {
                 anchors.fill: parent
@@ -117,6 +117,7 @@ Rectangle {
             y: 99
             width: 86
             small: true
+            face: Theme.dark ? "#44403c" : "#efefef"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
@@ -125,6 +126,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
+            face: Theme.dark ? "#44403c" : "#efefef"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }

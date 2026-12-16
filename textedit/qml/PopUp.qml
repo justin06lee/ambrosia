@@ -15,11 +15,12 @@ Rectangle {
     property var current
     property real menuWidth: 0
     property real menuHeight: 420
+    property color face: Look.controlFill
     signal chosen(var value)
 
     height: Look.control
     radius: Look.controlRadius
-    color: area.pressed || menu.visible ? Look.controlPressed : Look.controlFill
+    color: area.pressed || menu.visible ? Look.controlPressed : face
 
     Glyph {
         visible: button.glyph !== ""

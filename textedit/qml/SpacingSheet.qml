@@ -68,6 +68,7 @@ Sheet {
         SheetStepper {
             x: 40.5
             enabled: row.on
+            downEnabled: number.value > number.from
             onStep: (by) => number.nudge(by * row.by)
         }
         Words {
@@ -87,7 +88,7 @@ Sheet {
         width: 22
         height: 20
         radius: 5.5
-        color: chosen ? Theme.accent.bg : "transparent"
+        color: chosen ? (Theme.dark ? "#127eff" : "#0078fa") : "transparent"
         Glyph {
             anchors.centerIn: parent
             name: sign.glyph
@@ -112,7 +113,7 @@ Sheet {
         width: 44
         height: 20
         radius: 5.5
-        color: Theme.dark ? "#3c3936" : "#ececec"
+        color: Theme.dark ? "#45413d" : "#efefef"
         Sign { glyph: "equal"; chosen: sheet.exact; onTapped: sheet.exact = true }
         Sign { x: 22; glyph: "atLeast"; chosen: !sheet.exact; onTapped: sheet.exact = false }
     }
@@ -125,7 +126,7 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? Theme.accent.bg : (Theme.dark ? "#3c3936" : "#ececec")
+        color: sheet.capped && !sheet.exact ? (Theme.dark ? "#127eff" : "#0078fa") : (Theme.dark ? "#45413d" : "#efefef")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"
@@ -171,7 +172,6 @@ Sheet {
         y: 231
         width: 58
         small: true
-        primary: true
         text: "OK"
         onClicked: sheet.answer(true)
     }
