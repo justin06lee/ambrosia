@@ -1013,7 +1013,8 @@ QSize Style::sizeFromContents(ContentsType type, const QStyleOption *option, con
     case CT_ProgressBar: {
         const auto *bar = qstyleoption_cast<const QStyleOptionProgressBar *>(option);
         if (bar && !bar->textVisible) {
-            return bar->state & State_Horizontal ? QSize(size.width(), T::sliderTrack) : QSize(T::sliderTrack, size.height());
+            constexpr int progressTrack = 8; // macOS 26 NSProgressIndicator: 8pt tall rounded capsule
+            return bar->state & State_Horizontal ? QSize(size.width(), progressTrack) : QSize(progressTrack, size.height());
         }
         return QProxyStyle::sizeFromContents(type, option, size, widget);
     }
@@ -1530,8 +1531,8 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         const QRectF r = option->rect;
         const bool flatwise = option->state & State_Horizontal;
         constexpr qreal progressTrack = 8.0; // macOS 26 NSProgressIndicator: 8pt tall rounded capsule
-        const QRectF track = flatwise ? QRectF(r.left(), r.center().y() - progressTrack / 2 + 0.5, r.width(), progressTrack)
-                                      : QRectF(r.center().x() - progressTrack / 2 + 0.5, r.top(), progressTrack, r.height());
+        const QRectF track = flatwise ? QRectF(r.left(), r.center().y() - progressTrack / 2.0, r.width(), progressTrack)
+                                      : QRectF(r.center().x() - progressTrack / 2.0, r.top(), progressTrack, r.height());
         fill(painter, track, progressTrack / 2, color(m.track));
         return;
     }
@@ -1560,8 +1561,8 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         if (lit <= 0) {
             return;
         }
-        const QRectF chunk = flatwise ? QRectF(r.left() + from, r.center().y() - progressTrack / 2 + 0.5, lit, progressTrack)
-                                      : QRectF(r.center().x() - progressTrack / 2 + 0.5, r.bottom() + 1 - from - lit, progressTrack, lit);
+        const QRectF chunk = flatwise ? QRectF(r.left() + from, r.center().y() - progressTrack / 2.0, lit, progressTrack)
+                                      : QRectF(r.center().x() - progressTrack / 2.0, r.bottom() + 1 - from - lit, progressTrack, lit);
         fill(painter, chunk, progressTrack / 2, accent(option));
         return;
     }
