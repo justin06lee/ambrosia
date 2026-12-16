@@ -34,7 +34,8 @@ QtObject {
         x: window.anchors.left ? window.margins.left
             : window.anchors.right ? (parent?.width ?? 0) - width - window.margins.right
             : ((parent?.width ?? 0) - width) / 2
-        y: window.anchors.top ? window.margins.top
+        y: window.anchors.top
+            ? window.margins.top + (window.exclusionMode === ExclusionMode.Normal && !window.anchors.bottom && window.exclusiveZone === 0 ? 30 : 0)
             : window.anchors.bottom ? (parent?.height ?? 0) - height - window.margins.bottom
             : ((parent?.height ?? 0) - height) / 2
         // Background 0, Bottom 1, Top 2, Overlay 3.
