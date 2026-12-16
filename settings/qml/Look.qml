@@ -74,13 +74,14 @@ QtObject {
     readonly property int navIconX: 12         // from the box's left (macOS 26: 12.5pt)
     readonly property int navLabelX: 44
     readonly property int chevronRight: 10     // from the box's right
-    // A parent pane's header: its icon, name and what it holds, centred (macOS 26: About card at y=238).
-    readonly property int headerHeight: 176
-    readonly property int headerIcon: 64
-    readonly property int headerIconY: 36
-    readonly property int headerTitleY: 106
-    readonly property int headerTextY: 132
-    readonly property int headerTextWidth: 397
+    // A parent pane's header: 164 tall starting 12 below the toolbar (y=64..228,
+    // About card at y=238), 49 pt icon at y=26, title at y=88, description at y=113.
+    readonly property int headerHeight: 164
+    readonly property int headerIcon: 49
+    readonly property int headerIconY: 26
+    readonly property int headerTitleY: 86
+    readonly property real headerTextY: 111.5
+    readonly property int headerTextWidth: 440
     readonly property int helpGap: 20
 
     // Controls (measured live at 2x Retina on macOS 27.2.1)
@@ -116,7 +117,7 @@ QtObject {
     readonly property int menuRow: 24
 
     // Colors, light and dark (true sRGB calibrated from macOS 26 System Settings).
-    readonly property color window: dark ? "#262423" : "#ffffff"
+    readonly property color window: dark ? "#272422" : "#ffffff"
     readonly property color sidebar: dark ? "#302b28" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
@@ -132,9 +133,9 @@ QtObject {
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
     readonly property color box: dark ? "#2e2d2c" : "#f8f8f8"
     readonly property color hairline: dark ? "#3a3938" : "#eeeeee"
-    readonly property color capsule: dark ? "#494845" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#686665" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#2affffff" : "#efefef"
+    readonly property color capsule: dark ? "#494745" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#6c6a69" : "#ffffff"
+    readonly property color capsuleDivider: dark ? "#7f7e7c" : "#cfcfcf"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
     readonly property color face: dark ? "#41403f" : "#e7e7e7"

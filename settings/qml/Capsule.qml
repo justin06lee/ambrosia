@@ -24,9 +24,9 @@ Item {
             return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
-    readonly property color wellFill: Theme.dark ? "#4a4747" : "#fbfbfb"
-    readonly property color rimTop: Theme.dark ? "#757373" : "#0e000000"
-    readonly property color rimBot: Theme.dark ? "#747271" : "#0e000000"
+    readonly property color wellFill: Theme.dark ? "#494745" : "#fcfcfc"
+    readonly property color rimTop: Theme.dark ? "#6c6a69" : "#0e000000"
+    readonly property color rimBot: Theme.dark ? "#6c6a69" : "#0e000000"
 
     Repeater {
         model: Theme.dark
