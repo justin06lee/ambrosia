@@ -33,10 +33,10 @@ Rectangle {
     readonly property color btnPress: Look.dark ? "#464544" : "#dcdcdc"
     readonly property color btnRule: Look.dark ? "#706f6f" : "#bdbdbd"
     readonly property color btnText: Look.dark ? "#dfdfdf" : "#242424"
-    readonly property color fieldFill: Look.dark ? "#181818" : "#ffffff"
+    readonly property color fieldFill: Look.dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: Look.dark ? "#313030" : "#eeeeee"
 
-    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484646" : "#e8e8e8" }
+    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484646" : "#e0e0e0" }
 
     component Field: Rectangle {
         id: field
@@ -71,6 +71,15 @@ Rectangle {
             size: 13
             color: Look.titleNote
         }
+        Glyph {
+            visible: field.glyph === "search"
+            x: 17.5
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
+            name: "chevronDown"
+            size: 6.5
+            color: Look.titleNote
+        }
         // A click anywhere in the field is a click in its text.
         MouseArea {
             anchors.fill: parent
@@ -82,7 +91,7 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph !== "" ? 24 : 8
+            x: field.glyph === "search" ? 25 : field.glyph !== "" ? 24 : 8
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
@@ -160,8 +169,8 @@ Rectangle {
     Field {
         id: search
         x: 7
-        y: 5
-        width: arrows.x - x - 6
+        y: 4.5
+        width: arrows.x - x - 7.5
         hint: "Find"
         glyph: "search"
         clearable: true
@@ -171,9 +180,9 @@ Rectangle {
     }
     Rectangle {
         id: arrows
-        x: doneButton.x - width - 8
-        y: 5
-        width: 33
+        x: doneButton.x - width - 8.5
+        y: 4.5
+        width: 32
         height: 22
         radius: 6
         color: bar.btnFill
@@ -224,8 +233,8 @@ Rectangle {
     Rectangle {
         id: doneButton
         x: replaceCheck.x - width - 8
-        y: 5
-        width: 48
+        y: 4.5
+        width: 47.5
         height: 22
         radius: 6
         color: doneArea.pressed ? bar.btnPress : bar.btnFill
@@ -244,8 +253,8 @@ Rectangle {
     // The Replace check box.
     Item {
         id: replaceCheck
-        x: bar.width - Math.max(68.5, width + 4)
-        y: 5
+        x: bar.width - 68
+        y: 4.5
         width: box.width + 5 + replaceLabel.implicitWidth
         height: 22
         Rectangle {
@@ -269,7 +278,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "Replace"
             font.pixelSize: 12
-            color: Look.dark ? "#dddddd" : "#272727"
+            color: Look.dark ? "#e1e1e1" : "#272727"
         }
         MouseArea {
             anchors.fill: parent
@@ -281,7 +290,7 @@ Rectangle {
         id: replace
         visible: bar.replacing
         x: 7
-        y: 31
+        y: 30.5
         width: search.width
         hint: "Replace"
         onAccepted: bar.replaceOne()
@@ -290,9 +299,9 @@ Rectangle {
     Rectangle {
         id: replaceGroup
         visible: bar.replacing
-        x: replace.x + replace.width + 6
-        y: 31
-        width: 97
+        x: arrows.x
+        y: 30.5
+        width: 95.5
         height: 22
         radius: 6
         color: bar.btnFill
