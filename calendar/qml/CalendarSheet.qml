@@ -50,10 +50,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 400
         height: 176
-        radius: 20
+        radius: 16
         color: Look.cardFill
-        border.width: 0.5
-        border.color: Look.rim
+        border.width: 1
+        border.color: Look.formRim
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -81,14 +81,24 @@ Rectangle {
             text: "Name:"
         }
         Rectangle {
+            id: nameBox
             x: 92
             y: 47
             width: parent.width - x - 22
             height: 24
             radius: 6
             color: Look.field
-            border.width: name.activeFocus ? 2 : 0.5
-            border.color: name.activeFocus ? Theme.accent.bg : Look.fieldRim
+            border.width: 1
+            border.color: name.activeFocus ? "transparent" : Look.fieldRim
+            Rectangle {
+                visible: name.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: nameBox.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Look.focusRing
+            }
             TextInput {
                 id: name
                 x: 7

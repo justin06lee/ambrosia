@@ -164,10 +164,12 @@ QtObject {
     readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
     readonly property color boxOff: dark ? "#414141" : "#c9c9c9"
 
-    readonly property color cardFill: dark ? "#2f2d2c" : "#f6f6f6"
-    readonly property color field: dark ? "#1e1d1c" : "#ffffff"
-    readonly property color fieldRim: dark ? "#29ffffff" : "#24000000"
-    readonly property color dim: dark ? "#66000000" : "#33000000"
+    readonly property color cardFill: dark ? "#2c2927" : "#ffffff"
+    readonly property color formRim: dark ? "#43403e" : "#14000000"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
+    readonly property color dim: "#33000000"
 
     // An event's colors, from its calendar's: a bar or a block is the
     // color thinned over what it lies on, its words the color made
