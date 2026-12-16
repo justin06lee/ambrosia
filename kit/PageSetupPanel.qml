@@ -28,18 +28,18 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Sampled directly from live macOS 26 NSPageLayout (Dark & Light).
-    readonly property color ground: dark ? "#262321" : "#ffffff"
-    readonly property color well: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color wellDivider: dark ? "#373534" : "#e5e5e5"
-    readonly property color box: dark ? "#2c2927" : "#f8f8f8"
-    readonly property color boxRim: dark ? "#383533" : "#eaeaea"
-    readonly property color rule: dark ? "#42403e" : "#dfdfdf"
-    readonly property color field: dark ? "#171717" : "#ffffff"
+    // True sRGB sampled directly from live macOS 26 NSPageLayout (Dark & Light).
+    readonly property color ground: dark ? "#2b2724" : "#ffffff"
+    readonly property color well: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellDivider: dark ? "#494644" : "#e8e8e8"
+    readonly property color box: dark ? "#322e2c" : "#f9f9f9"
+    readonly property color boxRim: dark ? "#393633" : "#f3f3f3"
+    readonly property color rule: dark ? "#4f4c4a" : "#e3e3e3"
+    readonly property color field: dark ? "#1a1a19" : "#fefefe"
     readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
-    readonly property color knob: dark ? "#3c3937" : "#e5e5e5"
-    readonly property color push: dark ? "#383533" : "#e5e5e5"
+    readonly property color focusRing: dark ? "#2c709e" : "#93b3f7"
+    readonly property color knob: dark ? "#45413e" : "#e8e8e8"
+    readonly property color push: dark ? "#3e3a38" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
 
@@ -221,7 +221,7 @@ Window {
         height: 24
         radius: 6
         readonly property bool lit: primary && panel.looksActive
-        color: lit ? Theme.accent.bg : panel.push
+        color: lit ? "#007aff" : panel.push
         border.width: 0
         border.color: panel.fieldRim
         activeFocusOnTab: true
@@ -276,8 +276,7 @@ Window {
         anchors.fill: parent
         radius: 16
         color: panel.ground
-        border.width: 0.5
-        border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14)
+        border.width: 0
 
         FocusScope {
             id: keys
@@ -383,7 +382,7 @@ Window {
                     current: "any"
                     items: [{ text: "Any Printer", value: "any" }, {}, { text: "Printers && Scanners Settings…", act: () => Cups.settings() }]
                 }
-                Rectangle { x: 13; y: 44; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
                 Words { x: 11; y: 67 - height / 2; text: "Paper Size" }
                 Chooser {
@@ -397,7 +396,7 @@ Window {
                            .concat(panel.named ? [] : [{}, { text: "Other  " + panel.sheetNote, value: "" }])
                     onChosen: (value) => panel.paper = value
                 }
-                Rectangle { x: 13; y: 87; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { x: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
 
                 Words { x: 11; y: 110 - height / 2; text: "Orientation" }
                 Row {
@@ -425,7 +424,7 @@ Window {
                         Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
                     }
                 }
-                Rectangle { x: 13; y: 130; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { x: 13; y: 130.5; width: parent.width - 26; height: 1; color: panel.rule }
 
                 Words { x: 11; y: 153 - height / 2; text: "Scaling" }
                 // The scale in percent, 60 by 24, its figures against the

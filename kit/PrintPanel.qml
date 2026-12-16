@@ -40,20 +40,20 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Sampled directly from live macOS 26 NSPrintPanel (Dark & Light).
-    readonly property color ground: dark ? "#262321" : "#ffffff"
-    readonly property color side: dark ? "#2a2725" : "#eeedec"
-    readonly property color sideDivider: dark ? "#373534" : "#e5e5e5"
-    readonly property color box: dark ? "#2c2927" : "#f8f8f8"
-    readonly property color boxRim: dark ? "#383533" : "#eaeaea"
-    readonly property color rule: dark ? "#42403e" : "#dfdfdf"
-    readonly property color field: dark ? "#171717" : "#ffffff"
+    // True sRGB sampled directly from live macOS 26 NSPrintPanel (Dark & Light).
+    readonly property color ground: dark ? "#2b2724" : "#ffffff"
+    readonly property color side: dark ? "#332b25" : "#f0efee"
+    readonly property color sideDivider: dark ? "#494644" : "#e8e8e8"
+    readonly property color box: dark ? "#322e2c" : "#f9f9f9"
+    readonly property color boxRim: dark ? "#393633" : "#f3f3f3"
+    readonly property color rule: dark ? "#4f4c4a" : "#e3e3e3"
+    readonly property color field: dark ? "#1a1a19" : "#fefefe"
     readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
-    readonly property color knob: dark ? "#34312f" : "#ededed"
-    readonly property color knobLow: dark ? "#2c2a28" : "#e0e0e0"
-    readonly property color push: dark ? "#363331" : "#ececec"
-    readonly property color pushOff: dark ? "#2e2b29" : "#f5f5f5"
+    readonly property color focusRing: dark ? "#2c709e" : "#93b3f7"
+    readonly property color knob: dark ? "#45413e" : "#e8e8e8"
+    readonly property color knobLow: dark ? "#363331" : "#e2e2e2"
+    readonly property color push: dark ? "#3e3a38" : "#efefef"
+    readonly property color pushOff: dark ? "#353230" : "#f6f6f6"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -460,7 +460,7 @@ Window {
         height: 24
         radius: 6
         readonly property bool lit: primary && enabled && panel.looksActive
-        color: lit ? Theme.accent.bg : enabled ? panel.push : panel.pushOff
+        color: lit ? "#007aff" : enabled ? panel.push : panel.pushOff
         border.width: 0
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
@@ -515,8 +515,7 @@ Window {
         anchors.fill: parent
         radius: 20
         color: panel.ground
-        border.width: 0.5
-        border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.14)
+        border.width: 0
 
         FocusScope {
             id: keys
