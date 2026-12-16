@@ -612,13 +612,10 @@ PanelWindow {
                     : modelData === "sound" ? (Pipewire.defaultAudioSink?.audio?.muted ? "speakerOff" : "speaker")
                     : modelData === "focus" ? "moon"
                     : "search"
+                readonly property bool popoverItem: modelData === "wifi" || modelData === "bluetooth"
+                    || modelData === "sound" || modelData === "battery" || modelData === "focus"
                 menu: modelData === "input" ? bar.inputMenu
-                    : modelData === "battery" ? bar.batteryMenu
-                    : modelData === "wifi" ? bar.wifiMenu
-                    : modelData === "bluetooth" ? bar.bluetoothMenu
                     : modelData === "nowplaying" ? bar.nowPlayingMenu
-                    : modelData === "sound" ? bar.soundMenu
-                    : modelData === "focus" ? bar.focusMenu
                     : null
                 visible: {
                     if (!bar.shows(modelData)) return false;
@@ -634,8 +631,11 @@ PanelWindow {
                 iconOpacity: modelData === "wifi" ? (Networking.wifiEnabled && bar.wifiDevice?.connected ? 1 : 0.4)
                     : modelData === "bluetooth" ? (Bluetooth.defaultAdapter?.enabled ? 1 : 0.4) : 1
                 active: modelData === "search" ? Popups.searchOpen
-                    : (Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
-                onPressed: if (modelData === "search") Popups.toggleSearch(bar.screen)
+                    : ((Popups.menuOpen || Popups.kind === "statusPopover") && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
+                onPressed: {
+                    if (modelData === "search") Popups.toggleSearch(bar.screen);
+                    else if (popoverItem) Popups.toggleStatusPopover(bar.screen, modelData, mapToItem(null, width / 2, 0).x);
+                }
                 onReordered: delta => bar.moveStatusItem(modelData, delta)
                 onDraggedOff: bar.hideStatusItem(modelData)
             }

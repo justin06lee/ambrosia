@@ -36,6 +36,8 @@ Singleton {
     property var stack: null
     // The green-light tiling popover, while kind is "tile".
     property var tile: null
+    // The Menu Bar / Control Center status popover ("sound"|"wifi"|"bluetooth"|"battery"|"focus").
+    property var statusPopover: null
 
     property bool searchOpen: false
     // A new account's welcome (Welcome.qml), which covers the first screen.
@@ -72,6 +74,21 @@ Singleton {
         levels = [];
         popups.tile = { window: window, x: x, y: y };
         kind = "tile";
+    }
+
+    function toggleStatusPopover(screen, statusKind, x) {
+        if (kind === "statusPopover" && owner === statusKind && popups.screen === screen) {
+            close();
+            return;
+        }
+        searchOpen = false;
+        query = "";
+        helpPreview = null;
+        popups.screen = screen;
+        popups.owner = statusKind;
+        levels = [];
+        popups.statusPopover = { kind: statusKind, x: x };
+        kind = "statusPopover";
     }
 
     function openMenu(screen, owner, source, x, y) {
@@ -222,5 +239,6 @@ Singleton {
         confirmation = null;
         stack = null;
         tile = null;
+        statusPopover = null;
     }
 }

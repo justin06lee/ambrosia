@@ -1,0 +1,444 @@
+import Quickshell
+import Quickshell.Bluetooth
+import Quickshell.Networking
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+import QtQuick
+import Ambrosia
+
+// macOS 26 floating Liquid Glass Menu Bar & Control Center status popover:
+// 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
+// meniscus, header title + toggle switch (or live Sound slider), 26x26 circular
+// white/blue active device badges, and a Settings footer row.
+// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus".
+Item {
+    id: pop
+
+    property string kind: "sound"
+    property var demoItems: null // optional static list for offline sheet/harness verification
+
+    readonly property Region blurArea: Region { item: pop; radius: 20 }
+    readonly property color ink: Theme.dark ? "#ffffff" : "#1c1c1e"
+    readonly property color subInk: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
+    readonly property color ruleColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color hoverFill: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
+    readonly property color offDisc: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.11)
+
+    // Live system bindings
+    readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property var btAdapter: Bluetooth.defaultAdapter
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+    readonly property var battery: UPower.displayDevice
+    PwObjectTracker { objects: pop.sink ? [pop.sink] : [] }
+    Binding {
+        target: pop.wifiDevice
+        property: "scannerEnabled"
+        value: pop.visible && pop.kind === "wifi"
+    }
+
+    readonly property string heading:
+        kind === "wifi" ? "Wi-Fi"
+        : kind === "bluetooth" ? "Bluetooth"
+        : kind === "battery" ? "Battery"
+        : kind === "focus" ? "Focus"
+        : "Sound"
+
+    readonly property string sectionHeading:
+        kind === "wifi" ? "Known Networks"
+        : kind === "bluetooth" ? "Devices"
+        : kind === "focus" ? ""
+        : kind === "battery" ? ""
+        : "Output"
+
+    readonly property string settingsText:
+        kind === "wifi" ? "Wi-Fi Settings…"
+        : kind === "bluetooth" ? "Bluetooth Settings…"
+        : kind === "battery" ? "Battery Settings…"
+        : kind === "focus" ? "Focus Settings…"
+        : "Sound Settings…"
+
+    readonly property string settingsPage:
+        kind === "wifi" ? "wifi"
+        : kind === "bluetooth" ? "bluetooth"
+        : kind === "battery" ? "battery"
+        : kind === "focus" ? "focus"
+        : "sound"
+
+    readonly property var rows: {
+        if (demoItems !== null) return demoItems;
+        if (kind === "sound") {
+            return sinks.map(node => ({
+                label: node.description || node.nickname || node.name,
+                icon: /head|ear|airpod|bud/i.test(node.description || node.name) ? "headphones"
+                    : /hdmi|display|monitor|lg|dell/i.test(node.description || node.name) ? "display"
+                    : "speakerHigh",
+                active: node === pop.sink,
+                detail: "",
+                action: () => { Pipewire.preferredDefaultAudioSink = node; }
+            }));
+        }
+        if (kind === "wifi") {
+            if (!Networking.wifiEnabled || !wifiDevice) return [];
+            const seen = {};
+            const nets = wifiDevice.networks.values
+                .filter(n => n.name && !seen[n.name] && (seen[n.name] = true))
+                .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
+                .slice(0, 7);
+            const openSec = typeof WifiSecurityType !== "undefined" ? WifiSecurityType.Open : 0;
+            return nets.map(n => ({
+                label: n.name,
+                icon: "wifi",
+                active: n.connected === true,
+                detail: n.security !== openSec ? "lock" : "",
+                action: () => {
+                    if (n.connected) return;
+                    if (n.known || n.security === openSec) n.connect();
+                    else Popups.confirm(QsWindow.window?.screen ?? null, {
+                        title: `The Wi-Fi network “${n.name}” requires a password.`,
+                        text: "",
+                        accept: "Join",
+                        password: true,
+                        action: pw => n.connectWithPsk(pw),
+                    });
+                }
+            }));
+        }
+        if (kind === "bluetooth") {
+            if (!btAdapter || !btAdapter.enabled) return [];
+            const devs = btAdapter.devices.values
+                .filter(d => d.paired || d.connected)
+                .sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
+                .slice(0, 7);
+            return devs.map(d => ({
+                label: d.name || d.address,
+                icon: /airpod|head|ear|bud|beat|bose|sony/i.test(d.name || "") ? "headphones" : "bluetooth",
+                active: d.connected === true,
+                detail: "",
+                action: () => { d.connected = !d.connected; }
+            }));
+        }
+        if (kind === "focus") {
+            return [{
+                label: "Do Not Disturb",
+                icon: "moonSolid",
+                active: Settings.doNotDisturb,
+                detail: "",
+                action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; }
+            }];
+        }
+        return [];
+    }
+
+    // Exact measured macOS 26 geometry: 308 pt wide, 290 pt tall for 5 outputs.
+    width: 308
+    height: content.implicitHeight + 18
+
+    Glass {
+        anchors.fill: parent
+        material: "clear"
+        radius: 20
+        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(1, 1, 1, 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+        shadow: Theme.color.shadow.popover
+        ring: true
+    }
+
+    MouseArea { anchors.fill: parent }
+
+    // Inline macOS 26 pill toggle switch (40×22, #246EF7 on / translucent off)
+    component PillSwitch: Item {
+        id: sw
+        property bool checked: false
+        signal toggled()
+        width: 40
+        height: 22
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 11
+            color: sw.checked ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.16))
+            Behavior on color { ColorAnimation { duration: 130 } }
+        }
+        Rectangle {
+            width: 18
+            height: 18
+            radius: 9
+            y: 2
+            x: sw.checked ? parent.width - width - 2 : 2
+            color: "#ffffff"
+            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: sw.toggled()
+        }
+    }
+
+    Column {
+        id: content
+        x: 0
+        y: 10
+        width: parent.width
+        spacing: 0
+
+        // Header row: Bold title + Switch (Wi-Fi/BT) or Battery %
+        Item {
+            width: parent.width
+            height: 22
+
+            Label {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: pop.heading
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                color: pop.ink
+            }
+            PillSwitch {
+                visible: pop.kind === "wifi" || pop.kind === "bluetooth"
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                checked: pop.kind === "wifi" ? Networking.wifiEnabled : (pop.btAdapter?.enabled ?? false)
+                onToggled: {
+                    if (pop.kind === "wifi") Networking.wifiEnabled = !Networking.wifiEnabled;
+                    else if (pop.btAdapter) pop.btAdapter.enabled = !pop.btAdapter.enabled;
+                }
+            }
+            Label {
+                visible: pop.kind === "battery"
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                text: `${Math.round((pop.battery?.percentage ?? 1) * 100)}%`
+                font.pixelSize: 13
+                color: pop.subInk
+            }
+        }
+
+        // Battery power source subtitle
+        Item {
+            visible: pop.kind === "battery"
+            width: parent.width
+            height: visible ? 22 : 0
+            Label {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: (typeof UPowerDeviceState !== "undefined" && pop.battery?.state === UPowerDeviceState.Discharging)
+                    ? "Power Source: Battery"
+                    : "Power Source: Power Adapter"
+                font.pixelSize: 12
+                color: pop.subInk
+            }
+        }
+
+        // Live Sound volume slider row (exact macOS 26: speakerLow, 5pt track, white fill, 26×16 white capsule thumb, speakerHigh)
+        Item {
+            id: sliderWrap
+            visible: pop.kind === "sound"
+            width: parent.width
+            height: visible ? 28 : 0
+
+            property real value: pop.sink?.audio ? (pop.sink.audio.muted ? 0 : Math.min(1, pop.sink.audio.volume)) : 0.48
+            function setVol(v) {
+                value = Math.max(0, Math.min(1, v));
+                if (pop.sink?.audio) {
+                    pop.sink.audio.muted = value <= 0.001;
+                    pop.sink.audio.volume = value;
+                }
+            }
+
+            Icon {
+                x: 13
+                anchors.verticalCenter: parent.verticalCenter
+                name: "speakerLow"
+                size: 19
+                color: pop.ink
+            }
+            Item {
+                id: trackBox
+                x: 38
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 78
+                height: 24
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    height: 5
+                    radius: 2.5
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(13, sliderWrap.value * parent.width)
+                    height: 5
+                    radius: 2.5
+                    color: "#ffffff"
+                }
+                // macOS 26 26×16 white capsule slider thumb
+                Rectangle {
+                    x: Math.max(0, Math.min(parent.width - width, sliderWrap.value * parent.width - width / 2))
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 16
+                    radius: 8
+                    color: "#ffffff"
+                    border.width: 0.5
+                    border.color: Qt.rgba(0, 0, 0, 0.14)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onPressed: mouse => sliderWrap.setVol(mouse.x / width)
+                    onPositionChanged: mouse => { if (pressed) sliderWrap.setVol(mouse.x / width); }
+                }
+            }
+            Icon {
+                anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter }
+                name: "speakerHigh"
+                size: 19
+                color: pop.ink
+            }
+        }
+
+        // Top hairline divider
+        Item {
+            visible: pop.rows.length > 0 || pop.sectionHeading !== ""
+            width: parent.width
+            height: visible ? 9 : 0
+            Rectangle {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 28
+                height: 0.5
+                color: pop.ruleColor
+            }
+        }
+
+        // Section heading ("Output", "Known Networks", "Devices")
+        Item {
+            visible: pop.sectionHeading !== "" && pop.rows.length > 0
+            width: parent.width
+            height: visible ? 20 : 0
+            Label {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: pop.sectionHeading
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                color: pop.subInk
+            }
+        }
+
+        // Device / Network / Focus rows (31 pt pitch, 26×26 white/blue active disc)
+        Repeater {
+            model: pop.rows
+
+            Item {
+                id: rowItem
+                required property var modelData
+                width: content.width
+                height: 31
+
+                Rectangle {
+                    x: 6
+                    y: 1
+                    width: parent.width - 12
+                    height: parent.height - 2
+                    radius: 10
+                    color: rowMouse.containsMouse ? pop.hoverFill : "transparent"
+                }
+
+                // 26×26 circular badge: pure white disc + #246EF7 blue glyph when active
+                Rectangle {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: rowItem.modelData.active ? "#ffffff" : pop.offDisc
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: rowItem.modelData.icon || "speakerHigh"
+                        size: 15
+                        color: rowItem.modelData.active ? Theme.accent.bg : pop.ink
+                    }
+                }
+
+                Label {
+                    anchors {
+                        left: parent.left; leftMargin: 50
+                        right: parent.right; rightMargin: rowItem.modelData.detail !== "" ? 32 : 14
+                        verticalCenter: parent.verticalCenter
+                    }
+                    text: rowItem.modelData.label
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    color: pop.ink
+                }
+
+                Icon {
+                    visible: rowItem.modelData.detail === "lock"
+                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                    name: "lock"
+                    size: 13
+                    color: pop.subInk
+                }
+
+                MouseArea {
+                    id: rowMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        if (rowItem.modelData.action) rowItem.modelData.action();
+                    }
+                }
+            }
+        }
+
+        // Bottom hairline divider before Settings row
+        Item {
+            width: parent.width
+            height: 9
+            Rectangle {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 28
+                height: 0.5
+                color: pop.ruleColor
+            }
+        }
+
+        // Settings footer row ("Sound Settings…", "Wi-Fi Settings…", etc.)
+        Item {
+            width: parent.width
+            height: 24
+
+            Rectangle {
+                x: 6
+                y: 0
+                width: parent.width - 12
+                height: parent.height
+                radius: 8
+                color: setMouse.containsMouse ? pop.hoverFill : "transparent"
+            }
+            Label {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: pop.settingsText
+                font.pixelSize: 13
+                font.weight: Font.Medium
+                color: pop.ink
+            }
+            MouseArea {
+                id: setMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    Popups.close();
+                    Session.settings(pop.settingsPage);
+                }
+            }
+        }
+    }
+}

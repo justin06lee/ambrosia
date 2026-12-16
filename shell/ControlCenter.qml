@@ -99,10 +99,7 @@ Item {
             readonly property var network: device?.networks.values.find(n => n.connected) ?? null
             detail: !Networking.wifiEnabled ? "Off" : network ? network.name : "Not Connected"
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
-            onOpened: {
-                Popups.close();
-                Session.settings("wifi");
-            }
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", (QsWindow.window?.width ?? 1440) - 160)
         }
 
         // Bluetooth
@@ -117,10 +114,7 @@ Item {
             enabled: adapter !== null
             detail: !adapter ? "Unavailable" : !adapter.enabled ? "Off" : device ? device.name : "On"
             onToggled: adapter.enabled = !adapter.enabled
-            onOpened: {
-                Popups.close();
-                Session.settings("bluetooth");
-            }
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", (QsWindow.window?.width ?? 1440) - 160)
         }
 
         // Now Playing
@@ -296,10 +290,7 @@ Item {
                 sink.audio.volume = value;
             }
             onLowIconClicked: sink.audio.muted = !sink.audio.muted
-            onEndClicked: {
-                Popups.close();
-                Session.settings("sound");
-            }
+            onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
 
             PwObjectTracker { objects: [sound.sink] }
         }
