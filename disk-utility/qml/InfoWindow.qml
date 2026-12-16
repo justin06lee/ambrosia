@@ -70,9 +70,9 @@ Window {
 
         Flickable {
             id: list
-            y: Look.titleBar
+            y: Look.titleBar + 0.5
             width: parent.width
-            height: parent.height - y - 6
+            height: parent.height - y
             contentHeight: column.height
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -81,7 +81,7 @@ Window {
             Column {
                 id: column
                 width: list.width
-                topPadding: 5
+                topPadding: 4.5
                 Repeater {
                     model: win.rows
                     Rectangle {
@@ -91,20 +91,20 @@ Window {
                         height: Look.infoRow
                         color: index % 2 === 1 ? Look.infoBand : "transparent"
                         Label {
-                            x: 18
+                            x: 18.5
                             width: 232
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             text: modelData[0]
-                            color: Look.text
+                            color: Look.infoText
                         }
                         Label {
-                            x: 258
+                            x: 259
                             width: Math.max(0, parent.width - x - 14)
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideMiddle
                             text: modelData[1]
-                            color: Look.text
+                            color: Look.infoText
                         }
                     }
                 }
@@ -153,19 +153,11 @@ Window {
                 }
             }
             Rectangle {
-                y: parent.height - 0.5
+                y: parent.height
                 width: parent.width
                 height: 0.5
                 color: Look.infoHairline
             }
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            radius: frame.radius
-            color: "transparent"
-            border.width: 1
-            border.color: Look.dark ? "#43403e" : "#14000000"
         }
 
         // Resizing by the edges and corners.

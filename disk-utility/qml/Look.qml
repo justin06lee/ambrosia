@@ -176,9 +176,10 @@ QtObject {
     readonly property color focusRing: dark ? "#2f6490" : "#90aef5"
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
-    readonly property color infoBar: dark ? "#2b2a29" : "#ffffff"
-    readonly property color infoGround: dark ? "#242322" : "#ffffff"
-    readonly property color infoBand: dark ? "#2e2d2c" : "#f2f3f3"
-    readonly property color infoHairline: dark ? "#333231" : "#e5e5e5"
-    readonly property color infoTitle: dark ? "#9c9b9a" : "#4c4c4c"
+    readonly property color infoBar: dark ? "#31302e" : "#ffffff"
+    readonly property color infoGround: dark ? "#282726" : "#ffffff"
+    readonly property color infoBand: dark ? "#343332" : "#f4f5f5"
+    readonly property color infoHairline: dark ? "#3a3938" : "#e8e8e8"
+    readonly property color infoTitle: dark ? "#a6a5a4" : "#565656"
+    readonly property color infoText: dark ? "#e2e1e1" : "#2c2c2c"
 }
