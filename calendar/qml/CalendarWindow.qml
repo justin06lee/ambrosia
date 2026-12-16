@@ -862,7 +862,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.heading.light
                     font.pixelSize: Look.titleSize
-                    font.weight: 300
+                    font.weight: win.heading.bold === "" ? 400 : 300
                     color: Look.title
                 }
             }

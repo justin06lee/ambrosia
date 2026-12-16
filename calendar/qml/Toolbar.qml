@@ -46,40 +46,92 @@ Item {
         window: toolbar.window
     }
 
-    // The calendar list's button: lit while the list is out.
+    // Joined [Calendar List | Inbox] Liquid Glass capsule (macOS 26 Calendar):
+    // slides to the sidebar's right edge while open; Inbox opens the invitations popover.
+    property bool inboxOpen: false
+
     Capsule {
         id: listButton
-        x: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.circle - Look.listButtonX) * toolbar.out
+        readonly property real halfWidth: width / 2
+        x: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.listCapsule - Look.listButtonX) * toolbar.out
         y: Look.circleY
-        width: Look.circle
+        width: Look.listCapsule
         height: Look.circle
-        Accessible.role: Accessible.Button
-        Accessible.name: toolbar.window.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
         Item {
-            width: Look.circle
-            height: Look.circle
+            width: listButton.width
+            height: listButton.height
+            // Lit pill behind Calendar List when sidebar is open.
             Rectangle {
                 x: 2
                 y: 2
-                width: Look.circle - 4
-                height: Look.circle - 4
+                width: listButton.halfWidth - 3
+                height: listButton.height - 4
                 radius: height / 2
                 color: Look.pill
                 opacity: toolbar.out
+            }
+            // Subtle vertical divider between Calendar List and Inbox.
+            Rectangle {
+                x: Math.round(listButton.halfWidth)
+                y: (listButton.height - 14) / 2
+                width: 0.5
+                height: 14
+                color: Look.divider
+                opacity: 1 - Math.max(toolbar.out, toolbar.inboxOpen ? 1 : 0) * 0.5
+            }
+            // Lit pill behind Inbox when invitations popover is open.
+            Rectangle {
+                x: listButton.halfWidth + 1
+                y: 2
+                width: listButton.halfWidth - 3
+                height: listButton.height - 4
+                radius: height / 2
+                color: Look.pill
+                opacity: toolbar.inboxOpen ? 1 : 0
             }
             ToolButton {
                 x: 1
                 y: 1
                 window: toolbar.window
                 glyph: "calendars"
-                glyphSize: 20
+                glyphSize: 19
+                Accessible.role: Accessible.Button
+                Accessible.name: toolbar.window.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
                 onClicked: toolbar.window.toggleSidebar()
             }
+            ToolButton {
+                x: listButton.halfWidth + 1
+                y: 1
+                window: toolbar.window
+                glyph: "inbox"
+                glyphSize: 19
+                Accessible.role: Accessible.Button
+                Accessible.name: "Invitations"
+                onClicked: toolbar.inboxOpen = !toolbar.inboxOpen
+            }
+        }
+    }
+    Rectangle {
+        visible: toolbar.inboxOpen
+        z: 30
+        x: Math.max(12, listButton.x + listButton.width / 2 - width / 2)
+        y: Look.toolbar + 4
+        width: 240
+        height: 88
+        radius: 14
+        color: Look.dark ? "#2c2b2a" : "#ffffff"
+        border.width: 0.5
+        border.color: Look.dark ? "#545352" : "#d4d4d4"
+        Label {
+            anchors.centerIn: parent
+            text: "No Invitations"
+            font.pixelSize: 13
+            color: Look.second
         }
     }
     Capsule {
         id: add
-        x: listButton.x + Look.circle + 8.5 + (Look.listButtonEnd + Look.addGap - 8.5) * toolbar.out
+        x: listButton.x + Look.listCapsule + 8.5 + (Look.listButtonEnd + Look.addGap - 8.5) * toolbar.out
         y: Look.controlY
         width: Look.control
         Accessible.role: Accessible.Button

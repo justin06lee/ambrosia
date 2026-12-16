@@ -25,6 +25,11 @@ var glyphs = {
         stroke: leaf + "M3.4 9.4h17.2",
         fill: circle(8, 13, 1) + circle(12, 13, 1) + circle(16, 13, 1) + circle(8, 16.7, 1) + circle(12, 16.7, 1) + circle(16, 16.7, 1),
     },
+    // An inbox tray with a recessed front dip: invitations.
+    inbox: {
+        stroke: "M5.4 5.5h13.2a2.2 2.2 0 0 1 2.1 1.6l1.3 5.4v4.4a2.4 2.4 0 0 1-2.4 2.4H4.4A2.4 2.4 0 0 1 2 16.9v-4.4l1.3-5.4a2.2 2.2 0 0 1 2.1-1.6zM2.3 12.6h5.5a1.2 1.2 0 0 1 1.1.7 3.2 3.2 0 0 0 6.2 0 1.2 1.2 0 0 1 1.1-.7h5.5",
+        width: 1.6,
+    },
     // Two arrows round: an event that comes again.
     repeat: { stroke: "M5 11V9.6A3.6 3.6 0 0 1 8.6 6H18M15.4 3.2L18.2 6l-2.8 2.8M19 13v1.4a3.6 3.6 0 0 1-3.6 3.6H6M8.6 20.8L5.8 18l2.8-2.8", width: 1.7 },
 };
