@@ -16,9 +16,9 @@ QtObject {
     readonly property int minWidth: 520
     readonly property int minHeight: 300
 
-    // The sidebar: flush 176 pt (sidebarInset + sidebarWidth) matching macOS 27.2.1 Finder.
+    // The sidebar: flush 180 pt (sidebarInset 8 + sidebarWidth 172) matching macOS 26 Finder.
     readonly property int sidebarInset: 8
-    readonly property int sidebarWidth: 168
+    readonly property int sidebarWidth: 172
     readonly property int sidebarRadius: windowRadius - sidebarInset
     readonly property int sidebarFirstRow: 44   // top of the first row, from the sidebar's top
     readonly property int sidebarRow: 32
@@ -209,23 +209,22 @@ QtObject {
         return !tagRim[name] ? Theme.color.label.primary : dark ? "#ffffff" : "#1c1c1c";
     }
 
-    // Window colors, light and dark (neutral dark measured live at 2x Retina on
-    // macOS 27.2.1 Finder: content rgb(33,32,32), sidebar rgb(41,37,36),
-    // divider rgb(67,63,62), capsule rgb(60,59,59), selected segment rgb(76,75,75)).
-    readonly property color content: dark ? "#222120" : "#ffffff"
-    readonly property color sidebar: dark ? "#292524" : "#ececed"
+    // Window colors, light and dark (true sRGB measured live at 2x Retina on
+    // macOS 26 Finder).
+    readonly property color content: dark ? "#262423" : "#ffffff"
+    readonly property color sidebar: dark ? "#302b28" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
-    readonly property color sidebarRim: dark ? "#1affffff" : "#ffffff"
+    readonly property color sidebarRim: dark ? "#4e4a48" : "#dbdad9"
     readonly property color stripe: dark ? "#2b2a2a" : "#f2f3f3"
     readonly property color separator: dark ? "#434243" : "#d3d5d5"
-    readonly property color capsule: dark ? "#4a4747" : "#fbfbfb"
+    readonly property color capsule: dark ? "#494745" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#757373" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#636060" : "#e6e6e6"
+    readonly property color segmentSelected: dark ? "#5e5c5b" : "#e9e9e9"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
-    readonly property color selectionInactive: dark ? "#3d3d3d" : "#d7d7d7"
-    readonly property color iconSelected: dark ? "#383736" : "#e6e6e6"
+    readonly property color selectionInactive: dark ? "#505050" : "#dcdcdc"
+    readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
     readonly property color gallerySelected: dark ? "#595857" : "#bdbdbd"
     readonly property color previewPaneFill: dark ? "#2a2624" : "#eeedec"
     readonly property color previewPaneFootFill: dark ? "#282726" : "#f9f9f9"
@@ -257,11 +256,11 @@ QtObject {
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // Tab bar, column gutter/grip, and status bar rule: measured live at 2x
     // Retina on macOS 26 Finder (Dark + Light, Round 113).
-    readonly property color columnGutter: dark ? "#2d2b2a" : "#f3f3f3"
+    readonly property color columnGutter: dark ? "#33312f" : "#f5f5f5"
     readonly property color columnGrip: dark ? "#61605f" : "#b6b6b6"
     readonly property color statusBarRule: dark ? "#0f0e0e" : "#d4d4d4"
-    readonly property color tabTrough: dark ? "#3c3a38" : "#e8e8e8"
-    readonly property color tabFront: dark ? "#413e3e" : "#fdfdfd"
+    readonly property color tabTrough: dark ? "#454140" : "#ebebeb"
+    readonly property color tabFront: dark ? "#4d4d4c" : "#fcfcfc"
     readonly property color tabFrontRim: dark ? "#72706e" : "#ffffff"
     readonly property color tabRim: dark ? "#4c4a48" : "#dcdcdc"
     readonly property color tabRule: dark ? "#5d5c58" : "#d5d5d5"
