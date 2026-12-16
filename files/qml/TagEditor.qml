@@ -13,6 +13,15 @@ Controls.Popup {
 
     property var urls: []
     property var common: []
+    readonly property string heading: {
+        if (urls.length === 1) {
+            const p = String(urls[0]).replace(/\/+$/, "");
+            const slash = p.lastIndexOf("/");
+            const name = decodeURIComponent(slash >= 0 ? p.slice(slash + 1) : p);
+            return name !== "" ? "Assign tags to “" + name + "”" : "Assign tags";
+        }
+        return urls.length > 1 ? "Assign tags to " + urls.length + " items" : "Assign tags";
+    }
     function refresh() { common = urls.length > 0 ? Tags.common(urls) : []; }
     function openAt(x, y) {
         refresh();
@@ -36,16 +45,16 @@ Controls.Popup {
     }
 
     parent: Controls.Overlay.overlay
-    width: 260
-    padding: 10
+    width: 226
+    padding: 0
     focus: true
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
 
     background: Rectangle {
-        radius: 14
-        color: Finder.menu
-        border.width: 1
-        border.color: Theme.dark ? "#4a4744" : "#14000000"
+        radius: 22
+        color: Theme.dark ? "#3e3e3d" : "#fbfbfb"
+        border.width: 0.5
+        border.color: Theme.dark ? "#787775" : "#e0e1e2"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -58,30 +67,38 @@ Controls.Popup {
     }
 
     contentItem: Column {
-        spacing: 8
+        topPadding: 4
+        bottomPadding: 14
+        spacing: 0
+
+        Label {
+            x: 10
+            width: editor.width - 20
+            height: 18
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideMiddle
+            text: editor.heading
+            font.pixelSize: 12
+            font.weight: 500
+            color: Theme.dark ? "#e8e8e8" : "#3a3a3a"
+        }
+        Item { width: 1; height: 3 }
         Rectangle {
             id: tagField
-            width: editor.availableWidth
-            height: Math.max(26, tokens.implicitHeight + 8)
+            x: 4
+            width: editor.width - 8
+            height: Math.max(25, tokens.implicitHeight + 7)
             radius: 6
-            color: Finder.searchFill
+            color: Theme.dark ? "#1d1d1d" : "#ffffff"
             border.width: 1
-            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
-            Rectangle {
-                visible: input.activeFocus
-                anchors.fill: parent
-                anchors.margins: -2.5
-                radius: tagField.radius + 2.5
-                color: "transparent"
-                border.width: 2.5
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
-            }
+            border.color: Theme.dark ? "#525151" : "#dcdcdc"
             TapHandler { onTapped: input.forceActiveFocus() }
             Flow {
                 id: tokens
-                x: 5
-                y: 4
-                width: parent.width - 10
+                x: 6
+                y: 3.5
+                width: parent.width - 12
                 spacing: 3
                 Repeater {
                     model: editor.common
@@ -124,7 +141,7 @@ Controls.Popup {
                         }
                     }
                     Label {
-                        visible: editor.common.length === 0 && input.text === ""
+                        visible: false
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Add Tags…"
                         color: Theme.color.label.tertiary
@@ -132,9 +149,10 @@ Controls.Popup {
                 }
             }
         }
+        Item { width: 1; height: 17 }
         // The tags not on every item yet, those matching what's typed.
         Column {
-            width: editor.availableWidth
+            width: editor.width
             Repeater {
                 model: Tags.all.filter(tag => editor.common.indexOf(tag.name) < 0
                     && tag.name.toLowerCase().indexOf(input.text.trim().toLowerCase()) >= 0)
@@ -142,25 +160,27 @@ Controls.Popup {
                     id: choice
                     required property var modelData
                     width: parent.width
-                    height: Finder.menuRow
+                    height: 19
                     Rectangle {
-                        anchors.fill: parent
+                        x: 8
+                        width: parent.width - 16
+                        height: parent.height
                         radius: 5
                         visible: pick.hovered
                         color: Theme.accent.bg
                     }
                     Rectangle {
-                        x: 8
+                        x: 19
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 12
-                        height: 12
-                        radius: 6
+                        width: 10
+                        height: 10
+                        radius: 5
                         color: choice.modelData.color !== "" ? Finder.tagFill[choice.modelData.color] : "transparent"
                         border.width: 1
                         border.color: choice.modelData.color !== "" ? Finder.tagRim[choice.modelData.color] : Theme.color.label.tertiary
                     }
                     Label {
-                        x: 28
+                        x: 34
                         anchors.verticalCenter: parent.verticalCenter
                         text: choice.modelData.name
                         color: pick.hovered ? Theme.accent.fg : Theme.color.label.primary
