@@ -19,7 +19,7 @@ Rectangle {
     property var current
     // A small control: 20 tall, its words at 11.
     property bool small: false
-    property real textInset: small ? 9 : 14
+    property real textInset: small ? 9 : 12
     signal chosen(var value)
 
     property bool dark: Theme.dark
@@ -30,7 +30,7 @@ Rectangle {
     implicitWidth: label.implicitWidth + 48
     height: small ? 20 : 24
     radius: small ? 5 : 6
-    color: dark ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(0, 0, 0, 0.075)
+    color: dark ? "#3b3937" : "#efefef"
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: text

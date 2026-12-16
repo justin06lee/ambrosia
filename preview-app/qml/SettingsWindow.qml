@@ -50,7 +50,7 @@ PreferencesWindow {
                 width: 46
                 height: 26
                 radius: 13
-                color: settings.dark ? Qt.rgba(1, 1, 1, 0.1) : Qt.rgba(0, 0, 0, 0.1)
+                color: settings.dark ? "#3f3e3c" : "#e9e9e9"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Window background"
                 Rectangle {
@@ -59,7 +59,7 @@ PreferencesWindow {
                     radius: height / 2
                     color: Prefs.ground !== "" ? Prefs.ground : Look.ground
                     border.width: 0.5
-                    border.color: settings.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.15)
+                    border.color: settings.dark ? "#444444" : "#e3e3e3"
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -74,7 +74,7 @@ PreferencesWindow {
                 width: 58
                 height: 24
                 radius: 6
-                color: reset.pressed ? (settings.dark ? "#484746" : "#d8d8d8") : settings.dark ? "#383736" : "#eaeaea"
+                color: reset.pressed ? (settings.dark ? "#484746" : "#d8d8d8") : settings.dark ? "#383737" : "#efefef"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Reset"
                 Text {
