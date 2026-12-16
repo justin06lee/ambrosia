@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import QtQuick.Window
 import Ambrosia
 import Messages
@@ -9,6 +10,7 @@ Window {
 
     property string searchQuery: ""
     property string tapbackTargetGuid: ""
+    property bool emojiTrayOpen: false
     readonly property bool looksActive: active || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
@@ -377,7 +379,7 @@ Window {
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
                 topMargin: 68
                 bottomMargin: 76
-                spacing: 8
+                spacing: 0
                 clip: true
                 model: MessagesClient.activeMessages
                 onCountChanged: Qt.callLater(() => msgList.positionViewAtEnd())
@@ -390,18 +392,45 @@ Window {
                     readonly property bool blue: (modelData.service || "iMessage") === "iMessage"
                     readonly property var reactions: modelData.reactions || []
                     readonly property bool isLast: index === msgList.count - 1
+                    readonly property bool isGroupHead: index === 0
+                        || ((MessagesClient.activeMessages[index - 1]?.isFromMe === true) !== fromMe)
+                    readonly property bool isGroupTail: isLast
+                        || ((MessagesClient.activeMessages[index + 1]?.isFromMe === true) !== fromMe)
+                    readonly property color bubbleFill: fromMe
+                        ? (blue ? Look.imessageBlue : Look.smsGreen)
+                        : Look.incomingBubble
+                    readonly property real topPad: isGroupHead ? (index === 0 ? 0 : 10) : 3
 
                     width: msgList.width
-                    height: bubble.height + (isLast && fromMe && modelData.delivered ? 18 : 0) + (reactions.length > 0 ? 12 : 0)
+                    height: topPad + bubble.height + (isLast && fromMe && modelData.delivered ? 18 : 0) + (reactions.length > 0 ? 14 : 0)
+
+                    // Iconic macOS 26 iMessage curved corner tail on the last bubble of a sender run
+                    Shape {
+                        visible: msgRow.isGroupTail
+                        x: msgRow.fromMe ? (bubble.x + bubble.width - 11) : (bubble.x - 5)
+                        y: bubble.y + bubble.height - 16
+                        width: 16
+                        height: 16
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeColor: "transparent"
+                            fillColor: msgRow.bubbleFill
+                            PathSvg {
+                                path: msgRow.fromMe
+                                    ? "M0 0 L11 0 L11 8 C11 12.2 13.4 14.8 16 15.6 C11.4 16.0 7.4 14.5 5.2 12.0 L0 12.0 Z"
+                                    : "M16 0 L5 0 L5 8 C5 12.2 2.6 14.8 0 15.6 C4.6 16.0 8.6 14.5 10.8 12.0 L16 12.0 Z"
+                            }
+                        }
+                    }
 
                     Rectangle {
                         id: bubble
-                        x: msgRow.fromMe ? (parent.width - width - 20) : 20
-                        y: msgRow.reactions.length > 0 ? 10 : 0
-                        width: Math.min(parent.width * 0.68, msgTxt.implicitWidth + 28)
-                        height: msgTxt.implicitHeight + 18
+                        x: msgRow.fromMe ? (parent.width - width - 22) : 22
+                        y: msgRow.topPad + (msgRow.reactions.length > 0 ? 12 : 0)
+                        width: Math.min(parent.width * 0.66, msgTxt.implicitWidth + 28)
+                        height: msgTxt.implicitHeight + 16
                         radius: 18
-                        color: msgRow.fromMe ? (msgRow.blue ? Look.imessageBlue : Look.smsGreen) : Look.incomingBubble
+                        color: msgRow.bubbleFill
 
                         Text {
                             id: msgTxt
@@ -420,20 +449,44 @@ Window {
                         }
                     }
 
-                    // Tapback reaction pills floating on bubble corner
+                    // macOS 26 Tapback speech-bubble pins floating on the bubble corner
                     Row {
                         visible: msgRow.reactions.length > 0
-                        x: msgRow.fromMe ? bubble.x - 6 : bubble.x + bubble.width - width + 6
-                        y: 0
-                        spacing: 3
+                        x: msgRow.fromMe ? bubble.x - 12 : bubble.x + bubble.width - width + 12
+                        y: msgRow.topPad - 3
+                        spacing: 4
                         Repeater {
                             model: msgRow.reactions
-                            Rectangle {
+                            Item {
                                 required property string modelData
-                                width: 24; height: 22; radius: 11
-                                color: Look.dark ? "#3a3a3c" : "#ffffff"
-                                border.width: 0.5; border.color: Look.pillRim
-                                Text { anchors.centerIn: parent; text: modelData; font.pixelSize: 12 }
+                                width: 28; height: 28
+                                readonly property color pinBg: Look.dark ? "#3a3a3c" : "#ffffff"
+                                // Tiny trailing speech-bubble pin dots toward the message corner
+                                Rectangle {
+                                    x: msgRow.fromMe ? 19 : 2
+                                    y: 20
+                                    width: 7; height: 7; radius: 3.5
+                                    color: parent.pinBg
+                                    border.width: 0.5; border.color: Look.pillRim
+                                }
+                                Rectangle {
+                                    x: msgRow.fromMe ? 24 : 0
+                                    y: 25
+                                    width: 4; height: 4; radius: 2
+                                    color: parent.pinBg
+                                }
+                                // Soft drop shadow
+                                Rectangle {
+                                    x: 1; y: 2; width: 26; height: 26; radius: 13
+                                    color: Look.dark ? "#40000000" : "#18000000"
+                                }
+                                // Main circular tapback disc
+                                Rectangle {
+                                    x: 1; y: 0; width: 26; height: 26; radius: 13
+                                    color: parent.pinBg
+                                    border.width: 0.5; border.color: Look.pillRim
+                                    Text { anchors.centerIn: parent; text: modelData; font.pixelSize: 13 }
+                                }
                             }
                         }
                     }
@@ -482,6 +535,71 @@ Window {
                 }
             }
 
+            // Quick emoji insert strip above composer when smile icon is toggled
+            Rectangle {
+                visible: win.emojiTrayOpen
+                anchors { right: composeBar.right; bottom: composeBar.top; bottomMargin: 8 }
+                width: 220; height: 36; radius: 18
+                color: Look.dark ? "#323234" : "#ffffff"
+                border.width: 0.5; border.color: Look.pillRim
+                z: 14
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Repeater {
+                        model: ["😀", "😂", "❤️", "👍", "🔥", "🎉", "🙏"]
+                        Rectangle {
+                            required property string modelData
+                            width: 26; height: 26; radius: 13
+                            color: eMa.containsMouse ? Look.pillFill : "transparent"
+                            Text { anchors.centerIn: parent; text: modelData; font.pixelSize: 15 }
+                            MouseArea {
+                                id: eMa
+                                anchors.fill: parent; hoverEnabled: true
+                                onClicked: {
+                                    composeInput.text = composeInput.text + modelData;
+                                    win.emojiTrayOpen = false;
+                                    composeInput.forceActiveFocus();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Soft drop shadow + circular macOS 26 Liquid Glass "+" attachment button
+            Rectangle {
+                anchors.fill: plusBtn
+                anchors.topMargin: 2; anchors.bottomMargin: -2
+                radius: 20
+                color: Look.dark ? "#38000000" : "#12000000"
+                z: 9
+            }
+            Rectangle {
+                id: plusBtn
+                anchors { left: parent.left; bottom: parent.bottom; leftMargin: 18; bottomMargin: 16 }
+                width: 38; height: 38; radius: 19
+                color: plusMouse.containsMouse ? Look.pillFill : Look.glassPillFill
+                border.width: 0.5; border.color: Look.pillRim
+                clip: true
+                z: 10
+                Rectangle {
+                    anchors.fill: parent; anchors.margins: 0.5; radius: 18.5
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Look.dark ? "#1effffff" : "#80ffffff" }
+                        GradientStop { position: 0.14; color: "transparent" }
+                        GradientStop { position: 0.86; color: "transparent" }
+                        GradientStop { position: 1.0; color: Look.dark ? "#22ffffff" : "#22ffffff" }
+                    }
+                }
+                Glyph { anchors.centerIn: parent; name: "plus"; width: 16; height: 16; color: Look.secondary }
+                MouseArea {
+                    id: plusMouse
+                    anchors.fill: parent; hoverEnabled: true
+                    onClicked: win.emojiTrayOpen = !win.emojiTrayOpen
+                }
+            }
+
             // Soft drop shadow beneath floating compose bar pill
             Rectangle {
                 anchors.fill: composeBar
@@ -505,7 +623,7 @@ Window {
             }
             Rectangle {
                 id: composeBar
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 16 }
+                anchors { left: plusBtn.right; right: parent.right; bottom: parent.bottom; leftMargin: 10; rightMargin: 18; bottomMargin: 16 }
                 height: 38
                 radius: 19
                 color: Look.glassPillFill
@@ -529,7 +647,7 @@ Window {
 
                 TextInput {
                     id: composeInput
-                    anchors { left: parent.left; leftMargin: 16; right: sendBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    anchors { left: parent.left; leftMargin: 16; right: emojiBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                     font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
                     Keys.onReturnPressed: {
                         if (text.trim() !== "") {
@@ -541,6 +659,28 @@ Window {
                         visible: composeInput.text === ""
                         text: detailPane.isImessage ? "iMessage" : "Text Message · SMS"
                         font.family: Theme.uiFont; font.pixelSize: 14; color: Look.tertiary
+                    }
+                }
+
+                // Inline emoji picker trigger inside the right of the composer pill
+                Item {
+                    id: emojiBtn
+                    anchors { right: sendBtn.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                    width: 28; height: 28
+                    Rectangle {
+                        anchors.fill: parent; radius: 14
+                        color: emojiMouse.containsMouse || win.emojiTrayOpen ? Look.pillFill : "transparent"
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "smile"
+                        width: 17; height: 17
+                        color: win.emojiTrayOpen ? Look.imessageBlue : Look.secondary
+                    }
+                    MouseArea {
+                        id: emojiMouse
+                        anchors.fill: parent; hoverEnabled: true
+                        onClicked: win.emojiTrayOpen = !win.emojiTrayOpen
                     }
                 }
 
