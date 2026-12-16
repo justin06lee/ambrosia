@@ -13,7 +13,7 @@ UseFontLineChararacters=false
 [Cursor Options]
 CursorShape=0
 CustomCursorColor=146,146,146
-CustomCursorTextColor=33,39,52
+CustomCursorTextColor=44,49,60
 UseCustomCursorColor=true
 
 [General]
