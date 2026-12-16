@@ -35,12 +35,12 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#3e3a3a" : "#efefef"
+    readonly property color ground: dark ? "#3a3939" : "#efefef"
     readonly property color field: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color push: dark ? "#504f4f" : "#e0e0e0"
-    readonly property color ink: colors.label.primary
+    readonly property color push: dark ? "#4c4b4b" : "#e0e0e0"
+    readonly property color ink: dark ? "#e4e4e4" : "#282828"
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
     // Room round the card for its shadow.
@@ -90,11 +90,14 @@ Window {
     onVisibleChanged: if (visible) (secret ? input : keys).forceActiveFocus()
 
     component Words: Text {
-        width: 218
+        width: 216
         wrapMode: Text.Wrap
         color: alert.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: Theme.text.body.tracking
+        lineHeight: 16
+        lineHeightMode: Text.FixedHeight
         renderType: Text.NativeRendering
     }
 
@@ -107,7 +110,7 @@ Window {
         radius: 26
         color: alert.ground
         border.width: 1
-        border.color: alert.dark ? "#585656" : "#ffffff"
+        border.color: alert.dark ? "#716f6f" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -147,16 +150,16 @@ Window {
             }
             Column {
                 id: column
-                x: 21
-                y: alert.icon !== "" ? 99 : 19
-                width: 218
+                x: 22
+                y: alert.icon !== "" ? 99 : 20
+                width: 216
                 Words { text: alert.heading; font.weight: 700 }
-                Item { visible: alert.detail !== ""; width: 1; height: 8 }
+                Item { visible: alert.detail !== ""; width: 1; height: 10 }
                 Words { visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
                     visible: alert.secret
-                    x: -5
+                    x: -6
                     width: 228
                     height: 24
                     radius: 6
@@ -192,18 +195,19 @@ Window {
                         Keys.onEscapePressed: alert.cancel()
                     }
                 }
-                Item { width: 1; height: 18 }
+                Item { width: 1; height: 16 }
                 Row {
-                    x: -5
+                    x: -6
                     spacing: 8
+                    visible: alert.shown.length <= 2
                     Repeater {
-                        model: alert.shown.length
+                        model: alert.shown.length <= 2 ? alert.shown.length : 0
                         Rectangle {
                             id: button
                             required property int index
                             readonly property var told: alert.shown[index]
                             readonly property bool lit: !!told.primary && alert.looksActive
-                            width: alert.shown.length === 1 ? 228 : (228 - 8 * (alert.shown.length - 1)) / alert.shown.length
+                            width: alert.shown.length === 1 ? 228 : 110
                             height: 28
                             radius: 14
                             color: lit ? "#007aff" : alert.push
@@ -226,9 +230,52 @@ Window {
                                 color: button.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
+                                font.weight: 500
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: area; anchors.fill: parent; onClicked: alert.answer(button.told.role) }
+                        }
+                    }
+                }
+                Column {
+                    x: -6
+                    width: 228
+                    spacing: 6
+                    visible: alert.shown.length >= 3
+                    Repeater {
+                        model: alert.shown.length >= 3 ? alert.shown.length : 0
+                        Rectangle {
+                            id: stackButton
+                            required property int index
+                            readonly property var told: alert.shown[index]
+                            readonly property bool lit: !!told.primary && alert.looksActive
+                            width: 228
+                            height: 28
+                            radius: 14
+                            color: lit ? "#007aff" : alert.push
+                            border.width: 0
+                            border.color: alert.fieldRim
+                            Accessible.role: Accessible.Button
+                            Accessible.name: told.text
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: parent.radius
+                                visible: stackArea.pressed
+                                color: alert.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                width: parent.width - 12
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: stackButton.told.text
+                                color: stackButton.lit ? Theme.accent.fg : alert.ink
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                font.weight: 500
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea { id: stackArea; anchors.fill: parent; onClicked: alert.answer(stackButton.told.role) }
                         }
                     }
                 }

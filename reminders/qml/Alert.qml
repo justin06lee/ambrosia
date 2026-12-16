@@ -36,7 +36,7 @@ Rectangle {
 
     visible: false
     radius: window.corner
-    color: "#33000000"
+    color: Theme.dark ? "#20000000" : "#2d000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -44,11 +44,11 @@ Rectangle {
         id: card
         anchors.centerIn: parent
         width: 260
-        height: column.height + 36
+        height: column.y + column.height + 16
         radius: 26
-        color: Theme.dark ? "#3e3a3a" : "#efefef"
+        color: Theme.dark ? "#3a3939" : "#efefef"
         border.width: 1
-        border.color: Theme.dark ? "#585656" : "#ffffff"
+        border.color: Theme.dark ? "#716f6f" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -76,37 +76,72 @@ Rectangle {
 
         Column {
             id: column
-            x: 18
-            y: 18
-            width: parent.width - 36
-            spacing: 8
+            x: 22
+            y: 20
+            width: parent.width - 44
+            spacing: 0
             Label {
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: alert.title
                 style: Theme.text.headline
+                font.weight: 700
+                lineHeight: 16
+                lineHeightMode: Text.FixedHeight
+                color: Theme.dark ? "#e4e4e4" : "#282828"
             }
+            Item { visible: alert.detail !== ""; width: 1; height: 10 }
             Label {
                 width: parent.width
                 visible: alert.detail !== ""
-                horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 text: alert.detail
-                style: Theme.text.caption
+                style: Theme.text.body
+                lineHeight: 16
+                lineHeightMode: Text.FixedHeight
+                color: Theme.dark ? "#e4e4e4" : "#282828"
             }
-            Item { width: 1; height: 4 }
-            Repeater {
-                model: alert.buttons
+            Item { width: 1; height: 16 }
+            Row {
+                x: -6
+                spacing: 8
+                visible: alert.buttons.length === 2
                 PushButton {
-                    required property var modelData
-                    width: column.width
+                    width: 110
                     height: 28
                     radius: 14
                     onAlert: true
-                    text: modelData.text
-                    primary: !!modelData.primary
-                    onClicked: alert.answer(modelData.role)
+                    text: alert.buttons.length === 2 ? alert.buttons[1].text : ""
+                    primary: alert.buttons.length === 2 && !!alert.buttons[1].primary
+                    onClicked: if (alert.buttons.length === 2) alert.answer(alert.buttons[1].role)
+                }
+                PushButton {
+                    width: 110
+                    height: 28
+                    radius: 14
+                    onAlert: true
+                    text: alert.buttons.length === 2 ? alert.buttons[0].text : ""
+                    primary: alert.buttons.length === 2 && !!alert.buttons[0].primary
+                    onClicked: if (alert.buttons.length === 2) alert.answer(alert.buttons[0].role)
+                }
+            }
+            Column {
+                x: -6
+                width: 228
+                spacing: 6
+                visible: alert.buttons.length !== 2
+                Repeater {
+                    model: alert.buttons.length !== 2 ? alert.buttons : []
+                    PushButton {
+                        required property var modelData
+                        width: 228
+                        height: 28
+                        radius: 14
+                        onAlert: true
+                        text: modelData.text
+                        primary: !!modelData.primary
+                        onClicked: alert.answer(modelData.role)
+                    }
                 }
             }
         }
