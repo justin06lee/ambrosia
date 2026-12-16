@@ -8,8 +8,8 @@ import "../../../out/build/qmlshot/shell"
 // session's KWin effect does the hiding) and Quit.
 Desk {
     then: () => {
-        shotPointer.press(40, 14);
-        shotPointer.release(40, 14);
+        shotPointer.press(66, 15);
+        shotPointer.release(66, 15);
         after.start();
     }
     Timer {
