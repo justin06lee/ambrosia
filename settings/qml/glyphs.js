@@ -90,6 +90,11 @@ var glyphs = {
         width: 2.3,
     },
     bluetooth: { stroke: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9", width: 2 },
+    airdrop: {
+        stroke: "M6.2 17.8a8.2 8.2 0 1 1 11.6 0M8.6 15.6a5.1 5.1 0 1 1 6.8 0",
+        fill: circle(12, 13.4, 2.0),
+        width: 1.8,
+    },
     network: {
         stroke: circle(12, 12, 8.5) +
             "M3.5 12h17M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z",
