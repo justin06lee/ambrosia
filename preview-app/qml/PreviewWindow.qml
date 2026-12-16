@@ -599,7 +599,7 @@ Window {
                         radius: parent.radius + 3
                         color: "transparent"
                         border.width: 3
-                        border.color: Theme.dark ? "#2f6490" : "#90aef5"
+                        border.color: Theme.dark ? "#2c6f9e" : "#97b7fb"
                     }
                     TextInput {
                         id: password
@@ -641,10 +641,10 @@ Window {
             }
             Rectangle {
                 visible: win.sidebarShown
-                x: Look.sidebarWidth - 1
-                width: 1
+                x: Look.sidebarWidth - 0.5
+                width: 0.5
                 height: parent.height
-                color: Look.hairline
+                color: Look.sidebarRule
             }
         }
         Item {
@@ -697,10 +697,10 @@ Window {
         }
         Rectangle {
             visible: win.sidebarShown
-            x: Look.sidebarWidth - 1
-            width: 1
+            x: Look.sidebarWidth - 0.5
+            width: 0.5
             height: Look.toolbar
-            color: Look.hairline
+            color: Look.sidebarRule
         }
 
         Toolbar {
