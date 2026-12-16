@@ -402,9 +402,9 @@ PanelWindow {
                     width: installer.sizes.list
                     height: installer.sizes.row * 5
                     radius: 10
-                    color: Theme.dark ? "#191818" : "#ffffff"
+                    color: Theme.dark ? "#181818" : "#ffffff"
                     border.width: 1
-                    border.color: Theme.dark ? "#353331" : "#ebebeb"
+                    border.color: Theme.dark ? "#313030" : "#eeeeee"
                     visible: installer.hasWifi
                     clip: true
 
@@ -592,9 +592,9 @@ PanelWindow {
                     width: installer.sizes.list
                     height: installer.sizes.row * 6
                     radius: 10
-                    color: Theme.dark ? "#191818" : "#ffffff"
+                    color: Theme.dark ? "#181818" : "#ffffff"
                     border.width: 1
-                    border.color: Theme.dark ? "#353331" : "#ebebeb"
+                    border.color: Theme.dark ? "#313030" : "#eeeeee"
                     clip: true
 
                     ListView {
@@ -748,9 +748,9 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: 6
-            color: Theme.dark ? "#191818" : "#ffffff"
+            color: Theme.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#353331" : "#ebebeb")
+            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
             Rectangle {
                 visible: input.activeFocus
                 anchors.fill: parent

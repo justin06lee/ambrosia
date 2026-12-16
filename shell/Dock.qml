@@ -31,9 +31,11 @@ PanelWindow {
     readonly property real corner: 22 * proportion
     readonly property int margin: Theme.size.dock.margin
     readonly property int thickness: icon + 2 * pad
-    readonly property int dividerLength: thickness - Math.round(20 * proportion)
+    // macOS 26 measured Dock separator: 72/100 of Dock thickness (60pt at 84pt),
+    // translucent white 0.29 Dark / black 0.26 Light.
+    readonly property int dividerLength: thickness - Math.round(24 * proportion)
     readonly property int dividerSlot: 9
-    readonly property color dividerColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(0, 0, 0, 0.28)
+    readonly property color dividerColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.29) : Qt.rgba(0, 0, 0, 0.26)
 
     readonly property string side: Settings.dockPosition
     readonly property bool vertical: side !== "bottom"
@@ -215,10 +217,9 @@ PanelWindow {
         Glass {
             anchors.fill: parent
             material: "clear"
-            // In Light mode over colorful wallpapers, real macOS 26 Dock glass is
-            // nearly crystal-clear (delta ~+8/255, zero milky wash) with a bright
-            // top/bottom specular meniscus rim.
-            tint: Theme.dark ? Theme.color.material.clear.tint : Qt.rgba(1, 1, 1, 0.14)
+            // Over colorful wallpapers, real macOS 26 Dock glass is crystal-clear
+            // in both Dark and Light (near-zero milky wash) with bright top/bottom meniscus.
+            tint: Theme.dark ? Qt.rgba(0.10, 0.10, 0.11, 0.16) : Qt.rgba(1, 1, 1, 0.12)
             radius: dock.corner
             shadow: null
             ring: true
@@ -506,7 +507,7 @@ PanelWindow {
             : at ? at.mapToItem(dock.contentItem, at.width / 2, 0).x - width / 2 : 0
         y: !dock.vertical ? body.y - height - reach + settle
             : at ? at.mapToItem(dock.contentItem, 0, at.height / 2).y - height / 2 : 0
-        width: Math.max(height, Math.round(tipLabel.implicitWidth + 29))
+        width: Math.max(height, Math.round(tipLabel.implicitWidth + 32))
         height: 26
         opacity: shown ? 1 : 0
         visible: opacity > 0
@@ -561,12 +562,13 @@ PanelWindow {
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
-                    strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.12)
+                    strokeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.26) : Qt.rgba(0, 0, 0, 0.14)
                     strokeWidth: 0.75
+                    joinStyle: ShapePath.RoundJoin
                     fillGradient: LinearGradient {
                         y1: 0; y2: tip.height + 6.5
-                        GradientStop { position: 0; color: Theme.dark ? Qt.rgba(0.32, 0.32, 0.35, 0.78) : Qt.rgba(0.99, 0.99, 1.0, 0.90) }
-                        GradientStop { position: 1; color: Theme.dark ? Qt.rgba(0.24, 0.24, 0.27, 0.80) : Qt.rgba(0.96, 0.96, 0.97, 0.88) }
+                        GradientStop { position: 0; color: Theme.dark ? Qt.rgba(0.24, 0.24, 0.24, 0.38) : Qt.rgba(0.99, 0.99, 0.99, 0.96) }
+                        GradientStop { position: 1; color: Theme.dark ? Qt.rgba(0.20, 0.20, 0.20, 0.40) : Qt.rgba(0.98, 0.98, 0.98, 0.96) }
                     }
                     PathSvg { path: tip.bubblePath }
                 }
@@ -578,7 +580,7 @@ PanelWindow {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -0.5
             text: tip.at?.name ?? ""
-            font.pixelSize: 14
+            font.pixelSize: 13.5
             font.weight: Font.Normal
             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.95) : Qt.rgba(0, 0, 0, 0.88)
         }
@@ -801,12 +803,11 @@ PanelWindow {
             }
         }
 
-        // Running-app dot: macOS 26 measured 4 pt circle, 4.5 pt from Dock outer edge,
-        // vibrant translucent white in Dark (0.80 so wallpaper tint subtly blends) and
-        // deep charcoal in Light (0.68 matching mac-light-full-tight.png).
+        // Running-app dot: macOS 26 measured 4 pt circle centered vertically in the
+        // bottom margin between icon bottom and Dock outer edge (6 pt from edge at 52 pt icon).
         Rectangle {
             visible: item.running && Settings.dockIndicators
-            readonly property real edgeInset: Math.round(4.5 * dock.proportion)
+            readonly property real edgeInset: Math.round((dock.pad - Theme.size.dock.indicator) / 2)
             x: dock.side === "left" ? -dock.pad + edgeInset
                 : dock.side === "right" ? parent.width + dock.pad - edgeInset - width
                 : (parent.width - width) / 2

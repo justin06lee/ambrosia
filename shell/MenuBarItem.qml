@@ -58,23 +58,22 @@ Item {
         font.features: ({ "tnum": 1 })
     }
 
-    // macOS 26 Input Source solid rounded pill badge with inverted cut-out glyph (22x16pt).
+    // macOS 26 Input Source solid rounded badge with inverted cut-out glyph (22x15.5pt, r=3.5).
     Rectangle {
         visible: item.badge
         anchors.centerIn: parent
         width: 22
-        height: 16
-        radius: 5.5
+        height: 15.5
+        radius: 3.5
         color: Theme.color.label.primary
 
         Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -1
             text: item.text
             font.family: Theme.uiFont
             font.pixelSize: item.text.length <= 1 ? 12 : 10
             font.weight: Font.DemiBold
-            color: Theme.dark ? "#1e1f22" : "#ffffff"
+            color: Theme.dark ? "#1e1e1e" : "#ffffff"
         }
     }
 
