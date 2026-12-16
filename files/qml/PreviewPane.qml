@@ -61,6 +61,13 @@ Item {
         height: 0.5
         color: Finder.previewPaneRule
     }
+    Rectangle {
+        x: 0
+        y: 0
+        width: 0.5
+        height: parent.height
+        color: Finder.previewPaneRule
+    }
 
     Item {
         visible: preview.info.url !== undefined
