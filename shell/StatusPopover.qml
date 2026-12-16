@@ -137,7 +137,7 @@ Item {
     // tall (102 pt with progress bar when playing); Sound/Wi-Fi/BT size to rows
     // (290 pt for 5 output devices, 32 pt row pitch).
     width: 308
-    height: isNowPlaying ? (npScrubVisible ? 102 : 76) : (content.implicitHeight + 14)
+    height: isNowPlaying ? (npScrubVisible ? 102 : 76) : (content.implicitHeight + 15)
     readonly property bool npScrubVisible: isNowPlaying && player !== null && (player.length ?? 0) > 0
 
     Glass {
@@ -145,10 +145,10 @@ Item {
         material: "clear"
         radius: 20
         tint: isNowPlaying
-            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(0.12, 0.14, 0.22, 0.26))
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.14))
             : (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34))
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.48)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.12)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -210,16 +210,16 @@ Item {
         Row {
             id: npTransport
             anchors { right: parent.right; rightMargin: 16; verticalCenter: npArt.verticalCenter }
-            spacing: 2
+            spacing: 5
 
             // Back button shown when a track is active
             Item {
                 visible: pop.player !== null
-                width: 26; height: 26
+                width: 24; height: 26
                 Icon {
                     anchors.centerIn: parent
                     name: "back"
-                    size: 24
+                    size: 25
                     color: "#ffffff"
                     opacity: (pop.player?.canGoPrevious ?? false) ? (prevArea.containsMouse ? 1.0 : 0.88) : 0.40
                 }
@@ -232,11 +232,11 @@ Item {
                 }
             }
             Item {
-                width: 28; height: 28
+                width: 28; height: 32
                 Icon {
                     anchors.centerIn: parent
                     name: pop.player?.isPlaying ? "pause" : "play"
-                    size: 29
+                    size: 32
                     color: "#ffffff"
                     opacity: (pop.player?.canTogglePlaying ?? false) ? (playArea.containsMouse ? 1.0 : 0.94) : 0.62
                 }
@@ -249,7 +249,7 @@ Item {
                 }
             }
             Item {
-                width: 26; height: 28
+                width: 24; height: 28
                 Icon {
                     anchors.centerIn: parent
                     name: "forward"
@@ -413,7 +413,7 @@ Item {
                 id: trackBox
                 x: 38
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 78
+                width: parent.width - 80
                 height: 24
 
                 Rectangle {
@@ -448,9 +448,9 @@ Item {
                 }
             }
             Icon {
-                anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 name: "speakerHigh"
-                size: 19
+                size: 22
                 color: pop.ink
             }
         }
@@ -556,7 +556,7 @@ Item {
         // Bottom hairline divider before Settings row
         Item {
             width: parent.width
-            height: 10
+            height: 8
             Rectangle {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
