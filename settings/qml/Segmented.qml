@@ -34,7 +34,7 @@ Rectangle {
                     anchors.fill: parent
                     radius: Look.segmentedRadius
                     visible: segment.chosen
-                    color: Theme.accent.bg
+                    color: Look.dark ? "#127eff" : "#0078fa"
                 }
                 Label {
                     anchors.centerIn: parent
