@@ -83,7 +83,12 @@ Item {
 
     visible: false
 
-    // Clicking outside the floating card dismisses it, with no dark scrim.
+    // Clicking outside the floating card dismisses it, over macOS 26's soft window dim.
+    Rectangle {
+        anchors.fill: parent
+        radius: Finder.windowRadius
+        color: Theme.dark ? "#2e000000" : "#22000000"
+    }
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
@@ -99,8 +104,8 @@ Item {
         height: 183
         radius: 16
         color: Theme.dark ? "#272625" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#38ffffff" : "#22000000"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -210,7 +215,7 @@ Item {
             width: parent.width - 20
             height: 22
             radius: 7
-            color: Theme.dark ? "#1652cc" : "#1a58d6"
+            color: Theme.accent.bg
             clip: true
 
             Row {

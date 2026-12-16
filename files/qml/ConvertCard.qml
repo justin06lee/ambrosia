@@ -40,7 +40,7 @@ Rectangle {
 
     visible: false
     radius: Finder.windowRadius
-    color: Theme.dark ? "#66000000" : "#33000000"
+    color: "#33000000"
     // Nothing under the card takes a click while it asks.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
 
@@ -49,10 +49,10 @@ Rectangle {
         anchors.centerIn: parent
         width: 320
         height: column.height + 36
-        radius: 22
-        color: Theme.dark ? "#262524" : "#ffffff"
-        border.width: 0.5
-        border.color: Theme.dark ? "#38ffffff" : "#22000000"
+        radius: 16
+        color: Theme.dark ? "#2c2927" : "#ffffff"
+        border.width: 1
+        border.color: Theme.dark ? "#43403e" : "#14000000"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
