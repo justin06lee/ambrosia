@@ -128,7 +128,7 @@ Window {
                         width: Look.lightSize
                         height: width
                         radius: width / 2
-                        color: lit ? Theme.windowControls.close : (Look.dark ? "#555551" : "#d9d9d9")
+                        color: lit ? Theme.windowControls.close : (Look.dark ? "#52504e" : "#d9d9d9")
                         border.width: 0.5
                         border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, Theme.dark ? 0.25 : 0.12)
                         TapHandler { enabled: parent.index === 0; onTapped: panel.close() }
