@@ -119,7 +119,7 @@ void Button::paint(QPainter *painter, const QRectF &)
     const bool lit = isEnabled() && (deco->window()->isActive() || deco->lightsHovered());
 
     const bool dark = deco->isDark();
-    QColor fill = dark ? QColor(75, 74, 74) : QColor(235, 235, 239);
+    QColor fill = dark ? QColor(85, 84, 84) : QColor(240, 240, 244);
     if (lit) {
         const unsigned c = type() == DecorationButtonType::Close ? t.close : type() == DecorationButtonType::Minimize ? t.minimize : t.zoom;
         fill = QColor::fromRgba(c);
