@@ -90,7 +90,7 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 26
-        tint: Theme.dark ? Qt.rgba(0.208, 0.200, 0.200, 0.90) : Qt.rgba(0.929, 0.929, 0.929, 0.92)
+        tint: Theme.dark ? "#3b3a39" : "#e8e8e8"
         rimColor: Theme.dark ? "#545252" : "#ffffff"
         edgeColor: Theme.dark ? "#545252" : "#22000000"
         shadow: Theme.color.shadow.popover
@@ -110,10 +110,17 @@ Item {
         width: 218
         spacing: 0
 
-        Icon {
-            name: dialog.confirmation?.glyph ?? "bowl"
-            size: 64
-            color: Theme.color.label.secondary
+        Item {
+            width: 64
+            height: 64
+            readonly property bool isPower: dialog.confirmation?.glyph === "power"
+            Icon {
+                x: parent.isPower ? -11 : 0
+                y: parent.isPower ? -6 : 0
+                name: dialog.confirmation?.glyph ?? "bowl"
+                size: parent.isPower ? 78 : 64
+                color: Theme.dark ? "#aeadad" : "#7d7d7d"
+            }
         }
 
         Item { width: 1; height: 18 }
@@ -151,11 +158,12 @@ Item {
             height: Math.max(16, checkLabel.implicitHeight)
 
             Rectangle {
-                y: 1
+                x: 1
+                y: 0
                 width: 16
                 height: 16
                 radius: 4.5
-                color: dialog.checkOn ? Theme.accent.bg : (Theme.dark ? "#464545" : "#dbdbdb")
+                color: dialog.checkOn ? (Theme.dark ? "#127eff" : "#0078fa") : (Theme.dark ? "#4e4c4b" : "#d9d9d9")
 
                 Shape {
                     anchors.centerIn: parent
@@ -228,7 +236,7 @@ Item {
             }
         }
 
-        Item { width: 1; height: 18 }
+        Item { width: 1; height: 16 }
 
         Row {
             x: -5

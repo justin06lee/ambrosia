@@ -17,21 +17,9 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: button.primary
-            ? (area.pressed ? Theme.accent.pressed : Theme.accent.bg)
-            : (area.pressed ? (Theme.dark ? "#545353" : "#cccccc") : (Theme.dark ? "#464545" : "#d9d9d9"))
+            ? (area.pressed ? "#0064d6" : "#007aff")
+            : (area.pressed ? (Theme.dark ? "#5c5a59" : "#cccccc") : (Theme.dark ? "#4e4c4b" : "#d9d9d9"))
         border.width: 0
-
-        // Subtle satin top sheen matching macOS 26 NSButton capsules.
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            radius: height / 2
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, button.primary ? 0.10 : (Theme.dark ? 0.05 : 0.14)) }
-                GradientStop { position: 0.35; color: Qt.rgba(1, 1, 1, 0.0) }
-                GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }
-            }
-        }
     }
 
     Label {
