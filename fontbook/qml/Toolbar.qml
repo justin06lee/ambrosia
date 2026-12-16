@@ -154,17 +154,21 @@ Item {
                 height: Look.control
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 28
+                    width: 30
                     height: 28
                     radius: 14
-                    color: toolbar.window.infoShown ? Look.segmentChosen : Look.pressed
+                    color: toolbar.window.infoShown
+                        ? (toolbar.window.looksActive ? Theme.accent.bg : Look.segmentChosen)
+                        : Look.pressed
                     visible: toolbar.window.infoShown || infoArea.pressed
                 }
                 Glyph {
                     anchors.centerIn: parent
                     name: "info"
                     size: 19
-                    color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
+                    color: toolbar.window.infoShown && toolbar.window.looksActive
+                        ? Theme.accent.fg
+                        : (toolbar.window.looksActive ? Look.glyph : Look.glyphInactive)
                 }
                 MouseArea {
                     id: infoArea
