@@ -168,13 +168,13 @@ QtObject {
     // A sheet taller than the window allows (Wi-Fi's Advanced…) runs from
     // the toolbar's foot to this far above the window's, its page scrolling.
     readonly property int sheetBelow: 41
-    readonly property color sheet: dark ? "#312d29" : "#ffffff"
+    readonly property color sheet: dark ? "#262423" : "#ffffff"
     readonly property color sheetOutline: dark ? "#080808" : "#18000000"
-    readonly property color sheetRim: dark ? "#4a4744" : "#ffffff"
-    readonly property color sheetRule: dark ? "#454343" : "#e8e8e8"
+    readonly property color sheetRim: dark ? "#3c3a39" : "#ffffff"
+    readonly property color sheetRule: dark ? "#34312f" : "#f5f5f5"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
-    readonly property color helpFace: dark ? "#393837" : "#efefef"
+    readonly property color helpFace: dark ? "#3b3837" : "#efefef"
     readonly property color menu: dark ? "#312d29" : "#f5f5f5"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"

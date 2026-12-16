@@ -10,18 +10,26 @@ Item {
 
     property var items: [] // [{text, value}], as PopupMenu takes them
     property var current
+    property bool filled: false
     signal chosen(var value)
 
     readonly property string text: items.find(item => item.value === current)?.text ?? ""
 
-    implicitWidth: label.implicitWidth + Look.popupTextGap + Look.popupChevronWidth + Look.popupEnd
+    implicitWidth: (filled ? 11 : 0) + label.implicitWidth + Look.popupTextGap + Look.popupChevronWidth + Look.popupEnd
     implicitHeight: Look.popupHeight
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.ComboBox
     Accessible.name: text
 
+    Rectangle {
+        visible: button.filled
+        anchors.fill: parent
+        radius: Look.pushRadius
+        color: Look.face
+    }
     Label {
         id: label
+        x: button.filled ? 11 : 0
         anchors.verticalCenter: parent.verticalCenter
         text: button.text
     }
@@ -31,7 +39,7 @@ Item {
         width: Look.popupChevronWidth
         height: Look.popupChevronHeight
         radius: width / 2
-        color: Look.face
+        color: button.filled ? "transparent" : Look.face
         Glyph {
             anchors.centerIn: parent
             name: "chevronUpDown"
