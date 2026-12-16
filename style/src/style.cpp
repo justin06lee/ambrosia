@@ -251,14 +251,14 @@ void fill(QPainter *painter, const QRectF &rect, qreal radius, const QColor &col
 }
 
 // The ring, inside the control's own rectangle: Qt clips a widget's painting
-// to it, where a Mac draws the ring outside. Calibrated to macOS 26's #90aef5
-// (Light) / #2f6490 (Dark) focus halo when using the system blue accent.
+// to it, where a Mac draws the ring outside. Calibrated to macOS 26's true-sRGB
+// #97b7fb (Light) / #2c6f9d (Dark) focus halo when using the system blue accent.
 void ring(QPainter *painter, const QRectF &rect, qreal radius, const QStyleOption *option)
 {
     const bool dark = isDark(option->palette);
     QColor c = accent(option);
     if (c.blue() > c.red() + 40 && c.blue() > c.green() + 20) {
-        c = dark ? QColor(0x2f, 0x64, 0x90) : QColor(0x90, 0xae, 0xf5);
+        c = dark ? QColor(0x2c, 0x6f, 0x9d) : QColor(0x97, 0xb7, 0xfb);
     } else {
         c.setAlphaF(0.48);
     }
@@ -558,58 +558,42 @@ void highlight(QPainter *painter, const QRectF &rect, bool head, bool tail, Join
     painter->fillPath(rounded(rect, head && !j.above ? r : 0, tail && !j.above ? r : 0, tail && !j.below ? r : 0, head && !j.below ? r : 0), color);
 }
 
-// A button's face: the accent for a window's default button, the control
-// color for the rest, with macOS 26/27's subtle top specular rim highlight.
+// A button's face: the accent for a window's default button, the flat true-sRGB
+// macOS 26 control color (#383737 Dark / #efefef Light; disabled #2e2d2c / #f6f6f6)
+// for secondary buttons.
 void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, bool isDefault)
 {
-    const T::Mode &m = mode(option->palette);
     const bool dark = isDark(option->palette);
+    const bool enabled = option->state & QStyle::State_Enabled;
     const bool down = option->state & (QStyle::State_Sunken | QStyle::State_On);
     QColor c;
-    if (isDefault) {
+    if (!enabled) {
+        c = dark ? QColor(0x2e, 0x2d, 0x2c) : QColor(0xf6, 0xf6, 0xf6);
+    } else if (isDefault) {
         c = accent(option);
+        if (c.blue() > c.red() + 40 && c.blue() > c.green() + 20)
+            c = QColor(0x00, 0x7a, 0xff);
         if (down) {
             // Pressed, the accent deepens on a light window and lifts on a dark one.
             c = c.darker(dark ? 85 : 108);
         }
     } else {
-        c = color(down ? m.facePressed : m.face);
+        c = down ? (dark ? QColor(0x46, 0x45, 0x44) : QColor(0xdc, 0xdc, 0xdc))
+                 : (dark ? QColor(0x38, 0x37, 0x37) : QColor(0xef, 0xef, 0xef));
     }
     fill(painter, rect, T::pushRadius, c);
-    // macOS 26: crisp vertical top/bottom Liquid Glass specular meniscus on default button;
-    // clean whisper-soft top sheen on Dark secondary buttons, flat borderless Light face.
-    if (isDefault) {
-        QLinearGradient rim(rect.topLeft(), rect.bottomLeft());
-        rim.setColorAt(0.0, QColor(255, 255, 255, dark ? 64 : 84));
-        rim.setColorAt(0.25, QColor(255, 255, 255, 0));
-        rim.setColorAt(0.78, QColor(255, 255, 255, 0));
-        rim.setColorAt(1.0, QColor(255, 255, 255, dark ? 34 : 38));
-        painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(QBrush(rim), 0.75));
-        painter->drawRoundedRect(rect.adjusted(0.375, 0.375, -0.375, -0.375), T::pushRadius - 0.375, T::pushRadius - 0.375);
-        painter->setPen(Qt::NoPen);
-    } else if (dark) {
-        QLinearGradient rim(rect.topLeft(), rect.bottomLeft());
-        rim.setColorAt(0.0, QColor(255, 255, 255, 20));
-        rim.setColorAt(0.30, QColor(255, 255, 255, 0));
-        rim.setColorAt(1.0, QColor(255, 255, 255, 0));
-        painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(QBrush(rim), 0.5));
-        painter->drawRoundedRect(rect.adjusted(0.25, 0.25, -0.25, -0.25), T::pushRadius - 0.25, T::pushRadius - 0.25);
-        painter->setPen(Qt::NoPen);
-    }
 }
 
 // A text field's box: its ground, a hairline, and the ring when it has focus.
 void field(QPainter *painter, const QRectF &rect, const QStyleOption *option)
 {
     const bool dark = isDark(option->palette);
-    fill(painter, rect, T::fieldRadius, dark ? QColor(0x19, 0x18, 0x18) : QColor(0xff, 0xff, 0xff));
+    fill(painter, rect, T::fieldRadius, dark ? QColor(0x18, 0x18, 0x18) : QColor(0xff, 0xff, 0xff));
     if (option->state & QStyle::State_HasFocus) {
         ring(painter, rect, T::fieldRadius, option);
     } else {
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(dark ? QColor(0x35, 0x33, 0x31) : QColor(0xeb, 0xeb, 0xeb), 1.0));
+        painter->setPen(QPen(dark ? QColor(0x31, 0x30, 0x30) : QColor(0xee, 0xee, 0xee), 1.0));
         painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::fieldRadius - 0.5, T::fieldRadius - 0.5);
         painter->setPen(Qt::NoPen);
     }

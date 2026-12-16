@@ -109,14 +109,19 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     const QRectF bar = titleBar();
     const qreal r = w->isMaximized() ? 0 : Tokens::radius;
 
-    // macOS 26 standard titled window bar: elevated #292828 active / #272626 inactive
-    // in Dark, clean white in Light, subtle top specular rim, and 0.5pt bottom divider.
+    // macOS 26 standard titled window bar (true sRGB): elevated #2e2d2d active /
+    // #2c2b2b inactive in Dark, clean #ffffff in Light, exact 1pt top rim
+    // (#474646/#403f3f Dark), and 0.5pt bottom divider (#383737/#363434 Dark, #e8e8e8 Light).
     const bool active = w->isActive();
     const QColor barFill = m_dark
-        ? (active ? QColor(41, 40, 40) : QColor(39, 38, 38))
+        ? (active ? QColor(46, 45, 45) : QColor(44, 43, 43))
         : QColor(255, 255, 255);
-    const QColor topRim = m_dark ? QColor(255, 255, 255, 32) : QColor(255, 255, 255, 180);
-    const QColor bottomLine = m_dark ? QColor(255, 255, 255, 16) : QColor(0, 0, 0, 26);
+    const QColor topRim = m_dark
+        ? (active ? QColor(71, 70, 70) : QColor(64, 63, 63))
+        : QColor(255, 255, 255);
+    const QColor bottomLine = m_dark
+        ? (active ? QColor(56, 55, 55) : QColor(54, 52, 52))
+        : QColor(232, 232, 232);
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
