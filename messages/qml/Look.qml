@@ -15,15 +15,15 @@ QtObject {
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
 
-    readonly property color canvas: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
-    readonly property color sidebarRim: dark ? "#3f3d3b" : "#18000000"
+    readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
+    readonly property color sidebarRim: dark ? "#4e4a48" : "#dbdad9"
     readonly property color selectedRow: Theme.accent.bg
     readonly property color hoverRow: dark ? "#16ffffff" : "#0b000000"
-    readonly property color pillFill: dark ? "#444342" : "#fafafa"
-    readonly property color pillRim: dark ? "#6d6c6b" : "#18000000"
+    readonly property color pillFill: dark ? "#4f4d4c" : "#fdfdfd"
+    readonly property color pillRim: dark ? "#6e6d6b" : "#18000000"
     readonly property color glassPillFill: dark ? "#ec3b3938" : "#f2fafafa"
-    readonly property color hairline: dark ? "#343332" : "#e5e5e5"
+    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
     readonly property color ink: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color secondary: dark ? "#a8a8ad" : "#6e6e73"
     readonly property color tertiary: dark ? "#76767a" : "#98989d"
@@ -37,7 +37,7 @@ QtObject {
     readonly property color sheetFill: dark ? "#2c2927" : "#ffffff"
     readonly property color sheetRim: dark ? "#43403e" : "#14000000"
     readonly property color fieldFill: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color formPush: dark ? "#383736" : "#eaeaea"
+    readonly property color formPush: dark ? "#383737" : "#efefef"
 }

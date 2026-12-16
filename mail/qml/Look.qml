@@ -26,17 +26,17 @@ QtObject {
     readonly property color accent: Theme.accent.bg
     readonly property color accentSoft: dark ? "#330a84ff" : "#1a007aff"
 
-    readonly property color canvas: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
+    readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRim: dark ? "#22ffffff" : "#14000000"
-    readonly property color selectedSidebar: dark ? "#454341" : "#dcdcdc"
+    readonly property color selectedSidebar: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color hoverRow: dark ? "#333130" : "#e5e5e5"
     readonly property color selectedMsg: dark ? "#1e3a5f" : "#dceaff"
-    readonly property color pillFill: dark ? "#383736" : "#ececed"
-    readonly property color hairline: dark ? "#343332" : "#e5e5e5"
+    readonly property color pillFill: dark ? "#383737" : "#efefef"
+    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
 
-    readonly property color capsuleFill: dark ? "#444342" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
+    readonly property color capsuleFill: dark ? "#4f4d4c" : "#fdfdfd"
+    readonly property color capsuleRim: dark ? "#6e6d6b" : "#18000000"
 
     readonly property color ink: dark ? "#f5f5f7" : "#1d1d1f"
     readonly property color secondary: dark ? "#98989d" : "#6e6e73"
@@ -47,7 +47,7 @@ QtObject {
     readonly property color sheetFill: dark ? "#2c2927" : "#ffffff"
     readonly property color sheetRim: dark ? "#43403e" : "#14000000"
     readonly property color fieldFill: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color formPush: dark ? "#383736" : "#eaeaea"
+    readonly property color formPush: dark ? "#383737" : "#efefef"
 }

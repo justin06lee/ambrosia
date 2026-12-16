@@ -93,13 +93,13 @@ QtObject {
     readonly property int indent: 30
     readonly property int fold: 22
 
-    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
-    readonly property color pageFill: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color hairline: dark ? "#2e2e2d" : "#e5e5e5"
-    readonly property color divider: dark ? "#383635" : "#d8d7d6"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
+    readonly property color pageFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
+    readonly property color divider: dark ? "#4e4a48" : "#dbdad9"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#444342" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
+    readonly property color capsule: dark ? "#4f4d4c" : "#fdfdfd"
+    readonly property color capsuleRim: dark ? "#6e6d6b" : "#18000000"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
@@ -121,13 +121,13 @@ QtObject {
     readonly property color pillInk: dark ? "#dedede" : "#3a3a3a"
 
     readonly property color sidebarHeadingInk: dark ? "#959190" : "#959595"
-    readonly property color sidebarChosen: dark ? "#454341" : "#d8d7d6"
+    readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
     readonly property color cardFill: dark ? "#2c2927" : "#ffffff"
     readonly property color formRim: dark ? "#43403e" : "#14000000"
     readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
     readonly property color dim: "#33000000"
 

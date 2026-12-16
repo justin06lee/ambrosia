@@ -78,17 +78,17 @@ QtObject {
     readonly property int ring: 3
     readonly property int foot: 56
 
-    readonly property color ground: dark ? "#1c1c1c" : "#ffffff"
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color tile: dark ? "#2b2a29" : "#ededec"
-    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
-    readonly property color sidebarChosen: dark ? "#454341" : "#d8d7d6"
+    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
+    readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3a3634" : "#e7e7e7"
     readonly property color sidebarHead: dark ? "#959190" : "#909090"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
 
-    readonly property color capsule: dark ? "#444342" : "#fafafa"
-    readonly property color capsuleRim: dark ? "#6d6c6b" : "#18000000"
-    readonly property color pill: dark ? "#575655" : "#e5e5e5"
+    readonly property color capsule: dark ? "#4f4d4c" : "#fdfdfd"
+    readonly property color capsuleRim: dark ? "#6e6d6b" : "#18000000"
+    readonly property color pill: dark ? "#646362" : "#ececec"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
@@ -118,5 +118,5 @@ QtObject {
     readonly property color well: dark ? "#343231" : "#f4f4f4"
     readonly property color wellLine: dark ? "#464443" : "#e5e5e5"
     readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#353331" : "#ebebeb"
+    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
 }

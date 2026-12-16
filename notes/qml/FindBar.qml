@@ -117,7 +117,7 @@ Rectangle {
         signal tapped()
         width: 26
         height: 22
-        color: press.pressed ? (Look.dark ? "#484746" : "#dcdcdc") : (Look.dark ? "#383736" : "#eaeaea")
+        color: press.pressed ? (Look.dark ? "#484746" : "#dcdcdc") : (Look.dark ? "#383737" : "#efefef")
         opacity: enabled ? 1 : 0.45
         Accessible.role: Accessible.Button
         Accessible.name: name
