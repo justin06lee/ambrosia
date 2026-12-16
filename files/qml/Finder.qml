@@ -93,8 +93,8 @@ QtObject {
     readonly property int gallerySelectionRadius: 8
     readonly property real galleryStripLeft: 2.5
 
-    // The preview pane, on the right of the gallery view
-    readonly property int previewPane: 240
+    // The preview pane, on the right of the gallery view (measured live on macOS 26: 250 pt)
+    readonly property int previewPane: 250
     readonly property int previewPaneFoot: 70    // its lower part, on the window's color
     readonly property int previewPaneMinContent: 240 // narrower than this beside it, the pane hides
     readonly property int previewPaneIcon: 50
@@ -225,11 +225,11 @@ QtObject {
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     readonly property color selectionInactive: dark ? "#505050" : "#dcdcdc"
     readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
-    readonly property color gallerySelected: dark ? "#595857" : "#bdbdbd"
-    readonly property color previewPaneFill: dark ? "#2a2624" : "#eeedec"
-    readonly property color previewPaneFootFill: dark ? "#282726" : "#f9f9f9"
+    readonly property color gallerySelected: dark ? "#646362" : "#c5c5c5"
+    readonly property color previewPaneFill: dark ? "#302b28" : "#f0efee"
+    readonly property color previewPaneFootFill: dark ? "#262423" : "#ffffff"
     readonly property color previewLink: dark ? "#5ba5fe" : "#1e71df" // Show More
-    readonly property color previewPaneRule: dark ? "#3a3735" : "#dcdbd9"
+    readonly property color previewPaneRule: dark ? "#504945" : "#dcd8d7"
     readonly property color lookFill: dark ? "#222222" : "#fefefe"
     readonly property color lookRim: dark ? "#5b5b5b" : "#ffffff"
     readonly property color lookControl: dark ? "#9c9c9c" : "#7e7e7e"
@@ -256,7 +256,7 @@ QtObject {
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // Tab bar, column gutter/grip, and status bar rule: measured live at 2x
     // Retina on macOS 26 Finder (Dark + Light, Round 113).
-    readonly property color columnGutter: dark ? "#33312f" : "#f5f5f5"
+    readonly property color columnGutter: dark ? "#32312f" : "#f5f5f5"
     readonly property color columnGrip: dark ? "#61605f" : "#b6b6b6"
     readonly property color statusBarRule: dark ? "#0f0e0e" : "#d4d4d4"
     readonly property color tabTrough: dark ? "#454140" : "#ebebeb"
