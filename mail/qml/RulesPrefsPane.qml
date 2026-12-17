@@ -1,0 +1,138 @@
+import QtQuick
+import Ambrosia
+
+// Mail Settings Rules preference pane, pixel-matched to macOS 26 Mail's
+// RulesPreferences.nib (550×432 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 550
+    implicitHeight: 432
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property var rules: []
+    property int selectedIndex: -1
+
+    signal addRuleClicked()
+    signal editRuleClicked()
+    signal duplicateRuleClicked()
+    signal removeRuleClicked()
+    signal helpClicked()
+
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadow: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
+    readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
+    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+
+    component RuleButton: Rectangle {
+        property string label: ""
+        signal clicked()
+        x: 433; width: 101; height: 24; radius: 6
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: parent.label
+            color: root.btnInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.clicked()
+        }
+    }
+
+    // Rules table (x=16, y=16, w=409, h=400)
+    Rectangle {
+        x: 16; y: 16; width: 409; height: 400
+        color: root.tableFill
+        border.width: 1
+        border.color: root.tableBorder
+
+        Item {
+            x: 1; y: 1; width: 407; height: 27
+
+            Text {
+                x: 15; y: 6; width: 42; height: 15
+                text: "Active"
+                color: root.headerInk
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Rectangle {
+                x: 57; y: 6; width: 1; height: 16
+                color: root.colDivider
+            }
+
+            Text {
+                x: 63; y: 6; width: 330; height: 15
+                text: "Description"
+                color: root.headerInk
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
+        Rectangle { x: 1; y: 28; width: 407; height: 1; color: root.headerLine }
+        Rectangle { x: 1; y: 29; width: 407; height: 0.5; color: root.headerShadow }
+
+        ListView {
+            x: 1; y: 30; width: 407; height: 369
+            clip: true
+            model: root.rules
+            delegate: Item {
+                width: 407; height: 22
+                Text {
+                    x: 63; y: 3; width: 335; height: 16
+                    text: modelData.description || ""
+                    color: root.bodyInk
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    RuleButton { y: 18; label: "Add Rule"; onClicked: root.addRuleClicked() }
+    RuleButton { y: 54; label: "Edit"; onClicked: root.editRuleClicked() }
+    RuleButton { y: 90; label: "Duplicate"; onClicked: root.duplicateRuleClicked() }
+    RuleButton { y: 126; label: "Remove"; onClicked: root.removeRuleClicked() }
+
+    // Help button (x=510, y=392, 24×24, r=12)
+    Rectangle {
+        x: 510; y: 392; width: 24; height: 24; radius: 12
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            color: root.btnInk
+            font.family: Theme.uiFont
+            font.pixelSize: 14
+            font.weight: Font.Medium
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.helpClicked()
+        }
+    }
+}
