@@ -46,13 +46,67 @@ Page {
                     width: Math.min(304, page.width / Displays.list.length)
                     height: Look.displayBand
 
-                    Image {
+                    // Sleek vector monitor / laptop preview silhouette (120×76 pt),
+                    // matching macOS 26 Displays band without external asset paths.
+                    Item {
+                        id: preview
                         x: (parent.width - width) / 2
-                        y: 8
-                        width: 128
-                        height: 128
-                        sourceSize: Qt.size(256, 256)
-                        source: "qrc:/qt/qml/Settings/art/" + (slot.modelData.builtIn ? "laptop" : "desktop") + ".svg"
+                        y: 38.5
+                        width: 120
+                        height: 76.5
+
+                        // Outer bezel
+                        Rectangle {
+                            x: 0
+                            y: 0
+                            width: 120
+                            height: 70
+                            radius: 4
+                            color: "#141414"
+                            border.width: 1
+                            border.color: Theme.dark ? "#464544" : "#b8b8b8"
+
+                            // Inner screen with warm twilight-horizon wallpaper preview
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 3
+                                radius: 1.5
+                                clip: true
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: "#2b3954" }
+                                    GradientStop { position: 0.45; color: "#765d69" }
+                                    GradientStop { position: 0.72; color: "#c98b5b" }
+                                    GradientStop { position: 0.85; color: "#44383b" }
+                                    GradientStop { position: 1.0; color: "#222026" }
+                                }
+                                Rectangle {
+                                    x: parent.width * 0.14
+                                    y: parent.height * 0.66
+                                    width: parent.width * 0.72
+                                    height: parent.height * 0.34
+                                    radius: 10
+                                    color: "#2a2730"
+                                    opacity: 0.55
+                                }
+                            }
+                        }
+                        // Chin / stand foot (laptop base when builtIn, slim monitor stand otherwise)
+                        Rectangle {
+                            visible: !slot.modelData.builtIn
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 70
+                            width: 24
+                            height: 4.5
+                            color: Theme.dark ? "#484746" : "#a8a8a8"
+                        }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: slot.modelData.builtIn ? 70 : 74
+                            width: slot.modelData.builtIn ? 132 : 48
+                            height: slot.modelData.builtIn ? 4.5 : 2.5
+                            radius: 1.5
+                            color: Theme.dark ? "#5a5958" : "#bdbdbd"
+                        }
                     }
                     Label {
                         x: (parent.width - width) / 2
@@ -128,7 +182,7 @@ Page {
                 Rectangle {
                     visible: scales.choices.length > 1
                     x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 46
-                    y: 81
+                    y: 80
                     width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 92)
                     height: 0.5
                     color: Look.hairline
@@ -140,10 +194,10 @@ Page {
                         required property var modelData
                         required property int index
                         readonly property bool isDefault: Math.abs(modelData.scale - page.display.defaultScale) < 0.01
-                        x: scales.width / 2 + (index - (scales.choices.length - 1) / 2) * scales.pitch - 25
-                        y: 19
-                        width: 50
-                        height: 50
+                        x: scales.width / 2 + (index - (scales.choices.length - 1) / 2) * scales.pitch - 24.5
+                        y: 20
+                        width: 49
+                        height: 48
 
                         ScaleTile {
                             anchors.fill: parent
@@ -152,11 +206,11 @@ Page {
                         }
                         Label {
                             x: (parent.width - width) / 2
-                            y: 55
+                            y: 53.5
                             style: Theme.text.caption
-                            text: choice.isDefault ? qsTr("Default")
-                                : choice.index === 0 ? qsTr("Larger Text")
-                                : choice.index === scales.choices.length - 1 ? qsTr("More Space") : ""
+                            text: choice.index === 0 ? qsTr("Larger Text")
+                                : choice.index === scales.choices.length - 1 ? qsTr("More Space")
+                                : (choice.isDefault && Math.abs(page.display.scale - choice.modelData.scale) < 0.01) ? qsTr("Default") : ""
                             font.weight: choice.isDefault ? 600 : 400
                         }
                         MouseArea {
@@ -278,7 +332,7 @@ Page {
             Switch {
                 id: hdrSwitch
                 x: parent.width - Look.boxPadding - width
-                anchors.verticalCenter: parent.verticalCenter
+                y: 11
                 checked: Preferences.all.displayHdr ?? false
                 onToggled: Preferences.set("displayHdr", !checked)
             }
