@@ -1,0 +1,227 @@
+import QtQuick
+import Ambrosia
+
+// Music Settings ▸ Advanced pane, pixel-matched to macOS 26 Music's
+// MAPreferences.storyboardc Advanced tab (602.5×473 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 602.5
+    implicitHeight: 473
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool addDeletePlaylistSongs: true
+    property bool addDeleteFavoriteSongs: true
+    property bool updateArtwork: true
+    property bool keepMiniPlayerOnTop: false
+    property bool keepVideoOnTop: false
+    property bool animatedArt: false
+
+    signal forgetRemotesClicked()
+    signal resetWarningsClicked()
+    signal resetCacheClicked()
+    signal helpClicked()
+    signal cancelled()
+    signal accepted()
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color checkLabelInk: Theme.dark ? "#dddddd" : "#262626"
+    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color checkedFill: Theme.dark ? "#067eff" : "#0078f9"
+    readonly property color uncheckedFill: Theme.dark ? "#343434" : "#dedede"
+    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+
+    component PrefCheckbox: Item {
+        property bool checked: false
+        property string label: ""
+        signal clicked()
+        height: 16
+        width: 340
+
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 5
+            color: parent.checked ? root.checkedFill : root.uncheckedFill
+
+            Canvas {
+                anchors.fill: parent
+                visible: parent.parent.checked
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 2.0;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.2);
+                    ctx.lineTo(12.2, 4.8);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        Text {
+            x: 22.5; y: 0; height: 16
+            text: parent.label
+            color: root.checkLabelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.clicked()
+        }
+    }
+
+    component ActionButton: Rectangle {
+        property string label: ""
+        property bool primary: false
+        signal clicked()
+        height: 24; radius: 6
+        color: primary ? "#007bff" : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: parent.label
+            color: parent.primary ? "#ffffff" : root.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.clicked()
+        }
+    }
+
+    // Section 1: Library
+    Text {
+        x: 18; y: 20; width: 134; height: 16
+        text: "Library:"
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13
+        horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+    }
+
+    PrefCheckbox {
+        x: 160; y: 20; width: 220
+        checked: root.addDeletePlaylistSongs
+        label: "Add & Delete Playlist Songs"
+        onClicked: root.addDeletePlaylistSongs = !root.addDeletePlaylistSongs
+    }
+    Text {
+        x: 182; y: 43; width: 380; height: 42
+        text: "Songs added to playlists you create will also be added to your library. Deleting songs from your library will also remove them from those playlists."
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11
+        wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14
+    }
+
+    PrefCheckbox {
+        x: 160; y: 92; width: 220
+        checked: root.addDeleteFavoriteSongs
+        label: "Add & Delete Favorite Songs"
+        onClicked: root.addDeleteFavoriteSongs = !root.addDeleteFavoriteSongs
+    }
+    Text {
+        x: 182; y: 115; width: 380; height: 28
+        text: "Songs you favorite will also be added to your library. Deleting songs from your library will also remove them from your favorites."
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11
+        wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14
+    }
+
+    PrefCheckbox {
+        x: 160; y: 150; width: 340
+        checked: root.updateArtwork
+        label: "Automatically update artwork for imported songs"
+        onClicked: root.updateArtwork = !root.updateArtwork
+    }
+    Text {
+        x: 182; y: 173; width: 380; height: 28
+        text: "This allows Music to update artwork and metadata for songs you imported into your Library."
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11
+        wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14
+    }
+
+    // Divider 1 (y=207.5)
+    Rectangle { x: 20; y: 207.5; width: root.width - 40; height: 1; color: root.sepColor }
+
+    // Section 2: Reset / Remotes buttons
+    Text { x: 182; y: 220; width: 252; height: 16; text: "This Mac is not paired with any remotes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    ActionButton { x: 443.5; y: 215; width: 139; label: "Forget All Remotes"; onClicked: root.forgetRemotesClicked() }
+
+    Text { x: 182; y: 249; width: 252; height: 16; text: "Reset all dialog warnings:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    ActionButton { x: 443.5; y: 245; width: 139; label: "Reset Warnings"; onClicked: root.resetWarningsClicked() }
+
+    Text { x: 182; y: 280; width: 252; height: 16; text: "Reset Music Store cache:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    ActionButton { x: 443.5; y: 276; width: 139; label: "Reset Cache"; onClicked: root.resetCacheClicked() }
+
+    // Divider 2 (y=306.5)
+    Rectangle { x: 20; y: 306.5; width: root.width - 40; height: 1; color: root.sepColor }
+
+    // Section 3: Window
+    Text {
+        x: 18; y: 315; width: 134; height: 16
+        text: "Window:"
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13
+        horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+    }
+    PrefCheckbox {
+        x: 160; y: 315; width: 320
+        checked: root.keepMiniPlayerOnTop
+        label: "Keep MiniPlayer on top of all other windows"
+        onClicked: root.keepMiniPlayerOnTop = !root.keepMiniPlayerOnTop
+    }
+    PrefCheckbox {
+        x: 160; y: 338; width: 340
+        checked: root.keepVideoOnTop
+        label: "Keep video playback on top of all other windows"
+        onClicked: root.keepVideoOnTop = !root.keepVideoOnTop
+    }
+
+    // Divider 3 (y=360.5)
+    Rectangle { x: 20; y: 360.5; width: root.width - 40; height: 1; color: root.sepColor }
+
+    // Section 4: Accessibility
+    Text {
+        x: 18; y: 369; width: 134; height: 16
+        text: "Accessibility:"
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13
+        horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+    }
+    PrefCheckbox {
+        x: 160; y: 369; width: 160
+        checked: root.animatedArt
+        label: "Animated Art"
+        onClicked: root.animatedArt = !root.animatedArt
+    }
+
+    // Footer divider (full width, y=412.5)
+    Rectangle { x: 0; y: 412.5; width: root.width; height: 1; color: root.sepColor }
+
+    // Help (?) circle button (x=20, y=426, 24×24, r=12)
+    Rectangle {
+        x: 20; y: 426; width: 24; height: 24; radius: 12
+        color: root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            color: root.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
+    }
+
+    ActionButton { x: 438.5; y: 426; width: 66; label: "Cancel"; onClicked: root.cancelled() }
+    ActionButton { x: 516.5; y: 426; width: 66; label: "OK"; primary: true; onClicked: root.accepted() }
+}
