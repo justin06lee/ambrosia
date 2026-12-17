@@ -243,6 +243,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiDiagnosticsNotConnectedPane.qml
         qml/WifiDiagnosticsScanWindow.qml
         qml/WifiDiagnosticsStatusPane.qml
+        qml/CertificatePrefEditorWindow.qml
+        qml/CertificateSubjectInfoPane.qml
+        qml/CertificateP12PassphraseSheet.qml
+        qml/KeychainPasswordPreviewBar.qml
+        qml/KeychainNotePreviewBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
