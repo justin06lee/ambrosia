@@ -104,6 +104,9 @@ qt_add_qml_module(ambrosia-preview
         qml/SearchBanner.qml
         qml/SearchPanelSheet.qml
         qml/VersionCoachingBanner.qml
+        qml/PrintAccessoryPane.qml
+        qml/InspectorImageInfoPane.qml
+        qml/InspectorPdfInfoPane.qml
         qml/PushButton.qml
         qml/PageImage.qml
         qml/ScrollThumb.qml
