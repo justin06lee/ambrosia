@@ -100,7 +100,6 @@ Item {
         width: parent.width - x
         height: parent.height - y
         color: Look.panel
-        Rectangle { width: 1; height: parent.height; color: Look.line }
 
         MiniMonth {
             x: Look.panelMonthX
@@ -116,9 +115,9 @@ Item {
         Label {
             visible: week.window.chosenEvent === null
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 289
+            y: 287
             text: "No Event Selected"
-            font.pixelSize: 17
+            font.pixelSize: 18
             color: Look.faint
         }
         // What is chosen, in words.
@@ -216,9 +215,9 @@ Item {
             height: Look.weekHead
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 15
-                height: 24
-                spacing: head.today ? 4 : 5
+                y: 13.5
+                height: 26
+                spacing: head.today ? 6 : 5
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Logic.weekdays[head.weekday].slice(0, 3)
@@ -227,9 +226,9 @@ Item {
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: head.today ? Math.max(24, number.width + 10) : number.width
-                    height: 24
-                    radius: 12
+                    width: head.today ? Math.max(26, number.width + 10) : number.width
+                    height: 26
+                    radius: 13
                     color: !head.today ? "transparent" : week.front ? Look.red : Look.todayOff
                     Label {
                         id: number
@@ -392,7 +391,7 @@ Item {
                 id: mark
                 required property int index
                 readonly property var said: Logic.hourLabel(index + 1, App.hour24)
-                y: Math.round((index + 1) * Look.hour)
+                y: Math.round((index + 1) * Look.hour * 2) / 2
                 width: flick.width
                 Rectangle { x: Look.gutter; width: parent.width - x; height: 1; color: Look.line }
                 Row {
