@@ -557,6 +557,9 @@ Window {
     function newSubscription() {
         subscribeSheet.open();
     }
+    function openPublish() {
+        publishSheet.open("");
+    }
     function askAuth(titleText, msgText, cb) {
         authSheet.ask(titleText, msgText, cb);
     }
@@ -1062,6 +1065,11 @@ Window {
         }
         BirthdaySheet {
             id: birthdaySheet
+            anchors.fill: parent
+            window: win
+        }
+        PublishSheet {
+            id: publishSheet
             anchors.fill: parent
             window: win
         }

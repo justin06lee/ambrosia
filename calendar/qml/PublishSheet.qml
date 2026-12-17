@@ -1,0 +1,349 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Calendar
+
+// File ▸ Publish Calendar…, pixel-matched to macOS 26 Calendar's
+// Publish.nib (531×297 pt modal sheet).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property bool autoPublish: false
+    property bool publishAlerts: false
+    property bool publishTitlesNotes: true
+    property bool publishAttachments: false
+
+    signal published(string name, string baseUrl, string login, string password, var options)
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color checkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color placeholderInk: Theme.dark ? "#9e9e9e" : "#767676"
+
+    function open(defaultName) {
+        nameInput.text = defaultName || "";
+        urlInput.text = "";
+        loginInput.text = "";
+        pwInput.text = "";
+        autoPublish = false;
+        publishAlerts = false;
+        publishTitlesNotes = true;
+        publishAttachments = false;
+        visible = true;
+        Qt.callLater(() => nameInput.forceActiveFocus());
+    }
+
+    function dismiss() {
+        visible = false;
+    }
+
+    function submit() {
+        sheet.published(
+            nameInput.text.trim(),
+            urlInput.text.trim(),
+            loginInput.text.trim(),
+            pwInput.text,
+            {
+                autoPublish: autoPublish,
+                publishAlerts: publishAlerts,
+                publishTitlesNotes: publishTitlesNotes,
+                publishAttachments: publishAttachments
+            }
+        );
+        dismiss();
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    component CheckBoxRow: Item {
+        id: cb
+        property bool checked: false
+        property string label: ""
+        signal toggled()
+        height: 16
+
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
+            Canvas {
+                visible: cb.checked
+                anchors.fill: parent
+                property color tickColor: sheet.checkTick
+                onTickColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = tickColor;
+                    ctx.lineWidth = 1.8;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.2, 8.2);
+                    ctx.lineTo(6.9, 11.0);
+                    ctx.lineTo(11.9, 5.2);
+                    ctx.stroke();
+                }
+            }
+        }
+        Text {
+            x: 22; y: 0; height: 16
+            verticalAlignment: Text.AlignVCenter
+            text: cb.label
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+        MouseArea { anchors.fill: parent; onClicked: cb.toggled() }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 531
+        height: 297
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        // Bold heading: Publish calendar (x=20, y=20)
+        Text {
+            x: 20; y: 20; width: 491
+            text: "Publish calendar"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+
+        // Row 1: Publish calendar as:
+        Text {
+            x: 16; y: 43; width: 208.5; height: 26
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: "Publish calendar as:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 232; y: 43; width: 280; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+            Text {
+                visible: nameInput.text.length === 0
+                x: 8; anchors.verticalCenter: parent.verticalCenter
+                text: "Calendar name"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.placeholderInk
+                renderType: Text.NativeRendering
+            }
+            TextInput {
+                id: nameInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submit()
+            }
+        }
+
+        // Row 2: Base URL:
+        Text {
+            x: 16; y: 74; width: 208.5; height: 26
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: "Base URL:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 232; y: 74; width: 280; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
+            Text {
+                visible: urlInput.text.length === 0
+                x: 8; anchors.verticalCenter: parent.verticalCenter
+                text: "https://www.example.com/folder/"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.placeholderInk
+                renderType: Text.NativeRendering
+            }
+            TextInput {
+                id: urlInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submit()
+            }
+        }
+
+        // Row 3: Login:
+        Text {
+            x: 16; y: 105; width: 208.5; height: 26
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: "Login:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 232; y: 105; width: 280; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: loginInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submit()
+            }
+        }
+
+        // Row 4: Password:
+        Text {
+            x: 16; y: 136; width: 208.5; height: 26
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: "Password:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 232; y: 136; width: 280; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: pwInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submit()
+            }
+        }
+
+        // 2×2 Checkboxes
+        CheckBoxRow {
+            x: 20; y: 173; width: 210
+            label: "Publish changes automatically"
+            checked: sheet.autoPublish
+            onToggled: sheet.autoPublish = !sheet.autoPublish
+        }
+        CheckBoxRow {
+            x: 245.5; y: 173; width: 145
+            label: "Publish alerts"
+            checked: sheet.publishAlerts
+            onToggled: sheet.publishAlerts = !sheet.publishAlerts
+        }
+        CheckBoxRow {
+            x: 20; y: 199; width: 210
+            label: "Publish titles and notes"
+            checked: sheet.publishTitlesNotes
+            onToggled: sheet.publishTitlesNotes = !sheet.publishTitlesNotes
+        }
+        CheckBoxRow {
+            x: 245.5; y: 199; width: 160
+            label: "Publish attachments"
+            checked: sheet.publishAttachments
+            onToggled: sheet.publishAttachments = !sheet.publishAttachments
+        }
+
+        // Bottom buttons: Cancel & Publish
+        Rectangle {
+            x: 355; y: 253; width: 72; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        Rectangle {
+            x: 439; y: 253; width: 72; height: 24; radius: 6.5
+            color: pubMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
+                : sheet.primaryFill
+            Text {
+                anchors.centerIn: parent
+                text: "Publish"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.primaryInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: pubMa; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+    }
+}

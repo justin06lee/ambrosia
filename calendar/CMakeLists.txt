@@ -65,6 +65,7 @@ qt_add_qml_module(ambrosia-calendar
         qml/AuthSheet.qml
         qml/TimeZoneSheet.qml
         qml/BirthdaySheet.qml
+        qml/PublishSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
