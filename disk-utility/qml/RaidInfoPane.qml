@@ -1,0 +1,125 @@
+import QtQuick
+import Ambrosia
+
+// Disk Utility RAID Set info table pane (568x186 pt, measured offscreen
+// from macOS 26 Disk Utility.app SURAIDInfoController.nib).
+Item {
+    id: root
+
+    property bool dark: false
+    property var members: []
+    property bool canDelete: false
+
+    signal addMemberRequested()
+    signal removeMemberRequested()
+    signal deleteRaidRequested()
+
+    implicitWidth: 568
+    implicitHeight: 186
+
+    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
+    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#ffffff"
+    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#303030" : "#dadada"
+    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color disBtnBg: dark ? "#262626" : "#e2e2e2"
+    readonly property color disBtnInk: dark ? "#6f6f6f" : "#9c9c9c"
+    readonly property color segDiv: dark ? "#585858" : "#bdbdbd"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.ground
+
+        Text {
+            x: 0; y: 0
+            text: "RAID Set"
+            color: root.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        // Table box (0, 24, 568x130)
+        Rectangle {
+            x: 0; y: 24
+            width: 568; height: 130
+            color: root.tableBg
+            border.width: 1
+            border.color: root.tableRim
+
+            // Column headers
+            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 151; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 217; y: 8; text: "Type"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 284; y: 8; text: "Media"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 432; y: 8; text: "Status"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+
+            // Column divider ticks (145, 211, 278, 426)
+            Repeater {
+                model: [145, 211, 278, 426]
+                delegate: Rectangle {
+                    required property real modelData
+                    x: modelData; y: 7
+                    width: 1; height: 16
+                    color: root.colTick
+                }
+            }
+
+            // Header bottom hairline (y=52 in root => y=28 inside box)
+            Rectangle { x: 1; y: 28; width: 566; height: 1; color: root.hdrSep }
+            Rectangle { visible: root.dark; x: 1; y: 29; width: 566; height: 0.5; color: root.hdrSubSep }
+
+            ListView {
+                x: 1; y: 30; width: 566; height: 99; clip: true
+                model: root.members
+                delegate: Item {
+                    required property var modelData
+                    width: ListView.view.width; height: 22
+                    Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: 150; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: 216; anchors.verticalCenter: parent.verticalCenter; text: modelData.type || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: 283; anchors.verticalCenter: parent.verticalCenter; text: modelData.media || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: 431; anchors.verticalCenter: parent.verticalCenter; text: modelData.status || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                }
+            }
+        }
+
+        // + | - segmented control (0, 162, 64x24, r=6)
+        Rectangle {
+            x: 0; y: 162; width: 64; height: 24; radius: 6
+            color: root.btnBg
+
+            // Plus sign (left half)
+            Rectangle { x: 11; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
+            Rectangle { x: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
+
+            // Center divider
+            Rectangle { x: 31.5; y: 5; width: 1; height: 14; color: root.segDiv }
+
+            // Minus sign (right half)
+            Rectangle { x: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
+
+            MouseArea { x: 0; y: 0; width: 32; height: 24; onClicked: root.addMemberRequested() }
+            MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeMemberRequested() }
+        }
+
+        // Delete RAID… button (461.5, 162, 106.5x24, r=6)
+        Rectangle {
+            x: 461.5; y: 162; width: 106.5; height: 24; radius: 6
+            color: root.canDelete ? (delMa.pressed ? root.btnPressed : root.btnBg) : root.disBtnBg
+            Text {
+                anchors.centerIn: parent
+                text: "Delete RAID…"
+                color: root.canDelete ? root.ink : root.disBtnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: delMa; anchors.fill: parent; enabled: root.canDelete; onClicked: root.deleteRaidRequested() }
+        }
+    }
+}

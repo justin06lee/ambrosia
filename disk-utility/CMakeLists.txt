@@ -60,6 +60,10 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/RestoreSheet.qml
         qml/CreateImageSheet.qml
         qml/ImageFromFolderSheet.qml
+        qml/RaidInfoPane.qml
+        qml/ApfsSnapshotsPane.qml
+        qml/FirstAidSheet.qml
+        qml/RaidPropertiesPane.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
