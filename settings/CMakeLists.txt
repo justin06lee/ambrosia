@@ -410,6 +410,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzFlameImagePane.qml
         qml/QuartzImageAccumulatorPane.qml
         qml/QuartzClearPane.qml
+        qml/QuartzLightingPane.qml
+        qml/QuartzImageLoaderPane.qml
+        qml/QuartzMousePane.qml
+        qml/QuartzMeshCreatorPane.qml
+        qml/QuartzImageFilterPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
