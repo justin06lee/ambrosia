@@ -275,6 +275,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FeedbackNoSelectionPane.qml
         qml/AccessorySetupCodeSheet.qml
         qml/NetworkPasswordsSheet.qml
+        qml/NewCertificatePrefSheet.qml
+        qml/WifiDiagnosticsWorkingPane.qml
+        qml/WifiDiagnosticsOffPane.qml
+        qml/WifiDiagnosticsAssistantWindow.qml
+        qml/WifiDiagnosticsDetailSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
