@@ -300,6 +300,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertificatePassphraseSheet.qml
         qml/DirectoryAddDomainsSheet.qml
         qml/CertificateOptionsPane.qml
+        qml/RestartRecoverySheet.qml
+        qml/CommandLineToolsLicenseSheet.qml
+        qml/ScreenSharingConnectSheet.qml
+        qml/DeviceManagementSignInPane.qml
+        qml/EraseAssistantPasswordField.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
