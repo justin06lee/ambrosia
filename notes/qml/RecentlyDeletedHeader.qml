@@ -1,0 +1,29 @@
+import QtQuick
+import Ambrosia
+
+// Notes Recently Deleted 30-day retention header row, pixel-matched to
+// macOS 26 Notes' ICMNoteListRecentlyDeletedHeaderCellView.nib (276×29 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 276
+    implicitHeight: 29
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string message: "Do not localize"
+
+    readonly property color messageInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
+
+    Text {
+        x: 0; y: 7; width: root.width; height: 15
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: root.message
+        color: root.messageInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        elide: Text.ElideRight
+    }
+}

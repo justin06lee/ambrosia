@@ -1,0 +1,84 @@
+import QtQuick
+import Ambrosia
+
+// Notes Smart Folder criterion row container (filter type pop-up, slot, - / + buttons,
+// bottom separator), pixel-matched to macOS 26 Notes' SmartFolderFilterRow.nib (695×117 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 695
+    implicitHeight: 117
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string selectedType: "Tags"
+    property alias contentSlot: slotArea.data
+    property bool canRemove: true
+
+    signal typeClicked()
+    signal removeClicked()
+    signal addClicked()
+
+    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
+
+    // Filter type pop-up button (x=0, y=10, w=131, h=24, r=6)
+    Rectangle {
+        x: 0; y: 10; width: 131; height: 24; radius: 6
+        color: root.btnFill
+
+        Text {
+            x: 10; width: parent.width - 30; height: parent.height
+            text: root.selectedType
+            color: root.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+        }
+
+        Canvas {
+            x: parent.width - 20; y: 4; width: 14; height: 16
+            onPaint: {
+                var ctx = getContext("2d");
+                ctx.reset();
+                ctx.strokeStyle = root.btnInk;
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(4.0, 6.2); ctx.lineTo(7.0, 3.4); ctx.lineTo(10.0, 6.2);
+                ctx.moveTo(4.0, 9.8); ctx.lineTo(7.0, 12.6); ctx.lineTo(10.0, 9.8);
+                ctx.stroke();
+            }
+        }
+
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.typeClicked() }
+    }
+
+    // Dynamic filter-specific editor slot (x=139, y=10, w=489, h=99)
+    Item {
+        id: slotArea
+        x: 139; y: 10; width: root.width - 206; height: root.height - 18
+    }
+
+    // Circular "-" button (x=646, y=7, 17×17, r=8.5)
+    Rectangle {
+        x: root.width - 49; y: 7; width: 17; height: 17; radius: 8.5
+        color: root.btnFill
+        Rectangle { anchors.centerIn: parent; width: 9; height: 1.5; radius: 0.75; color: root.btnInk }
+        MouseArea { anchors.fill: parent; enabled: root.canRemove; cursorShape: Qt.PointingHandCursor; onClicked: root.removeClicked() }
+    }
+
+    // Circular "+" button (x=675.5, y=7, 17×17, r=8.5)
+    Rectangle {
+        x: root.width - 19.5; y: 7; width: 17; height: 17; radius: 8.5
+        color: root.btnFill
+        Rectangle { anchors.centerIn: parent; width: 9; height: 1.5; radius: 0.75; color: root.btnInk }
+        Rectangle { anchors.centerIn: parent; width: 1.5; height: 9; radius: 0.75; color: root.btnInk }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
+    }
+
+    // Bottom horizontal separator (y=115.5, 1 pt)
+    Rectangle { x: 0; y: root.height - 1.5; width: root.width; height: 1; color: root.sepColor }
+}
