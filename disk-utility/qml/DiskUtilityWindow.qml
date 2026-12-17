@@ -212,6 +212,15 @@ Window {
         sheets.say("Running First Aid on “" + volume.name + "” (" + deviceOf(volume) + ")");
         Disks.firstAid(volume.fs.path, volume.mounted);
     }
+    function askEncrypt() {
+        if (!item) return;
+        const thing = item;
+        passwordEntrySheet.open(thing.name, (pw, hint) => {
+            sheets.progress(iconOf, "Encrypting “" + thing.name + "”", "Encryption enabled.", "Click Done to continue.");
+            sheets.say("Configured encryption password for “" + thing.name + "”" + (hint ? " (hint saved)." : "."));
+            sheets.finish(true, "Encryption enabled.", "Click Done to continue.");
+        });
+    }
     function askChangePassword() {
         if (!item) return;
         const thing = item;
@@ -634,6 +643,11 @@ Window {
         }
         ChangePasswordSheet {
             id: changePasswordSheet
+            anchors.fill: parent
+            window: win
+        }
+        PasswordEntrySheet {
+            id: passwordEntrySheet
             anchors.fill: parent
             window: win
         }

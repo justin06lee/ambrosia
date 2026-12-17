@@ -39,6 +39,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Run First Aid…"; enabled: bar.disks.may.firstAid; onTriggered: bar.disks.askFirstAid() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get Info"; shortcut: "Ctrl+I"; enabled: bar.disks.may.info; onTriggered: bar.disks.act("info", bar.disks.showInfo) }
+        Platform.MenuItem { text: "Encrypt…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("encrypt", bar.disks.askEncrypt) }
         Platform.MenuItem { text: "Change Password…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("changePassword", bar.disks.askChangePassword) }
         Platform.MenuItem { text: "Rename"; enabled: bar.disks.may.rename; onTriggered: bar.disks.startRename() }
         Platform.MenuItem { text: "Show in Files"; enabled: bar.disks.item?.mounted ?? false; onTriggered: bar.disks.reveal() }

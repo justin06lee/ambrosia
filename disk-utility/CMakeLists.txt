@@ -48,6 +48,7 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/Sheets.qml
         qml/PartitionSheet.qml
         qml/ChangePasswordSheet.qml
+        qml/PasswordEntrySheet.qml
         qml/ResizeImageSheet.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
