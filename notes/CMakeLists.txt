@@ -82,6 +82,8 @@ qt_add_qml_module(ambrosia-notes
         qml/LinkCard.qml
         qml/FolderSheet.qml
         qml/RenameSheet.qml
+        qml/AttachmentRenameSheet.qml
+        qml/ImportErrorSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml

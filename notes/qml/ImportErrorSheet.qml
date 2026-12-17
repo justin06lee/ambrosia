@@ -1,0 +1,256 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Import Notes Error Log sheet, pixel-matched to macOS 26 Notes'
+// ICMImportNotesErrorLogViewController.nib (526×178 pt collapsed, expands with log).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property string headingText: "Some files weren't imported."
+    property string bodyText: "One file uses an unsupported format and can't be imported into Notes."
+    property string logText: ""
+    property bool detailsOpen: false
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color chevronInk: Theme.dark ? "#808080" : "#bfbfbf"
+    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+
+    function open(msg, log) {
+        if (msg) bodyText = msg;
+        logText = log || "";
+        detailsOpen = false;
+        visible = true;
+    }
+
+    function dismiss() { visible = false; }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 526
+        height: sheet.detailsOpen ? 278 : 178
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            shadowScale: 1
+        }
+
+        // Yellow caution triangle icon (24, 16, 64×64 pt, hand-drawn).
+        Canvas {
+            x: 24
+            y: 16
+            width: 64
+            height: 64
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.lineJoin = "round";
+                // White outer rim
+                ctx.fillStyle = "#f2f2f2";
+                ctx.beginPath();
+                ctx.moveTo(32, 6);
+                ctx.lineTo(59, 53);
+                ctx.quadraticCurveTo(61, 57, 56, 57);
+                ctx.lineTo(8, 57);
+                ctx.quadraticCurveTo(3, 57, 5, 53);
+                ctx.closePath();
+                ctx.fill();
+                // Yellow gradient triangle
+                const g = ctx.createLinearGradient(0, 10, 0, 54);
+                g.addColorStop(0, "#ffe01b");
+                g.addColorStop(1, "#e5b200");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.moveTo(32, 10);
+                ctx.lineTo(55.5, 51.5);
+                ctx.quadraticCurveTo(57, 54, 53.5, 54);
+                ctx.lineTo(10.5, 54);
+                ctx.quadraticCurveTo(7, 54, 8.5, 51.5);
+                ctx.closePath();
+                ctx.fill();
+                // White exclamation bar & dot
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.roundedRect(29.8, 22, 4.4, 18, 2.2, 2.2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(32, 46, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Heading ("Some files weren't imported.", 106, 19, 398×16 pt, 13pt Bold).
+        Text {
+            x: 106
+            y: 19
+            width: 398
+            height: 16
+            text: sheet.headingText
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            color: sheet.headingInk
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Subtitle (106, 44, 400×32 pt, 12pt Regular).
+        Text {
+            x: 106
+            y: 44
+            width: 400
+            text: sheet.bodyText
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            font.weight: Font.Normal
+            color: sheet.labelInk
+        }
+
+        // More Info disclosure toggle (106, 80).
+        Item {
+            x: 106
+            y: 80
+            width: 120
+            height: 16
+
+            Canvas {
+                x: 0
+                y: 1.5
+                width: 13
+                height: 13
+                property color ink: sheet.chevronInk
+                property bool open: sheet.detailsOpen
+                onInkChanged: requestPaint()
+                onOpenChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.45;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    if (open) {
+                        ctx.moveTo(2.5, 4.5); ctx.lineTo(6.5, 8.5); ctx.lineTo(10.5, 4.5);
+                    } else {
+                        ctx.moveTo(4.8, 2.5); ctx.lineTo(8.8, 6.5); ctx.lineTo(4.8, 10.5);
+                    }
+                    ctx.stroke();
+                }
+            }
+
+            Text {
+                x: 17
+                y: 0
+                height: 16
+                text: "More Info"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.labelInk
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: sheet.detailsOpen = !sheet.detailsOpen
+            }
+        }
+
+        // Error log text box (106, 104, 400×20 collapsed, 400×120 expanded).
+        Rectangle {
+            x: 106
+            y: 104
+            width: 400
+            height: sheet.detailsOpen ? 120 : 20
+            color: sheet.ground
+            border.width: 1
+            border.color: sheet.boxBorder
+            clip: true
+
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: 4
+                contentWidth: width
+                contentHeight: logEdit.implicitHeight
+                clip: true
+
+                TextEdit {
+                    id: logEdit
+                    width: parent.width
+                    readOnly: true
+                    selectByMouse: true
+                    wrapMode: TextEdit.Wrap
+                    text: sheet.logText
+                    textFormat: TextEdit.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    color: sheet.labelInk
+                }
+            }
+        }
+
+        // OK primary button (416, height - 44, 90×24 pt, radius 6).
+        Rectangle {
+            x: 416
+            y: parent.height - 44
+            width: 90
+            height: 24
+            radius: 6
+            color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.primaryInk
+            }
+            MouseArea { id: okArea; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+    }
+
+    Keys.onReturnPressed: sheet.dismiss()
+    Keys.onEscapePressed: sheet.dismiss()
+}
