@@ -1124,6 +1124,26 @@ Window {
             anchors.fill: parent
             window: win
         }
+        OperationProgressSheet {
+            id: operationProgressSheet
+            anchors.fill: parent
+            window: win
+        }
+        BackupRestoreSheet {
+            id: backupRestoreSheet
+            anchors.fill: parent
+            window: win
+        }
+        DefaultAppSheet {
+            id: defaultAppSheet
+            anchors.fill: parent
+            window: win
+        }
+        ImportProgressSheet {
+            id: importProgressSheet
+            anchors.fill: parent
+            window: win
+        }
         // Go to Date: a day asked for on a card.
         Rectangle {
             id: dateSheet
