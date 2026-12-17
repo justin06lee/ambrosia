@@ -21,6 +21,8 @@ Platform.MenuBar {
         onAboutToHide: bar.book.shellOpen = false
         title: "Font Book"
         Platform.MenuItem { text: "About Font Book"; onTriggered: About.show("Font Book", "org.ambrosia.fontbook") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: Preferences.show("FontBook", "SettingsWindow") }
     }
 
     component Menu: Platform.Menu {

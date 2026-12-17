@@ -1,0 +1,183 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import FontBook
+
+// Font Book's Settings, from Font Book ▸ Settings… or ⌘,: matched to macOS 26
+// Font Book Settings (600×249 pt, 4 tabs: General | Sidebar | Installation | Advanced).
+PreferencesWindow {
+    id: settings
+
+    wide: 600
+    title: tabs[current]?.title ?? "Settings"
+    strip: dark ? "#2c2b2b" : "#ffffff"
+    ground: dark ? "#232221" : "#ffffff"
+    hairline: dark ? "#373634" : "#e8e8e8"
+    readonly property color ruleColor: dark ? "#3e3d3b" : "#e9e9e9"
+    readonly property color checkOff: dark ? "#3e3d3b" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#373736" : "#efefef"
+
+    tabs: [
+        { title: "General", glyph: "gear", page: general },
+        { title: "Sidebar", glyph: "sidebar", page: sidebar },
+        { title: "Installation", glyph: "install", page: installation },
+        { title: "Advanced", glyph: "gears", page: advanced },
+    ]
+
+    component Name: Text {
+        property real mid
+        property real rightEdge: 311.5
+        x: rightEdge - implicitWidth
+        y: mid - height / 2
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    Component {
+        id: general
+        Item {
+            implicitHeight: 160.5
+            PrefCheck {
+                x: 102.5; y: 22
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                text: "Show Waterfall Sample"
+                checked: Prefs.waterfallSample
+                onToggled: Prefs.waterfallSample = !Prefs.waterfallSample
+            }
+            PrefCheck {
+                x: 102.5; y: 48.5
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                text: "Resolve duplicates by moving files to the Trash when possible"
+                checked: Prefs.trashDuplicates
+                onToggled: Prefs.trashDuplicates = !Prefs.trashDuplicates
+            }
+
+            Rectangle { x: 22; y: 74.5; width: 556; height: 1; color: settings.ruleColor }
+
+            Name { text: "Reset all dialog warnings:"; mid: 97.5 }
+            Rectangle {
+                x: 322.5; y: 85.5
+                width: 119; height: 24
+                radius: 6
+                color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
+                Text {
+                    anchors.centerIn: parent
+                    text: "Reset Warnings"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                }
+                MouseArea { id: resetTap; anchors.fill: parent }
+            }
+
+            Name { text: "Maximum search results:"; mid: 127.5 }
+            Rectangle {
+                id: maxBox
+                x: 322.5; y: 116.5
+                width: 24.5; height: 22
+                radius: 5
+                color: settings.dark ? "#181817" : "#ffffff"
+                border.width: 1
+                border.color: maxInput.activeFocus ? "transparent" : (settings.dark ? "#383736" : "#dedede")
+                Rectangle {
+                    visible: maxInput.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: maxBox.radius + 3
+                    color: "transparent"
+                    border.width: 3
+                    border.color: settings.dark ? "#1e6796" : "#93b3f7"
+                }
+                TextInput {
+                    id: maxInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 4
+                    anchors.rightMargin: 4
+                    verticalAlignment: TextInput.AlignVCenter
+                    horizontalAlignment: TextInput.AlignHCenter
+                    text: String(Prefs.maxSearchResults)
+                    validator: IntValidator { bottom: 1; top: 999 }
+                    onEditingFinished: {
+                        const n = parseInt(text, 10);
+                        if (!isNaN(n) && n > 0)
+                            Prefs.maxSearchResults = n;
+                    }
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: settings.colors.label.primary
+                    selectionColor: settings.dark ? "#3f638b" : "#b3d7ff"
+                    selectedTextColor: settings.colors.label.primary
+                    renderType: Text.NativeRendering
+                    selectByMouse: true
+                }
+            }
+        }
+    }
+
+    Component {
+        id: sidebar
+        Item {
+            implicitHeight: 110
+            PrefCheck {
+                x: 102.5; y: 24
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                text: "Show Languages in sidebar"
+                checked: Prefs.showLanguages
+                onToggled: Prefs.showLanguages = !Prefs.showLanguages
+            }
+            PrefCheck {
+                x: 102.5; y: 50
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                text: "Show Smart Collections"
+                checked: Prefs.showSmartCollections
+                onToggled: Prefs.showSmartCollections = !Prefs.showSmartCollections
+            }
+        }
+    }
+
+    Component {
+        id: installation
+        Item {
+            implicitHeight: 110
+            Name { text: "Default Install Location:"; mid: 40; rightEdge: 260 }
+            PrefPopup {
+                x: 270; y: 28; width: 200
+                dark: settings.dark
+                color: settings.btnFill
+                items: [{ text: "Current User", value: "user" }, { text: "All Users", value: "system" }]
+                current: Prefs.installLocation
+                onChosen: (value) => Prefs.installLocation = value
+            }
+        }
+    }
+
+    Component {
+        id: advanced
+        Item {
+            implicitHeight: 110
+            Name { text: "Reset Standard Fonts:"; mid: 42; rightEdge: 260 }
+            Rectangle {
+                x: 270; y: 30; width: 118; height: 24; radius: 6
+                color: settings.btnFill
+                Text {
+                    anchors.centerIn: parent
+                    text: "Reset Fonts…"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                }
+            }
+        }
+    }
+}

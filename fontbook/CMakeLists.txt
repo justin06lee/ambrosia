@@ -22,11 +22,15 @@ qt_add_executable(ambrosia-fontbook
 )
 target_compile_definitions(ambrosia-fontbook PRIVATE FONTBOOK_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-# The About panel every app of ours shows and the pop-up button of their
-# Settings windows, from one source (../kit).
+set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# The About panel every app of ours shows and the Settings window controls
+# from one source (../kit).
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
 set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/PreferencesWindow.qml PROPERTIES QT_RESOURCE_ALIAS PreferencesWindow.qml)
+set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS Preferences.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
+set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS PrefCheck.qml)
 qt_add_qml_module(ambrosia-fontbook
     URI FontBook
     VERSION 1.0
@@ -36,10 +40,15 @@ qt_add_qml_module(ambrosia-fontbook
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml
+        ../kit/PreferencesWindow.qml
+        ../kit/Preferences.qml
         ../kit/PrefPopup.qml
+        ../kit/PrefCheck.qml
         qml/Main.qml
         qml/FontBookWindow.qml
         qml/FontFileWindow.qml
+        qml/SettingsWindow.qml
+        qml/Prefs.qml
         qml/Look.qml
         qml/Appearance.qml
         qml/MenuBar.qml
