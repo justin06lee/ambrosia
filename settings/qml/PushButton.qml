@@ -14,7 +14,7 @@ Rectangle {
     property real minimumWidth: 0
     signal clicked()
 
-    implicitWidth: Math.max(primary ? 64 : 0, minimumWidth, label.implicitWidth + 26)
+    implicitWidth: Math.max(primary ? 64 : 0, minimumWidth, label.implicitWidth + 22)
     implicitHeight: Look.popupHeight
     radius: Look.pushRadius
     color: !enabled ? Look.faceDisabled

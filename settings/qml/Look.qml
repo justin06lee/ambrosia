@@ -62,7 +62,7 @@ QtObject {
     readonly property int contentX: 232
     readonly property int margin: 20
     readonly property int displayBand: 158     // Displays' band, under the toolbar
-    readonly property int boxWidth: 468
+    readonly property int boxWidth: 470
     readonly property int boxRadius: 12
     readonly property int boxGap: 10
     readonly property int boxPadding: 10
@@ -117,7 +117,7 @@ QtObject {
     readonly property int menuRow: 24
 
     // Colors, light and dark (true sRGB calibrated from macOS 26 System Settings).
-    readonly property color window: dark ? "#272422" : "#ffffff"
+    readonly property color window: dark ? "#262423" : "#ffffff"
     readonly property color sidebar: dark ? "#302b28" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
@@ -139,8 +139,8 @@ QtObject {
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
     readonly property color face: dark ? "#41403f" : "#e7e7e7"
-    readonly property color windowFace: dark ? "#3b3837" : "#efefef"
-    readonly property color faceDisabled: dark ? "#322e2d" : "#f6f6f6"
+    readonly property color windowFace: dark ? "#393837" : "#efefef"
+    readonly property color faceDisabled: dark ? "#383735" : "#efefef"
     readonly property color inkDisabled: dark ? "#6b6968" : "#bebebe"
     readonly property color facePressed: dark ? "#4a4948" : "#d8d8d8"
     // A push button's corners, not a capsule's.
@@ -177,7 +177,7 @@ QtObject {
     readonly property color sheetRule: dark ? "#34312f" : "#f5f5f5"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
-    readonly property color helpFace: dark ? "#3b3837" : "#efefef"
+    readonly property color helpFace: dark ? "#393837" : "#efefef"
     readonly property color menu: dark ? "#312d29" : "#f5f5f5"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Ambrosia
 import Settings
 
@@ -52,7 +53,7 @@ Page {
         { text: qsTr("After 8 hours"), value: 28800 },
         { text: qsTr("Never"), value: -1 },
     ]
-    readonly property string warning: "⚠️ " + qsTr("Never letting your display turn off may shorten its lifespan and increase energy usage.")
+    readonly property string warning: "     " + qsTr("Never letting your display turn off may shorten its lifespan and increase energy usage.")
 
     Box {
         FormRow {
@@ -67,9 +68,29 @@ Page {
             }
         }
         FormRow {
+            id: adapterRow
             firstLine: Look.popupHeight
             label: Power.hasBattery ? qsTr("Turn display off on power adapter when inactive") : qsTr("Turn display off when inactive")
             description: Power.displayOffAdapter === 0 ? page.warning : ""
+            Shape {
+                parent: adapterRow
+                visible: Power.displayOffAdapter === 0
+                x: Look.boxPadding
+                y: Look.boxPadding + 19.5
+                width: 11
+                height: 10
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: Look.dark ? "#ffd60a" : "#f5c400"
+                    PathSvg { path: "M5.5 0.5 L10.7 9.5 Q11 10 10.4 10 L0.6 10 Q0 10 0.3 9.5 Z" }
+                }
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: "#1d1d1d"
+                    PathSvg { path: "M4.9 3.6 h1.2 v3.1 h-1.2 Z M4.9 7.5 h1.2 v1.2 h-1.2 Z" }
+                }
+            }
             PopUpButton {
                 items: page.offItems(Power.displayOffAdapter)
                 current: Power.displayOffAdapter
@@ -122,7 +143,7 @@ Page {
             height: 40
             label: qsTr("Show message when locked")
             Row {
-                spacing: 16
+                spacing: 10
                 Switch {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: page.showMessage
@@ -130,6 +151,7 @@ Page {
                 }
                 PushButton {
                     anchors.verticalCenter: parent.verticalCenter
+                    minimumWidth: 55
                     text: qsTr("Set…")
                     enabled: page.showMessage
                     onClicked: {
@@ -158,7 +180,7 @@ Page {
             height: 36.5
             label: qsTr("Login window shows")
             Row {
-                spacing: 16
+                spacing: 19
                 RadioRow {
                     text: qsTr("List of users")
                     checked: page.loginWindowMode !== "name"
