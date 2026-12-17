@@ -40,6 +40,11 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/CpuCoreMeter.qml
         qml/CpuHistoryTile.qml
         qml/ProcessingUnitHistoryPane.qml
+        qml/ConsoleFiltersBar.qml
+        qml/ConsoleSaveSearchSheet.qml
+        qml/ConsoleEmptyStreamPane.qml
+        qml/ConsoleArchiveShieldSheet.qml
+        qml/ConsoleReportErrorPane.qml
         qml/Look.qml
         qml/Appearance.qml
         qml/MenuBar.qml
