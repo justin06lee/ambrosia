@@ -240,10 +240,10 @@ QtObject {
     readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
     readonly property color gallerySelected: dark ? "#646362" : "#c5c5c5"
     readonly property color galleryTopRule: dark ? "#393837" : "#e8e8e8"
-    readonly property color previewPaneFill: dark ? "#312b26" : "#f0efee"
-    readonly property color previewPaneFootFill: dark ? "#272423" : "#ffffff"
+    readonly property color previewPaneFill: dark ? "#302b28" : "#f0efee"
+    readonly property color previewPaneFootFill: dark ? "#262423" : "#ffffff"
     readonly property color previewPaneBorder: dark ? "#4e4945" : "#dbdad9"
-    readonly property color previewDetailsRule: dark ? "#524d4a" : "#dcdbda"
+    readonly property color previewDetailsRule: dark ? "#514d4b" : "#dcdbd9"
     readonly property color previewLink: dark ? "#429cff" : "#0068da" // Show More
     readonly property color previewPaneRule: dark ? "#464443" : "#e8e8e8"
     readonly property color lookFill: dark ? "#222222" : "#fefefe"
