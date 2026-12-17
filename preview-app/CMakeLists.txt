@@ -102,6 +102,7 @@ qt_add_qml_module(ambrosia-preview
         qml/ImageEffectsGridPane.qml
         qml/ScanResultsWindow.qml
         qml/QuartzImageConvolutionPane.qml
+        qml/FilterBrowserPane.qml
         qml/ProfileCard.qml
         qml/GoCard.qml
         qml/ScaleSheet.qml
