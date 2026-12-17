@@ -1,0 +1,60 @@
+import QtQuick
+import Ambrosia
+
+// Notes list row cell (bold title, date + preview snippet), pixel-matched to
+// macOS 26 Notes' ICMNoteListCellView.nib (300×56 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 300
+    implicitHeight: 56
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string noteTitle: "Do not localize"
+    property string dateText: "Do not localize"
+    property string snippetText: "Do not localize"
+    property bool selected: false
+
+    signal clicked()
+
+    readonly property color primaryInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+
+    Text {
+        x: 19; y: 12; width: root.width - 44; height: 16
+        text: root.noteTitle
+        color: root.primaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    Text {
+        x: 19; y: 28; width: 88; height: 15
+        text: root.dateText
+        color: root.primaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    Text {
+        x: 111; y: 28; width: root.width - 139; height: 15
+        text: root.snippetText
+        color: root.secondaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.clicked()
+    }
+}
