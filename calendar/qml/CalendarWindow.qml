@@ -557,6 +557,9 @@ Window {
     function newSubscription() {
         subscribeSheet.open();
     }
+    function askAuth(titleText, msgText, cb) {
+        authSheet.ask(titleText, msgText, cb);
+    }
     function newCalendar() {
         const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value)) ?? Logic.colors[calendars.length % Logic.colors.length];
         const id = addCalendar("Untitled", free.value);
@@ -1032,6 +1035,11 @@ Window {
         }
         SubscribeSheet {
             id: subscribeSheet
+            anchors.fill: parent
+            window: win
+        }
+        AuthSheet {
+            id: authSheet
             anchors.fill: parent
             window: win
         }

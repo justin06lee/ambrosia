@@ -1,0 +1,250 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Calendar
+
+// Calendar server authentication sheet, pixel-matched to macOS 26 Calendar's
+// AuthenticationPanel.nib (448×171 pt sheet: 64×64 app icon, bold heading,
+// server message, Login & Password fields, Cancel / OK buttons).
+Item {
+    id: sheet
+
+    required property var window
+    property bool activeControls: true
+    property bool useAppIcon: true
+    property alias cardItem: card
+    property string heading: "Authentication required"
+    property string subtitle: "Enter your login and password to access this calendar."
+    property var onAccepted: null
+
+    readonly property bool canConfirm: loginInput.text.trim().length > 0
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color btnFace: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+
+    function ask(titleText, msgText, then) {
+        heading = titleText || "Authentication required";
+        subtitle = msgText || "Enter your login and password to access this calendar.";
+        loginInput.text = "";
+        passInput.text = "";
+        onAccepted = then || null;
+        visible = true;
+        loginInput.forceActiveFocus();
+    }
+
+    function dismiss() {
+        onAccepted = null;
+        visible = false;
+        if (window && window.takeKeys)
+            window.takeKeys();
+    }
+
+    function submit() {
+        if (!canConfirm) return;
+        const cb = onAccepted;
+        const u = loginInput.text.trim();
+        const p = passInput.text;
+        onAccepted = null;
+        visible = false;
+        if (window && window.takeKeys)
+            window.takeKeys();
+        if (cb) cb(u, p);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 448
+        height: 171
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        // 64×64 Calendar icon (x=20, y=20)
+        Image {
+            visible: sheet.useAppIcon
+            x: 20; y: 20; width: 64; height: 64
+            sourceSize: Qt.size(128, 128)
+            source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+        }
+
+        // Bold heading (x=104, y=11.5, 13 pt Bold)
+        Text {
+            x: 104; y: 11.5; width: 326
+            elide: Text.ElideRight
+            text: sheet.heading
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 700
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Subtitle message (x=104, y=36.5, 11 pt Regular)
+        Text {
+            x: 104; y: 36.5; width: 326
+            elide: Text.ElideRight
+            text: sheet.subtitle
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // "Login:" label right-aligned to x=165 (y=65.5)
+        Text {
+            x: 98; y: 65.5; width: 67
+            horizontalAlignment: Text.AlignRight
+            text: "Login:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Login field (x=173, y=60, w=177, h=26, r=7.5)
+        Rectangle {
+            x: 173; y: 60; width: 177; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: loginInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+                KeyNavigation.tab: passInput
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // "Password:" label right-aligned to x=165 (y=97.5)
+        Text {
+            x: 98; y: 97.5; width: 67
+            horizontalAlignment: Text.AlignRight
+            text: "Password:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Password field (x=173, y=92, w=177, h=26, r=7.5)
+        Rectangle {
+            x: 173; y: 92; width: 177; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: passInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: passInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+                KeyNavigation.backtab: loginInput
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Cancel button (x=272, y=127, w=72, h=24, r=6.5)
+        Rectangle {
+            x: 272; y: 127; width: 72; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK button (x=356, y=127, w=72, h=24, r=6.5)
+        Rectangle {
+            x: 356; y: 127; width: 72; height: 24; radius: 6.5
+            color: !sheet.activeControls ? sheet.btnFace
+                : !sheet.canConfirm ? sheet.btnDisabled
+                : okMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: (sheet.activeControls && sheet.canConfirm) ? 500 : 400
+                color: !sheet.activeControls ? sheet.bodyInk
+                    : sheet.canConfirm ? "#ffffff" : sheet.disabledInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: okMa
+                anchors.fill: parent
+                enabled: sheet.canConfirm
+                onClicked: sheet.submit()
+            }
+        }
+    }
+}

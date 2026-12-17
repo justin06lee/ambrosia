@@ -37,7 +37,7 @@ Item {
         visible = false;
     }
 
-    function subscribe() {
+    function subscribe(authUser, authPass) {
         const raw = urlInput.text.trim();
         if (raw === "" || checking) return;
         const normalized = raw.replace(/^webcal:\/\//i, "https://");
@@ -45,6 +45,8 @@ Item {
         errorText = "";
         const xhr = new XMLHttpRequest();
         xhr.open("GET", normalized);
+        if (authUser)
+            xhr.setRequestHeader("Authorization", "Basic " + Qt.btoa(authUser + ":" + (authPass || "")));
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
             checking = false;
@@ -52,6 +54,13 @@ Item {
                 visible = false;
                 if (sheet.window && sheet.window.takeIn)
                     sheet.window.takeIn([xhr.responseText]);
+            } else if ((xhr.status === 401 || xhr.status === 403) && sheet.window && sheet.window.askAuth) {
+                const host = normalized.replace(/^https?:\/\//i, "").split("/")[0];
+                sheet.window.askAuth(
+                    "Authentication failed for calendar",
+                    "“" + host + "” rejected your login or password.",
+                    (u, p) => sheet.subscribe(u, p)
+                );
             } else {
                 errorText = "Unable to read calendar feed from URL.";
             }
