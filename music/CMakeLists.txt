@@ -82,6 +82,9 @@ qt_add_qml_module(ambrosia-music
         qml/FormatPopupAccessory.qml
         qml/WelcomeSheet.qml
         qml/AdvancedPrefsPane.qml
+        qml/GeneralPrefsPane.qml
+        qml/PlaybackPrefsPane.qml
+        qml/CollaboratorListSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
