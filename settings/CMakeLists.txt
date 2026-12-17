@@ -325,6 +325,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintShowPresetsSheet.qml
         qml/PrintWorkflowsSheet.qml
         qml/PrintPageRangePane.qml
+        qml/PrintSelectPresetsSheet.qml
+        qml/PrintWatermarkPane.qml
+        qml/VoiceSettingsSheet.qml
+        qml/ZoomWindowOptionsSheet.qml
+        qml/SpeechLanguageSelectSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
