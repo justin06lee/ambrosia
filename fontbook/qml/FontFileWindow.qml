@@ -14,9 +14,13 @@ Window {
 
     // The file's address, and what the Library read of it (inspect).
     property string file
-    property var told: ({ styles: [], family: "", loaded: "" })
+    property var told: ({ styles: [], family: "", loaded: "", installed: false })
     property int styleAt: 0
     property string showing: "sample"
+    property bool alreadyInstalled: Boolean(told.installed)
+    property bool validationReady: alreadyInstalled
+    property bool validationExpanded: false
+    property bool canReplace: false
     readonly property var style: told.styles[styleAt] ?? null
     signal installed(string family)
 
@@ -138,16 +142,16 @@ Window {
         Item {
             y: 84
             width: parent.width
-            height: parent.height - y - Look.previewBar - 1
+            height: parent.height - y - footerBar.height - (validationBar.visible ? validationBar.height : 0) - 1
             clip: true
 
             // As large as fits: a font with tall lines is drawn smaller.
             Text {
                 visible: win.showing === "sample"
                 x: 16
-                y: 6
+                y: 4
                 width: parent.width - 32
-                height: parent.height - 12
+                height: parent.height - 8
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.WrapAnywhere
@@ -197,11 +201,56 @@ Window {
             }
         }
 
+        // Validation Report disclosure row when a version of this font is already installed.
+        Rectangle {
+            id: validationBar
+            visible: win.alreadyInstalled && win.validationReady
+            y: footerBar.y - height
+            width: parent.width
+            height: win.validationExpanded ? 78 : 43
+            color: Look.previewGround
+            Rectangle { width: parent.width; height: 1; color: Look.previewRule }
+            Item {
+                width: parent.width
+                height: 43
+                Glyph {
+                    x: 13
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: win.validationExpanded ? "chevronDown" : "chevronRight"
+                    size: 10
+                    color: Theme.color.label.secondary
+                }
+                Label {
+                    x: 28
+                    anchors.verticalCenter: parent.verticalCenter
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: qsTr("Validation Report (1 issue)")
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.validationExpanded = !win.validationExpanded
+                }
+            }
+            Label {
+                visible: win.validationExpanded
+                x: 34
+                y: 44
+                width: parent.width - 50
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                text: qsTr("Duplicate font: a version of \"%1\" is already installed.").arg(win.told.family)
+            }
+        }
+
         // The buttons' bar.
         Rectangle {
-            y: parent.height - Look.previewBar
+            id: footerBar
+            y: parent.height - height
             width: parent.width
-            height: Look.previewBar
+            height: win.alreadyInstalled && win.validationReady ? 49 : Look.previewBar
             bottomLeftRadius: win.corner
             bottomRightRadius: win.corner
             color: Look.previewBarFill
@@ -214,7 +263,53 @@ Window {
                 text: "The font couldn’t be installed."
                 color: Look.note
             }
+            Row {
+                visible: win.alreadyInstalled && win.validationReady && !failed.visible
+                x: 16
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Glyph {
+                    y: 2
+                    name: "infoRing"
+                    size: 14
+                    color: Theme.color.label.secondary
+                }
+                Label {
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("A version of this font is\nalready installed")
+                }
+            }
+            Row {
+                visible: win.alreadyInstalled
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8.5
+                PushButton {
+                    width: 86
+                    onFooter: true
+                    text: qsTr("Keep Both")
+                    onClicked: win.install()
+                }
+                PushButton {
+                    width: 50
+                    onFooter: true
+                    text: qsTr("Skip")
+                    onClicked: win.close()
+                }
+                PushButton {
+                    width: 72
+                    onFooter: true
+                    text: qsTr("Replace")
+                    enabled: win.canReplace
+                    onClicked: win.install()
+                }
+            }
             PushButton {
+                visible: !win.alreadyInstalled
                 x: parent.width - 16 - width
                 y: 11
                 width: Math.max(60, implicitWidth)
