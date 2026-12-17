@@ -99,6 +99,10 @@ qt_add_qml_module(ambrosia-notes
         qml/SmartFolderTagFilterRow.qml
         qml/PinnedSectionHeader.qml
         qml/RecentlyDeletedHeader.qml
+        qml/SmartFolderDateFilterRow.qml
+        qml/SmartFolderChecklistsFilterRow.qml
+        qml/SmartFolderAttachmentsFilterRow.qml
+        qml/SmartFolderInclusionFilterRow.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
