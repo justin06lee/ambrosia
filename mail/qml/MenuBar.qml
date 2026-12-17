@@ -30,6 +30,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
         Platform.MenuItem { text: "Add Favorite…"; onTriggered: bar.win.openNewFavorite() }
+        Platform.MenuItem { text: "Out of Office…"; onTriggered: bar.win.openOutOfOffice() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get All New Mail"; shortcut: "Ctrl+Shift+N"; onTriggered: MailStore.syncAll() }
     }
