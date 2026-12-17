@@ -16,9 +16,9 @@ Item {
     readonly property var family: window.openedFamily
     readonly property var style: family?.styles[window.openedStyle] ?? null
     readonly property int size: Book.specimenSize(window.sizes.page)
-    readonly property int box: Book.glyphBox(window.sizes.page)
+    readonly property int box: Book.glyphBox(window.sizes.page) + 3
     readonly property real avail: Math.max(box, width - 50 - 67)
-    readonly property var fit: Book.columns(avail, box, 20)
+    readonly property var fit: Book.columns(avail, box, 25)
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
     property bool previewOpen: true
     property bool repertoireOpen: true
@@ -65,7 +65,7 @@ Item {
         height: parent.height
         bottomMargin: 24
         cellWidth: page.box + page.fit.gap
-        cellHeight: page.box + 25
+        cellHeight: page.box + 25.5
         model: page.repertoireOpen ? repertoire : null
         boundsBehavior: Flickable.StopAtBounds
         // What is over the boxes grows and shrinks (a fold, a new width,
@@ -96,7 +96,7 @@ Item {
                 open: page.previewOpen
                 onToggled: page.previewOpen = !page.previewOpen
             }
-            Item { width: 1; height: 12; visible: page.previewOpen }
+            Item { width: 1; height: 18; visible: page.previewOpen }
             Text {
                 visible: page.previewOpen
                 x: 50
@@ -106,9 +106,11 @@ Item {
                 font.family: page.family?.family ?? ""
                 font.styleName: page.style?.name ?? ""
                 font.pixelSize: page.size
+                lineHeightMode: Text.FixedHeight
+                lineHeight: Math.round(page.size * 1.08)
                 color: page.ink
             }
-            Item { width: 1; height: page.previewOpen ? 48 : 8 }
+            Item { width: 1; height: page.previewOpen ? 31 : 8 }
             Heading {
                 text: "Repertoire"
                 open: page.repertoireOpen
