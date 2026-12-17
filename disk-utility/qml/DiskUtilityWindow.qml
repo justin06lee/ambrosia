@@ -288,14 +288,20 @@ Window {
             return;
         const thing = item;
         const whole = thing.kind === "disk";
-        sheets.askErase(iconOf, thing.name, whole, Logic.eraseFormats(Disks.formats), whole ? "" : thing.fs.type, (name, format, scheme) => {
+        const fmts = Logic.eraseFormats(Disks.formats);
+        eraseSheet.open(thing.name, whole, fmts, whole ? "" : thing.fs.type, (name, fmtName, schemeName, secLevel) => {
+            const matched = fmts.find(e => e.name === fmtName || e.type === fmtName);
+            const format = matched ? matched.type : (fmtName || "ext4");
+            const scheme = whole ? (schemeName === "Master Boot Record" ? "dos" : "gpt") : "";
             sheets.progress(iconOf, "Erasing “" + thing.name + "” and creating “" + (name !== "" ? name : "Untitled") + "”", "", "");
             sheets.say("Erasing “" + thing.name + "” (" + deviceOf(thing) + ") and creating “" + (name !== "" ? name : "Untitled") + "”");
+            if (secLevel > 0)
+                sheets.say("Security level: pass " + secLevel + ".");
             if (Logic.mountedOn(all, thing).length > 0)
                 sheets.say("Unmounting disk.");
             if (scheme !== "")
                 sheets.say("Creating the partition map.");
-            sheets.say("Formatting as " + (Logic.eraseFormats(Disks.formats).find(entry => entry.type === format)?.name ?? format) + ".");
+            sheets.say("Formatting as " + (matched?.name ?? format) + ".");
             Disks.erase(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), format, name, scheme);
         });
     }
@@ -668,6 +674,11 @@ Window {
         }
         ConvertToApfsSheet {
             id: convertToApfsSheet
+            anchors.fill: parent
+            window: win
+        }
+        EraseSheet {
+            id: eraseSheet
             anchors.fill: parent
             window: win
         }
