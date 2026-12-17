@@ -583,6 +583,12 @@ Window {
             chooseFolder(wanted);
         });
     }
+    function askRenameFolder() {
+        if (!folderNames.includes(folder))
+            return;
+        const from = folder;
+        renameSheet.ask(from, (wanted) => renameFolder(from, wanted), "Rename");
+    }
     function renameFolder(from, to) {
         renaming = "";
         const wanted = String(to).trim();
@@ -963,6 +969,11 @@ Window {
         }
         FolderSheet {
             id: folderSheet
+            anchors.fill: parent
+            window: win
+        }
+        RenameSheet {
+            id: renameSheet
             anchors.fill: parent
             window: win
         }
