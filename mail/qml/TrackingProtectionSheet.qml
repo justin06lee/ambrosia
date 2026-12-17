@@ -1,0 +1,124 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Mail Privacy / Tracking Protection Information sheet, pixel-matched to
+// macOS 26 Mail's MailTrackingProtectionInformationViewController.nib (480×273 pt).
+Item {
+    id: sheet
+
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string infoText: "Mail Privacy Protection helps protect your privacy by preventing email senders from learning information about your Mail activity.\n\nWhen you receive an email, Mail hides your IP address so senders can't link it to your other online activity or determine your location, and prevents senders from seeing if and when you've opened their email."
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sepColor: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+
+    function open() {
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+    }
+
+    visible: false
+    anchors.fill: parent
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 480
+        height: 273
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: true
+
+        MouseArea { anchors.fill: parent; onClicked: {} }
+
+        // Scrollable top text region (480×220 pt)
+        Flickable {
+            x: 0
+            y: 0
+            width: 480
+            height: 220
+            contentWidth: width
+            contentHeight: infoBody.implicitHeight + 32
+            clip: true
+
+            Text {
+                id: infoBody
+                visible: !sheet.matchNib
+                x: 20
+                y: 16
+                width: 440
+                text: sheet.infoText
+                color: sheet.labelInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                lineHeight: 18
+                lineHeightMode: Text.FixedHeight
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        // 1pt separator (y=219.5)
+        Rectangle {
+            x: 0
+            y: 219.5
+            width: 480
+            height: 1
+            color: sheet.sepColor
+        }
+
+        // Tahoe pill OK button (x=421.5, y=233, w=46.5, h=28, radius=14)
+        Rectangle {
+            x: 421.5
+            y: 233
+            width: 46.5
+            height: 28
+            radius: 14
+            color: okArea.pressed ? "#0064d2" : "#007bff"
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                color: "#ffffff"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Medium
+            }
+
+            MouseArea {
+                id: okArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+    }
+
+    Keys.onEscapePressed: dismiss()
+}
