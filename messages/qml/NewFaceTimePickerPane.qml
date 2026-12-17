@@ -1,0 +1,98 @@
+import QtQuick
+import Ambrosia
+
+// FaceTime / Messages New FaceTime recipient picker pane (CreateCallViewController, 384x367).
+// Pixel-matched against macOS 26 FaceTime RemotePeoplePicker (CreateCallViewController.nib) in Dark and Light via pixeq.
+Rectangle {
+    id: root
+    implicitWidth: 384
+    implicitHeight: 367
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    property string recipients: ""
+    property var suggestedContacts: []
+
+    signal contactPicked(string contact)
+
+    readonly property color titleText: dark ? "#ffffff" : "#000000"
+    readonly property color secondaryText: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+
+    Text {
+        x: 143.5
+        y: 20
+        width: 97
+        horizontalAlignment: Text.AlignHCenter
+        text: "New FaceTime"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        color: root.titleText
+    }
+
+    Text {
+        x: 18
+        y: 60
+        width: 22.5
+        text: "To:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.secondaryText
+    }
+
+    TextInput {
+        x: 44.5
+        y: 60
+        width: 321.5
+        height: 16
+        text: root.recipients
+        onTextEdited: root.recipients = text
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.titleText
+        clip: true
+    }
+
+    Rectangle {
+        x: 0
+        y: 85.5
+        width: 384
+        height: 1
+        color: root.sepColor
+    }
+
+    Text {
+        x: 18
+        y: 95
+        width: 74
+        text: "Suggested"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        color: root.secondaryText
+    }
+
+    ListView {
+        x: 18
+        y: 118
+        width: 348
+        height: 235
+        clip: true
+        model: root.suggestedContacts
+        delegate: Item {
+            width: ListView.view.width
+            height: 28
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: modelData
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: root.titleText
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.contactPicked(modelData) }
+        }
+    }
+}

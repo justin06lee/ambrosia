@@ -264,6 +264,8 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverLanguageChooserSheet.qml
         qml/VoiceOverShortcutCaptureSheet.qml
         qml/VoiceOverExportBar.qml
+        qml/AutomatorDictationHeaderBar.qml
+        qml/AutomatorActionOptionsBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
