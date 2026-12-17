@@ -79,6 +79,11 @@ qt_add_qml_module(ambrosia-calendar
         qml/InspectorTimeZoneSheet.qml
         qml/LocalCalendarInfoSheet.qml
         qml/RemindersCalendarInfoSheet.qml
+        qml/CalDAVCalendarInfoSheet.qml
+        qml/SharedCalendarInfoSheet.qml
+        qml/ExchangeCalendarInfoSheet.qml
+        qml/PublishedCalendarInfoSheet.qml
+        qml/SuggestedEventCalendarInfoSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
