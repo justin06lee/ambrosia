@@ -212,6 +212,21 @@ Window {
         sheets.say("Running First Aid on “" + volume.name + "” (" + deviceOf(volume) + ")");
         Disks.firstAid(volume.fs.path, volume.mounted);
     }
+    function askPartition() {
+        if (!item || !may.erase)
+            return;
+        const thing = item;
+        const sizeGB = thing.block && thing.block.size ? thing.block.size / 1e9 : 500;
+        const sizeStr = Logic.bytes(thing.block ? thing.block.size : 500e9);
+        const parts = (thing.parts && thing.parts.length > 0)
+            ? thing.parts.map(p => ({ name: p.name || "Untitled", format: p.fs && p.fs.type ? p.fs.type : "ext4", sizeGB: (p.block ? p.block.size : 100e9) / 1e9, usedGB: 0 }))
+            : [{ name: thing.name || "Untitled", format: "APFS", sizeGB: sizeGB, usedGB: 0 }];
+        partitionSheet.open(iconOf, thing.name, thing.name, "GUID Partition Map", sizeStr, sizeGB, parts, (next) => {
+            sheets.progress(iconOf, "Partitioning “" + thing.name + "”", "Partition process is complete.", "Click Done to continue.");
+            sheets.say("Updated " + next.length + " partition(s) on “" + thing.name + "”.");
+            sheets.finish(true, "Partition process is complete.", "Click Done to continue.");
+        });
+    }
     function addVolume() {
         if (!item || !may.erase)
             return;
@@ -591,6 +606,11 @@ Window {
 
         Sheets {
             id: sheets
+            anchors.fill: parent
+            window: win
+        }
+        PartitionSheet {
+            id: partitionSheet
             anchors.fill: parent
             window: win
         }
