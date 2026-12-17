@@ -20,6 +20,8 @@ Window {
     required property var monitor
     property var about: ({})
     property string files: ""
+    property string sampleText: ""
+    property bool showingSample: false
     property bool gone: false
     property int tabIndex: 0
     readonly property var process: monitor.all.find(p => p.pid === win.pid) ?? null
@@ -133,9 +135,11 @@ Window {
         font.pixelSize: 11
     }
     function past(names, least) {
-        return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 6));
+        return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 4));
     }
-    readonly property real whoAt: past(["Executable Path:", "Parent Process:", "Process Group:"], 88.5)
+    readonly property real exeAt: past(["Executable Path:"], 98.5)
+    readonly property real parentAt: past(["Parent Process:"], 79.5)
+    readonly property real groupAt: past(["Process Group:"], 88.5)
     readonly property real memoryAt: past(["Virtual Memory Size:", "Private Memory Size:"], 117)
     readonly property real countsAt: past(["Context Switches:"], 101)
 
@@ -210,7 +214,7 @@ Window {
             x: 20.5
             y: 48
             width: 492
-            at: win.whoAt
+            at: win.exeAt
             label: "Executable Path:"
             value: win.about.exe ?? ""
         }
@@ -232,7 +236,7 @@ Window {
         Words { x: 20.5; y: 70; height: 22; verticalAlignment: Text.AlignVCenter; text: "Parent Process:" }
         Words {
             id: parentLink
-            x: 20.5 + win.whoAt
+            x: 20.5 + win.parentAt
             y: 70
             height: 22
             verticalAlignment: Text.AlignVCenter
@@ -247,7 +251,7 @@ Window {
             }
         }
         Row {
-            x: Math.max(284, parentLink.x + parentLink.width + 24)
+            x: Math.max(284.5, parentLink.x + parentLink.width + 24)
             y: 70
             height: 22
             spacing: 6
@@ -258,7 +262,7 @@ Window {
             x: 20.5
             y: 92
             width: 500
-            at: win.whoAt
+            at: win.groupAt
             label: "Process Group:"
             value: win.about.group ?? ""
         }
@@ -266,9 +270,21 @@ Window {
             x: 20.5
             y: 114
             width: 250
-            at: win.whoAt
+            at: win.groupAt
             label: "% CPU:"
             value: win.gone ? "" : Monitor.percent(win.cpu, 2)
+        }
+        Row {
+            x: 284.5
+            y: 114
+            height: 22
+            spacing: 6
+            Words { anchors.verticalCenter: parent.verticalCenter; text: "Recent hangs:" }
+            Words {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Monitor.count(win.about.hangs ?? 0)
+                font.features: { "tnum": 1 }
+            }
         }
 
         // The box, its three tabs astride its top edge.
@@ -376,8 +392,9 @@ Window {
         Rectangle {
             id: segments
             readonly property var names: ["Memory", "Statistics", "Open Files and Ports"]
+            readonly property var widths: [75.5, 92, 150.5]
             anchors.horizontalCenter: box.horizontalCenter
-            y: box.y - 12
+            y: box.y - 11.5
             width: tabsRow.width
             height: 24
             radius: 8
@@ -391,18 +408,11 @@ Window {
                         id: segment
                         required property string modelData
                         required property int index
-                        width: word.implicitWidth + 28
+                        width: segments.widths[segment.index]
                         height: 24
                         Rectangle {
-                            visible: segment.index > 0 && win.tabIndex !== segment.index && win.tabIndex !== segment.index - 1
-                            x: 0
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 1
-                            height: 12
-                            color: Look.segmentRule
-                        }
-                        Rectangle {
                             anchors.fill: parent
+                            anchors.margins: 2
                             radius: 6
                             visible: win.tabIndex === segment.index
                             color: Look.segmentChosen
@@ -414,7 +424,7 @@ Window {
                             anchors.centerIn: parent
                             text: segment.modelData
                             font.family: Theme.uiFont
-                            font.pixelSize: 13
+                            font.pixelSize: 12
                             color: Look.inspectorInk
                             renderType: Text.NativeRendering
                         }
@@ -427,16 +437,110 @@ Window {
             }
         }
 
-        PushButton {
+        Row {
             x: 20
             y: parent.height - 40
-            width: 59
-            height: 20
-            radius: 5
-            visible: win.pid > 1
-            enabled: !win.gone
-            text: "Quit"
-            onClicked: win.quit()
+            spacing: 8
+            PushButton {
+                width: 59
+                height: 20
+                radius: 5
+                textSize: 11
+                visible: win.pid > 0
+                enabled: !win.gone
+                text: "Sample"
+                onClicked: {
+                    win.sampleText = Sampler.sampleProcess(win.pid);
+                    win.showingSample = true;
+                }
+            }
+            PushButton {
+                width: 59
+                height: 20
+                radius: 5
+                textSize: 11
+                visible: win.pid > 1
+                enabled: !win.gone
+                text: "Quit"
+                onClicked: win.quit()
+            }
+        }
+
+        // Sample output sheet overlay.
+        Rectangle {
+            visible: win.showingSample
+            anchors.fill: parent
+            radius: win.corner
+            color: Look.dark ? "#99000000" : "#55000000"
+            MouseArea { anchors.fill: parent }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width - 48
+                height: parent.height - 64
+                radius: 12
+                color: Look.inspectorGround
+                border.width: 1
+                border.color: Look.inspectorBoxRim
+                Label {
+                    x: 16; y: 12
+                    text: "Sample of " + win.name + " (" + win.pid + ")"
+                    style: Theme.text.headline
+                    font.weight: 600
+                    color: Look.inspectorInk
+                }
+                Rectangle {
+                    x: 16; y: 38
+                    width: parent.width - 32
+                    height: parent.height - 82
+                    radius: 6
+                    color: Look.well
+                    border.width: 1
+                    border.color: Look.inspectorBoxRim
+                    Flickable {
+                        id: sampleFlick
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        contentWidth: width
+                        contentHeight: sampleEdit.implicitHeight + 8
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        Controls.ScrollBar.vertical: ScrollThumb {}
+                        TextEdit {
+                            id: sampleEdit
+                            x: 6; y: 4
+                            width: sampleFlick.width - 12
+                            readOnly: true
+                            selectByMouse: true
+                            wrapMode: TextEdit.WrapAnywhere
+                            text: win.sampleText
+                            font.family: Theme.monoFont
+                            font.pixelSize: 11
+                            color: Look.statText
+                            selectionColor: Theme.accent.highlight
+                            selectedTextColor: Look.statText
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                }
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 16
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 12
+                    spacing: 8
+                    PushButton {
+                        width: 68; height: 22; radius: 5; textSize: 11
+                        text: "Refresh"
+                        onClicked: win.sampleText = Sampler.sampleProcess(win.pid)
+                    }
+                    PushButton {
+                        width: 60; height: 22; radius: 5; textSize: 11
+                        primary: true
+                        text: "Done"
+                        onClicked: win.showingSample = false
+                    }
+                }
+            }
         }
 
         Alert {

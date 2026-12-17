@@ -59,6 +59,8 @@ public:
     // Its open files as a Mac lists them: a descriptor, then what it is.
     // Empty for a process the kernel won't show us.
     Q_INVOKABLE QString openFiles(int pid);
+    // Snapshot the process's threads, wait channels, and kernel stacks for Sample.
+    Q_INVOKABLE QString sampleProcess(int pid);
     // Ask it to quit, or end it at once. 0, or the kernel's error (EPERM
     // for another user's: quitAsAdministrator then).
     Q_INVOKABLE int quit(int pid, bool force);

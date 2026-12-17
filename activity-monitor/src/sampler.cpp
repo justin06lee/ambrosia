@@ -751,7 +751,66 @@ QVariantMap Sampler::inspect(int pid)
         closedir(tasks);
     }
     about.insert(QStringLiteral("switches"), switches);
+    about.insert(QStringLiteral("hangs"), 0);
     return about;
+}
+
+QString Sampler::sampleProcess(int pid)
+{
+    char path[128];
+    snprintf(path, sizeof path, "/proc/%d/status", pid);
+    const QByteArray status = slurp(path);
+    if (status.isEmpty())
+        return QStringLiteral("Process %1 has exited or cannot be read.").arg(pid);
+
+    QStringList out;
+    const auto known = m_known.constFind(pid);
+    const QString procName = known != m_known.constEnd()
+        ? (known->appName.isEmpty() ? known->name : known->appName)
+        : QString::number(pid);
+    out << QStringLiteral("Sampling process %1 (%2)").arg(procName).arg(pid);
+    if (known != m_known.constEnd() && !known->path.isEmpty())
+        out << QStringLiteral("Path:             %1").arg(known->path);
+    snprintf(path, sizeof path, "/proc/%d/cmdline", pid);
+    QByteArray cmd = slurp(path);
+    if (!cmd.isEmpty()) {
+        cmd.replace('\0', ' ');
+        out << QStringLiteral("Command:          %1").arg(QString::fromLocal8Bit(cmd).trimmed());
+    }
+    out << QString();
+    out << QStringLiteral("Call graph / threads:");
+
+    QList<int> tids;
+    snprintf(path, sizeof path, "/proc/%d/task", pid);
+    if (DIR *tasks = opendir(path)) {
+        while (const dirent *task = readdir(tasks)) {
+            if (task->d_name[0] >= '0' && task->d_name[0] <= '9')
+                tids.append(atoi(task->d_name));
+        }
+        closedir(tasks);
+    }
+    std::sort(tids.begin(), tids.end());
+    for (const int tid : std::as_const(tids)) {
+        snprintf(path, sizeof path, "/proc/%d/task/%d/comm", pid, tid);
+        const QString tname = QString::fromLocal8Bit(slurp(path)).trimmed();
+        snprintf(path, sizeof path, "/proc/%d/task/%d/wchan", pid, tid);
+        const QString wchan = QString::fromLocal8Bit(slurp(path)).trimmed();
+        out << QStringLiteral("  Thread %1%2%3")
+                   .arg(tid)
+                   .arg(tname.isEmpty() ? QString() : QStringLiteral(" (%1)").arg(tname))
+                   .arg(wchan.isEmpty() || wchan == QLatin1String("0") ? QString() : QStringLiteral("  wchan: %1").arg(wchan));
+        snprintf(path, sizeof path, "/proc/%d/task/%d/stack", pid, tid);
+        const QByteArray stack = slurp(path);
+        if (!stack.isEmpty()) {
+            const auto frames = stack.split('\n');
+            for (const QByteArray &frame : frames) {
+                const QByteArray trimmed = frame.trimmed();
+                if (!trimmed.isEmpty())
+                    out << QStringLiteral("    %1").arg(QString::fromLocal8Bit(trimmed));
+            }
+        }
+    }
+    return out.join(QLatin1Char('\n'));
 }
 
 QString Sampler::openFiles(int pid)
