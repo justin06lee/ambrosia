@@ -183,7 +183,7 @@ Item {
                     height: bar.nameRow
                     text: space.modelData.name
                     style: Theme.text.callout
-                    font.weight: Font.Medium
+                    font.weight: Font.Normal
                     color: Theme.dark
                         ? (space.current || over.hovered ? Qt.rgba(1, 1, 1, 0.94) : Qt.rgba(1, 1, 1, 0.65))
                         : (space.current || over.hovered ? Qt.rgba(0, 0, 0, 0.88) : Qt.rgba(0, 0, 0, 0.58))
