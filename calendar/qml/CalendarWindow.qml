@@ -560,6 +560,9 @@ Window {
     function askAuth(titleText, msgText, cb) {
         authSheet.ask(titleText, msgText, cb);
     }
+    function pickTimeZone() {
+        timeZoneSheet.open(Prefs.timeZone, Prefs.timeZoneCity);
+    }
     function newCalendar() {
         const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value)) ?? Logic.colors[calendars.length % Logic.colors.length];
         const id = addCalendar("Untitled", free.value);
@@ -1042,6 +1045,16 @@ Window {
             id: authSheet
             anchors.fill: parent
             window: win
+        }
+        TimeZoneSheet {
+            id: timeZoneSheet
+            anchors.fill: parent
+            window: win
+            onChosen: (zone, city) => {
+                Prefs.timeZone = zone;
+                Prefs.timeZoneCity = city;
+                Prefs.timeZoneSupport = true;
+            }
         }
         // Go to Date: a day asked for on a card.
         Rectangle {

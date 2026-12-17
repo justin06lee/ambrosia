@@ -138,6 +138,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Go to Today"; shortcut: "Ctrl+T"; onTriggered: bar.calendar.act("today", bar.calendar.goToday) }
         Platform.MenuItem { text: "Go to Date…"; shortcut: "Ctrl+Shift+T"; onTriggered: bar.calendar.act("date", bar.calendar.goToDate) }
+        Platform.MenuItem { text: "Time Zone…"; onTriggered: bar.calendar.act("timeZone", bar.calendar.pickTimeZone) }
         Platform.MenuItem {
             text: "Go to Next Occurrence"
             shortcut: "Ctrl+]"
