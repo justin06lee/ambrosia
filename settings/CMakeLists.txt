@@ -375,6 +375,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ICloudAddFamilyOptionsPane.qml
         qml/PreviewKeywordsInspectorPane.qml
         qml/PreviewFileInfoInspectorPane.qml
+        qml/PreviewSwipeCachePane.qml
+        qml/PreviewTextureExportPane.qml
+        qml/ICloudAddFamilyPromptPane.qml
+        qml/TerminalKeyActionSheet.qml
+        qml/StickiesExportFormatPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
