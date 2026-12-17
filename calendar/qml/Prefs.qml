@@ -31,6 +31,23 @@ QtObject {
     property alias yearEvents: saved.yearEvents
     // Reminders that are done show too, ticked.
     property alias doneReminders: saved.doneReminders
+    // Additional macOS 26 Calendar Settings preferences.
+    property alias daysPerWeek: saved.daysPerWeek
+    property alias scrollBy: saved.scrollBy
+    property alias dayEnd: saved.dayEnd
+    property alias hoursShown: saved.hoursShown
+    property alias showBirthdays: saved.showBirthdays
+    property alias showHolidays: saved.showHolidays
+    property alias alternateCalendar: saved.alternateCalendar
+    property alias alternateCalendarKind: saved.alternateCalendarKind
+    property alias birthdayAlert: saved.birthdayAlert
+    property alias timeToLeave: saved.timeToLeave
+    property alias showSharedMessages: saved.showSharedMessages
+    property alias showInvitationMessages: saved.showInvitationMessages
+    property alias timeZoneSupport: saved.timeZoneSupport
+    property alias showInviteeDeclines: saved.showInviteeDeclines
+    property alias openInSeparateWindows: saved.openInSeparateWindows
+    property alias askBeforeSending: saved.askBeforeSending
     // The calendars whose boxes are unticked (their file names).
     readonly property var hiddenList: saved.hidden === "" ? [] : saved.hidden.split("/")
 
@@ -49,13 +66,29 @@ QtObject {
         category: "calendar"
         property int weekStart: -1
         property int dayStart: 8
+        property int dayEnd: 18
+        property int hoursShown: 12
+        property int daysPerWeek: 7
+        property string scrollBy: "week"
         property int duration: 60
         property string defaultCalendar: ""
         property string alert: ""
         property string dayAlert: ""
+        property string birthdayAlert: ""
         property string hidden: ""
         property bool weekNumbers: false
-        property bool yearEvents: true
+        property bool yearEvents: false
         property bool doneReminders: false
+        property bool showBirthdays: true
+        property bool showHolidays: true
+        property bool alternateCalendar: false
+        property string alternateCalendarKind: "korean"
+        property bool timeToLeave: true
+        property bool showSharedMessages: false
+        property bool showInvitationMessages: true
+        property bool timeZoneSupport: false
+        property bool showInviteeDeclines: true
+        property bool openInSeparateWindows: false
+        property bool askBeforeSending: true
     }
 }
