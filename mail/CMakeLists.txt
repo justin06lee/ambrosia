@@ -73,6 +73,9 @@ qt_add_qml_module(ambrosia-mail
         qml/RuleReplyMessageSheet.qml
         qml/MessageHeadersSheet.qml
         qml/ExtensionsPrefsPane.qml
+        qml/RemindMeSheet.qml
+        qml/PrivacyProtectionOnboardingSheet.qml
+        qml/AssistantWindowSheet.qml
         qml/LinkSheet.qml
 )
 
