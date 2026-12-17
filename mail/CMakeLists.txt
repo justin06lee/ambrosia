@@ -59,6 +59,9 @@ qt_add_qml_module(ambrosia-mail
         qml/NewFavoriteSheet.qml
         qml/DeliveryFallbackSheet.qml
         qml/OutOfOfficeSheet.qml
+        qml/ImapQuotaSheet.qml
+        qml/DynamicErrorSheet.qml
+        qml/TrackingProtectionSheet.qml
         qml/LinkSheet.qml
 )
 

@@ -31,6 +31,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
         Platform.MenuItem { text: "Add Favorite…"; onTriggered: bar.win.openNewFavorite() }
         Platform.MenuItem { text: "Out of Office…"; onTriggered: bar.win.openOutOfOffice() }
+        Platform.MenuItem { text: "Quota Limits…"; onTriggered: bar.win.openQuotaLimits() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get All New Mail"; shortcut: "Ctrl+Shift+N"; onTriggered: MailStore.syncAll() }
     }
@@ -46,5 +47,6 @@ Platform.MenuBar {
         title: "Window"
         Platform.MenuItem { text: "Connection Doctor"; onTriggered: bar.win.openConnectionDoctor() }
         Platform.MenuItem { text: "Previous Recipients"; onTriggered: bar.win.openPreviousRecipients() }
+        Platform.MenuItem { text: "Mail Privacy Protection…"; onTriggered: bar.win.openTrackingProtection() }
     }
 }

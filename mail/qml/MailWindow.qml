@@ -42,6 +42,9 @@ Window {
     function openNewFavorite() { newFavoriteSheet.open(); }
     function openDeliveryFallback(reason) { deliveryFallbackSheet.open(reason); }
     function openOutOfOffice() { outOfOfficeSheet.open(); }
+    function openQuotaLimits() { imapQuotaSheet.open(); }
+    function openDynamicError(title, detail, secText, priText, onSec, onPri) { dynamicErrorSheet.open(title, detail, secText, priText, onSec, onPri); }
+    function openTrackingProtection() { trackingProtectionSheet.open(); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
@@ -548,5 +551,8 @@ Window {
             onOpenSmtpSettings: Preferences.show("Mail", "SettingsWindow")
         }
         OutOfOfficeSheet { id: outOfOfficeSheet; visible: false }
+        ImapQuotaSheet { id: imapQuotaSheet; visible: false }
+        DynamicErrorSheet { id: dynamicErrorSheet; visible: false }
+        TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
     }
 }
