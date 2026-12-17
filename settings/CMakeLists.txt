@@ -340,6 +340,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AppleIdNoCodeSheet.qml
         qml/AppleIdForgotPasswordSheet.qml
         qml/VoiceOverCapsLockConfirmSheet.qml
+        qml/ZhuyinInputPrefsPane.qml
+        qml/CangjieInputPrefsPane.qml
+        qml/SuchengInputPrefsPane.qml
+        qml/AppleIdKeepUsingSheet.qml
+        qml/VoiceOverAirPlayConfirmSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
