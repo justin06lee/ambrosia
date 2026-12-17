@@ -165,6 +165,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AccessibilityOptionsPage.qml
         qml/SpotlightPage.qml
         qml/SpotlightFilesSheet.qml
+        qml/NewKeychainItemSheet.qml
+        qml/KeychainAccessControlPane.qml
+        qml/KeychainSearchListSheet.qml
+        qml/AddCertificateSheet.qml
+        qml/PasswordPreviewPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
