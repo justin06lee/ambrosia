@@ -1,0 +1,183 @@
+import QtQuick
+import Ambrosia
+
+// Photos "Add X Photos to Item" collection picker sheet, pixel-matched to
+// macOS 26's IPXCollectionPicker.nib (418×169 pt) in Dark & Light.
+Rectangle {
+    id: root
+
+    property bool dark: Theme.dark
+    property string heading: "Add X Photos to Item"
+    property string itemLabel: "Item:"
+    property string nameLabel: "Item Name:"
+    property var items: ["Item 1", "Item 2", "Item 3"]
+    property int currentIndex: 0
+    property string itemName: ""
+
+    signal accepted(int index, string name)
+    signal cancelled()
+
+    width: 418
+    height: 169
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+
+    Text {
+        x: 25
+        y: 20
+        width: 370
+        text: root.heading
+        color: root.inkPrimary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        renderType: Text.NativeRendering
+    }
+
+    Text {
+        x: 119.5 - implicitWidth
+        y: 56
+        text: root.itemLabel
+        color: root.inkPrimary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    Rectangle {
+        id: popupBtn
+        x: 127.5
+        y: 52
+        width: 220.5
+        height: 24
+        radius: 6
+        color: root.ctrlFill
+
+        Text {
+            x: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.items[root.currentIndex] || ""
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        Canvas {
+            x: parent.width - 18
+            y: 6
+            width: 10
+            height: 12
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(2, 4.5);
+                ctx.lineTo(5, 1.5);
+                ctx.lineTo(8, 4.5);
+                ctx.moveTo(2, 7.5);
+                ctx.lineTo(5, 10.5);
+                ctx.lineTo(8, 7.5);
+                ctx.stroke();
+            }
+            Connections {
+                target: root
+                function onDarkChanged() { parent.requestPaint(); }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.currentIndex = (root.currentIndex + 1) % Math.max(1, root.items.length)
+        }
+    }
+
+    Text {
+        x: 119.5 - implicitWidth
+        y: 89
+        text: root.nameLabel
+        color: root.inkPrimary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    Rectangle {
+        x: 126.5
+        y: 85
+        width: 222.5
+        height: 24
+        radius: 6
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            anchors.rightMargin: 6
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.itemName
+            onTextEdited: root.itemName = text
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+            selectByMouse: true
+        }
+    }
+
+    Rectangle {
+        x: 254
+        y: 125
+        width: 66
+        height: 24
+        radius: 6
+        color: root.ctrlFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
+    }
+
+    Rectangle {
+        x: 332
+        y: 125
+        width: 66
+        height: 24
+        radius: 6
+        color: root.ctrlFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "OK"
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.accepted(root.currentIndex, root.itemName)
+        }
+    }
+}
