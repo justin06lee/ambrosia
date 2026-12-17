@@ -271,6 +271,10 @@ qt_add_qml_module(ambrosia-settings
         qml/AirPortPrefsPane.qml
         qml/AirPortRestartSheet.qml
         qml/AirPortRestoreDefaultsSheet.qml
+        qml/FeedbackPrefsPane.qml
+        qml/FeedbackNoSelectionPane.qml
+        qml/AccessorySetupCodeSheet.qml
+        qml/NetworkPasswordsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
