@@ -1,0 +1,99 @@
+import QtQuick
+import Ambrosia
+
+// Preview Inspector Keywords pane, pixel-matched to macOS 26
+// Preview's PVInspectorPDFKeywords.nib (320×322 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 320
+    implicitHeight: 322
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property var keywords: []
+    property int selectedIndex: -1
+
+    signal addClicked()
+    signal removeClicked()
+
+    readonly property color emptyInk: Theme.dark ? "#c8c8c8" : "#3a3a3a"
+    readonly property color bodyInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color ctrlInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color segDiv: Theme.dark ? "#646464" : "#adadad"
+
+    ListView {
+        x: 0; y: 0; width: root.width; height: 278
+        clip: true
+        model: root.keywords
+        delegate: Rectangle {
+            width: ListView.view.width; height: 22
+            color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
+            Text {
+                x: 12; anchors.verticalCenter: parent.verticalCenter
+                text: modelData
+                color: index === root.selectedIndex ? "#ffffff" : root.bodyInk
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
+        }
+    }
+
+    Text {
+        visible: root.keywords.length === 0
+        x: 0; y: 131; width: root.width; height: 16
+        text: "No Keywords"
+        color: root.emptyInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Rectangle {
+        x: 10; y: 288; width: 45; height: 24; radius: 6
+        color: root.ctrlFill
+
+        // Plus glyph
+        Canvas {
+            x: 0; y: 0; width: 22.5; height: 24
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = ink
+                ctx.lineWidth = 1.4
+                ctx.lineCap = "round"
+                ctx.beginPath()
+                ctx.moveTo(6.5, 12); ctx.lineTo(16.5, 12)
+                ctx.moveTo(11.5, 7); ctx.lineTo(11.5, 17)
+                ctx.stroke()
+            }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
+        }
+
+        Rectangle { x: 23; y: 4; width: 1; height: 16; color: root.segDiv }
+
+        // Minus glyph
+        Canvas {
+            x: 23.5; y: 0; width: 21.5; height: 24
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = ink
+                ctx.lineWidth = 1.4
+                ctx.lineCap = "round"
+                ctx.beginPath()
+                ctx.moveTo(5.5, 12); ctx.lineTo(15.5, 12)
+                ctx.stroke()
+            }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeClicked() }
+        }
+    }
+}
