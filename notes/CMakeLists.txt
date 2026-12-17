@@ -107,6 +107,10 @@ qt_add_qml_module(ambrosia-notes
         qml/SmartFolderParticipantsFilterRow.qml
         qml/NoteGridSectionHeader.qml
         qml/NoteEditorDateHeader.qml
+        qml/NotesGeneralSettingsPane.qml
+        qml/AccountHeaderRow.qml
+        qml/GridTagsDateHeader.qml
+        qml/AutoCompleteSuggestionRow.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
