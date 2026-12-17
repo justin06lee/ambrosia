@@ -43,15 +43,17 @@ test("each tab's columns, and a cell's words", () => {
     expect(Monitor.tab("energy").name).toBe("App Name");
     expect(Monitor.tab("nothing").key).toBe("cpu");
 
-    const process = { pid: 722, name: "Files", user: "mina", cpu: 3.14159, cpuTime: 75.5, threads: 1234, memory: 93.2 * 1024 * 1024, sleep: true, read: -1 };
+    const process = { pid: 722, name: "Files", user: "mina", cpu: 3.14159, cpuTime: 75.5, threads: 1234, kind: "x86_64", gpu: 0, gpuTime: 0, memory: 93.2 * 1024 * 1024, ports: 42, sleep: true, read: -1 };
     const cpu = Monitor.tab("cpu").columns;
-    expect(cpu.map((column: any) => Monitor.cell(process, column))).toEqual(["3.1", "1:15.50", "1,234", "", "722", "mina"]);
+    expect(cpu.map((column: any) => Monitor.cell(process, column))).toEqual(["3.1", "1:15.50", "1,234", "", "x86_64", "0.0", "0.00", "722", "mina"]);
     expect(Monitor.cell(process, Monitor.tab("memory").columns[0])).toBe("93.2 MB");
+    expect(Monitor.cell(process, Monitor.tab("memory").columns[2])).toBe("42");
     expect(Monitor.cell(process, Monitor.tab("energy").columns[1])).toBe("Yes");
     // What a process doesn't say stays empty.
     expect(Monitor.cell(process, Monitor.tab("disk").columns[1])).toBe("");
     expect(Monitor.alignment(cpu[0])).toBe("right");
-    expect(Monitor.alignment(cpu[5])).toBe("left");
+    expect(Monitor.alignment(cpu[4])).toBe("right");
+    expect(Monitor.alignment(cpu[cpu.length - 1])).toBe("left");
     expect(Monitor.alignment(Monitor.tab("energy").columns[1])).toBe("center");
 });
 

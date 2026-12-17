@@ -53,9 +53,9 @@ Item {
         model: pane.ruled
         Rectangle {
             required property int index
-            x: pane.leftPad
+            x: 8
             y: 24 + index * pane.pitch
-            width: pane.width - pane.leftPad - pane.rightPad
+            width: pane.width - 16
             height: 1
             color: Look.boxRule
         }

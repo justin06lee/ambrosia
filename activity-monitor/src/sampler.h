@@ -34,6 +34,7 @@ class Sampler : public QObject
     Q_PROPERTY(int interval READ interval WRITE setInterval NOTIFY intervalChanged)
     // What the tab in view needs beyond the cheap readings.
     Q_PROPERTY(bool wakeups MEMBER m_wantWakeups NOTIFY wantsChanged)
+    Q_PROPERTY(bool ports MEMBER m_wantPorts NOTIFY wantsChanged)
     Q_PROPERTY(bool disk MEMBER m_wantDisk NOTIFY wantsChanged)
     Q_PROPERTY(bool network MEMBER m_wantNetwork NOTIFY wantsChanged)
     Q_PROPERTY(bool sleep MEMBER m_wantSleep NOTIFY wantsChanged)
@@ -116,6 +117,7 @@ private:
     QHash<QString, bool> m_disks;
     qint64 m_kernelMemory = 0;
     bool m_wantWakeups = true;
+    bool m_wantPorts = false;
     bool m_wantDisk = false;
     bool m_wantNetwork = false;
     bool m_wantSleep = false;

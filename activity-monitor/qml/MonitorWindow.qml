@@ -249,6 +249,7 @@ Window {
 
     // The Sampler reads only what the tab in view shows.
     Binding { target: Sampler; property: "wakeups"; value: win.tabKey === "cpu" || win.tabKey === "energy" }
+    Binding { target: Sampler; property: "ports"; value: win.tabKey === "memory" }
     Binding { target: Sampler; property: "disk"; value: win.tabKey === "disk" }
     Binding { target: Sampler; property: "network"; value: win.tabKey === "network" }
     Binding { target: Sampler; property: "sleep"; value: win.tabKey === "energy" }

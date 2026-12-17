@@ -11,18 +11,22 @@
 // Linux's ids run to seven digits). `kind` says how its values are
 // written and sorted; `first` is the column a tab opens sorted by.
 export const tabs = [
-    { key: "cpu", title: "CPU", name: "Process Name", first: "cpu", columns: [
+    { key: "cpu", title: "CPU", name: "Process Name", first: "cpu", trailing: 25, columns: [
         { key: "cpu", title: "% CPU", width: 92, kind: "percent" },
         { key: "cpuTime", title: "CPU Time", width: 87, kind: "time" },
         { key: "threads", title: "Threads", width: 77, kind: "count" },
         { key: "wakeups", title: "Idle Wake Ups", width: 115, kind: "count" },
-        { key: "pid", title: "PID", width: 74, kind: "plain" },
+        { key: "kind", title: "Kind", width: 105, kind: "rightText" },
+        { key: "gpu", title: "% GPU", width: 92, kind: "percent" },
+        { key: "gpuTime", title: "GPU Time", width: 92, kind: "time" },
+        { key: "pid", title: "PID", width: 57, kind: "plain" },
         { key: "user", title: "User", width: 94, kind: "text" },
     ] },
-    { key: "memory", title: "Memory", name: "Process Name", first: "memory", columns: [
-        { key: "memory", title: "Memory", width: 100, kind: "bytes" },
+    { key: "memory", title: "Memory", name: "Process Name", first: "memory", trailing: 45, columns: [
+        { key: "memory", title: "Memory", width: 81, kind: "bytes" },
         { key: "threads", title: "Threads", width: 77, kind: "count" },
-        { key: "pid", title: "PID", width: 74, kind: "plain" },
+        { key: "ports", title: "Ports", width: 65, kind: "count" },
+        { key: "pid", title: "PID", width: 57, kind: "plain" },
         { key: "user", title: "User", width: 94, kind: "text" },
     ] },
     { key: "energy", title: "Energy", name: "App Name", first: "energy", columns: [
@@ -33,7 +37,7 @@ export const tabs = [
     { key: "disk", title: "Disk", name: "Process Name", first: "written", columns: [
         { key: "written", title: "Bytes Written", width: 109, kind: "bytes" },
         { key: "read", title: "Bytes Read", width: 109, kind: "bytes" },
-        { key: "pid", title: "PID", width: 74, kind: "plain" },
+        { key: "pid", title: "PID", width: 57, kind: "plain" },
         { key: "user", title: "User", width: 94, kind: "text" },
     ] },
     { key: "network", title: "Network", name: "Process Name", first: "sent", columns: [
@@ -41,7 +45,7 @@ export const tabs = [
         { key: "received", title: "Rcvd Bytes", width: 97, kind: "bytes" },
         { key: "sentPackets", title: "Sent Packets", width: 97, kind: "count" },
         { key: "receivedPackets", title: "Rcvd Packets", width: 97, kind: "count" },
-        { key: "pid", title: "PID", width: 74, kind: "plain" },
+        { key: "pid", title: "PID", width: 57, kind: "plain" },
         { key: "user", title: "User", width: 94, kind: "text" },
     ] },
 ];
@@ -195,7 +199,7 @@ function unknown(value) {
 // case; what isn't known goes last whichever way the order runs; two alike
 // keep to their process ids, so rows don't trade places between samples.
 export function sorted(processes, key, descending) {
-    const text = key === "name" || key === "user";
+    const text = key === "name" || key === "user" || key === "kind";
     const out = processes.slice();
     out.sort((a, b) => {
         const x = a[key], y = b[key];
