@@ -110,7 +110,7 @@ const leastBytes = { ext4: 8e6, ext3: 8e6, ext2: 2e6, vfat: 2e6, exfat: 2e6, ntf
 export function leastImage(type, scheme) {
     return (leastBytes[type] ?? 8e6) + (scheme ? 3e6 : 0);
 }
-export const imageSchemes = [{ key: "gpt", name: "Single partition - GUID Partition Map" }, { key: "dos", name: "Single partition - Master Boot Record Partition Map" }, { key: "", name: "No partition map" }];
+export const imageSchemes = [{ key: "gpt", name: "GUID Partition Map" }, { key: "dos", name: "Master Boot Record" }, { key: "", name: "No partition map" }];
 
 // The file a new disk image is saved as, from what was typed: no slashes,
 // and ".img" unless it names a kind of image itself.

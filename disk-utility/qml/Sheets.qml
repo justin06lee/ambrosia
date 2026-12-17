@@ -38,6 +38,8 @@ Rectangle {
     property string folder
     property var places: []
     property string imageScheme: "gpt"
+    property string imageEncryption: "none"
+    property string imageFormat: "raw"
     property var onImage: null
     readonly property double imageBytes: Logic.parseSize(sizeBox.input.text)
     readonly property string imageName: Logic.imageFile(saveBox.input.text)
@@ -212,9 +214,10 @@ Rectangle {
     component Field: Rectangle {
         id: fbox
         property alias input: input
+        property bool small: false
         width: 256
         height: 24
-        radius: 6
+        radius: small ? 5 : 6
         color: Look.field
         border.width: 1
         border.color: input.activeFocus ? "transparent" : Look.fieldRim
@@ -229,12 +232,12 @@ Rectangle {
         }
         TextInput {
             id: input
-            x: 7
-            width: parent.width - 14
+            x: fbox.small ? 6 : 7
+            width: parent.width - x * 2
             anchors.verticalCenter: parent.verticalCenter
             clip: true
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: fbox.small ? 11 : 13
             color: Theme.color.label.primary
             selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
             selectedTextColor: Theme.color.label.primary
@@ -258,11 +261,13 @@ Rectangle {
         }
     }
     component SaveName: Label {
-        x: 93 - implicitWidth
+        x: 121.5 - implicitWidth
+        font.pixelSize: 13
         color: Look.note
     }
     component FormName: Label {
-        x: 93 - implicitWidth
+        x: 95.5 - implicitWidth
+        font.pixelSize: 11
     }
     component FieldName: Label {
         x: 138 - implicitWidth
@@ -278,7 +283,7 @@ Rectangle {
         readonly property bool saving: sheets.mode === "image"
         width: narrow ? Look.alertWidth : saving ? Look.saveWidth : Look.sheetWidth
         height: sheets.mode === "alert" ? alertBody.height
-              : saving ? 311 + (sheets.imageTrouble !== "" ? 24 : 0)
+              : saving ? 405 + (sheets.imageTrouble !== "" ? 24 : 0)
               : sheets.mode === "erase" ? (sheets.whole ? 258 : 226)
               : sheets.mode === "unlock" ? 150
               : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
@@ -356,21 +361,22 @@ Rectangle {
             }
         }
 
-        // A new image: Save As and Where, a rule, the form, a rule.
+        // A new image: Save As, Tags and Where, a rule, the two form groups, a rule.
         Item {
             id: saveForm
-            readonly property int field: card.width - 99 - 39
             visible: card.saving
             anchors.fill: parent
-            SaveName { y: 23; text: "Save As:" }
-            Field { id: saveBox; x: 99; y: 19; width: saveForm.field; height: 26 }
-            SaveName { y: 59; text: "Where:" }
+            SaveName { y: 24; text: "Save As:" }
+            Field { id: saveBox; x: 129.5; y: 19; width: 232; height: 26 }
+            SaveName { y: 60.5; text: "Tags:" }
+            Field { id: tagsBox; x: 129.5; y: 55; width: 232; height: 27 }
+            SaveName { y: 97; text: "Where:" }
             PrefPopup {
                 id: wherePopup
-                x: 99
-                y: 55
-                width: saveForm.field - 32
-                height: 26
+                x: 130.5
+                y: 93
+                width: 198
+                height: 24
                 color: Look.formPush
                 textInset: 31
                 // Tab goes from field to field, as on a Mac.
@@ -384,7 +390,7 @@ Rectangle {
                 onChosen: (value) => value === "other:" ? App.chooseFolder(sheets.folder) : sheets.folder = value
                 Shape {
                     x: 10
-                    y: 6
+                    y: 5.5
                     width: 15
                     height: 13
                     preferredRendererType: Shape.CurveRenderer
@@ -403,10 +409,10 @@ Rectangle {
             }
             // Any other folder, in the panel that shows them all.
             Rectangle {
-                x: 99 + saveForm.field - 26
-                y: 55
-                width: 26
-                height: 26
+                x: 336.5
+                y: 93
+                width: 24
+                height: 24
                 radius: 6
                 color: more.pressed ? Look.pressed : wherePopup.color
                 Accessible.role: Accessible.Button
@@ -419,16 +425,17 @@ Rectangle {
                 }
                 MouseArea { id: more; anchors.fill: parent; onClicked: App.chooseFolder(sheets.folder) }
             }
-            Rectangle { y: 99; width: parent.width; height: 1; color: Look.saveRule }
-            FormName { y: 116; text: "Name:" }
-            Field { id: volumeBox; x: 99; y: 112; width: saveForm.field; height: 26 }
-            FormName { y: 148; text: "Size:" }
+            Rectangle { y: 136.5; width: parent.width; height: 1; color: Look.saveRule }
+            FormName { y: 162; text: "Name:" }
+            Field { id: volumeBox; x: 101; y: 157; width: 311; height: 24; small: true }
+            FormName { y: 189; text: "Size:" }
             Field {
                 id: sizeBox
-                x: 99
-                y: 144
-                width: saveForm.field
-                height: 26
+                x: 101
+                y: 184
+                width: 311
+                height: 24
+                small: true
             }
             // Written out as a Mac writes a size, once typed.
             Connections {
@@ -438,34 +445,67 @@ Rectangle {
                         sizeBox.input.text = Logic.sizeText(sheets.imageBytes);
                 }
             }
-            FormName { y: 180; text: "Format:" }
+            FormName { y: 215.5; text: "Format:" }
             PrefPopup {
-                x: 99
-                y: 176
-                width: saveForm.field
-                height: 26
+                x: 102
+                y: 212
+                width: 309
+                small: true
                 color: Look.formPush
                 activeFocusOnTab: false
                 items: sheets.formats.map(entry => ({ text: entry.name, value: entry.type }))
                 current: sheets.format
                 onChosen: (value) => sheets.format = value
             }
-            FormName { y: 212; text: "Partitions:" }
+            Rectangle { x: 12; y: 238.5; width: 399; height: 1; color: Look.saveRule }
+            FormName { y: 250.5; text: "Encryption:" }
             PrefPopup {
-                x: 99
-                y: 208
-                width: saveForm.field
-                height: 26
+                x: 102
+                y: 247
+                width: 309
+                small: true
+                color: Look.formPush
+                activeFocusOnTab: false
+                items: [
+                    { text: "None", value: "none" },
+                    { text: "128-bit AES encryption", value: "aes128" },
+                    { text: "256-bit AES encryption", value: "aes256" },
+                ]
+                current: sheets.imageEncryption
+                onChosen: (value) => sheets.imageEncryption = value
+            }
+            FormName { y: 277.5; text: "Partitions:" }
+            PrefPopup {
+                x: 102
+                y: 274
+                width: 309
+                small: true
                 color: Look.formPush
                 activeFocusOnTab: false
                 items: Logic.imageSchemes.map(entry => ({ text: entry.name, value: entry.key }))
                 current: sheets.imageScheme
                 onChosen: (value) => sheets.imageScheme = value
             }
+            FormName { y: 304.5; text: "Image Format:" }
+            PrefPopup {
+                x: 102
+                y: 301
+                width: 309
+                small: true
+                color: Look.formPush
+                activeFocusOnTab: false
+                items: [
+                    { text: "RAW Image", value: "raw" },
+                    { text: "read/write disk image", value: "udrw" },
+                    { text: "sparse disk image", value: "udsp" },
+                ]
+                current: sheets.imageFormat
+                onChosen: (value) => sheets.imageFormat = value
+            }
             Label {
                 visible: sheets.imageTrouble !== ""
                 x: 20
-                y: 242
+                y: 325
                 width: parent.width - 40
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
@@ -473,7 +513,7 @@ Rectangle {
                 style: Theme.text.footnote
                 color: Look.dark ? "#ff6961" : "#d70015"
             }
-            Rectangle { y: card.height - 66; width: parent.width; height: 1; color: Look.saveRule }
+            Rectangle { y: card.height - 65.5; width: parent.width; height: 1; color: Look.saveRule }
         }
 
         // The password.
@@ -577,19 +617,19 @@ Rectangle {
         Row {
             visible: !card.narrow
             anchors.right: parent.right
-            anchors.rightMargin: card.saving ? 19 : 20
-            y: card.height - (card.saving ? 18 + 26 : 20 + 24)
+            anchors.rightMargin: card.saving ? 20.5 : 20
+            y: card.height - (card.saving ? 44 : 20 + 24)
             spacing: card.saving ? 8 : 12
             PushButton {
                 visible: sheets.mode !== "progress"
                 width: card.saving ? 79 : 70
-                height: card.saving ? 26 : 24
+                height: 24
                 text: "Cancel"
                 onClicked: sheets.cancel()
             }
             PushButton {
                 width: card.saving ? 79 : 70
-                height: card.saving ? 26 : 24
+                height: 24
                 primary: sheets.mode !== "erase"
                 enabled: sheets.mode === "progress" ? !sheets.running
                        : sheets.mode === "unlock" ? passwordBox.input.text !== "" && !sheets.unlocking
