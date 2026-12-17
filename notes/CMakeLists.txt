@@ -125,6 +125,7 @@ qt_add_qml_module(ambrosia-notes
         qml/Glyph.qml
         qml/Label.qml
         qml/StickiesMigrationSheet.qml
+        qml/DictionaryScopeBar.qml
         qml/glyphs.js
         qml/notes.mjs
 )
