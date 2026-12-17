@@ -1,0 +1,422 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Files
+
+// File ▸ Rename N Items…, pixel-matched to macOS 26 Finder's BulkRenameWindow.nib
+// (489 pt wide; Replace Text 132 pt, Add Text 103 pt, Format 161 pt):
+// Replace Text (Find / Replace with), Add Text (text + after/before name), and
+// Format (Name and Index / Counter / Date, Custom Format, Start numbers at,
+// after/before name) with live "Example:" preview and real batch FileOps.rename.
+Item {
+    id: sheet
+
+    required property var finder
+    // Array of { url, name, isDir } for selected items.
+    property var targets: []
+    property string mode: "replace"        // "replace" | "add" | "format"
+    property string addWhere: "after"      // "after" | "before"
+    property string formatKind: "index"    // "index" | "counter" | "date"
+    property string formatWhere: "after"   // "after" | "before"
+    property string openPopup: ""          // "" | "mode" | "addWhere" | "formatKind" | "formatWhere"
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color hairline: Theme.dark ? "#424242" : "#eaeaea"
+    readonly property color headInk: Theme.dark ? "#98989d" : "#7c7c7c"
+    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#1d1d1d"
+    readonly property color focusRing: Theme.dark ? "#296c99" : "#97b7fb"
+
+    readonly property int bodyHeight: mode === "replace" ? 67 : (mode === "add" ? 38 : 96)
+    readonly property int cardHeight: 25 + bodyHeight + 40
+
+    function splitName(raw, isDir) {
+        if (isDir) return { stem: raw, ext: "" };
+        const dot = raw.lastIndexOf(".");
+        if (dot <= 0) return { stem: raw, ext: "" };
+        return { stem: raw.slice(0, dot), ext: raw.slice(dot) };
+    }
+
+    function computeName(raw, isDir, idx) {
+        const parts = splitName(raw, isDir);
+        if (mode === "replace") {
+            const f = findInput.text;
+            if (!f) return raw;
+            return raw.split(f).join(replaceInput.text);
+        }
+        if (mode === "add") {
+            const t = addInput.text;
+            if (!t) return raw;
+            return addWhere === "before" ? (t + parts.stem + parts.ext) : (parts.stem + t + parts.ext);
+        }
+        const base = customInput.text;
+        const startNum = parseInt(startInput.text, 10);
+        const num = (isNaN(startNum) ? 1 : startNum) + idx;
+        let suffix = "";
+        if (formatKind === "index") suffix = String(num);
+        else if (formatKind === "counter") suffix = String(num).padStart(5, "0");
+        else {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            suffix = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+                + " at " + pad(d.getHours()) + "." + pad(d.getMinutes()) + "." + pad(d.getSeconds());
+        }
+        const combined = formatWhere === "before" ? (suffix + base) : (base + suffix);
+        return combined + parts.ext;
+    }
+
+    readonly property string exampleText: {
+        const sample = targets.length > 0 ? targets[0] : { name: "photo-this text.jpg", isDir: false };
+        return "Example: " + computeName(sample.name, !!sample.isDir, 0);
+    }
+
+    readonly property bool canRename: {
+        if (mode === "replace") return findInput.text.length > 0;
+        if (mode === "add") return addInput.text.length > 0;
+        return customInput.text.length > 0;
+    }
+
+    function open(items) {
+        targets = items || [];
+        mode = "replace";
+        openPopup = "";
+        findInput.text = "";
+        replaceInput.text = "";
+        addInput.text = "";
+        customInput.text = "File ";
+        startInput.text = "1";
+        visible = true;
+        findInput.focusInput();
+    }
+
+    function dismiss() {
+        openPopup = "";
+        visible = false;
+        finder.panelFocus();
+    }
+
+    function applyRename() {
+        if (!canRename) return;
+        const list = targets.slice();
+        visible = false;
+        openPopup = "";
+        for (let i = 0; i < list.length; i++) {
+            const it = list[i];
+            const next = computeName(it.name, !!it.isDir, i);
+            if (next && next !== it.name)
+                FileOps.rename(it.url, next);
+        }
+        finder.panelFocus();
+    }
+
+    visible: false
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Finder.windowRadius
+        color: Theme.dark ? "#2e000000" : "#22000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    component MiniField: Rectangle {
+        id: mf
+        property alias input: ti
+        property alias text: ti.text
+        property string placeholder: ""
+        function focusInput() { ti.forceActiveFocus(); }
+        height: 24
+        radius: 6
+        color: sheet.fieldFill
+        border.width: 1
+        border.color: ti.activeFocus ? "transparent" : sheet.fieldRim
+
+        Rectangle {
+            visible: ti.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: mf.radius + 2.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: sheet.focusRing
+        }
+        TextInput {
+            id: ti
+            x: 7
+            width: parent.width - 14
+            anchors.verticalCenter: parent.verticalCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: sheet.ink
+            selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+            selectedTextColor: sheet.ink
+            clip: true
+            selectByMouse: true
+            renderType: Text.NativeRendering
+            Keys.onReturnPressed: sheet.applyRename()
+            Keys.onEnterPressed: sheet.applyRename()
+            Keys.onEscapePressed: sheet.dismiss()
+        }
+        Label {
+            visible: ti.text.length === 0 && mf.placeholder !== ""
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: mf.placeholder
+            font.pixelSize: 11
+            color: Theme.dark ? "#767676" : "#9c9c9c"
+        }
+    }
+
+    component MiniPop: Rectangle {
+        id: mp
+        property string key: ""
+        property string label: ""
+        property var items: []
+        signal picked(string value)
+        height: 20
+        radius: 5
+        color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
+
+        Label {
+            x: 9
+            width: parent.width - 26
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: mp.label
+            font.pixelSize: 11
+            color: sheet.btnInk
+        }
+        Canvas {
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            width: 10
+            height: 16
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = sheet.btnInk;
+                ctx.lineWidth = 1.3;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(2.2, 6.2); ctx.lineTo(5.0, 3.4); ctx.lineTo(7.8, 6.2);
+                ctx.moveTo(2.2, 9.8); ctx.lineTo(5.0, 12.6); ctx.lineTo(7.8, 9.8);
+                ctx.stroke();
+            }
+        }
+        MouseArea {
+            id: popMa
+            anchors.fill: parent
+            onClicked: sheet.openPopup = (sheet.openPopup === mp.key ? "" : mp.key)
+        }
+        Rectangle {
+            visible: sheet.openPopup === mp.key
+            x: 0
+            y: mp.height + 2
+            width: Math.max(mp.width, 136)
+            height: popCol.implicitHeight + 8
+            radius: 8
+            color: Theme.dark ? "#2c2c2c" : "#ffffff"
+            border.width: 0.5
+            border.color: sheet.fieldRim
+            z: 30
+            Column {
+                id: popCol
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
+                Repeater {
+                    model: mp.items
+                    Rectangle {
+                        required property var modelData
+                        width: parent.width; height: 22; radius: 5
+                        color: itMa.containsMouse ? Theme.accent.bg : "transparent"
+                        Label {
+                            x: 8; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.text
+                            font.pixelSize: 12
+                            color: itMa.containsMouse ? "#ffffff" : sheet.ink
+                        }
+                        MouseArea {
+                            id: itMa
+                            anchors.fill: parent; hoverEnabled: true
+                            onClicked: {
+                                sheet.openPopup = "";
+                                mp.picked(modelData.value);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 489
+        height: sheet.cardHeight
+        radius: 12
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: sheet.openPopup = ""
+        }
+
+        // Top 25 pt header ("Rename Finder Items:")
+        Label {
+            x: 20
+            y: 5
+            text: "Rename Finder Items:"
+            font.pixelSize: 13
+            color: sheet.headInk
+        }
+        Rectangle { x: 0; y: 24.5; width: parent.width; height: 1; color: sheet.hairline }
+
+        // Mode pop-up (x=20, y=35, w=106.5, h=20)
+        MiniPop {
+            key: "mode"
+            x: 20
+            y: 35
+            width: 106.5
+            z: sheet.openPopup === "mode" ? 25 : 5
+            label: sheet.mode === "replace" ? "Replace Text" : (sheet.mode === "add" ? "Add Text" : "Format")
+            items: [
+                { text: "Replace Text", value: "replace" },
+                { text: "Add Text", value: "add" },
+                { text: "Format", value: "format" }
+            ]
+            onPicked: (v) => sheet.mode = v
+        }
+
+        // Mode 1: Replace Text (y=25..92)
+        Item {
+            visible: sheet.mode === "replace"
+            x: 0; y: 25; width: parent.width; height: 67
+            Label { x: 20; y: 41; text: "Find:"; font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24 }
+            Label { x: 235; y: 41; text: "Replace with:"; font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
+        }
+
+        // Mode 2: Add Text (y=25..63)
+        Item {
+            visible: sheet.mode === "add"
+            x: 0; y: 25; width: parent.width; height: 38
+            MiniField { id: addInput; x: 177; y: 8; width: 178; height: 24 }
+            MiniPop {
+                key: "addWhere"
+                x: 363; y: 10; width: 106
+                z: sheet.openPopup === "addWhere" ? 25 : 5
+                label: sheet.addWhere === "after" ? "after name" : "before name"
+                items: [{ text: "after name", value: "after" }, { text: "before name", value: "before" }]
+                onPicked: (v) => sheet.addWhere = v
+            }
+        }
+
+        // Mode 3: Format (y=25..121)
+        Item {
+            visible: sheet.mode === "format"
+            x: 0; y: 25; width: parent.width; height: 96
+            Label { x: 20; y: 44; text: "Name Format:"; font.pixelSize: 11; color: sheet.ink }
+            MiniPop {
+                key: "formatKind"
+                x: 112; y: 41; width: 139
+                z: sheet.openPopup === "formatKind" ? 25 : 5
+                label: sheet.formatKind === "index" ? "Name and Index"
+                     : sheet.formatKind === "counter" ? "Name and Counter" : "Name and Date"
+                items: [
+                    { text: "Name and Index", value: "index" },
+                    { text: "Name and Counter", value: "counter" },
+                    { text: "Name and Date", value: "date" }
+                ]
+                onPicked: (v) => sheet.formatKind = v
+            }
+            Label { x: 272; y: 44; text: "Where:"; font.pixelSize: 11; color: sheet.ink }
+            MiniPop {
+                key: "formatWhere"
+                x: 372; y: 41; width: 106
+                z: sheet.openPopup === "formatWhere" ? 25 : 5
+                label: sheet.formatWhere === "after" ? "after name" : "before name"
+                items: [{ text: "after name", value: "after" }, { text: "before name", value: "before" }]
+                onPicked: (v) => sheet.formatWhere = v
+            }
+            Label { x: 20; y: 74; text: "Custom Format:"; font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: customInput; x: 112; y: 69; width: 139; height: 22 }
+            Label { x: 272; y: 74; text: "Start numbers at:"; font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: startInput; x: 372; y: 69; width: 106; height: 22; placeholder: "1" }
+        }
+
+        // Footer (h=40): divider, live Example preview, Cancel & Rename buttons
+        Item {
+            y: 25 + sheet.bodyHeight
+            width: parent.width
+            height: 40
+
+            Rectangle { x: 0; y: -0.5; width: parent.width; height: 1; color: sheet.hairline }
+
+            Label {
+                x: 20
+                y: 13
+                width: 280
+                elide: Text.ElideRight
+                text: sheet.exampleText
+                font.pixelSize: 11
+                color: sheet.ink
+            }
+
+            Rectangle {
+                x: 311
+                y: 8
+                width: 73
+                height: 24
+                radius: 6
+                color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+                Label {
+                    anchors.centerIn: parent
+                    text: "Cancel"
+                    font.pixelSize: 13
+                    color: sheet.btnInk
+                }
+                MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+            }
+
+            Rectangle {
+                x: 396
+                y: 8
+                width: 73
+                height: 24
+                radius: 6
+                color: !sheet.canRename ? (Theme.dark ? "#2b2b2b" : "#f7f7f7") : (renMa.pressed ? "#0064d6" : "#017aff")
+                Label {
+                    anchors.centerIn: parent
+                    text: "Rename"
+                    font.pixelSize: 13
+                    font.weight: sheet.canRename ? 500 : 400
+                    color: sheet.canRename ? "#ffffff" : (Theme.dark ? "#666666" : "#b8b8b8")
+                }
+                MouseArea { id: renMa; anchors.fill: parent; enabled: sheet.canRename; onClicked: sheet.applyRename() }
+            }
+        }
+    }
+}
