@@ -234,6 +234,11 @@ Window {
         if (editable)
             adjustColorCard.visible ? adjustColorCard.dismiss() : adjustColorCard.open();
     }
+    // Tools ▸ Assign Profile…
+    function assignProfile() {
+        if (editable)
+            profileCard.open();
+    }
     // Tools ▸ Adjust Size…
     function adjustSize() {
         if (editable)
@@ -728,6 +733,11 @@ Window {
         }
         AdjustColorCard {
             id: adjustColorCard
+            anchors.fill: parent
+            window: win
+        }
+        ProfileCard {
+            id: profileCard
             anchors.fill: parent
             window: win
         }
