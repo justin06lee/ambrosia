@@ -27,9 +27,8 @@ Item {
         wifiMod.blurArea, btMod.blurArea, nowPlaying.blurArea,
         airdropMod.blurArea, stageMod.blurArea, mirrorMod.blurArea,
         darkMod.blurArea, nightMod.blurArea, focusMod.blurArea,
-        Brightness.available ? displayMod.blurArea : null,
-        sound.blurArea, accentMod.blurArea
-    ].filter(r => r !== null)
+        displayMod.blurArea, sound.blurArea, accentMod.blurArea
+    ]
 
     // macOS 26 Control Center uses crystal-clear Liquid Glass capsules with
     // luminous white typography & glyphs in both Dark and Light appearances.
@@ -42,7 +41,7 @@ Item {
     readonly property int unit: Theme.size.controlCenter.unit
     readonly property int gap: Theme.size.controlCenter.gap
     readonly property int pad: Theme.size.controlCenter.padding
-    readonly property int rowCount: Brightness.available ? 7 : 6
+    readonly property int rowCount: 7
     // Lit on-states; off while closing and until a beat after opening.
     property bool lit: false
 
@@ -141,9 +140,9 @@ Item {
             Item {
                 id: art
                 x: 14
-                y: 15
-                width: 42
-                height: 42
+                y: 13
+                width: 44
+                height: 44
 
                 Rectangle {
                     anchors.fill: parent
@@ -200,7 +199,7 @@ Item {
 
             Column {
                 x: 15
-                y: nowPlaying.player !== null ? 67 : 72
+                y: nowPlaying.player !== null ? 65 : 70
                 width: parent.width - 30
 
                 Label {
@@ -222,18 +221,18 @@ Item {
 
             Row {
                 id: transport
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 11 }
-                spacing: (width - 24 - 28 - 24) / 2
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 16; rightMargin: 16; bottomMargin: 14 }
+                spacing: (width - 28 - 34 - 28) / 2
                 enabled: nowPlaying.player !== null
 
-                Transport { icon: "back"; size: 24; enabled: nowPlaying.player?.canGoPrevious ?? false; onClicked: nowPlaying.player.previous() }
+                Transport { icon: "back"; size: 28; enabled: nowPlaying.player?.canGoPrevious ?? false; onClicked: nowPlaying.player.previous() }
                 Transport {
                     icon: nowPlaying.player?.isPlaying ? "pause" : "play"
-                    size: 28
+                    size: 34
                     enabled: nowPlaying.player?.canTogglePlaying ?? false
                     onClicked: nowPlaying.player.togglePlaying()
                 }
-                Transport { icon: "forward"; size: 24; enabled: nowPlaying.player?.canGoNext ?? false; onClicked: nowPlaying.player.next() }
+                Transport { icon: "forward"; size: 28; enabled: nowPlaying.player?.canGoNext ?? false; onClicked: nowPlaying.player.next() }
             }
         }
 
@@ -242,7 +241,7 @@ Item {
             id: airdropMod
             position: cc.cell(0, 2)
             icon: "airdrop"
-            glyph: 22
+            glyph: 26
             title: "AirDrop"
             on: Settings.airdrop !== "off"
             detail: Settings.airdrop === "off" ? "Off" : Settings.airdrop === "everyone" ? "Everyone" : "Contacts\nOnly"
@@ -258,7 +257,7 @@ Item {
             id: stageMod
             position: cc.cell(2, 2)
             icon: "stageManager"
-            iconSize: 28
+            iconSize: 38
             on: Settings.stageManager
             monochromeOn: true
             onToggled: Settings.stageManager = !Settings.stageManager
@@ -269,7 +268,7 @@ Item {
             id: mirrorMod
             position: cc.cell(3, 2)
             icon: "screenMirroring"
-            iconSize: 28
+            iconSize: 36
             on: false
             onToggled: {
                 Popups.close();
@@ -310,17 +309,18 @@ Item {
             onOpened: Settings.doNotDisturb = !Settings.doNotDisturb
         }
 
-        // Display brightness, when the display can be dimmed.
+        // Display brightness: always shown at row 5 as macOS 26 does; dims
+        // only the track when the screen has no controllable backlight.
         Bar {
             id: displayMod
-            visible: Brightness.available
             position: cc.cell(0, 4)
             title: "Display"
-            value: Brightness.value
-            lowIcon: "sun"
-            highIcon: "sun"
+            sliderEnabled: Brightness.available
+            value: Brightness.available ? Brightness.value : 0
+            lowIcon: "sunMin"
+            highIcon: "sunMax"
             endButton: "display"
-            onMoved: value => Brightness.set(value)
+            onMoved: value => { if (Brightness.available) Brightness.set(value); }
             onEndClicked: {
                 Popups.close();
                 Session.settings("displays");
@@ -331,18 +331,19 @@ Item {
         Bar {
             id: sound
             readonly property var sink: Pipewire.defaultAudioSink
-            position: cc.cell(0, Brightness.available ? 5 : 4)
+            position: cc.cell(0, 5)
             title: "Sound"
-            enabled: !!sink?.audio
+            sliderEnabled: !!sink?.audio
             value: sink?.audio?.muted ? 0 : (sink?.audio?.volume ?? 0)
             lowIcon: sink?.audio?.muted ? "speakerOff" : "speakerLow"
             highIcon: "speakerHigh"
             endButton: "speakerbox"
             onMoved: value => {
+                if (!sink?.audio) return;
                 sink.audio.muted = false;
                 sink.audio.volume = value;
             }
-            onLowIconClicked: sink.audio.muted = !sink.audio.muted
+            onLowIconClicked: { if (sink?.audio) sink.audio.muted = !sink.audio.muted; }
             onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
 
             PwObjectTracker { objects: [sound.sink] }
@@ -351,7 +352,7 @@ Item {
         // Accent
         Module {
             id: accentMod
-            readonly property point position: cc.cell(0, Brightness.available ? 6 : 5)
+            readonly property point position: cc.cell(0, 6)
             x: position.x
             y: position.y
             width: cc.span(4)
@@ -626,6 +627,7 @@ Item {
         property point position
         property string title
         property real value
+        property bool sliderEnabled: true
         property string lowIcon
         property string highIcon
         property string endButton
@@ -638,11 +640,10 @@ Item {
         width: cc.span(4)
         height: cc.unit
         radius: 24
-        opacity: enabled ? 1 : 0.5
 
         Column {
-            anchors { left: parent.left; right: parent.right; leftMargin: 17; rightMargin: 14; top: parent.top; topMargin: 11 }
-            spacing: 4
+            anchors { left: parent.left; right: parent.right; leftMargin: 17; rightMargin: 14; top: parent.top; topMargin: 10 }
+            spacing: 2
 
             Label {
                 text: barModule.title
@@ -658,13 +659,14 @@ Item {
                     id: low
                     anchors.verticalCenter: parent.verticalCenter
                     name: barModule.lowIcon
-                    size: barModule.lowIcon === "sun" ? 13 : 15
+                    size: barModule.lowIcon === "sunMin" ? 16 : 15
                     color: cc.ccInk
-                    opacity: barModule.lowIcon === "sun" ? 0.72 : 0.92
+                    opacity: (barModule.lowIcon === "sunMin" ? 0.62 : 0.92) * (barModule.sliderEnabled ? 1 : 0.72)
 
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -4
+                        enabled: barModule.sliderEnabled
                         onClicked: barModule.lowIconClicked()
                     }
                 }
@@ -696,6 +698,7 @@ Item {
                         anchors.fill: parent
                         anchors.topMargin: -8
                         anchors.bottomMargin: -8
+                        enabled: barModule.sliderEnabled
                         preventStealing: true
                         function set(mouseX) {
                             barModule.moved(Math.max(0, Math.min(1, mouseX / track.width)));
@@ -710,9 +713,9 @@ Item {
                     visible: barModule.highIcon !== ""
                     anchors.verticalCenter: parent.verticalCenter
                     name: barModule.highIcon
-                    size: 18
+                    size: barModule.highIcon === "sunMax" ? 20 : 18
                     color: cc.ccInk
-                    opacity: barModule.highIcon === "sun" ? 0.80 : 0.94
+                    opacity: barModule.highIcon === "sunMax" ? 0.85 : 0.94
                 }
 
                 Rectangle {
@@ -729,7 +732,7 @@ Item {
                     Icon {
                         anchors.centerIn: parent
                         name: barModule.endButton
-                        size: 15
+                        size: barModule.endButton === "display" ? 18 : 15
                         color: cc.ccInk
                     }
                     MouseArea {
