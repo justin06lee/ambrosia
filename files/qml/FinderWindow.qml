@@ -807,6 +807,12 @@ Window {
             });
         }
     }
+    function askEncryptDisk(name, cb) {
+        encryptDiskSheet.open(name, cb);
+    }
+    function askDecryptDisk(name, cb) {
+        decryptDiskSheet.open(name, cb);
+    }
     // Finder's Quick Actions, for pictures: the shortcut menu's, and the
     // buttons under a preview (QuickActions.qml), which say which item.
     function rotateLeft(urls) {
@@ -1576,6 +1582,18 @@ Window {
         }
         CompressOptionsSheet {
             id: compressOptionsSheet
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
+        EncryptDiskSheet {
+            id: encryptDiskSheet
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
+        DecryptDiskSheet {
+            id: decryptDiskSheet
             anchors.fill: parent
             z: 2
             finder: win
