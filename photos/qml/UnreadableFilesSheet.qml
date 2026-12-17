@@ -1,0 +1,285 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Unreadable Files import error sheet, pixel-matched to macOS 26 Photos'
+// IPXImportErrorPanel.nib (639×485 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property var items: [] // [{ filename, reason }]
+    property bool showIcon: true
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color bezelColor: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color headerDivColor: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color headerLineTop: Theme.dark ? "#383838" : "#e5e5e5"
+    readonly property color headerLineBot: Theme.dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color rowAlt: Theme.dark ? "#292929" : "#f4f5f5"
+
+    function open(unreadableList) {
+        items = unreadableList || [];
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 639
+        height: 485
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            shadowScale: 1
+        }
+
+        // Folder icon (20, 20, 64×64 pt, hand-drawn macOS-style blue folder).
+        Canvas {
+            visible: sheet.showIcon
+            x: 20
+            y: 20
+            width: 64
+            height: 64
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                // Tab back
+                ctx.fillStyle = "#56bcf7";
+                ctx.beginPath();
+                ctx.moveTo(4, 15);
+                ctx.quadraticCurveTo(4, 10, 9, 10);
+                ctx.lineTo(23, 10);
+                ctx.quadraticCurveTo(26, 10, 29, 14);
+                ctx.lineTo(55, 14);
+                ctx.quadraticCurveTo(60, 14, 60, 19);
+                ctx.lineTo(60, 52);
+                ctx.quadraticCurveTo(60, 56, 55, 56);
+                ctx.lineTo(9, 56);
+                ctx.quadraticCurveTo(4, 56, 4, 52);
+                ctx.closePath();
+                ctx.fill();
+                // Front plate
+                const g = ctx.createLinearGradient(0, 18, 0, 56);
+                g.addColorStop(0, "#6ad0ff");
+                g.addColorStop(1, "#3baae9");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.roundedRect(4, 18, 56, 38, 4.5, 4.5);
+                ctx.fill();
+            }
+        }
+
+        // Heading ("Cannot Import Items", 107, 20, 506×16 pt, 13pt Bold).
+        Text {
+            x: 107
+            y: 20
+            width: 506
+            height: 16
+            text: "Cannot Import Items"
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            color: sheet.headingInk
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Subtitle (107, 44, 512×28 pt, 11pt Regular).
+        Text {
+            x: 107
+            y: 44
+            width: 512
+            text: "Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data."
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: Font.Normal
+            font.letterSpacing: -0.15
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            color: sheet.labelInk
+        }
+
+        // Table (107, 93, 512×328 pt).
+        Rectangle {
+            x: 107
+            y: 93
+            width: 512
+            height: 328
+            color: sheet.ground
+            border.width: 1
+            border.color: sheet.bezelColor
+
+            Item {
+                x: 1
+                y: 1
+                width: parent.width - 2
+                height: 27
+
+                Text {
+                    x: 10
+                    y: 0
+                    width: 230
+                    height: 27
+                    text: "File Name"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: sheet.labelInk
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Rectangle {
+                    x: 243
+                    y: 6
+                    width: 1
+                    height: 16
+                    color: sheet.headerDivColor
+                }
+
+                Text {
+                    x: 249
+                    y: 0
+                    width: parent.width - 256
+                    height: 27
+                    text: "Reason"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: sheet.labelInk
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
+            Rectangle {
+                x: 1
+                y: 28
+                width: parent.width - 2
+                height: 1
+                color: sheet.headerLineTop
+            }
+            Rectangle {
+                x: 1
+                y: 29
+                width: parent.width - 2
+                height: 0.5
+                color: sheet.headerLineBot
+            }
+
+            ListView {
+                x: 1
+                y: 30
+                width: parent.width - 2
+                height: parent.height - 31
+                model: sheet.items
+                clip: true
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width
+                    height: 17
+                    color: index % 2 === 1 ? sheet.rowAlt : "transparent"
+
+                    Text {
+                        x: 10
+                        y: 0
+                        width: 230
+                        height: parent.height
+                        text: modelData.filename || ""
+                        textFormat: Text.PlainText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        color: sheet.labelInk
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        x: 249
+                        y: 0
+                        width: parent.width - 256
+                        height: parent.height
+                        text: modelData.reason || ""
+                        textFormat: Text.PlainText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        color: sheet.labelInk
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+
+        // OK primary button (539, 441, 80×24 pt, radius 6).
+        Rectangle {
+            x: 539
+            y: 441
+            width: 80
+            height: 24
+            radius: 6
+            color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.primaryInk
+            }
+
+            MouseArea {
+                id: okArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+    }
+
+    Keys.onReturnPressed: sheet.dismiss()
+    Keys.onEscapePressed: sheet.dismiss()
+}
