@@ -66,6 +66,9 @@ qt_add_qml_module(ambrosia-mail
         qml/ExportAccessoryView.qml
         qml/PrintingProgressSheet.qml
         qml/MessageSaverAccessory.qml
+        qml/PopQuotaSheet.qml
+        qml/EwsQuotaSheet.qml
+        qml/LoadingOverlay.qml
         qml/LinkSheet.qml
 )
 
