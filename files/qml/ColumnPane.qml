@@ -712,7 +712,7 @@ FocusScope {
                 textX: preview.textX
                 valueRight: Finder.previewPaneValueRight + 1
                 rule: Finder.previewPaneRule
-                dates: [["Created", preview.times.created], ["Modified", preview.times.modified]]
+                dates: [["Created", preview.times.created], ["Modified", preview.times.modified], ["Last opened", preview.times.opened]]
             }
         }
 

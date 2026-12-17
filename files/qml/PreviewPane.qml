@@ -19,7 +19,7 @@ Item {
         target: preview.finder
         function onShownRevisionChanged() { fileInfo.refresh() }
     }
-    readonly property var dates: [["Created", times.created], ["Modified", times.modified]]
+    readonly property var dates: [["Created", times.created], ["Modified", times.modified], ["Last opened", times.opened]]
     // Only while the pane shows: hidden, its field would take the keyboard
     // from the view's own and close it.
     readonly property bool renaming: finder.previewShown && one && finder.renaming && finder.editing.toString() === (info.url ?? "").toString()
