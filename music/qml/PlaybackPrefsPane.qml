@@ -1,0 +1,242 @@
+import QtQuick
+import Ambrosia
+
+// Music Settings Playback preference pane, pixel-matched to macOS 26 Music's
+// MAPreferences.storyboardc Playback tab (640×1000 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 640
+    implicitHeight: 1000
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property real crossfadeSeconds: 2
+    property bool soundEnhancerTop: false
+    property real soundEnhancerValue: 0
+    property bool crossfadeSongs: true
+    property bool soundEnhancer: true
+    property bool soundCheck: false
+    property string streamingQuality: "High Quality (AAC 256 kbps)"
+    property bool losslessEnabled: true
+    property string losslessStreaming: "High Quality (AAC 256 kbps)"
+    property string losslessDownload: "High Quality (AAC 256 kbps)"
+    property string dolbyAtmos: "Automatic"
+    property string hdmiPassthrough: "Off"
+    property string videoStreaming: "Good"
+    property string videoDownload: "Up to HD"
+
+    signal helpClicked()
+    signal cancelled()
+    signal accepted()
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
+    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
+    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
+    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
+    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
+    readonly property color trackCol: Theme.dark ? "#3d3d3d" : "#e3e3e3"
+    readonly property color activeTrackCol: Theme.dark ? "#5d5d5d" : "#c9c9c9"
+    readonly property color tickCol: Theme.dark ? "#555555" : "#c2c2c2"
+
+    component PlayCheck: Item {
+        property bool checked: false
+        property string label: ""
+        signal toggled()
+        x: 125; height: 16
+
+        Rectangle {
+            width: 16; height: 16; radius: 4.5
+            color: parent.checked ? root.checkOnFill : root.checkOffFill
+
+            Canvas {
+                visible: parent.parent.checked
+                anchors.fill: parent
+                property color tick: root.checkOnTick
+                onTickChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = tick
+                    ctx.lineWidth = 1.8
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8)
+                    ctx.stroke()
+                }
+            }
+        }
+
+        Text {
+            x: 22; y: 0; height: 16
+            text: parent.label
+            color: root.labelInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.toggled()
+        }
+    }
+
+    component PlayPopup: Rectangle {
+        property string label: ""
+        signal clicked()
+        x: 145; height: 24; radius: 6
+        color: root.ctrlFill
+
+        Text {
+            x: 12; y: 0; width: parent.width - 30; height: 24
+            text: parent.label
+            color: root.ctrlInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        Canvas {
+            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = ink
+                ctx.lineWidth = 1.45
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.stroke()
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.clicked()
+        }
+    }
+
+    // Crossfade Duration slider (track x=286, y=351, w=243, h=6; thumb x=306.5, y=346, w=20, h=16)
+    Text { x: 135; y: 346; width: 131; height: 16; text: "Crossfade Duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Rectangle { x: 286; y: 351; width: 243; height: 6; radius: 3; color: root.trackCol }
+    Rectangle { x: 286; y: 351; width: 30; height: 6; radius: 3; color: root.activeTrackCol }
+    Rectangle { x: 306.5; y: 346; width: 20; height: 16; radius: 8; color: "#ffffff" }
+    Repeater {
+        model: 12
+        Rectangle {
+            x: 294 + index * 20.4; y: 361; width: 1.5; height: 1.5; radius: 0.75
+            color: root.tickCol
+        }
+    }
+    Text { x: 287; y: 366; text: "1"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 388; y: 366; text: "seconds"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 514; y: 366; text: "12"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+
+    Rectangle { x: 20; y: 389.5; width: 600; height: 1; color: root.divCol }
+
+    // Sound Enhancer top slider (track x=256.5, y=408, w=244, h=6; thumb x=258, y=403, w=20, h=16)
+    PlayCheck { y: 403; width: 128; checked: root.soundEnhancerTop; label: "Sound Enhancer:"; onToggled: root.soundEnhancerTop = !root.soundEnhancerTop }
+    Rectangle { x: 256.5; y: 408; width: 244; height: 6; radius: 3; color: root.trackCol }
+    Rectangle { x: 258; y: 403; width: 20; height: 16; radius: 8; color: "#ffffff" }
+    Repeater {
+        model: 5
+        Rectangle {
+            x: 266 + index * 56.5; y: 418; width: 1.5; height: 1.5; radius: 0.75
+            color: root.tickCol
+        }
+    }
+    Text { x: 260; y: 423; text: "low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 475; y: 423; text: "high"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+
+    PlayCheck { y: 447; width: 160; checked: root.crossfadeSongs; label: "Crossfade Songs:"; onToggled: root.crossfadeSongs = !root.crossfadeSongs }
+    PlayCheck { y: 471; width: 160; checked: root.soundEnhancer; label: "Sound Enhancer:"; onToggled: root.soundEnhancer = !root.soundEnhancer }
+    PlayCheck { y: 495; width: 140; checked: root.soundCheck; label: "Sound Check"; onToggled: root.soundCheck = !root.soundCheck }
+    Text { x: 145; y: 518; text: "Automatically adjusts song playback volume to the same level."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+
+    Text { x: 50; y: 545; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 541; width: 320; label: root.streamingQuality }
+    Text { x: 145; y: 572; text: "TBD"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+
+    Rectangle { x: 20; y: 594.5; width: 600; height: 1; color: root.divCol }
+
+    // Lossless Audio
+    Text { x: 145; y: 604; text: "Lossless Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
+    PlayCheck { y: 628; width: 180; checked: root.losslessEnabled; label: "Enable Lossless Audio"; onToggled: root.losslessEnabled = !root.losslessEnabled }
+
+    Text { x: 50; y: 654; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 650; width: 320; label: root.losslessStreaming }
+
+    Text { x: 50; y: 682; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 678; width: 320; label: root.losslessDownload }
+
+    Text {
+        x: 145; y: 707; width: 455
+        text: "Lossless files preserve every detail of the original audio. Turning this on will consume\nsignificantly more data."
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        lineHeight: 1.25
+    }
+
+    Rectangle { x: 20; y: 743.5; width: 600; height: 1; color: root.divCol }
+
+    // Spatial Audio
+    Text { x: 145; y: 753; text: "Spatial Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
+    Text { x: 35; y: 779; width: 102; height: 16; text: "Dolby Atmos:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 775; width: 111; label: root.dolbyAtmos }
+
+    Text { x: 15; y: 815; width: 122; height: 16; text: "HDMI Passthrough:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 811; width: 201; label: root.hdmiPassthrough }
+
+    Rectangle { x: 20; y: 848.5; width: 600; height: 1; color: root.divCol }
+
+    // Video Quality
+    Text { x: 145; y: 858; text: "Video Quality"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
+    Text { x: 50; y: 884; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 880; width: 173.5; label: root.videoStreaming }
+
+    Text { x: 50; y: 913; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    PlayPopup { y: 909; width: 197.5; label: root.videoDownload }
+
+    // Bottom full-width divider (y=939.5)
+    Rectangle { x: 0; y: 939.5; width: root.width; height: 1; color: root.divCol }
+
+    // Help button (x=20, y=953, 24×24, r=12)
+    Rectangle {
+        x: 20; y: 953; width: 24; height: 24; radius: 12
+        color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
+    }
+
+    // Cancel button (x=476, y=953, 66×24, r=6)
+    Rectangle {
+        x: 476; y: 953; width: 66; height: 24; radius: 6
+        color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
+    }
+
+    // OK button (x=554, y=953, 66×24, r=6)
+    Rectangle {
+        x: 554; y: 953; width: 66; height: 24; radius: 6
+        color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
+    }
+}
