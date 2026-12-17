@@ -60,6 +60,10 @@ qt_add_qml_module(ambrosia-reminders
         qml/LearnMoreSmartListsSheet.qml
         qml/LearnMoreTagsSheet.qml
         qml/ShareParticipantRow.qml
+        qml/ListSharingSheet.qml
+        qml/SmartListFilterPane.qml
+        qml/WhatsNewSheet.qml
+        qml/DateGroupHeaderRow.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
