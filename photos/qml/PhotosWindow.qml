@@ -480,6 +480,15 @@ Window {
     function showUnreadableFiles(unreadableList) {
         unreadableFilesSheet.open(unreadableList);
     }
+    function openPrintCaptionOptions(cb) {
+        printCaptionOptionsSheet.open(cb);
+    }
+    function openLibraryRepair() {
+        libraryRepairSheet.open();
+    }
+    function openLibraryUpgrade(title, detail, altText, confText, cbAlt, cbConf) {
+        libraryUpgradeSheet.open(title, detail, altText, confText, cbAlt, cbConf);
+    }
     function showInfo() {
         info.visible ? info.close() : info.show();
     }
@@ -998,6 +1007,21 @@ Window {
         }
         UnreadableFilesSheet {
             id: unreadableFilesSheet
+            anchors.fill: parent
+            window: win
+        }
+        PrintCaptionOptionsSheet {
+            id: printCaptionOptionsSheet
+            anchors.fill: parent
+            window: win
+        }
+        LibraryRepairSheet {
+            id: libraryRepairSheet
+            anchors.fill: parent
+            window: win
+        }
+        LibraryUpgradeSheet {
+            id: libraryUpgradeSheet
             anchors.fill: parent
             window: win
         }

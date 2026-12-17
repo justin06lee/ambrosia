@@ -69,6 +69,9 @@ qt_add_qml_module(ambrosia-photos
         qml/ExportSlideshowSheet.qml
         qml/ExportResultsSheet.qml
         qml/UnreadableFilesSheet.qml
+        qml/PrintCaptionOptionsSheet.qml
+        qml/LibraryRepairSheet.qml
+        qml/LibraryUpgradeSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
