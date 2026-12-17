@@ -1,0 +1,62 @@
+import QtQuick
+import Ambrosia
+
+// Audio MIDI Setup Core Audio Version window, pixel-matched to macOS 26
+// Audio MIDI Setup.app CAVersionWC.nib (342×320 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 342
+    implicitHeight: 320
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    readonly property color boxBg: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color botBorder: Theme.dark ? "#353535" : "#dddddd"
+    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#5c5c5c"
+    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
+    readonly property color tickCol: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color stripeBg: Theme.dark ? "#292929" : "#f4f5f5"
+
+    // Top Core Audio Bundle table (10,9 322×146.5)
+    Rectangle {
+        x: 10; y: 9; width: 322; height: 146.5
+        color: root.boxBorder
+        Item {
+            x: 1; y: 1; width: 320; height: 144.5
+            clip: true
+            Rectangle { anchors.fill: parent; color: root.boxBg }
+            Text {
+                x: 10; y: 6; height: 16
+                text: "Core Audio Bundle"; color: root.hdrInk
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                x: 211; y: 6; height: 16
+                text: "Version"; color: root.hdrInk
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                verticalAlignment: Text.AlignVCenter
+            }
+            Rectangle { x: 205; y: 6; width: 1; height: 16; color: root.tickCol }
+            Rectangle { x: 288; y: 6; width: 1; height: 16; color: root.tickCol }
+            Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.hdrLine }
+            Rectangle { visible: Theme.dark; x: 0; y: 28; width: parent.width; height: 0.5; color: "#2e2e2e" }
+            Repeater {
+                model: 4
+                Rectangle {
+                    x: 0; y: 44 + index * 32; width: parent.width; height: 16
+                    color: root.stripeBg
+                }
+            }
+        }
+    }
+
+    // Bottom details text box (10,163.5 322×146.5)
+    Rectangle {
+        x: 10; y: 163.5; width: 322; height: 146.5
+        color: root.boxBg; border.width: 1; border.color: root.botBorder
+    }
+}

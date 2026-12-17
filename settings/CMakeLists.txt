@@ -229,11 +229,14 @@ qt_add_qml_module(ambrosia-settings
         qml/WorkflowVariablesPane.qml
         qml/ScreenSaverSourcePane.qml
         qml/ScreenSaverMediaBrowserSheet.qml
-        qml/BluetoothPasskeyEntrySheet.qml
         qml/BluetoothCustomPasskeySheet.qml
-        qml/BluetoothPairDeviceSheet.qml
         qml/BluetoothSelectDeviceSheet.qml
         qml/BluetoothPasskeyDigitsView.qml
+        qml/AudioMultiOutputPane.qml
+        qml/AudioAggregateDevicePane.qml
+        qml/CoreAudioVersionWindow.qml
+        qml/InterDeviceAudioPane.qml
+        qml/MidiEditConnectionsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
