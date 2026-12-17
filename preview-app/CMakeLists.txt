@@ -98,6 +98,10 @@ qt_add_qml_module(ambrosia-preview
         qml/QuartzPdfX3OptionsPane.qml
         qml/QuartzPdfPoliciesPane.qml
         qml/QuartzFilterDomainsPane.qml
+        qml/ImageAdjustSlidersPane.qml
+        qml/ImageEffectsGridPane.qml
+        qml/ScanResultsWindow.qml
+        qml/QuartzImageConvolutionPane.qml
         qml/ProfileCard.qml
         qml/GoCard.qml
         qml/ScaleSheet.qml

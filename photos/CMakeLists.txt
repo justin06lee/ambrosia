@@ -102,6 +102,7 @@ qt_add_qml_module(ambrosia-photos
         qml/SmartAlbumTextCondition.qml
         qml/SmartAlbumPopupCondition.qml
         qml/SmartAlbumRangeCondition.qml
+        qml/DeviceBrowserAccessoryPane.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
