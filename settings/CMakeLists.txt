@@ -219,6 +219,7 @@ qt_add_qml_module(ambrosia-settings
         qml/ChooseIdentitySheet.qml
         qml/CertificateDisplaySheet.qml
         qml/CertificateGroupDisplaySheet.qml
+        qml/WorkflowLoadingErrorsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
