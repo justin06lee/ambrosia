@@ -71,9 +71,9 @@ Rectangle {
     Rectangle {
         id: drop
         x: parent.width - width - 4
-        y: 2
-        width: 19.5
-        height: parent.height - 4
+        y: 4
+        width: 19
+        height: parent.height - 8.5
         radius: 4
         color: area.pressed || menu.visible ? Look.controlPressed : Look.fieldButton
         Glyph {

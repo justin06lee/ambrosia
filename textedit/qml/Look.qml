@@ -46,13 +46,13 @@ QtObject {
     // The format bar's controls: 20 tall from 40 down, corners 6.
     readonly property int controlY: 40
     readonly property int control: 20
-    readonly property int controlRadius: 6
+    readonly property int controlRadius: 5
 
     // The ruler: its line at 83, a mark every centimetre (28.35) from 5,
     // the longer ones with their number every second one.
     readonly property real rulerLine: 83
     readonly property real rulerOrigin: 5.5
-    readonly property real centimetre: 28.3465
+    readonly property real centimetre: 28.35
     readonly property real inch: 72
 
     // The text's own margins: rich text starts at the ruler's zero.
@@ -67,7 +67,7 @@ QtObject {
     readonly property color segmentRule: dark ? "#908e8d" : "#b5b5b5"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
     readonly property color fieldRim: dark ? "#42403f" : "#e6e6e6"
-    readonly property color fieldButton: dark ? "#4f4c4b" : "#ececec"
+    readonly property color fieldButton: dark ? "#3a3a39" : "#ececec"
     readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
     readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
