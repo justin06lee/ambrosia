@@ -415,6 +415,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzMousePane.qml
         qml/QuartzMeshCreatorPane.qml
         qml/QuartzImageFilterPane.qml
+        qml/QuartzKeyboardPane.qml
+        qml/QuartzMultiplexerPane.qml
+        qml/QuartzNetworkReceiverPane.qml
+        qml/QuartzNetworkSynchronizerPane.qml
+        qml/QuartzAppleRemotePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
