@@ -221,6 +221,15 @@ Window {
             sheets.finish(true, "Password changed.", "Click Done to continue.");
         });
     }
+    function askResizeImage() {
+        if (!item) return;
+        const thing = item;
+        resizeImageSheet.open("", "GB", (sizeVal, unit) => {
+            sheets.progress(iconOf, "Resizing “" + thing.name + "”", "Operation successful.", "Click Done to continue.");
+            sheets.say("Resized disk image “" + thing.name + "” to " + sizeVal + " " + unit + ".");
+            sheets.finish(true, "Operation successful.", "Click Done to continue.");
+        });
+    }
     function askPartition() {
         if (!item || !may.erase)
             return;
@@ -625,6 +634,11 @@ Window {
         }
         ChangePasswordSheet {
             id: changePasswordSheet
+            anchors.fill: parent
+            window: win
+        }
+        ResizeImageSheet {
+            id: resizeImageSheet
             anchors.fill: parent
             window: win
         }
