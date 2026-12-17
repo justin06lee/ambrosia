@@ -6,31 +6,39 @@ import "calendar.mjs" as Logic
 
 // Calendar's Settings, from the Calendar menu or ⌘,: the kit's window
 // calibrated to macOS 26 Calendar Settings (Dark & Light 2× Retina):
-// 537 pt wide with Calendar's red accent (#ff4245 / #ff373c) on the active
-// toolbar tab and checkboxes, section rules on General, rounded group box
-// (#2e2d2c / #f8f8f8) on Alerts, and left-aligned checkboxes on Advanced.
+// 4 toolbar tabs (General 629×646, Accounts 537×380, Alerts 537×479,
+// Advanced 537×426) with Calendar's red accent (#ff484a / #fa373b) on the
+// active tab and checkboxes, section rules, rounded group box on Alerts,
+// and bottom-right Help circle.
 PreferencesWindow {
     id: settings
 
-    wide: 537
+    wide: tabs[current]?.wide ?? 537
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#2e2d2d" : "#ffffff"
-    ground: dark ? "#262423" : "#ffffff"
+    strip: current === 0 ? (dark ? "#2d2d2c" : "#ffffff") : (dark ? "#2e2d2d" : "#ffffff")
+    ground: current === 0 ? (dark ? "#242323" : "#ffffff") : (dark ? "#262423" : "#ffffff")
     hairline: dark ? "#383837" : "#e8e8e8"
     accent: Look.red
-    readonly property color ruleColor: dark ? "#383735" : "#e8e8e8"
+    readonly property color ruleColor: current === 3 ? (dark ? "#464443" : "#e5e5e5") : (dark ? "#454343" : "#e5e5e5")
     readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
+    readonly property color groundPopup: current === 0 ? (dark ? "#383737" : "#efefef") : (dark ? "#393837" : "#efefef")
+    readonly property color cardPopup: dark ? "#41403f" : "#e7e7e7"
+    readonly property color disabledPopup: dark ? "#2e2d2d" : "#f5f5f5"
+    readonly property color checkOff: dark ? "#403f3d" : "#e9e9e9"
+    readonly property color checkAccent: dark ? "#ff484a" : "#fa373b"
+    readonly property color linkBlue: dark ? "#188cff" : "#007aff"
 
     tabs: [
-        { title: "General", glyph: "gear", page: general },
+        { title: "General", glyph: "gear", wide: 629, page: general },
+        { title: "Accounts", glyph: "accounts", wide: 537, page: accounts },
         // (A bell, drawn here in the kit's 24 box.)
-        { title: "Alerts", glyph: { stroke: "M12 3.6a5.4 5.4 0 0 0-5.4 5.4v3.7l-1.9 3.4a.8.8 0 0 0 .7 1.2h13.2a.8.8 0 0 0 .7-1.2l-1.9-3.4V9A5.4 5.4 0 0 0 12 3.6zM9.8 19.3a2.3 2.3 0 0 0 4.4 0" }, page: alerts },
-        { title: "Advanced", glyph: "gears", page: advanced },
+        { title: "Alerts", glyph: { stroke: "M12 3.6a5.4 5.4 0 0 0-5.4 5.4v3.7l-1.9 3.4a.8.8 0 0 0 .7 1.2h13.2a.8.8 0 0 0 .7-1.2l-1.9-3.4V9A5.4 5.4 0 0 0 12 3.6zM9.8 19.3a2.3 2.3 0 0 0 4.4 0" }, wide: 537, page: alerts },
+        { title: "Advanced", glyph: "gears", wide: 537, page: advanced },
     ]
 
     component Name: Text {
         property real mid
-        property real rightEdge: 214
+        property real rightEdge: 280
         x: rightEdge - implicitWidth
         y: mid - height / 2
         color: settings.colors.label.primary
@@ -38,102 +46,495 @@ PreferencesWindow {
         font.pixelSize: 13
         renderType: Text.NativeRendering
     }
+    component HelpCircle: Rectangle {
+        width: 20
+        height: 20
+        radius: 10
+        color: settings.groundPopup
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: settings.colors.label.primary
+            renderType: Text.NativeRendering
+        }
+    }
 
     Component {
         id: general
         Item {
-            implicitHeight: 204
-            Name { text: "Start week on:"; mid: 32 }
+            implicitHeight: 557.5
+            Name { text: "Default calendar app:"; mid: 31.5 }
             PrefPopup {
-                x: 223; y: 20; width: 199
+                x: 289; y: 19.5; width: 198
                 dark: settings.dark
-                items: [{ text: "System Setting", value: -1 }, {}, { text: "Sunday", value: 0 }, { text: "Monday", value: 1 }, { text: "Saturday", value: 6 }]
+                color: settings.groundPopup
+                textInset: 31
+                items: [{ text: "Calendar", value: "calendar" }]
+                current: "calendar"
+                // Mini Calendar app icon inside the popup.
+                Rectangle {
+                    x: 10; y: 4.5; width: 15; height: 15; radius: 3.5
+                    color: "#ffffff"
+                    border.width: 0.5
+                    border.color: settings.dark ? "#555555" : "#d0d0d0"
+                    Rectangle {
+                        width: parent.width; height: 4.5
+                        topLeftRadius: 3.5; topRightRadius: 3.5
+                        color: "#ff3b30"
+                    }
+                    Grid {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 6.5; columns: 4; spacing: 1.5
+                        Repeater {
+                            model: 8
+                            Rectangle { width: 1.5; height: 1.5; radius: 0.75; color: "#8e8e93" }
+                        }
+                    }
+                }
+            }
+
+            Name { text: "Days per week:"; mid: 64.5 }
+            PrefPopup {
+                x: 289; y: 52.5; width: 198
+                dark: settings.dark
+                color: settings.groundPopup
+                items: [{ text: "5", value: 5 }, { text: "7", value: 7 }]
+                current: Prefs.daysPerWeek
+                onChosen: (value) => Prefs.daysPerWeek = value
+            }
+
+            Name { text: "Start week on:"; mid: 97.5 }
+            PrefPopup {
+                x: 289; y: 85.5; width: 198
+                dark: settings.dark
+                color: settings.groundPopup
+                items: [{ text: "System Setting (Sunday)", value: -1 }, {}, { text: "Sunday", value: 0 }, { text: "Monday", value: 1 }, { text: "Saturday", value: 6 }]
                 current: [-1, 0, 1, 6].includes(Prefs.weekStart) ? Prefs.weekStart : -1
                 onChosen: (value) => Prefs.weekStart = value
             }
-            Rectangle { x: 36; y: 58; width: parent.width - 72; height: 1; color: settings.ruleColor }
+            Text {
+                x: 289; y: 113.5
+                width: 240
+                wrapMode: Text.WordWrap
+                textFormat: Text.StyledText
+                text: "Calendar will use the setting from<br><font color=\"" + settings.linkBlue + "\">Language &amp; Region</font>."
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                renderType: Text.NativeRendering
+            }
 
-            Name { text: "Day starts at:"; mid: 82 }
+            Name { text: "Scroll in week view by:"; mid: 160.5 }
             PrefPopup {
-                x: 223; y: 70; width: 199
+                x: 289; y: 148.5; width: 198
                 dark: settings.dark
+                color: settings.groundPopup
+                items: [
+                    { text: "Day", value: "day" },
+                    { text: "Week", value: "week" },
+                    { text: "Week, stop on today", value: "weekToday" },
+                ]
+                current: Prefs.scrollBy
+                onChosen: (value) => Prefs.scrollBy = value
+            }
+
+            Rectangle { x: 36; y: 192; width: parent.width - 72; height: 1; color: settings.ruleColor }
+
+            Name { text: "Day starts at:"; mid: 225.5 }
+            PrefPopup {
+                x: 289; y: 213.5; width: 198
+                dark: settings.dark
+                color: settings.groundPopup
                 items: [5, 6, 7, 8, 9, 10, 11, 12].map(hour => ({
                     text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? "Noon" : hour + ":00 AM", value: hour }))
                 current: Prefs.dayStart
                 onChosen: (value) => Prefs.dayStart = value
             }
-            Name { text: "Default event duration:"; mid: 114 }
+
+            Name { text: "Day ends at:"; mid: 258.5 }
             PrefPopup {
-                x: 223; y: 102; width: 199
+                x: 289; y: 246.5; width: 198
                 dark: settings.dark
+                color: settings.groundPopup
+                items: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].map(hour => ({
+                    text: App.hour24 ? String(hour).padStart(2, "0") + ":00" : hour === 12 ? "Noon" : (hour - 12) + ":00 PM", value: hour }))
+                current: Prefs.dayEnd
+                onChosen: (value) => Prefs.dayEnd = value
+            }
+
+            Name { text: "Show:"; mid: 291.5 }
+            PrefPopup {
+                x: 289; y: 279.5; width: 63.5
+                dark: settings.dark
+                color: settings.groundPopup
+                items: [6, 8, 10, 12, 14, 16, 18, 24].map(n => ({ text: String(n), value: n }))
+                current: Prefs.hoursShown
+                onChosen: (value) => Prefs.hoursShown = value
+            }
+            Text {
+                x: 360.5; y: 291.5 - height / 2
+                text: "hours at a time"
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+
+            Name { text: "Default event duration:"; mid: 324.5 }
+            PrefPopup {
+                x: 289; y: 312.5; width: 198
+                dark: settings.dark
+                color: settings.groundPopup
                 items: [15, 30, 45, 60, 90, 120].map(minutes => ({
                     text: minutes === 60 ? "1 hour" : minutes === 120 ? "2 hours" : minutes + " minutes", value: minutes }))
                 current: Prefs.duration
                 onChosen: (value) => Prefs.duration = value
             }
-            Rectangle { x: 36; y: 140; width: parent.width - 72; height: 1; color: settings.ruleColor }
 
-            Name { text: "Default Calendar:"; mid: 164 }
+            Rectangle { x: 36; y: 356; width: parent.width - 72; height: 1; color: settings.ruleColor }
+
+            Name { text: "Default Calendar:"; mid: 389.5 }
             PrefPopup {
-                x: 223; y: 152; width: 199
+                x: 289; y: 377.5; width: 198
                 dark: settings.dark
-                items: Prefs.calendarNames
-                current: Prefs.calendarNames.some(item => item.value === Prefs.defaultCalendar) ? Prefs.defaultCalendar : Prefs.calendarNames[0]?.value
+                color: settings.groundPopup
+                items: [{ text: "Selected calendar", value: "" }].concat(Prefs.calendarNames)
+                current: Prefs.calendarNames.some(item => item.value === Prefs.defaultCalendar) ? Prefs.defaultCalendar : ""
                 onChosen: (value) => Prefs.defaultCalendar = value
             }
+
+            Rectangle { x: 36; y: 421; width: parent.width - 72; height: 1; color: settings.ruleColor }
+
+            PrefCheck {
+                x: 36; y: 438.5
+                dark: settings.dark
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Show Birthdays calendar"
+                checked: Prefs.showBirthdays
+                onToggled: Prefs.showBirthdays = !Prefs.showBirthdays
+            }
+            PrefCheck {
+                x: 36; y: 460.5
+                dark: settings.dark
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Show Holidays calendar"
+                checked: Prefs.showHolidays
+                onToggled: Prefs.showHolidays = !Prefs.showHolidays
+            }
+
+            Rectangle { x: 36; y: 492; width: parent.width - 72; height: 1; color: settings.ruleColor }
+
+            PrefCheck {
+                x: 36; y: 517.5
+                dark: settings.dark
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Show alternate calendar:"
+                checked: Prefs.alternateCalendar
+                onToggled: Prefs.alternateCalendar = !Prefs.alternateCalendar
+            }
+            PrefPopup {
+                x: 216.5; y: 513.5; width: 181
+                dark: settings.dark
+                enabled: Prefs.alternateCalendar
+                color: Prefs.alternateCalendar ? settings.groundPopup : settings.disabledPopup
+                items: [
+                    { text: "Chinese", value: "chinese" },
+                    { text: "Hebrew", value: "hebrew" },
+                    { text: "Islamic", value: "islamic" },
+                    { text: "Korean", value: "korean" },
+                ]
+                current: Prefs.alternateCalendarKind
+                onChosen: (value) => Prefs.alternateCalendarKind = value
+            }
+            HelpCircle { x: 589; y: 517.5 }
         }
     }
+
+    Component {
+        id: accounts
+        Item {
+            implicitHeight: 280
+            Rectangle {
+                x: 20; y: 18
+                width: 170; height: 220
+                radius: 8
+                color: settings.boxFill
+                border.width: 0.5
+                border.color: settings.ruleColor
+                Rectangle {
+                    x: 6; y: 6
+                    width: parent.width - 12; height: 42
+                    radius: 6
+                    color: settings.dark ? "#444241" : "#e5e5e5"
+                    Column {
+                        x: 10; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 1
+                        Text {
+                            text: "On My Mac"
+                            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 600
+                            color: settings.colors.label.primary
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            text: "Local Calendars"
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: settings.colors.label.secondary
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                x: 202; y: 18
+                width: parent.width - 222; height: 220
+                radius: 10
+                color: settings.boxFill
+                Name { text: "Description:"; mid: 34; rightEdge: 106 }
+                Text {
+                    x: 114; y: 34 - height / 2
+                    text: "On My Mac"
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    color: settings.colors.label.primary
+                    renderType: Text.NativeRendering
+                }
+                Name { text: "Refresh Calendars:"; mid: 68; rightEdge: 106 }
+                PrefPopup {
+                    x: 114; y: 56; width: 170
+                    dark: settings.dark
+                    color: settings.cardPopup
+                    items: [{ text: "Automatically", value: "auto" }, { text: "Every 15 minutes", value: "15" }, { text: "Manually", value: "manual" }]
+                    current: "auto"
+                }
+                Text {
+                    x: 20; y: 110; width: parent.width - 40
+                    wrapMode: Text.WordWrap
+                    text: "Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account."
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    color: settings.colors.label.secondary
+                    renderType: Text.NativeRendering
+                }
+            }
+            HelpCircle { x: 497; y: 248 }
+        }
+    }
+
+    Component {
+        id: alerts
+        Item {
+            implicitHeight: 390.5
+            Name { text: "Account:"; mid: 31.5; rightEdge: 200 }
+            PrefPopup {
+                x: 209; y: 19.5; width: 181
+                dark: settings.dark
+                color: settings.groundPopup
+                items: [{ text: "On My Mac", value: "local" }]
+                current: "local"
+            }
+
+            Rectangle {
+                x: 20; y: 63.5
+                width: parent.width - 40
+                height: 134
+                radius: 12
+                color: settings.boxFill
+                Name { text: "Events:"; mid: 32; rightEdge: 194.5 }
+                PrefPopup {
+                    x: 203.5; y: 20; width: 188.5
+                    dark: settings.dark
+                    color: settings.cardPopup
+                    items: Logic.alertChoices(false, Prefs.alertFor(false))
+                    current: Prefs.alertFor(false) ?? "none"
+                    onChosen: (value) => Prefs.alert = value === "none" ? "" : String(value)
+                }
+                Name { text: "All Day Events:"; mid: 66; rightEdge: 194.5 }
+                PrefPopup {
+                    x: 203.5; y: 54; width: 188.5
+                    dark: settings.dark
+                    color: settings.cardPopup
+                    items: Logic.alertChoices(true, Prefs.alertFor(true))
+                    current: Prefs.alertFor(true) ?? "none"
+                    onChosen: (value) => Prefs.dayAlert = value === "none" ? "" : String(value)
+                }
+                PrefCheck {
+                    x: 98; y: 97.5
+                    dark: settings.dark
+                    enabled: false
+                    front: false
+                    checked: true
+                    text: "Use these default alerts on only this computer"
+                }
+            }
+
+            Name { text: "Birthdays:"; mid: 229.5; rightEdge: 214.5 }
+            PrefPopup {
+                x: 223.5; y: 217.5; width: 188.5
+                dark: settings.dark
+                color: settings.groundPopup
+                items: Logic.alertChoices(true, Prefs.birthdayAlert === "" ? null : Number(Prefs.birthdayAlert))
+                current: Prefs.birthdayAlert === "" ? "none" : Number(Prefs.birthdayAlert)
+                onChosen: (value) => Prefs.birthdayAlert = value === "none" ? "" : String(value)
+            }
+
+            PrefCheck {
+                x: 36; y: 253.5
+                dark: settings.dark
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Time to Leave"
+                checked: Prefs.timeToLeave
+                onToggled: Prefs.timeToLeave = !Prefs.timeToLeave
+            }
+            Text {
+                x: 36; y: 275
+                width: 465
+                wrapMode: Text.WordWrap
+                text: "Calendar uses your location, locations of upcoming events, and traffic conditions to tell you when you need to leave to arrive on time at your destination. You will not receive alerts for events with destinations that take more than three hours to reach."
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                renderType: Text.NativeRendering
+            }
+
+            PrefCheck {
+                x: 36; y: 332.5
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Show shared calendar messages in Notification Center"
+                checked: Prefs.showSharedMessages
+                onToggled: Prefs.showSharedMessages = !Prefs.showSharedMessages
+            }
+            PrefCheck {
+                x: 36; y: 354.5
+                dark: settings.dark
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Show invitation messages in Notification Center"
+                checked: Prefs.showInvitationMessages
+                onToggled: Prefs.showInvitationMessages = !Prefs.showInvitationMessages
+            }
+            HelpCircle { x: 497; y: 350.5 }
+        }
+    }
+
     Component {
         id: advanced
         Item {
-            implicitHeight: 92
+            implicitHeight: 337.5
             PrefCheck {
-                x: 36; y: 24
+                x: 36; y: 19.5
                 dark: settings.dark
+                enabled: false
                 front: settings.looksActive
-                accent: settings.dark ? "#ff484b" : "#fa373b"
+                accent: settings.checkAccent
+                text: "Recognize Event Details"
+                checked: false
+            }
+            Text {
+                x: 36; y: 39.5
+                textFormat: Text.StyledText
+                text: "Turn on Siri to recognize event details you describe.  <font color=\"" + settings.linkBlue + "\">Siri Settings</font>"
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                renderType: Text.NativeRendering
+            }
+
+            Rectangle { x: 36; y: 59; width: parent.width - 56; height: 1; color: settings.ruleColor }
+
+            PrefCheck {
+                x: 36; y: 76.5
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Turn on time zone support"
+                checked: Prefs.timeZoneSupport
+                onToggled: Prefs.timeZoneSupport = !Prefs.timeZoneSupport
+            }
+
+            Rectangle { x: 36; y: 108; width: parent.width - 56; height: 1; color: settings.ruleColor }
+
+            PrefCheck {
+                x: 36; y: 125.5
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                accent: settings.checkAccent
                 text: "Show events in year view"
                 checked: Prefs.yearEvents
                 onToggled: Prefs.yearEvents = !Prefs.yearEvents
             }
             PrefCheck {
-                x: 36; y: 46
+                x: 36; y: 147.5
                 dark: settings.dark
+                offFill: settings.checkOff
                 front: settings.looksActive
-                accent: settings.dark ? "#ff484b" : "#fa373b"
+                accent: settings.checkAccent
                 text: "Show week numbers"
                 checked: Prefs.weekNumbers
                 onToggled: Prefs.weekNumbers = !Prefs.weekNumbers
             }
-        }
-    }
-    Component {
-        id: alerts
-        Item {
-            implicitHeight: 132
+            PrefCheck {
+                x: 36; y: 169.5
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Show invitee declines"
+                checked: Prefs.showInviteeDeclines
+                onToggled: Prefs.showInviteeDeclines = !Prefs.showInviteeDeclines
+            }
+
+            Rectangle { x: 36; y: 201; width: parent.width - 56; height: 1; color: settings.ruleColor }
+
+            PrefCheck {
+                x: 36; y: 218.5
+                dark: settings.dark
+                offFill: settings.checkOff
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Open events in separate windows"
+                checked: Prefs.openInSeparateWindows
+                onToggled: Prefs.openInSeparateWindows = !Prefs.openInSeparateWindows
+            }
+            PrefCheck {
+                x: 36; y: 240.5
+                dark: settings.dark
+                front: settings.looksActive
+                accent: settings.checkAccent
+                text: "Ask before sending changes to events"
+                checked: Prefs.askBeforeSending
+                onToggled: Prefs.askBeforeSending = !Prefs.askBeforeSending
+            }
+
+            Rectangle { x: 36; y: 272; width: parent.width - 56; height: 1; color: settings.ruleColor }
+
             Rectangle {
-                x: 20; y: 20
-                width: parent.width - 40
-                height: 98
-                radius: 12
-                color: settings.boxFill
-                Name { text: "Events:"; mid: 32; rightEdge: 184 }
-                PrefPopup {
-                    x: 193; y: 20; width: 199
-                    dark: settings.dark
-                    items: Logic.alertChoices(false, Prefs.alertFor(false))
-                    current: Prefs.alertFor(false) ?? "none"
-                    onChosen: (value) => Prefs.alert = value === "none" ? "" : String(value)
-                }
-                Name { text: "All Day Events:"; mid: 66; rightEdge: 184 }
-                PrefPopup {
-                    x: 193; y: 54; width: 199
-                    dark: settings.dark
-                    items: Logic.alertChoices(true, Prefs.alertFor(true))
-                    current: Prefs.alertFor(true) ?? "none"
-                    onChosen: (value) => Prefs.dayAlert = value === "none" ? "" : String(value)
+                x: 36; y: 293.5
+                width: 280.5; height: 24
+                radius: 6
+                color: settings.dark ? "#302e2d" : "#f5f5f5"
+                Text {
+                    anchors.centerIn: parent
+                    text: "Remove all recent locations and attendees"
+                    color: settings.dark ? "#6d6c6b" : "#b8b8b8"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    renderType: Text.NativeRendering
                 }
             }
+            HelpCircle { x: 497; y: 297.5 }
         }
     }
 }
