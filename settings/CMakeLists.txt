@@ -420,6 +420,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzNetworkReceiverPane.qml
         qml/QuartzNetworkSynchronizerPane.qml
         qml/QuartzAppleRemotePane.qml
+        qml/QuartzOscBroadcasterPane.qml
+        qml/QuartzOscReceiverPane.qml
+        qml/QuartzOpenGlInfoPane.qml
+        qml/QuartzPhysicsPane.qml
+        qml/QuartzDirectoryScannerPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
