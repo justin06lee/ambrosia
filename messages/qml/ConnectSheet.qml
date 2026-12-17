@@ -38,14 +38,15 @@ Rectangle {
     Rectangle {
         anchors.centerIn: parent
         width: 430
-        height: 292
+        height: sheetCol.implicitHeight + 40
         radius: 16
         color: Look.sheetFill
         border.width: 1
         border.color: Look.sheetRim
 
         Column {
-            anchors { fill: parent; margins: 20 }
+            id: sheetCol
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
             spacing: 12
 
             Text {
@@ -114,7 +115,7 @@ Rectangle {
                 Rectangle {
                     visible: MessagesClient.connected
                     anchors { left: parent.left; bottom: parent.bottom }
-                    width: 90; height: 24; radius: 6; color: Look.formPush
+                    width: 90; height: 24; radius: 12; color: Look.formPush
                     Text { anchors.centerIn: parent; text: "Disconnect"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ff3b30"; renderType: Text.NativeRendering }
                     MouseArea {
                         anchors.fill: parent
@@ -129,12 +130,12 @@ Rectangle {
                     anchors { right: parent.right; bottom: parent.bottom }
                     spacing: 10
                     Rectangle {
-                        width: 76; height: 24; radius: 6; color: Look.formPush
+                        width: 76; height: 24; radius: 12; color: Look.formPush
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 84; height: 24; radius: 6; color: Look.imessageBlue
+                        width: 84; height: 24; radius: 12; color: Look.imessageBlue
                         opacity: MessagesClient.busy ? 0.55 : 1
                         Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {

@@ -16,28 +16,28 @@ QtObject {
     readonly property int lightPitch: 23
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
-    readonly property color sidebarRim: dark ? "#4e4a48" : "#dbdad9"
+    readonly property color sidebarFill: dark ? "#282828" : "#f2f2f2"
+    readonly property color sidebarRim: dark ? "#3e3e3e" : "#dcdcdc"
     readonly property color selectedRow: Theme.accent.bg
     readonly property color hoverRow: dark ? "#16ffffff" : "#0b000000"
-    readonly property color pillFill: dark ? "#4f4d4c" : "#fdfdfd"
-    readonly property color pillRim: dark ? "#6e6d6b" : "#18000000"
-    readonly property color glassPillFill: dark ? "#ec3b3938" : "#f2fafafa"
-    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
+    readonly property color pillFill: dark ? "#363636" : "#fdfdfd"
+    readonly property color pillRim: dark ? "#525252" : "#18000000"
+    readonly property color glassPillFill: dark ? "#eb2e2e2e" : "#f4fafafa"
+    readonly property color hairline: dark ? "#424242" : "#e8e8e8"
     readonly property color ink: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color secondary: dark ? "#a8a8ad" : "#6e6e73"
     readonly property color tertiary: dark ? "#76767a" : "#98989d"
 
     readonly property color imessageBlue: Theme.accent.bg
     readonly property color smsGreen: dark ? "#30d158" : "#34c759"
-    readonly property color incomingBubble: dark ? "#302f2e" : "#e9e9eb"
+    readonly property color incomingBubble: dark ? "#262628" : "#e9e9eb"
 
-    // macOS 26 modal form sheets (Connect Relay, New Chat)
+    // macOS 26 Tahoe modal form sheets (Connect Relay, New Chat) — true sRGB
     readonly property color sheetScrim: dark ? "#20000000" : "#2d000000"
-    readonly property color sheetFill: dark ? "#2a241f" : "#ffffff"
-    readonly property color sheetRim: dark ? "#3c3833" : "#e8e8e8"
-    readonly property color fieldFill: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color sheetFill: dark ? "#262626" : "#ffffff"
+    readonly property color sheetRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
-    readonly property color formPush: dark ? "#3d3834" : "#efefef"
+    readonly property color formPush: dark ? "#363636" : "#efefef"
 }

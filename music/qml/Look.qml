@@ -29,15 +29,15 @@ QtObject {
     readonly property color accentSoft: dark ? "#33f21a32" : "#1af21a32"
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
-    readonly property color sidebarRim: dark ? "#22ffffff" : "#14000000"
-    readonly property color selectedRow: dark ? "#4f4c4a" : "#dddcdb"
-    readonly property color hoverRow: dark ? "#333130" : "#e5e5e5"
-    readonly property color cardFill: dark ? "#2a2928" : "#f4f4f5"
-    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
+    readonly property color sidebarFill: dark ? "#282828" : "#f2f2f2"
+    readonly property color sidebarRim: dark ? "#3e3e3e" : "#dcdcdc"
+    readonly property color selectedRow: dark ? "#464646" : "#dedede"
+    readonly property color hoverRow: dark ? "#333333" : "#e5e5e5"
+    readonly property color cardFill: dark ? "#282828" : "#f4f4f5"
+    readonly property color hairline: dark ? "#424242" : "#e8e8e8"
 
-    readonly property color playerFill: dark ? "#ec3b3938" : "#f2fafafa"
-    readonly property color playerRim: dark ? "#44ffffff" : "#22000000"
+    readonly property color playerFill: dark ? "#eb2e2e2e" : "#f4fafafa"
+    readonly property color playerRim: dark ? "#38ffffff" : "#18000000"
     readonly property color playerInnerRim: dark ? "#28ffffff" : "#ccffffff"
 
     readonly property color ink: dark ? "#f5f5f7" : "#1d1d1f"

@@ -55,13 +55,13 @@ Rectangle {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 8
                     Rectangle {
-                        width: 72; height: 24; radius: 6
+                        width: 72; height: 24; radius: 12
                         color: Look.formPush
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 86; height: 24; radius: 6
+                        width: 86; height: 24; radius: 12
                         color: Look.formPush
                         Text { anchors.centerIn: parent; text: "Save Draft"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
@@ -74,7 +74,7 @@ Rectangle {
                         }
                     }
                     Rectangle {
-                        width: 72; height: 24; radius: 6
+                        width: 72; height: 24; radius: 12
                         color: Look.accent
                         Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {

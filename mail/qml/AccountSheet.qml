@@ -16,14 +16,15 @@ Rectangle {
     Rectangle {
         anchors.centerIn: parent
         width: 410
-        height: 348
+        height: sheetCol.implicitHeight + 40
         radius: 16
         color: Look.sheetFill
         border.width: 1
         border.color: Look.sheetRim
 
         Column {
-            anchors { fill: parent; margins: 20 }
+            id: sheetCol
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 20 }
             spacing: 10
 
             Text {
@@ -113,12 +114,12 @@ Rectangle {
                     anchors { right: parent.right; bottom: parent.bottom }
                     spacing: 10
                     Rectangle {
-                        width: 76; height: 24; radius: 6; color: Look.formPush
+                        width: 76; height: 24; radius: 12; color: Look.formPush
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
-                        width: 84; height: 24; radius: 6; color: Look.accent
+                        width: 84; height: 24; radius: 12; color: Look.accent
                         Text { anchors.centerIn: parent; text: "Sign In"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
