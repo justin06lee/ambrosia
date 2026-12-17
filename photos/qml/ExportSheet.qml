@@ -1,0 +1,617 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Photos
+
+// File ▸ Export… (⇧⌘E), pixel-matched to macOS 26 Photos'
+// IPXExportViewController.nib (542×739 pt modal sheet).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property string photoKind: "JPEG"
+    property string jpegQuality: "Low (smallest size)"
+    property bool sixteenBit: true
+    property string colorProfile: "Most Compatible"
+    property string sizeChoice: "Small"
+    property string customDimension: "Width"
+    property string customPixels: ""
+    property string movieQuality: "4K"
+    property bool exportXmp: true
+    property bool includeMetadata: true
+    property bool includeLocation: true
+    property string fileNameFormat: "Use File Name"
+    property string sequentialPrefix: ""
+    property string subfolderFormat: "Moment Name"
+    property bool expandedPhotos: true
+    property string openMenu: ""
+
+    signal confirmed(var options)
+
+    readonly property var menuLists: ({
+        photoKind: ["JPEG", "HEIC", "TIFF", "PNG"],
+        jpegQuality: ["Low (smallest size)", "Medium", "High", "Maximum"],
+        colorProfile: ["Most Compatible", "sRGB", "AdobeRGB", "Display P3", "Original"],
+        sizeChoice: ["Small", "Medium", "Large", "Full Size", "---", "Custom"],
+        customDimension: ["Width", "Height", "Dimension"],
+        movieQuality: ["480p", "720p", "1080p", "4K"],
+        fileNameFormat: ["Use Title", "Use File Name", "Sequential", "Album Name With Number"],
+        subfolderFormat: ["None", "Moment Name"]
+    })
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxFill: Theme.dark ? "#252525" : "#f7f7f7"
+    readonly property color innerBoxFill: Theme.dark ? "#2c2c2c" : "#efefef"
+    readonly property color outerPopFill: activeControls
+        ? (Theme.dark ? "#3b3b3b" : "#e8e8e8")
+        : (Theme.dark ? "#363636" : "#e4e4e4")
+    readonly property color innerPopFill: activeControls
+        ? (Theme.dark ? "#424242" : "#e2e2e2")
+        : (Theme.dark ? "#3c3c3c" : "#dddddd")
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color outerFieldRim: Theme.dark ? "#393939" : "#d2d2d2"
+    readonly property color innerFieldRim: Theme.dark ? "#3f3f3f" : "#cbcbcb"
+    readonly property color checkUnchecked: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color checkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#434343" : "#d5d5d5")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function open() {
+        photoKind = "JPEG";
+        jpegQuality = "High";
+        colorProfile = "Most Compatible";
+        sizeChoice = "Full Size";
+        movieQuality = "1080p";
+        fileNameFormat = "Use File Name";
+        subfolderFormat = "None";
+        openMenu = "";
+        visible = true;
+    }
+
+    function dismiss() {
+        openMenu = "";
+        visible = false;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    component PopUpControl: Rectangle {
+        id: pop
+        property string value: ""
+        property color fillCol: sheet.outerPopFill
+        signal triggered()
+        height: 24
+        radius: 6.5
+        color: popMa.pressed ? sheet.ctrlPressed : fillCol
+
+        Text {
+            x: 12; anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 32; elide: Text.ElideRight
+            text: pop.value
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+        Canvas {
+            x: parent.width - 18.5; y: 5; width: 12; height: 14
+            property color chevInk: sheet.labelInk
+            onChevInkChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = chevInk;
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
+                ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                ctx.stroke();
+            }
+        }
+        MouseArea { id: popMa; anchors.fill: parent; onClicked: pop.triggered() }
+    }
+
+    component CheckRow: Item {
+        id: cb
+        property bool checked: true
+        property string label: ""
+        signal toggled()
+        height: 16
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
+            Canvas {
+                visible: cb.checked
+                anchors.fill: parent
+                property color tickColor: sheet.checkTick
+                onTickColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = tickColor;
+                    ctx.lineWidth = 1.8;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.2, 8.2);
+                    ctx.lineTo(6.9, 11.0);
+                    ctx.lineTo(11.9, 5.2);
+                    ctx.stroke();
+                }
+            }
+        }
+        Text {
+            x: 22; y: 0; height: 16
+            verticalAlignment: Text.AlignVCenter
+            text: cb.label
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+        MouseArea { anchors.fill: parent; onClicked: cb.toggled() }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 542
+        height: 739
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: sheet.openMenu = ""
+        }
+
+        // === Section 1: Photos ===
+        Text {
+            x: 31; y: 20; text: "Photos"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk; renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 20; y: 32; width: 502; height: 321; radius: 14
+            color: sheet.boxFill
+
+            // Photo Kind + disclosure chevron
+            Text {
+                x: 0; y: 9; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Photo Kind:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: kindPop
+                x: 150; y: 9; width: 300
+                value: sheet.photoKind
+                onTriggered: sheet.openMenu = (sheet.openMenu === "photoKind" ? "" : "photoKind")
+            }
+            Rectangle {
+                x: 459.5; y: 7.5; width: 24; height: 24; radius: 6.5
+                color: discMa.pressed ? sheet.ctrlPressed : sheet.outerPopFill
+                Canvas {
+                    anchors.fill: parent
+                    property bool up: sheet.expandedPhotos
+                    property color ink: sheet.labelInk
+                    onUpChanged: requestPaint()
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = ink;
+                        ctx.lineWidth = 1.4;
+                        ctx.lineCap = "round"; ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        if (up) {
+                            ctx.moveTo(7.5, 14.0); ctx.lineTo(12.0, 9.5); ctx.lineTo(16.5, 14.0);
+                        } else {
+                            ctx.moveTo(7.5, 10.0); ctx.lineTo(12.0, 14.5); ctx.lineTo(16.5, 10.0);
+                        }
+                        ctx.stroke();
+                    }
+                }
+                MouseArea { id: discMa; anchors.fill: parent; onClicked: sheet.expandedPhotos = !sheet.expandedPhotos }
+            }
+
+            // JPEG Quality
+            Text {
+                x: 0; y: 46; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "JPEG Quality:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: qualPop
+                x: 150; y: 46; width: 300
+                value: sheet.jpegQuality
+                onTriggered: sheet.openMenu = (sheet.openMenu === "jpegQuality" ? "" : "jpegQuality")
+            }
+
+            // 16 Bit checkbox
+            CheckRow {
+                x: 150; y: 85; width: 90
+                label: "16 Bit"
+                checked: sheet.sixteenBit
+                onToggled: sheet.sixteenBit = !sheet.sixteenBit
+            }
+
+            // Color Profile
+            Text {
+                x: 0; y: 118.5; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Color Profile:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: profPop
+                x: 150; y: 118.5; width: 300
+                value: sheet.colorProfile
+                onTriggered: sheet.openMenu = (sheet.openMenu === "colorProfile" ? "" : "colorProfile")
+            }
+
+            // Size
+            Text {
+                x: 0; y: 155.5; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Size:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: sizePop
+                x: 150; y: 155.5; width: 300
+                value: sheet.sizeChoice
+                onTriggered: sheet.openMenu = (sheet.openMenu === "sizeChoice" ? "" : "sizeChoice")
+            }
+
+            // Inner Custom dimension box (x=150, y=186, 300×128, r=10)
+            Rectangle {
+                x: 150; y: 186; width: 300; height: 128; radius: 10
+                color: sheet.innerBoxFill
+
+                Text {
+                    x: 16; y: 11.5; width: 30; height: 24
+                    horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                    text: "Max"
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                    color: sheet.headingInk; renderType: Text.NativeRendering
+                }
+                PopUpControl {
+                    id: dimPop
+                    x: 50; y: 11.5; width: 206
+                    fillCol: sheet.innerPopFill
+                    value: sheet.customDimension
+                    onTriggered: sheet.openMenu = (sheet.openMenu === "customDimension" ? "" : "customDimension")
+                }
+
+                Text {
+                    x: 16; y: 40; width: 28; height: 26
+                    horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                    text: "of:"
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                    color: sheet.headingInk; renderType: Text.NativeRendering
+                }
+                Rectangle {
+                    x: 49; y: 40; width: 208; height: 26; radius: 7.5
+                    color: sheet.fieldFill
+                    border.width: 1
+                    border.color: pxInput.activeFocus ? "#017aff" : sheet.innerFieldRim
+                    TextInput {
+                        id: pxInput
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                        verticalAlignment: Text.AlignVCenter
+                        text: sheet.customPixels
+                        onTextEdited: sheet.customPixels = text
+                        font.family: Theme.uiFont; font.pixelSize: 13
+                        color: sheet.headingInk
+                        selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                        clip: true
+                    }
+                }
+                Text {
+                    x: 262; y: 40; height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: "px"
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                    color: sheet.headingInk; renderType: Text.NativeRendering
+                }
+            }
+        }
+
+        // === Section 2: Videos ===
+        Text {
+            x: 31; y: 361; text: "Videos"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk; renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 20; y: 373; width: 502; height: 38; radius: 10
+            color: sheet.boxFill
+            Text {
+                x: 0; y: 9; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Movie Quality:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: movPop
+                x: 150; y: 9; width: 300
+                value: sheet.movieQuality
+                onTriggered: sheet.openMenu = (sheet.openMenu === "movieQuality" ? "" : "movieQuality")
+            }
+        }
+
+        // === Section 3: Export Original ===
+        Text {
+            x: 31; y: 419; text: "Export Original"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk; renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 20; y: 431; width: 502; height: 39; radius: 10
+            color: sheet.boxFill
+            CheckRow {
+                x: 150; y: 9; width: 165
+                label: "Export IPTC as XMP"
+                checked: sheet.exportXmp
+                onToggled: sheet.exportXmp = !sheet.exportXmp
+            }
+        }
+
+        // === Section 4: Info ===
+        Text {
+            x: 31; y: 478; text: "Info"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk; renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 20; y: 490; width: 502; height: 53; radius: 10
+            color: sheet.boxFill
+            Text {
+                x: 0; y: 8; width: 142; height: 16
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Include:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            CheckRow {
+                x: 150; y: 8; width: 300
+                label: "Title, Keywords, and Caption"
+                checked: sheet.includeMetadata
+                onToggled: sheet.includeMetadata = !sheet.includeMetadata
+            }
+            CheckRow {
+                x: 150; y: 30; width: 300
+                label: "Location Information"
+                checked: sheet.includeLocation
+                onToggled: sheet.includeLocation = !sheet.includeLocation
+            }
+        }
+
+        // === Section 5: File Naming ===
+        Text {
+            x: 31; y: 551; text: "File Naming"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk; renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 20; y: 563; width: 502; height: 112; radius: 12
+            color: sheet.boxFill
+
+            Text {
+                x: 0; y: 7.5; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "File Name:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: fnPop
+                x: 150; y: 7.5; width: 300
+                value: sheet.fileNameFormat
+                onTriggered: sheet.openMenu = (sheet.openMenu === "fileNameFormat" ? "" : "fileNameFormat")
+            }
+
+            Text {
+                x: 0; y: 43.5; width: 142; height: 26
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Sequential Prefix:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            Rectangle {
+                x: 149; y: 43.5; width: 302; height: 26; radius: 7.5
+                color: sheet.fieldFill
+                border.width: 1
+                border.color: seqInput.activeFocus ? "#017aff" : sheet.outerFieldRim
+                TextInput {
+                    id: seqInput
+                    anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                    verticalAlignment: Text.AlignVCenter
+                    text: sheet.sequentialPrefix
+                    onTextEdited: sheet.sequentialPrefix = text
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    color: sheet.headingInk
+                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    clip: true
+                }
+            }
+
+            Text {
+                x: 0; y: 83; width: 142; height: 24
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                text: "Subfolder Format:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk; renderType: Text.NativeRendering
+            }
+            PopUpControl {
+                id: subPop
+                x: 150; y: 83; width: 300
+                value: sheet.subfolderFormat
+                onTriggered: sheet.openMenu = (sheet.openMenu === "subfolderFormat" ? "" : "subfolderFormat")
+            }
+        }
+
+        // Bottom buttons: Cancel & Export
+        Rectangle {
+            x: 322; y: 695; width: 94; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk; renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        Rectangle {
+            x: 428; y: 695; width: 94; height: 24; radius: 6.5
+            color: expMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
+                : sheet.primaryFill
+            Text {
+                anchors.centerIn: parent
+                text: "Export"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.primaryInk; renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: expMa; anchors.fill: parent
+                onClicked: {
+                    const opts = {
+                        photoKind: sheet.photoKind,
+                        jpegQuality: sheet.jpegQuality,
+                        sixteenBit: sheet.sixteenBit,
+                        colorProfile: sheet.colorProfile,
+                        sizeChoice: sheet.sizeChoice,
+                        customDimension: sheet.customDimension,
+                        customPixels: sheet.customPixels,
+                        movieQuality: sheet.movieQuality,
+                        exportXmp: sheet.exportXmp,
+                        includeMetadata: sheet.includeMetadata,
+                        includeLocation: sheet.includeLocation,
+                        fileNameFormat: sheet.fileNameFormat,
+                        sequentialPrefix: sheet.sequentialPrefix,
+                        subfolderFormat: sheet.subfolderFormat
+                    };
+                    sheet.dismiss();
+                    sheet.confirmed(opts);
+                }
+            }
+        }
+
+        // Shared dropdown menu overlay
+        Rectangle {
+            visible: sheet.openMenu !== ""
+            x: sheet.openMenu === "customDimension" ? 220 : 170
+            y: {
+                if (sheet.openMenu === "photoKind") return 67;
+                if (sheet.openMenu === "jpegQuality") return 104;
+                if (sheet.openMenu === "colorProfile") return 176;
+                if (sheet.openMenu === "sizeChoice") return 213;
+                if (sheet.openMenu === "customDimension") return 256;
+                if (sheet.openMenu === "movieQuality") return 408;
+                if (sheet.openMenu === "fileNameFormat") return 596;
+                return 595;
+            }
+            width: sheet.openMenu === "customDimension" ? 206 : 300
+            height: dropCol.implicitHeight + 8
+            radius: 8; z: 30
+            color: Theme.dark ? "#2a2a2a" : "#ffffff"
+            border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
+
+            Column {
+                id: dropCol
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.top: parent.top; anchors.margins: 4
+                Repeater {
+                    model: sheet.openMenu !== "" ? (sheet.menuLists[sheet.openMenu] || []) : []
+                    delegate: Item {
+                        required property string modelData
+                        width: dropCol.width
+                        height: modelData === "---" ? 9 : 22
+                        Rectangle {
+                            visible: modelData === "---"
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.right: parent.right
+                            anchors.leftMargin: 8; anchors.rightMargin: 8
+                            height: 1; color: Theme.dark ? "#3e3e3e" : "#e5e5e5"
+                        }
+                        Rectangle {
+                            visible: modelData !== "---"
+                            anchors.fill: parent; radius: 4
+                            color: dMa.containsMouse ? "#017aff" : "transparent"
+                            Text {
+                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                text: modelData === sheet[sheet.openMenu] ? "✓" : ""
+                                font.family: Theme.uiFont; font.pixelSize: 11
+                                color: dMa.containsMouse ? "#ffffff" : sheet.labelInk
+                            }
+                            Text {
+                                x: 24; anchors.verticalCenter: parent.verticalCenter
+                                text: modelData
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: dMa.containsMouse ? "#ffffff" : sheet.labelInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                id: dMa; anchors.fill: parent; hoverEnabled: true
+                                onClicked: {
+                                    sheet[sheet.openMenu] = modelData;
+                                    sheet.openMenu = "";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
