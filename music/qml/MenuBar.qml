@@ -23,6 +23,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
         Platform.MenuItem { text: "Convert ID3 Tags…"; onTriggered: bar.win.openConvertID3() }
         Platform.MenuItem { text: "Organize Library…"; onTriggered: bar.win.openOrganizeLibrary() }
+        Platform.MenuItem { text: "Home Sharing Settings…"; onTriggered: bar.win.openHomeSharing() }
         Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }

@@ -38,6 +38,7 @@ Window {
     }
     function openConvertID3() { convertID3Sheet.open(); }
     function openBurnSettings() { burnSettingsSheet.open(); }
+    function openHomeSharing() { homeSharingSheet.open("My Library"); }
 
     title: "Music"
     width: Look.windowWidth
@@ -638,6 +639,10 @@ Window {
         }
         BurnSettingsSheet {
             id: burnSettingsSheet
+            visible: false
+        }
+        HomeSharingSheet {
+            id: homeSharingSheet
             visible: false
         }
     }
