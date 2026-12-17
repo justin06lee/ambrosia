@@ -1,0 +1,113 @@
+import QtQuick
+import Ambrosia
+
+// Quartz Filter Image Sampling pane, pixel-matched to macOS 26
+// QuartzFilters.framework ComponentImageSampling.nib (520×161 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 520
+    implicitHeight: 161
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string quality: "Low"
+    property bool setScale: true
+    property bool setResolution: true
+    property bool constrainSize: true
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
+    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+
+    Text {
+        x: 178.5; y: 14; width: 48.5; height: 16
+        text: "Quality:"; color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+    }
+    Rectangle {
+        x: 235; y: 10; width: 96; height: 24; radius: 6; color: root.ctrlFill
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.quality; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Canvas {
+            x: parent.width - 18; y: 6; width: 12; height: 12
+            onPaint: {
+                var ctx = getContext("2d"); ctx.reset()
+                ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
+                ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
+            }
+        }
+    }
+
+    // Set Scale row
+    Item {
+        x: 148; y: 50; width: 82; height: 16
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: root.setScale ? root.chkOn : root.chkOff
+            Canvas {
+                visible: root.setScale; anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.reset()
+                    ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
+                }
+            }
+        }
+        Text { x: 22; y: 0; height: 16; text: "Set Scale"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setScale = !root.setScale }
+    }
+    Rectangle { x: 234; y: 45; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
+    Text { x: 293; y: 50; height: 16; text: "%"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+
+    // Set Resolution row
+    Item {
+        x: 117.5; y: 84; width: 112; height: 16
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: root.setResolution ? root.chkOn : root.chkOff
+            Canvas {
+                visible: root.setResolution; anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.reset()
+                    ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
+                }
+            }
+        }
+        Text { x: 22; y: 0; height: 16; text: "Set Resolution"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setResolution = !root.setResolution }
+    }
+    Rectangle { x: 234; y: 79; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
+    Text { x: 293; y: 84; height: 16; text: "Pixels / Inch"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+
+    // Constrain Size row
+    Item {
+        x: 117.5; y: 116; width: 112; height: 16
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: root.constrainSize ? root.chkOn : root.chkOff
+            Canvas {
+                visible: root.constrainSize; anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.reset()
+                    ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
+                }
+            }
+        }
+        Text { x: 22; y: 0; height: 16; text: "Constrain Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.constrainSize = !root.constrainSize }
+    }
+    Rectangle { x: 234; y: 111; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
+    Text { x: 235; y: 140; width: 50; height: 11; text: "Min"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+    Rectangle { x: 292; y: 111; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
+    Text { x: 293; y: 140; width: 50; height: 11; text: "Max"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+    Text { x: 351; y: 116; height: 16; text: "Pixels"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+}
