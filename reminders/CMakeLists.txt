@@ -58,6 +58,8 @@ qt_add_qml_module(ambrosia-reminders
         qml/ListSheet.qml
         qml/TimeZonePickerSheet.qml
         qml/LearnMoreSmartListsSheet.qml
+        qml/LearnMoreTagsSheet.qml
+        qml/ShareParticipantRow.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml

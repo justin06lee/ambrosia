@@ -1094,6 +1094,12 @@ Window {
             anchors.fill: parent
             window: win
         }
+        LearnMoreTagsSheet {
+            id: learnMoreTagsSheet
+            anchors.fill: parent
+            window: win
+            onOpenSmartListsGuide: learnMoreSmartListsSheet.open()
+        }
         Alert {
             id: alert
             anchors.fill: parent
