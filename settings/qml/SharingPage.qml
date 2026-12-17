@@ -58,7 +58,7 @@ Page {
     Box {
         ShareRow { key: "sharingFile"; label: qsTr("File Sharing"); glyph: "folder"; tint: "cyan" }
         ShareRow { key: "sharingMedia"; label: qsTr("Media Sharing"); glyph: "musicNote"; tint: "orange" }
-        ShareRow { key: "sharingScreen"; label: qsTr("Screen Sharing"); glyph: "displays"; tint: "indigo" }
+        ShareRow { key: "sharingScreen"; label: qsTr("Screen Sharing"); glyph: "screenSharing"; tint: "indigo" }
         ShareRow { key: "sharingCaching"; label: qsTr("Content Caching"); glyph: "caching"; tint: "gray" }
     }
 

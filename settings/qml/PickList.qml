@@ -12,8 +12,9 @@ Rectangle {
     property string heading
     property string title
     property string column
-    // What's on the right of every row (Kind's Application).
+    // What's on the right of every row (Kind's Application), and x for per-row secondary text (Preferred Languages).
     property string detail
+    property int subX: 171
     property bool canRemove: true
     property int minRows: 3
     property int bottomPad: 0
@@ -89,14 +90,23 @@ Rectangle {
                 Label {
                     visible: row.entry !== null
                     x: Look.boxPadding
-                    width: list.detail !== "" ? 226 : parent.width - 2 * x
+                    width: (row.entry && row.entry.sub) ? list.subX - x - 8 : (list.detail !== "" ? 226 : parent.width - 2 * x)
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: row.entry ? row.entry.text : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
                 }
                 Label {
-                    visible: row.entry !== null
+                    visible: row.entry !== null && !!row.entry.sub
+                    x: list.subX
+                    width: parent.width - x - Look.boxPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    text: row.entry && row.entry.sub ? row.entry.sub : ""
+                    color: row.isChosen ? Theme.accent.fg : Theme.color.label.secondary
+                }
+                Label {
+                    visible: row.entry !== null && list.detail !== ""
                     x: 242
                     anchors.verticalCenter: parent.verticalCenter
                     text: list.detail

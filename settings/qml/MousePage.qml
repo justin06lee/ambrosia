@@ -24,6 +24,7 @@ Page {
             }
         }
         FormRow {
+            firstLine: Look.switchHeight
             label: qsTr("Natural scrolling")
             description: qsTr("Content tracks finger movement")
             Switch {

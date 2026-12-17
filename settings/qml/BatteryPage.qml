@@ -93,7 +93,7 @@ Page {
         height: 36
         HelpButton {
             anchors.right: parent.right
-            y: 10
+            y: 0
             onClicked: {}
         }
     }
