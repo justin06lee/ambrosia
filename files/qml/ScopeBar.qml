@@ -19,7 +19,7 @@ Item {
     Rectangle {
         width: bar.width
         height: Finder.scopeRow
-        color: Finder.columnGround
+        color: Finder.dark ? "#292423" : "#ffffff"
     }
     Rectangle {
         y: Finder.scopeRow
@@ -42,6 +42,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             rightPadding: 4
             text: "Search:"
+            font.pixelSize: 12
             font.weight: 700
             color: Finder.listSecondaryInk
         }
@@ -64,6 +65,7 @@ Item {
                     id: name
                     anchors.centerIn: parent
                     text: scope.modelData.name
+                    font.pixelSize: 12
                     font.weight: scope.chosen ? 700 : 600
                     color: scope.chosen ? Theme.color.label.primary : Theme.color.label.secondary
                 }
@@ -88,7 +90,8 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             text: "is"
-            color: Finder.listSecondaryInk
+            font.pixelSize: 11
+            color: Finder.dark ? Finder.listSecondaryInk : Finder.listPrimaryInk
         }
         PopupButton {
             anchors.verticalCenter: parent.verticalCenter
