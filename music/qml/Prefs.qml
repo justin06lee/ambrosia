@@ -1,0 +1,75 @@
+pragma Singleton
+import QtCore
+import QtQuick
+
+// Music's preferences, persisted in ~/.config/ambrosia/music.conf.
+QtObject {
+    id: prefs
+
+    // General
+    property bool syncCloudLibrary: true
+    property bool automaticDownloads: false
+    property bool showAppleMusic: true
+    property bool showStarRatings: false
+    property bool songsListCheckboxes: true
+    property string listSize: "small" // "small" | "medium" | "large"
+    property bool notifyOnSongChange: false
+
+    // Playback
+    property bool crossfadeSongs: true
+    property int crossfadeSeconds: 4
+    property bool soundEnhancer: true
+    property real soundEnhancerLevel: 0.5
+    property bool soundCheck: false
+    property string streamingQuality: "aac256"
+    property bool losslessAudio: true
+    property string losslessStreaming: "lossless"
+    property string losslessDownload: "lossless"
+    property string dolbyAtmos: "auto"
+    property string hdmiPassthrough: "off"
+
+    // Files
+    property string mediaLocation: "~/Music/Media"
+    property bool keepMediaOrganized: false
+    property bool copyToMediaFolder: false
+
+    // Advanced
+    property bool addDeletePlaylistSongs: true
+    property bool addDeleteFavoriteSongs: true
+    property bool autoUpdateArtwork: true
+    property bool keepMiniPlayerOnTop: false
+    property bool keepVideoOnTop: false
+    property bool animatedArt: false
+
+    property Settings store: Settings {
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/music.conf"
+        category: "preferences"
+        property alias syncCloudLibrary: prefs.syncCloudLibrary
+        property alias automaticDownloads: prefs.automaticDownloads
+        property alias showAppleMusic: prefs.showAppleMusic
+        property alias showStarRatings: prefs.showStarRatings
+        property alias songsListCheckboxes: prefs.songsListCheckboxes
+        property alias listSize: prefs.listSize
+        property alias notifyOnSongChange: prefs.notifyOnSongChange
+        property alias crossfadeSongs: prefs.crossfadeSongs
+        property alias crossfadeSeconds: prefs.crossfadeSeconds
+        property alias soundEnhancer: prefs.soundEnhancer
+        property alias soundEnhancerLevel: prefs.soundEnhancerLevel
+        property alias soundCheck: prefs.soundCheck
+        property alias streamingQuality: prefs.streamingQuality
+        property alias losslessAudio: prefs.losslessAudio
+        property alias losslessStreaming: prefs.losslessStreaming
+        property alias losslessDownload: prefs.losslessDownload
+        property alias dolbyAtmos: prefs.dolbyAtmos
+        property alias hdmiPassthrough: prefs.hdmiPassthrough
+        property alias mediaLocation: prefs.mediaLocation
+        property alias keepMediaOrganized: prefs.keepMediaOrganized
+        property alias copyToMediaFolder: prefs.copyToMediaFolder
+        property alias addDeletePlaylistSongs: prefs.addDeletePlaylistSongs
+        property alias addDeleteFavoriteSongs: prefs.addDeleteFavoriteSongs
+        property alias autoUpdateArtwork: prefs.autoUpdateArtwork
+        property alias keepMiniPlayerOnTop: prefs.keepMiniPlayerOnTop
+        property alias keepVideoOnTop: prefs.keepVideoOnTop
+        property alias animatedArt: prefs.animatedArt
+    }
+}

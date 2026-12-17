@@ -1,0 +1,431 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import Music
+
+// Music Settings (Music ▸ Settings…, ⌘,), measured offscreen from macOS 26
+// Music.app's MAPreferences.storyboardc (4 tabs: General, Playback, Files,
+// Advanced).
+PreferencesWindow {
+    id: settings
+
+    dark: App.dark
+    forceActive: App.active
+    wide: tabs[chosen]?.wide ?? 794
+    ground: dark ? "#1e1e1e" : "#ffffff"
+    strip: dark ? "#2a2928" : "#f4f4f4"
+    tabs: [
+        { title: "General", glyph: "gear", page: general, wide: 680 },
+        { title: "Playback", glyph: "play", page: playback, wide: 640 },
+        { title: "Files", glyph: "folder", page: files, wide: 794 },
+        { title: "Advanced", glyph: "gears", page: advanced, wide: 882 },
+    ]
+
+    readonly property color btnFace: dark ? "#363636" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
+    readonly property color sepColor: dark ? "#424242" : "#eaeaea"
+    readonly property color chkOff: dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color sliderTrack: dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color sliderFillInactive: dark ? "#5d5d5d" : "#d0d0d0"
+
+    component Label13: Text {
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    component Caption11: Text {
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        renderType: Text.NativeRendering
+    }
+
+    component RightLabel: Text {
+        property real rightEdge: 154
+        property real topY: 0
+        x: rightEdge - implicitWidth
+        y: topY
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    component FlatButton: Rectangle {
+        id: fb
+        property string text: ""
+        property bool primary: false
+        signal clicked()
+        height: 24
+        radius: 6
+        color: fb.primary
+            ? (settings.looksActive ? settings.accent : settings.btnFace)
+            : (ma.pressed ? settings.btnPressed : settings.btnFace)
+        Text {
+            anchors.centerIn: parent
+            text: fb.text
+            color: (fb.primary && settings.looksActive) ? "#ffffff" : settings.colors.label.primary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            onClicked: fb.clicked()
+        }
+    }
+
+    component Check: PrefCheck {
+        dark: settings.dark
+        front: settings.looksActive
+        offFill: settings.chkOff
+    }
+
+    component Popup: PrefPopup {
+        dark: settings.dark
+        color: settings.btnFace
+        height: 24
+    }
+
+    component HelpCircle: Rectangle {
+        width: 24; height: 24; radius: 12
+        color: settings.btnFace
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            color: settings.colors.label.primary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 500
+            renderType: Text.NativeRendering
+        }
+    }
+
+    // Tab 1: General
+    Component {
+        id: general
+        Item {
+            implicitHeight: 350
+
+            RightLabel { rightEdge: 174; topY: 20; text: "Library:" }
+            Check {
+                x: 180; y: 20
+                text: "Sync Cloud Music Library"
+                checked: Prefs.syncCloudLibrary
+                onToggled: Prefs.syncCloudLibrary = !Prefs.syncCloudLibrary
+            }
+            Caption11 {
+                x: 198; y: 42; width: 450; wrapMode: Text.WordWrap
+                color: settings.colors.label.secondary
+                text: "Show all the music you’ve added, purchased, and uploaded. The music on this computer will appear on your other devices after syncing with the cloud."
+            }
+            Check {
+                x: 180; y: 78
+                text: "Automatic Downloads"
+                checked: Prefs.automaticDownloads
+                onToggled: Prefs.automaticDownloads = !Prefs.automaticDownloads
+            }
+            Caption11 {
+                x: 198; y: 100; width: 444
+                color: settings.colors.label.secondary
+                text: "Automatically download music when added to your Library so you can play it offline."
+            }
+
+            RightLabel { rightEdge: 174; topY: 132; text: "Show:" }
+            Check {
+                x: 180; y: 132
+                text: "Apple Music"
+                checked: Prefs.showAppleMusic
+                onToggled: Prefs.showAppleMusic = !Prefs.showAppleMusic
+            }
+            Check {
+                x: 180; y: 158
+                text: "Star ratings"
+                checked: Prefs.showStarRatings
+                onToggled: Prefs.showStarRatings = !Prefs.showStarRatings
+            }
+            Check {
+                x: 180; y: 184
+                text: "Songs list checkboxes"
+                checked: Prefs.songsListCheckboxes
+                onToggled: Prefs.songsListCheckboxes = !Prefs.songsListCheckboxes
+            }
+
+            RightLabel { rightEdge: 174; topY: 218; text: "List Size:" }
+            Popup {
+                x: 180; y: 214; width: 110
+                items: [
+                    { text: "Small", value: "small" },
+                    { text: "Medium", value: "medium" },
+                    { text: "Large", value: "large" },
+                ]
+                current: Prefs.listSize
+                onChosen: (v) => Prefs.listSize = v
+            }
+
+            RightLabel { rightEdge: 174; topY: 254; text: "Notifications:" }
+            Check {
+                x: 180; y: 254
+                text: "When song changes"
+                checked: Prefs.notifyOnSongChange
+                onToggled: Prefs.notifyOnSongChange = !Prefs.notifyOnSongChange
+            }
+
+            Rectangle { x: 0; y: 289.5; width: parent.width; height: 1; color: settings.sepColor }
+            HelpCircle { x: 20; y: 303 }
+            FlatButton { x: parent.width - 164; y: 303; width: 66; text: "Cancel"; onClicked: settings.close() }
+            FlatButton { x: parent.width - 86; y: 303; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+        }
+    }
+
+    // Tab 2: Playback
+    Component {
+        id: playback
+        Item {
+            implicitHeight: 452
+
+            Check {
+                x: 125; y: 20
+                text: "Crossfade Songs"
+                checked: Prefs.crossfadeSongs
+                onToggled: Prefs.crossfadeSongs = !Prefs.crossfadeSongs
+            }
+            Label13 { x: 143; y: 48; text: "Crossfade Duration:" }
+            Item {
+                id: cfSlider
+                x: 286; y: 48; width: 243; height: 16
+                Rectangle { y: 5; width: parent.width; height: 6; radius: 3; color: settings.sliderTrack }
+                Rectangle {
+                    y: 5
+                    width: ((Prefs.crossfadeSeconds - 1) / 11) * (cfSlider.width - 20) + 10
+                    height: 6; radius: 3
+                    color: settings.looksActive ? settings.accent : settings.sliderFillInactive
+                }
+                Rectangle {
+                    x: ((Prefs.crossfadeSeconds - 1) / 11) * (cfSlider.width - width)
+                    y: 0; width: 20; height: 16; radius: 8; color: "#ffffff"
+                    border.width: 0.5; border.color: settings.dark ? "#40000000" : "#22000000"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    function pick(mx) {
+                        const t = Math.max(0, Math.min(1, (mx - 10) / (cfSlider.width - 20)));
+                        Prefs.crossfadeSeconds = 1 + Math.round(t * 11);
+                    }
+                    onPressed: (m) => pick(m.x)
+                    onPositionChanged: (m) => pick(m.x)
+                }
+            }
+            Caption11 { x: 284; y: 68; text: "1"; color: settings.colors.label.secondary }
+            Caption11 { x: 385; y: 68; text: Prefs.crossfadeSeconds + " seconds"; color: settings.colors.label.secondary }
+            Caption11 { x: 515; y: 68; text: "12"; color: settings.colors.label.secondary }
+
+            Check {
+                x: 125; y: 98
+                text: "Sound Enhancer"
+                checked: Prefs.soundEnhancer
+                onToggled: Prefs.soundEnhancer = !Prefs.soundEnhancer
+            }
+            Check {
+                x: 125; y: 126
+                text: "Sound Check"
+                checked: Prefs.soundCheck
+                onToggled: Prefs.soundCheck = !Prefs.soundCheck
+            }
+            Caption11 {
+                x: 143; y: 148
+                color: settings.colors.label.secondary
+                text: "Automatically adjusts song playback volume to the same level."
+            }
+
+            Rectangle { x: 20; y: 176.5; width: parent.width - 40; height: 1; color: settings.sepColor }
+
+            Label13 { x: 143; y: 192; text: "Audio Quality"; font.weight: 600 }
+            Check {
+                x: 125; y: 218
+                text: "Enable Lossless Audio"
+                checked: Prefs.losslessAudio
+                onToggled: Prefs.losslessAudio = !Prefs.losslessAudio
+            }
+            RightLabel { rightEdge: 139; topY: 250; text: "Streaming:" }
+            Popup {
+                x: 145; y: 246; width: 320
+                items: [
+                    { text: "High Quality (AAC 256 kbps)", value: "aac256" },
+                    { text: "Lossless (ALAC up to 24-bit/48 kHz)", value: "lossless" },
+                    { text: "Hi-Res Lossless (ALAC up to 24-bit/192 kHz)", value: "hires" },
+                ]
+                current: Prefs.losslessStreaming
+                onChosen: (v) => Prefs.losslessStreaming = v
+            }
+            RightLabel { rightEdge: 139; topY: 282; text: "Download:" }
+            Popup {
+                x: 145; y: 278; width: 320
+                items: [
+                    { text: "High Quality (AAC 256 kbps)", value: "aac256" },
+                    { text: "Lossless (ALAC up to 24-bit/48 kHz)", value: "lossless" },
+                    { text: "Hi-Res Lossless (ALAC up to 24-bit/192 kHz)", value: "hires" },
+                ]
+                current: Prefs.losslessDownload
+                onChosen: (v) => Prefs.losslessDownload = v
+            }
+
+            Label13 { x: 143; y: 318; text: "Spatial Audio"; font.weight: 600 }
+            RightLabel { rightEdge: 139; topY: 348; text: "Dolby Atmos:" }
+            Popup {
+                x: 145; y: 344; width: 140
+                items: [
+                    { text: "Automatic", value: "auto" },
+                    { text: "Always On", value: "on" },
+                    { text: "Off", value: "off" },
+                ]
+                current: Prefs.dolbyAtmos
+                onChosen: (v) => Prefs.dolbyAtmos = v
+            }
+
+            Rectangle { x: 0; y: 391.5; width: parent.width; height: 1; color: settings.sepColor }
+            HelpCircle { x: 20; y: 405 }
+            FlatButton { x: parent.width - 164; y: 405; width: 66; text: "Cancel"; onClicked: settings.close() }
+            FlatButton { x: parent.width - 86; y: 405; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+        }
+    }
+
+    // Tab 3: Files (794x360 pt, measured from MAPreferences.storyboardc Files nib)
+    Component {
+        id: files
+        Item {
+            implicitHeight: 360
+
+            RightLabel { rightEdge: 148; topY: 14; text: "Media Location:" }
+            Label13 {
+                x: 162; y: 66
+                text: Prefs.mediaLocation
+                color: settings.colors.label.secondary
+            }
+
+            FlatButton {
+                x: 154; y: 144; width: 81
+                text: "Change…"
+                onClicked: App.chooseFiles()
+            }
+            FlatButton {
+                x: 243; y: 144; width: 81
+                text: "Reset"
+                onClicked: Prefs.mediaLocation = "~/Music/Media"
+            }
+
+            Check {
+                x: 154; y: 176
+                text: "Keep Media folder organized"
+                checked: Prefs.keepMediaOrganized
+                onToggled: Prefs.keepMediaOrganized = !Prefs.keepMediaOrganized
+            }
+            Caption11 {
+                x: 172; y: 200; width: 584
+                wrapMode: Text.WordWrap
+                text: "Places files into album and artist folders, and names the files based on the disc number, track number, and the song title."
+            }
+            Check {
+                x: 154; y: 236
+                text: "Copy files to Media folder when adding to library"
+                checked: Prefs.copyToMediaFolder
+                onToggled: Prefs.copyToMediaFolder = !Prefs.copyToMediaFolder
+            }
+            FlatButton {
+                x: 154; y: 260; width: 128
+                text: "Import Settings…"
+            }
+
+            Rectangle { x: 0; y: 299.5; width: parent.width; height: 1; color: settings.sepColor }
+            HelpCircle { x: 20; y: 313 }
+            FlatButton { x: 630; y: 313; width: 66; text: "Cancel"; onClicked: settings.close() }
+            FlatButton { x: 708; y: 313; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+        }
+    }
+
+    // Tab 4: Advanced (882x403 pt, measured from MAPreferences.storyboardc Advanced nib)
+    Component {
+        id: advanced
+        Item {
+            implicitHeight: 403
+
+            RightLabel { rightEdge: 154; topY: 20; text: "Library:" }
+            Check {
+                x: 160; y: 20
+                text: "Add & Delete Playlist Songs"
+                checked: Prefs.addDeletePlaylistSongs
+                onToggled: Prefs.addDeletePlaylistSongs = !Prefs.addDeletePlaylistSongs
+            }
+            Caption11 {
+                x: 180; y: 43; width: 664
+                wrapMode: Text.WordWrap
+                text: "Songs added to playlists you create will also be added to your library. Deleting songs from your library will also remove them from those playlists."
+            }
+            Check {
+                x: 160; y: 66
+                text: "Add & Delete Favorite Songs"
+                checked: Prefs.addDeleteFavoriteSongs
+                onToggled: Prefs.addDeleteFavoriteSongs = !Prefs.addDeleteFavoriteSongs
+            }
+            Caption11 {
+                x: 180; y: 89; width: 664
+                wrapMode: Text.WordWrap
+                text: "Songs you favorite will also be added to your library. Deleting songs from your library will also remove them from your favorites."
+            }
+            Check {
+                x: 160; y: 124
+                text: "Automatically update artwork for imported songs"
+                checked: Prefs.autoUpdateArtwork
+                onToggled: Prefs.autoUpdateArtwork = !Prefs.autoUpdateArtwork
+            }
+            Caption11 {
+                x: 180; y: 147; width: 484
+                text: "This allows Music to update artwork and metadata for songs you imported into your Library."
+            }
+
+            Rectangle { x: 20; y: 167.5; width: 842; height: 1; color: settings.sepColor }
+
+            Label13 { x: 180; y: 180; width: 256; elide: Text.ElideRight; text: "No remotes paired with this computer:" }
+            FlatButton { x: 443.5; y: 175; width: 139; text: "Forget All Remotes" }
+
+            Label13 { x: 180; y: 209; text: "Reset all dialog warnings:" }
+            FlatButton { x: 443.5; y: 205; width: 139; text: "Reset Warnings" }
+
+            Label13 { x: 180; y: 240; text: "Reset Music Store cache:" }
+            FlatButton { x: 443.5; y: 236; width: 139; text: "Reset Cache" }
+
+            Rectangle { x: 20; y: 266.5; width: 842; height: 1; color: settings.sepColor }
+
+            RightLabel { rightEdge: 154; topY: 275; text: "Window:" }
+            Check {
+                x: 160; y: 275
+                text: "Keep MiniPlayer on top of all other windows"
+                checked: Prefs.keepMiniPlayerOnTop
+                onToggled: Prefs.keepMiniPlayerOnTop = !Prefs.keepMiniPlayerOnTop
+            }
+            Check {
+                x: 160; y: 298
+                text: "Keep video playback on top of all other windows"
+                checked: Prefs.keepVideoOnTop
+                onToggled: Prefs.keepVideoOnTop = !Prefs.keepVideoOnTop
+            }
+
+            Rectangle { x: 20; y: 320.5; width: 842; height: 1; color: settings.sepColor }
+
+            Check {
+                x: 160; y: 323
+                text: "Animated Art"
+                checked: Prefs.animatedArt
+                onToggled: Prefs.animatedArt = !Prefs.animatedArt
+            }
+
+            Rectangle { x: 0; y: 342.5; width: parent.width; height: 1; color: settings.sepColor }
+            HelpCircle { x: 20; y: 356 }
+            FlatButton { x: 718; y: 356; width: 66; text: "Cancel"; onClicked: settings.close() }
+            FlatButton { x: 796; y: 356; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+        }
+    }
+}

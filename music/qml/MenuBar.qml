@@ -10,6 +10,8 @@ Platform.MenuBar {
         title: "Music"
         Platform.MenuItem { text: "About Music"; onTriggered: About.open("org.ambrosia.music", "Music", App.version, "Your music library, organized and played.") }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: Preferences.show("Music", "SettingsWindow") }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Quit Music"; shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
     }
     Platform.Menu {
