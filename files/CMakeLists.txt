@@ -121,6 +121,10 @@ qt_add_qml_module(ambrosia-files
         qml/IconGroupHeader.qml
         qml/SearchScopeSlice.qml
         qml/TaggingPopoverView.qml
+        qml/SearchForSlice.qml
+        qml/PreviewOptionsRow.qml
+        qml/AirDropLegacyPopover.qml
+        qml/ClipboardWindowPane.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml
