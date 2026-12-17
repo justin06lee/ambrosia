@@ -177,6 +177,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Trash"; onTriggered: bar.finder.act("trash", () => bar.finder.goPlace("trash")) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Go to Folder…"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.finder.act("goToFolder", bar.finder.openGoTo) }
+        Platform.MenuItem { text: "Connect to Server…"; shortcut: "Ctrl+K"; onTriggered: bar.finder.act("connectToServer", bar.finder.openConnect) }
     }
     Platform.Menu {
         onAboutToShow: bar.finder.menusOpen += 1
