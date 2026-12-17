@@ -283,6 +283,13 @@ Window {
             sheets.finish(true, "Restore process is complete.", "Click Done to continue.");
         });
     }
+    function askRaidAssistant() {
+        raidAssistantSheet.open(item ? Logic.bytes(item.size) : "0 bytes", (cfg) => {
+            sheets.progress(iconOf, "Creating RAID “" + cfg.name + "”", "RAID configuration saved.", "Click Done to continue.");
+            sheets.say("RAID type: " + cfg.typeName + ", Format: " + cfg.format + ", Chunk size: " + cfg.chunkSize + ".");
+            sheets.finish(true, "RAID setup complete.", "Click Done to continue.");
+        });
+    }
     function askErase() {
         if (!item || !may.erase)
             return;
@@ -679,6 +686,11 @@ Window {
         }
         EraseSheet {
             id: eraseSheet
+            anchors.fill: parent
+            window: win
+        }
+        RaidAssistantSheet {
+            id: raidAssistantSheet
             anchors.fill: parent
             window: win
         }
