@@ -74,6 +74,10 @@ qt_add_qml_module(ambrosia-music
         qml/LicenseReportSheet.qml
         qml/PasswordPromptSheet.qml
         qml/ChangePasswordSheet.qml
+        qml/AskUserSheet.qml
+        qml/UserNamePromptSheet.qml
+        qml/SetPasswordSheet.qml
+        qml/CredentialsPromptSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
