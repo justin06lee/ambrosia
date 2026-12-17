@@ -1144,6 +1144,21 @@ Window {
             anchors.fill: parent
             window: win
         }
+        InspectorTimeZoneSheet {
+            id: inspectorTimeZoneSheet
+            anchors.fill: parent
+            window: win
+        }
+        LocalCalendarInfoSheet {
+            id: localCalendarInfoSheet
+            anchors.fill: parent
+            window: win
+        }
+        RemindersCalendarInfoSheet {
+            id: remindersCalendarInfoSheet
+            anchors.fill: parent
+            window: win
+        }
         // Go to Date: a day asked for on a card.
         Rectangle {
             id: dateSheet

@@ -1,0 +1,179 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Scheduled Reminders Calendar Get Info sheet, pixel-matched to macOS 26 Calendar's
+// RemindersCalendarInspector.nib (525×145 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string headingText: "<<do not localize>>"
+    signal openRemindersRequested()
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+
+    function open(title) {
+        headingText = title || "Scheduled Reminders";
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+    }
+
+    visible: false
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 525
+        height: 145
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: true
+
+        // 64×64 icon slot (20, 20)
+        Canvas {
+            x: 20
+            y: 20
+            width: 64
+            height: 64
+            onPaint: {
+                const c = getContext("2d");
+                c.clearRect(0, 0, width, height);
+                c.fillStyle = "#48b6ee";
+                c.beginPath();
+                c.roundedRect(3, 8, 22, 11, 3);
+                c.fill();
+                c.beginPath();
+                c.roundedRect(3, 12, 58, 42, 4);
+                c.fill();
+                const g = c.createLinearGradient(0, 16, 0, 56);
+                g.addColorStop(0, "#68caf8");
+                g.addColorStop(1, "#3baae6");
+                c.fillStyle = g;
+                c.beginPath();
+                c.roundedRect(3, 17, 58, 39, 4);
+                c.fill();
+            }
+        }
+
+        // Bold 14pt heading (91, 20, 414×17)
+        Text {
+            x: 91
+            y: 20
+            width: 414
+            height: 17
+            text: sheet.headingText
+            color: sheet.headingInk
+            font.family: Theme.uiFont
+            font.pixelSize: 14
+            font.weight: Font.Bold
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        // 11pt description (104, 45, 400×14)
+        Text {
+            x: 104
+            y: 45
+            width: 400
+            height: 14
+            text: "This calendar automatically displays scheduled reminders."
+            color: sheet.bodyInk
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Open Reminders… button (20, 101, 135×24, r=6)
+        Rectangle {
+            x: 20
+            y: 101
+            width: 135
+            height: 24
+            radius: 6
+            color: openArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Open Reminders…"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: openArea
+                anchors.fill: parent
+                onClicked: {
+                    sheet.dismiss();
+                    sheet.openRemindersRequested();
+                }
+            }
+        }
+
+        // OK button (433, 101, 72×24, r=6)
+        Rectangle {
+            x: 433
+            y: 101
+            width: 72
+            height: 24
+            radius: 6
+            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: okArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+    }
+
+    Keys.onEscapePressed: dismiss()
+    Keys.onReturnPressed: dismiss()
+}
