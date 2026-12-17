@@ -14,17 +14,18 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 44
     height: Finder.popupButton
-    radius: 6
+    radius: 5
     color: Finder.popupFill
 
     Label {
         id: label
         x: 10
         anchors.verticalCenter: parent.verticalCenter
+        font.pixelSize: 11
         text: button.text
     }
     Glyph {
-        x: parent.width - 12 - width / 2
+        x: parent.width - 11.5 - width / 2
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronUpDown"
         size: 12
