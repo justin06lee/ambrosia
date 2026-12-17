@@ -596,7 +596,11 @@ Window {
     }
     function calendarInfo(id) {
         card = "";
-        calendarSheet.edit(id);
+        const cal = calendarOf(id);
+        if (cal && cal.name.toLowerCase() === "birthdays")
+            birthdaySheet.open("“" + cal.name + "” Info", !!cal.ignoreAlerts);
+        else
+            calendarSheet.edit(id);
     }
     // A calendar goes with its events: asked first when it has any. The
     // last calendar stays.
@@ -1055,6 +1059,11 @@ Window {
                 Prefs.timeZoneCity = city;
                 Prefs.timeZoneSupport = true;
             }
+        }
+        BirthdaySheet {
+            id: birthdaySheet
+            anchors.fill: parent
+            window: win
         }
         // Go to Date: a day asked for on a card.
         Rectangle {
