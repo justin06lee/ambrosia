@@ -605,25 +605,29 @@ Rectangle {
             id: alertBody
             visible: card.narrow
             x: 23
-            width: card.width - 46
-            topPadding: 103
-            bottomPadding: 16
+            width: card.width - 48
+            topPadding: 99.5
+            bottomPadding: 16.5
             spacing: 10
             Label {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: sheets.title
                 font.weight: 700
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 16
             }
             Label {
                 width: parent.width
                 visible: sheets.detail !== ""
                 wrapMode: Text.Wrap
                 text: sheets.detail
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 16
             }
             Row {
                 x: -7
-                topPadding: 4
+                topPadding: 6
                 spacing: 8
                 Repeater {
                     model: sheets.buttons
