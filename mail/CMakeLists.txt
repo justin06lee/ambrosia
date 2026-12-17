@@ -92,6 +92,10 @@ qt_add_qml_module(ambrosia-mail
         qml/ChildAccountInfoPane.qml
         qml/ParentAccountServerPane.qml
         qml/ImportAssistantPane.qml
+        qml/ComposingPrefsPane.qml
+        qml/FontsAndColorsPrefsPane.qml
+        qml/ExtensionConfirmationSheet.qml
+        qml/UnsubscribeSuggestionPopover.qml
         qml/LinkSheet.qml
 )
 
