@@ -507,7 +507,7 @@ PanelWindow {
             : at ? at.mapToItem(dock.contentItem, at.width / 2, 0).x - width / 2 : 0
         y: !dock.vertical ? body.y - height - reach + settle
             : at ? at.mapToItem(dock.contentItem, 0, at.height / 2).y - height / 2 : 0
-        width: Math.max(height, Math.round(tipLabel.implicitWidth + 32))
+        width: Math.max(height, Math.round(tipLabel.implicitWidth + 27))
         height: 26
         opacity: shown ? 1 : 0
         visible: opacity > 0
@@ -524,21 +524,21 @@ PanelWindow {
             if (dock.side === "left") {
                 return `M${r} 0 L${w - r} 0 A${r} ${r} 0 0 1 ${w - r} ${h} L${r} ${h} ` +
                     `A${r} ${r} 0 0 1 0 ${cy + 9} ` +
-                    `C0 ${cy + 5.5} -6.5 ${cy + 3.2} -6.5 ${cy} ` +
-                    `C-6.5 ${cy - 3.2} 0 ${cy - 5.5} 0 ${cy - 9} ` +
+                    `C0 ${cy + 5.5} -6.0 ${cy + 3.0} -6.0 ${cy} ` +
+                    `C-6.0 ${cy - 3.0} 0 ${cy - 5.5} 0 ${cy - 9} ` +
                     `A${r} ${r} 0 0 1 ${r} 0 Z`;
             }
             if (dock.side === "right") {
                 return `M${r} 0 L${w - r} 0 A${r} ${r} 0 0 1 ${w} ${cy - 9} ` +
-                    `C${w} ${cy - 5.5} ${w + 6.5} ${cy - 3.2} ${w + 6.5} ${cy} ` +
-                    `C${w + 6.5} ${cy + 3.2} ${w} ${cy + 5.5} ${w} ${cy + 9} ` +
+                    `C${w} ${cy - 5.5} ${w + 6.0} ${cy - 3.0} ${w + 6.0} ${cy} ` +
+                    `C${w + 6.0} ${cy + 3.0} ${w} ${cy + 5.5} ${w} ${cy + 9} ` +
                     `A${r} ${r} 0 0 1 ${w - r} ${h} L${r} ${h} ` +
                     `A${r} ${r} 0 0 1 ${r} 0 Z`;
             }
             return `M${r} 0 L${w - r} 0 A${r} ${r} 0 0 1 ${w - r} ${h} ` +
                 `L${cx + 9} ${h} ` +
-                `C${cx + 5.5} ${h} ${cx + 3.2} ${h + 6.5} ${cx} ${h + 6.5} ` +
-                `C${cx - 3.2} ${h + 6.5} ${cx - 5.5} ${h} ${cx - 9} ${h} ` +
+                `C${cx + 5.5} ${h} ${cx + 3.0} ${h + 6.0} ${cx} ${h + 6.0} ` +
+                `C${cx - 3.0} ${h + 6.0} ${cx - 5.5} ${h} ${cx - 9} ${h} ` +
                 `L${r} ${h} A${r} ${r} 0 0 1 ${r} 0 Z`;
         }
 
@@ -562,11 +562,11 @@ PanelWindow {
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
-                    strokeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.26) : Qt.rgba(0, 0, 0, 0.14)
-                    strokeWidth: 0.75
+                    strokeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+                    strokeWidth: 0.5
                     joinStyle: ShapePath.RoundJoin
                     fillGradient: LinearGradient {
-                        y1: 0; y2: tip.height + 6.5
+                        y1: 0; y2: tip.height + 6.0
                         GradientStop { position: 0; color: Theme.dark ? Qt.rgba(0.24, 0.24, 0.24, 0.38) : Qt.rgba(0.99, 0.99, 0.99, 0.96) }
                         GradientStop { position: 1; color: Theme.dark ? Qt.rgba(0.20, 0.20, 0.20, 0.40) : Qt.rgba(0.98, 0.98, 0.98, 0.96) }
                     }
