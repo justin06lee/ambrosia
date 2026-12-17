@@ -14,8 +14,12 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Connect Mac Relay…"
+            text: "Settings…"
             shortcut: "Ctrl+,"
+            onTriggered: Preferences.show("Messages", "SettingsWindow")
+        }
+        Platform.MenuItem {
+            text: "Connect Mac Relay…"
             onTriggered: bar.win.openConnect()
         }
         Platform.MenuSeparator {}
