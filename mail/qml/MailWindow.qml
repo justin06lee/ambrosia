@@ -32,11 +32,13 @@ Window {
         const names = { primary: "Primary", transactions: "Transactions", updates: "Updates", promotions: "Promotions" };
         return names[category] || "All";
     }
+    readonly property bool composing: composeSheet.visible
     function openCompose(toAddr, subj, bodyText, dId) {
         composeSheet.openWith(toAddr, subj, bodyText, dId);
     }
     function openAddAccount() { accountSheet.visible = true; }
     function openNewMailbox() { newMailboxSheet.open(); }
+    function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
     function selectMessage(id) {
         selectedId = id;
         if (id !== "")

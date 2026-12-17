@@ -53,6 +53,7 @@ qt_add_qml_module(ambrosia-mail
         qml/ComposeSheet.qml
         qml/AccountSheet.qml
         qml/NewMailboxSheet.qml
+        qml/LinkSheet.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
