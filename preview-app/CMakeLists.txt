@@ -97,6 +97,9 @@ qt_add_qml_module(ambrosia-preview
         qml/MarkupLayer.qml
         qml/InspectorWindow.qml
         qml/Alert.qml
+        qml/MultiErrorSheet.qml
+        qml/SidebarAnnotationsSheet.qml
+        qml/FormFillingBanner.qml
         qml/PushButton.qml
         qml/PageImage.qml
         qml/ScrollThumb.qml

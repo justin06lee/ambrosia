@@ -257,6 +257,12 @@ Window {
     function showPrintPasswordWarning() {
         printPasswordWarningSheet.open();
     }
+    function showMultiErrors(list, otherText, cbOther, cbOk) {
+        multiErrorSheet.open(list, otherText, cbOther, cbOk);
+    }
+    function openSidebarAnnotationsOptions() {
+        sidebarAnnotationsSheet.open();
+    }
     function copy() {
         if (!toolbar.search.editing)
             view?.copy();
@@ -766,6 +772,16 @@ Window {
         }
         PrintPasswordWarningSheet {
             id: printPasswordWarningSheet
+            anchors.fill: parent
+            window: win
+        }
+        MultiErrorSheet {
+            id: multiErrorSheet
+            anchors.fill: parent
+            window: win
+        }
+        SidebarAnnotationsSheet {
+            id: sidebarAnnotationsSheet
             anchors.fill: parent
             window: win
         }
