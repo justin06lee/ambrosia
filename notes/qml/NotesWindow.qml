@@ -589,6 +589,12 @@ Window {
         const from = folder;
         renameSheet.ask(from, (wanted) => renameFolder(from, wanted), "Rename");
     }
+    function askRenameAttachment(currentName, cb) {
+        attachmentRenameSheet.open(currentName, cb);
+    }
+    function showImportErrors(msg, log) {
+        importErrorSheet.open(msg, log);
+    }
     function renameFolder(from, to) {
         renaming = "";
         const wanted = String(to).trim();
@@ -974,6 +980,16 @@ Window {
         }
         RenameSheet {
             id: renameSheet
+            anchors.fill: parent
+            window: win
+        }
+        AttachmentRenameSheet {
+            id: attachmentRenameSheet
+            anchors.fill: parent
+            window: win
+        }
+        ImportErrorSheet {
+            id: importErrorSheet
             anchors.fill: parent
             window: win
         }

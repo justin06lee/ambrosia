@@ -1,0 +1,172 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Attachment Rename sheet, pixel-matched to macOS 26 Notes'
+// ICMAttachmentRenameWindowController.nib (418×130 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property string attachmentName: ""
+    property var onSave: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function open(currentName, cb) {
+        attachmentName = currentName || "";
+        onSave = cb || null;
+        visible = true;
+        nameInput.forceActiveFocus();
+        nameInput.selectAll();
+    }
+
+    function dismiss() {
+        visible = false;
+        onSave = null;
+    }
+
+    function submit() {
+        const cb = onSave;
+        const next = attachmentName.trim();
+        visible = false;
+        onSave = null;
+        if (cb && next !== "") cb(next);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 418
+        height: 130
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            shadowScale: 1
+        }
+
+        // Heading ("Rename", 32, 20, 366×16 pt, 13pt Bold).
+        Text {
+            x: 32
+            y: 20
+            width: 366
+            height: 16
+            text: "Rename"
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            color: sheet.headingInk
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Name field (frame 32, 44, 366×24 -> outer rim 31, 43, 368×26, r=7).
+        Rectangle {
+            x: 31
+            y: 43
+            width: 368
+            height: 26
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: TextInput.AlignVCenter
+                text: sheet.attachmentName
+                onTextEdited: sheet.attachmentName = text
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.labelInk
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Cancel button (254, 86, 66×24 pt, radius 6).
+        Rectangle {
+            x: 254
+            y: 86
+            width: 66
+            height: 24
+            radius: 6
+            color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.btnInk
+            }
+            MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // Save primary button (332, 86, 66×24 pt, radius 6).
+        Rectangle {
+            x: 332
+            y: 86
+            width: 66
+            height: 24
+            radius: 6
+            color: saveArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Save"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.primaryInk
+            }
+            MouseArea { id: saveArea; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+    }
+
+    Keys.onEscapePressed: sheet.dismiss()
+}
