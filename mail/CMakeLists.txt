@@ -69,6 +69,10 @@ qt_add_qml_module(ambrosia-mail
         qml/PopQuotaSheet.qml
         qml/EwsQuotaSheet.qml
         qml/LoadingOverlay.qml
+        qml/RuleEditorSheet.qml
+        qml/RuleReplyMessageSheet.qml
+        qml/MessageHeadersSheet.qml
+        qml/ExtensionsPrefsPane.qml
         qml/LinkSheet.qml
 )
 
