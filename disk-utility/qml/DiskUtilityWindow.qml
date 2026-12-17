@@ -266,6 +266,11 @@ Window {
             sheets.finish(true, "Volume “" + name + "” was added.", "Click Done to continue.");
         });
     }
+    function convertToApfs() {
+        if (!item || !may.erase)
+            return;
+        convertToApfsSheet.start(item.name);
+    }
     function askRestore() {
         if (!item || !may.erase)
             return;
@@ -658,6 +663,11 @@ Window {
         }
         AddApfsVolumeSheet {
             id: addApfsVolumeSheet
+            anchors.fill: parent
+            window: win
+        }
+        ConvertToApfsSheet {
+            id: convertToApfsSheet
             anchors.fill: parent
             window: win
         }

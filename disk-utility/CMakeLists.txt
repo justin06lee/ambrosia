@@ -52,6 +52,7 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/ResizeImageSheet.qml
         qml/AddApfsVolumeSheet.qml
         qml/ApfsSizeOptionsSheet.qml
+        qml/ConvertToApfsSheet.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
