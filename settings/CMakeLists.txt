@@ -220,6 +220,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertificateDisplaySheet.qml
         qml/CertificateGroupDisplaySheet.qml
         qml/WorkflowLoadingErrorsSheet.qml
+        qml/WorkflowInstallerSheet.qml
+        qml/WorkflowShowWhenRunBar.qml
+        qml/WorkflowSmartGroupSheet.qml
+        qml/WorkflowActionPromptSheet.qml
+        qml/WorkflowDictationHeaderBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
