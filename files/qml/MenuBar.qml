@@ -57,6 +57,11 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("compress", bar.finder.compress)
         }
         Platform.MenuItem {
+            text: "Compress with Options…"
+            enabled: bar.finder.hasSelection && bar.finder.local && !bar.finder.inTrash
+            onTriggered: bar.finder.act("compressOptions", bar.finder.compressWithOptions)
+        }
+        Platform.MenuItem {
             text: bar.finder.selectedCount === 1 ? "Quick Look “" + bar.finder.model.nameAt(bar.finder.shownRow) + "”"
                 : bar.finder.selectedCount > 1 ? "Quick Look " + bar.finder.selectedCount + " Items" : "Quick Look"
             shortcut: "Ctrl+Y"
