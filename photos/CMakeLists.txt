@@ -64,6 +64,7 @@ qt_add_qml_module(ambrosia-photos
         qml/AdjustDateTimeSheet.qml
         qml/ExportSheet.qml
         qml/SmartAlbumSheet.qml
+        qml/LibraryChooserSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
