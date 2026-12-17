@@ -43,5 +43,6 @@ Platform.MenuBar {
     Platform.Menu {
         title: "Window"
         Platform.MenuItem { text: "Connection Doctor"; onTriggered: bar.win.openConnectionDoctor() }
+        Platform.MenuItem { text: "Previous Recipients"; onTriggered: bar.win.openPreviousRecipients() }
     }
 }

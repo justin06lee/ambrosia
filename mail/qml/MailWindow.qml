@@ -40,6 +40,7 @@ Window {
     function openNewMailbox() { newMailboxSheet.open(); }
     function openNewSmartMailbox() { smartMailboxSheet.open(); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
+    function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
     function selectMessage(id) {
         selectedId = id;
@@ -535,5 +536,6 @@ Window {
         NewMailboxSheet { id: newMailboxSheet; visible: false }
         SmartMailboxSheet { id: smartMailboxSheet; visible: false }
         ConnectionDoctorSheet { id: connectionDoctorSheet; visible: false }
+        PreviousRecipientsSheet { id: previousRecipientsSheet; visible: false }
     }
 }
