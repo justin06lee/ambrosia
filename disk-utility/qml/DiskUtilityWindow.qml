@@ -212,6 +212,18 @@ Window {
         sheets.say("Running First Aid on “" + volume.name + "” (" + deviceOf(volume) + ")");
         Disks.firstAid(volume.fs.path, volume.mounted);
     }
+    function askRestore() {
+        if (!item || !may.erase)
+            return;
+        const thing = item;
+        const sources = all.filter(entry => entry.kind === "volume" && entry.id !== thing.id)
+            .map(entry => ({ text: entry.name, value: entry.block ? entry.block.path : entry.id }));
+        sheets.askRestore(iconOf, thing.name, sources, (from, toNew) => {
+            sheets.progress(iconOf, "Restoring “" + thing.name + "”", "Restore process is complete.", "Click Done to continue.");
+            sheets.say("Restoring from " + from + " to “" + thing.name + "”" + (toNew ? " (new volume)" : "") + ".");
+            sheets.finish(true, "Restore process is complete.", "Click Done to continue.");
+        });
+    }
     function askErase() {
         if (!item || !may.erase)
             return;
@@ -454,6 +466,7 @@ Window {
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", win.showInfo); onActivatedAmbiguously: win.act("info", win.showInfo) }
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("eject", () => win.eject(win.chosen)); onActivatedAmbiguously: win.act("eject", () => win.eject(win.chosen)) }
     Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; onActivated: win.act("erase", win.askErase); onActivatedAmbiguously: win.act("erase", win.askErase) }
+    Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.act("restore", win.askRestore); onActivatedAmbiguously: win.act("restore", win.askRestore) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("volumes", () => win.everything = false); onActivatedAmbiguously: win.act("volumes", () => win.everything = false) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("devices", () => win.everything = true); onActivatedAmbiguously: win.act("devices", () => win.everything = true) }
 

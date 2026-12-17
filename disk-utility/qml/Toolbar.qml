@@ -261,7 +261,7 @@ Item {
             name: "Restore"
             glyphSize: 21
             slotWidth: 50
-            usable: !!(toolbar.window.may && toolbar.window.may.restore)
+            usable: !!(toolbar.window.may && (toolbar.window.may.restore || toolbar.window.may.erase))
             onClicked: if (toolbar.window.askRestore) toolbar.window.askRestore()
         }
         Tool {

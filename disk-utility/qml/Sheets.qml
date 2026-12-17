@@ -34,6 +34,11 @@ Rectangle {
     property string format
     property string scheme: "gpt"
     property var onErase: null
+    // restore
+    property var restoreSources: []
+    property string restoreFrom: ""
+    property bool restoreNewVolume: false
+    property var onRestore: null
     // image: the folder it is saved in, and what to do once asked
     property string folder
     property var places: []
@@ -61,6 +66,17 @@ Rectangle {
     property string doneTitle
     property string doneText
 
+    function askRestore(icon, name, sources, then) {
+        sheets.icon = icon;
+        sheets.title = "Would you like to restore to \"" + name + "\"?";
+        sheets.detail = "\"" + name + "\" will be erased and replaced with the data on the volume selected below. Choose the volume you would like to restore to \"" + name + "\".";
+        sheets.restoreSources = sources ?? [];
+        sheets.restoreFrom = sources && sources.length > 0 ? sources[0].value : "";
+        sheets.restoreNewVolume = false;
+        sheets.onRestore = then;
+        mode = "restore";
+        card.forceActiveFocus();
+    }
     function askErase(icon, name, whole, formats, format, then) {
         sheets.icon = icon;
         sheets.title = "Erase “" + name + "”?";
@@ -162,6 +178,15 @@ Rectangle {
             close();
             if (then)
                 then(name, format, scheme);
+        } else if (mode === "restore") {
+            if (sheets.restoreFrom === "")
+                return;
+            const then = sheets.onRestore;
+            const from = sheets.restoreFrom;
+            const toNew = sheets.restoreNewVolume;
+            close();
+            if (then)
+                then(from, toNew);
         } else if (mode === "image") {
             if (!sheets.imageReady)
                 return;
@@ -281,10 +306,11 @@ Rectangle {
         // A word under the form makes the sheet longer, downward.
         anchors.verticalCenterOffset: saving && sheets.imageTrouble !== "" ? 12 : 0
         readonly property bool saving: sheets.mode === "image"
-        width: narrow ? Look.alertWidth : saving ? Look.saveWidth : Look.sheetWidth
+        width: narrow ? Look.alertWidth : saving ? Look.saveWidth : sheets.mode === "restore" ? 480 : Look.sheetWidth
         height: sheets.mode === "alert" ? alertBody.height
               : saving ? 405 + (sheets.imageTrouble !== "" ? 24 : 0)
               : sheets.mode === "erase" ? (sheets.whole ? 256 : 224)
+              : sheets.mode === "restore" ? 175
               : sheets.mode === "unlock" ? 150
               : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
@@ -315,21 +341,89 @@ Rectangle {
         Label {
             id: formTitle
             visible: !card.narrow && !card.saving
-            x: 91
-            y: sheets.mode === "erase" ? 22 : 19
-            width: card.width - x - 19
+            x: sheets.mode === "restore" ? 90 : 91
+            y: sheets.mode === "erase" ? 22 : sheets.mode === "restore" ? 20 : 19
+            width: card.width - x - 18
             elide: Text.ElideRight
             text: sheets.mode === "progress" && !sheets.running ? sheets.doneTitle : sheets.title
             font.weight: 700
         }
         Label {
-            visible: sheets.mode === "erase" || (sheets.mode === "progress" && !sheets.running)
-            x: 91
-            y: sheets.mode === "erase" ? 46 : 43
-            width: card.width - x - 19
+            visible: sheets.mode === "erase" || sheets.mode === "restore" || (sheets.mode === "progress" && !sheets.running)
+            x: sheets.mode === "restore" ? 90 : 91
+            y: sheets.mode === "erase" ? 46 : sheets.mode === "restore" ? 44 : 43
+            width: card.width - x - 18
             wrapMode: Text.Wrap
             text: sheets.mode === "progress" ? sheets.doneText : sheets.detail
             style: Theme.text.footnote
+        }
+
+        // Restore: source volume/image pop-up, Image… chooser, and "Restore to new volume" checkbox.
+        Item {
+            visible: sheets.mode === "restore"
+            anchors.fill: parent
+            Label {
+                x: 20
+                y: 99
+                text: "Restore from:"
+                font.pixelSize: 13
+            }
+            PrefPopup {
+                x: 110
+                y: 95
+                width: 270.5
+                height: 24
+                color: Look.formPush
+                items: sheets.restoreSources
+                current: sheets.restoreFrom
+                onChosen: (value) => sheets.restoreFrom = value
+            }
+            PushButton {
+                x: 388.5
+                y: 95
+                width: 71.5
+                height: 24
+                text: "Image…"
+                onClicked: if (sheets.window && sheets.window.openImage) sheets.window.openImage()
+            }
+            Item {
+                x: 110
+                y: 135
+                width: 175
+                height: 16
+                Rectangle {
+                    id: restoreCheckBox
+                    x: 0; y: 0; width: 16; height: 16; radius: 4
+                    color: sheets.restoreNewVolume ? "#017aff" : (Theme.dark ? "#3d3d3d" : "#ebebeb")
+                    Canvas {
+                        visible: sheets.restoreNewVolume
+                        anchors.fill: parent
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.strokeStyle = "#ffffff";
+                            ctx.lineWidth = 1.75;
+                            ctx.lineCap = "round";
+                            ctx.lineJoin = "round";
+                            ctx.beginPath();
+                            ctx.moveTo(4.0, 8.2);
+                            ctx.lineTo(6.8, 11.1);
+                            ctx.lineTo(12.0, 5.0);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                Label {
+                    x: 22
+                    anchors.verticalCenter: restoreCheckBox.verticalCenter
+                    text: "Restore to new volume"
+                    font.pixelSize: 13
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: sheets.restoreNewVolume = !sheets.restoreNewVolume
+                }
+            }
         }
 
         // Erase: the name, the format, the scheme.
@@ -622,20 +716,24 @@ Rectangle {
             spacing: card.saving ? 8 : 12
             PushButton {
                 visible: sheets.mode !== "progress"
-                width: card.saving ? 79 : 70
+                width: card.saving ? 79 : sheets.mode === "restore" ? 71.5 : 70
                 height: 24
                 text: "Cancel"
                 onClicked: sheets.cancel()
             }
             PushButton {
-                width: card.saving ? 79 : 70
+                width: card.saving ? 79 : sheets.mode === "restore" ? 71.5 : 70
                 height: 24
-                primary: sheets.mode !== "erase"
+                primary: sheets.mode !== "erase" && sheets.mode !== "restore"
                 enabled: sheets.mode === "progress" ? !sheets.running
                        : sheets.mode === "unlock" ? passwordBox.input.text !== "" && !sheets.unlocking
+                       : sheets.mode === "restore" ? true
                        : card.saving ? sheets.imageReady
                        : sheets.format !== ""
-                text: sheets.mode === "erase" ? "Erase" : sheets.mode === "unlock" ? "Unlock" : card.saving ? "Save" : "Done"
+                text: sheets.mode === "erase" ? "Erase"
+                    : sheets.mode === "restore" ? "Restore"
+                    : sheets.mode === "unlock" ? "Unlock"
+                    : card.saving ? "Save" : "Done"
                 onClicked: sheets.accept()
             }
         }

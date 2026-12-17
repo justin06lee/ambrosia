@@ -59,6 +59,7 @@ Platform.MenuBar {
     Menu {
         title: "Edit"
         Platform.MenuItem { text: "Erase…"; shortcut: "Ctrl+Shift+E"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("erase", bar.disks.askErase) }
+        Platform.MenuItem { text: "Restore…"; shortcut: "Ctrl+Shift+R"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("restore", bar.disks.askRestore) }
     }
     Menu {
         title: "View"
