@@ -1,0 +1,314 @@
+import QtQuick
+import Ambrosia
+
+// Contacts.app General Preferences pane (ABGeneralPreferencesModule, 530x283).
+// Pixel-matched against macOS 26 Contacts.app (ABGeneralPreferencesModule.nib) in Dark and Light via pixeq.
+Rectangle {
+    id: root
+    implicitWidth: 530
+    implicitHeight: 283
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    property bool firstNameFollowing: false
+    property int sortByIndex: -1
+    property int shortNameIndex: -1
+    property bool preferNicknames: false
+    property bool showSiriSuggestions: false
+    property int addressFormatIndex: -1
+    property int defaultAccountIndex: -1
+
+    readonly property var sortByOptions: ["Last Name", "First Name"]
+    readonly property var shortNameOptions: ["Full Name", "First Name & Last Initial", "First Initial & Last Name", "First Name Only", "Last Name Only"]
+    readonly property var addressFormatOptions: ["United States", "United Kingdom", "Canada", "Japan", "Korea"]
+    readonly property var defaultAccountOptions: ["iCloud", "On My Mac"]
+
+    signal helpClicked()
+
+    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color checkFill: dark ? "#343434" : "#dedede"
+    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+
+    component PopupField: Rectangle {
+        id: pop
+        property string label: ""
+        signal cycled()
+        width: 334
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Text {
+            x: 10
+            anchors.verticalCenter: parent.verticalCenter
+            text: pop.label
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+
+        Canvas {
+            id: chev
+            x: 315
+            y: 5
+            width: 14
+            height: 14
+            onPaint: {
+                var ctx = getContext("2d");
+                ctx.reset();
+                ctx.strokeStyle = root.btnText;
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
+                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
+                ctx.stroke();
+            }
+            Connections {
+                target: root
+                function onDarkChanged() { chev.requestPaint(); }
+            }
+        }
+
+        MouseArea { anchors.fill: parent; onClicked: pop.cycled() }
+    }
+
+    // Show First Name:
+    Text {
+        x: 16
+        y: 17
+        width: 126.5
+        horizontalAlignment: Text.AlignRight
+        text: "Show First Name:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+
+    Item {
+        x: 148.5
+        y: 17
+        width: 142
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 8
+            color: !root.firstNameFollowing ? root.checkActiveFill : root.checkFill
+
+            Rectangle {
+                visible: !root.firstNameFollowing
+                x: 5
+                y: 5
+                width: 6
+                height: 6
+                radius: 3
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Before last name"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.firstNameFollowing = false }
+    }
+
+    Item {
+        x: 148.5
+        y: 35
+        width: 142
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 8
+            color: root.firstNameFollowing ? root.checkActiveFill : root.checkFill
+
+            Rectangle {
+                visible: root.firstNameFollowing
+                x: 5
+                y: 5
+                width: 6
+                height: 6
+                radius: 3
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Following last name"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.firstNameFollowing = true }
+    }
+
+    // Sort By:
+    Text {
+        x: 16
+        y: 69
+        width: 126.5
+        horizontalAlignment: Text.AlignRight
+        text: "Sort By:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+    PopupField {
+        x: 148.5
+        y: 65
+        label: root.sortByIndex >= 0 ? root.sortByOptions[root.sortByIndex] : ""
+        onCycled: root.sortByIndex = (root.sortByIndex + 1) % root.sortByOptions.length
+    }
+
+    // Short Name Format:
+    Text {
+        x: 16
+        y: 108
+        width: 126.5
+        horizontalAlignment: Text.AlignRight
+        text: "Short Name Format:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+    PopupField {
+        x: 148.5
+        y: 104
+        label: root.shortNameIndex >= 0 ? root.shortNameOptions[root.shortNameIndex] : ""
+        onCycled: root.shortNameIndex = (root.shortNameIndex + 1) % root.shortNameOptions.length
+    }
+
+    // Checkboxes
+    Item {
+        x: 148.5
+        y: 143
+        width: 130
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.preferNicknames ? root.checkActiveFill : root.checkFill
+            Text {
+                visible: root.preferNicknames
+                anchors.centerIn: parent
+                text: "\u2713"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Prefer nicknames"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.preferNicknames = !root.preferNicknames }
+    }
+
+    Item {
+        x: 148.5
+        y: 174
+        width: 160
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.showSiriSuggestions ? root.checkActiveFill : root.checkFill
+            Text {
+                visible: root.showSiriSuggestions
+                anchors.centerIn: parent
+                text: "\u2713"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Show Siri Suggestions"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.showSiriSuggestions = !root.showSiriSuggestions }
+    }
+
+    // Address Format:
+    Text {
+        x: 16
+        y: 209
+        width: 126.5
+        horizontalAlignment: Text.AlignRight
+        text: "Address Format:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+    PopupField {
+        x: 148.5
+        y: 205
+        label: root.addressFormatIndex >= 0 ? root.addressFormatOptions[root.addressFormatIndex] : ""
+        onCycled: root.addressFormatIndex = (root.addressFormatIndex + 1) % root.addressFormatOptions.length
+    }
+
+    // Default Account:
+    Text {
+        x: 16
+        y: 248
+        width: 126.5
+        horizontalAlignment: Text.AlignRight
+        text: "Default Account:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+    PopupField {
+        x: 148.5
+        y: 244
+        label: root.defaultAccountIndex >= 0 ? root.defaultAccountOptions[root.defaultAccountIndex] : ""
+        onCycled: root.defaultAccountIndex = (root.defaultAccountIndex + 1) % root.defaultAccountOptions.length
+    }
+
+    // Help (?) circular button
+    Rectangle {
+        x: 498
+        y: 244
+        width: 24
+        height: 24
+        radius: 12
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            font.family: Theme.uiFont
+            font.pixelSize: 14
+            font.weight: Font.Medium
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }
+    }
+}
