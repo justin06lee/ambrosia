@@ -175,6 +175,10 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothErrorSheet.qml
         qml/AudioDevicePane.qml
         qml/AudioInterDevicePane.qml
+        qml/BluetoothPasskeyEntrySheet.qml
+        qml/BluetoothPasskeyConfirmSheet.qml
+        qml/BluetoothPairPasskeyPromptSheet.qml
+        qml/BluetoothPairDeviceSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
