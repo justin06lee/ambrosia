@@ -1,0 +1,187 @@
+import QtQuick
+import Ambrosia
+
+// Calendar "Go to date" sheet (⇧⌘T), pixel-matched to macOS 26's
+// GoToDay.nib (288×126 pt) in Dark & Light.
+Rectangle {
+    id: root
+
+    property bool dark: Theme.dark
+    property string dateText: "1/  1/2001"
+
+    signal showDate(string value)
+    signal cancelled()
+    signal stepUp()
+    signal stepDown()
+
+    width: 288
+    height: 126
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+
+    // Hand-drawn 64x64 folder/calendar badge (24, 15)
+    Canvas {
+        x: 24
+        y: 15
+        width: 64
+        height: 64
+        onPaint: {
+            const c = getContext("2d");
+            c.clearRect(0, 0, width, height);
+            c.fillStyle = "#48b6ee";
+            c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
+            c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
+            const g = c.createLinearGradient(0, 17, 0, 56);
+            g.addColorStop(0, "#6ed2fb");
+            g.addColorStop(1, "#3baee9");
+            c.fillStyle = g;
+            c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+        }
+    }
+
+    Text {
+        x: 103
+        y: 15
+        text: "Go to date"
+        color: root.inkPrimary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        renderType: Text.NativeRendering
+    }
+
+    Text {
+        x: 103
+        y: 44
+        text: "Date:"
+        color: root.inkPrimary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    Rectangle {
+        x: 141.5
+        y: 38
+        width: 91.5
+        height: 26
+        radius: 6
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#292929" : "#e3e3e3"
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 15
+            anchors.rightMargin: 8
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.dateText
+            onTextEdited: root.dateText = text
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+            selectByMouse: true
+        }
+    }
+
+    Rectangle {
+        x: 236
+        y: 39
+        width: 20
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Rectangle {
+            x: 3
+            y: 11.5
+            width: parent.width - 6
+            height: 1
+            color: root.dark ? "#505050" : "#c3c3c3"
+        }
+
+        Canvas {
+            anchors.fill: parent
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = root.dark ? "#a2a2a2" : "#727272";
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(6.5, 8.5); ctx.lineTo(10, 4.5); ctx.lineTo(13.5, 8.5);
+                ctx.moveTo(6.5, 15.5); ctx.lineTo(10, 19.5); ctx.lineTo(13.5, 15.5);
+                ctx.stroke();
+            }
+            Connections {
+                target: root
+                function onDarkChanged() { parent.requestPaint(); }
+            }
+        }
+
+        MouseArea {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 12
+            onClicked: root.stepUp()
+        }
+        MouseArea {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 12
+            onClicked: root.stepDown()
+        }
+    }
+
+    Rectangle {
+        x: 112
+        y: 83
+        width: 72
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
+    }
+
+    Rectangle {
+        x: 196
+        y: 83
+        width: 72
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Show"
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.showDate(root.dateText)
+        }
+    }
+}
