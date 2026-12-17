@@ -295,6 +295,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FileVaultManagementSheet.qml
         qml/DictationAddLanguagesSheet.qml
         qml/CertificateKeychainPane.qml
+        qml/CertificateIssuerPane.qml
+        qml/CertificateDefaultCaPane.qml
+        qml/CertificatePassphraseSheet.qml
+        qml/DirectoryAddDomainsSheet.qml
+        qml/CertificateOptionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
