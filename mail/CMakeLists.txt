@@ -76,6 +76,10 @@ qt_add_qml_module(ambrosia-mail
         qml/RemindMeSheet.qml
         qml/PrivacyProtectionOnboardingSheet.qml
         qml/AssistantWindowSheet.qml
+        qml/BlockedPrefsPane.qml
+        qml/EditEmailAliasesSheet.qml
+        qml/AdvancedServerSettingsSheet.qml
+        qml/ImapAdvancedSettingsSheet.qml
         qml/LinkSheet.qml
 )
 
