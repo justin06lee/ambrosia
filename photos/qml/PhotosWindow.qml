@@ -372,6 +372,12 @@ Window {
         if (all.length > 0)
             Library.setFavorite(all, !all.every(path => Library.isFavorite(path)));
     }
+    function openAdjustDateTime() {
+        const all = targets();
+        const first = all.length > 0 ? all[0] : "";
+        const name = first ? first.split("/").pop() : "Selected Photo";
+        adjustDateTimeSheet.open(name, first ? ("image://photo/" + encodeURIComponent(first)) : "", "");
+    }
     function rotate(left) {
         const all = targets();
         if (all.length === 0)
@@ -924,6 +930,11 @@ Window {
 
         Alert {
             id: alert
+            anchors.fill: parent
+            window: win
+        }
+        AdjustDateTimeSheet {
+            id: adjustDateTimeSheet
             anchors.fill: parent
             window: win
         }

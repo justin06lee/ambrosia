@@ -91,6 +91,7 @@ Platform.MenuBar {
         title: "Image"
         Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("left", () => bar.photos.rotate(true)) }
         Platform.MenuItem { text: "Rotate Right"; shortcut: "Ctrl+Alt+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("right", () => bar.photos.rotate(false)) }
+        Platform.MenuItem { text: "Adjust Date and Time…"; enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
         Platform.MenuSeparator {}
         // (Space, with no field in use: the window's keys have it.)
         Platform.MenuItem {

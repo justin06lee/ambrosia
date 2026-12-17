@@ -1,0 +1,439 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Photos
+
+// Image ▸ Adjust Date and Time…, pixel-matched to macOS 26 Photos'
+// IPXAdjustAssetsDateTimeViewController.nib (611×582 pt modal sheet).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool showPreview: true
+    property bool showMap: true
+    property alias cardItem: card
+
+    property string photoTitle: "<title>"
+    property string photoSource: ""
+    property string originalDateText: "2/13/1982,    1:00:00 AM"
+    property string adjustedDateText: "2/13/1982,    1:00:00 AM"
+    property string deltaText: "The original photos will be adjusted by 1 minute."
+    property string timeZoneText: "UTC+09:00 — Asia/Seoul"
+    property string closestCity: ""
+    property int selectedBand: 21 // UTC+9 default
+    property bool cityMenuOpen: false
+
+    readonly property var cities: [
+        { city: "Honolulu, USA", zone: "UTC-10:00 — Pacific/Honolulu", band: 2 },
+        { city: "Anchorage, USA", zone: "UTC-09:00 — America/Anchorage", band: 3 },
+        { city: "Cupertino, USA", zone: "UTC-08:00 — America/Los_Angeles", band: 4 },
+        { city: "Denver, USA", zone: "UTC-07:00 — America/Denver", band: 5 },
+        { city: "Chicago, USA", zone: "UTC-06:00 — America/Chicago", band: 6 },
+        { city: "New York, USA", zone: "UTC-05:00 — America/New_York", band: 7 },
+        { city: "São Paulo, Brazil", zone: "UTC-03:00 — America/Sao_Paulo", band: 9 },
+        { city: "London, UK", zone: "UTC+00:00 — Europe/London", band: 12 },
+        { city: "Paris, France", zone: "UTC+01:00 — Europe/Paris", band: 13 },
+        { city: "Cairo, Egypt", zone: "UTC+02:00 — Africa/Cairo", band: 14 },
+        { city: "Dubai, UAE", zone: "UTC+04:00 — Asia/Dubai", band: 16 },
+        { city: "Mumbai, India", zone: "UTC+05:30 — Asia/Kolkata", band: 17 },
+        { city: "Bangkok, Thailand", zone: "UTC+07:00 — Asia/Bangkok", band: 19 },
+        { city: "Singapore", zone: "UTC+08:00 — Asia/Singapore", band: 20 },
+        { city: "Seoul, South Korea", zone: "UTC+09:00 — Asia/Seoul", band: 21 },
+        { city: "Tokyo, Japan", zone: "UTC+09:00 — Asia/Tokyo", band: 21 },
+        { city: "Sydney, Australia", zone: "UTC+10:00 — Australia/Sydney", band: 22 }
+    ]
+
+    signal adjusted(string newDateText, string zone, string city)
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color dpFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color dpRim: Theme.dark ? "#292929" : "#ebebeb"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function open(title, sourceUrl, dateStr) {
+        photoTitle = title && title.length > 0 ? title : "Selected Photo";
+        photoSource = sourceUrl || "";
+        const d = dateStr && dateStr.length > 0 ? dateStr : new Date().toLocaleString();
+        originalDateText = d;
+        adjustedDateText = d;
+        deltaText = "The original photos will not be adjusted.";
+        closestCity = "Seoul, South Korea";
+        timeZoneText = "UTC+09:00 — Asia/Seoul";
+        selectedBand = 21;
+        cityMenuOpen = false;
+        visible = true;
+    }
+
+    function dismiss() {
+        cityMenuOpen = false;
+        visible = false;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 611
+        height: 582
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: sheet.cityMenuOpen = false
+        }
+
+        // Top-left photo thumbnail preview (x=16, y=16, 228×170)
+        Rectangle {
+            visible: sheet.showPreview
+            x: 16; y: 16; width: 228; height: 170; radius: 6
+            color: Theme.dark ? "#141414" : "#f0f0f0"
+            border.width: 1; border.color: Theme.dark ? "#303030" : "#dcdcdc"
+            clip: true
+            Image {
+                anchors.fill: parent
+                source: sheet.photoSource
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+        }
+
+        // Heading & photo title
+        Text {
+            x: 258; y: 16; width: 341
+            text: "Adjust date and time of selected photos"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Text {
+            x: 258; y: 48; width: 341; elide: Text.ElideRight
+            text: sheet.photoTitle
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+
+        // Original date row
+        Text {
+            x: 248; y: 78; width: 66.5
+            horizontalAlignment: Text.AlignRight
+            text: "Original:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Text {
+            x: 334; y: 78; width: 250
+            text: sheet.originalDateText
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+
+        // Adjusted date row + DatePicker + Stepper
+        Text {
+            x: 248; y: 99.5; width: 66.5; height: 26
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: "Adjusted:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 322.5; y: 99.5; width: 165; height: 26; radius: 6.5
+            color: sheet.dpFill
+            border.width: 1
+            border.color: adjInput.activeFocus ? "#017aff" : sheet.dpRim
+            TextInput {
+                id: adjInput
+                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 6
+                verticalAlignment: Text.AlignVCenter
+                text: sheet.adjustedDateText
+                onTextEdited: {
+                    sheet.adjustedDateText = text;
+                    sheet.deltaText = text === sheet.originalDateText
+                        ? "The original photos will not be adjusted."
+                        : "The original photos will be adjusted to the new date and time.";
+                }
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+        Rectangle {
+            x: 490.5; y: 100.5; width: 19.5; height: 24; radius: 6
+            color: sheet.ctrlFill
+            Canvas {
+                anchors.fill: parent
+                property color ink: sheet.labelInk
+                onInkChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.35;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(6.8, 9.2); ctx.lineTo(9.75, 5.8); ctx.lineTo(12.7, 9.2);
+                    ctx.moveTo(6.8, 14.8); ctx.lineTo(9.75, 18.2); ctx.lineTo(12.7, 14.8);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Delta caption
+        Text {
+            x: 323.5; y: 140; width: 271
+            text: sheet.deltaText
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+
+        // Interactive world time zone band map (x=16, y=220, 578×244)
+        Rectangle {
+            visible: sheet.showMap
+            x: 16; y: 220; width: 578; height: 244; radius: 8
+            color: Theme.dark ? "#132234" : "#cfe3f6"
+            border.width: 1; border.color: Theme.dark ? "#2c3c4f" : "#b5cde4"
+            clip: true
+
+            Row {
+                anchors.fill: parent
+                Repeater {
+                    model: 24
+                    delegate: Rectangle {
+                        required property int index
+                        width: parent.width / 24
+                        height: parent.height
+                        color: index === sheet.selectedBand
+                            ? (Theme.dark ? "#55017aff" : "#44017aff")
+                            : (index % 2 === 0 ? "transparent" : (Theme.dark ? "#12ffffff" : "#10000000"))
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                sheet.selectedBand = index;
+                                const match = sheet.cities.find(c => c.band === index);
+                                if (match) {
+                                    sheet.closestCity = match.city;
+                                    sheet.timeZoneText = match.zone;
+                                } else {
+                                    const off = index - 12;
+                                    sheet.timeZoneText = "UTC" + (off >= 0 ? "+" : "") + off + ":00";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Time Zone row
+        Text {
+            x: 132; y: 473; width: 84.5
+            horizontalAlignment: Text.AlignRight
+            text: "Time Zone:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Text {
+            x: 225; y: 473; width: 245; elide: Text.ElideRight
+            text: sheet.timeZoneText
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+
+        // Closest City row + ComboBox
+        Text {
+            x: 132; y: 493; width: 84.5; height: 26
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            text: "Closest City:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            id: cityCombo
+            x: 224; y: 493; width: 247; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: cityInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: cityInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 32
+                verticalAlignment: Text.AlignVCenter
+                text: sheet.closestCity
+                onTextChanged: sheet.closestCity = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+
+            Rectangle {
+                x: parent.width - 27.5; y: 4; width: 23.5; height: 18; radius: 4.5
+                color: sheet.comboBtnFill
+                Canvas {
+                    anchors.fill: parent
+                    property color ink: sheet.labelInk
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = ink;
+                        ctx.lineWidth = 1.45;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(8.3, 7.2);
+                        ctx.lineTo(11.75, 10.8);
+                        ctx.lineTo(15.2, 7.2);
+                        ctx.stroke();
+                    }
+                }
+                MouseArea { anchors.fill: parent; onClicked: sheet.cityMenuOpen = !sheet.cityMenuOpen }
+            }
+        }
+
+        // Bottom buttons: Revert, Cancel, Adjust
+        Rectangle {
+            x: 20; y: 538; width: 63.5; height: 24; radius: 6.5
+            color: revMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Revert"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: revMa; anchors.fill: parent
+                onClicked: sheet.adjustedDateText = sheet.originalDateText
+            }
+        }
+
+        Rectangle {
+            x: 443; y: 538; width: 68; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        Rectangle {
+            x: 523; y: 538; width: 68; height: 24; radius: 6.5
+            color: adjMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
+                : sheet.primaryFill
+            Text {
+                anchors.centerIn: parent
+                text: "Adjust"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.primaryInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: adjMa; anchors.fill: parent
+                onClicked: {
+                    sheet.adjusted(sheet.adjustedDateText, sheet.timeZoneText, sheet.closestCity);
+                    sheet.dismiss();
+                }
+            }
+        }
+
+        // City dropdown popup
+        Rectangle {
+            visible: sheet.cityMenuOpen
+            x: cityCombo.x; y: cityCombo.y - 184
+            width: cityCombo.width; height: 180; radius: 8; z: 25
+            color: Theme.dark ? "#2a2a2a" : "#ffffff"
+            border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
+            Flickable {
+                anchors.fill: parent; anchors.margins: 4
+                contentWidth: width; contentHeight: cityCol.implicitHeight
+                clip: true
+                Column {
+                    id: cityCol; width: parent.width
+                    Repeater {
+                        model: sheet.cities
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: cityCol.width; height: 22; radius: 4
+                            color: cMa.containsMouse ? "#017aff" : "transparent"
+                            Text {
+                                x: 10; anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.city
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: cMa.containsMouse ? "#ffffff" : sheet.labelInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                id: cMa; anchors.fill: parent; hoverEnabled: true
+                                onClicked: {
+                                    sheet.closestCity = modelData.city;
+                                    sheet.timeZoneText = modelData.zone;
+                                    sheet.selectedBand = modelData.band;
+                                    sheet.cityMenuOpen = false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

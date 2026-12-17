@@ -61,6 +61,7 @@ qt_add_qml_module(ambrosia-photos
         qml/Slideshow.qml
         qml/Carried.qml
         qml/InfoWindow.qml
+        qml/AdjustDateTimeSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
