@@ -137,6 +137,7 @@ var glyphs = {
     computer: {
         evenOddFill: rect(2, 8.2, 20, 7.6, 2.4) + rect(5.5, 11.3, 6.5, 1.4, 0.7) + circle(17.8, 12, 1.05),
     },
+    appstore: { stroke: "M5.2 18.8L11.2 5.4M18.8 18.8L12.8 5.4M6.2 14.8h11.6", width: 1.85 },
     folder: { stroke: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },
     download: { stroke: circle(12, 12, 8.5) + "M12 7.5v8M8.5 12.5 12 16l3.5-3.5" },
     trash: { stroke: "M5 7h14M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6" },
