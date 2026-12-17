@@ -117,6 +117,10 @@ qt_add_qml_module(ambrosia-files
         qml/NewFolderSheet.qml
         qml/InsertBlankDiscSheet.qml
         qml/SearchCriteriaSheet.qml
+        qml/ProgressErrorView.qml
+        qml/IconGroupHeader.qml
+        qml/SearchScopeSlice.qml
+        qml/TaggingPopoverView.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml
