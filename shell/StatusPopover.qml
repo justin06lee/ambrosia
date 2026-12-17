@@ -74,6 +74,8 @@ Item {
             return sinks.map(node => ({
                 label: node.description || node.nickname || node.name,
                 icon: /head|ear|airpod|bud/i.test(node.description || node.name) ? "headphones"
+                    : /macbook|laptop|notebook/i.test(node.description || node.name) ? "laptop"
+                    : /mac mini|desktop|built-in|internal|analog/i.test(node.description || node.name) ? "computer"
                     : /hdmi|display|monitor|lg|dell/i.test(node.description || node.name) ? "display"
                     : "speakerHigh",
                 active: node === pop.sink,
@@ -209,17 +211,18 @@ Item {
 
         Row {
             id: npTransport
-            anchors { right: parent.right; rightMargin: 16; verticalCenter: npArt.verticalCenter }
+            anchors { right: parent.right; rightMargin: 14; verticalCenter: npArt.verticalCenter }
             spacing: 5
 
             // Back button shown when a track is active
             Item {
                 visible: pop.player !== null
-                width: 24; height: 26
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26; height: 28
                 Icon {
                     anchors.centerIn: parent
                     name: "back"
-                    size: 25
+                    size: 27
                     color: "#ffffff"
                     opacity: (pop.player?.canGoPrevious ?? false) ? (prevArea.containsMouse ? 1.0 : 0.88) : 0.40
                 }
@@ -232,6 +235,7 @@ Item {
                 }
             }
             Item {
+                anchors.verticalCenter: parent.verticalCenter
                 width: 28; height: 32
                 Icon {
                     anchors.centerIn: parent
@@ -249,11 +253,12 @@ Item {
                 }
             }
             Item {
-                width: 24; height: 28
+                anchors.verticalCenter: parent.verticalCenter
+                width: 26; height: 28
                 Icon {
                     anchors.centerIn: parent
                     name: "forward"
-                    size: 25
+                    size: 27
                     color: "#ffffff"
                     opacity: (pop.player?.canGoNext ?? false) ? (nextArea.containsMouse ? 1.0 : 0.88) : 0.56
                 }
@@ -403,31 +408,31 @@ Item {
             }
 
             Icon {
-                x: 14
+                x: 13
                 anchors.verticalCenter: parent.verticalCenter
                 name: "speakerLow"
-                size: 18
+                size: 21
                 color: pop.ink
             }
             Item {
                 id: trackBox
-                x: 38
+                x: 34.5
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 80
+                width: parent.width - 74.5
                 height: 24
 
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
-                    height: 5
-                    radius: 2.5
+                    height: 6
+                    radius: 3
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(11, sliderWrap.value * parent.width)
-                    height: 5
-                    radius: 2.5
+                    height: 6
+                    radius: 3
                     color: "#ffffff"
                 }
                 // macOS 26 21×16 white capsule slider thumb
