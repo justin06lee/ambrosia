@@ -45,6 +45,8 @@ QtObject {
     property alias showSharedMessages: saved.showSharedMessages
     property alias showInvitationMessages: saved.showInvitationMessages
     property alias timeZoneSupport: saved.timeZoneSupport
+    property alias timeZone: saved.timeZone
+    property alias timeZoneCity: saved.timeZoneCity
     property alias showInviteeDeclines: saved.showInviteeDeclines
     property alias openInSeparateWindows: saved.openInSeparateWindows
     property alias askBeforeSending: saved.askBeforeSending
@@ -87,6 +89,8 @@ QtObject {
         property bool showSharedMessages: false
         property bool showInvitationMessages: true
         property bool timeZoneSupport: false
+        property string timeZone: "Korea Standard Time (UTC+9)"
+        property string timeZoneCity: "Seoul, South Korea"
         property bool showInviteeDeclines: true
         property bool openInSeparateWindows: false
         property bool askBeforeSending: true
