@@ -55,6 +55,7 @@ qt_add_qml_module(ambrosia-music
         qml/EQPresetsSheet.qml
         qml/SmartPlaylistSheet.qml
         qml/OrganizeLibrarySheet.qml
+        qml/ImportSettingsSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
