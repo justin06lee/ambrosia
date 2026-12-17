@@ -40,7 +40,7 @@ Window {
 
     title: "Settings"
     flags: Qt.Window | Qt.FramelessWindowHint
-    readonly property real tall: 595
+    readonly property real tall: 676
     width: 439
     height: tall
     minimumWidth: 439
@@ -126,11 +126,11 @@ Window {
         property int least: 1
         property int most: 999
         signal took(int value)
-        x: 90
-        y: mid - settings.bar - 11
+        x: 89
+        y: mid - settings.bar - 12
         width: 40
-        height: 22
-        radius: 5
+        height: 24
+        radius: 6
         color: settings.fieldFill
         border.width: 1
         border.color: settings.fieldEdge
@@ -176,11 +176,11 @@ Window {
         property real mid
         property string value
         signal took(string value)
-        x: 121.5
-        y: mid - settings.bar - 11
-        width: 274.5
-        height: 22
-        radius: 5
+        x: 120.5
+        y: mid - settings.bar - 12
+        width: 276.5
+        height: 24
+        radius: 6
         color: settings.fieldFill
         border.width: 1
         border.color: settings.fieldEdge
@@ -224,12 +224,11 @@ Window {
         property bool big: false
         signal clicked()
         width: Math.ceil(pushLabel.implicitWidth) + (big ? 24 : 20)
-        height: big ? 24 : 19
-        radius: 6
+        height: big ? 24 : 20
+        radius: big ? 6 : 5
         readonly property color baseColor: big ? settings.restoreFace : settings.face
         color: pushTap.pressed ? Qt.tint(baseColor, settings.dark ? "#18ffffff" : "#18000000") : baseColor
-        border.width: big ? 0.5 : 0
-        border.color: settings.dark ? "#18ffffff" : "#12000000"
+        border.width: 0
         Accessible.role: Accessible.Button
         Accessible.name: text
         Text {
@@ -263,13 +262,12 @@ Window {
             topRightRadius: 16
         }
 
-    // The box, 64 to 546 down in the Mac's terms: 18 under its last row's
-    // middle, as a Mac's ends under its own (at 626, with four rows more).
+    // The box, 64 to 627 down in macOS 26's 439×676 Settings window.
     Rectangle {
         x: 20
         y: 64 - settings.bar
         width: settings.width - 40
-        height: 482
+        height: 563
         radius: 6
         color: settings.boxFill
         border.width: 0.5
@@ -281,26 +279,24 @@ Window {
         readonly property var names: ["New Document", "Open and Save"]
         x: 99
         y: 52.5 - settings.bar
-        width: 241
+        width: 241.5
         height: 24
         radius: 7
         color: settings.dark ? "#393837" : "#efefef"
-        border.width: 0.5
-        border.color: settings.dark ? "#4c4b4a" : "#e5e5e5"
         Repeater {
             model: tabs.names
             Rectangle {
                 required property string modelData
                 required property int index
                 readonly property bool on: settings.tab === index
-                x: index * tabs.width / 2 + 1
-                y: 1
-                width: tabs.width / 2 - 2
-                height: tabs.height - 2
+                x: index * tabs.width / 2 + 2
+                y: 2
+                width: tabs.width / 2 - 4
+                height: tabs.height - 4
                 radius: 6
-                color: !on ? "transparent" : settings.dark ? "#585755" : "#f6f6f6"
+                color: !on ? "transparent" : settings.dark ? "#595856" : "#f6f6f6"
                 border.width: on ? 0.5 : 0
-                border.color: settings.dark ? "#7a7976" : "#dcdcdc"
+                border.color: settings.dark ? "#737270" : "#dcdcdc"
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
@@ -337,10 +333,10 @@ Window {
         Heading { mid: 253; text: "Font" }
         // The two buttons start where the longer label ends (127 on a Mac).
         Line { id: plainLabel; x: 43; mid: 275; text: "Plain text font:" }
-        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 9.5; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
+        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
         Line { id: richLabel; x: 43; mid: 299; text: "Rich text font:" }
-        Push { x: fontRows.buttonX; y: 299 - settings.bar - 9.5; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
+        Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
         // What a new document's properties start as (File ▸ Show
@@ -369,14 +365,21 @@ Window {
         Line { x: 43; mid: 440; text: "Copyright:" }
         WordField { mid: 440; value: Prefs.copyright; onTook: (value) => Prefs.copyright = value }
 
-        // A Mac's seven rows from 488, 20 apart, in two columns (the
-        // second's boxes at 293); ours are fewer, and stand together.
+        // All 12 macOS 26 Options checkboxes (7 rows from 488, 20 pt pitch,
+        // left column x = 43, right column x = 286).
         Heading { mid: 466; text: "Options" }
         Check { mid: 488; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
-        Check { mid: 508; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
-        Check { x: 286; mid: 488; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
-        Check { x: 286; mid: 508; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
-        Check { mid: 528; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
+        Check { mid: 508; text: "Check grammar with spelling"; checked: Prefs.grammar; onToggled: Prefs.grammar = !checked }
+        Check { mid: 528; text: "Correct spelling automatically"; checked: Prefs.autoCorrect; onToggled: Prefs.autoCorrect = !checked }
+        Check { mid: 548; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
+        Check { mid: 568; text: "Data detectors"; checked: Prefs.dataDetectors; onToggled: Prefs.dataDetectors = !checked }
+        Check { mid: 588; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
+        Check { mid: 608; text: "Check and correct spelling in rich text documents only"; checked: Prefs.spellRichOnly; onToggled: Prefs.spellRichOnly = !checked }
+        Check { x: 286; mid: 488; text: "Smart copy/paste"; checked: Prefs.smartCopyPaste; onToggled: Prefs.smartCopyPaste = !checked }
+        Check { x: 286; mid: 508; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
+        Check { x: 286; mid: 528; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
+        Check { x: 286; mid: 548; text: "Smart links"; checked: Prefs.smartLinks; onToggled: Prefs.smartLinks = !checked }
+        Check { x: 286; mid: 568; text: "Text replacement"; checked: Prefs.textReplacement; onToggled: Prefs.textReplacement = !checked }
     }
 
     Item {
@@ -453,8 +456,9 @@ Window {
     }
 
     Push {
-        x: 21
-        y: 557 - settings.bar
+        x: 20
+        y: 637 - settings.bar
+        width: 143
         big: true
         text: "Restore All Defaults"
         onClicked: Prefs.restore()
