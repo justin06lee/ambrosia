@@ -554,5 +554,6 @@ Window {
         ImapQuotaSheet { id: imapQuotaSheet; visible: false }
         DynamicErrorSheet { id: dynamicErrorSheet; visible: false }
         TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
+        PrintingProgressSheet { id: printingProgressSheet; anchors.fill: parent; window: win }
     }
 }
