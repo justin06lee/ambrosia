@@ -129,6 +129,11 @@ qt_add_qml_module(ambrosia-files
         qml/SaveSearchAccessory.qml
         qml/LoadingIndicatorView.qml
         qml/ProgressStatusRow.qml
+        qml/ArchiveSettingsPane.qml
+        qml/ArchiveProgressRow.qml
+        qml/ArchivePasswordSheet.qml
+        qml/ArchiveEncryptSheet.qml
+        qml/AirDropProgressRow.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml
