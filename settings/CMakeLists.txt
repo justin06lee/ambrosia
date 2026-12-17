@@ -191,6 +191,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncCalculatorPane.qml
         qml/SystemProfileProgressSheet.qml
         qml/SystemProfilePrivacySheet.qml
+        qml/KerberosChangePasswordSheet.qml
+        qml/KerberosAddIdentitySheet.qml
+        qml/KerberosPasswordPromptSheet.qml
+        qml/KerberosDiagnosticsSheet.qml
+        qml/DirectoryAuthSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
