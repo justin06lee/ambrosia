@@ -1,0 +1,59 @@
+import QtQuick
+import Ambrosia
+
+// Photos Smart Album Dual-Popup condition row, pixel-matched to macOS 26
+// Photos' IPXSmartAlbumConditionPopupView.nib (412×28 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 412
+    implicitHeight: 28
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string operatorLabel: ""
+    property string valueLabel: ""
+
+    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+
+    component CondPopup: Rectangle {
+        property string label: ""
+        width: 57.5; height: 24; radius: 6
+        color: root.ctrlFill
+
+        Text {
+            visible: parent.label.length > 0
+            x: 10; y: 0; width: parent.width - 26; height: 24
+            text: parent.label
+            color: root.ctrlInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        Canvas {
+            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = ink
+                ctx.lineWidth = 1.45
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.stroke()
+            }
+        }
+    }
+
+    CondPopup { x: 2; y: 2; label: root.operatorLabel }
+    CondPopup { x: 69.5; y: 2; label: root.valueLabel }
+}
