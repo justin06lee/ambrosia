@@ -60,6 +60,9 @@ qt_add_qml_module(ambrosia-music
         qml/ConvertID3Sheet.qml
         qml/BurnSettingsSheet.qml
         qml/HomeSharingSheet.qml
+        qml/StoreAuthSheet.qml
+        qml/PrintSheet.qml
+        qml/ErrorReportSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
