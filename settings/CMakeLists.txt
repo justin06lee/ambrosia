@@ -305,6 +305,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenSharingConnectSheet.qml
         qml/DeviceManagementSignInPane.qml
         qml/EraseAssistantPasswordField.qml
+        qml/SafariBookmarkTitleSheet.qml
+        qml/SafariNewBookmarkSheet.qml
+        qml/SafariBookmarkFolderSheet.qml
+        qml/SafariUserAgentSheet.qml
+        qml/SafariPrintOptionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
