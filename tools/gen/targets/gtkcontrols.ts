@@ -31,10 +31,14 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
   const own = Object.fromEntries(Object.entries(t.controlColor).map(([key, pair]) => [key, rgba(pair[mode])]));
   return {
     ...own,
-    face: mode === "light" ? { r: 0xef, g: 0xef, b: 0xef, a: 1 } : { r: 0x38, g: 0x37, b: 0x37, a: 1 },
-    faceDisabled: mode === "light" ? { r: 0xf6, g: 0xf6, b: 0xf6, a: 1 } : { r: 0x2e, g: 0x2d, b: 0x2c, a: 1 },
-    field: mode === "light" ? { r: 0xff, g: 0xff, b: 0xff, a: 1 } : { r: 0x18, g: 0x18, b: 0x18, a: 1 },
-    fieldBorder: mode === "light" ? { r: 0xee, g: 0xee, b: 0xee, a: 1 } : { r: 0x31, g: 0x30, b: 0x30, a: 1 },
+    face: mode === "light" ? { r: 0xef, g: 0xef, b: 0xef, a: 1 } : { r: 0x36, g: 0x36, b: 0x36, a: 1 },
+    faceDisabled: mode === "light" ? { r: 0xf7, g: 0xf7, b: 0xf7, a: 1 } : { r: 0x2b, g: 0x2b, b: 0x2b, a: 1 },
+    field: mode === "light" ? { r: 0xff, g: 0xff, b: 0xff, a: 1 } : { r: 0x17, g: 0x17, b: 0x17, a: 1 },
+    fieldBorder: mode === "light" ? { r: 0xe0, g: 0xe0, b: 0xe0, a: 1 } : { r: 0x3a, g: 0x3a, b: 0x3a, a: 1 },
+    checkOff: mode === "light" ? { r: 0xeb, g: 0xeb, b: 0xeb, a: 1 } : { r: 0x3d, g: 0x3d, b: 0x3d, a: 1 },
+    sliderTrack: mode === "light" ? { r: 0xd0, g: 0xd0, b: 0xd0, a: 1 } : { r: 0x5d, g: 0x5d, b: 0x5d, a: 1 },
+    progressTrack: mode === "light" ? { r: 0xf3, g: 0xf3, b: 0xf3, a: 1 } : { r: 0x36, g: 0x36, b: 0x36, a: 1 },
+    segDivider: mode === "light" ? { r: 0xc1, g: 0xc1, b: 0xc1, a: 1 } : { r: 0x71, g: 0x71, b: 0x71, a: 1 },
     accent: accent.bg,
     accentFg: accent.fg,
     accentText: accent.text,
@@ -49,7 +53,7 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
     separator: m.separator,
     destructive: m.status.destructive,
     switchOff: SWITCH_OFF[mode],
-    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 0x5c, g: 0x5b, b: 0x5b, a: 1 },
+    segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 0x56, g: 0x56, b: 0x56, a: 1 },
     segRim: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.08 } : { r: 255, g: 255, b: 255, a: 0.11 },
     segShadow: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.10 } : { r: 0, g: 0, b: 0, a: 0.28 },
     knobShadow: { ...m.shadow, a: mode === "light" ? 0.22 : 0.5 },
@@ -238,7 +242,7 @@ button.opaque { background-color: color-mix(in srgb, var(--window-bg-color) 85%,
 .linked:not(.vertical) > button:not(:last-child), .linked:not(.vertical) > entry:not(:last-child), .linked:not(.vertical) > menubutton:not(:last-child) > button, .linked:not(.vertical) > combobox:not(:last-child) button, .linked:not(.vertical) > spinbutton:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .linked.vertical > button:not(:first-child), .linked.vertical > entry:not(:first-child) { border-top-left-radius: 0; border-top-right-radius: 0; }
 .linked.vertical > button:not(:last-child), .linked.vertical > entry:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.linked:not(.vertical) > button:not(:first-child):not(:checked):not(.suggested-action) { box-shadow: inset 1px 0 ${k.fieldBorder}; }
+.linked:not(.vertical) > button:not(:first-child):not(:checked):not(.suggested-action) { box-shadow: inset 1px 0 ${k.segDivider}; }
 stackswitcher > button, ${bars.map((b) => `${b} stackswitcher > button`).join(", ")} { background-color: ${k.face}; border-radius: ${C.tab.radius}px; padding: 0 ${C.tab.padding}px; min-height: ${C.tab.height}px; }
 stackswitcher > button:hover, ${bars.map((b) => `${b} stackswitcher > button:hover`).join(", ")} { background-color: ${k.face}; }
 stackswitcher > button:checked, stackswitcher > button:checked:hover, ${bars.map((b) => `${b} stackswitcher > button:checked`).join(", ")} {
@@ -283,12 +287,12 @@ ${g4 ? "dropdown > button > box, combobox > box > button > box { border-spacing:
 /* Checkboxes and radio buttons. */
 check, radio {
   min-width: ${C.check.size}px; min-height: ${C.check.size}px; padding: 0; margin: 0 ${g4 ? 0 : C.check.gap}px 0 0;
-  border: none; background-color: ${k.track}; background-image: none; box-shadow: none;
+  border: none; background-color: ${k.checkOff}; background-image: none; box-shadow: none;
   color: ${k.accentFg}; -gtk-icon-source: none; -gtk-icon-shadow: none;${g4 ? ` -gtk-icon-size: ${C.check.size}px;` : ` -gtk-outline-radius: ${C.check.radius}px;`}
 }
 check { border-radius: ${C.check.radius}px; }
 radio { border-radius: 50%; }
-check:hover, radio:hover, check:backdrop, radio:backdrop { background-color: ${k.track}; box-shadow: none; }
+check:hover, radio:hover, check:backdrop, radio:backdrop { background-color: ${k.checkOff}; box-shadow: none; }
 check:checked, check:indeterminate, radio:checked, radio:indeterminate,
 check:checked:hover, check:indeterminate:hover, radio:checked:hover, radio:indeterminate:hover,
 check:checked:backdrop, check:indeterminate:backdrop, radio:checked:backdrop, radio:indeterminate:backdrop { background-color: ${k.accent}; color: ${k.accentFg}; }
@@ -323,13 +327,14 @@ ${g4 ? "switch > image { min-width: 0; min-height: 0; color: transparent; }" : "
 scale { min-height: ${C.slider.knobHeight}px; min-width: ${C.slider.knobHeight}px; padding: ${knobAcross + 1}px; }
 scale trough, scale fill {
   min-height: ${track}px; min-width: ${track}px; border: none; border-radius: ${track / 2}px;
-  background-color: ${k.track}; background-image: none; box-shadow: none; outline: none;
+  background-color: ${k.sliderTrack}; background-image: none; box-shadow: none; outline: none;
 }
 progressbar trough {
   min-height: 8px; min-width: 8px; border: none; border-radius: 4px;
-  background-color: ${k.track}; background-image: none; box-shadow: none; outline: none;
+  background-color: ${k.progressTrack}; background-image: none; box-shadow: none; outline: none;
 }
-scale trough:backdrop, scale trough:disabled, progressbar trough:backdrop, progressbar trough:disabled { background-color: ${k.track}; }
+scale trough:backdrop, scale trough:disabled { background-color: ${k.sliderTrack}; }
+progressbar trough:backdrop, progressbar trough:disabled { background-color: ${k.progressTrack}; }
 scale highlight, scale highlight:backdrop {
   min-height: ${track}px; min-width: ${track}px; margin: 0; border: none; border-radius: ${track / 2}px;
   background-color: ${k.accent}; background-image: none; box-shadow: none;

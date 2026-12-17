@@ -55,7 +55,7 @@ function roles(m: ResolvedMode, mode: Mode): Record<string, RGBA> {
     "secondary-sidebar-backdrop-color": side,
     "secondary-sidebar-border-color": m.separator,
     "secondary-sidebar-shade-color": m.separator,
-    "card-bg-color": mode === "light" ? view : m.fill.tertiary,
+    "card-bg-color": mode === "light" ? { r: 0xf9, g: 0xf9, b: 0xf9, a: 1 } : { r: 0x28, g: 0x28, b: 0x28, a: 1 },
     "card-fg-color": fg,
     "card-shade-color": m.separator,
     "overview-bg-color": win,
