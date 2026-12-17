@@ -103,6 +103,10 @@ qt_add_qml_module(ambrosia-mail
         qml/SmtpServerListSheet.qml
         qml/OpenMailboxQuicklyBar.qml
         qml/DraftDiagnosticSheet.qml
+        qml/EwsServerSettingsPane.qml
+        qml/VerifyingServerSheet.qml
+        qml/SearchingOverlayPane.qml
+        qml/RuleCriterionBar.qml
         qml/LinkSheet.qml
 )
 
