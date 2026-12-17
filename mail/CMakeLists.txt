@@ -96,6 +96,10 @@ qt_add_qml_module(ambrosia-mail
         qml/FontsAndColorsPrefsPane.qml
         qml/ExtensionConfirmationSheet.qml
         qml/UnsubscribeSuggestionPopover.qml
+        qml/ViewingPrefsPane.qml
+        qml/RulesPrefsPane.qml
+        qml/RuleHeaderListSheet.qml
+        qml/FocusFilterBar.qml
         qml/LinkSheet.qml
 )
 
