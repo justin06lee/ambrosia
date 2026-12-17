@@ -35,12 +35,14 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#3a3939" : "#efefef"
-    readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
-    readonly property color push: dark ? "#4c4b4b" : "#e0e0e0"
-    readonly property color ink: dark ? "#e4e4e4" : "#282828"
+    readonly property color push: dark ? "#363636" : "#efefef"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e4e4e4" : "#303030"
+    readonly property bool centered: !secret && headText.lineCount <= 1 && (detail === "" || detailText.lineCount <= 1)
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
     // Room round the card for its shadow.
@@ -92,10 +94,10 @@ Window {
     component Words: Text {
         width: 216
         wrapMode: Text.Wrap
+        horizontalAlignment: alert.centered ? Text.AlignHCenter : Text.AlignLeft
         color: alert.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.letterSpacing: Theme.text.body.tracking
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         renderType: Text.NativeRendering
@@ -110,7 +112,7 @@ Window {
         radius: 26
         color: alert.ground
         border.width: 1
-        border.color: alert.dark ? "#716f6f" : "#ffffff"
+        border.color: alert.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -141,8 +143,8 @@ Window {
 
             Image {
                 visible: alert.icon !== ""
-                x: 19
-                y: 19
+                x: alert.centered ? 98 : 20
+                y: 20
                 width: 64
                 height: 64
                 sourceSize: Qt.size(128, 128)
@@ -151,11 +153,11 @@ Window {
             Column {
                 id: column
                 x: 22
-                y: alert.icon !== "" ? 99 : 20
+                y: alert.icon !== "" ? 100 : 20
                 width: 216
-                Words { text: alert.heading; font.weight: 700 }
+                Words { id: headText; text: alert.heading; font.weight: 700 }
                 Item { visible: alert.detail !== ""; width: 1; height: 10 }
-                Words { visible: alert.detail !== ""; text: alert.detail }
+                Words { id: detailText; visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
                     visible: alert.secret
@@ -227,10 +229,10 @@ Window {
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                                 text: button.told.text
-                                color: button.lit ? Theme.accent.fg : alert.ink
+                                color: button.lit ? Theme.accent.fg : alert.btnInk
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
-                                font.weight: 500
+                                font.weight: 400
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: area; anchors.fill: parent; onClicked: alert.answer(button.told.role) }
@@ -269,10 +271,10 @@ Window {
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                                 text: stackButton.told.text
-                                color: stackButton.lit ? Theme.accent.fg : alert.ink
+                                color: stackButton.lit ? Theme.accent.fg : alert.btnInk
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
-                                font.weight: 500
+                                font.weight: 400
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: stackArea; anchors.fill: parent; onClicked: alert.answer(stackButton.told.role) }
