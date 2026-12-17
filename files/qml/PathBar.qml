@@ -40,14 +40,14 @@ Rectangle {
 
     Rectangle {
         width: parent.width
-        height: 0.5
+        height: 1
         color: Finder.pathBarRule
     }
 
     Row {
-        x: 14
+        x: 13.5
         height: parent.height
-        spacing: 4
+        spacing: 5
         Repeater {
             model: bar.crumbs
             Row {
@@ -55,16 +55,45 @@ Rectangle {
                 required property var modelData
                 required property int index
                 height: bar.height
-                spacing: 4
-                Glyph {
+                spacing: 5
+                Item {
                     visible: crumb.index > 0
                     anchors.verticalCenter: parent.verticalCenter
-                    name: "pathSeparator"
-                    size: 11
-                    color: Finder.pathBarInk
+                    width: 6
+                    height: 11
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "pathSeparator"
+                        size: 10
+                        color: Finder.pathBarInk
+                    }
+                }
+                // Compact vertical silver drive icon for root volume (matching macOS 26 Path Bar).
+                Rectangle {
+                    visible: crumb.modelData.root === true && (crumb.modelData.glyph ?? "drive") === "drive"
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 11
+                    height: 13
+                    radius: 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Finder.dark ? "#d8d8d8" : "#d4d4d4" }
+                        GradientStop { position: 0.78; color: Finder.dark ? "#a4a4a4" : "#a8a8a8" }
+                        GradientStop { position: 1.0; color: Finder.dark ? "#7a7a7a" : "#808080" }
+                    }
+                    border.width: 0.5
+                    border.color: Finder.dark ? "#666666" : "#8c8c8c"
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 1.5
+                        width: parent.width - 3
+                        height: 1
+                        radius: 0.5
+                        color: Finder.dark ? "#545454" : "#666666"
+                    }
                 }
                 Glyph {
-                    visible: crumb.modelData.root === true
+                    visible: crumb.modelData.root === true && (crumb.modelData.glyph ?? "drive") !== "drive"
                     anchors.verticalCenter: parent.verticalCenter
                     name: crumb.modelData.glyph ?? "drive"
                     size: 13
@@ -73,7 +102,7 @@ Rectangle {
                 FileIcon {
                     visible: crumb.modelData.root !== true
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 14
+                    size: 13
                     kind: crumb.modelData.item === true ? "document" : "folder"
                 }
                 Label {
