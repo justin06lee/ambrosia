@@ -3,10 +3,11 @@ import QtQuick.Window
 import Ambrosia
 import Notes
 
-// Notes' Settings, from the Notes menu or ⌘,: calibrated to live macOS 26
-// Notes Settings (548 pt wide, left-aligned "Notes Settings" title, 371 pt
-// wide pop-ups at x = 157, and Notes' amber checkbox #fcba30/#f7b526 with
-// black checkmark and helper caption under "Group notes by date").
+// Notes' Settings, from the Notes menu or ⌘,: complete macOS 26 Notes Settings
+// (548×689 Dark / 548×665 Light — "Use dark backgrounds for note content" shows
+// only in Dark mode), with 371 pt pop-ups at x = 157, Notes' amber checkboxes
+// (#fcba30 / #f7b526, black checkmark) & text-size slider, locked notes controls,
+// and bottom-right Help circle.
 PreferencesWindow {
     id: settings
 
@@ -15,6 +16,11 @@ PreferencesWindow {
     strip: dark ? "#2d2d2c" : "#ffffff"
     ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383737" : "#e8e8e8"
+    readonly property color ruleColor: dark ? "#454343" : "#e8e8e8"
+    readonly property color ctrlFill: dark ? "#383737" : "#efefef"
+    readonly property color offFill: dark ? "#3f3e3e" : "#e9e9e9"
+    readonly property color amber: dark ? "#fcba30" : "#f7b526"
+    readonly property real darkExtra: dark ? 24 : 0
     tabs: [{ title: "General", glyph: "gear", page: general }]
 
     // A row's name, ending where the controls begin, its middle at `mid`.
@@ -27,48 +33,250 @@ PreferencesWindow {
         font.pixelSize: 13
         renderType: Text.NativeRendering
     }
+    component Hint: Text {
+        x: 177
+        width: 358
+        wrapMode: Text.WordWrap
+        color: settings.colors.label.secondary
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 14
+        renderType: Text.NativeRendering
+    }
 
     Component {
         id: general
         Item {
-            implicitHeight: 142
-            Name { text: "Sort notes by:"; mid: 27 }
+            implicitHeight: 632.5 + settings.darkExtra
+
+            Name { text: "Sort notes by:"; mid: 26.5 }
             PrefPopup {
-                x: 157; y: 15; width: 371
+                x: 157; y: 14.5; width: 371
                 dark: settings.dark
-                color: settings.dark ? "#383737" : "#efefef"
+                color: settings.ctrlFill
                 items: [{ text: "Date Edited", value: "edited" }, { text: "Date Created", value: "created" }, { text: "Title", value: "title" }]
                 current: Prefs.sortBy
                 onChosen: (value) => Prefs.sortBy = value
             }
-            Name { text: "New notes start with:"; mid: 58 }
+
+            Name { text: "New notes start with:"; mid: 57.5 }
             PrefPopup {
-                x: 157; y: 46; width: 371
+                x: 157; y: 45.5; width: 371
                 dark: settings.dark
-                color: settings.dark ? "#383737" : "#efefef"
+                color: settings.ctrlFill
                 items: [{ text: "Title", value: "title" }, { text: "Heading", value: "heading" }, { text: "Subheading", value: "subheading" }, { text: "Body", value: "body" }]
                 current: Prefs.firstLine
                 onChosen: (value) => Prefs.firstLine = value
             }
-            PrefCheck {
-                x: 157; y: 84
+
+            Name { text: "Default account:"; mid: 88.5 }
+            PrefPopup {
+                x: 157; y: 76.5; width: 371
                 dark: settings.dark
+                color: settings.ctrlFill
+                items: [{ text: "iCloud", value: "icloud" }, { text: "On My Mac", value: "local" }]
+                current: Prefs.defaultAccount
+                onChosen: (value) => Prefs.defaultAccount = value
+            }
+            Text {
+                x: 163; y: 107.5
+                width: 360
+                text: "Siri uses this default account when creating notes."
+                color: settings.colors.label.secondary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                renderType: Text.NativeRendering
+            }
+
+            PrefCheck {
+                x: 157; y: 137.5
+                dark: settings.dark
+                offFill: settings.offFill
                 front: settings.looksActive
-                accent: settings.dark ? "#fcba30" : "#f7b526"
+                accent: settings.amber
                 checkInk: "#000000"
                 text: "Group notes by date"
                 checked: Prefs.grouped
                 enabled: Prefs.sortBy !== "title"
                 onToggled: Prefs.grouped = !Prefs.grouped
             }
-            Text {
-                x: 180; y: 105
-                width: 348
+            Hint {
+                y: 158.5
                 text: "When sorted by Date Edited or Date Created, group notes by date."
-                color: settings.colors.label.secondary
-                font.family: Theme.uiFont
-                font.pixelSize: 11
+            }
+
+            PrefCheck {
+                x: 157; y: 191.5
+                dark: settings.dark
+                offFill: settings.offFill
+                front: settings.looksActive
+                accent: settings.amber
+                checkInk: "#000000"
+                text: "Always resume to last Quick Note"
+                checked: Prefs.resumeQuickNote
+                onToggled: Prefs.resumeQuickNote = !Prefs.resumeQuickNote
+            }
+            Hint {
+                y: 212.5
+                text: "When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one."
+            }
+
+            PrefCheck {
+                x: 157; y: 259.5
+                dark: settings.dark
+                offFill: settings.offFill
+                front: settings.looksActive
+                accent: settings.amber
+                checkInk: "#000000"
+                text: "Automatically sort checked items"
+                checked: Prefs.sortCheckedItems
+                onToggled: Prefs.sortCheckedItems = !Prefs.sortCheckedItems
+            }
+            Hint {
+                y: 280.5
+                text: "Automatically move checklist items to the bottom of the list as they are checked."
+            }
+
+            PrefCheck {
+                x: 157; y: 327.5
+                dark: settings.dark
+                offFill: settings.offFill
+                front: settings.looksActive
+                accent: settings.amber
+                checkInk: "#000000"
+                text: "Allow mention notifications"
+                checked: Prefs.mentionNotifications
+                onToggled: Prefs.mentionNotifications = !Prefs.mentionNotifications
+            }
+            Hint {
+                y: 348.5
+                text: "Receive notifications on this Mac when your name is mentioned in shared notes."
+            }
+
+            PrefCheck {
+                x: 157; y: 395.5
+                dark: settings.dark
+                offFill: settings.offFill
+                front: settings.looksActive
+                accent: settings.amber
+                checkInk: "#000000"
+                text: "Enable the On My Mac account"
+                checked: Prefs.onMyMacAccount
+                onToggled: Prefs.onMyMacAccount = !Prefs.onMyMacAccount
+            }
+            Hint {
+                y: 416.5
+                text: "Notes in On My Mac are stored on this computer. Disabling this account doesn’t affect your other notes."
+            }
+
+            Rectangle { x: 20; y: 459; width: 508; height: 1; color: settings.ruleColor }
+
+            Name { text: "Default text size:"; mid: 499 }
+            Text {
+                x: 158; y: 477
+                text: "A"
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont; font.pixelSize: 10
                 renderType: Text.NativeRendering
+            }
+            Text {
+                x: 526 - implicitWidth; y: 470
+                text: "A"
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont; font.pixelSize: 18
+                renderType: Text.NativeRendering
+            }
+            // 5-step Default text size slider (x = 157..528, w = 371, track y = 497.5..503.5).
+            Item {
+                id: sizeSlider
+                x: 157; y: 492.5; width: 371; height: 16
+                readonly property real frac: Math.max(0, Math.min(1, Prefs.textSizeStep / 4))
+                Rectangle {
+                    y: 5; width: parent.width; height: 6; radius: 3
+                    color: settings.offFill
+                }
+                Rectangle {
+                    y: 5; width: Math.max(6, sizeSlider.frac * (parent.width - 20) + 10); height: 6; radius: 3
+                    color: settings.amber
+                }
+                Repeater {
+                    model: 5
+                    Rectangle {
+                        required property int index
+                        x: Math.round(index * (sizeSlider.width - 20) / 4 + 9.5)
+                        y: 13
+                        width: 1; height: 3; radius: 0.5
+                        color: settings.dark ? "#555453" : "#c7c7c7"
+                    }
+                }
+                Rectangle {
+                    x: Math.round(sizeSlider.frac * (sizeSlider.width - 20))
+                    y: 0; width: 20; height: 16; radius: 8
+                    color: "#ffffff"
+                    border.width: settings.dark ? 0 : 0.5
+                    border.color: "#d4d4d4"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    function pick(mx) {
+                        const s = Math.round(Math.max(0, Math.min(1, (mx - 10) / (sizeSlider.width - 20))) * 4);
+                        Prefs.textSizeStep = s;
+                    }
+                    onPressed: (m) => pick(m.x)
+                    onPositionChanged: (m) => { if (pressed) pick(m.x); }
+                }
+            }
+
+            PrefCheck {
+                visible: settings.dark
+                x: 157; y: 520.5
+                dark: settings.dark
+                offFill: settings.offFill
+                front: settings.looksActive
+                accent: settings.amber
+                checkInk: "#000000"
+                text: "Use dark backgrounds for note content"
+                checked: Prefs.darkBackgrounds
+                onToggled: Prefs.darkBackgrounds = !Prefs.darkBackgrounds
+            }
+
+            Rectangle { x: 20; y: 528 + settings.darkExtra; width: 508; height: 1; color: settings.ruleColor }
+
+            Name { text: "Locked notes:"; mid: 558.5 + settings.darkExtra }
+            PrefPopup {
+                x: 157; y: 546.5 + settings.darkExtra; width: 371
+                dark: settings.dark
+                color: settings.ctrlFill
+                items: [{ text: "Use Login Password", value: "login" }, { text: "Use Custom Password", value: "custom" }]
+                current: Prefs.lockedNotesMode
+                onChosen: (value) => Prefs.lockedNotesMode = value
+            }
+
+            Rectangle {
+                x: 157; y: 578.5 + settings.darkExtra
+                width: 143; height: 24; radius: 6
+                color: settings.ctrlFill
+                Text {
+                    anchors.centerIn: parent
+                    text: "Change Password…"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                }
+            }
+
+            Rectangle {
+                x: 504; y: 578.5 + settings.darkExtra
+                width: 24; height: 24; radius: 12
+                color: settings.ctrlFill
+                Text {
+                    anchors.centerIn: parent
+                    text: "?"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                }
             }
         }
     }
