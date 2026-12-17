@@ -1,0 +1,516 @@
+import QtQuick
+import Ambrosia
+import Mail
+
+// Mail Remind Me / Send Later graphical date & time picker sheet
+// (367x327 pt, measured offscreen from macOS 26 Mail.app
+// DatePickerViewController.nib).
+Item {
+    id: root
+
+    property bool dark: false
+    property string title: "Remind Me"
+    property string subtitle: "Set a reminder for when Mail should remind you to reply to this message."
+    property int year: 2026
+    property int month: 12          // 1..12
+    property int selectedDay: 3
+    property int todayYear: 2026
+    property int todayMonth: 12
+    property int todayDay: 17
+    property int hour12: 12         // 1..12
+    property int minute: 52         // 0..59
+    property bool isPM: true
+    property string confirmLabel: "Schedule"
+    property bool showRemove: true
+
+    signal scheduled(int year, int month, int day, int hour12, int minute, bool isPM)
+    signal removed()
+    signal cancelled()
+
+    implicitWidth: 367
+    implicitHeight: 327
+
+    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
+    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#292929" : "#d9d9d9"
+    readonly property color calBg: dark ? "#292929" : "#ffffff"
+    readonly property color calTopRim: dark ? "#3c3c3c" : "#d9d9d9"
+    readonly property color calBotRim: dark ? "#585858" : "#b4b4b4"
+    readonly property color calHeaderInk: dark ? "#dfdfdf" : "#212121"
+    readonly property color calWeekdayInk: dark ? "#9a9a9a" : "#7f7f7f"
+    readonly property color calDimInk: dark ? "#767676" : "#a8a8a8"
+    readonly property color calSelFill: dark ? "#4a4a4a" : "#d4d4d4"
+    readonly property color accentBlue: dark ? "#0a84ff" : "#007aff"
+    readonly property color btnBg: dark ? "#303030" : "#dadada"
+    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color stepDiv: dark ? "#505050" : "#bababa"
+    readonly property color stepArrow: dark ? "#a2a2a2" : "#6d6d6d"
+
+    readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    readonly property var weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+
+    function pad2Space(n) { return n < 10 ? (" " + n) : ("" + n); }
+    function pad2Zero(n) { return n < 10 ? ("0" + n) : ("" + n); }
+    function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+    function firstWeekday(y, m) { return new Date(y, m - 1, 1).getDay(); }
+
+    readonly property var calendarCells: {
+        var cells = [];
+        var first = firstWeekday(year, month);
+        var curDays = daysInMonth(year, month);
+        var prevM = month === 1 ? 12 : month - 1;
+        var prevY = month === 1 ? year - 1 : year;
+        var prevDays = daysInMonth(prevY, prevM);
+        for (var i = first - 1; i >= 0; i--) {
+            cells.push({ day: prevDays - i, inMonth: false });
+        }
+        for (var d = 1; d <= curDays; d++) {
+            cells.push({ day: d, inMonth: true });
+        }
+        var nextDay = 1;
+        while (cells.length < 42) {
+            cells.push({ day: nextDay++, inMonth: false });
+        }
+        return cells;
+    }
+
+    function stepMonth(delta) {
+        var m = month + delta;
+        var y = year;
+        if (m < 1) { m = 12; y -= 1; }
+        else if (m > 12) { m = 1; y += 1; }
+        year = y; month = m;
+        var maxD = daysInMonth(year, month);
+        if (selectedDay > maxD) selectedDay = maxD;
+    }
+
+    function stepDay(delta) {
+        var d = new Date(year, month - 1, selectedDay + delta);
+        year = d.getFullYear();
+        month = d.getMonth() + 1;
+        selectedDay = d.getDate();
+    }
+
+    function stepMinute(delta) {
+        var total = ((hour12 % 12) + (isPM ? 12 : 0)) * 60 + minute + delta;
+        total = ((total % 1440) + 1440) % 1440;
+        var h24 = Math.floor(total / 60);
+        minute = total % 60;
+        isPM = h24 >= 12;
+        var h12 = h24 % 12;
+        hour12 = h12 === 0 ? 12 : h12;
+    }
+
+    component StepperControl: Rectangle {
+        id: st
+        signal stepped(int delta)
+        width: 20; height: 24
+        radius: 6
+        color: root.btnBg
+
+        Rectangle {
+            x: 3; y: 11.5
+            width: 14; height: 1
+            color: root.stepDiv
+        }
+
+        Canvas {
+            anchors.fill: parent
+            property color arrowColor: root.stepArrow
+            onArrowColorChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = arrowColor;
+                ctx.lineWidth = 1.3;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(6.5, 7.5); ctx.lineTo(10, 4.3); ctx.lineTo(13.5, 7.5);
+                ctx.moveTo(6.5, 16.5); ctx.lineTo(10, 19.7); ctx.lineTo(13.5, 16.5);
+                ctx.stroke();
+            }
+        }
+
+        MouseArea {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 12
+            onClicked: st.stepped(1)
+        }
+        MouseArea {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 12
+            onClicked: st.stepped(-1)
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.ground
+
+        // Title
+        Text {
+            x: 36; y: 28
+            text: root.title
+            color: root.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 700
+            renderType: Text.NativeRendering
+        }
+
+        // Subtitle
+        Text {
+            x: 36; y: 47
+            width: 305
+            wrapMode: Text.WordWrap
+            text: root.subtitle
+            color: root.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            renderType: Text.NativeRendering
+        }
+
+        // Date text field (53.5, 84, 80x26, r=6)
+        Rectangle {
+            x: 53.5; y: 84
+            width: 80; height: 26
+            radius: 6
+            color: root.fieldBg
+            border.width: 1
+            border.color: root.fieldRim
+            Text {
+                anchors.centerIn: parent
+                text: root.month + "/  " + root.selectedDay + "/" + root.year
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+        }
+
+        StepperControl {
+            x: 136.5; y: 85
+            onStepped: (d) => root.stepDay(d)
+        }
+
+        // Time text field (219.5, 84, 65x26, r=6)
+        Rectangle {
+            x: 219.5; y: 84
+            width: 65; height: 26
+            radius: 6
+            color: root.fieldBg
+            border.width: 1
+            border.color: root.fieldRim
+            Text {
+                anchors.centerIn: parent
+                text: root.hour12 + ":" + root.pad2Zero(root.minute) + (root.isPM ? " PM" : " AM")
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+        }
+
+        StepperControl {
+            x: 287.5; y: 85
+            onStepped: (d) => root.stepMinute(d)
+        }
+
+        // Graphical Month Calendar (36.5, 115.5, 137.5x147)
+        Rectangle {
+            x: root.dark ? 37 : 36.5
+            y: root.dark ? 116 : 115.5
+            width: root.dark ? 136.5 : 137.5
+            height: root.dark ? 146 : 147.5
+            color: root.calBg
+            border.width: 1
+            border.color: root.calTopRim
+
+            // Bottom rim accent
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: root.calBotRim
+            }
+
+            // Month header + navigation
+            Text {
+                x: 3; y: 2
+                text: root.monthNames[root.month - 1] + " " + root.year
+                color: root.calHeaderInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 700
+                renderType: Text.NativeRendering
+            }
+
+            // Prev / Today / Next mini arrows
+            Canvas {
+                x: parent.width - 39; y: 5
+                width: 34; height: 11
+                property color glyphColor: root.calWeekdayInk
+                onGlyphColorChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = glyphColor;
+                    // Left triangle
+                    ctx.beginPath();
+                    ctx.moveTo(0.5, 5.5); ctx.lineTo(6.5, 2.0); ctx.lineTo(6.5, 9.0);
+                    ctx.closePath(); ctx.fill();
+                    // Center dot
+                    ctx.beginPath();
+                    ctx.arc(17, 5.5, 3.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Right triangle
+                    ctx.beginPath();
+                    ctx.moveTo(33.5, 5.5); ctx.lineTo(27.5, 2.0); ctx.lineTo(27.5, 9.0);
+                    ctx.closePath(); ctx.fill();
+                }
+                MouseArea { x: 0; y: 0; width: 11; height: 11; onClicked: root.stepMonth(-1) }
+                MouseArea { x: 11; y: 0; width: 12; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
+                MouseArea { x: 23; y: 0; width: 11; height: 11; onClicked: root.stepMonth(1) }
+            }
+
+            // Weekday row
+            Row {
+                x: 4; y: 21
+                Repeater {
+                    model: root.weekdays
+                    delegate: Item {
+                        required property string modelData
+                        width: 18.5; height: 14
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData
+                            color: root.calWeekdayInk
+                            font.family: Theme.uiFont
+                            font.pixelSize: 10
+                            font.weight: 700
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                }
+            }
+
+            // Weekday hairline
+            Rectangle {
+                x: 3; y: 36.5
+                width: parent.width - 6; height: 1
+                color: root.dark ? "#434343" : "#e3e3e3"
+            }
+
+            // 6x7 day grid
+            Grid {
+                x: 4; y: 38.5
+                columns: 7
+                Repeater {
+                    model: root.calendarCells
+                    delegate: Item {
+                        required property var modelData
+                        readonly property bool isSel: modelData.inMonth && modelData.day === root.selectedDay
+                        readonly property bool isToday: modelData.inMonth && root.year === root.todayYear && root.month === root.todayMonth && modelData.day === root.todayDay
+                        width: 18.5; height: 17.5
+
+                        Rectangle {
+                            visible: isSel
+                            anchors.fill: parent
+                            anchors.leftMargin: 0.5
+                            anchors.rightMargin: 0.5
+                            anchors.topMargin: 0.5
+                            anchors.bottomMargin: 0.5
+                            radius: 3
+                            color: root.calSelFill
+                        }
+
+                        Text {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 3
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.day
+                            color: isToday ? root.accentBlue : (modelData.inMonth ? root.ink : root.calDimInk)
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            font.weight: isToday ? 600 : 400
+                            renderType: Text.NativeRendering
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: modelData.inMonth
+                            onClicked: root.selectedDay = modelData.day
+                        }
+                    }
+                }
+            }
+        }
+
+        // Graphical Analog Clock (204.5, 127.5, 120x120)
+        Item {
+            x: 204.5; y: 127.5
+            width: 120; height: 120
+
+            Canvas {
+                id: clockCanvas
+                anchors.fill: parent
+                property int hVal: root.hour12
+                property int mVal: root.minute
+                onHValChanged: requestPaint()
+                onMValChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    var cx = 60, cy = 60;
+
+                    // Outer metallic bezel ring (r=59.5)
+                    var grad = ctx.createLinearGradient(0, 0, 0, 120);
+                    grad.addColorStop(0.0, "#d1e7ed");
+                    grad.addColorStop(0.5, "#a7afb3");
+                    grad.addColorStop(1.0, "#767574");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 59.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Inner subtle shadow ring (r=54.5)
+                    var sGrad = ctx.createLinearGradient(0, 5, 0, 115);
+                    sGrad.addColorStop(0.0, "#929394");
+                    sGrad.addColorStop(0.2, "#dadbdc");
+                    sGrad.addColorStop(1.0, "#e6e7e8");
+                    ctx.fillStyle = sGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 54.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // White clock face (r=52)
+                    ctx.fillStyle = "#fcfdfe";
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Hour hand
+                    var hAng = (((hVal % 12) + mVal / 60.0) * 30 - 90) * Math.PI / 180;
+                    ctx.strokeStyle = "#000000";
+                    ctx.lineWidth = 2.6;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + Math.cos(hAng) * 30, cy + Math.sin(hAng) * 30);
+                    ctx.stroke();
+
+                    // Minute hand
+                    var mAng = (mVal * 6 - 90) * Math.PI / 180;
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + Math.cos(mAng) * 44, cy + Math.sin(mAng) * 44);
+                    ctx.stroke();
+
+                    // Center pin
+                    ctx.fillStyle = "#000000";
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            Repeater {
+                model: 12
+                delegate: Text {
+                    required property int index
+                    readonly property int num: index + 1
+                    readonly property real ang: (num * 30 - 90) * Math.PI / 180
+                    x: 60 + Math.cos(ang) * 43 - implicitWidth / 2
+                    y: 60 + Math.sin(ang) * 43 - implicitHeight / 2
+                    text: "" + num
+                    color: "#1c1c1c"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    renderType: Text.NativeRendering
+                }
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 71
+                text: root.isPM ? "PM" : "AM"
+                color: "#9a9a9a"
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Remove button (36, 283, 72.5x24, r=6)
+        Rectangle {
+            visible: root.showRemove
+            x: 36; y: 283
+            width: 72.5; height: 24
+            radius: 6
+            color: remMa.pressed ? root.btnPressed : root.btnBg
+            Text {
+                anchors.centerIn: parent
+                text: "Remove"
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: remMa
+                anchors.fill: parent
+                onClicked: root.removed()
+            }
+        }
+
+        // Cancel button (182.5, 283, 66x24, r=6)
+        Rectangle {
+            x: 182.5; y: 283
+            width: 66; height: 24
+            radius: 6
+            color: cancelMa.pressed ? root.btnPressed : root.btnBg
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: cancelMa
+                anchors.fill: parent
+                onClicked: root.cancelled()
+            }
+        }
+
+        // Schedule button (256.5, 283, 80.5x24, r=6)
+        Rectangle {
+            x: 256.5; y: 283
+            width: 80.5; height: 24
+            radius: 6
+            color: schedMa.pressed ? root.btnPressed : root.btnBg
+            Text {
+                anchors.centerIn: parent
+                text: root.confirmLabel
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: schedMa
+                anchors.fill: parent
+                onClicked: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
+            }
+        }
+    }
+}
