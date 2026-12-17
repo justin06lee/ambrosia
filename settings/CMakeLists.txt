@@ -237,6 +237,7 @@ qt_add_qml_module(ambrosia-settings
         qml/CoreAudioVersionWindow.qml
         qml/InterDeviceAudioPane.qml
         qml/MidiEditConnectionsSheet.qml
+        qml/MigrationLogoutPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
