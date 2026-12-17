@@ -69,6 +69,9 @@ qt_add_qml_module(ambrosia-calendar
         qml/PasswordSheet.qml
         qml/SubscriptionInfoSheet.qml
         qml/CalendarPublishedSheet.qml
+        qml/AddHolidaySheet.qml
+        qml/ResendInvitationsSheet.qml
+        qml/GroupInfoSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
