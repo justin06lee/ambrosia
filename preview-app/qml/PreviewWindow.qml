@@ -785,6 +785,16 @@ Window {
             anchors.fill: parent
             window: win
         }
+        ActivityMonitorSheet {
+            id: activityMonitorSheet
+            anchors.fill: parent
+            window: win
+        }
+        SearchPanelSheet {
+            id: searchPanelSheet
+            anchors.fill: parent
+            window: win
+        }
 
         // Resizing by the edges and corners.
         Repeater {

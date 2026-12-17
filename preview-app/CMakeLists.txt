@@ -100,6 +100,10 @@ qt_add_qml_module(ambrosia-preview
         qml/MultiErrorSheet.qml
         qml/SidebarAnnotationsSheet.qml
         qml/FormFillingBanner.qml
+        qml/ActivityMonitorSheet.qml
+        qml/SearchBanner.qml
+        qml/SearchPanelSheet.qml
+        qml/VersionCoachingBanner.qml
         qml/PushButton.qml
         qml/PageImage.qml
         qml/ScrollThumb.qml
