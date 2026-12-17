@@ -107,9 +107,9 @@ Window {
                     }
                     Label {
                         x: Finder.progressMargin
-                        y: 12
+                        y: 16
                         width: parent.width - 2 * x
-                        font.pixelSize: 13
+                        font.pixelSize: 11
                         font.weight: 700
                         text: row.title
                         elide: Text.ElideMiddle
