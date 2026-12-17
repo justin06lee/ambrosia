@@ -113,6 +113,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Adjust Color…"; shortcut: "Ctrl+Alt+C"; enabled: bar.preview.editable; onTriggered: bar.preview.act("adjustColor", bar.preview.adjustColor) }
         Platform.MenuItem { text: "Adjust Size…"; enabled: bar.preview.editable; onTriggered: bar.preview.adjustSize() }
+        Platform.MenuItem { text: "Assign Profile…"; enabled: bar.preview.editable; onTriggered: bar.preview.assignProfile() }
         Platform.MenuSeparator {}
         // A shape or words put on the picture (the Markup toolbar's own
         // shapes, by name). No keys: a Mac's ⌃⌘R and ⌃⌘A are the desktop's
