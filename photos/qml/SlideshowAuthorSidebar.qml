@@ -1,0 +1,102 @@
+import QtQuick
+import Ambrosia
+
+// Photos Slideshow Basic Author inspector sidebar (Themes / Music + Play Slideshow),
+// pixel-matched to macOS 26 Photos' IPXSlideshowBasicAuthorViewController.nib (239×433 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 239
+    implicitHeight: 433
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property int activeTab: 0 // 0 = Themes, 1 = Music
+    property string playLabel: "Play Slideshow"
+    property alias bodyContent: bodyArea.data
+
+    signal playClicked()
+
+    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color sepBotTop: Theme.dark ? "#424242" : "#d8d8d8"
+    readonly property color bodyBg: Theme.dark ? "#282828" : "#f0f0f0"
+    readonly property color segTrack: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color segActive: Theme.dark ? "#067eff" : "#0078f9"
+    readonly property color segInactiveInk: Theme.dark ? "#dfdfdf" : "#232323"
+
+    // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=6)
+    Rectangle {
+        x: 23; y: 8; width: 196; height: 24; radius: 6
+        color: root.segTrack
+
+        Rectangle {
+            x: root.activeTab === 0 ? 0 : 98
+            y: 0; width: 98; height: 24; radius: 6
+            color: root.segActive
+        }
+
+        Row {
+            anchors.fill: parent
+            Repeater {
+                model: ["Themes", "Music"]
+                delegate: Item {
+                    required property string modelData
+                    required property int index
+                    width: 98; height: 24
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: modelData
+                        color: root.activeTab === index ? "#ffffff" : root.segInactiveInk
+                        font.family: Theme.uiFont
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.activeTab = index
+                    }
+                }
+            }
+        }
+    }
+
+    // Top separator (y=39.5, 1 pt)
+    Rectangle { x: 0; y: 39.5; width: root.width; height: 1; color: root.sepColor }
+
+    // Middle visual-effect inspector body (y=41..388.5, h=347.5)
+    Rectangle {
+        id: bodyArea
+        x: 0; y: 41; width: root.width; height: root.height - 85.5
+        color: root.bodyBg
+        clip: true
+    }
+
+    // Bottom separator (y=388.5: 0.5pt seam + 0.5pt rule)
+    Rectangle { x: 0; y: root.height - 44.5; width: root.width; height: 0.5; color: root.sepBotTop }
+    Rectangle { x: 0; y: root.height - 44.0; width: root.width; height: 0.5; color: root.sepColor }
+
+    // Primary blue "Play Slideshow" button (x=22, y=400, w=195, h=24, r=6)
+    Rectangle {
+        x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 6
+        color: "#007bff"
+
+        Text {
+            anchors.centerIn: parent
+            text: root.playLabel
+            color: "#ffffff"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.playClicked()
+        }
+    }
+}
