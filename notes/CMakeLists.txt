@@ -80,6 +80,7 @@ qt_add_qml_module(ambrosia-notes
         qml/FormatMenu.qml
         qml/FindBar.qml
         qml/LinkCard.qml
+        qml/FolderSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
