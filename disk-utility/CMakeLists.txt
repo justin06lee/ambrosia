@@ -64,6 +64,10 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/ApfsSnapshotsPane.qml
         qml/FirstAidSheet.qml
         qml/RaidPropertiesPane.qml
+        qml/ChooseRaidTypePane.qml
+        qml/CreateRaidProgressPane.qml
+        qml/FinishedRaidPane.qml
+        qml/BaseProgressSheet.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
