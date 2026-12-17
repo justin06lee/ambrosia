@@ -40,4 +40,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Flag"; shortcut: "Ctrl+Shift+L"; enabled: bar.win.selectedId !== ""; onTriggered: MailStore.toggleFlag(bar.win.selectedId) }
         Platform.MenuItem { text: "Move to Trash"; shortcut: "Backspace"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
     }
+    Platform.Menu {
+        title: "Window"
+        Platform.MenuItem { text: "Connection Doctor"; onTriggered: bar.win.openConnectionDoctor() }
+    }
 }
