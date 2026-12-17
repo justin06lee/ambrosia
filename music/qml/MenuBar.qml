@@ -19,6 +19,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Playlist"; shortcut: "Ctrl+N"; onTriggered: bar.win.createNewPlaylist() }
         Platform.MenuItem { text: "New Smart Playlist…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.win.openSmartPlaylist() }
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
+        Platform.MenuItem { text: "Organize Library…"; onTriggered: bar.win.openOrganizeLibrary() }
         Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
