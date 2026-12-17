@@ -490,6 +490,14 @@ Window {
         else
             slideshow.play(null, viewing ? showing : cursor >= 0 ? cursor : grid.firstRow);
     }
+    function exportSlideshow() {
+        if (!canPlay)
+            return;
+        const row = viewing ? showing : cursor >= 0 ? cursor : grid.firstRow;
+        const info = row >= 0 ? shelf.get(row) : null;
+        const thumb = info && info.key ? ("image://photo/" + info.key) : "";
+        exportSlideshowSheet.start(thumb, "Exporting Slideshow…", null, null);
+    }
 
     // Pictures dragged out of the window: the chosen (the one the drag
     // began on with them), as their files' addresses, for whatever takes
@@ -969,6 +977,11 @@ Window {
         }
         DuplicatePhotoSheet {
             id: duplicatePhotoSheet
+            anchors.fill: parent
+            window: win
+        }
+        ExportSlideshowSheet {
+            id: exportSlideshowSheet
             anchors.fill: parent
             window: win
         }
