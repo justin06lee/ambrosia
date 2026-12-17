@@ -53,6 +53,7 @@ qt_add_qml_module(ambrosia-mail
         qml/ComposeSheet.qml
         qml/AccountSheet.qml
         qml/NewMailboxSheet.qml
+        qml/SmartMailboxSheet.qml
         qml/LinkSheet.qml
 )
 

@@ -1,0 +1,498 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Mail
+
+// Mailbox ▸ New Smart Mailbox…, pixel-matched to macOS 26 Mail's
+// NewSmartMailbox.nib (647×178 pt sheet: Smart Mailbox Name field,
+// "Contains messages that match [any|all] of the following conditions:",
+// 607×28 conditions rule box, Trash/Sent checkboxes, Cancel / OK buttons).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property bool showRules: true
+    property alias cardItem: card
+    property string matchMode: "any"
+    property bool matchMenuOpen: false
+    property bool includeTrash: false
+    property bool includeSent: false
+    property var rules: [{ field: "From", op: "contains", value: "" }]
+    signal created(string name, string matchMode, var rules, bool includeTrash, bool includeSent)
+
+    readonly property bool canConfirm: nameInput.text.trim().length > 0
+    readonly property int extraRowsHeight: showRules ? Math.max(0, (rules.length - 1) * 28) : 0
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color chkFill: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color btnFace: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+
+    function open() {
+        nameInput.text = "";
+        matchMode = "any";
+        matchMenuOpen = false;
+        includeTrash = false;
+        includeSent = false;
+        rules = [{ field: "From", op: "contains", value: "" }];
+        visible = true;
+        nameInput.forceActiveFocus();
+    }
+
+    function dismiss() {
+        matchMenuOpen = false;
+        visible = false;
+    }
+
+    function submit() {
+        const trimmed = nameInput.text.trim();
+        if (trimmed === "") return;
+        matchMenuOpen = false;
+        visible = false;
+        created(trimmed, matchMode, rules, includeTrash, includeSent);
+    }
+
+    function addRule(afterIdx) {
+        const next = rules.slice();
+        next.splice(afterIdx + 1, 0, { field: "Subject", op: "contains", value: "" });
+        rules = next;
+    }
+
+    function removeRule(idx) {
+        if (rules.length <= 1) return;
+        const next = rules.slice();
+        next.splice(idx, 1);
+        rules = next;
+    }
+
+    function cycleRuleField(idx) {
+        const fields = ["From", "To", "Subject", "Entire Message", "Date Received"];
+        const next = rules.slice();
+        const cur = fields.indexOf(next[idx].field);
+        next[idx] = Object.assign({}, next[idx], { field: fields[(cur + 1) % fields.length] });
+        rules = next;
+    }
+
+    function cycleRuleOp(idx) {
+        const ops = ["contains", "does not contain", "begins with", "ends with", "is equal to"];
+        const next = rules.slice();
+        const cur = ops.indexOf(next[idx].op);
+        next[idx] = Object.assign({}, next[idx], { op: ops[(cur + 1) % ops.length] });
+        rules = next;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 647
+        height: 178 + sheet.extraRowsHeight
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: sheet.matchMenuOpen = false
+        }
+
+        // "Smart Mailbox Name:" label (x=20, y=8.5, 13 pt Regular)
+        Text {
+            x: 20; y: 8.5
+            text: "Smart Mailbox Name:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Smart Mailbox Name field (x=156.5, y=3, w=471.5, h=26, r=7.5)
+        Rectangle {
+            x: 156.5; y: 3; width: 471.5; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // "Contains messages that match" (x=20, y=44.5)
+        Text {
+            x: 20; y: 44.5
+            text: "Contains messages that match"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // [any | all] pop-up (x=215, y=40, w=69, h=24, r=6.5)
+        Rectangle {
+            id: matchBtn
+            x: 215; y: 40; width: 69; height: 24; radius: 6.5
+            color: matchMa.pressed ? sheet.btnPressed : sheet.btnFace
+
+            Text {
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                text: sheet.matchMode
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+
+            Canvas {
+                width: 10; height: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                anchors.verticalCenter: parent.verticalCenter
+                property color inkColor: sheet.bodyInk
+                onInkColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = inkColor;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 5.2);
+                    ctx.lineTo(5.0, 2.2);
+                    ctx.lineTo(8.0, 5.2);
+                    ctx.moveTo(2.0, 8.8);
+                    ctx.lineTo(5.0, 11.8);
+                    ctx.lineTo(8.0, 8.8);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: matchMa
+                anchors.fill: parent
+                onClicked: sheet.matchMenuOpen = !sheet.matchMenuOpen
+            }
+        }
+
+        // Dropdown menu for [any | all]
+        Rectangle {
+            visible: sheet.matchMenuOpen
+            z: 30
+            x: 215; y: 66; width: 69; height: 52
+            radius: 7
+            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
+            border.width: 1
+            border.color: Theme.dark ? "#464646" : "#d8d8d8"
+
+            Column {
+                x: 4; y: 4; width: parent.width - 8
+                Repeater {
+                    model: ["any", "all"]
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: parent.width; height: 22; radius: 4
+                        color: mMa.containsMouse ? "#017aff" : "transparent"
+                        Text {
+                            x: 16; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: mMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            visible: modelData === sheet.matchMode
+                            x: 4; anchors.verticalCenter: parent.verticalCenter
+                            text: "✓"
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: mMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: mMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                sheet.matchMode = modelData;
+                                sheet.matchMenuOpen = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // "of the following conditions:" (x=292, y=44.5)
+        Text {
+            x: 292; y: 44.5
+            text: "of the following conditions:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Bordered conditions box (x=20, y=76, w=607, h=28 + extraRowsHeight)
+        Rectangle {
+            x: 20; y: 76; width: 607; height: 28 + sheet.extraRowsHeight
+            color: sheet.ground
+            border.width: 1
+            border.color: sheet.boxBorder
+            clip: true
+
+            Column {
+                visible: sheet.showRules
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 3 }
+                spacing: 4
+                Repeater {
+                    model: sheet.rules
+                    delegate: Row {
+                        required property int index
+                        required property var modelData
+                        height: 22
+                        spacing: 6
+
+                        Rectangle {
+                            width: 124; height: 20; radius: 5
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: sheet.btnFace
+                            Text {
+                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.field
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: sheet.bodyInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleField(index) }
+                        }
+
+                        Rectangle {
+                            width: 120; height: 20; radius: 5
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: sheet.btnFace
+                            Text {
+                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.op
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: sheet.bodyInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleOp(index) }
+                        }
+
+                        Rectangle {
+                            width: 285; height: 20; radius: 5
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: sheet.fieldFill
+                            border.width: 1
+                            border.color: sheet.fieldRim
+                            TextInput {
+                                anchors.fill: parent
+                                anchors.leftMargin: 6; anchors.rightMargin: 6
+                                verticalAlignment: Text.AlignVCenter
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: sheet.ink
+                                text: modelData.value
+                                onTextEdited: {
+                                    const next = sheet.rules.slice();
+                                    next[index] = Object.assign({}, next[index], { value: text });
+                                    sheet.rules = next;
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 20; height: 20; radius: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: sheet.rules.length > 1 ? sheet.btnFace : sheet.btnDisabled
+                            Text {
+                                anchors.centerIn: parent; text: "−"
+                                font.family: Theme.uiFont; font.pixelSize: 13
+                                color: sheet.rules.length > 1 ? sheet.bodyInk : sheet.disabledInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: sheet.rules.length > 1
+                                onClicked: sheet.removeRule(index)
+                            }
+                        }
+
+                        Rectangle {
+                            width: 20; height: 20; radius: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: sheet.btnFace
+                            Text {
+                                anchors.centerIn: parent; text: "+"
+                                font.family: Theme.uiFont; font.pixelSize: 13
+                                color: sheet.bodyInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: sheet.addRule(index)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Checkbox helper
+        component SheetCheck: Item {
+            property string label: ""
+            property bool checked: false
+            signal toggled()
+            width: 210; height: 16
+
+            Rectangle {
+                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                color: parent.checked ? "#017aff" : sheet.chkFill
+                Canvas {
+                    visible: parent.parent.checked
+                    anchors.fill: parent
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = "#ffffff";
+                        ctx.lineWidth = 1.8;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.0, 8.2);
+                        ctx.lineTo(6.8, 11.2);
+                        ctx.lineTo(12.2, 4.8);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            Text {
+                x: 22.5
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.label
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: parent.toggled()
+            }
+        }
+
+        // Include messages from Trash (x=20, y=116)
+        SheetCheck {
+            x: 20; y: 116 + sheet.extraRowsHeight
+            label: "Include messages from Trash"
+            checked: sheet.includeTrash
+            onToggled: sheet.includeTrash = !sheet.includeTrash
+        }
+
+        // Include messages from Sent (x=20, y=138)
+        SheetCheck {
+            x: 20; y: 138 + sheet.extraRowsHeight
+            label: "Include messages from Sent"
+            checked: sheet.includeSent
+            onToggled: sheet.includeSent = !sheet.includeSent
+        }
+
+        // Cancel button (x=475, y=134, w=70.5, h=24, r=6.5)
+        Rectangle {
+            x: 475; y: 134 + sheet.extraRowsHeight; width: 70.5; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: cancelMa
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+
+        // OK button (x=557, y=134, w=70.5, h=24, r=6.5)
+        Rectangle {
+            x: 557; y: 134 + sheet.extraRowsHeight; width: 70.5; height: 24; radius: 6.5
+            color: !sheet.activeControls ? sheet.btnFace
+                : !sheet.canConfirm ? sheet.btnDisabled
+                : okMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: (sheet.activeControls && sheet.canConfirm) ? 500 : 400
+                color: !sheet.activeControls ? sheet.bodyInk
+                    : sheet.canConfirm ? "#ffffff" : sheet.disabledInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: okMa
+                anchors.fill: parent
+                enabled: sheet.canConfirm
+                onClicked: sheet.submit()
+            }
+        }
+    }
+}
