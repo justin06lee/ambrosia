@@ -1,72 +1,160 @@
 import QtQuick
 import Ambrosia
 
-// Directory Utility Add Directory Domains sheet, pixel-matched to macOS 26
-// Directory Utility.app AddNodes.nib (482×369 pt).
+// Directory Utility Add Directory Domains sheet (AddNodes, 482x369).
+// Pixel-matched against macOS 26 Directory Utility.app (AddNodes.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
-
     implicitWidth: 482
     implicitHeight: 369
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
+    property bool dark: Theme.dark
     property var domains: []
+    property int selectedIndex: -1
 
-    signal cancelClicked()
-    signal addClicked()
+    signal cancelled()
+    signal addRequested(int index)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color stripeBg: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerText: dark ? "#ffffff" : "#272727"
+    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
 
-    // Available Directory Domains table (20,20 442×285)
+    // Available Directory Domains table box (20, 20, 442x285)
     Rectangle {
-        x: 20; y: 20; width: 442; height: 285
-        color: root.rowEven
-        border.width: 1; border.color: root.tableBorder
-        clip: true
+        x: 20
+        y: 20
+        width: 442
+        height: 285
+        color: root.tableBg
+        border.width: 1
+        border.color: root.tableBorder
 
-        // Alternating 18pt row stripes clipped strictly inside 1pt border
+        // Header bottom rule
+        Rectangle {
+            x: 1
+            y: 28
+            width: 440
+            height: 1
+            color: root.headerRule
+        }
+        Rectangle {
+            visible: root.dark
+            x: 1
+            y: 29
+            width: 440
+            height: 0.5
+            color: "#2e2e2e"
+        }
+
+        Text {
+            x: 10.5
+            y: 8
+            text: "Available Directory Domains"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            color: root.headerText
+        }
+
+        // Alternating row stripes (every 18pt starting at y=47 inside box -> y=67 in window)
         Item {
-            x: 1; y: 29; width: 440; height: 255; clip: true
-            Column {
-                width: 440
-                Repeater {
-                    model: 15
-                    Rectangle { width: 440; height: 18; color: index % 2 === 0 ? root.rowEven : root.rowOdd }
+            x: 1
+            y: 29
+            width: 440
+            height: 255
+            clip: true
+
+            Repeater {
+                model: 14
+                Rectangle {
+                    visible: index % 2 === 1
+                    x: 0
+                    y: index * 18
+                    width: 440
+                    height: 18
+                    color: root.stripeBg
+                }
+            }
+
+            ListView {
+                anchors.fill: parent
+                model: root.domains
+                delegate: Rectangle {
+                    width: 440
+                    height: 18
+                    color: index === root.selectedIndex ? Theme.accent : "transparent"
+
+                    Text {
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        color: index === root.selectedIndex ? "#ffffff" : root.labelText
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.selectedIndex = index
+                    }
                 }
             }
         }
+    }
 
-        // Header bar (28pt tall inside border)
-        Rectangle {
-            x: 1; y: 1; width: 440; height: 27; color: root.headerBg
-            Text {
-                x: 10; y: 0; height: 27; text: "Available Directory Domains"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
-                verticalAlignment: Text.AlignVCenter
-            }
+    // Cancel button (306, 325, 72x24)
+    Rectangle {
+        x: 306
+        y: 325
+        width: 72
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            color: root.btnText
         }
-        Rectangle { x: 1; y: 28; width: 440; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 440; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
     }
 
+    // Add button (390, 325, 72x24)
     Rectangle {
-        x: 306; y: 325; width: 72; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
-    }
+        x: 390
+        y: 325
+        width: 72
+        height: 24
+        radius: 6
+        color: root.btnFill
 
-    Rectangle {
-        x: 390; y: 325; width: 72; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Add"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
+        Text {
+            anchors.centerIn: parent
+            text: "Add"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            color: root.btnText
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.addRequested(root.selectedIndex)
+        }
     }
 }
