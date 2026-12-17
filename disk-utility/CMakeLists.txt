@@ -47,6 +47,7 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/DiskIcon.qml
         qml/Sheets.qml
         qml/PartitionSheet.qml
+        qml/ChangePasswordSheet.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml

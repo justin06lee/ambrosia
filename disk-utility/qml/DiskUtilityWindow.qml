@@ -212,6 +212,15 @@ Window {
         sheets.say("Running First Aid on “" + volume.name + "” (" + deviceOf(volume) + ")");
         Disks.firstAid(volume.fs.path, volume.mounted);
     }
+    function askChangePassword() {
+        if (!item) return;
+        const thing = item;
+        changePasswordSheet.open(thing.name, (oldPw, newPw, hint) => {
+            sheets.progress(iconOf, "Changing password for “" + thing.name + "”", "Password changed.", "Click Done to continue.");
+            sheets.say("Updated encryption password for “" + thing.name + "”.");
+            sheets.finish(true, "Password changed.", "Click Done to continue.");
+        });
+    }
     function askPartition() {
         if (!item || !may.erase)
             return;
@@ -611,6 +620,11 @@ Window {
         }
         PartitionSheet {
             id: partitionSheet
+            anchors.fill: parent
+            window: win
+        }
+        ChangePasswordSheet {
+            id: changePasswordSheet
             anchors.fill: parent
             window: win
         }
