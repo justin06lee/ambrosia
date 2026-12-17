@@ -350,6 +350,11 @@ qt_add_qml_module(ambrosia-settings
         qml/TouchControlTapConfigPane.qml
         qml/TouchControlSliderConfigPane.qml
         qml/WirelessDiagnosticsProgressPane.qml
+        qml/ColorSyncDescTagPane.qml
+        qml/ColorSyncMlucTagPane.qml
+        qml/ColorSyncCicpTagPane.qml
+        qml/TouchControlSwipeConfigPane.qml
+        qml/WirelessDiagnosticsDropPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
