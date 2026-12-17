@@ -18,6 +18,15 @@ QtObject {
     // (Edit ▸ Substitutions).
     property alias smartQuotes: saved.smartQuotes
     property alias smartDashes: saved.smartDashes
+    // Additional macOS 26 Notes Settings preferences.
+    property alias defaultAccount: saved.defaultAccount
+    property alias resumeQuickNote: saved.resumeQuickNote
+    property alias sortCheckedItems: saved.sortCheckedItems
+    property alias mentionNotifications: saved.mentionNotifications
+    property alias onMyMacAccount: saved.onMyMacAccount
+    property alias textSizeStep: saved.textSizeStep
+    property alias darkBackgrounds: saved.darkBackgrounds
+    property alias lockedNotesMode: saved.lockedNotesMode
 
     property Settings saved: Settings {
         id: saved
@@ -29,5 +38,13 @@ QtObject {
         property bool spelling: true
         property bool smartQuotes: true
         property bool smartDashes: true
+        property string defaultAccount: "icloud"
+        property bool resumeQuickNote: true
+        property bool sortCheckedItems: false
+        property bool mentionNotifications: true
+        property bool onMyMacAccount: false
+        property int textSizeStep: 1
+        property bool darkBackgrounds: true
+        property string lockedNotesMode: "login"
     }
 }
