@@ -29,6 +29,7 @@ Window {
         const id = Library.createPlaylist("Playlist " + (Library.playlists.length + 1));
         go("playlist", id);
     }
+    function openEQPresets() { eqPresetsSheet.open(); }
 
     title: "Music"
     width: Look.windowWidth
@@ -600,5 +601,7 @@ Window {
                 onToggleQueue: win.queueOpen = !win.queueOpen
             }
         }
+
+        EQPresetsSheet { id: eqPresetsSheet; visible: false }
     }
 }

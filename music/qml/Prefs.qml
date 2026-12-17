@@ -27,6 +27,7 @@ QtObject {
     property string losslessDownload: "lossless"
     property string dolbyAtmos: "auto"
     property string hdmiPassthrough: "off"
+    property string eqPreset: "Flat"
 
     // Files
     property string mediaLocation: "~/Music/Media"
@@ -62,6 +63,7 @@ QtObject {
         property alias losslessDownload: prefs.losslessDownload
         property alias dolbyAtmos: prefs.dolbyAtmos
         property alias hdmiPassthrough: prefs.hdmiPassthrough
+        property alias eqPreset: prefs.eqPreset
         property alias mediaLocation: prefs.mediaLocation
         property alias keepMediaOrganized: prefs.keepMediaOrganized
         property alias copyToMediaFolder: prefs.copyToMediaFolder

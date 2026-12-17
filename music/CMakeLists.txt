@@ -52,6 +52,7 @@ qt_add_qml_module(ambrosia-music
         qml/MenuBar.qml
         qml/Glyph.qml
         qml/AppleMusicView.qml
+        qml/EQPresetsSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
