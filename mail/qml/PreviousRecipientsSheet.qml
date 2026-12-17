@@ -1,0 +1,348 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Mail
+
+// Window ▸ Previous Recipients, pixel-matched to macOS 26 Mail's
+// AddressHistory.nib (408×340 pt sheet: ? help circle, pill Search field,
+// 4-column Name / Email / Last Used table, Remove From List and Add to Contacts).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property bool showRows: true
+    property alias cardItem: card
+    property bool helpOpen: false
+    property var recipients: []
+    property int selectedIndex: -1
+    property string statusNote: ""
+
+    readonly property var filtered: {
+        const q = searchInput.text.trim().toLowerCase();
+        if (q === "") return recipients;
+        return recipients.filter(r =>
+            (r.name || "").toLowerCase().indexOf(q) >= 0 ||
+            (r.email || "").toLowerCase().indexOf(q) >= 0
+        );
+    }
+    readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < filtered.length
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSep: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color btnFace: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color placeholderInk: Theme.dark ? "#9a9a9a" : "#707070"
+    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+
+    function open() {
+        searchInput.text = "";
+        selectedIndex = -1;
+        helpOpen = false;
+        statusNote = "";
+        const list = [];
+        if (typeof MailStore !== "undefined" && MailStore.searchContacts) {
+            const hits = MailStore.searchContacts("") || [];
+            for (let i = 0; i < hits.length; i++) {
+                list.push({
+                    inContacts: true,
+                    name: hits[i].name || "",
+                    email: hits[i].email || "",
+                    lastUsed: "Today"
+                });
+            }
+        }
+        recipients = list;
+        visible = true;
+    }
+
+    function dismiss() {
+        helpOpen = false;
+        visible = false;
+    }
+
+    function removeSelected() {
+        if (!hasSelection) return;
+        const target = filtered[selectedIndex];
+        recipients = recipients.filter(r => r.email !== target.email || r.name !== target.name);
+        selectedIndex = -1;
+    }
+
+    function addSelectedToContacts() {
+        if (!hasSelection) return;
+        const target = filtered[selectedIndex];
+        const next = recipients.map(r => (r.email === target.email ? Object.assign({}, r, { inContacts: true }) : r));
+        recipients = next;
+        statusNote = "Added “" + (target.name || target.email) + "” to Contacts.";
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 408
+        height: 340
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: sheet.helpOpen = false
+        }
+
+        // Top-left circular ? help button (x=20.5, y=5.5, 24×24, r=12)
+        Rectangle {
+            x: 20.5; y: 5.5; width: 24; height: 24; radius: 12
+            color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "?"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: helpMa; anchors.fill: parent; onClicked: sheet.helpOpen = !sheet.helpOpen }
+        }
+
+        // Top-right pill Search field (x=226, y=4, w=163, h=26, r=13)
+        Rectangle {
+            x: 226; y: 4; width: 163; height: 26; radius: 13
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: searchInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            // Search magnifying glass icon
+            Canvas {
+                x: 8; y: 6; width: 14; height: 14
+                property color iconColor: sheet.placeholderInk
+                onIconColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = iconColor;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.arc(5.8, 5.8, 4.1, 0, Math.PI * 2);
+                    ctx.moveTo(9.0, 9.0);
+                    ctx.lineTo(12.2, 12.2);
+                    ctx.stroke();
+                }
+            }
+
+            Text {
+                visible: searchInput.text.length === 0
+                x: 25
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Search"
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                color: sheet.placeholderInk
+                renderType: Text.NativeRendering
+            }
+
+            TextInput {
+                id: searchInput
+                anchors.fill: parent
+                anchors.leftMargin: 25
+                anchors.rightMargin: 10
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 12
+                color: sheet.ink
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Full-width table (y=34..276)
+        Rectangle { x: 0; y: 34; width: parent.width; height: 1; color: sheet.boxBorder }
+        Rectangle { x: parent.width - 1; y: 34; width: 1; height: 242; color: sheet.boxBorder }
+        Rectangle { x: 0; y: 275; width: parent.width; height: 1; color: sheet.boxBorder }
+
+        // Table header row (y=35..62)
+        Item {
+            x: 0; y: 35; width: parent.width - 1; height: 27
+
+            Rectangle { x: 27; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Text {
+                x: 33; width: 115; elide: Text.ElideRight
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Name"
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                color: Theme.dark ? "#ffffff" : "#272727"
+                renderType: Text.NativeRendering
+            }
+            Rectangle { x: 152; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Text {
+                x: 158; width: 86; elide: Text.ElideRight
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Email"
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                color: Theme.dark ? "#ffffff" : "#272727"
+                renderType: Text.NativeRendering
+            }
+            Rectangle { x: 247; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Text {
+                x: 253; width: 140; elide: Text.ElideRight
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Last Used"
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                color: Theme.dark ? "#ffffff" : "#272727"
+                renderType: Text.NativeRendering
+            }
+            Rectangle { x: 397.5; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+        }
+
+        // Header bottom hairline (y=62..63.5)
+        Rectangle { x: 0; y: 62; width: parent.width - 1; height: 1; color: sheet.hdrLine }
+        Rectangle { x: 0; y: 63; width: parent.width - 1; height: 0.5; color: Theme.dark ? "#2e2e2e" : "#e5e5e5" }
+
+        // Recipient list rows (y=63.5..275)
+        ListView {
+            visible: sheet.showRows
+            x: 0; y: 63.5; width: parent.width - 1; height: 211.5
+            clip: true
+            model: sheet.filtered
+            delegate: Rectangle {
+                id: rRow
+                required property int index
+                required property var modelData
+                readonly property bool sel: index === sheet.selectedIndex
+                width: parent ? parent.width : 407
+                height: 22
+                color: sel ? "#017aff" : (index % 2 === 1 ? (Theme.dark ? "#242424" : "#f6f6f6") : "transparent")
+
+                Text {
+                    visible: !!rRow.modelData.inContacts
+                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    text: "•"
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    color: rRow.sel ? "#ffffff" : sheet.placeholderInk
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 33; width: 115; elide: Text.ElideRight
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: rRow.modelData.name
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    color: rRow.sel ? "#ffffff" : sheet.bodyInk
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 158; width: 86; elide: Text.ElideRight
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: rRow.modelData.email
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    color: rRow.sel ? "#ffffff" : sheet.bodyInk
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    x: 253; width: 140; elide: Text.ElideRight
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: rRow.modelData.lastUsed
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    color: rRow.sel ? "#e6ffffff" : sheet.placeholderInk
+                    renderType: Text.NativeRendering
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: sheet.selectedIndex = rRow.index
+                }
+            }
+        }
+
+        // Inline help popover
+        Rectangle {
+            visible: sheet.helpOpen
+            z: 30
+            x: 20; y: 36; width: 260; height: 44; radius: 8
+            color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
+            border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
+            Text {
+                anchors.fill: parent; anchors.margins: 8
+                text: "Mail remembers addresses you have sent email to so they auto-complete when composing."
+                wrapMode: Text.WordWrap
+                font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Remove From List button (x=20, y=296, w=132.5, h=24, r=6.5)
+        Rectangle {
+            x: 20; y: 296; width: 132.5; height: 24; radius: 6.5
+            color: !sheet.activeControls ? sheet.btnFace
+                : !sheet.hasSelection ? sheet.btnDisabled
+                : remMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Remove From List"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: !sheet.activeControls ? sheet.bodyInk
+                    : sheet.hasSelection ? sheet.bodyInk : sheet.disabledInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: remMa
+                anchors.fill: parent
+                enabled: sheet.hasSelection
+                onClicked: sheet.removeSelected()
+            }
+        }
+
+        // Add to Contacts button (x=265.5, y=296, w=122.5, h=24, r=6.5)
+        Rectangle {
+            x: 265.5; y: 296; width: 122.5; height: 24; radius: 6.5
+            color: !sheet.activeControls ? sheet.btnFace
+                : !sheet.hasSelection ? sheet.btnDisabled
+                : addMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Add to Contacts"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: !sheet.activeControls ? sheet.bodyInk
+                    : sheet.hasSelection ? sheet.bodyInk : sheet.disabledInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: addMa
+                anchors.fill: parent
+                enabled: sheet.hasSelection
+                onClicked: sheet.addSelectedToContacts()
+            }
+        }
+    }
+}
