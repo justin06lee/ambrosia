@@ -430,6 +430,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzStringFormatPane.qml
         qml/QuartzQuadricPane.qml
         qml/QuartzQueuePane.qml
+        qml/QuartzTrackBallPane.qml
+        qml/QuartzMeshRendererPane.qml
+        qml/QuartzMeshVerticesPane.qml
+        qml/QuartzOpenClConverterPane.qml
+        qml/QuartzXmlDownloaderPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
