@@ -463,7 +463,7 @@ Window {
     }
     function exportPicked() {
         if (targetCount > 0)
-            exporter.open();
+            exportSheet.open();
     }
     function showInfo() {
         info.visible ? info.close() : info.show();
@@ -937,6 +937,12 @@ Window {
             id: adjustDateTimeSheet
             anchors.fill: parent
             window: win
+        }
+        ExportSheet {
+            id: exportSheet
+            anchors.fill: parent
+            window: win
+            onConfirmed: (opts) => exporter.open()
         }
 
         // The window's rim, over everything.
