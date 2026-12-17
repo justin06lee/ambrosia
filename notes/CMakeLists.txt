@@ -111,6 +111,10 @@ qt_add_qml_module(ambrosia-notes
         qml/AccountHeaderRow.qml
         qml/GridTagsDateHeader.qml
         qml/AutoCompleteSuggestionRow.qml
+        qml/NoteListCell.qml
+        qml/NoteListCellWithFolder.qml
+        qml/NoteListHeaderCell.qml
+        qml/ArchiveNotesPreviewPane.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml

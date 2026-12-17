@@ -1,0 +1,103 @@
+import QtQuick
+import Ambrosia
+
+// Notes list row cell with folder badge, pixel-matched to macOS 26 Notes'
+// ICMNoteListCellWithFolderView.nib (300×68 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 300
+    implicitHeight: 68
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string noteTitle: "Do not localize"
+    property string dateText: "Do not localize"
+    property string snippetText: "Do not localize"
+    property string folderName: "Do not localize"
+
+    signal clicked()
+
+    readonly property color primaryInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color iconInk: Theme.dark ? "#a7a7a7" : "#8d8d8d"
+
+    Text {
+        x: 19; y: 8; width: root.width - 44; height: 16
+        text: root.noteTitle
+        color: root.primaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    Text {
+        x: 19; y: 27; width: 88; height: 15
+        text: root.dateText
+        color: root.primaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    Text {
+        x: 111; y: 27; width: root.width - 139; height: 15
+        text: root.snippetText
+        color: root.secondaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    // Folder outline glyph (x=19.5, y=46, 14.5×12)
+    Canvas {
+        x: 19; y: 45.5; width: 16; height: 13
+        property color strokeCol: root.iconInk
+        onStrokeColChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            ctx.strokeStyle = strokeCol
+            ctx.lineWidth = 1.15
+            ctx.lineJoin = "round"
+            ctx.lineCap = "round"
+            ctx.beginPath()
+            ctx.moveTo(1.2, 3.0)
+            ctx.quadraticCurveTo(1.2, 1.2, 3.0, 1.2)
+            ctx.lineTo(5.6, 1.2)
+            ctx.lineTo(7.1, 2.8)
+            ctx.lineTo(13.0, 2.8)
+            ctx.quadraticCurveTo(14.5, 2.8, 14.5, 4.3)
+            ctx.lineTo(14.5, 10.3)
+            ctx.quadraticCurveTo(14.5, 11.8, 13.0, 11.8)
+            ctx.lineTo(2.7, 11.8)
+            ctx.quadraticCurveTo(1.2, 11.8, 1.2, 10.3)
+            ctx.closePath()
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.moveTo(1.5, 4.5)
+            ctx.lineTo(14.2, 4.5)
+            ctx.stroke()
+        }
+    }
+
+    Text {
+        x: 38; y: 45; width: root.width - 66; height: 15
+        text: root.folderName
+        color: root.secondaryInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.clicked()
+    }
+}
