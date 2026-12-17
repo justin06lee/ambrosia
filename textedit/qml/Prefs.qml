@@ -23,11 +23,18 @@ QtObject {
     property alias ruler: saved.ruler
     // A red line under a word no dictionary has, as it is typed.
     property alias spelling: saved.spelling
+    property alias grammar: saved.grammar
+    property alias autoCorrect: saved.autoCorrect
+    property alias dataDetectors: saved.dataDetectors
+    property alias spellRichOnly: saved.spellRichOnly
     // Curly quotes and a long dash for two hyphens as they are typed
     // (Edit ▸ Substitutions), in rich text alone unless `smartRichOnly`
     // is off: a Mac's three boxes.
+    property alias smartCopyPaste: saved.smartCopyPaste
     property alias smartQuotes: saved.smartQuotes
     property alias smartDashes: saved.smartDashes
+    property alias smartLinks: saved.smartLinks
+    property alias textReplacement: saved.textReplacement
     property alias smartRichOnly: saved.smartRichOnly
     // A new document's window shows it in pages (Format ▸ Wrap to Page).
     property alias wrapToPage: saved.wrapToPage
@@ -74,8 +81,15 @@ QtObject {
         richSize = 12;
         ruler = true;
         spelling = true;
+        grammar = false;
+        autoCorrect = true;
+        dataDetectors = false;
+        spellRichOnly = false;
+        smartCopyPaste = true;
         smartQuotes = true;
         smartDashes = true;
+        smartLinks = false;
+        textReplacement = true;
         smartRichOnly = true;
         wrapToPage = false;
         rtfAsCode = false;
@@ -83,7 +97,7 @@ QtObject {
         htmlType = "strict";
         htmlStyling = "embedded";
         htmlEncoding = "utf-8";
-        htmlPreserve = false;
+        htmlPreserve = true;
         addTxt = true;
         author = "";
         company = "";
@@ -117,8 +131,15 @@ QtObject {
         property real richSize: 12
         property bool ruler: true
         property bool spelling: true
+        property bool grammar: false
+        property bool autoCorrect: true
+        property bool dataDetectors: false
+        property bool spellRichOnly: false
+        property bool smartCopyPaste: true
         property bool smartQuotes: true
         property bool smartDashes: true
+        property bool smartLinks: false
+        property bool textReplacement: true
         property bool smartRichOnly: true
         property bool wrapToPage: false
         property bool rtfAsCode: false
@@ -126,7 +147,7 @@ QtObject {
         property string htmlType: "strict"
         property string htmlStyling: "embedded"
         property string htmlEncoding: "utf-8"
-        property bool htmlPreserve: false
+        property bool htmlPreserve: true
         property bool addTxt: true
         property string openEncoding: "auto"
         property string saveEncoding: "auto"
