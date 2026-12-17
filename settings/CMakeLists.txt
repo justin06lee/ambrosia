@@ -360,6 +360,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GrapherExpressionTablePane.qml
         qml/GrapherIntersectionDisplayPane.qml
         qml/WirelessDiagnosticsMonitorPane.qml
+        qml/GrapherGradientDisplayPane.qml
+        qml/ChessGameInfoSheet.qml
+        qml/DictionaryLabelSheet.qml
+        qml/ScreenSharingAccessibilitySheet.qml
+        qml/GrapherFrameLimitsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
