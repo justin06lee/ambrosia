@@ -43,6 +43,11 @@ set_source_files_properties(../kit/PageSetupPanel.qml PROPERTIES QT_RESOURCE_ALI
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/SavePanel.qml PROPERTIES QT_RESOURCE_ALIAS SavePanel.qml)
 set_source_files_properties(../kit/Saving.qml PROPERTIES QT_RESOURCE_ALIAS Saving.qml QT_QML_SINGLETON_TYPE TRUE)
+# Shared AppKit utility panels (../kit).
+set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIAS SpellingPanel.qml)
+set_source_files_properties(../kit/SubstitutionsPanel.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsPanel.qml)
+set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS DocumentTitlebarPopover.qml)
+set_source_files_properties(../kit/CustomizeToolbarSheet.qml PROPERTIES QT_RESOURCE_ALIAS CustomizeToolbarSheet.qml)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-textedit
     URI TextEditor
@@ -75,6 +80,10 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/Printing.qml
         ../kit/SavePanel.qml
         ../kit/Saving.qml
+        ../kit/SpellingPanel.qml
+        ../kit/SubstitutionsPanel.qml
+        ../kit/DocumentTitlebarPopover.qml
+        ../kit/CustomizeToolbarSheet.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml
