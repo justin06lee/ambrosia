@@ -100,6 +100,7 @@ qt_add_qml_module(ambrosia-files
         qml/PanelAlert.qml
         qml/ConvertCard.qml
         qml/GoToCard.qml
+        qml/ConnectToCard.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml

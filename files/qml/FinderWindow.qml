@@ -654,6 +654,9 @@ Window {
     function openGoTo(initialText) {
         goToCard.open(initialText);
     }
+    function openConnect(initialText) {
+        connectToCard.open(initialText);
+    }
     // A disk was ejected: a window showing it goes home.
     Connections {
         target: Places
@@ -1536,6 +1539,12 @@ Window {
             z: 2
             finder: win
         }
+        ConnectToCard {
+            id: connectToCard
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
         PanelAlert {
             id: panelAlert
             anchors.fill: parent
@@ -1667,6 +1676,9 @@ Window {
             break;
         case Qt.Key_G:
             if (ctrl && shift) win.act("goToFolder", () => win.openGoTo());
+            break;
+        case Qt.Key_K:
+            if (ctrl && !shift && !alt) win.act("connectToServer", () => win.openConnect());
             break;
         case Qt.Key_C:
             if (ctrl && shift) win.act("computer", () => win.goPlace("computer"));
