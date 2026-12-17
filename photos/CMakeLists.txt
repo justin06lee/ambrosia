@@ -90,6 +90,10 @@ qt_add_qml_module(ambrosia-photos
         qml/InfoExifSummaryCard.qml
         qml/MetadataTitleEditor.qml
         qml/MetadataDateRow.qml
+        qml/ExportFailureSheet.qml
+        qml/BurstSelectionToolbar.qml
+        qml/SmartAlbumConditionRow.qml
+        qml/BurstInfoSummaryCard.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
