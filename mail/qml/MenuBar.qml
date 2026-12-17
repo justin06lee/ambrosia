@@ -22,6 +22,10 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
     }
     Platform.Menu {
+        title: "Edit"
+        Platform.MenuItem { text: "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.win.composing; onTriggered: bar.win.openAddLink() }
+    }
+    Platform.Menu {
         title: "Mailbox"
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuSeparator {}

@@ -27,6 +27,42 @@ Rectangle {
         Qt.callLater(() => (toAddr ? bodyEdit : toField).forceActiveFocus());
     }
 
+    function openAddLink() {
+        const sel = bodyEdit.selectedText.trim();
+        const isUrl = /^https?:\/\/|^mailto:/i.test(sel);
+        linkSheet.open(isUrl ? sel : "", isUrl);
+    }
+
+    function applyLink(url) {
+        const clean = url.trim();
+        if (clean === "") return;
+        const start = bodyEdit.selectionStart;
+        const end = bodyEdit.selectionEnd;
+        if (end > start) {
+            const label = bodyEdit.selectedText;
+            const replacement = (/^https?:\/\/|^mailto:/i.test(label.trim())) ? clean : (label + " (" + clean + ")");
+            bodyEdit.remove(start, end);
+            bodyEdit.insert(start, replacement);
+        } else {
+            bodyEdit.insert(bodyEdit.cursorPosition, clean);
+        }
+        bodyEdit.forceActiveFocus();
+    }
+
+    function removeLink() {
+        const start = bodyEdit.selectionStart;
+        const end = bodyEdit.selectionEnd;
+        if (end > start)
+            bodyEdit.remove(start, end);
+        bodyEdit.forceActiveFocus();
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+K", "Meta+K"]
+        enabled: sheet.visible && !linkSheet.visible
+        onActivated: sheet.openAddLink()
+    }
+
     MouseArea { anchors.fill: parent; onClicked: {} }
 
     Rectangle {
@@ -183,6 +219,11 @@ Rectangle {
                 }
             }
         }
+    }
+    LinkSheet {
+        id: linkSheet
+        onApplied: (url) => sheet.applyLink(url)
+        onRemoved: sheet.removeLink()
     }
     property alias toField: toRow.input
     property alias ccField: ccRow.input
