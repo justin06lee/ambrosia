@@ -1,0 +1,142 @@
+import QtQuick
+import Ambrosia
+
+// Calendar Delegates / Manage Account Access sheet, pixel-matched to macOS 26
+// Calendar's PreferencesPanel.nib Manage Account Access panel (382×271 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 382
+    implicitHeight: 271
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string sheetTitle: "Manage Account Access"
+    property string statusText: "<Do not localize>"
+    property bool loading: true
+    property var delegates: []
+
+    signal addClicked()
+    signal removeClicked()
+    signal doneClicked()
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color zebraFill: Theme.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#e2e2e2"
+    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadow: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
+    readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
+    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color segDiv: Theme.dark ? "#545454" : "#cfcfcf"
+    readonly property color spinInk: Theme.dark ? "#666666" : "#b8b8b8"
+
+    Text {
+        x: 20; y: 20; width: 342; height: 15
+        text: root.sheetTitle
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    // Alternating-row bordered table (x=20, y=42, w=342, h=178)
+    Rectangle {
+        x: 20; y: 42; width: 342; height: 178
+        color: root.tableFill
+        border.width: 1
+        border.color: root.tableBorder
+
+        Item {
+            x: 1; y: 1; width: 340; height: 27
+
+            Text { x: 10; y: 6; width: 220; height: 15; text: "Name"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
+            Rectangle { x: 240.5; y: 6; width: 1; height: 16; color: root.colDivider }
+            Text { x: 247; y: 6; width: 60; height: 15; text: "Allow W..."; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
+            Rectangle { x: 310; y: 6; width: 1; height: 16; color: root.colDivider }
+        }
+
+        Rectangle { x: 1; y: 28; width: 340; height: 1; color: root.headerLine }
+        Rectangle { x: 1; y: 29; width: 340; height: 0.5; color: root.headerShadow }
+
+        // Zebra alternating rows (y=48, 86, 124, 162 inside table, h=19, last clipped at 177)
+        Item {
+            x: 1; y: 29.5; width: 340; height: 147.5
+            clip: true
+            Repeater {
+                model: 4
+                Rectangle {
+                    x: 0; y: 18.5 + index * 38; width: 340; height: 19
+                    color: root.zebraFill
+                }
+            }
+        }
+    }
+
+    // Segmented + | - control (x=19, y=227, w=48, h=24, r=6)
+    Rectangle {
+        x: 19; y: 227; width: 48; height: 24; radius: 6
+        color: root.btnFill
+
+        Item {
+            x: 0; y: 0; width: 24; height: 24
+            Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
+            Rectangle { anchors.centerIn: parent; width: 1.25; height: 10; radius: 0.6; color: root.btnInk }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
+        }
+
+        Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: root.segDiv }
+
+        Item {
+            x: 24; y: 0; width: 24; height: 24
+            Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeClicked() }
+        }
+    }
+
+    // 16×16 8-spoke spinner (x=72, y=231)
+    Canvas {
+        visible: root.loading
+        x: 72; y: 231; width: 16; height: 16
+        property color ink: root.spinInk
+        onInkChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            ctx.translate(8, 8)
+            ctx.lineCap = "round"
+            ctx.lineWidth = 1.6
+            for (var i = 0; i < 8; i++) {
+                ctx.save()
+                ctx.rotate(i * Math.PI / 4)
+                ctx.globalAlpha = 0.25 + 0.75 * (i / 7.0)
+                ctx.strokeStyle = ink
+                ctx.beginPath()
+                ctx.moveTo(0, -3.5); ctx.lineTo(0, -6.8)
+                ctx.stroke()
+                ctx.restore()
+            }
+        }
+    }
+
+    Text {
+        x: 95; y: 231; width: 185; height: 16
+        text: root.statusText
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    // Small Done button (x=290, y=229, w=72, h=20, r=5)
+    Rectangle {
+        x: 290; y: 229; width: 72; height: 20; radius: 5
+        color: root.btnFill
+        Text { anchors.centerIn: parent; text: "Done"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
+    }
+}
