@@ -69,6 +69,11 @@ qt_add_qml_module(ambrosia-music
         qml/ProgressSheet.qml
         qml/PromptShortStringSheet.qml
         qml/SelectStringSheet.qml
+        qml/PromptLongStringSheet.qml
+        qml/SelectStringWideSheet.qml
+        qml/LicenseReportSheet.qml
+        qml/PasswordPromptSheet.qml
+        qml/ChangePasswordSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
