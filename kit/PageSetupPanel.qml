@@ -68,6 +68,8 @@ Window {
         paper = same ? same.key : "";
         other = Qt.size(Math.round(wide), Math.round(tall));
         scaling = Math.max(least, Math.min(most, Math.round(ask?.scale ?? 100)));
+        input.forceActiveFocus();
+        input.selectAll();
     }
     function done() {
         number.take();
@@ -135,25 +137,48 @@ Window {
         property string text
         property string note
         property string name
+        property bool printerIcon: false
         signal chosen(var value)
 
+        readonly property real iconLead: printerIcon ? 22 : 0
         height: 26
-        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + 12 + 21
+        width: iconLead + said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + 12 + 21
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
         Accessible.name: name
         Accessible.description: text
         Keys.onSpacePressed: menu.open(under)
 
+        Shape {
+            visible: chooser.printerIcon
+            x: 0
+            y: 5
+            width: 16
+            height: 16
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: panel.dark ? "#9e9c9a" : "#6f6f6f"
+                strokeWidth: 1.2
+                fillColor: panel.dark ? "#54514e" : "#d8d8d8"
+                PathSvg { path: "M2 6.5h12a1.2 1.2 0 0 1 1.2 1.2v3.6a1 1 0 0 1-1 1H1.8a1 1 0 0 1-1-1V7.7A1.2 1.2 0 0 1 2 6.5z" }
+            }
+            ShapePath {
+                strokeColor: panel.dark ? "#b2b0ae" : "#808080"
+                strokeWidth: 1
+                fillColor: panel.dark ? "#dcdad8" : "#ffffff"
+                PathSvg { path: "M4.2 2.2h7.6v4.3H4.2zM4.2 10.5h7.6v3.5H4.2z" }
+            }
+        }
         Words {
             id: said
+            x: chooser.iconLead
             anchors.verticalCenter: parent.verticalCenter
             text: chooser.text
         }
         Words {
             id: noted
             visible: chooser.note !== ""
-            x: said.implicitWidth + 7
+            x: chooser.iconLead + said.implicitWidth + 7
             anchors.baseline: said.baseline
             text: chooser.note
             font.pixelSize: 11
@@ -379,6 +404,7 @@ Window {
                     y: 11
                     name: "Format For"
                     text: "Any Printer"
+                    printerIcon: true
                     current: "any"
                     items: [{ text: "Any Printer", value: "any" }, {}, { text: "Printers && Scanners Settings…", act: () => Cups.settings() }]
                 }
@@ -536,6 +562,28 @@ Window {
                 }
             }
 
+            Rectangle {
+                x: 245
+                y: 217
+                width: 24
+                height: 24
+                radius: 12
+                color: helpArea.pressed ? (panel.dark ? "#4a4643" : "#dfdfdf") : panel.push
+                Accessible.role: Accessible.Button
+                Accessible.name: "Help"
+                Words {
+                    anchors.centerIn: parent
+                    text: "?"
+                    font.pixelSize: 13
+                    font.weight: 500
+                    color: panel.ink
+                }
+                MouseArea {
+                    id: helpArea
+                    anchors.fill: parent
+                    onClicked: Cups.settings()
+                }
+            }
             Push {
                 x: 505
                 y: 217
