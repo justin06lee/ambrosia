@@ -64,6 +64,11 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/ScrollThumb.qml
         qml/Glyph.qml
         qml/Label.qml
+        qml/TerminalRunCommandSheet.qml
+        qml/TerminalInsertBookmarkSheet.qml
+        qml/TerminalWorkspaceSavePane.qml
+        qml/TerminalProfileSavePane.qml
+        qml/TerminalPickerSheet.qml
         qml/glyphs.js
         qml/monitor.mjs
 )

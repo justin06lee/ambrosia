@@ -1,0 +1,235 @@
+import QtQuick
+import Ambrosia
+
+// Terminal.app Save Profile accessory pane (TTProfileSaveAccessory, 342x192).
+// Pixel-matched against macOS 26 Terminal.app (TTProfileSaveAccessory.nib) in Dark and Light via pixeq.
+Rectangle {
+    id: root
+    implicitWidth: 342
+    implicitHeight: 192
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    property bool useForNewShell: false
+    property bool useAtStartup: false
+    property bool runCommand: false
+    property string commandText: ""
+    property bool runInsideShell: true
+
+    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color disText: dark ? "#565656" : "#b6b6b6"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color checkFill: dark ? "#343434" : "#dedede"
+    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color disCheckActiveFill: dark ? "#2e2e2e" : "#e4e4e4"
+    readonly property color disCheckGlyph: dark ? "#626262" : "#a9a9a9"
+
+    Text {
+        x: 20
+        y: 20
+        text: "Use window settings when:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+
+    // I create a new shell (38, 44)
+    Item {
+        x: 38
+        y: 44
+        width: 150
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.useForNewShell ? root.checkActiveFill : root.checkFill
+
+            Text {
+                visible: root.useForNewShell
+                anchors.centerIn: parent
+                text: "\u2713"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "I create a new shell"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.useForNewShell = !root.useForNewShell
+        }
+    }
+
+    // Terminal starts (38, 66)
+    Item {
+        x: 38
+        y: 66
+        width: 130
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.useAtStartup ? root.checkActiveFill : root.checkFill
+
+            Text {
+                visible: root.useAtStartup
+                anchors.centerIn: parent
+                text: "\u2713"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Terminal starts"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.useAtStartup = !root.useAtStartup
+        }
+    }
+
+    // Run command when using settings (20, 100)
+    Item {
+        x: 20
+        y: 100
+        width: 245
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.runCommand ? root.checkActiveFill : root.checkFill
+
+            Text {
+                visible: root.runCommand
+                anchors.centerIn: parent
+                text: "\u2713"
+                font.pixelSize: 11
+                font.weight: Font.Bold
+                color: root.checkGlyph
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Run command when using settings"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.runCommand = !root.runCommand
+        }
+    }
+
+    // Command label + field (38, 127 / outer bezel 111, 123, 212x26)
+    Text {
+        x: 38
+        y: 127
+        text: "Command:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+    Rectangle {
+        x: 111
+        y: 123
+        width: 212
+        height: 26
+        radius: 6
+        color: root.fieldBg
+        border.width: 1
+        border.color: root.fieldBorder
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            anchors.rightMargin: 6
+            verticalAlignment: TextInput.AlignVCenter
+            enabled: root.runCommand
+            text: root.commandText
+            onTextEdited: root.commandText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.runCommand ? root.labelText : root.disText
+            clip: true
+        }
+    }
+
+    // Run inside shell checkbox (112, 156, checked & disabled by default when runCommand=false)
+    Item {
+        x: 112
+        y: 156
+        width: 130
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.runCommand
+                ? (root.runInsideShell ? root.checkActiveFill : root.checkFill)
+                : (root.runInsideShell ? root.disCheckActiveFill : (root.dark ? "#292929" : "#e9e9e9"))
+
+            Canvas {
+                visible: root.runInsideShell
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.strokeStyle = root.runCommand ? root.checkGlyph : root.disCheckGlyph;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { parent.requestPaint(); }
+                    function onRunCommandChanged() { parent.requestPaint(); }
+                }
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Run inside shell"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.runCommand ? root.btnText : root.disText
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.runCommand
+            onClicked: root.runInsideShell = !root.runInsideShell
+        }
+    }
+}
