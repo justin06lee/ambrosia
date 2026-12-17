@@ -16,6 +16,7 @@ Item {
     property real cellWidth: 28
     property real cellHeight: 24
     property real lettersHeight: 24
+    property real daysGap: 0
     property real size: 12
     property real disc: 24
     // How many events each day has ({ day: count }), for shading; none:
@@ -29,14 +30,14 @@ Item {
     // Where a day of it stands (the first of its cells that says it).
     function cellRect(day) {
         const at = Math.max(0, [].concat.apply([], weeks).indexOf(day));
-        return Qt.rect((at % 7) * cellWidth, lettersHeight + Math.floor(at / 7) * cellHeight, cellWidth, cellHeight);
+        return Qt.rect((at % 7) * cellWidth, lettersHeight + daysGap + Math.floor(at / 7) * cellHeight, cellWidth, cellHeight);
     }
 
     readonly property var weeks: Logic.monthWeeks(month, window.firstWeekday)
     readonly property string prefix: month.slice(0, 7)
 
     width: 7 * cellWidth
-    height: lettersHeight + 6 * cellHeight
+    height: lettersHeight + daysGap + 6 * cellHeight
 
     Repeater {
         model: 7
@@ -64,7 +65,7 @@ Item {
             readonly property bool here: day.startsWith(mini.prefix)
             readonly property bool today: day === mini.window.today
             x: (index % 7) * mini.cellWidth
-            y: mini.lettersHeight + Math.floor(index / 7) * mini.cellHeight
+            y: mini.lettersHeight + mini.daysGap + Math.floor(index / 7) * mini.cellHeight
             readonly property int count: mini.busy !== null && here ? mini.busy[day] ?? 0 : 0
             width: mini.cellWidth
             height: mini.cellHeight
@@ -78,7 +79,7 @@ Item {
             Rectangle {
                 visible: cell.today && cell.here
                 anchors.centerIn: parent
-                width: Math.min(mini.disc, parent.height)
+                width: mini.disc
                 height: width
                 radius: width / 2
                 color: mini.alwaysRed || mini.window.looksActive ? Look.red : Look.todayOff
