@@ -315,6 +315,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SafariDownloadsPopover.qml
         qml/SafariReadingListEmptyPane.qml
         qml/SafariFavoritesEmptyPane.qml
+        qml/PrintColorSyncBrowserSheet.qml
+        qml/PrintCustomPaperSizesSheet.qml
+        qml/PrintFaxModemPane.qml
+        qml/PrinterModulesInfoSheet.qml
+        qml/PrintFaxMessagePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
