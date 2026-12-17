@@ -238,6 +238,11 @@ qt_add_qml_module(ambrosia-settings
         qml/InterDeviceAudioPane.qml
         qml/MidiEditConnectionsSheet.qml
         qml/MigrationLogoutPane.qml
+        qml/WifiDiagnosticsLogsWindow.qml
+        qml/WifiDiagnosticsReportPane.qml
+        qml/WifiDiagnosticsNotConnectedPane.qml
+        qml/WifiDiagnosticsScanWindow.qml
+        qml/WifiDiagnosticsStatusPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
