@@ -201,6 +201,10 @@ qt_add_qml_module(ambrosia-settings
         qml/DirectoryLoadingSheet.qml
         qml/DirectoryRootPasswordSheet.qml
         qml/DirectoryServicesPane.qml
+        qml/VoiceOverSoundPane.qml
+        qml/VoiceOverAudioConfirmSheet.qml
+        qml/VoiceOverNavigationPane.qml
+        qml/VoiceOverTrackpadCommandsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
