@@ -1,0 +1,48 @@
+import QtQuick
+import Ambrosia
+
+// Photos Inspector date row with blue "Adjust" action link, pixel-matched to
+// macOS 26 Photos' IPXMetadataEditorDateViewController.nib (284×18 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 284
+    implicitHeight: 18
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string dateText: "Taken on October 3, 2013 at 11:48 AM"
+    property string actionLabel: "Adjust"
+
+    signal adjustClicked()
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color linkInk: Theme.dark ? "#419cff" : "#0068da"
+
+    Text {
+        x: 11; y: 0; width: 220; height: 14
+        text: root.dateText
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+    }
+
+    Text {
+        x: 237; y: 1; height: 14
+        text: root.actionLabel
+        color: root.linkInk
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        verticalAlignment: Text.AlignVCenter
+
+        MouseArea {
+            anchors.fill: parent
+            anchors.margins: -2
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.adjustClicked()
+        }
+    }
+}

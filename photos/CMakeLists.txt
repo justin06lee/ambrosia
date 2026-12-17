@@ -86,6 +86,10 @@ qt_add_qml_module(ambrosia-photos
         qml/SlideshowAuthorSidebar.qml
         qml/MetadataCaptionEditor.qml
         qml/MetadataKeywordEditor.qml
+        qml/ICloudSetupPane.qml
+        qml/InfoExifSummaryCard.qml
+        qml/MetadataTitleEditor.qml
+        qml/MetadataDateRow.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
