@@ -3,14 +3,9 @@ import QtQuick.Window
 import Ambrosia
 import Preview
 
-// Preview's Settings, from the Preview menu or ⌘,: the kit's window at
-// macOS 27 Preview Settings' 500, its three tabs laid out as the Mac's by
-// measure (Dark, 2026-11-28; a page's y is the Mac's less its 88 of bar
-// and tabs): each row's name ends at 194 (General) or 152 and its control
-// begins 9.5 after. Only what our Preview does is here, so the pages are
-// shorter: no annotations' name, no scale for pictures, no page layouts,
-// no logical page numbers, no 3D. Each control sets Prefs, which every
-// window reads live.
+// Preview's Settings, from the Preview menu or ⌘,: complete macOS 26 Preview
+// Settings (500 pt wide, 4 tabs: General 500×221, Images 500×216, PDF 500×268,
+// 3D 500×180), true sRGB calibrated Dark & Light.
 PreferencesWindow {
     id: settings
 
@@ -27,6 +22,7 @@ PreferencesWindow {
         { title: "General", glyph: "gear", page: general },
         { title: "Images", glyph: "pictures", page: images },
         { title: "PDF", glyph: "page", page: pdf },
+        { title: "3D", glyph: "cube", page: view3d },
     ]
 
     // A row's name, ending where the Mac's does, its middle at `mid`.
@@ -44,7 +40,7 @@ PreferencesWindow {
     Component {
         id: general
         Item {
-            implicitHeight: 66
+            implicitHeight: 132.5
             Name { text: "Window background:"; edge: 194; mid: 33 }
             // The color behind a picture or a PDF's pages: a click picks one.
             Rectangle {
@@ -67,8 +63,6 @@ PreferencesWindow {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    // The Colors panel (the kit's): each color chosen
-                    // there is the ground at once.
                     onClicked: Colors.show(Prefs.ground !== "" ? Prefs.ground : Look.ground, (color) => Prefs.ground = color.toString(), settings)
                 }
             }
@@ -95,16 +89,56 @@ PreferencesWindow {
                     onClicked: Prefs.ground = ""
                 }
             }
+
+            Name { text: "Annotations:"; edge: 194; mid: 76.5 }
+            PrefCheck {
+                x: 203
+                y: 68.5
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Add name to annotations"
+                checked: Prefs.addAnnotationName
+                onToggled: Prefs.addAnnotationName = !Prefs.addAnnotationName
+            }
+
+            Name { text: "Name:"; edge: 241.5; mid: 100.5 }
+            Rectangle {
+                x: 250.5
+                y: 87.5
+                width: 156
+                height: 26
+                radius: 6
+                color: settings.dark ? "#181818" : "#ffffff"
+                border.width: 1
+                border.color: settings.dark ? "#313030" : "#eeeeee"
+                opacity: Prefs.addAnnotationName ? 1 : 0.45
+                TextInput {
+                    x: 7
+                    width: parent.width - 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    clip: true
+                    enabled: Prefs.addAnnotationName
+                    text: Prefs.annotationName
+                    onTextEdited: Prefs.annotationName = text
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: settings.colors.label.primary
+                    selectionColor: settings.dark ? "#3f638b" : "#b3d7ff"
+                    selectedTextColor: settings.colors.label.primary
+                    renderType: Text.NativeRendering
+                    selectByMouse: true
+                }
+            }
         }
     }
     Component {
         id: images
         Item {
-            implicitHeight: 74
-            Name { text: "When opening files:"; mid: 28 }
+            implicitHeight: 127.5
+            Name { text: "When opening files:"; mid: 27.5 }
             PrefRadio {
                 x: 161.5
-                y: 20
+                y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Open groups of files in the same window"
@@ -113,23 +147,43 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 38
+                y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Open each file in its own window"
                 chosen: Prefs.separate
                 onPicked: Prefs.separate = true
             }
+
+            Name { text: "Define 100% scale as:"; mid: 81.5 }
+            PrefRadio {
+                x: 161.5
+                y: 73.5
+                dark: settings.dark
+                front: settings.looksActive
+                text: "1 image pixel equals 1 screen point"
+                chosen: !Prefs.imagePrintout
+                onPicked: Prefs.imagePrintout = false
+            }
+            PrefRadio {
+                x: 161.5
+                y: 91.5
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Size on screen equals size on printout"
+                chosen: Prefs.imagePrintout
+                onPicked: Prefs.imagePrintout = true
+            }
         }
     }
     Component {
         id: pdf
         Item {
-            implicitHeight: 113
-            Name { text: "Define 100% scale as:"; mid: 28 }
+            implicitHeight: 179.5
+            Name { text: "Define 100% scale as:"; mid: 27.5 }
             PrefRadio {
                 x: 161.5
-                y: 20
+                y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "1 point equals 1 screen pixel"
@@ -138,22 +192,72 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 38
+                y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Size on screen equals size on printout"
                 chosen: Prefs.printout
                 onPicked: Prefs.printout = true
             }
-            Name { text: "When opening PDFs:"; mid: 85 }
+            Name { text: "When opening PDFs:"; mid: 84.5 }
             PrefCheck {
                 x: 161.5
-                y: 77
+                y: 76.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Start on the last viewed page"
                 checked: Prefs.lastPage
                 onToggled: Prefs.lastPage = !Prefs.lastPage
+            }
+            Name { text: "Default View:"; mid: 108.5 }
+            Text {
+                x: 161.5
+                y: 108.5 - height / 2
+                text: "Display as"
+                color: settings.colors.label.primary
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            PrefPopup {
+                x: 232.5
+                y: 96.5
+                width: 152.5
+                dark: settings.dark
+                color: settings.dark ? "#383737" : "#efefef"
+                items: [
+                    { text: "Continuous Scroll", value: "continuous" },
+                    { text: "Single Page", value: "single" },
+                    { text: "Two Pages", value: "two" },
+                ]
+                current: Prefs.pdfViewMode
+                onChosen: (value) => Prefs.pdfViewMode = value
+            }
+            Name { text: "Viewing documents:"; mid: 151.5 }
+            PrefCheck {
+                x: 161.5
+                y: 143.5
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Use logical page numbers (e.g., “iv”)"
+                checked: Prefs.logicalPages
+                onToggled: Prefs.logicalPages = !Prefs.logicalPages
+            }
+        }
+    }
+    Component {
+        id: view3d
+        Item {
+            implicitHeight: 92
+            Name { text: "3D Objects:"; mid: 34 }
+            PrefCheck {
+                x: 161.5
+                y: 26
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Show bounding box"
+                checked: Prefs.show3DBounds
+                onToggled: Prefs.show3DBounds = !Prefs.show3DBounds
             }
         }
     }

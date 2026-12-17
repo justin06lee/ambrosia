@@ -19,6 +19,12 @@ QtObject {
     // density); otherwise a point of the page is a point of the screen.
     property alias printout: saved.printout
     property alias lastPage: saved.lastPage
+    property alias addAnnotationName: saved.addAnnotationName
+    property alias annotationName: saved.annotationName
+    property alias imagePrintout: saved.imagePrintout
+    property alias pdfViewMode: saved.pdfViewMode
+    property alias logicalPages: saved.logicalPages
+    property alias show3DBounds: saved.show3DBounds
 
     // Where PDFs were left, by file: kept as text, the latest 200.
     property var places: ({})
@@ -46,6 +52,12 @@ QtObject {
         property bool separate: false
         property bool printout: true
         property bool lastPage: true
+        property bool addAnnotationName: true
+        property string annotationName: ""
+        property bool imagePrintout: false
+        property string pdfViewMode: "continuous"
+        property bool logicalPages: true
+        property bool show3DBounds: false
         property string places: "{}"
     }
     Component.onCompleted: {
