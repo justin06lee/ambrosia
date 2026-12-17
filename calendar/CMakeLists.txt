@@ -89,6 +89,9 @@ qt_add_qml_module(ambrosia-calendar
         qml/ExchangeMailboxErrorSheet.qml
         qml/SwipingPrefsSheet.qml
         qml/AlertsPrefsPane.qml
+        qml/GeneralPrefsPane.qml
+        qml/AdvancedPrefsPane.qml
+        qml/PrintPreviewSheet.qml
         qml/ManageAccountAccessSheet.qml
         qml/AvailabilitySheet.qml
         qml/StepField.qml
