@@ -1,0 +1,43 @@
+import QtQuick
+import Ambrosia
+
+// Script Editor History Preferences pane, pixel-matched to macOS 26
+// Script Editor.app SEHistoryPreferences.nib (330×141 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 330
+    implicitHeight: 141
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool enableHistory: false
+    property bool unlimitedEntries: false
+    property bool maximumEntries: false
+    property alias maxEntriesText: maxInput.text
+    property bool logOnlyVisible: false
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color ctrlBg: Theme.dark ? "#343434" : "#dedede"
+    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+
+    Text { x: 18; y: 20; width: 75.5; height: 16; text: "Log History:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Rectangle { x: 101.5; y: 20; width: 16; height: 16; radius: 4.5; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: root.enableHistory = !root.enableHistory } }
+    Text { x: 123.5; y: 20; height: 16; text: "Enable Log History"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+
+    Rectangle { x: 121.5; y: 44; width: 16; height: 16; radius: 8; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: { root.unlimitedEntries = true; root.maximumEntries = false } } }
+    Text { x: 143.5; y: 44; height: 16; text: "Unlimited Entries"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+
+    Rectangle { x: 121.5; y: 66; width: 16; height: 16; radius: 8; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: { root.unlimitedEntries = false; root.maximumEntries = true } } }
+    Text { x: 143.5; y: 66; height: 16; text: "Maximum Entries:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Rectangle {
+        x: 258.5; y: 61; width: 52; height: 26; radius: 6; color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
+        TextInput { id: maxInput; anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: TextInput.AlignRight; verticalAlignment: TextInput.AlignVCenter; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; clip: true }
+    }
+
+    Text { x: 18; y: 105; width: 75.5; height: 16; text: "Logging:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Rectangle { x: 101.5; y: 105; width: 16; height: 16; radius: 4.5; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: root.logOnlyVisible = !root.logOnlyVisible } }
+    Text { x: 123.5; y: 105; height: 16; text: "Log only when visible"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+}

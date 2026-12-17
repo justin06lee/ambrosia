@@ -140,6 +140,10 @@ qt_add_qml_module(ambrosia-textedit
         qml/EncodingsPanel.qml
         qml/EncodingAccessory.qml
         qml/PrintPanelAccessory.qml
+        qml/ScriptGeneralPrefsPane.qml
+        qml/ScriptEditingPrefsPane.qml
+        qml/ScriptFormattingPrefsPane.qml
+        qml/ScriptHistoryPrefsPane.qml
         qml/PanelBar.qml
         qml/Segments.qml
         qml/PopUp.qml
