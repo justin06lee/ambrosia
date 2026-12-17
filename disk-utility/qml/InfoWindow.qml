@@ -71,16 +71,17 @@ Window {
         Flickable {
             id: list
             y: Look.titleBar + 0.5
-            width: parent.width
-            height: parent.height - y
+            width: parent.width - 17
+            height: parent.height - y - 17
+            contentWidth: Math.max(width, column.maxWidth)
             contentHeight: column.height
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            Controls.ScrollBar.vertical: ScrollThumb {}
 
             Column {
                 id: column
-                width: list.width
+                property real maxWidth: list.width
+                width: Math.max(list.width, maxWidth)
                 topPadding: 4.5
                 Repeater {
                     model: win.rows
@@ -92,23 +93,107 @@ Window {
                         color: index % 2 === 1 ? Look.infoBand : "transparent"
                         Label {
                             x: 18
-                            width: 232
+                            width: 233
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             text: modelData[0]
                             color: Look.infoText
                         }
                         Label {
-                            x: 258
-                            width: Math.max(0, parent.width - x - 14)
+                            id: valLabel
+                            x: 259
                             anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideMiddle
                             text: modelData[1]
                             color: Look.infoText
+                            onImplicitWidthChanged: {
+                                const need = x + implicitWidth + 14;
+                                if (need > column.maxWidth) column.maxWidth = need;
+                            }
+                            Component.onCompleted: {
+                                const need = x + implicitWidth + 14;
+                                if (need > column.maxWidth) column.maxWidth = need;
+                            }
                         }
                     }
                 }
             }
+        }
+
+        // Right vertical scrollbar pill track & thumb (x=466..477, y=35.5..282).
+        Rectangle {
+            id: vTrack
+            x: frame.width - 14
+            y: Look.titleBar + 3.5
+            width: 11
+            height: Math.max(24, list.height - 6)
+            radius: 5.5
+            color: Look.infoScrollTrack
+            readonly property real ratio: Math.min(1, list.height / Math.max(1, list.contentHeight))
+            readonly property real thumbH: Math.max(24, Math.round(height * ratio))
+            readonly property real maxY: Math.max(0, height - thumbH)
+            Rectangle {
+                id: vThumb
+                width: parent.width
+                height: parent.thumbH
+                y: list.contentHeight > list.height
+                    ? Math.round((list.contentY / (list.contentHeight - list.height)) * parent.maxY) : 0
+                radius: 5.5
+                color: Look.infoScrollThumb
+                MouseArea {
+                    anchors.fill: parent
+                    property real startY
+                    property real startContentY
+                    onPressed: (mouse) => { startY = mouse.y; startContentY = list.contentY }
+                    onPositionChanged: (mouse) => {
+                        if (!pressed || vTrack.maxY <= 0 || list.contentHeight <= list.height) return;
+                        const delta = (mouse.y - startY) * (list.contentHeight - list.height) / vTrack.maxY;
+                        list.contentY = Math.max(0, Math.min(list.contentHeight - list.height, startContentY + delta));
+                    }
+                }
+            }
+        }
+
+        // Bottom horizontal scrollbar pill track & thumb (x=11..460, y=288..299).
+        Rectangle {
+            id: hTrack
+            x: 11
+            y: frame.height - 14
+            width: Math.max(24, list.width - 14)
+            height: 11
+            radius: 5.5
+            color: Look.infoScrollTrack
+            readonly property real ratio: Math.min(1, list.width / Math.max(1, list.contentWidth))
+            readonly property real thumbW: Math.max(24, Math.round(width * ratio))
+            readonly property real maxX: Math.max(0, width - thumbW)
+            Rectangle {
+                id: hThumb
+                height: parent.height
+                width: parent.thumbW
+                x: list.contentWidth > list.width
+                    ? Math.round((list.contentX / (list.contentWidth - list.width)) * parent.maxX) : 0
+                radius: 5.5
+                color: Look.infoScrollThumb
+                MouseArea {
+                    anchors.fill: parent
+                    property real startX
+                    property real startContentX
+                    onPressed: (mouse) => { startX = mouse.x; startContentX = list.contentX }
+                    onPositionChanged: (mouse) => {
+                        if (!pressed || hTrack.maxX <= 0 || list.contentWidth <= list.width) return;
+                        const delta = (mouse.x - startX) * (list.contentWidth - list.width) / hTrack.maxX;
+                        list.contentX = Math.max(0, Math.min(list.contentWidth - list.width, startContentX + delta));
+                    }
+                }
+            }
+        }
+
+        // Bottom-right corner well between the two scrollbar tracks.
+        Rectangle {
+            x: frame.width - 16
+            y: frame.height - 16
+            width: 16
+            height: 16
+            color: Look.infoScrollCorner
         }
 
         // The title bar: the window moves by it.
