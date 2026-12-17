@@ -65,6 +65,12 @@ var glyphs = {
     pictures: { stroke: rect(3, 5, 18, 14, 2.5) + "M3.4 16.6l4.9-4.6 3.6 3.3 2.6-2.3 6.1 5.2", fill: circle(15.6, 9.4, 1.5) },
     home: { stroke: "M3.5 11.2L12 4l8.5 7.2M6 9.2V19a1 1 0 0 0 1 1h3.4v-5.2h3.2V20H17a1 1 0 0 0 1-1V9.2" },
     cloud: { stroke: "M6.8 18.2h10.8a3.9 3.9 0 0 0 .5-7.77A5.6 5.6 0 0 0 7.2 9.4a4.2 4.2 0 0 0-.4 8.8z" },
+    people: { stroke: circle(9, 8.2, 2.8) + "M3.6 18.5a5.4 5.4 0 0 1 10.8 0" + circle(16.2, 9.2, 2.3) + "M15.4 13.8a4.5 4.5 0 0 1 5 4.7" },
+    optical: { stroke: circle(12, 12, 8.2) + circle(12, 12, 2.4) + "M7.5 7.5l2.3 2.3M14.2 14.2l2.3 2.3" },
+    airdrop: { stroke: "M6.2 17.8a8.2 8.2 0 1 1 11.6 0M8.5 15.5a5 5 0 1 1 7 0", fill: circle(12, 12, 1.4) },
+    bonjour: { stroke: "M7.5 7.5l4.5 4.5 4.5-4.5M12 12v5.5M6.5 15.5l5.5-3.5 5.5 3.5", fill: circle(7.5, 7.5, 1.5) + circle(16.5, 7.5, 1.5) + circle(12, 17.5, 1.5) },
+    server: { stroke: rect(3.2, 4.8, 17.6, 12.2, 2) + "M8 20h8M12 17v3M6.8 9.2h3.5M6.8 12.2h6.2" },
+    recentTags: { stroke: circle(9.4, 12, 5.1) + circle(14.6, 12, 5.1) },
     drive: { stroke: rect(2.8, 8.5, 18.4, 9.5, 2.8) + "M6.5 14.6h4", fill: circle(17, 14.6, 1) },
     // A disk that isn't the computer's own, and the button that ejects it.
     external: {

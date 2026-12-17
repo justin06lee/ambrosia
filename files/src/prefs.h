@@ -24,9 +24,18 @@ class Prefs : public QObject
     // "recents", "home", "desktop", "documents", "downloads" or "computer".
     Q_PROPERTY(QString newWindow READ newWindow WRITE setNewWindow NOTIFY changed)
     Q_PROPERTY(QUrl newWindowUrl READ newWindowUrl NOTIFY changed)
+    Q_PROPERTY(bool desktopHardDisks READ desktopHardDisks WRITE setDesktopHardDisks NOTIFY changed)
+    Q_PROPERTY(bool desktopExternalDisks READ desktopExternalDisks WRITE setDesktopExternalDisks NOTIFY changed)
+    Q_PROPERTY(bool desktopOptical READ desktopOptical WRITE setDesktopOptical NOTIFY changed)
+    Q_PROPERTY(bool desktopServers READ desktopServers WRITE setDesktopServers NOTIFY changed)
+    Q_PROPERTY(bool syncDesktopDocuments READ syncDesktopDocuments WRITE setSyncDesktopDocuments NOTIFY changed)
+    Q_PROPERTY(bool openFoldersInTabs READ openFoldersInTabs WRITE setOpenFoldersInTabs NOTIFY changed)
+    Q_PROPERTY(bool suggestFileNames READ suggestFileNames WRITE setSuggestFileNames NOTIFY changed)
     // The sidebar's items that show, by id (Places::sections names them).
     Q_PROPERTY(QStringList sidebarItems READ sidebarItems NOTIFY sidebarChanged)
+    Q_PROPERTY(bool showAllExtensions READ showAllExtensions WRITE setShowAllExtensions NOTIFY changed)
     Q_PROPERTY(bool warnExtension READ warnExtension WRITE setWarnExtension NOTIFY changed)
+    Q_PROPERTY(bool warnRemoveICloud READ warnRemoveICloud WRITE setWarnRemoveICloud NOTIFY changed)
     // View ▸ Show Path Bar and Show Status Bar: every window's, and kept,
     // as Finder's. Neither shows until asked for, as on a Mac.
     // View ▸ Hide Sidebar, the same way.
@@ -38,6 +47,7 @@ class Prefs : public QObject
     Q_PROPERTY(bool warnEmptyTrash READ warnEmptyTrash WRITE setWarnEmptyTrash NOTIFY changed)
     Q_PROPERTY(bool trashExpires READ trashExpires WRITE setTrashExpires NOTIFY changed)
     Q_PROPERTY(bool foldersFirst READ foldersFirst WRITE setFoldersFirst NOTIFY foldersFirstChanged)
+    Q_PROPERTY(bool foldersFirstDesktop READ foldersFirstDesktop WRITE setFoldersFirstDesktop NOTIFY changed)
     // "computer", "folder" or "previous" (the scope the last search had).
     Q_PROPERTY(QString searchScope READ searchScope WRITE setSearchScope NOTIFY changed)
     // The Settings window's tab, kept while Files runs.
@@ -55,8 +65,27 @@ public:
     Q_INVOKABLE bool sidebarShows(const QString &id) const;
     Q_INVOKABLE void setSidebarShows(const QString &id, bool shows);
 
+    bool desktopHardDisks() const;
+    void setDesktopHardDisks(bool on);
+    bool desktopExternalDisks() const;
+    void setDesktopExternalDisks(bool on);
+    bool desktopOptical() const;
+    void setDesktopOptical(bool on);
+    bool desktopServers() const;
+    void setDesktopServers(bool on);
+    bool syncDesktopDocuments() const;
+    void setSyncDesktopDocuments(bool on);
+    bool openFoldersInTabs() const;
+    void setOpenFoldersInTabs(bool on);
+    bool suggestFileNames() const;
+    void setSuggestFileNames(bool on);
+
+    bool showAllExtensions() const;
+    void setShowAllExtensions(bool on);
     bool warnExtension() const;
     void setWarnExtension(bool on);
+    bool warnRemoveICloud() const;
+    void setWarnRemoveICloud(bool on);
     bool sidebar() const;
     void setSidebar(bool on);
     bool pathBar() const;
@@ -71,6 +100,8 @@ public:
     void setTrashExpires(bool on);
     bool foldersFirst() const;
     void setFoldersFirst(bool on);
+    bool foldersFirstDesktop() const;
+    void setFoldersFirstDesktop(bool on);
     QString searchScope() const;
     void setSearchScope(const QString &scope);
 

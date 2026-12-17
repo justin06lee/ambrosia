@@ -14,8 +14,9 @@ namespace {
 
 // The sidebar as it is before anyone chooses: a Mac's leaves Movies, Music
 // and Pictures out too.
-const QStringList defaultSidebar{u"recents"_s, u"applications"_s, u"desktop"_s, u"documents"_s, u"downloads"_s, u"home"_s,
-                                 u"computer"_s, u"disks"_s, u"external"_s, u"trash"_s, u"tags"_s};
+const QStringList defaultSidebar{u"recents"_s, u"shared"_s, u"applications"_s, u"desktop"_s, u"documents"_s, u"downloads"_s,
+                                 u"icloud"_s, u"cloudStorage"_s, u"home"_s, u"disks"_s, u"external"_s, u"optical"_s,
+                                 u"airdrop"_s, u"bonjour"_s, u"servers"_s, u"trash"_s, u"tags"_s};
 
 // The home Trash, as KDE's trash names it in ktrashrc.
 QString trashGroup()
@@ -90,6 +91,24 @@ void Prefs::setSidebarShows(const QString &id, bool shows)
     Q_EMIT sidebarChanged();
 }
 
+bool Prefs::desktopHardDisks() const { return m_settings.value(u"desktopHardDisks"_s, false).toBool(); }
+void Prefs::setDesktopHardDisks(bool on) { set(u"desktopHardDisks"_s, on); }
+bool Prefs::desktopExternalDisks() const { return m_settings.value(u"desktopExternalDisks"_s, true).toBool(); }
+void Prefs::setDesktopExternalDisks(bool on) { set(u"desktopExternalDisks"_s, on); }
+bool Prefs::desktopOptical() const { return m_settings.value(u"desktopOptical"_s, true).toBool(); }
+void Prefs::setDesktopOptical(bool on) { set(u"desktopOptical"_s, on); }
+bool Prefs::desktopServers() const { return m_settings.value(u"desktopServers"_s, false).toBool(); }
+void Prefs::setDesktopServers(bool on) { set(u"desktopServers"_s, on); }
+bool Prefs::syncDesktopDocuments() const { return m_settings.value(u"syncDesktopDocuments"_s, false).toBool(); }
+void Prefs::setSyncDesktopDocuments(bool on) { set(u"syncDesktopDocuments"_s, on); }
+bool Prefs::openFoldersInTabs() const { return m_settings.value(u"openFoldersInTabs"_s, true).toBool(); }
+void Prefs::setOpenFoldersInTabs(bool on) { set(u"openFoldersInTabs"_s, on); }
+bool Prefs::suggestFileNames() const { return m_settings.value(u"suggestFileNames"_s, true).toBool(); }
+void Prefs::setSuggestFileNames(bool on) { set(u"suggestFileNames"_s, on); }
+
+bool Prefs::showAllExtensions() const { return m_settings.value(u"showAllExtensions"_s, false).toBool(); }
+void Prefs::setShowAllExtensions(bool on) { set(u"showAllExtensions"_s, on); }
+
 bool Prefs::warnExtension() const
 {
     return m_settings.value(u"warnExtension"_s, true).toBool();
@@ -99,6 +118,9 @@ void Prefs::setWarnExtension(bool on)
 {
     set(u"warnExtension"_s, on);
 }
+
+bool Prefs::warnRemoveICloud() const { return m_settings.value(u"warnRemoveICloud"_s, true).toBool(); }
+void Prefs::setWarnRemoveICloud(bool on) { set(u"warnRemoveICloud"_s, on); }
 
 bool Prefs::sidebar() const
 {
@@ -183,6 +205,9 @@ void Prefs::setFoldersFirst(bool on)
     m_settings.setValue(u"foldersFirst"_s, on);
     Q_EMIT foldersFirstChanged();
 }
+
+bool Prefs::foldersFirstDesktop() const { return m_settings.value(u"foldersFirstDesktop"_s, false).toBool(); }
+void Prefs::setFoldersFirstDesktop(bool on) { set(u"foldersFirstDesktop"_s, on); }
 
 QString Prefs::searchScope() const
 {

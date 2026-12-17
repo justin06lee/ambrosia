@@ -38,13 +38,45 @@ PreferencesWindow {
         id: general
 
         Item {
-            implicitHeight: 89
+            implicitHeight: 408.5
 
-            Line { x: 28; mid: 28.5; text: "New Files windows show:" }
+            Line { x: 30; mid: 25.5; text: "Show these items on the desktop:" }
+            PrefCheck {
+                x: 48; y: 40.5; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "Hard disks"
+                checked: Prefs.desktopHardDisks
+                onToggled: Prefs.desktopHardDisks = !checked
+            }
+            PrefCheck {
+                x: 48; y: 63; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "External disks"
+                checked: Prefs.desktopExternalDisks
+                onToggled: Prefs.desktopExternalDisks = !checked
+            }
+            PrefCheck {
+                x: 48; y: 85.5; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "CDs, DVDs, and iPods"
+                checked: Prefs.desktopOptical
+                onToggled: Prefs.desktopOptical = !checked
+            }
+            PrefCheck {
+                x: 48; y: 108; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "Connected servers"
+                checked: Prefs.desktopServers
+                onToggled: Prefs.desktopServers = !checked
+            }
+
+            Line { x: 30; mid: 155.5; text: "New Files windows show:" }
             Pop {
+                id: newWinPop
                 x: 48
-                y: 44.5
+                y: 171
                 width: 284
+                textInset: 35
                 items: [
                     { text: "Recents", value: "recents" },
                     {},
@@ -56,6 +88,64 @@ PreferencesWindow {
                 ]
                 current: Prefs.newWindow
                 onChosen: (value) => Prefs.newWindow = value
+
+                Glyph {
+                    x: 13
+                    y: 4.5
+                    size: 15
+                    name: Prefs.newWindow === "computer" ? "drive" : Prefs.newWindow
+                    color: settings.colors.label.secondary
+                }
+            }
+
+            PrefCheck {
+                x: 30; y: 224.5; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "Sync Desktop & Documents folders"
+                checked: Prefs.syncDesktopDocuments
+                onToggled: Prefs.syncDesktopDocuments = !checked
+            }
+            Text {
+                x: 53.5
+                y: 254
+                width: 278
+                wrapMode: Text.WordWrap
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                text: "Store your Desktop & Documents folders in iCloud Drive and access them from your other devices."
+                color: settings.colors.label.secondary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                renderType: Text.NativeRendering
+            }
+
+            PrefCheck {
+                x: 30; y: 301; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "Open folders in tabs instead of new windows"
+                checked: Prefs.openFoldersInTabs
+                onToggled: Prefs.openFoldersInTabs = !checked
+            }
+
+            PrefCheck {
+                x: 30; y: 336.5; box: 16
+                dark: settings.dark; front: settings.looksActive
+                text: "Suggest file names"
+                checked: Prefs.suggestFileNames
+                onToggled: Prefs.suggestFileNames = !checked
+            }
+            Text {
+                x: 51
+                y: 355
+                width: 292
+                wrapMode: Text.WordWrap
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 13
+                text: "Suggested names when renaming, saving, and editing files are based on file content and the names of other files in the folder."
+                color: settings.colors.label.secondary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -578,6 +668,7 @@ PreferencesWindow {
             // each section. `id` is what Prefs keeps.
             readonly property var rows: [
                 { id: "recents", text: "Recents", glyph: "recents" },
+                { id: "shared", text: "Shared", glyph: "people" },
                 { header: "Favorites" },
                 { id: "applications", text: "Applications", glyph: "applications" },
                 { id: "desktop", text: "Desktop", glyph: "desktop" },
@@ -587,13 +678,19 @@ PreferencesWindow {
                 { id: "music", text: "Music", glyph: "music" },
                 { id: "pictures", text: "Pictures", glyph: "pictures" },
                 { header: "Locations" },
+                { id: "icloud", text: "iCloud Drive", glyph: "cloud" },
+                { id: "cloudStorage", text: "Cloud Storage", glyph: "cloud" },
                 { id: "home", text: Places.place("home").toString().replace(/\/$/, "").split("/").pop(), glyph: "home" },
                 { id: "computer", text: Places.computer, glyph: "drive" },
                 { id: "disks", text: "Hard disks", glyph: "drive" },
                 { id: "external", text: "External disks", glyph: "external" },
+                { id: "optical", text: "CDs, DVDs, and iOS Devices", glyph: "optical" },
+                { id: "airdrop", text: "AirDrop", glyph: "airdrop" },
+                { id: "bonjour", text: "Bonjour computers", glyph: "bonjour" },
+                { id: "servers", text: "Connected servers", glyph: "server" },
                 { id: "trash", text: "Trash", glyph: "trash" },
                 { header: "Tags" },
-                { id: "tags", text: "Recent Tags", glyph: "tag" },
+                { id: "tags", text: "Recent Tags", glyph: "recentTags" },
             ]
             // Each row's middle: rows 28 apart, a title 32.5 under the row
             // before it and 22.5 over the one after.
@@ -613,7 +710,7 @@ PreferencesWindow {
                 function onSidebarChanged() { list.revision += 1 }
             }
 
-            implicitHeight: mids[mids.length - 1] + 40.5
+            implicitHeight: mids[mids.length - 1] + 40
 
             Line { x: 28; mid: 28.5; text: "Show these items in the sidebar:" }
             Repeater {
@@ -682,10 +779,18 @@ PreferencesWindow {
         id: advanced
 
         Item {
-            implicitHeight: 226
+            implicitHeight: 303.5
 
             PrefCheck {
-                x: 28; y: 20
+                x: 28; y: 19.5; box: 16
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Show all filename extensions"
+                checked: Prefs.showAllExtensions
+                onToggled: Prefs.showAllExtensions = !checked
+            }
+            PrefCheck {
+                x: 28; y: 45.5; box: 16
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before changing an extension"
@@ -693,7 +798,15 @@ PreferencesWindow {
                 onToggled: Prefs.warnExtension = !checked
             }
             PrefCheck {
-                x: 28; y: 46
+                x: 28; y: 71.5; box: 16
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Show warning before removing from iCloud Drive"
+                checked: Prefs.warnRemoveICloud
+                onToggled: Prefs.warnRemoveICloud = !checked
+            }
+            PrefCheck {
+                x: 28; y: 97.5; box: 16
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before emptying the Trash"
@@ -701,26 +814,34 @@ PreferencesWindow {
                 onToggled: Prefs.warnEmptyTrash = !checked
             }
             PrefCheck {
-                x: 28; y: 72
+                x: 28; y: 123.5; box: 16
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Remove items from the Trash after 30 days"
                 checked: Prefs.trashExpires
                 onToggled: Prefs.trashExpires = !checked
             }
-            Line { x: 28; mid: 106.5; text: "Keep folders on top:" }
+            Line { x: 28; mid: 158; text: "Keep folders on top:" }
             PrefCheck {
-                x: 50; y: 124
+                x: 50; y: 175.5; box: 16
                 dark: settings.dark
                 front: settings.looksActive
                 text: "In windows when sorting by name"
                 checked: Prefs.foldersFirst
                 onToggled: Prefs.foldersFirst = !checked
             }
-            Line { x: 28; mid: 166.5; text: "When performing a search:" }
+            PrefCheck {
+                x: 50; y: 201.5; box: 16
+                dark: settings.dark
+                front: settings.looksActive
+                text: "On Desktop"
+                checked: Prefs.foldersFirstDesktop
+                onToggled: Prefs.foldersFirstDesktop = !checked
+            }
+            Line { x: 28; mid: 243.5; text: "When performing a search:" }
             Pop {
                 x: 50
-                y: 182
+                y: 259.5
                 width: 237.5
                 items: [
                     { text: "Search This Computer", value: "computer" },
