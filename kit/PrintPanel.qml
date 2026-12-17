@@ -53,7 +53,7 @@ Window {
     readonly property color knob: dark ? "#45413e" : "#e8e8e8"
     readonly property color knobLow: dark ? "#363331" : "#e2e2e2"
     readonly property color push: dark ? "#3e3a38" : "#efefef"
-    readonly property color pushOff: dark ? "#353230" : "#f6f6f6"
+    readonly property color pushOff: dark ? "#34312e" : "#f6f6f6"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -79,9 +79,14 @@ Window {
     readonly property var sheet: papers.find(each => each.key === paper) ?? papers[0]
     property bool landscape: false
     property int copies: 1
-    property bool every: true
+    property string pageMode: "all" // "all" | "range" | "selection"
+    readonly property bool every: pageMode === "all"
     property int fromPage: 1
     property int toPage: 1
+    property var selectedPages: []
+    property string preset: "default"
+    property bool layoutOpen: false
+    property int pagesPerSheet: 1
     // What the printer can do besides ({ duplex, color }, Cups.ask), and
     // what is chosen of it.
     property var can: ({ duplex: false, color: false })
@@ -155,7 +160,9 @@ Window {
         make();
         toPage = pageCount;
         Cups.look();
+        Qt.callLater(() => copiesField.focusAndSelect());
     }
+    Component.onCompleted: Qt.callLater(() => copiesField.focusAndSelect())
     function send() {
         if (!able)
             return;
@@ -221,11 +228,11 @@ Window {
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     width: 780
-    height: 373 + grown
+    height: 454
     minimumWidth: 780
     maximumWidth: 780
-    minimumHeight: 373 + grown
-    maximumHeight: 373 + grown
+    minimumHeight: 454
+    maximumHeight: 454
     color: "transparent"
 
     // A printer added while the panel is up (in Settings, say) is there
@@ -311,7 +318,7 @@ Window {
         signal chosen(var value)
 
         height: 26
-        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + (warning.visible ? 21 : 0) + 12 + 21
+        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + (warning.visible ? 21 : 0) + 8 + 21
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
         Accessible.name: name
@@ -407,6 +414,10 @@ Window {
         onValueChanged: if (!input.activeFocus || parseInt(input.text) !== value) input.text = String(value)
         Component.onCompleted: input.text = String(value)
 
+        function focusAndSelect() {
+            input.forceActiveFocus();
+            input.selectAll();
+        }
         function take() {
             const typed = parseInt(input.text);
             const to = isNaN(typed) ? value : Math.max(1, Math.min(most, typed));
@@ -456,7 +467,7 @@ Window {
         property bool primary: false
         signal pressed()
 
-        width: 66
+        width: 70
         height: 24
         radius: 6
         readonly property bool lit: primary && enabled && panel.looksActive
@@ -572,7 +583,9 @@ Window {
                                 readonly property real paperHeight: panel.landscape ? panel.sheet.width : panel.sheet.height
                                 readonly property var page: panel.shown.pages[index] ?? { width: 1, height: 1 }
                                 readonly property real fit: Math.min(width / page.width, height / page.height)
-                                readonly property bool prints: panel.every || (index + 1 >= panel.fromPage && index + 1 <= panel.toPage)
+                                readonly property bool prints: panel.pageMode === "all"
+                                    || (panel.pageMode === "range" && index + 1 >= panel.fromPage && index + 1 <= panel.toPage)
+                                    || (panel.pageMode === "selection" && panel.selectedPages.indexOf(index + 1) >= 0)
                                 width: 207
                                 height: Math.round(207 * paperHeight / paperWidth)
                                 color: "#ffffff"
@@ -624,231 +637,381 @@ Window {
                 color: panel.sideDivider
             }
 
-            // The printer.
-            Rectangle {
-                x: 267
-                y: 20
-                width: 493
-                height: 48
-                radius: 12
-                color: panel.box
-                border.width: 1
-                border.color: panel.boxRim
+            // Scrollable right form (macOS 26 NSPrintPanel: 454 pt tall, 389.5 pt form + 64.5 pt footer).
+            Flickable {
+                id: rightForm
+                x: 248
+                y: 0
+                width: 532
+                height: 389.5
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                contentWidth: width
+                contentHeight: rightCol.implicitHeight + 36
 
-                Words { x: 12; y: 24 - height / 2; text: "Printer" }
-                Chooser {
-                    x: parent.width - 16.5 - width
-                    y: 11
-                    name: "Printer"
-                    warns: panel.printer === ""
-                    text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
-                    current: panel.printer
-                    items: panel.printers.map(each => ({ text: each.title, value: each.name }))
-                        .concat(panel.printers.length > 0 ? [{}] : [], [{ text: "Printers && Scanners Settings…", act: () => Cups.settings() }])
-                    onChosen: (value) => panel.choosePrinter(value)
+                Controls.ScrollBar.vertical: Controls.ScrollBar {
+                    id: rightBar
+                    x: parent.width - 14
+                    y: 4
+                    width: 10
+                    height: parent.height - 8
+                    policy: Controls.ScrollBar.AlwaysOn
+                    contentItem: Rectangle {
+                        implicitWidth: 10
+                        radius: 5
+                        color: panel.dark ? "#aba9a8" : "#848484"
+                        opacity: rightBar.pressed ? 1 : 0.92
+                    }
+                }
+
+                Column {
+                    id: rightCol
+                    x: 19
+                    y: 20
+                    width: 476
+                    spacing: 12
+
+                    // Card 1: Printer & Presets (macOS 26: 91 pt tall, hairline at 44.5).
+                    Rectangle {
+                        width: parent.width
+                        height: 91
+                        radius: 12
+                        color: panel.box
+                        border.width: 1
+                        border.color: panel.boxRim
+
+                        Words { x: 12; y: 22.5 - height / 2; text: "Printer" }
+                        Chooser {
+                            x: parent.width - 12 - width
+                            y: 9.5
+                            name: "Printer"
+                            warns: panel.printer === ""
+                            text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
+                            current: panel.printer
+                            items: panel.printers.map(each => ({ text: each.title, value: each.name }))
+                                .concat(panel.printers.length > 0 ? [{}] : [], [{ text: "Printers && Scanners Settings…", act: () => Cups.settings() }])
+                            onChosen: (value) => panel.choosePrinter(value)
+                        }
+                        Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                        Words { x: 12; y: 67.5 - height / 2; text: "Presets" }
+                        Chooser {
+                            x: parent.width - 12 - width
+                            y: 54.5
+                            name: "Presets"
+                            readonly property var presetItems: [
+                                { text: "Default Settings", value: "default" },
+                                { text: "Last Used Settings", value: "last" },
+                            ]
+                            text: presetItems.find(each => each.value === panel.preset)?.text ?? "Default Settings"
+                            current: panel.preset
+                            items: presetItems
+                            onChosen: (value) => panel.preset = value
+                        }
+                    }
+
+                    // Card 2: Copies & Pages (All Pages, Range, Selection — 181 pt tall).
+                    Rectangle {
+                        width: parent.width
+                        height: 181
+                        radius: 12
+                        color: panel.box
+                        border.width: 1
+                        border.color: panel.boxRim
+
+                        Words { x: 12; y: 22.5 - height / 2; text: "Copies" }
+                        Figure {
+                            id: copiesField
+                            x: 374.5
+                            y: 10.5
+                            name: "Copies"
+                            value: panel.copies
+                            onEntered: (value) => panel.copies = value
+                        }
+                        // Up and down, a half each.
+                        Item {
+                            x: 444.5
+                            y: 10.5
+                            width: 19.5
+                            height: 24
+                            Accessible.role: Accessible.SpinBox
+                            Accessible.name: "Copies"
+                            Rectangle { anchors.fill: parent; radius: 6; color: panel.knobLow; border.width: panel.dark ? 0 : 0.5; border.color: panel.fieldRim }
+                            Rectangle { width: parent.width; height: 12; topLeftRadius: 6; topRightRadius: 6; color: panel.knob; visible: panel.dark }
+                            Shape {
+                                anchors.fill: parent
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeColor: panel.dark ? "#b1afae" : "#545454"
+                                    strokeWidth: 1.5
+                                    fillColor: "transparent"
+                                    capStyle: ShapePath.RoundCap
+                                    joinStyle: ShapePath.RoundJoin
+                                    PathSvg { path: "M6 8l3.750-3.500L13.500 8M6 16l3.750 3.500L13.500 16" }
+                                }
+                            }
+                            MouseArea { width: parent.width; height: 12; onClicked: if (panel.copies < 999) panel.copies += 1 }
+                            MouseArea { y: 12; width: parent.width; height: 12; onClicked: if (panel.copies > 1) panel.copies -= 1 }
+                        }
+                        Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                        Words { x: 12; y: 63 - height / 2; text: "Pages" }
+                        PrefRadio {
+                            x: 12
+                            y: 79
+                            dark: panel.dark
+                            front: panel.looksActive
+                            text: panel.pageCount > 1 ? "All " + panel.pageCount + " Pages" : "All Pages"
+                            chosen: panel.pageMode === "all"
+                            onPicked: { panel.pageMode = "all"; panel.fromPage = 1; panel.toPage = panel.pageCount; }
+                        }
+                        PrefRadio {
+                            x: 12
+                            y: 107
+                            dark: panel.dark
+                            front: panel.looksActive
+                            text: "Range from"
+                            chosen: panel.pageMode === "range"
+                            onPicked: panel.pageMode = "range"
+                        }
+                        Figure {
+                            x: 113
+                            y: 103
+                            name: "From page"
+                            most: Math.max(1, panel.pageCount)
+                            value: panel.fromPage
+                            onEntered: (value) => {
+                                panel.pageMode = "range";
+                                panel.fromPage = value;
+                                if (panel.toPage < value)
+                                    panel.toPage = value;
+                            }
+                        }
+                        Words { x: 181; y: 115 - height / 2; text: "to" }
+                        Figure {
+                            x: 201
+                            y: 103
+                            name: "To page"
+                            most: Math.max(1, panel.pageCount)
+                            value: panel.toPage
+                            onEntered: (value) => {
+                                panel.pageMode = "range";
+                                panel.toPage = value;
+                                if (panel.fromPage > value)
+                                    panel.fromPage = value;
+                            }
+                        }
+                        PrefRadio {
+                            x: 12
+                            y: 135
+                            dark: panel.dark
+                            front: panel.looksActive
+                            text: "Selection"
+                            chosen: panel.pageMode === "selection"
+                            enabled: panel.pageCount > 1 || panel.selectedPages.length > 0
+                            opacity: enabled ? 1 : 0.9
+                            onPicked: panel.pageMode = "selection"
+                        }
+                        Words {
+                            x: 34.5
+                            y: 155
+                            text: "Select pages from the sidebar"
+                            font.pixelSize: 11
+                            color: panel.quiet
+                        }
+                    }
+
+                    // Collapsible > Layout section (macOS 26: sits directly below Copies/Pages card).
+                    Item {
+                        width: parent.width
+                        height: 64 + (panel.layoutOpen ? 54 : 0)
+
+                        Item {
+                            width: parent.width
+                            height: 44
+                            Shape {
+                                x: 9
+                                y: 12
+                                width: 8
+                                height: 10
+                                rotation: panel.layoutOpen ? 90 : 0
+                                transformOrigin: Item.Center
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeColor: panel.quiet
+                                    strokeWidth: 1.5
+                                    fillColor: "transparent"
+                                    capStyle: ShapePath.RoundCap
+                                    joinStyle: ShapePath.RoundJoin
+                                    PathSvg { path: "M2 1.5L6.2 5 2 8.5" }
+                                }
+                            }
+                            Words {
+                                x: 21
+                                y: 9
+                                text: "Layout"
+                                font.weight: Font.Medium
+                            }
+                            Words {
+                                x: 21
+                                y: 29
+                                text: panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet"
+                                font.pixelSize: 11
+                                color: panel.quiet
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: panel.layoutOpen = !panel.layoutOpen
+                            }
+                        }
+
+                        Rectangle {
+                            visible: panel.layoutOpen
+                            y: 48
+                            width: parent.width
+                            height: 45
+                            radius: 12
+                            color: panel.box
+                            border.width: 1
+                            border.color: panel.boxRim
+
+                            Words { x: 12; y: 22.5 - height / 2; text: "Pages per Sheet" }
+                            Chooser {
+                                x: parent.width - 16.5 - width
+                                y: 9.5
+                                name: "Pages per Sheet"
+                                text: String(panel.pagesPerSheet)
+                                current: panel.pagesPerSheet
+                                items: [1, 2, 4, 6, 9, 16].map(n => ({ text: String(n), value: n }))
+                                onChosen: (value) => panel.pagesPerSheet = value
+                            }
+                        }
+                    }
+
+                    // Card 3 (scrollable): Color, Double-sided, Paper Size & Orientation.
+                    Rectangle {
+                        width: parent.width
+                        height: 91 + panel.grown
+                        radius: 12
+                        color: panel.box
+                        border.width: 1
+                        border.color: panel.boxRim
+
+                        Item {
+                            visible: panel.can.color
+                            y: 0
+                            width: parent.width
+                            height: panel.row
+                            Words { x: 12; y: 22.5 - height / 2; text: "Print in Color" }
+                            Rectangle {
+                                x: parent.width - 12 - width
+                                y: 14.5
+                                width: 36
+                                height: 16
+                                radius: 8
+                                color: !panel.colored ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
+                                activeFocusOnTab: true
+                                Accessible.role: Accessible.CheckBox
+                                Accessible.name: "Print in Color"
+                                Accessible.checkable: true
+                                Accessible.checked: panel.colored
+                                Keys.onSpacePressed: panel.colored = !panel.colored
+                                Rectangle {
+                                    x: panel.colored ? parent.width - width - 2 : 2
+                                    y: 2
+                                    width: 20
+                                    height: 12
+                                    radius: 6
+                                    color: panel.dark ? "#e9e9e9" : "#ffffff"
+                                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: panel.colored = !panel.colored }
+                            }
+                            Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
+                        }
+                        Item {
+                            visible: panel.can.duplex
+                            y: panel.can.color ? panel.row : 0
+                            width: parent.width
+                            height: panel.row
+                            Words { x: 12; y: 22.5 - height / 2; text: "Double-sided" }
+                            Chooser {
+                                x: parent.width - 16.5 - width
+                                y: 9.5
+                                name: "Double-sided"
+                                readonly property var ways: [
+                                    { text: "Off", value: "one-sided" },
+                                    { text: "On", value: "two-sided-long-edge" },
+                                    { text: "On (Short Edge)", value: "two-sided-short-edge" },
+                                ]
+                                text: ways.find(each => each.value === panel.sides)?.text ?? "Off"
+                                current: panel.sides
+                                items: ways
+                                onChosen: (value) => {
+                                    panel.sides = value;
+                                    kept.sides = value;
+                                }
+                            }
+                            Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
+                        }
+
+                        Item {
+                            x: 0
+                            y: panel.grown
+                            width: parent.width
+                            height: 91
+                            Words { x: 12; y: 22.5 - height / 2; text: "Paper Size" }
+                            Chooser {
+                                x: parent.width - 16.5 - width
+                                y: 9.5
+                                name: "Paper Size"
+                                text: panel.sheet?.name ?? ""
+                                note: panel.sheet?.note ?? ""
+                                current: panel.paper
+                                items: panel.papers.map(each => ({ text: each.name, value: each.key }))
+                                onChosen: (value) => panel.choosePaper(value)
+                            }
+                            Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                            Words { x: 12; y: 67.5 - height / 2; text: "Orientation" }
+                            Row {
+                                x: parent.width - 12 - width
+                                y: 59.5
+                                spacing: 12
+                                PrefRadio {
+                                    id: portrait
+                                    dark: panel.dark
+                                    front: panel.looksActive
+                                    chosen: !panel.landscape
+                                    onPicked: panel.turn(false)
+                                    Accessible.name: "Portrait"
+                                    implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
+                                    Upright { x: 22.5; y: 1 }
+                                    Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
+                                }
+                                PrefRadio {
+                                    dark: panel.dark
+                                    front: panel.looksActive
+                                    chosen: panel.landscape
+                                    onPicked: panel.turn(true)
+                                    Accessible.name: "Landscape"
+                                    implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
+                                    Upright { x: 22.5; y: 1; sideways: true }
+                                    Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
-            // How it prints.
+            // Footer divider rule (macOS 26: y = 389.5).
             Rectangle {
-                x: 267
-                y: 80
-                width: 493
-                height: 226 + panel.grown
-                radius: 12
-                color: panel.box
-                border.width: 1
-                border.color: panel.boxRim
-
-                Words { x: 12; y: 23 - height / 2; text: "Copies" }
-                Figure {
-                    x: 391.5
-                    y: 11
-                    name: "Copies"
-                    value: panel.copies
-                    onEntered: (value) => panel.copies = value
-                }
-                // Up and down, a half each.
-                Item {
-                    x: 460.5
-                    y: 11
-                    width: 19.5
-                    height: 24
-                    Accessible.role: Accessible.SpinBox
-                    Accessible.name: "Copies"
-                    Rectangle { anchors.fill: parent; radius: 6; color: panel.knobLow; border.width: panel.dark ? 0 : 0.5; border.color: panel.fieldRim }
-                    Rectangle { width: parent.width; height: 12; topLeftRadius: 6; topRightRadius: 6; color: panel.knob; visible: panel.dark }
-                    Shape {
-                        anchors.fill: parent
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeColor: panel.dark ? "#b1afae" : "#545454"
-                            strokeWidth: 1.5
-                            fillColor: "transparent"
-                            capStyle: ShapePath.RoundCap
-                            joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M6 8l3.750-3.500L13.500 8M6 16l3.750 3.500L13.500 16" }
-                        }
-                    }
-                    MouseArea { width: parent.width; height: 12; onClicked: if (panel.copies < 999) panel.copies += 1 }
-                    MouseArea { y: 12; width: parent.width; height: 12; onClicked: if (panel.copies > 1) panel.copies -= 1 }
-                }
-                Rectangle { x: 12; y: 43.5; width: parent.width - 24; height: 1; color: panel.rule }
-
-                Words { x: 12; y: 63 - height / 2; text: "Pages" }
-                PrefRadio {
-                    x: 12
-                    y: 79
-                    dark: panel.dark
-                    front: panel.looksActive
-                    text: panel.pageCount > 1 ? "All " + panel.pageCount + " Pages" : "All Pages"
-                    chosen: panel.every
-                    onPicked: { panel.every = true; panel.fromPage = 1; panel.toPage = panel.pageCount; }
-                }
-                PrefRadio {
-                    x: 12
-                    y: 107
-                    dark: panel.dark
-                    front: panel.looksActive
-                    text: "Range from"
-                    chosen: !panel.every
-                    onPicked: panel.every = false
-                }
-                Figure {
-                    x: 113
-                    y: 103
-                    name: "From page"
-                    most: Math.max(1, panel.pageCount)
-                    value: panel.fromPage
-                    onEntered: (value) => {
-                        panel.every = false;
-                        panel.fromPage = value;
-                        if (panel.toPage < value)
-                            panel.toPage = value;
-                    }
-                }
-                Words { x: 181; y: 115 - height / 2; text: "to" }
-                Figure {
-                    x: 201
-                    y: 103
-                    name: "To page"
-                    most: Math.max(1, panel.pageCount)
-                    value: panel.toPage
-                    onEntered: (value) => {
-                        panel.every = false;
-                        panel.toPage = value;
-                        if (panel.fromPage > value)
-                            panel.fromPage = value;
-                    }
-                }
-                Rectangle { x: 12; y: 136.5; width: parent.width - 24; height: 1; color: panel.rule }
-
-                // What only some printers have a choice in.
-                Item {
-                    visible: panel.can.color
-                    y: 136.5
-                    width: parent.width
-                    height: panel.row
-                    Words { x: 12; y: 22.5 - height / 2; text: "Print in Color" }
-                    // A switch as Settings' (36 by 16, the knob 20 by 12).
-                    Rectangle {
-                        x: parent.width - 12 - width
-                        y: 14.5
-                        width: 36
-                        height: 16
-                        radius: 8
-                        color: !panel.colored ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
-                        activeFocusOnTab: true
-                        Accessible.role: Accessible.CheckBox
-                        Accessible.name: "Print in Color"
-                        Accessible.checkable: true
-                        Accessible.checked: panel.colored
-                        Keys.onSpacePressed: panel.colored = !panel.colored
-                        Rectangle {
-                            x: panel.colored ? parent.width - width - 2 : 2
-                            y: 2
-                            width: 20
-                            height: 12
-                            radius: 6
-                            color: panel.dark ? "#e9e9e9" : "#ffffff"
-                            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                        }
-                        MouseArea { anchors.fill: parent; onClicked: panel.colored = !panel.colored }
-                    }
-                    Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
-                }
-                Item {
-                    visible: panel.can.duplex
-                    y: 136.5 + (panel.can.color ? panel.row : 0)
-                    width: parent.width
-                    height: panel.row
-                    Words { x: 12; y: 22.5 - height / 2; text: "Double-sided" }
-                    Chooser {
-                        x: parent.width - 16.5 - width
-                        y: 9.5
-                        name: "Double-sided"
-                        readonly property var ways: [
-                            { text: "Off", value: "one-sided" },
-                            { text: "On", value: "two-sided-long-edge" },
-                            { text: "On (Short Edge)", value: "two-sided-short-edge" },
-                        ]
-                        text: ways.find(each => each.value === panel.sides)?.text ?? "Off"
-                        current: panel.sides
-                        items: ways
-                        onChosen: (value) => {
-                            panel.sides = value;
-                            kept.sides = value;
-                        }
-                    }
-                    Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
-                }
-
-                Item {
-                x: 0
-                y: panel.grown
-                width: parent.width
+                x: 248
+                y: 389.5
+                width: 532
                 height: 1
-                Words { x: 12; y: 159 - height / 2; text: "Paper Size" }
-                Chooser {
-                    x: parent.width - 16.5 - width
-                    y: 146
-                    name: "Paper Size"
-                    text: panel.sheet?.name ?? ""
-                    note: panel.sheet?.note ?? ""
-                    current: panel.paper
-                    items: panel.papers.map(each => ({ text: each.name, value: each.key }))
-                    onChosen: (value) => panel.choosePaper(value)
-                }
-                Rectangle { x: 12; y: 181; width: parent.width - 24; height: 1; color: panel.rule }
-
-                Words { x: 12; y: 203.5 - height / 2; text: "Orientation" }
-                Row {
-                    x: parent.width - 12 - width
-                    y: 195.5
-                    spacing: 12
-                    PrefRadio {
-                        id: portrait
-                        dark: panel.dark
-                        front: panel.looksActive
-                        chosen: !panel.landscape
-                        onPicked: panel.turn(false)
-                        Accessible.name: "Portrait"
-                        implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
-                        Upright { x: 22.5; y: 1 }
-                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
-                    }
-                    PrefRadio {
-                        dark: panel.dark
-                        front: panel.looksActive
-                        chosen: panel.landscape
-                        onPicked: panel.turn(true)
-                        Accessible.name: "Landscape"
-                        implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
-                        Upright { x: 22.5; y: 1; sideways: true }
-                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
-                    }
-                }
-                }
+                color: panel.sideDivider
             }
 
             // PDF: the app's own Export as PDF, and under the chevron
@@ -857,20 +1020,20 @@ Window {
                 id: pdf
                 visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined)
                 x: 267
-                y: 329 + panel.grown
+                y: 410
                 width: 72
-                height: 26
-                radius: height / 2
+                height: 24
+                radius: 6
                 color: panel.push
                 border.width: 0.5
                 border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "PDF"
                 Words { x: (50 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF" }
-                Rectangle { x: 50; y: 5; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
+                Rectangle { x: 50; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
                     x: 54
-                    y: 7
+                    y: 6
                     width: 12
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
@@ -912,7 +1075,7 @@ Window {
             Words {
                 x: 347
                 width: 250
-                y: 342 + panel.grown - height / 2
+                y: 422 - height / 2
                 visible: text !== ""
                 text: panel.sending ? "Sending to the printer…" : panel.trouble
                 font.pixelSize: 11
@@ -922,14 +1085,14 @@ Window {
                 elide: Text.ElideRight
             }
             Push {
-                x: 606
-                y: 329 + panel.grown
+                x: 608
+                y: 410
                 text: "Cancel"
                 onPressed: panel.close()
             }
             Push {
-                x: 688
-                y: 329 + panel.grown
+                x: 690
+                y: 410
                 text: "Print"
                 primary: true
                 enabled: panel.able
