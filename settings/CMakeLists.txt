@@ -280,6 +280,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiDiagnosticsOffPane.qml
         qml/WifiDiagnosticsAssistantWindow.qml
         qml/WifiDiagnosticsDetailSheet.qml
+        qml/AddPrinterDefaultPane.qml
+        qml/AddPrinterIpPane.qml
+        qml/AddPrinterDriverPickerSheet.qml
+        qml/AddPrinterOptionsSheet.qml
+        qml/NetAuthChangePasswordSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
