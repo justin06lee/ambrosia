@@ -91,6 +91,8 @@ qt_add_qml_module(ambrosia-preview
         qml/AdjustColorCard.qml
         qml/ProfileCard.qml
         qml/GoCard.qml
+        qml/ScaleSheet.qml
+        qml/PrintPasswordWarningSheet.qml
         qml/MarkupBar.qml
         qml/MarkupLayer.qml
         qml/InspectorWindow.qml

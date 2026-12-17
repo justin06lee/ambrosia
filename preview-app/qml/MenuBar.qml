@@ -93,6 +93,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Zoom to Fit"; shortcut: "Ctrl+9"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomToFit", () => bar.view.zoomToFit()) }
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomIn", () => bar.view.zoomIn()) }
         Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomOut", () => bar.view.zoomOut()) }
+        Platform.MenuItem { text: "Scale…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("scale", bar.preview.askScale) }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.

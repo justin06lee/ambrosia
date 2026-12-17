@@ -244,6 +244,19 @@ Window {
         if (editable)
             sizeCard.ask(Qt.size(view.shown.width, view.shown.height), (width, height) => view.resize(width, height));
     }
+    // View ▸ Scale…
+    function askScale() {
+        if (!showsDocument || !view)
+            return;
+        const pct = (view.zoom ?? 1) * 100;
+        scaleSheet.open(pct, (nextPct) => {
+            if (view.setZoom) view.setZoom(nextPct / 100);
+            else view.zoom = Math.max(0.1, Math.min(16, nextPct / 100));
+        });
+    }
+    function showPrintPasswordWarning() {
+        printPasswordWarningSheet.open();
+    }
     function copy() {
         if (!toolbar.search.editing)
             view?.copy();
@@ -743,6 +756,16 @@ Window {
         }
         GoCard {
             id: goCard
+            anchors.fill: parent
+            window: win
+        }
+        ScaleSheet {
+            id: scaleSheet
+            anchors.fill: parent
+            window: win
+        }
+        PrintPasswordWarningSheet {
+            id: printPasswordWarningSheet
             anchors.fill: parent
             window: win
         }
