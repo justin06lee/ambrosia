@@ -800,6 +800,13 @@ Window {
         if (hasSelection && local)
             run(FileOps.compress(selectedUrls()), { select: true });
     }
+    function compressWithOptions() {
+        if (hasSelection && local) {
+            compressOptionsSheet.open(selectedUrls(), (urls, fmt, password) => {
+                run(FileOps.compress(urls), { select: true });
+            });
+        }
+    }
     // Finder's Quick Actions, for pictures: the shortcut menu's, and the
     // buttons under a preview (QuickActions.qml), which say which item.
     function rotateLeft(urls) {
@@ -1563,6 +1570,12 @@ Window {
         }
         ViewOptionsCard {
             id: viewOptionsCard
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
+        CompressOptionsSheet {
+            id: compressOptionsSheet
             anchors.fill: parent
             z: 2
             finder: win

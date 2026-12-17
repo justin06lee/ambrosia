@@ -103,6 +103,8 @@ qt_add_qml_module(ambrosia-files
         qml/ConnectToCard.qml
         qml/BulkRenameCard.qml
         qml/ViewOptionsCard.qml
+        qml/CompressOptionsSheet.qml
+        qml/CompressPasswordSheet.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml
