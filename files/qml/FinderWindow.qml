@@ -813,6 +813,15 @@ Window {
     function askDecryptDisk(name, cb) {
         decryptDiskSheet.open(name, cb);
     }
+    function openBurnDisc(name, cb, onEject) {
+        burnDiscSheet.open(name, cb, onEject);
+    }
+    function openApplyPrivileges(name) {
+        applyPrivilegesSheet.open(name);
+    }
+    function openUserGroupSheet(prompt, cb) {
+        userGroupSheet.open(prompt, cb);
+    }
     // Finder's Quick Actions, for pictures: the shortcut menu's, and the
     // buttons under a preview (QuickActions.qml), which say which item.
     function rotateLeft(urls) {
@@ -1597,6 +1606,21 @@ Window {
             anchors.fill: parent
             z: 2
             finder: win
+        }
+        BurnDiscSheet {
+            id: burnDiscSheet
+            anchors.fill: parent
+            window: win
+        }
+        ApplyPrivilegesSheet {
+            id: applyPrivilegesSheet
+            anchors.fill: parent
+            window: win
+        }
+        UserGroupSheet {
+            id: userGroupSheet
+            anchors.fill: parent
+            window: win
         }
         PanelAlert {
             id: panelAlert
