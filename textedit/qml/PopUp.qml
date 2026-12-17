@@ -24,7 +24,7 @@ Rectangle {
 
     Glyph {
         visible: button.glyph !== ""
-        x: 7
+        x: 4.5
         anchors.verticalCenter: parent.verticalCenter
         name: button.glyph
         size: 15
@@ -32,9 +32,10 @@ Rectangle {
     }
     Label {
         visible: button.glyph === ""
-        x: 7
-        width: parent.width - 7 - 19
+        x: 3
+        width: parent.width - 24
         anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         text: button.text
         // Smaller than the menus' type: "Helvetica" is 46 wide in a Mac's.
@@ -43,7 +44,7 @@ Rectangle {
         color: Look.controlText
     }
     Glyph {
-        x: parent.width - 17
+        x: parent.width - (button.chevron === "chevronDown" ? 17 : 17.5)
         anchors.verticalCenter: parent.verticalCenter
         name: button.chevron
         size: 12

@@ -40,8 +40,8 @@ Item {
         onTapped: (key) => bar.toggle(key)
     }
     ColorWell {
-        x: 98.5
-        y: Look.controlY
+        x: 98
+        y: Look.controlY - 0.5
         shown: bar.editor.color.valid ? bar.editor.color : Look.text
         // The colors offered are the true ones, which a file holds; in
         // Dark the text shows each with its lightness turned over.
@@ -51,8 +51,8 @@ Item {
         onChosen: (color) => bar.editor.setColor(color === "#000000" ? "" : color)
     }
     ColorWell {
-        x: 124
-        y: Look.controlY
+        x: 123
+        y: Look.controlY - 0.5
         marker: true
         shown: bar.editor.highlight.valid ? bar.editor.highlight : "transparent"
         current: bar.editor.highlight.valid ? bar.editor.storedName(bar.editor.highlight) : ""
@@ -148,7 +148,7 @@ Item {
     Segments {
         x: 581.5
         y: Look.controlY
-        width: 48
+        width: 47.5
         visible: bar.width >= 636
         segments: [
             { key: "highlight", glyph: "highlighter", on: !bar.held && bar.editor.highlight.valid },

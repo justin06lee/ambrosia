@@ -40,6 +40,11 @@ var glyphs = {
     uprightMiddle: { stroke: "M5 12h14M12 3v5.5M9.2 6l2.8 2.8L14.8 6M12 21v-5.5M9.2 18l2.8-2.8 2.8 2.8", width: 1.8 },
     uprightBottom: { stroke: "M5 19.5h14M12 4v11M8 11.5l4 4 4-4", width: 1.8 },
     // Format bar right-hand quick actions (Highlight / Styles, matching macOS 26 TextEdit).
-    highlighter: { stroke: "M4.5 19.5l3.2-.8 10.6-10.6-2.4-2.4L5.3 16.3l-.8 3.2zM13.5 8.1l2.4 2.4", width: 1.6 },
-    stylesRing: { stroke: "M12 4.5a7.5 7.5 0 0 1 6.5 3.75M19.5 12a7.5 7.5 0 0 1-3.75 6.5M12 19.5a7.5 7.5 0 0 1-6.5-3.75M4.5 12a7.5 7.5 0 0 1 3.75-6.5", width: 1.6 },
+    highlighter: { stroke: "M6 17.5l2.8-.7 9.2-9.2-2.2-2.2-9.2 9.2-.6 2.9zM13.5 7.6l2.2 2.2M4.5 21h15", width: 1.5 },
+    stylesRing: {
+        fill: Array.from({ length: 16 }, (_, i) => {
+            const a = i * Math.PI / 8;
+            return circle(12 + 7.8 * Math.cos(a), 12 + 7.8 * Math.sin(a), 0.95);
+        }).join("")
+    },
 };

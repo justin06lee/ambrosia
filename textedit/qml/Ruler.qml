@@ -58,7 +58,7 @@ Item {
             id: tick
             required property int index
             readonly property bool numbered: index % ruler.numbering === 0
-            x: ruler.origin - 0.5 + index * ruler.mark * ruler.zoom
+            x: Math.round(ruler.origin - 0.5 + index * ruler.mark * ruler.zoom)
             Rectangle {
                 y: ruler.line
                 width: 1
@@ -67,16 +67,16 @@ Item {
             }
             // Half-mark minor tick (0.5 cm or 0.25 in), as macOS 26 TextEdit draws.
             Rectangle {
-                x: ruler.mark * ruler.zoom / 2
+                x: Math.round(ruler.origin - 0.5 + (tick.index + 0.5) * ruler.mark * ruler.zoom) - tick.x
                 y: ruler.line
                 width: 1
-                height: 3.5
+                height: 2.5
                 color: Look.rulerMark
             }
             Text {
                 visible: tick.numbered
-                x: 4
-                y: ruler.line + 3.5
+                x: 3
+                y: ruler.line + 4
                 text: ruler.metric ? tick.index : tick.index / 2
                 font.family: Theme.uiFont
                 font.pixelSize: 10
@@ -116,7 +116,7 @@ Item {
         signal moved(real to)
         signal dropped()
 
-        x: ruler.origin + shown * ruler.zoom - shapeWidth / 2
+        x: Math.round(ruler.origin - 0.5 + shown * ruler.zoom - shapeWidth / 2)
         width: shapeWidth
         // (Dimmed where the document can't be changed: Prevent Editing.)
         opacity: away ? 0.3 : ruler.enabled ? 1 : 0.5
@@ -162,12 +162,12 @@ Item {
         Marker {
             required property real modelData
             required property int index
-            y: 5
+            y: 5.5
             shapeWidth: 6
             // The stop is at the arrowhead's flat side.
-            x: ruler.origin + shown * ruler.zoom
+            x: Math.round(ruler.origin - 0.5 + shown * ruler.zoom)
             position: modelData
-            path: "M0 0L6 4.6L0 9.2z"
+            path: "M0 0h1.5L6 4v1L1.5 9H0z"
             removable: true
             onMoved: (to) => ruler.editor.setTabs(ruler.tabs.map((tab, i) => i === index ? to : tab))
             onDropped: ruler.editor.setTabs(ruler.tabs.filter((tab, i) => i !== index))

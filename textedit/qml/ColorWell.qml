@@ -18,11 +18,11 @@ Rectangle {
     signal chosen(string color)
 
     width: Look.control + 1
-    height: Look.control
+    height: Look.control + 1
     radius: Look.controlRadius
     color: none ? Look.page : shown
-    border.width: 0.5
-    border.color: Look.fieldRim
+    border.width: 1
+    border.color: well.marker ? (Look.dark ? "#404040" : "#e8e8e8") : (Look.dark ? "#4f4c4b" : "#e8e8e8")
 
     Text {
         visible: well.marker
