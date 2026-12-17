@@ -100,9 +100,9 @@ QtObject {
     // By year: months four across, 227 apart from 27.5 across, 159.5 apart
     // from 120 down the window: the month's name in red, the weekdays'
     // letters 36 down, six rows 17.6 apart from 46 down; a month 199.5 wide.
-    readonly property real yearX: 27.5
-    readonly property int yearY: 22
-    readonly property real yearMonth: 199.5
+    readonly property real yearX: 28
+    readonly property int yearY: 19
+    readonly property real yearMonth: 198.1
     readonly property real yearPitchX: 227
     readonly property real yearPitchY: 159.5
 
