@@ -83,13 +83,16 @@ Rectangle {
 
         Column {
             id: column
+            readonly property bool centered: titleText.lineCount <= 1 && (alert.detail === "" || detailText.lineCount <= 1)
             x: 22
             y: 20
             width: parent.width - 44
             spacing: 0
             Label {
+                id: titleText
                 width: parent.width
                 wrapMode: Text.Wrap
+                horizontalAlignment: column.centered ? Text.AlignHCenter : Text.AlignLeft
                 text: alert.title
                 style: Theme.text.headline
                 font.weight: 700
@@ -99,9 +102,11 @@ Rectangle {
             }
             Item { visible: alert.detail !== ""; width: 1; height: 10 }
             Label {
+                id: detailText
                 width: parent.width
                 visible: alert.detail !== ""
                 wrapMode: Text.Wrap
+                horizontalAlignment: column.centered ? Text.AlignHCenter : Text.AlignLeft
                 text: alert.detail
                 style: Theme.text.body
                 lineHeight: 16
