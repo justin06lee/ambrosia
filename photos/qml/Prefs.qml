@@ -9,6 +9,21 @@ import QtCore
 QtObject {
     property alias library: saved.library
     property alias whole: saved.whole
+    property alias requirePassword: saved.requirePassword
+    property alias autoplay: saved.autoplay
+    property alias showRatings: saved.showRatings
+    property alias viewFullHdr: saved.viewFullHdr
+    property alias featuredContent: saved.featuredContent
+    property alias holidayEvents: saved.holidayEvents
+    property alias memoriesNotify: saved.memoriesNotify
+    property alias copyOnImport: saved.copyOnImport
+    property alias shareLocation: saved.shareLocation
+    property alias memoriesOrientation: saved.memoriesOrientation
+    property alias memoriesAspect: saved.memoriesAspect
+    property alias visualSearch: saved.visualSearch
+    property alias icloudPhotos: saved.icloudPhotos
+    property alias icloudDownloadOriginals: saved.icloudDownloadOriginals
+    property alias sharedAlbums: saved.sharedAlbums
 
     property Settings saved: Settings {
         id: saved
@@ -16,5 +31,20 @@ QtObject {
         category: "photos"
         property string library: ""
         property bool whole: false
+        property bool requirePassword: true
+        property bool autoplay: false
+        property bool showRatings: false
+        property bool viewFullHdr: false
+        property bool featuredContent: true
+        property bool holidayEvents: true
+        property bool memoriesNotify: true
+        property bool copyOnImport: true
+        property bool shareLocation: true
+        property string memoriesOrientation: "landscape"
+        property string memoriesAspect: "16:9"
+        property bool visualSearch: true
+        property bool icloudPhotos: false
+        property bool icloudDownloadOriginals: true
+        property bool sharedAlbums: false
     }
 }
