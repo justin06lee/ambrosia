@@ -10,6 +10,7 @@ Rectangle {
     property string text
     property bool primary: false
     property bool onAlert: false
+    property int textSize: 0
     signal clicked()
 
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
@@ -26,6 +27,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
+        font.pixelSize: button.textSize > 0 ? button.textSize : style.size
         font.weight: button.onAlert ? 500 : style.weight
         color: button.primary ? Theme.accent.fg : Theme.color.label.primary
     }

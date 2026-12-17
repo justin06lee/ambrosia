@@ -112,7 +112,7 @@ QtObject {
     readonly property color inspectorBox: dark ? "#2d2c2b" : "#f8f8f8"
     readonly property color inspectorBoxRim: dark ? "#4b4a49" : "#efefef"
     readonly property color segments: dark ? "#383737" : "#efefef"
-    readonly property color segmentChosen: dark ? "#5c5b5b" : "#f8f8f8"
+    readonly property color segmentChosen: dark ? "#575656" : "#f6f6f6"
     readonly property color segmentChosenRim: dark ? "#858282" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
     readonly property color link: dark ? "#429cff" : "#0068da"
