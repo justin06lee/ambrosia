@@ -184,6 +184,8 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothPasskeyTypeSheet.qml
         qml/BluetoothReceiveSheet.qml
         qml/PrinterSupplyLevelRow.qml
+        qml/ColorProfileFirstAidPane.qml
+        qml/ColorProfileHeaderPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

@@ -90,6 +90,9 @@ qt_add_qml_module(ambrosia-preview
         qml/SizeCard.qml
         qml/AdjustColorCard.qml
         qml/AdjustColorPane.qml
+        qml/ToneMappingPane.qml
+        qml/ImageCorrectionPane.qml
+        qml/ColorPrintOptionsPane.qml
         qml/ProfileCard.qml
         qml/GoCard.qml
         qml/ScaleSheet.qml
