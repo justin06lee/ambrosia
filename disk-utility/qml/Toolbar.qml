@@ -245,7 +245,7 @@ Item {
             glyph: "partition"
             name: "Partition"
             slotWidth: 54
-            usable: !!(toolbar.window.may && toolbar.window.may.partition)
+            usable: !!(toolbar.window.may && (toolbar.window.may.partition || toolbar.window.may.erase))
             onClicked: if (toolbar.window.askPartition) toolbar.window.askPartition()
         }
         Tool {

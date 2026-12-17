@@ -59,6 +59,7 @@ Platform.MenuBar {
     Menu {
         title: "Edit"
         Platform.MenuItem { text: "Erase…"; shortcut: "Ctrl+Shift+E"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("erase", bar.disks.askErase) }
+        Platform.MenuItem { text: "Partition…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("partition", bar.disks.askPartition) }
         Platform.MenuItem { text: "Restore…"; shortcut: "Ctrl+Shift+R"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("restore", bar.disks.askRestore) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Add APFS Volume…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("addVolume", bar.disks.addVolume) }
