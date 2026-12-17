@@ -395,6 +395,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzNetworkBroadcasterPane.qml
         qml/QuartzBonjourServicePane.qml
         qml/QuartzNoiseInspectorPane.qml
+        qml/QuartzAudioInputPane.qml
+        qml/QuartzMidiClockPane.qml
+        qml/QuartzMidiNotesPane.qml
+        qml/QuartzMidiControlsPane.qml
+        qml/QuartzOpenAlLoopPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
