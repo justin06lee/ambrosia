@@ -405,6 +405,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzQuickTimePlayerPane.qml
         qml/QuartzSplitterPane.qml
         qml/QuartzNumberFormatterPane.qml
+        qml/QuartzBillboardPane.qml
+        qml/QuartzDemultiplexerPane.qml
+        qml/QuartzFlameImagePane.qml
+        qml/QuartzImageAccumulatorPane.qml
+        qml/QuartzClearPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
