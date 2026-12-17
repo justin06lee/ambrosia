@@ -84,6 +84,10 @@ qt_add_qml_module(ambrosia-calendar
         qml/ExchangeCalendarInfoSheet.qml
         qml/PublishedCalendarInfoSheet.qml
         qml/SuggestedEventCalendarInfoSheet.qml
+        qml/GoToDateSheet.qml
+        qml/CalDAVPublishedCalendarInfoSheet.qml
+        qml/ExchangeMailboxErrorSheet.qml
+        qml/SwipingPrefsSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
