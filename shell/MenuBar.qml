@@ -135,6 +135,28 @@ PanelWindow {
             { text: "About This Computer", icon: "computer", action: () => Session.settings("about") },
             { separator: true },
             { text: "System Settings…", icon: "gear", action: () => Session.settings() },
+            { text: "App Store", icon: "appstore", action: () => Session.launch("org.kde.discover") },
+            { separator: true },
+            {
+                text: "Recent Items",
+                submenu: () => {
+                    const out = [{ text: "Applications", heading: true, enabled: false }];
+                    const list = Apps.recents ?? [];
+                    if (list.length === 0) {
+                        out.push({ text: "None", enabled: false });
+                    } else {
+                        for (let i = 0; i < Math.min(10, list.length); i++) {
+                            const id = list[i];
+                            const label = id.replace(/\.desktop$/, "").split(".").pop();
+                            const nice = label.length > 0 ? label[0].toUpperCase() + label.slice(1) : id;
+                            out.push({ text: nice, action: () => Session.launch(id) });
+                        }
+                    }
+                    out.push({ separator: true });
+                    out.push({ text: "Clear Menu", enabled: list.length > 0, action: () => { if (Apps.clearRecents) Apps.clearRecents(); } });
+                    return out;
+                }
+            },
             { separator: true },
             { text: "Force Quit…", shortcut: "⌥⌘⎋", action: () => Popups.toggleForceQuit(bar.screen) },
             { separator: true },
