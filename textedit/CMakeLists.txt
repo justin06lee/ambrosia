@@ -58,6 +58,11 @@ set_source_files_properties(../kit/SharedServerBanner.qml PROPERTIES QT_RESOURCE
 set_source_files_properties(../kit/SharedServerView.qml PROPERTIES QT_RESOURCE_ALIAS SharedServerView.qml)
 set_source_files_properties(../kit/ColorListRenameSheet.qml PROPERTIES QT_RESOURCE_ALIAS ColorListRenameSheet.qml)
 set_source_files_properties(../kit/ExceptionAlertSheet.qml PROPERTIES QT_RESOURCE_ALIAS ExceptionAlertSheet.qml)
+set_source_files_properties(../kit/PasswordAssistantPane.qml PROPERTIES QT_RESOURCE_ALIAS PasswordAssistantPane.qml)
+set_source_files_properties(../kit/CertDisplaySheet.qml PROPERTIES QT_RESOURCE_ALIAS CertDisplaySheet.qml)
+set_source_files_properties(../kit/CertGroupSheet.qml PROPERTIES QT_RESOURCE_ALIAS CertGroupSheet.qml)
+set_source_files_properties(../kit/CertTrustSheet.qml PROPERTIES QT_RESOURCE_ALIAS CertTrustSheet.qml)
+set_source_files_properties(../kit/ChooseIdentitySheet.qml PROPERTIES QT_RESOURCE_ALIAS ChooseIdentitySheet.qml)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-textedit
     URI TextEditor
@@ -104,6 +109,11 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/SharedServerView.qml
         ../kit/ColorListRenameSheet.qml
         ../kit/ExceptionAlertSheet.qml
+        ../kit/PasswordAssistantPane.qml
+        ../kit/CertDisplaySheet.qml
+        ../kit/CertGroupSheet.qml
+        ../kit/CertTrustSheet.qml
+        ../kit/ChooseIdentitySheet.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml
