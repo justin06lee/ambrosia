@@ -89,19 +89,60 @@ Page {
             height: 43
             Label {
                 x: Look.boxPadding
-                anchors.verticalCenter: parent.verticalCenter
+                y: 11.5
                 text: qsTr("Modifier key for scroll gesture")
             }
-            PopUpButton {
-                x: parent.width - Look.boxPadding - width
-                anchors.verticalCenter: parent.verticalCenter
-                items: [
+            Rectangle {
+                id: zoomModCombo
+                readonly property var modItems: [
                     { text: qsTr("⌃ Control"), value: "control" },
                     { text: qsTr("⌥ Option"), value: "option" },
                     { text: qsTr("⌘ Command"), value: "command" },
                 ]
-                current: Preferences.all.zoomScrollModifier ?? "control"
-                onChosen: (v) => Preferences.set("zoomScrollModifier", v)
+                readonly property string currentVal: Preferences.all.zoomScrollModifier ?? "control"
+                readonly property string currentText: {
+                    for (let i = 0; i < modItems.length; i++)
+                        if (modItems[i].value === currentVal)
+                            return modItems[i].text;
+                    return modItems[0].text;
+                }
+                x: parent.width - 9.5 - width
+                y: 8
+                width: 152
+                height: 24
+                radius: 6
+                color: Look.dark ? "#1a1919" : "#fefefe"
+                border.width: 0.5
+                border.color: Look.dark ? "#3a3938" : "#e7e7e7"
+                Label {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: zoomModCombo.currentText
+                }
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    height: 18
+                    radius: 4.5
+                    color: Look.dark ? "#313030" : "#eeeeee"
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "chevronDown"
+                        size: 10
+                        color: Theme.color.label.primary
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: zoomModMenu.openUnder(zoomModCombo)
+                }
+                PopupMenu {
+                    id: zoomModMenu
+                    items: zoomModCombo.modItems
+                    onChosen: (v) => Preferences.set("zoomScrollModifier", v)
+                }
             }
         }
         Item {

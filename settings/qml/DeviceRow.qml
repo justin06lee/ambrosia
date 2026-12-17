@@ -47,7 +47,7 @@ Item {
     // Paired rows keep their controls on the name's line, as the ⓘ is.
     PushButton {
         id: button
-        x: 422.5 - width
+        x: row.width - 37.5 - width
         y: row.paired ? 10.25 : (row.height - height) / 2
         visible: hover.hovered && !row.device.busy
         text: row.device.connected ? qsTr("Disconnect") : qsTr("Connect")
@@ -55,15 +55,15 @@ Item {
     }
     Glyph {
         visible: row.paired
-        x: 431.5 - (size - 17) / 2
-        y: 13.5 - (size - 17) / 2
+        x: row.width - 12.5 - width
+        y: 12.5
         name: "info"
-        size: 18.7
+        size: 17
         color: Theme.color.label.secondary
         MouseArea { anchors.fill: parent; onClicked: row.info() }
     }
     Spinner {
-        x: 422.5 - width
+        x: row.width - 37.5 - width
         y: row.paired ? 14.25 : (row.height - height) / 2
         running: row.device.busy
     }
