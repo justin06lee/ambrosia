@@ -260,6 +260,10 @@ qt_add_qml_module(ambrosia-settings
         qml/LdapSearchBaseSheet.qml
         qml/LdapSearchBaseSuffixSheet.qml
         qml/ColorProfileDeviceTagPane.qml
+        qml/VoiceOverQuickNavAssignSheet.qml
+        qml/VoiceOverLanguageChooserSheet.qml
+        qml/VoiceOverShortcutCaptureSheet.qml
+        qml/VoiceOverExportBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
