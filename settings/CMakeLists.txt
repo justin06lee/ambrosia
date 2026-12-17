@@ -390,6 +390,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzRandomInspectorPane.qml
         qml/QuartzGradientInspectorPane.qml
         qml/QuartzSmoothInspectorPane.qml
+        qml/QuartzSpriteInspectorPane.qml
+        qml/QuartzImageDownloaderPane.qml
+        qml/QuartzNetworkBroadcasterPane.qml
+        qml/QuartzBonjourServicePane.qml
+        qml/QuartzNoiseInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
