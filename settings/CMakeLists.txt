@@ -290,6 +290,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ProblemReportActionBar.qml
         qml/ProblemReportDetailsPane.qml
         qml/RemoteDesktopMessageSheet.qml
+        qml/RemoteDesktopSendMessageSheet.qml
+        qml/RemoteDesktopChatSheet.qml
+        qml/FileVaultManagementSheet.qml
+        qml/DictationAddLanguagesSheet.qml
+        qml/CertificateKeychainPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
