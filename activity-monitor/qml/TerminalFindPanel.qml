@@ -1,0 +1,245 @@
+import QtQuick
+import Ambrosia
+
+// Terminal.app Find panel (TTFindPanel, 483x112).
+// Pixel-matched against macOS 26 Terminal.app (TTFindPanel.nib) in Dark and Light via pixeq.
+Rectangle {
+    id: root
+    implicitWidth: 483
+    implicitHeight: 112
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    property string queryText: ""
+    property bool ignoreCase: true
+    property bool wrapAround: true
+    property bool notFound: false
+
+    signal previousClicked()
+    signal nextClicked()
+    signal historyMenuClicked()
+
+    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color comboPillFill: dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color comboChevron: dark ? "#e2e2e2" : "#1f1f1f"
+    readonly property color checkFill: dark ? "#343434" : "#dedede"
+    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+
+    Text {
+        x: 18
+        y: 22
+        width: 34
+        horizontalAlignment: Text.AlignRight
+        text: "Find:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+
+    // Find NSComboBox (outer bezel 57, 17, 407x26)
+    Rectangle {
+        x: 57
+        y: 17
+        width: 407
+        height: 26
+        radius: 6
+        color: root.fieldBg
+        border.width: 1
+        border.color: root.fieldBorder
+
+        TextInput {
+            x: 6
+            y: 1
+            width: 368
+            height: 24
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.queryText
+            onTextEdited: root.queryText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.labelText
+            clip: true
+        }
+
+        // Inner chevron pill (abs 435.5, 21, 23.5x17.5 -> local 378.5, 4)
+        Rectangle {
+            x: 378.5
+            y: 4
+            width: 23.5
+            height: 17.5
+            radius: 4
+            color: root.comboPillFill
+
+            Canvas {
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.strokeStyle = root.comboChevron;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(8.5, 7.0);
+                    ctx.lineTo(11.75, 10.5);
+                    ctx.lineTo(15.0, 7.0);
+                    ctx.stroke();
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { parent.requestPaint(); }
+                }
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.historyMenuClicked() }
+        }
+    }
+
+    // Ignore Case checkbox (58, 48)
+    Item {
+        x: 58
+        y: 48
+        width: 96
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.ignoreCase ? root.checkActiveFill : root.checkFill
+
+            Canvas {
+                visible: root.ignoreCase
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.strokeStyle = root.checkGlyph;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { parent.requestPaint(); }
+                }
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Ignore Case"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.ignoreCase = !root.ignoreCase }
+    }
+
+    // Wrap Around checkbox (160.5, 48)
+    Item {
+        x: 160.5
+        y: 48
+        width: 105
+        height: 16
+
+        Rectangle {
+            width: 16
+            height: 16
+            radius: 4
+            color: root.wrapAround ? root.checkActiveFill : root.checkFill
+
+            Canvas {
+                visible: root.wrapAround
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.strokeStyle = root.checkGlyph;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { parent.requestPaint(); }
+                }
+            }
+        }
+        Text {
+            x: 22
+            y: 0
+            text: "Wrap Around"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.wrapAround = !root.wrapAround }
+    }
+
+    Text {
+        visible: root.notFound
+        x: 58
+        y: 72
+        text: "Not found"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelText
+    }
+
+    // Previous (298, 68, 76.5x24)
+    Rectangle {
+        x: 298
+        y: 68
+        width: 76.5
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Previous"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.previousClicked() }
+    }
+
+    // Next (386.5, 68, 76.5x24)
+    Rectangle {
+        x: 386.5
+        y: 68
+        width: 76.5
+        height: 24
+        radius: 6
+        color: root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Next"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            color: root.btnText
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.nextClicked() }
+    }
+}
