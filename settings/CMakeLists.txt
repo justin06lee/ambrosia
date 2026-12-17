@@ -330,6 +330,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceSettingsSheet.qml
         qml/ZoomWindowOptionsSheet.qml
         qml/SpeechLanguageSelectSheet.qml
+        qml/SpeechVoiceSelectSheet.qml
+        qml/VoiceControlCommandsSheet.qml
+        qml/VoiceOverAddPronunciationSheet.qml
+        qml/MarkupSignatureDescriptionSheet.qml
+        qml/ChinesePinyinPrefsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
