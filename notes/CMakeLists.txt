@@ -115,6 +115,10 @@ qt_add_qml_module(ambrosia-notes
         qml/NoteListCellWithFolder.qml
         qml/NoteListHeaderCell.qml
         qml/ArchiveNotesPreviewPane.qml
+        qml/NoteListCellWithImage.qml
+        qml/NoteListCellWithImageAndFolder.qml
+        qml/NoteListCellWithParticipants.qml
+        qml/GridTrashFolderHeader.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
