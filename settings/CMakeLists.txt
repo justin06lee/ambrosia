@@ -210,6 +210,10 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverPunctuationSheet.qml
         qml/VoiceOverBrailleTableSheet.qml
         qml/VoiceOverRecognitionPane.qml
+        qml/IdentityPickerSheet.qml
+        qml/IdentityCreatePasswordSheet.qml
+        qml/IdentityCreateAccountSheet.qml
+        qml/NetworkAudioBrowserWindow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
