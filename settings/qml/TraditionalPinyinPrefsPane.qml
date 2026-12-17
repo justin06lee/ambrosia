@@ -1,0 +1,158 @@
+import QtQuick
+import Ambrosia
+
+// Traditional Chinese Pinyin Input Source preferences pane (TCIMPinyinPreferencesModule, 400x399).
+// Pixel-matched against macOS 26 CoreChineseEngine.framework (TCIMPinyinPreferencesModule.nib) in Dark and Light via pixeq.
+Rectangle {
+    id: root
+    implicitWidth: 400
+    implicitHeight: 399
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    property bool useLastLatinLayout: true
+    property var shuangpinLayouts: ["Default", "Sogou", "Pinyin Jiajia", "Weiruan", "Xiaohe", "Changyong"]
+    property int shuangpinIndex: -1
+    property var orientations: ["Horizontal", "Vertical"]
+    property int orientationIndex: 0
+    property var fontSizes: ["14", "16", "18", "24", "36"]
+    property int fontSizeIndex: -1
+    property bool predictiveCompletions: false
+    property bool correctSpelling: false
+    property bool correctFuzzyPinyin: false
+    property bool adjustWordFrequency: false
+    property bool useHalfwidthPunctuation: false
+
+    signal shuangpinHelpClicked()
+    signal fuzzyAdvancedClicked()
+
+    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
+    readonly property color btnDisFill: dark ? "#262626" : "#ececec"
+    readonly property color btnDisText: dark ? "#636363" : "#a6a6a6"
+    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
+    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+
+    component CheckRow: Item {
+        id: cr
+        property bool checked: false
+        property string label: ""
+        signal toggled()
+        x: 53; height: 16; width: 320
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: cr.checked ? root.chkOnFill : root.chkOffFill
+            Canvas {
+                id: crCanvas
+                anchors.fill: parent; visible: cr.checked
+                property bool darkMode: root.dark
+                onDarkModeChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = root.chkGlyph.toString();
+                    ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                    ctx.beginPath(); ctx.moveTo(4, 8.3); ctx.lineTo(6.8, 11.2); ctx.lineTo(12, 4.8); ctx.stroke();
+                }
+            }
+        }
+        Text {
+            x: 22; anchors.verticalCenter: parent.verticalCenter
+            text: cr.label
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlText
+        }
+        MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
+    }
+
+    component PopupBtn: Rectangle {
+        id: pb
+        property string currentText: ""
+        signal clicked()
+        height: 24; radius: 6; color: root.btnFill
+        Text {
+            x: 12; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter
+            text: pb.currentText
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText; elide: Text.ElideRight
+        }
+        Canvas {
+            id: pbChev
+            x: parent.width - 19; y: 5; width: 14; height: 14
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = root.btnText.toString();
+                ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                ctx.beginPath(); ctx.moveTo(4, 5.5); ctx.lineTo(7, 2.5); ctx.lineTo(10, 5.5); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(4, 8.5); ctx.lineTo(7, 11.5); ctx.lineTo(10, 8.5); ctx.stroke();
+            }
+        }
+        MouseArea { anchors.fill: parent; onClicked: pb.clicked() }
+    }
+
+    CheckRow {
+        y: 10; label: "Type using the last used Latin keyboard layout"
+        checked: root.useLastLatinLayout
+        onToggled: root.useLastLatinLayout = !root.useLastLatinLayout
+    }
+    Text {
+        x: 73; y: 32; width: 315
+        text: "When off, the “ABC” keyboard layout will always be used."
+        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
+        color: root.labelText
+    }
+
+    Text { x: 53; y: 67; width: 112.5; text: "Shuangpin layout:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
+    PopupBtn {
+        x: 169.5; y: 63; width: 118
+        currentText: root.shuangpinIndex >= 0 ? (root.shuangpinLayouts[root.shuangpinIndex] || "") : ""
+        onClicked: root.shuangpinIndex = (root.shuangpinIndex + 1) % root.shuangpinLayouts.length
+    }
+    Rectangle {
+        x: 295.5; y: 63; width: 24; height: 24; radius: 12; color: root.btnFill
+        Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
+        MouseArea { anchors.fill: parent; onClicked: root.shuangpinHelpClicked() }
+    }
+
+    Text { x: 53; y: 103; width: 130; text: "Candidate window:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
+    Text { x: 65; y: 131; width: 75.5; text: "Orientation:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
+    PopupBtn {
+        x: 144.5; y: 127; width: 109.5
+        currentText: root.orientations[root.orientationIndex] || "Horizontal"
+        onClicked: root.orientationIndex = (root.orientationIndex + 1) % root.orientations.length
+    }
+
+    Text { x: 65; y: 165; width: 62.5; text: "Font size:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
+    PopupBtn {
+        x: 144.5; y: 161; width: 109.5
+        currentText: root.fontSizeIndex >= 0 ? (root.fontSizes[root.fontSizeIndex] || "") : ""
+        onClicked: root.fontSizeIndex = (root.fontSizeIndex + 1) % root.fontSizes.length
+    }
+
+    CheckRow { y: 197; label: "Show predictive completions"; checked: root.predictiveCompletions; onToggled: root.predictiveCompletions = !root.predictiveCompletions }
+    CheckRow { y: 254; label: "Correct spelling"; checked: root.correctSpelling; onToggled: root.correctSpelling = !root.correctSpelling }
+    CheckRow { y: 295; width: 148; label: "Correct fuzzy pinyin"; checked: root.correctFuzzyPinyin; onToggled: root.correctFuzzyPinyin = !root.correctFuzzyPinyin }
+
+    Rectangle {
+        x: 205; y: 293; width: 81; height: 20; radius: 5
+        color: root.correctFuzzyPinyin ? root.btnFill : root.btnDisFill
+        Text {
+            anchors.centerIn: parent; text: "Advanced…"
+            font.family: Theme.uiFont; font.pixelSize: 12
+            color: root.correctFuzzyPinyin ? root.btnText : root.btnDisText
+        }
+        MouseArea {
+            anchors.fill: parent; enabled: root.correctFuzzyPinyin
+            onClicked: root.fuzzyAdvancedClicked()
+        }
+    }
+
+    CheckRow { y: 336; label: "Adjust word frequency"; checked: root.adjustWordFrequency; onToggled: root.adjustWordFrequency = !root.adjustWordFrequency }
+    CheckRow { y: 362; label: "Use halfwidth punctuation"; checked: root.useHalfwidthPunctuation; onToggled: root.useHalfwidthPunctuation = !root.useHalfwidthPunctuation }
+}
