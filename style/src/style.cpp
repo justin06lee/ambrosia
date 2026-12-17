@@ -434,7 +434,8 @@ QColor over(const QColor &top, const QColor &under)
 // A box round a group of controls: macOS 26/27 borderless tinted 12pt card.
 void panel(QPainter *painter, const QRectF &rect, const T::Mode &m)
 {
-    painter->setBrush(color(m.box));
+    const bool dark = (&m == &T::dark);
+    painter->setBrush(dark ? QColor(0x28, 0x28, 0x28) : QColor(0xf9, 0xf9, 0xf9));
     painter->setPen(Qt::NoPen);
     painter->drawRoundedRect(rect, T::boxRadius, T::boxRadius);
 }
@@ -559,8 +560,8 @@ void highlight(QPainter *painter, const QRectF &rect, bool head, bool tail, Join
 }
 
 // A button's face: the accent for a window's default button, the flat true-sRGB
-// macOS 26 control color (#383737 Dark / #efefef Light; disabled #2e2d2c / #f6f6f6)
-// for secondary buttons.
+// macOS 26 control color (#363636 Dark / #efefef Light) for secondary buttons
+// (Paint dims disabled controls by 0.45 → #292929 / #f7f7f7).
 void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, bool isDefault)
 {
     const bool dark = isDark(option->palette);
@@ -568,7 +569,7 @@ void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, boo
     const bool down = option->state & (QStyle::State_Sunken | QStyle::State_On);
     QColor c;
     if (!enabled) {
-        c = dark ? QColor(0x2e, 0x2d, 0x2c) : QColor(0xf6, 0xf6, 0xf6);
+        c = dark ? QColor(0x36, 0x36, 0x36) : QColor(0xef, 0xef, 0xef);
     } else if (isDefault) {
         c = accent(option);
         if (c.blue() > c.red() + 40 && c.blue() > c.green() + 20)
@@ -579,7 +580,7 @@ void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, boo
         }
     } else {
         c = down ? (dark ? QColor(0x46, 0x45, 0x44) : QColor(0xdc, 0xdc, 0xdc))
-                 : (dark ? QColor(0x38, 0x37, 0x37) : QColor(0xef, 0xef, 0xef));
+                 : (dark ? QColor(0x36, 0x36, 0x36) : QColor(0xef, 0xef, 0xef));
     }
     fill(painter, rect, T::pushRadius, c);
 }
@@ -588,12 +589,12 @@ void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, boo
 void field(QPainter *painter, const QRectF &rect, const QStyleOption *option)
 {
     const bool dark = isDark(option->palette);
-    fill(painter, rect, T::fieldRadius, dark ? QColor(0x18, 0x18, 0x18) : QColor(0xff, 0xff, 0xff));
+    fill(painter, rect, T::fieldRadius, dark ? QColor(0x17, 0x17, 0x17) : QColor(0xff, 0xff, 0xff));
     if (option->state & QStyle::State_HasFocus) {
         ring(painter, rect, T::fieldRadius, option);
     } else {
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(dark ? QColor(0x31, 0x30, 0x30) : QColor(0xee, 0xee, 0xee), 1.0));
+        painter->setPen(QPen(dark ? QColor(0x3a, 0x3a, 0x3a) : QColor(0xe0, 0xe0, 0xe0), 1.0));
         painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::fieldRadius - 0.5, T::fieldRadius - 0.5);
         painter->setPen(Qt::NoPen);
     }
@@ -1203,9 +1204,10 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
     case PE_IndicatorCheckBox:
     case PE_IndicatorItemViewItemCheck: {
         Paint paint(painter, option);
+        const bool dark = isDark(option->palette);
         const QRectF r = box(option->rect);
         const bool on = option->state & (State_On | State_NoChange);
-        QColor ground = on ? accent(option) : color(m.track);
+        QColor ground = on ? accent(option) : (dark ? QColor(0x3d, 0x3d, 0x3d) : QColor(0xeb, 0xeb, 0xeb));
         if (on && (option->state & State_Sunken)) {
             ground = ground.darker(108);
         }
@@ -1231,9 +1233,10 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
     }
     case PE_IndicatorRadioButton: {
         Paint paint(painter, option);
+        const bool dark = isDark(option->palette);
         const QRectF r = box(option->rect);
         const bool on = option->state & State_On;
-        painter->setBrush(on ? accent(option) : color(m.track));
+        painter->setBrush(on ? accent(option) : (dark ? QColor(0x3d, 0x3d, 0x3d) : QColor(0xeb, 0xeb, 0xeb)));
         painter->drawEllipse(r);
         if (on) {
             painter->setBrush(accentText(option));
@@ -1512,12 +1515,13 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
     }
     case CE_ProgressBarGroove: {
         Paint paint(painter, option);
+        const bool dark = isDark(option->palette);
         const QRectF r = option->rect;
         const bool flatwise = option->state & State_Horizontal;
         constexpr qreal progressTrack = 8.0; // macOS 26 NSProgressIndicator: 8pt tall rounded capsule
         const QRectF track = flatwise ? QRectF(r.left(), r.center().y() - progressTrack / 2.0, r.width(), progressTrack)
                                       : QRectF(r.center().x() - progressTrack / 2.0, r.top(), progressTrack, r.height());
-        fill(painter, track, progressTrack / 2, color(m.track));
+        fill(painter, track, progressTrack / 2, dark ? QColor(0x36, 0x36, 0x36) : QColor(0xf3, 0xf3, 0xf3));
         return;
     }
     case CE_ProgressBarContents: {
@@ -1601,13 +1605,15 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         const bool last = tab->position == QStyleOptionTab::End || tab->position == QStyleOptionTab::OnlyOneTab;
         const QRectF r = tab->rect;
         // A rule between two tabs when neither is the chosen one.
+        const bool dark = isDark(tab->palette);
         const auto rule = [&](const QRectF &in) {
             if (chosen || last || tab->selectedPosition == QStyleOptionTab::NextIsSelected) {
                 return;
             }
             const bool atLeft = !standing && tab->direction == Qt::RightToLeft;
             const QRectF edge = standing ? QRectF(in.left(), in.bottom() - 1, in.width(), 1) : QRectF(atLeft ? in.left() : in.right() - 1, in.top(), 1, in.height());
-            hairline(painter, edge, standing, color(m.fieldBorder), standing ? in.width() / 4 : in.height() / 4);
+            const QColor sep = dark ? QColor(0x71, 0x71, 0x71) : QColor(0xc1, 0xc1, 0xc1);
+            hairline(painter, edge, standing, sep, standing ? in.width() / 4 : 5);
         };
         if (tab->documentMode) {
             // A window's own tabs: titles in a row, the one in front on a face.
@@ -1633,16 +1639,15 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         }
         const qreal a = head ? T::tabRadius : 0;
         const qreal b = tail ? T::tabRadius : 0;
-        painter->fillPath(standing ? rounded(r, a, a, b, b) : rounded(r, a, b, b, a), color(m.face));
+        painter->fillPath(standing ? rounded(r, a, a, b, b) : rounded(r, a, b, b, a), dark ? QColor(0x36, 0x36, 0x36) : QColor(0xef, 0xef, 0xef));
         if (chosen) {
-            const bool dark = isDark(tab->palette);
             const QRectF pill = r.adjusted(1, 1, -1, -1);
             const qreal pr = qMax(0.0, T::tabRadius - 1);
             if (!dark) {
                 painter->setBrush(QColor(0, 0, 0, 18));
                 painter->drawRoundedRect(pill.adjusted(0, 0.5, 0, 1.0), pr, pr);
             }
-            fill(painter, pill, pr, dark ? QColor(85, 84, 83) : QColor(255, 255, 255));
+            fill(painter, pill, pr, dark ? QColor(0x56, 0x56, 0x56) : QColor(255, 255, 255));
             painter->setBrush(Qt::NoBrush);
             painter->setPen(QPen(dark ? QColor(255, 255, 255, 28) : QColor(0, 0, 0, 18), 0.5));
             painter->drawRoundedRect(pill.adjusted(0.25, 0.25, -0.25, -0.25), qMax(0.0, pr - 0.25), qMax(0.0, pr - 0.25));
@@ -1907,7 +1912,7 @@ QRect Style::subControlRect(ComplexControl control, const QStyleOptionComplex *o
     switch (control) {
     case CC_ComboBox: {
         const auto *combo = qstyleoption_cast<const QStyleOptionComboBox *>(option);
-        const int arrow = T::arrowsWidth;
+        const int arrow = combo && combo->editable ? 26 : int(T::arrowsWidth);
         const int padding = combo && combo->editable ? T::fieldPadding : T::menuRowPadding;
         switch (subControl) {
         case SC_ComboBoxFrame:
@@ -1964,7 +1969,7 @@ QRect Style::subControlRect(ComplexControl control, const QStyleOptionComplex *o
         break;
     }
     case CC_SpinBox: {
-        const int arrow = T::arrowsWidth - 4;
+        const int arrow = 19;
         const QRect stepper(r.right() + 1 - arrow, r.top(), arrow, r.height());
         switch (subControl) {
         case SC_SpinBoxFrame:
@@ -2059,10 +2064,14 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
         Paint paint(painter, option);
         const QRectF arrow = subControlRect(CC_ComboBox, option, SC_ComboBoxArrow, widget);
         if (combo->editable) {
-            // A box to type in, with macOS 26/27's rounded inset chevron pill button.
+            // A box to type in, with macOS 26's rounded 22x18 inset chevron pill button.
+            const bool dark = isDark(option->palette);
             field(painter, option->rect, option);
-            const QRectF pill = arrow.adjusted(0, 3.5, -3.5, -3.5);
-            fill(painter, pill, 4, color((option->state & State_Sunken) ? m.facePressed : m.face));
+            const QRectF pill(arrow.right() - 25.0, arrow.center().y() - 9.0, 22.0, 18.0);
+            const QColor pillColor = (option->state & State_Sunken)
+                ? (dark ? QColor(0x46, 0x45, 0x44) : QColor(0xdc, 0xdc, 0xdc))
+                : (dark ? QColor(0x32, 0x32, 0x32) : QColor(0xed, 0xed, 0xed));
+            fill(painter, pill, 4.5, pillColor);
             chevron(painter, pill, Qt::DownArrow, option->palette.color(QPalette::Text), 3.2, 1.4);
         } else {
             // A pop-up button: the choice on a button's face, and the pair
@@ -2120,15 +2129,20 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
             break;
         }
         Paint paint(painter, option);
+        const bool dark = isDark(option->palette);
+        const bool hasButtons = spin->buttonSymbols != QAbstractSpinBox::NoButtons;
+        const QRectF up = hasButtons ? subControlRect(CC_SpinBox, option, SC_SpinBoxUp, widget) : QRectF();
+        const QRectF down = hasButtons ? subControlRect(CC_SpinBox, option, SC_SpinBoxDown, widget) : QRectF();
+        const QRectF stepper = up.united(down);
         if (spin->frame) {
-            field(painter, option->rect, option);
+            const QRectF boxRect = hasButtons ? option->rect.adjusted(0, 0, -int(stepper.width()) - 2, 0) : QRectF(option->rect);
+            field(painter, boxRect, option);
         }
-        if (spin->buttonSymbols != QAbstractSpinBox::NoButtons) {
-            const QRectF up = subControlRect(CC_SpinBox, option, SC_SpinBoxUp, widget);
-            const QRectF down = subControlRect(CC_SpinBox, option, SC_SpinBoxDown, widget);
-            // The stepper: a small face at the field's end, an arrow each way.
-            const QRectF stepper = up.united(down).adjusted(0, 3, -3, -3);
-            fill(painter, stepper, 4, color(m.face));
+        if (hasButtons) {
+            // macOS 26 separate rounded 19x24 stepper pill beside the field, with center hairline.
+            fill(painter, stepper, T::fieldRadius, dark ? QColor(0x36, 0x36, 0x36) : QColor(0xef, 0xef, 0xef));
+            painter->fillRect(QRectF(stepper.left() + 2.5, stepper.center().y() - 0.25, stepper.width() - 5.0, 0.5),
+                              dark ? QColor(0x5b, 0x5b, 0x5b) : QColor(0xd5, 0xd5, 0xd5));
             const auto arrowColor = [&](QAbstractSpinBox::StepEnabledFlag way, SubControl part) {
                 QColor c = option->palette.color(QPalette::Text);
                 if (!(spin->stepEnabled & way)) {
@@ -2138,8 +2152,8 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
                 }
                 return c;
             };
-            chevron(painter, QRectF(stepper.left(), stepper.top() + 1, stepper.width(), stepper.height() / 2 - 1), Qt::UpArrow, arrowColor(QAbstractSpinBox::StepUpEnabled, SC_SpinBoxUp), 2.5, 1.4);
-            chevron(painter, QRectF(stepper.left(), stepper.center().y(), stepper.width(), stepper.height() / 2 - 1), Qt::DownArrow, arrowColor(QAbstractSpinBox::StepDownEnabled, SC_SpinBoxDown), 2.5, 1.4);
+            chevron(painter, QRectF(stepper.left(), stepper.top() + 1.5, stepper.width(), stepper.height() / 2 - 2.0), Qt::UpArrow, arrowColor(QAbstractSpinBox::StepUpEnabled, SC_SpinBoxUp), 3.0, 1.4);
+            chevron(painter, QRectF(stepper.left(), stepper.center().y() + 0.5, stepper.width(), stepper.height() / 2 - 2.0), Qt::DownArrow, arrowColor(QAbstractSpinBox::StepDownEnabled, SC_SpinBoxDown), 3.0, 1.4);
         }
         return;
     }
@@ -2153,7 +2167,8 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
         const QRectF groove = subControlRect(CC_Slider, option, SC_SliderGroove, widget);
         const QRectF knob = subControlRect(CC_Slider, option, SC_SliderHandle, widget);
         if (slider->subControls & SC_SliderGroove) {
-            fill(painter, groove, T::sliderTrack / 2, color(m.track));
+            const bool dark = isDark(option->palette);
+            fill(painter, groove, T::sliderTrack / 2, dark ? QColor(0x5d, 0x5d, 0x5d) : QColor(0xd0, 0xd0, 0xd0));
             // Lit from the low end up to the knob.
             QRectF lit = groove;
             const bool fromFar = slider->upsideDown != (flatwise && slider->direction == Qt::RightToLeft);
