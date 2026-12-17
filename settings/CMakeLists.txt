@@ -248,6 +248,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertificateP12PassphraseSheet.qml
         qml/KeychainPasswordPreviewBar.qml
         qml/KeychainNotePreviewBar.qml
+        qml/InstallerWizardWindow.qml
+        qml/InstallerPackageSelectionPane.qml
+        qml/InstallerProgressPane.qml
+        qml/InstallerDocumentFooterBar.qml
+        qml/InstallerCustomizeFooterBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
