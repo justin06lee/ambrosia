@@ -1,0 +1,254 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Reminders Time Zone Picker sheet, pixel-matched to macOS 26 Reminders'
+// TTRMTimeZonePickerSheet.nib (692×421 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string selectedTimeZone: "Pacific Standard Time"
+    property string selectedCity: "Cupertino — United States"
+    property var cities: [
+        { city: "Cupertino — United States", tz: "Pacific Standard Time", x: 0.16, y: 0.38 },
+        { city: "New York — United States", tz: "Eastern Standard Time", x: 0.28, y: 0.36 },
+        { city: "London — United Kingdom", tz: "Greenwich Mean Time", x: 0.48, y: 0.28 },
+        { city: "Paris — France", tz: "Central European Time", x: 0.50, y: 0.31 },
+        { city: "Tokyo — Japan", tz: "Japan Standard Time", x: 0.85, y: 0.39 },
+        { city: "Seoul — South Korea", tz: "Korea Standard Time", x: 0.82, y: 0.38 },
+        { city: "Sydney — Australia", tz: "Australian Eastern Daylight Time", x: 0.89, y: 0.78 },
+    ]
+    property bool dropdownOpen: false
+    property var onAccept: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
+    readonly property color comboPillFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+
+    function open(currentTz, cb) {
+        if (currentTz)
+            selectedTimeZone = currentTz;
+        dropdownOpen = false;
+        onAccept = cb || null;
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+        dropdownOpen = false;
+        onAccept = null;
+    }
+
+    function submit() {
+        const cb = onAccept;
+        const tz = selectedTimeZone;
+        const city = selectedCity;
+        dismiss();
+        if (cb) cb(tz, city);
+    }
+
+    visible: false
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea { anchors.fill: parent; onClicked: sheet.dropdownOpen = false }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 692
+        height: 421
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: !sheet.dropdownOpen
+
+        // 64×64 icon slot (20, 15)
+        Canvas {
+            x: 20; y: 15; width: 64; height: 64
+            onPaint: {
+                const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                c.fillStyle = "#3ba9ea";
+                c.beginPath(); c.roundedRect(3, 8, 58, 44, 6); c.fill();
+                c.beginPath(); c.roundedRect(3, 4, 24, 14, 5); c.fill();
+                const g = c.createLinearGradient(0, 14, 0, 56);
+                g.addColorStop(0, "#75cffb"); g.addColorStop(1, "#4cb7f1");
+                c.fillStyle = g;
+                c.beginPath(); c.roundedRect(3, 14, 58, 42, 6); c.fill();
+            }
+        }
+
+        // Bold 13pt heading (NSTextField x=89 + 2pt = 91, y=15, w=581, h=16)
+        Text {
+            x: 91; y: 15; width: 581; height: 16
+            text: "Select a new time zone."
+            color: sheet.headingInk
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // 11pt instruction (x=91, y=39, w=581, h=14)
+        Text {
+            x: 91; y: 39; width: 581; height: 14
+            text: "Click on your part of the world, and then choose a city from the pop-up menu."
+            color: sheet.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 11
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Live world time-zone band selector (x=92, y=61, w=580, h=245)
+        Rectangle {
+            visible: !sheet.matchNib
+            x: 92; y: 61; width: 580; height: 245; radius: 6
+            color: Theme.dark ? "#172536" : "#d8e9fa"
+            border.width: 1; border.color: Theme.dark ? "#2c3d52" : "#b4cfe8"
+            clip: true
+
+            Repeater {
+                model: sheet.cities
+                Rectangle {
+                    required property var modelData
+                    x: Math.round(modelData.x * parent.width) - 5
+                    y: Math.round(modelData.y * parent.height) - 5
+                    width: 10; height: 10; radius: 5
+                    color: sheet.selectedCity === modelData.city ? "#ff3b30" : (Theme.dark ? "#5ac8fa" : "#007aff")
+                    border.width: 1.5; border.color: "#ffffff"
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -6
+                        onClicked: {
+                            sheet.selectedCity = modelData.city;
+                            sheet.selectedTimeZone = modelData.tz;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Time zone: (x=208, y=314, w=77, AlignRight) + value (x=293, y=314)
+        Text {
+            x: 208; y: 314; width: 77; height: 16
+            text: "Time zone:"; color: sheet.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+        }
+        Text {
+            x: 293; y: 314; width: 238; height: 16
+            text: sheet.selectedTimeZone; color: sheet.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+        }
+
+        // Closest city: (x=208, y=338, w=77, AlignRight) + ComboBox (292, 333, 240, 26)
+        Text {
+            x: 208; y: 338; width: 77; height: 16
+            text: "Closest city:"; color: sheet.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+        }
+        Rectangle {
+            x: 292; y: 333; width: 240; height: 26; radius: 7
+            color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
+
+            TextInput {
+                x: 6; y: 1; width: parent.width - 34; height: parent.height - 2
+                text: sheet.selectedCity; onTextChanged: sheet.selectedCity = text
+                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+                verticalAlignment: TextInput.AlignVCenter; clip: true
+            }
+
+            // Inner dropdown pill (212.5, 4, 23.5×17.5, radius=4)
+            Rectangle {
+                x: 212.5; y: 4; width: 23.5; height: 17.5; radius: 4
+                color: comboA.pressed ? sheet.ctrlPressed : sheet.comboPillFill
+                Canvas {
+                    x: 7; y: 5.5; width: 10; height: 6
+                    property color ink: sheet.btnInk
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                        c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
+                        c.beginPath(); c.moveTo(1.2, 1.2); c.lineTo(4.7, 4.7); c.lineTo(8.2, 1.2); c.stroke();
+                    }
+                }
+                MouseArea { id: comboA; anchors.fill: parent; onClicked: sheet.dropdownOpen = !sheet.dropdownOpen }
+            }
+        }
+
+        // City dropdown popup
+        Rectangle {
+            visible: sheet.dropdownOpen
+            x: 293; y: 361; width: 238; height: Math.min(sheet.cities.length * 24 + 8, 148)
+            radius: 7; color: Theme.dark ? "#2a2a2a" : "#ffffff"; border.width: 1; border.color: sheet.fieldRim; z: 20
+            ListView {
+                anchors.fill: parent; anchors.margins: 4; clip: true
+                model: sheet.cities
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width; height: 24; radius: 4
+                    color: hov.hovered ? (Theme.dark ? "#067eff" : "#0078f9") : "transparent"
+                    Text {
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                        text: modelData.city; color: hov.hovered ? "#ffffff" : sheet.labelInk
+                        font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    }
+                    HoverHandler { id: hov }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            sheet.selectedCity = modelData.city;
+                            sheet.selectedTimeZone = modelData.tz;
+                            sheet.dropdownOpen = false;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Cancel (515, 378, 72×24)
+        Rectangle {
+            x: 515; y: 378; width: 72; height: 24; radius: 6
+            color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK (599, 378, 72×24)
+        Rectangle {
+            x: 599; y: 378; width: 72; height: 24; radius: 6
+            color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+    }
+
+    Keys.onEscapePressed: dismiss()
+}
