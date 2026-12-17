@@ -48,6 +48,11 @@ set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(../kit/SubstitutionsPanel.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsPanel.qml)
 set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS DocumentTitlebarPopover.qml)
 set_source_files_properties(../kit/CustomizeToolbarSheet.qml PROPERTIES QT_RESOURCE_ALIAS CustomizeToolbarSheet.qml)
+set_source_files_properties(../kit/DocumentConflictSheet.qml PROPERTIES QT_RESOURCE_ALIAS DocumentConflictSheet.qml)
+set_source_files_properties(../kit/FindReplacePanel.qml PROPERTIES QT_RESOURCE_ALIAS FindReplacePanel.qml)
+set_source_files_properties(../kit/MoveDocumentSheet.qml PROPERTIES QT_RESOURCE_ALIAS MoveDocumentSheet.qml)
+set_source_files_properties(../kit/ProgressPanel.qml PROPERTIES QT_RESOURCE_ALIAS ProgressPanel.qml)
+set_source_files_properties(../kit/SpellingLanguagesSheet.qml PROPERTIES QT_RESOURCE_ALIAS SpellingLanguagesSheet.qml)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-textedit
     URI TextEditor
@@ -84,6 +89,11 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/SubstitutionsPanel.qml
         ../kit/DocumentTitlebarPopover.qml
         ../kit/CustomizeToolbarSheet.qml
+        ../kit/DocumentConflictSheet.qml
+        ../kit/FindReplacePanel.qml
+        ../kit/MoveDocumentSheet.qml
+        ../kit/ProgressPanel.qml
+        ../kit/SpellingLanguagesSheet.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml
