@@ -380,6 +380,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ICloudAddFamilyPromptPane.qml
         qml/TerminalKeyActionSheet.qml
         qml/StickiesExportFormatPane.qml
+        qml/AutomatorCodeSignPane.qml
+        qml/AutomatorOpenTypePane.qml
+        qml/QuickTimeJobProgressSheet.qml
+        qml/QuickTimeLoadingClipsSheet.qml
+        qml/QuickTimePreparingVideoPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
