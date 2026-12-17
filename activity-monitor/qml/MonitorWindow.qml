@@ -49,6 +49,7 @@ Window {
     property string networkGraph: "packets"
 
     signal inspectRequested(int pid)
+    signal sampleRequested(int pid)
 
     // A window keeps its active look while one of its menus is open, as on
     // a Mac; --active draws it active for grabs.
@@ -161,6 +162,10 @@ Window {
     function inspectSelected() {
         if (selected >= 0)
             inspectRequested(selected);
+    }
+    function sampleSelected() {
+        if (selected > 0)
+            sampleRequested(selected);
     }
     function quitSelected() {
         if (canQuit)

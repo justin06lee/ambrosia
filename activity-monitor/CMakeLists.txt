@@ -34,6 +34,9 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/Main.qml
         qml/MonitorWindow.qml
         qml/InspectorWindow.qml
+        qml/SampleContent.qml
+        qml/SampleWaitSheet.qml
+        qml/SampleWindow.qml
         qml/Look.qml
         qml/Appearance.qml
         qml/MenuBar.qml
