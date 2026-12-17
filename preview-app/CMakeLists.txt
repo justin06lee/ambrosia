@@ -106,6 +106,7 @@ qt_add_qml_module(ambrosia-preview
         qml/PdfEncryptionEditorPane.qml
         qml/PdfEncryptionViewerPane.qml
         qml/PdfLockedOverlayPane.qml
+        qml/ColorSyncPrintAccessoryPane.qml
         qml/ProfileCard.qml
         qml/GoCard.qml
         qml/ScaleSheet.qml

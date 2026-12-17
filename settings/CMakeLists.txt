@@ -253,11 +253,13 @@ qt_add_qml_module(ambrosia-settings
         qml/InstallerProgressPane.qml
         qml/InstallerDocumentFooterBar.qml
         qml/InstallerCustomizeFooterBar.qml
-        qml/DirectoryAddNodesSheet.qml
-        qml/DirectoryLoadingSheet.qml
         qml/DirectoryNisConfigSheet.qml
         qml/ActiveDirectoryBindSheet.qml
         qml/LdapAdminAuthSheet.qml
+        qml/ActiveDirectoryUnbindSheet.qml
+        qml/LdapSearchBaseSheet.qml
+        qml/LdapSearchBaseSuffixSheet.qml
+        qml/ColorProfileDeviceTagPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
