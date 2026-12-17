@@ -196,6 +196,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KerberosPasswordPromptSheet.qml
         qml/KerberosDiagnosticsSheet.qml
         qml/DirectoryAuthSheet.qml
+        qml/DirectoryAddNodesSheet.qml
+        qml/DirectoryBsdNisSheet.qml
+        qml/DirectoryLoadingSheet.qml
+        qml/DirectoryRootPasswordSheet.qml
+        qml/DirectoryServicesPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
