@@ -28,6 +28,7 @@ Platform.MenuBar {
     Platform.Menu {
         title: "Mailbox"
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
+        Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get All New Mail"; shortcut: "Ctrl+Shift+N"; onTriggered: MailStore.syncAll() }
     }

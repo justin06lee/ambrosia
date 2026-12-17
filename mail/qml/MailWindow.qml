@@ -38,6 +38,7 @@ Window {
     }
     function openAddAccount() { accountSheet.visible = true; }
     function openNewMailbox() { newMailboxSheet.open(); }
+    function openNewSmartMailbox() { smartMailboxSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
     function selectMessage(id) {
         selectedId = id;
@@ -531,5 +532,6 @@ Window {
         ComposeSheet { id: composeSheet; visible: false }
         AccountSheet { id: accountSheet; visible: false }
         NewMailboxSheet { id: newMailboxSheet; visible: false }
+        SmartMailboxSheet { id: smartMailboxSheet; visible: false }
     }
 }
