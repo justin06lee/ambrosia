@@ -29,11 +29,11 @@ Window {
     title: name ? "About " + name : "About"
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
-    height: 204
+    height: 206
     minimumWidth: 284
     maximumWidth: 284
-    minimumHeight: 204
-    maximumHeight: 204
+    minimumHeight: 206
+    maximumHeight: 206
     color: "transparent"
 
     Rectangle {
@@ -135,10 +135,10 @@ Window {
             sourceSize: Qt.size(138, 138)
             source: about.icon ? "file:///usr/share/icons/Ambrosia/apps/scalable/" + about.icon + ".svg" : ""
         }
-        Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
-        Line { line: 146.5; text: "Version " + about.version }
-        Line { line: 167.5; text: "Part of Ambrosia."; font.pixelSize: 12 }
-        Line { line: 180.5; text: "Released under the MIT License."; font.pixelSize: 12 }
+        Line { line: 126.5; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
+        Line { line: 147.5; text: "Version " + about.version; font.pixelSize: 10 }
+        Line { line: 168.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
+        Line { line: 182.5; text: "Released under the MIT License."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
     }
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: about.close() }
