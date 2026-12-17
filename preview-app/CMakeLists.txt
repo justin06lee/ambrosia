@@ -103,6 +103,9 @@ qt_add_qml_module(ambrosia-preview
         qml/ScanResultsWindow.qml
         qml/QuartzImageConvolutionPane.qml
         qml/FilterBrowserPane.qml
+        qml/PdfEncryptionEditorPane.qml
+        qml/PdfEncryptionViewerPane.qml
+        qml/PdfLockedOverlayPane.qml
         qml/ProfileCard.qml
         qml/GoCard.qml
         qml/ScaleSheet.qml
