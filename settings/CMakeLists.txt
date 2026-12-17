@@ -320,6 +320,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintFaxModemPane.qml
         qml/PrinterModulesInfoSheet.qml
         qml/PrintFaxMessagePane.qml
+        qml/PrintSavePdfAccessoryPane.qml
+        qml/PrintPdfSecuritySheet.qml
+        qml/PrintShowPresetsSheet.qml
+        qml/PrintWorkflowsSheet.qml
+        qml/PrintPageRangePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
