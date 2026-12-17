@@ -285,6 +285,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AddPrinterDriverPickerSheet.qml
         qml/AddPrinterOptionsSheet.qml
         qml/NetAuthChangePasswordSheet.qml
+        qml/ConnectFileServerSheet.qml
+        qml/SetupConnectionModePane.qml
+        qml/ProblemReportActionBar.qml
+        qml/ProblemReportDetailsPane.qml
+        qml/RemoteDesktopMessageSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
