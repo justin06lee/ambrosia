@@ -48,6 +48,9 @@ qt_add_qml_module(ambrosia-messages
         qml/MenuBar.qml
         qml/ConnectSheet.qml
         qml/NewChatSheet.qml
+        qml/MessagesSharedWithYouPrefsPane.qml
+        qml/MessagesBlockedListPane.qml
+        qml/MessagesAccountsFooterPane.qml
 )
 
 target_include_directories(ambrosia-messages PRIVATE src ../kit)
