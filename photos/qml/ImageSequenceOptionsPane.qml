@@ -1,0 +1,66 @@
+import QtQuick
+import Ambrosia
+
+// Open Image Sequence options pane, pixel-matched to macOS 26
+// QuickTime Player.app MGOpenImageSequenceOptionsView.nib (290×141 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 290
+    implicitHeight: 141
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string resolution: ""
+    property string frameRate: ""
+    property string encodeFor: ""
+
+    signal cancelClicked()
+    signal openClicked()
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+
+    Repeater {
+        model: [
+            { y: 12, label: "Resolution:", val: root.resolution },
+            { y: 43, label: "Frame Rate:", val: root.frameRate },
+            { y: 74, label: "Encode For:", val: root.encodeFor }
+        ]
+        Item {
+            x: 0; y: modelData.y; width: root.width; height: 24
+            Text {
+                x: 13; y: 4; width: 77; height: 16
+                text: modelData.label; color: root.labelInk
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+            }
+            Rectangle {
+                x: 98; y: 0; width: 177; height: 24; radius: 6; color: root.ctrlFill
+                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.val; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+                Canvas {
+                    x: parent.width - 18; y: 6; width: 12; height: 12
+                    onPaint: {
+                        var ctx = getContext("2d"); ctx.reset()
+                        ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                        ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
+                        ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: 133; y: 105; width: 66; height: 24; radius: 6; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
+    }
+    Rectangle {
+        x: 209; y: 105; width: 66; height: 24; radius: 6; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Open"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked() }
+    }
+}

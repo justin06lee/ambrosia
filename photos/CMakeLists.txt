@@ -104,6 +104,11 @@ qt_add_qml_module(ambrosia-photos
         qml/SmartAlbumRangeCondition.qml
         qml/DeviceBrowserAccessoryPane.qml
         qml/MediaExportProgressWindow.qml
+        qml/OpenMediaLocationSheet.qml
+        qml/ImageSequenceOptionsPane.qml
+        qml/GoToTimecodeSheet.qml
+        qml/FinishingRecordingSheet.qml
+        qml/LoadingClipsSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
