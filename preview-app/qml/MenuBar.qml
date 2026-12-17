@@ -111,6 +111,7 @@ Platform.MenuBar {
         title: "Tools"
         Platform.MenuItem { text: bar.preview.inspecting ? "Hide Inspector" : "Show Inspector"; shortcut: "Ctrl+I"; enabled: bar.preview.showsDocument || bar.preview.inspecting; onTriggered: bar.preview.act("inspect", bar.preview.inspect) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Adjust Color…"; shortcut: "Ctrl+Alt+C"; enabled: bar.preview.editable; onTriggered: bar.preview.act("adjustColor", bar.preview.adjustColor) }
         Platform.MenuItem { text: "Adjust Size…"; enabled: bar.preview.editable; onTriggered: bar.preview.adjustSize() }
         Platform.MenuSeparator {}
         // A shape or words put on the picture (the Markup toolbar's own
