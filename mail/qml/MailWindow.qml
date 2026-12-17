@@ -39,6 +39,7 @@ Window {
     function openAddAccount() { accountSheet.visible = true; }
     function openNewMailbox() { newMailboxSheet.open(); }
     function openNewSmartMailbox() { smartMailboxSheet.open(); }
+    function openNewFavorite() { newFavoriteSheet.open(); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
@@ -537,5 +538,6 @@ Window {
         SmartMailboxSheet { id: smartMailboxSheet; visible: false }
         ConnectionDoctorSheet { id: connectionDoctorSheet; visible: false }
         PreviousRecipientsSheet { id: previousRecipientsSheet; visible: false }
+        NewFavoriteSheet { id: newFavoriteSheet; visible: false }
     }
 }
