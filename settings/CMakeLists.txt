@@ -335,6 +335,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverAddPronunciationSheet.qml
         qml/MarkupSignatureDescriptionSheet.qml
         qml/ChinesePinyinPrefsPane.qml
+        qml/TraditionalPinyinPrefsPane.qml
+        qml/WubiInputPrefsPane.qml
+        qml/AppleIdNoCodeSheet.qml
+        qml/AppleIdForgotPasswordSheet.qml
+        qml/VoiceOverCapsLockConfirmSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
