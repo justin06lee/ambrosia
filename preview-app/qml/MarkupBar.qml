@@ -50,12 +50,14 @@ Item {
         property string glyph
         property bool lit: false
         property bool menu: false
+        property bool dimmed: false
         property string name
         default property alias content: inner.data
-        readonly property bool pressed: area.pressed && bar.ready
+        readonly property bool pressed: area.pressed && bar.ready && !dimmed
         signal clicked()
-        width: menu ? 40 : 32
+        width: menu ? 38 : 30
         height: Look.markupControl
+        opacity: dimmed ? 0.36 : 1.0
         Accessible.role: Accessible.Button
         Accessible.name: name
         Rectangle {
@@ -68,17 +70,17 @@ Item {
         }
         Glyph {
             visible: tool.glyph !== ""
-            x: tool.menu ? 6 : (parent.width - width) / 2
+            x: tool.menu ? 2 : (parent.width - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             name: tool.glyph
-            size: 18
+            size: 17
             color: tool.lit && bar.ready && bar.window.looksActive ? Theme.accent.bg : bar.ink
         }
         Item { id: inner; x: 0; width: tool.menu ? parent.width - 12 : parent.width; height: parent.height }
         Glyph {
             visible: tool.menu
             anchors.right: parent.right
-            anchors.rightMargin: 4
+            anchors.rightMargin: 2
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronDown"
             size: 8
@@ -87,7 +89,7 @@ Item {
         MouseArea {
             id: area
             anchors.fill: parent
-            enabled: bar.ready
+            enabled: bar.ready && !tool.dimmed
             onClicked: tool.clicked()
         }
     }
@@ -197,26 +199,43 @@ Item {
         }
     }
 
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
+    // Exact macOS 26 14-tool Markup bar centered in the window (573 pt span -> x0 = 248.5 at 1070 pt).
+    Item {
+        x: Math.round((parent.width - width) / 2)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 6
+        width: 573
+        height: Look.markupControl
 
-        Tool { glyph: "selectRect"; menu: true; name: "Rectangular Selection"; lit: bar.ready && bar.view.tool === ""; onClicked: bar.view.tool = "" }
-        Tool { glyph: "sketch"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
-        Divider {}
+        // Group 1: Selection, Instant Alpha, Draw/Sketch
+        Tool { x: -3; width: 35; glyph: "selectRect"; menu: true; name: "Rectangular Selection"; lit: bar.ready && bar.view.tool === ""; onClicked: bar.view.tool = "" }
+        Tool { x: 38.5; glyph: "magicWand"; name: "Instant Alpha"; onClicked: bar.view.tool = "" }
+        Tool { x: 72.5; glyph: "penNib"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
+
+        Divider { x: 112.5 }
+
+        // Group 2: Shapes, Text, Signature, Adjust Color, Adjust Size
         Tool {
             id: shapesTool
+            x: 127.5
+            width: 34
             glyph: "shapes"
             menu: true
             name: "Shapes"
             lit: shapes.visible
             onClicked: shapes.openUnder(shapesTool)
         }
-        Tool { glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
-        Divider {}
+        Tool { x: 166.5; glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
+        Tool { x: 204; width: 35; glyph: "signature"; menu: true; name: "Sign"; onClicked: bar.view.tool = "sketch" }
+        Tool { x: 244.5; glyph: "adjustColor"; name: "Adjust Color"; onClicked: bar.window.inspect() }
+        Tool { x: 278.5; glyph: "adjustSize"; name: "Adjust Size"; onClicked: bar.window.adjustSize() }
+
+        Divider { x: 319.5 }
+
+        // Group 3: Shape Style, Border Color, Fill Color, Text Style, Note
         Tool {
             id: widthTool
+            x: 335
+            width: 34
             glyph: "lineWeight"
             menu: true
             name: "Shape Style"
@@ -225,6 +244,8 @@ Item {
         }
         Tool {
             id: colorTool
+            x: 380
+            width: 38
             menu: true
             name: "Border Color"
             lit: borderColors.visible
@@ -242,6 +263,8 @@ Item {
         }
         Tool {
             id: fillTool
+            x: 430
+            width: 38
             menu: true
             name: "Fill Color"
             lit: fillColors.visible
@@ -270,6 +293,8 @@ Item {
         }
         Tool {
             id: sizeTool
+            x: 477
+            width: 36
             menu: true
             name: "Text Style"
             lit: sizesMenu.visible
@@ -281,6 +306,16 @@ Item {
                 font.weight: 500
                 color: bar.ink
             }
+        }
+        Tool { x: 517.5; glyph: "noteQuote"; name: "Note"; onClicked: bar.view.addMark("text") }
+
+        // Group 4: Crop (enabled when a selection exists)
+        Tool {
+            x: 558
+            glyph: "crop"
+            name: "Crop"
+            dimmed: !(bar.view && bar.view.selection && bar.view.selection.width > 0 && bar.view.selection.height > 0)
+            onClicked: bar.view.crop()
         }
     }
 
