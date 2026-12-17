@@ -879,8 +879,13 @@ Window {
         editing = folder.urlAt(row);
     }
     function renameSelection() {
-        if (selectedCount === 1)
+        if (selectedCount === 1) {
             beginRename(Number(Object.keys(selected)[0]));
+        } else if (selectedCount > 1 && localItems) {
+            const rows = Object.keys(selected).map(Number).sort((a, b) => a - b);
+            const items = rows.map(r => ({ url: folder.urlAt(r), name: folder.nameAt(r), isDir: folder.isDirAt(r) }));
+            bulkRenameCard.open(items);
+        }
     }
     // The field is done: text is the new name, or undefined to keep the old.
     function endRename(text) {
@@ -1120,7 +1125,7 @@ Window {
             { text: inTrash ? "Put Back" : "Move to Trash", enabled: !inApplications, run: () => trashSelection() },
             { separator: true },
             { text: "Get Info", run: () => getInfo() },
-            { text: "Rename", enabled: selectedCount === 1 && localItems, run: () => renameSelection() },
+            { text: selectedCount > 1 ? "Rename " + selectedCount + " Items…" : "Rename", enabled: hasSelection && localItems, run: () => renameSelection() },
             { text: one !== "" ? "Compress “" + one + "”" : "Compress " + selectedCount + " Items", enabled: local && localItems && !inTrash, run: () => compress() },
             { text: "Duplicate", enabled: local, run: () => duplicate() },
             { text: "Make Alias", enabled: local && localItems && !inTrash, run: () => makeAlias() },
@@ -1541,6 +1546,12 @@ Window {
         }
         ConnectToCard {
             id: connectToCard
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
+        BulkRenameCard {
+            id: bulkRenameCard
             anchors.fill: parent
             z: 2
             finder: win

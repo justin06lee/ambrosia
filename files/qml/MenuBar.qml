@@ -44,7 +44,11 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+Shift+W"; visible: bar.finder.tabs.length > 1; onTriggered: bar.finder.act("closeWindow", bar.finder.shut) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get Info"; shortcut: "Ctrl+I"; onTriggered: bar.finder.act("info", bar.finder.getInfo) }
-        Platform.MenuItem { text: "Rename"; enabled: bar.finder.selectedCount === 1 && bar.finder.localItems; onTriggered: bar.finder.act("rename", bar.finder.renameSelection) }
+        Platform.MenuItem {
+            text: bar.finder.selectedCount > 1 ? "Rename " + bar.finder.selectedCount + " Items…" : "Rename"
+            enabled: bar.finder.hasSelection && bar.finder.localItems
+            onTriggered: bar.finder.act("rename", bar.finder.renameSelection)
+        }
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: bar.finder.hasSelection && bar.finder.local; onTriggered: bar.finder.act("duplicate", bar.finder.duplicate) }
         Platform.MenuItem { text: "Make Alias"; enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems; onTriggered: bar.finder.act("alias", bar.finder.makeAlias) }
         Platform.MenuItem {
