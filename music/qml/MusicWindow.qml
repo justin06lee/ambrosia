@@ -39,6 +39,9 @@ Window {
     function openConvertID3() { convertID3Sheet.open(); }
     function openBurnSettings() { burnSettingsSheet.open(); }
     function openHomeSharing() { homeSharingSheet.open("My Library"); }
+    function openStoreAuth() { storeAuthSheet.open(); }
+    function openPrint() { printSheet.open(); }
+    function showErrorReport(main, other, list) { errorReportSheet.open(main, other, list); }
 
     title: "Music"
     width: Look.windowWidth
@@ -643,6 +646,18 @@ Window {
         }
         HomeSharingSheet {
             id: homeSharingSheet
+            visible: false
+        }
+        StoreAuthSheet {
+            id: storeAuthSheet
+            visible: false
+        }
+        PrintSheet {
+            id: printSheet
+            visible: false
+        }
+        ErrorReportSheet {
+            id: errorReportSheet
             visible: false
         }
     }

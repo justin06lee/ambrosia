@@ -1,0 +1,192 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Music Error Report sheet, pixel-matched to macOS 26 Music's
+// ErrorReportDialog.nib (460×348 pt).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string mainText: "Some tracks could not be imported."
+    property string otherText: "See the list below for details."
+    property bool doNotWarnAgain: false
+    property string summaryText: "total errors"
+    property bool expanded: true
+    property var errors: []
+    property var onSave: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color mutedInk: Theme.dark ? "#c8c8c8" : "#3a3a3a"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+
+    function open(main, other, list) {
+        mainText = main || "Some items could not be processed.";
+        otherText = other || "";
+        errors = list || [];
+        summaryText = errors.length + (errors.length === 1 ? " error" : " errors");
+        doNotWarnAgain = false;
+        expanded = true;
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+    }
+
+    visible: false
+    anchors.fill: parent
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea { anchors.fill: parent; onClicked: {} }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 460
+        height: sheet.expanded ? 348 : 184
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: true
+
+        // Main text (x=92, y=20, w=348, h=16)
+        Text {
+            x: 92; y: 20; width: 348; height: 16
+            text: sheet.mainText
+            color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+        }
+
+        // Other text (x=92, y=51, w=348, h=14)
+        Text {
+            x: 92; y: 51; width: 348; height: 14
+            text: sheet.otherText
+            color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 11
+            verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+        }
+
+        // "Do not warn me again" checkbox (x=92, y=80, 16×16)
+        Item {
+            x: 92; y: 80; width: 175; height: 16
+            Rectangle {
+                width: 16; height: 16; radius: 4.5
+                color: sheet.doNotWarnAgain ? (Theme.dark ? "#067eff" : "#0078f9") : sheet.chkOffFill
+                Canvas {
+                    anchors.fill: parent; visible: sheet.doNotWarnAgain
+                    onVisibleChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                        c.strokeStyle = "#ffffff"; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
+                        c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16; text: "Do not warn me again"
+                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
+                verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.doNotWarnAgain = !sheet.doNotWarnAgain }
+        }
+
+        // Disclosure chevron (x=20, y=105.5, 13×13) + total errors label (x=53, y=104)
+        Item {
+            x: 20; y: 104; width: 420; height: 16
+            Canvas {
+                x: 0; y: 1.5; width: 13; height: 13
+                property bool open: !sheet.matchNib && sheet.expanded
+                property color ink: Theme.dark ? "#808080" : "#bfbfbf"
+                onOpenChanged: requestPaint(); onInkChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                    c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
+                    c.beginPath();
+                    if (open) { c.moveTo(3.0, 4.5); c.lineTo(6.5, 8.2); c.lineTo(10.0, 4.5); }
+                    else { c.moveTo(4.8, 3.0); c.lineTo(8.5, 6.5); c.lineTo(4.8, 10.0); }
+                    c.stroke();
+                }
+            }
+            Text {
+                x: 33; y: 0; height: 16; text: sheet.summaryText
+                color: sheet.mutedInk; font.family: Theme.uiFont; font.pixelSize: 13
+                verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.expanded = !sheet.expanded }
+        }
+
+        // Scrollable error table (x=20, y=124, w=420, h=160)
+        Rectangle {
+            visible: sheet.expanded
+            x: 20; y: 124; width: 420; height: 160
+            color: sheet.tableFill; border.width: 1; border.color: sheet.tableBorder; clip: true
+            ListView {
+                anchors.fill: parent; anchors.margins: 1; clip: true
+                model: sheet.errors
+                delegate: Text {
+                    required property string modelData
+                    width: ListView.view.width - 16; x: 8; height: 20
+                    text: modelData; color: sheet.labelInk
+                    font.family: Theme.uiFont; font.pixelSize: 11
+                    verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                }
+            }
+        }
+
+        // Save (x=20, y=height-44, w=53.5, h=24)
+        Rectangle {
+            x: 20; y: parent.height - 44; width: 53.5; height: 24; radius: 6
+            color: saveA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "Save"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea { id: saveA; anchors.fill: parent; onClicked: { if (sheet.onSave) sheet.onSave(); } }
+        }
+
+        // Cancel (x=288, y=height-44, w=70, h=24)
+        Rectangle {
+            x: 288; y: parent.height - 44; width: 70; height: 24; radius: 6
+            color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK (x=370, y=height-44, w=70, h=24)
+        Rectangle {
+            x: 370; y: parent.height - 44; width: 70; height: 24; radius: 6
+            color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+    }
+
+    Keys.onEscapePressed: dismiss()
+}

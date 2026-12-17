@@ -11,6 +11,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "About Music"; onTriggered: About.open("org.ambrosia.music", "Music", App.version, "Your music library, organized and played.") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: Preferences.show("Music", "SettingsWindow") }
+        Platform.MenuItem { text: "Sign In to Store…"; onTriggered: bar.win.openStoreAuth() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Quit Music"; shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
     }
@@ -25,6 +26,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Organize Library…"; onTriggered: bar.win.openOrganizeLibrary() }
         Platform.MenuItem { text: "Home Sharing Settings…"; onTriggered: bar.win.openHomeSharing() }
         Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.win.openPrint() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
     }
