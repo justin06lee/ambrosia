@@ -563,6 +563,9 @@ Window {
     function askAuth(titleText, msgText, cb) {
         authSheet.ask(titleText, msgText, cb);
     }
+    function askPassword(desc, reason, cb) {
+        passwordSheet.ask(desc, reason, cb);
+    }
     function pickTimeZone() {
         timeZoneSheet.open(Prefs.timeZone, Prefs.timeZoneCity);
     }
@@ -1070,6 +1073,11 @@ Window {
         }
         PublishSheet {
             id: publishSheet
+            anchors.fill: parent
+            window: win
+        }
+        PasswordSheet {
+            id: passwordSheet
             anchors.fill: parent
             window: win
         }
