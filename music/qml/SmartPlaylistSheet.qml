@@ -1,0 +1,579 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Music
+
+// File ▸ New Smart Playlist… (⌥⌘N), pixel-matched to macOS 26 Music's
+// SmartPlaylistEditor.nib (740×224 pt sheet: Match [media] for [all|any] of the
+// following rules, divider + live rule rows, Limit to [N] [unit] selected by
+// [order], Match only checked items, Live updating, ? help, Cancel / OK).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property bool showRules: true
+    property alias cardItem: card
+    property bool matchEnabled: true
+    property string mediaKind: "music"
+    property string matchMode: "all"
+    property bool limitEnabled: true
+    property string limitUnit: "items"
+    property string sortBy: "random"
+    property bool checkedOnly: true
+    property bool liveUpdating: true
+    property string openMenu: ""
+    property bool helpOpen: false
+    property var rules: [{ field: "Artist", op: "contains", value: "" }]
+    signal created(string name, var spec)
+
+    readonly property int rulesHeight: showRules ? (rules.length * 28 + 8) : 0
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color dividerColor: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color chkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color chkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color chkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#e5e5e5" : "#262626")
+    readonly property color btnFace: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+
+    function open() {
+        matchEnabled = true;
+        mediaKind = "music";
+        matchMode = "all";
+        limitEnabled = true;
+        limitInput.text = "25";
+        limitUnit = "items";
+        sortBy = "random";
+        checkedOnly = true;
+        liveUpdating = true;
+        openMenu = "";
+        helpOpen = false;
+        rules = [{ field: "Artist", op: "contains", value: "" }];
+        visible = true;
+    }
+
+    function dismiss() {
+        openMenu = "";
+        helpOpen = false;
+        visible = false;
+    }
+
+    function submit() {
+        openMenu = "";
+        helpOpen = false;
+        visible = false;
+        const firstVal = rules.length > 0 ? rules[0].value.trim() : "";
+        const plName = firstVal !== "" ? firstVal : "Smart Playlist";
+        created(plName, {
+            matchEnabled: matchEnabled,
+            mediaKind: mediaKind,
+            matchMode: matchMode,
+            rules: rules,
+            limitEnabled: limitEnabled,
+            limitCount: parseInt(limitInput.text, 10) || 25,
+            limitUnit: limitUnit,
+            sortBy: sortBy,
+            checkedOnly: checkedOnly,
+            liveUpdating: liveUpdating
+        });
+    }
+
+    function addRule(afterIdx) {
+        const next = rules.slice();
+        next.splice(afterIdx + 1, 0, { field: "Genre", op: "contains", value: "" });
+        rules = next;
+    }
+
+    function removeRule(idx) {
+        if (rules.length <= 1) return;
+        const next = rules.slice();
+        next.splice(idx, 1);
+        rules = next;
+    }
+
+    function cycleRuleField(idx) {
+        const fields = ["Artist", "Album", "Genre", "Name", "Year", "Rating", "Plays"];
+        const next = rules.slice();
+        const cur = fields.indexOf(next[idx].field);
+        next[idx] = Object.assign({}, next[idx], { field: fields[(cur + 1) % fields.length] });
+        rules = next;
+    }
+
+    function cycleRuleOp(idx) {
+        const ops = ["contains", "does not contain", "is", "is not", "begins with", "ends with"];
+        const next = rules.slice();
+        const cur = ops.indexOf(next[idx].op);
+        next[idx] = Object.assign({}, next[idx], { op: ops[(cur + 1) % ops.length] });
+        rules = next;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 740
+        height: 224 + sheet.rulesHeight
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: {
+                sheet.openMenu = "";
+                sheet.helpOpen = false;
+            }
+        }
+
+        component CheckItem: Item {
+            property string label: ""
+            property bool checked: true
+            signal toggled()
+            width: 220; height: 16
+
+            Rectangle {
+                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                color: parent.checked ? sheet.chkChecked : sheet.chkUnchecked
+                Canvas {
+                    visible: parent.parent.checked
+                    anchors.fill: parent
+                    property color tickColor: sheet.chkTick
+                    onTickColorChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = tickColor;
+                        ctx.lineWidth = 1.85;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.0, 8.2);
+                        ctx.lineTo(6.8, 11.4);
+                        ctx.lineTo(12.2, 4.6);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            Text {
+                x: 22.5
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.label
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: parent.toggled()
+            }
+        }
+
+        component PopBtn: Rectangle {
+            id: pb
+            property string value: ""
+            property string menuKey: ""
+            property bool centerText: false
+            height: 24; radius: 6.5
+            color: pbMa.pressed ? sheet.btnPressed : sheet.btnFace
+
+            Text {
+                x: pb.centerText ? 0 : 11.5
+                width: pb.centerText ? (pb.width - 20) : (pb.width - 28)
+                horizontalAlignment: pb.centerText ? Text.AlignHCenter : Text.AlignLeft
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: pb.value
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+
+            Canvas {
+                width: 10; height: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                anchors.verticalCenter: parent.verticalCenter
+                property color inkColor: sheet.bodyInk
+                onInkColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = inkColor;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 5.2);
+                    ctx.lineTo(5.0, 2.2);
+                    ctx.lineTo(8.0, 5.2);
+                    ctx.moveTo(2.0, 8.8);
+                    ctx.lineTo(5.0, 11.8);
+                    ctx.lineTo(8.0, 8.8);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: pbMa
+                anchors.fill: parent
+                onClicked: {
+                    sheet.helpOpen = false;
+                    sheet.openMenu = (sheet.openMenu === pb.menuKey) ? "" : pb.menuKey;
+                }
+            }
+        }
+
+        // Row 1: [✓] Match [music ▾] for [all ▾] of the following rules:
+        CheckItem {
+            x: 20; y: 24; width: 62
+            label: "Match"
+            checked: sheet.matchEnabled
+            onToggled: sheet.matchEnabled = !sheet.matchEnabled
+        }
+        PopBtn {
+            x: 84; y: 20; width: 117.5
+            value: sheet.mediaKind
+            menuKey: "media"
+            centerText: true
+        }
+        Text {
+            x: 205.5; y: 24.5
+            text: "for"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+        PopBtn {
+            x: 226.5; y: 20; width: 69
+            value: sheet.matchMode
+            menuKey: "mode"
+            centerText: true
+        }
+        Text {
+            x: 299.5; y: 24.5
+            text: "of the following rules:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Horizontal divider (x=38, y=56.5, w=664, h=1)
+        Rectangle {
+            x: 38; y: 56.5; width: 664; height: 1
+            color: sheet.dividerColor
+        }
+
+        // Dynamic predicate rule rows (visible at runtime; collapsed for nib comparison)
+        Column {
+            visible: sheet.showRules
+            x: 38; y: 64; width: 664
+            spacing: 4
+            Repeater {
+                model: sheet.rules
+                delegate: Row {
+                    required property int index
+                    required property var modelData
+                    height: 24
+                    spacing: 6
+
+                    Rectangle {
+                        width: 118; height: 22; radius: 5.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: sheet.btnFace
+                        Text {
+                            x: 9; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.field
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleField(index) }
+                    }
+
+                    Rectangle {
+                        width: 122; height: 22; radius: 5.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: sheet.btnFace
+                        Text {
+                            x: 9; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.op
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.cycleRuleOp(index) }
+                    }
+
+                    Rectangle {
+                        width: 354; height: 22; radius: 5.5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: sheet.fieldFill
+                        border.width: 1
+                        border.color: sheet.fieldRim
+                        TextInput {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6; anchors.rightMargin: 6
+                            verticalAlignment: Text.AlignVCenter
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: sheet.ink
+                            text: modelData.value
+                            onTextEdited: {
+                                const next = sheet.rules.slice();
+                                next[index] = Object.assign({}, next[index], { value: text });
+                                sheet.rules = next;
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 22; height: 22; radius: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: sheet.btnFace
+                        opacity: sheet.rules.length > 1 ? 1.0 : 0.45
+                        Text {
+                            anchors.centerIn: parent; text: "−"
+                            font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea { anchors.fill: parent; enabled: sheet.rules.length > 1; onClicked: sheet.removeRule(index) }
+                    }
+
+                    Rectangle {
+                        width: 22; height: 22; radius: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: sheet.btnFace
+                        Text {
+                            anchors.centerIn: parent; text: "+"
+                            font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.addRule(index) }
+                    }
+                }
+            }
+        }
+
+        // Limit row (y=80 + rulesHeight)
+        CheckItem {
+            x: 20; y: 84 + sheet.rulesHeight; width: 68
+            label: "Limit to"
+            checked: sheet.limitEnabled
+            onToggled: sheet.limitEnabled = !sheet.limitEnabled
+        }
+        Rectangle {
+            x: 90.5; y: 79 + sheet.rulesHeight; width: 45; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: limitInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: limitInput
+                anchors.fill: parent
+                anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+        PopBtn {
+            x: 138.5; y: 80 + sheet.rulesHeight; width: 96
+            value: sheet.limitUnit
+            menuKey: "unit"
+        }
+        Text {
+            x: 239; y: 84.5 + sheet.rulesHeight
+            text: "selected by"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+        PopBtn {
+            x: 312.5; y: 80 + sheet.rulesHeight; width: 174
+            value: sheet.sortBy
+            menuKey: "sort"
+        }
+
+        // Checkboxes (y=112 & y=140)
+        CheckItem {
+            x: 20; y: 112 + sheet.rulesHeight
+            label: "Match only checked items"
+            checked: sheet.checkedOnly
+            onToggled: sheet.checkedOnly = !sheet.checkedOnly
+        }
+        CheckItem {
+            x: 20; y: 140 + sheet.rulesHeight
+            label: "Live updating"
+            checked: sheet.liveUpdating
+            onToggled: sheet.liveUpdating = !sheet.liveUpdating
+        }
+
+        // Circular ? help button (x=20, y=180, 24×24, r=12)
+        Rectangle {
+            x: 20; y: 180 + sheet.rulesHeight; width: 24; height: 24; radius: 12
+            color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "?"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: helpMa
+                anchors.fill: parent
+                onClicked: {
+                    sheet.openMenu = "";
+                    sheet.helpOpen = !sheet.helpOpen;
+                }
+            }
+        }
+
+        Rectangle {
+            visible: sheet.helpOpen
+            z: 30
+            x: 20; y: 134 + sheet.rulesHeight; width: 260; height: 40; radius: 8
+            color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
+            border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
+            Text {
+                anchors.fill: parent; anchors.margins: 8
+                text: "Smart Playlists automatically include songs matching your chosen rules."
+                wrapMode: Text.WordWrap
+                font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Cancel button (x=576, y=180, w=66, h=24, r=6.5)
+        Rectangle {
+            x: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK button (x=654, y=180, w=66, h=24, r=6.5)
+        Rectangle {
+            x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
+            color: !sheet.activeControls ? sheet.btnFace
+                : okMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.weight: sheet.activeControls ? 500 : 400
+                color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+
+        // Shared pop-up dropdown menu
+        Rectangle {
+            readonly property var menuConfig: {
+                if (sheet.openMenu === "media") return { x: 84, y: 46, w: 126, cur: sheet.mediaKind, items: ["music", "movies", "TV shows", "podcasts", "audiobooks", "all media"], pick: (v) => sheet.mediaKind = v };
+                if (sheet.openMenu === "mode") return { x: 226.5, y: 46, w: 72, cur: sheet.matchMode, items: ["all", "any"], pick: (v) => sheet.matchMode = v };
+                if (sheet.openMenu === "unit") return { x: 138.5, y: 106 + sheet.rulesHeight, w: 102, cur: sheet.limitUnit, items: ["minutes", "hours", "MB", "GB", "items"], pick: (v) => sheet.limitUnit = v };
+                if (sheet.openMenu === "sort") return { x: 312.5, y: 106 + sheet.rulesHeight, w: 184, cur: sheet.sortBy, items: ["random", "album", "artist", "genre", "name", "highest rating", "most recently played", "most often played", "most recently added"], pick: (v) => sheet.sortBy = v };
+                return null;
+            }
+            visible: menuConfig !== null
+            z: 35
+            x: menuConfig ? menuConfig.x : 0
+            y: menuConfig ? menuConfig.y : 0
+            width: menuConfig ? menuConfig.w : 100
+            height: popCol.implicitHeight + 8
+            radius: 7
+            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
+            border.width: 1
+            border.color: Theme.dark ? "#464646" : "#d8d8d8"
+
+            Column {
+                id: popCol
+                x: 4; y: 4; width: parent.width - 8
+                Repeater {
+                    model: parent.parent.menuConfig ? parent.parent.menuConfig.items : []
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: parent.width; height: 22; radius: 4
+                        color: itemMa.containsMouse ? "#017aff" : "transparent"
+                        Text {
+                            x: 16; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            visible: parent.parent.parent.menuConfig && modelData === parent.parent.parent.menuConfig.cur
+                            x: 4; anchors.verticalCenter: parent.verticalCenter
+                            text: "✓"
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: itemMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                if (parent.parent.parent.menuConfig)
+                                    parent.parent.parent.menuConfig.pick(modelData);
+                                sheet.openMenu = "";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

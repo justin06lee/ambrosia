@@ -17,6 +17,7 @@ Platform.MenuBar {
     Platform.Menu {
         title: "File"
         Platform.MenuItem { text: "New Playlist"; shortcut: "Ctrl+N"; onTriggered: bar.win.createNewPlaylist() }
+        Platform.MenuItem { text: "New Smart Playlist…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.win.openSmartPlaylist() }
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
         Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
         Platform.MenuSeparator {}

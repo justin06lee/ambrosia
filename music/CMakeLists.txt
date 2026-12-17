@@ -53,6 +53,7 @@ qt_add_qml_module(ambrosia-music
         qml/Glyph.qml
         qml/AppleMusicView.qml
         qml/EQPresetsSheet.qml
+        qml/SmartPlaylistSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
