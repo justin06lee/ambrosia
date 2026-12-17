@@ -1,0 +1,43 @@
+import QtQuick
+import Ambrosia
+
+// Photos Inspector "Add a Caption" inline metadata editor, pixel-matched to
+// macOS 26 Photos' IPXMetadataEditorCaptionViewController.nib (280×35 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 280
+    implicitHeight: 35
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property alias text: input.text
+    property string placeholder: "Add a Caption"
+
+    signal committed(string caption)
+
+    readonly property color placeholderInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color inputInk: Theme.dark ? "#fafafa" : "#060606"
+
+    Text {
+        x: 8; y: 7; width: root.width - 26; height: 15
+        visible: input.text.length === 0
+        text: root.placeholder
+        color: root.placeholderInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    TextInput {
+        id: input
+        x: 8; y: 7; width: root.width - 26; height: 24
+        color: root.inputInk
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        selectByMouse: true
+        clip: true
+        onEditingFinished: root.committed(text)
+    }
+}

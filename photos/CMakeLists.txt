@@ -82,6 +82,10 @@ qt_add_qml_module(ambrosia-photos
         qml/MusicPickerPane.qml
         qml/WhatsNewSheet.qml
         qml/PhotoPickerBar.qml
+        qml/SlideshowMusicSettingsPane.qml
+        qml/SlideshowAuthorSidebar.qml
+        qml/MetadataCaptionEditor.qml
+        qml/MetadataKeywordEditor.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
