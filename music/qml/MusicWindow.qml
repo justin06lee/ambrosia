@@ -677,5 +677,20 @@ Window {
             id: pcmEncoderSheet
             visible: false
         }
+        ProgressSheet {
+            id: progressSheet
+            anchors.fill: parent
+            window: win
+        }
+        PromptShortStringSheet {
+            id: promptShortStringSheet
+            anchors.fill: parent
+            window: win
+        }
+        SelectStringSheet {
+            id: selectStringSheet
+            anchors.fill: parent
+            window: win
+        }
     }
 }
