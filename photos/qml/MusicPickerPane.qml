@@ -1,0 +1,198 @@
+import QtQuick
+import Ambrosia
+
+// Photos Slideshow Music Library picker pane, pixel-matched to macOS 26's
+// IPXMusicPickerViewController.nib (239×350 pt) in Dark & Light.
+Rectangle {
+    id: root
+
+    property bool dark: Theme.dark
+    property var libraries: ["Item 1", "Item 2", "Item 3"]
+    property int currentLibrary: 0
+    property string query: ""
+    property string placeholder: "All"
+    property var tracks: []
+    property int selectedTrack: -1
+
+    signal previewToggled()
+    signal trackChosen(int index)
+
+    width: 239
+    height: 350
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPlaceholder: dark ? "#9a9a9a" : "#787878"
+    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+
+    Rectangle {
+        x: 23
+        y: 10
+        width: 152
+        height: 24
+        radius: 6
+        color: root.ctrlFill
+
+        Text {
+            x: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.libraries[root.currentLibrary] || ""
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+
+        Canvas {
+            x: parent.width - 18
+            y: 6
+            width: 10
+            height: 12
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
+                ctx.lineWidth = 1.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(2, 4.5);
+                ctx.lineTo(5, 1.5);
+                ctx.lineTo(8, 4.5);
+                ctx.moveTo(2, 7.5);
+                ctx.lineTo(5, 10.5);
+                ctx.lineTo(8, 7.5);
+                ctx.stroke();
+            }
+            Connections {
+                target: root
+                function onDarkChanged() { parent.requestPaint(); }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.currentLibrary = (root.currentLibrary + 1) % Math.max(1, root.libraries.length)
+        }
+    }
+
+    Rectangle {
+        x: 183
+        y: 10
+        width: 34
+        height: 24
+        radius: 6
+        color: root.ctrlFill
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.previewToggled()
+        }
+    }
+
+    Rectangle {
+        x: 21
+        y: 43
+        width: 197
+        height: 22
+        radius: 11
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        Canvas {
+            x: 9
+            y: 4.5
+            width: 13
+            height: 13
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = root.dark ? "#9a9a9a" : "#787878";
+                ctx.lineWidth = 1.25;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.arc(5.5, 5.5, 3.8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(8.3, 8.3);
+                ctx.lineTo(11.3, 11.3);
+                ctx.stroke();
+            }
+            Connections {
+                target: root
+                function onDarkChanged() { parent.requestPaint(); }
+            }
+        }
+
+        TextInput {
+            id: searchInput
+            x: 25
+            y: 0
+            width: parent.width - 33
+            height: parent.height
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.query
+            onTextEdited: root.query = text
+            color: root.inkPrimary
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            renderType: Text.NativeRendering
+            selectByMouse: true
+        }
+
+        Text {
+            x: 25
+            anchors.verticalCenter: parent.verticalCenter
+            visible: searchInput.text.length === 0
+            text: root.placeholder
+            color: root.inkPlaceholder
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            renderType: Text.NativeRendering
+        }
+    }
+
+    Rectangle {
+        x: 0
+        y: 78
+        width: 217
+        height: root.height - 78
+        color: root.dark ? "#1e1e1e" : "#ffffff"
+
+        ListView {
+            anchors.fill: parent
+            clip: true
+            model: root.tracks
+            delegate: Rectangle {
+                width: ListView.view.width
+                height: 22
+                color: index === root.selectedTrack
+                     ? (root.dark ? "#2f67c8" : "#007aff")
+                     : "transparent"
+
+                Text {
+                    x: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 20
+                    elide: Text.ElideRight
+                    text: typeof modelData === "string" ? modelData : (modelData.title || "")
+                    color: index === root.selectedTrack ? "#ffffff" : root.inkPrimary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    renderType: Text.NativeRendering
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.selectedTrack = index;
+                        root.trackChosen(index);
+                    }
+                }
+            }
+        }
+    }
+}
