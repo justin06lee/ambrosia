@@ -74,6 +74,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Filter Processes"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.monitor.act("filter", bar.monitor.filter) }
         Platform.MenuItem { text: "Inspect Process"; shortcut: "Ctrl+I"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("inspect", bar.monitor.inspectSelected) }
+        Platform.MenuItem { text: "Sample Process"; enabled: bar.monitor.selected > 0; onTriggered: bar.monitor.act("sample", bar.monitor.sampleSelected) }
         Platform.MenuItem { text: "Quit Process"; shortcut: "Ctrl+Alt+Q"; enabled: bar.monitor.canQuit; onTriggered: bar.monitor.act("quitProcess", bar.monitor.quitSelected) }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):

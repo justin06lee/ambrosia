@@ -9,10 +9,13 @@ QtObject {
 
     property MonitorWindow window: MonitorWindow {
         onInspectRequested: (pid) => main.inspect(pid)
+        onSampleRequested: (pid) => main.sample(pid)
         onClosing: Qt.quit()
     }
     property var inspectors: []
+    property var samplers: []
     property Component maker: Component { InspectorWindow {} }
+    property Component sampleMaker: Component { SampleWindow {} }
 
     function inspect(pid) {
         if (pid < 0)
@@ -30,6 +33,26 @@ QtObject {
         inspectors = inspectors.concat([made]);
         made.closing.connect(() => main.closed(made));
         made.inspectRequested.connect((other) => main.inspect(other));
+        made.sampleRequested.connect((other) => main.sample(other));
+    }
+    function sample(pid) {
+        if (pid <= 0)
+            return;
+        const have = samplers.find(w => w.pid === pid);
+        if (have) {
+            App.activate(have);
+            return;
+        }
+        const made = sampleMaker.createObject(null, { pid: pid, monitor: main.window });
+        if (!made) {
+            console.warn("Activity Monitor: no sample window for", pid, sampleMaker.errorString());
+            return;
+        }
+        samplers = samplers.concat([made]);
+        made.closing.connect(() => {
+            main.samplers = main.samplers.filter(w => w !== made);
+            made.destroy(200);
+        });
     }
     function closed(which) {
         inspectors = inspectors.filter(w => w !== which);

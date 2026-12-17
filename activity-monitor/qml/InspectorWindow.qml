@@ -35,6 +35,7 @@ Window {
     }
 
     signal inspectRequested(int pid)
+    signal sampleRequested(int pid)
 
     property int menusOpen: 0
     // Something of Ambrosia's own is open over the screen (the app menu,
@@ -449,10 +450,7 @@ Window {
                 visible: win.pid > 0
                 enabled: !win.gone
                 text: "Sample"
-                onClicked: {
-                    win.sampleText = Sampler.sampleProcess(win.pid);
-                    win.showingSample = true;
-                }
+                onClicked: win.sampleRequested(win.pid)
             }
             PushButton {
                 width: 59
