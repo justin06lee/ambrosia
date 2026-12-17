@@ -567,13 +567,21 @@ Window {
     }
     function newFolder() {
         endSearch();
-        const name = Logic.freeName(folderNames);
-        if (!Store.createFolder(name))
-            return;
-        folderNames = Array.from(Store.folders());
-        sidebarShown = true;
-        chooseFolder(name);
-        renaming = name;
+        const suggested = Logic.freeName(folderNames);
+        folderSheet.ask("New Folder", suggested, (wanted) => {
+            const fault = Logic.nameFault(wanted, folderNames);
+            if (fault !== "") {
+                alert.ask(wanted === "" ? "A folder needs a name." : "The name “" + wanted + "” can’t be used.",
+                    fault === "That name is taken." ? "Choose a different name." : "",
+                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
+            if (!Store.createFolder(wanted))
+                return;
+            folderNames = Array.from(Store.folders());
+            sidebarShown = true;
+            chooseFolder(wanted);
+        });
     }
     function renameFolder(from, to) {
         renaming = "";
@@ -950,6 +958,11 @@ Window {
 
         LinkCard {
             id: linkCard
+            anchors.fill: parent
+            window: win
+        }
+        FolderSheet {
+            id: folderSheet
             anchors.fill: parent
             window: win
         }
