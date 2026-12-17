@@ -17,6 +17,7 @@ Item {
     }
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newEvent() }
     Key { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; name: "newCalendar"; run: () => keys.window.newCalendar() }
+    Key { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; name: "subscribe"; run: () => keys.window.newSubscription() }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "edit"; run: () => keys.window.editEvent() }
     Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicate() }

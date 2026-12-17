@@ -59,6 +59,7 @@ Platform.MenuBar {
         title: "File"
         Platform.MenuItem { text: "New Event"; shortcut: "Ctrl+N"; onTriggered: bar.calendar.act("new", () => bar.calendar.newEvent()) }
         Platform.MenuItem { text: "New Calendar"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.calendar.act("newCalendar", bar.calendar.newCalendar) }
+        Platform.MenuItem { text: "New Calendar Subscription…"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.calendar.act("subscribe", bar.calendar.newSubscription) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
         Menu {
