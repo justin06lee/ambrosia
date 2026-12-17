@@ -225,6 +225,10 @@ qt_add_qml_module(ambrosia-settings
         qml/WorkflowSmartGroupSheet.qml
         qml/WorkflowActionPromptSheet.qml
         qml/WorkflowDictationHeaderBar.qml
+        qml/WorkflowLogPane.qml
+        qml/WorkflowVariablesPane.qml
+        qml/ScreenSaverSourcePane.qml
+        qml/ScreenSaverMediaBrowserSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
