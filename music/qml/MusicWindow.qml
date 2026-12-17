@@ -37,6 +37,7 @@ Window {
         playlistDescSheet.open(pl ? pl.name : "Playlist Description", "");
     }
     function openConvertID3() { convertID3Sheet.open(); }
+    function openBurnSettings() { burnSettingsSheet.open(); }
 
     title: "Music"
     width: Look.windowWidth
@@ -633,6 +634,10 @@ Window {
         }
         ConvertID3Sheet {
             id: convertID3Sheet
+            visible: false
+        }
+        BurnSettingsSheet {
+            id: burnSettingsSheet
             visible: false
         }
     }
