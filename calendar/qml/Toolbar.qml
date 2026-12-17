@@ -141,7 +141,7 @@ Item {
         ToolButton {
             window: toolbar.window
             glyph: "plus"
-            glyphSize: 20
+            glyphSize: 18
             onClicked: toolbar.window.newEvent()
         }
     }

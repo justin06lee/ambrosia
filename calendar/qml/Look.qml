@@ -49,7 +49,7 @@ QtObject {
     // back, Today (68 wide) and on, capsules 27 tall and 2 apart, the
     // last ending 12 from the edge. The views start 101 down.
     readonly property int titleX: 15
-    readonly property int titleY: 56
+    readonly property int titleY: 58
     readonly property int titleHeight: 41
     readonly property int titleSize: 31
     readonly property int navY: 68
@@ -129,7 +129,7 @@ QtObject {
     readonly property color allDayWeekend: dark ? "#302e2d" : "#ffffff"
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
-    readonly property color line: dark ? "#404040" : "#e6e6e6"
+    readonly property color line: dark ? "#404040" : "#19000000"
     readonly property color allDayRuleColor: dark ? "#404040" : "#d8d8d8"
     readonly property color headRule: dark ? "#4a4a4a" : "#c7c7cc"
     readonly property color panel: dark ? "#312b28" : "#f0efee"

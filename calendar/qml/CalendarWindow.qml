@@ -844,12 +844,12 @@ Window {
                 window: win
             }
 
-            // The title: what is bold and what is light, side by side.
+            // The title: what is bold and what is regular, side by side.
             Row {
                 x: Look.titleX
                 y: Look.titleY
                 height: Look.titleHeight
-                spacing: 8
+                spacing: 6
                 Label {
                     visible: text !== ""
                     anchors.verticalCenter: parent.verticalCenter
@@ -862,7 +862,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.heading.light
                     font.pixelSize: Look.titleSize
-                    font.weight: win.heading.bold === "" ? 400 : 300
+                    font.weight: 400
                     color: Look.title
                 }
             }
