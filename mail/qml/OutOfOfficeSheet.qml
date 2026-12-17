@@ -1,0 +1,385 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Mail
+
+// Mailbox ▸ Out of Office…, pixel-matched to macOS 26 Mail's
+// OofPanel.nib (562×449 pt sheet).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property bool showEditors: true
+    property bool showSpinner: false
+    property alias cardItem: card
+
+    property bool oofEnabled: true
+    property string scheduleMode: "Until disabled" // "Until disabled" | "While scheduled"
+    property string startText: "2/13/1982,   1:00 AM"
+    property string endText: "2/13/1982,   1:00 AM"
+    property bool menuOpen: false
+
+    readonly property var modeChoices: ["Until disabled", "While scheduled"]
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color dpFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color dpRim: Theme.dark ? "#292929" : "#ebebeb"
+    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color checkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+
+    function open() {
+        const now = new Date();
+        const later = new Date(now.getTime() + 7 * 86400000);
+        const fmt = (d) => (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   9:00 AM";
+        startText = fmt(now);
+        endText = fmt(later);
+        menuOpen = false;
+        showSpinner = false;
+        visible = true;
+    }
+
+    function dismiss() {
+        menuOpen = false;
+        visible = false;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    component DateStepper: Rectangle {
+        id: st
+        signal stepUp()
+        signal stepDown()
+        width: 17; height: 20; radius: 5.5
+        color: sheet.ctrlFill
+
+        Canvas {
+            anchors.fill: parent
+            property color ink: sheet.labelInk
+            onInkChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.3;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(5.7, 7.6); ctx.lineTo(8.5, 4.7); ctx.lineTo(11.3, 7.6);
+                ctx.moveTo(5.7, 12.4); ctx.lineTo(8.5, 15.3); ctx.lineTo(11.3, 12.4);
+                ctx.stroke();
+            }
+        }
+        MouseArea {
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.top: parent.top; height: parent.height / 2
+            onClicked: st.stepUp()
+        }
+        MouseArea {
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.bottom: parent.bottom; height: parent.height / 2
+            onClicked: st.stepDown()
+        }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 562
+        height: 449
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: sheet.menuOpen = false
+        }
+
+        // Row 1: Send Out of Office replies checkbox + schedule popup + spinner
+        Item {
+            x: 20; y: 24; width: 185; height: 16
+            Rectangle {
+                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                color: sheet.oofEnabled ? sheet.checkChecked : sheet.checkUnchecked
+                Canvas {
+                    visible: sheet.oofEnabled
+                    anchors.fill: parent
+                    property color tickColor: sheet.checkTick
+                    onTickColorChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = tickColor;
+                        ctx.lineWidth = 1.8;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.2, 8.2);
+                        ctx.lineTo(6.9, 11.0);
+                        ctx.lineTo(11.9, 5.2);
+                        ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16
+                verticalAlignment: Text.AlignVCenter
+                text: "Send Out of Office replies:"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.labelInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.oofEnabled = !sheet.oofEnabled }
+        }
+
+        Rectangle {
+            id: modePop
+            x: 211; y: 20; width: 148; height: 24; radius: 6.5
+            color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                x: 12; anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 32; elide: Text.ElideRight
+                text: sheet.scheduleMode
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.labelInk
+                renderType: Text.NativeRendering
+            }
+            Canvas {
+                x: parent.width - 18.5; y: 5; width: 12; height: 14
+                property color chevInk: sheet.labelInk
+                onChevInkChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = chevInk;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
+                    ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                    ctx.stroke();
+                }
+            }
+            MouseArea { id: popMa; anchors.fill: parent; onClicked: sheet.menuOpen = !sheet.menuOpen }
+        }
+
+        // 8-spoke macOS progress spinner (x=367, y=24, 16×16)
+        Canvas {
+            visible: sheet.showSpinner
+            x: 367; y: 24; width: 16; height: 16
+            property bool darkMode: Theme.dark
+            onDarkModeChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.lineCap = "round";
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 8; i++) {
+                    const ang = (i * Math.PI) / 4 - Math.PI / 2;
+                    const alpha = 0.25 + 0.55 * (i / 7);
+                    ctx.strokeStyle = darkMode
+                        ? "rgba(180,180,180," + alpha.toFixed(2) + ")"
+                        : "rgba(110,110,110," + alpha.toFixed(2) + ")";
+                    ctx.beginPath();
+                    ctx.moveTo(8 + Math.cos(ang) * 3.6, 8 + Math.sin(ang) * 3.6);
+                    ctx.lineTo(8 + Math.cos(ang) * 6.8, 8 + Math.sin(ang) * 6.8);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Row 2: Starting + DatePicker + Stepper, Ending + DatePicker + Stepper
+        Text {
+            x: 20; y: 49; height: 22
+            verticalAlignment: Text.AlignVCenter
+            text: "Starting"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 69; y: 49; width: 126.5; height: 22; radius: 5.5
+            color: sheet.dpFill
+            border.width: 1
+            border.color: startInput.activeFocus ? "#017aff" : sheet.dpRim
+            TextInput {
+                id: startInput
+                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 5
+                verticalAlignment: Text.AlignVCenter
+                text: sheet.startText
+                onTextChanged: sheet.startText = text
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+        DateStepper { x: 198.5; y: 50 }
+
+        Text {
+            x: 236; y: 49; height: 22
+            verticalAlignment: Text.AlignVCenter
+            text: "Ending"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 278.5; y: 49; width: 126.5; height: 22; radius: 5.5
+            color: sheet.dpFill
+            border.width: 1
+            border.color: endInput.activeFocus ? "#017aff" : sheet.dpRim
+            TextInput {
+                id: endInput
+                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 5
+                verticalAlignment: Text.AlignVCenter
+                text: sheet.endText
+                onTextChanged: sheet.endText = text
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+        DateStepper { x: 408; y: 50 }
+
+        // Internal Reply section
+        Text {
+            x: 20; y: 79; width: 140
+            text: "Internal Reply:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            visible: sheet.showEditors
+            x: 20; y: 99; width: 522; height: 149; radius: 6
+            color: sheet.dpFill
+            border.width: 1
+            border.color: internalEdit.activeFocus ? "#017aff" : sheet.boxBorder
+            Flickable {
+                anchors.fill: parent; anchors.margins: 6
+                contentWidth: width; contentHeight: Math.max(height, internalEdit.paintedHeight)
+                clip: true
+                TextEdit {
+                    id: internalEdit
+                    width: parent.width; wrapMode: TextEdit.Wrap
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    color: sheet.headingInk
+                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    Keys.onEscapePressed: sheet.dismiss()
+                }
+            }
+        }
+
+        // External Reply section
+        Text {
+            x: 20; y: 258; width: 140
+            text: "External Reply:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            visible: sheet.showEditors
+            x: 20; y: 280; width: 522; height: 149; radius: 6
+            color: sheet.dpFill
+            border.width: 1
+            border.color: externalEdit.activeFocus ? "#017aff" : sheet.boxBorder
+            Flickable {
+                anchors.fill: parent; anchors.margins: 6
+                contentWidth: width; contentHeight: Math.max(height, externalEdit.paintedHeight)
+                clip: true
+                TextEdit {
+                    id: externalEdit
+                    width: parent.width; wrapMode: TextEdit.Wrap
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    color: sheet.headingInk
+                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    Keys.onEscapePressed: sheet.dismiss()
+                }
+            }
+        }
+
+        // Dropdown menu for schedule mode
+        Rectangle {
+            visible: sheet.menuOpen
+            x: modePop.x; y: modePop.y + modePop.height + 4
+            width: modePop.width
+            height: modeCol.implicitHeight + 8
+            radius: 8; z: 20
+            color: Theme.dark ? "#2a2a2a" : "#ffffff"
+            border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
+            Column {
+                id: modeCol
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.top: parent.top; anchors.margins: 4
+                Repeater {
+                    model: sheet.modeChoices
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: modeCol.width; height: 22; radius: 4
+                        color: mMa.containsMouse ? "#017aff" : "transparent"
+                        Text {
+                            x: 8; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData === sheet.scheduleMode ? "✓" : ""
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: mMa.containsMouse ? "#ffffff" : sheet.labelInk
+                        }
+                        Text {
+                            x: 24; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: mMa.containsMouse ? "#ffffff" : sheet.labelInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: mMa; anchors.fill: parent; hoverEnabled: true
+                            onClicked: { sheet.scheduleMode = modelData; sheet.menuOpen = false; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

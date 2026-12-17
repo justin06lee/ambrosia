@@ -41,6 +41,7 @@ Window {
     function openNewSmartMailbox() { smartMailboxSheet.open(); }
     function openNewFavorite() { newFavoriteSheet.open(); }
     function openDeliveryFallback(reason) { deliveryFallbackSheet.open(reason); }
+    function openOutOfOffice() { outOfOfficeSheet.open(); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
@@ -546,5 +547,6 @@ Window {
             onOpenConnectionDoctor: connectionDoctorSheet.open()
             onOpenSmtpSettings: Preferences.show("Mail", "SettingsWindow")
         }
+        OutOfOfficeSheet { id: outOfOfficeSheet; visible: false }
     }
 }
