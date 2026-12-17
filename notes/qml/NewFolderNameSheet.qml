@@ -1,0 +1,192 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// New Folder sheet, pixel-matched to macOS 26 Notes'
+// ICMLegacyFolderNameSheetController.nib (400×136 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string folderName: "New Folder"
+    property var onAccept: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+
+    function open(initial, cb) {
+        folderName = initial || "New Folder";
+        onAccept = cb || null;
+        visible = true;
+        nameInput.forceActiveFocus();
+        nameInput.selectAll();
+    }
+
+    function dismiss() {
+        visible = false;
+        onAccept = null;
+    }
+
+    function submit() {
+        const cb = onAccept;
+        const val = folderName.trim() || "New Folder";
+        dismiss();
+        if (cb)
+            cb(val);
+    }
+
+    visible: false
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 400
+        height: 136
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: true
+
+        // Bold 13pt heading "New Folder" (20, 20, 77×16)
+        Text {
+            x: 20
+            y: 20
+            width: 360
+            height: 16
+            text: "New Folder"
+            color: sheet.headingInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // "Name:" label (20, 56, 43.5×16)
+        Text {
+            x: 20
+            y: 56
+            width: 43.5
+            height: 16
+            text: "Name:"
+            color: sheet.labelInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Outer-rim text field (70.5, 51, 310.5×26, r=7)
+        Rectangle {
+            x: 70.5
+            y: 51
+            width: 310.5
+            height: 26
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                x: 7
+                y: 0
+                width: parent.width - 14
+                height: parent.height
+                text: sheet.folderName
+                onTextEdited: sheet.folderName = text
+                color: sheet.labelInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Cancel button (212, 92, 80×24, r=6)
+        Rectangle {
+            x: 212
+            y: 92
+            width: 80
+            height: 24
+            radius: 6
+            color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: cancelArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+
+        // OK button (300, 92, 80×24, r=6)
+        Rectangle {
+            x: 300
+            y: 92
+            width: 80
+            height: 24
+            radius: 6
+            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: okArea
+                anchors.fill: parent
+                onClicked: sheet.submit()
+            }
+        }
+    }
+
+    Keys.onEscapePressed: dismiss()
+}
