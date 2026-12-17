@@ -63,6 +63,9 @@ qt_add_qml_module(ambrosia-music
         qml/StoreAuthSheet.qml
         qml/PrintSheet.qml
         qml/ErrorReportSheet.qml
+        qml/AacEncoderSheet.qml
+        qml/Mp3EncoderSheet.qml
+        qml/PcmEncoderSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)

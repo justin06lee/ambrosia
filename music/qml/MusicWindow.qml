@@ -42,6 +42,11 @@ Window {
     function openStoreAuth() { storeAuthSheet.open(); }
     function openPrint() { printSheet.open(); }
     function showErrorReport(main, other, list) { errorReportSheet.open(main, other, list); }
+    function openEncoderConfig(kind, cb) {
+        if (kind === "mp3") mp3EncoderSheet.open(cb);
+        else if (kind === "pcm") pcmEncoderSheet.open(cb);
+        else aacEncoderSheet.open(cb);
+    }
 
     title: "Music"
     width: Look.windowWidth
@@ -658,6 +663,18 @@ Window {
         }
         ErrorReportSheet {
             id: errorReportSheet
+            visible: false
+        }
+        AacEncoderSheet {
+            id: aacEncoderSheet
+            visible: false
+        }
+        Mp3EncoderSheet {
+            id: mp3EncoderSheet
+            visible: false
+        }
+        PcmEncoderSheet {
+            id: pcmEncoderSheet
             visible: false
         }
     }
