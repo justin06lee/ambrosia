@@ -10,6 +10,7 @@ Platform.MenuBar {
         title: "Mail"
         Platform.MenuItem { text: "About Mail"; onTriggered: About.open("org.ambrosia.mail", "Mail", App.version, "Read, organize, and send email.") }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: Preferences.show("Mail", "SettingsWindow") }
         Platform.MenuItem { text: "Add Account…"; onTriggered: bar.win.openAddAccount() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Quit Mail"; shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
