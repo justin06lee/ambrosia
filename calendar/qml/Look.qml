@@ -169,10 +169,10 @@ QtObject {
     readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
     readonly property color boxOff: dark ? "#414141" : "#c9c9c9"
 
-    readonly property color cardFill: dark ? "#2a241f" : "#ffffff"
-    readonly property color formRim: dark ? "#3c3833" : "#e8e8e8"
-    readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color cardFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color formRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color field: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
     readonly property color dim: dark ? "#20000000" : "#2d000000"
 

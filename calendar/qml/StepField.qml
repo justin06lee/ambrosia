@@ -13,6 +13,8 @@ Rectangle {
 
     property string kind: "date"
     property string value
+    property int textSize: 12
+    property bool plainSlash: false
     signal edited(string value)
 
     // The chosen part, and the digits typed into it so far.
@@ -174,12 +176,12 @@ Rectangle {
                 Label {
                     visible: part.index > 0
                     text: part.modelData.what === "half" ? " " : field.kind === "date" ? "/" : ":"
-                    font.pixelSize: 12
-                    color: Look.second
+                    font.pixelSize: field.textSize
+                    color: field.plainSlash ? Look.text : Look.second
                 }
                 Rectangle {
-                    width: words.implicitWidth + 4
-                    height: 16
+                    width: words.implicitWidth + (field.plainSlash ? 2 : 4)
+                    height: field.textSize + 4
                     radius: 3
                     color: field.activeFocus && field.at === part.index ? Look.selection : "transparent"
                     Label {
@@ -187,7 +189,7 @@ Rectangle {
                         anchors.centerIn: parent
                         // (A year half typed shows as far as it is.)
                         text: field.at === part.index && field.typed !== "" && part.modelData.what === "year" ? field.typed : part.modelData.text
-                        font.pixelSize: 12
+                        font.pixelSize: field.textSize
                         color: Look.text
                     }
                     MouseArea {
