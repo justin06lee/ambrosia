@@ -566,6 +566,18 @@ Window {
     function showCalendarPublished(calName, url) {
         calendarPublishedSheet.open(calName, url);
     }
+    function openAddHoliday() {
+        addHolidaySheet.open((region) => {
+            if (region)
+                Store.createCalendar(region + " Holidays", "#ff3b30");
+        });
+    }
+    function openResendInvitations(people, cb) {
+        resendInvitationsSheet.open(people, cb, null);
+    }
+    function openGroupInfo(name, desc, cb) {
+        groupInfoSheet.open(name, desc, cb);
+    }
     function askAuth(titleText, msgText, cb) {
         authSheet.ask(titleText, msgText, cb);
     }
@@ -1094,6 +1106,21 @@ Window {
         }
         CalendarPublishedSheet {
             id: calendarPublishedSheet
+            anchors.fill: parent
+            window: win
+        }
+        AddHolidaySheet {
+            id: addHolidaySheet
+            anchors.fill: parent
+            window: win
+        }
+        ResendInvitationsSheet {
+            id: resendInvitationsSheet
+            anchors.fill: parent
+            window: win
+        }
+        GroupInfoSheet {
+            id: groupInfoSheet
             anchors.fill: parent
             window: win
         }
