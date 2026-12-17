@@ -1,0 +1,415 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Local Calendar Get Info sheet, pixel-matched to macOS 26 Calendar's
+// LocalCalendarInspector.nib (526×221 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string headingText: "<<do not localize>>"
+    property string calendarName: ""
+    property string calendarDescription: ""
+    property color calendarColor: "#0a84ff"
+    property var colorSwatches: ["#0a84ff", "#30d158", "#ff453a", "#ff9f0a", "#ff375f", "#bf5af2"]
+    property bool ignoreAlerts: true
+    property var onSave: null
+    signal publishRequested()
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
+    readonly property color checkOnFill: activeControls
+        ? accentBlue
+        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
+    readonly property color checkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+    readonly property color checkGlyph: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#212121")
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+
+    function open(cal, cb) {
+        headingText = (cal && cal.name) ? cal.name : "Calendar";
+        calendarName = headingText;
+        calendarDescription = (cal && cal.description) ? cal.description : "";
+        calendarColor = (cal && cal.color) ? cal.color : "#0a84ff";
+        ignoreAlerts = Boolean(cal && cal.ignoreAlerts);
+        onSave = cb || null;
+        visible = true;
+        nameInput.forceActiveFocus();
+        nameInput.selectAll();
+    }
+
+    function dismiss() {
+        visible = false;
+        onSave = null;
+    }
+
+    function submit() {
+        const cb = onSave;
+        const out = {
+            name: calendarName.trim() || headingText,
+            description: calendarDescription,
+            color: calendarColor,
+            ignoreAlerts: ignoreAlerts
+        };
+        dismiss();
+        if (cb)
+            cb(out);
+    }
+
+    visible: false
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 526
+        height: 221
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: true
+
+        // 64×64 icon slot (20, 17)
+        Canvas {
+            x: 20
+            y: 17
+            width: 64
+            height: 64
+            onPaint: {
+                const c = getContext("2d");
+                c.clearRect(0, 0, width, height);
+                c.fillStyle = "#48b6ee";
+                c.beginPath();
+                c.roundedRect(3, 8, 22, 11, 3);
+                c.fill();
+                c.beginPath();
+                c.roundedRect(3, 12, 58, 42, 4);
+                c.fill();
+                const g = c.createLinearGradient(0, 16, 0, 56);
+                g.addColorStop(0, "#68caf8");
+                g.addColorStop(1, "#3baae6");
+                c.fillStyle = g;
+                c.beginPath();
+                c.roundedRect(3, 17, 58, 39, 4);
+                c.fill();
+            }
+        }
+
+        // Bold 14pt heading (99, 17, 360×17)
+        Text {
+            x: 99
+            y: 17
+            width: 360
+            height: 17
+            text: sheet.headingText
+            color: sheet.headingInk
+            font.family: Theme.uiFont
+            font.pixelSize: 14
+            font.weight: Font.Bold
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        // "Name:" label (97, 48, 75.5×16)
+        Text {
+            x: 97
+            y: 48
+            width: 75.5
+            height: 16
+            text: "Name:"
+            color: sheet.labelInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Name outer-rim field (178.5, 43, 277.5×26, r=7)
+        Rectangle {
+            x: 178.5
+            y: 43
+            width: 277.5
+            height: 26
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                x: 6
+                y: 0
+                width: parent.width - 12
+                height: parent.height
+                text: sheet.calendarName
+                onTextEdited: sheet.calendarName = text
+                color: sheet.labelInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Color picker popup (465, 43, 41×24, r=6)
+        Rectangle {
+            x: 465
+            y: 43
+            width: 41
+            height: 24
+            radius: 6
+            color: colPopArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Rectangle {
+                x: 8
+                y: 6
+                width: 12
+                height: 12
+                radius: 3
+                color: sheet.calendarColor
+                visible: !sheet.matchNib
+            }
+
+            Canvas {
+                x: parent.width - 18
+                y: 6
+                width: 12
+                height: 12
+                property bool dark: Theme.dark
+                onDarkChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d");
+                    c.clearRect(0, 0, width, height);
+                    c.strokeStyle = sheet.btnInk;
+                    c.lineWidth = 1.35;
+                    c.lineCap = "round";
+                    c.lineJoin = "round";
+                    c.beginPath();
+                    c.moveTo(3.2, 4.5);
+                    c.lineTo(6.0, 1.8);
+                    c.lineTo(8.8, 4.5);
+                    c.moveTo(3.2, 7.5);
+                    c.lineTo(6.0, 10.2);
+                    c.lineTo(8.8, 7.5);
+                    c.stroke();
+                }
+            }
+
+            MouseArea {
+                id: colPopArea
+                anchors.fill: parent
+                onClicked: {
+                    const idx = sheet.colorSwatches.indexOf(String(sheet.calendarColor));
+                    sheet.calendarColor = sheet.colorSwatches[(idx + 1) % sheet.colorSwatches.length];
+                }
+            }
+        }
+
+        // "Description:" label (97, 80, 75.5×16)
+        Text {
+            x: 97
+            y: 80
+            width: 75.5
+            height: 16
+            text: "Description:"
+            color: sheet.labelInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Multiline Description outer-rim field (178.5, 77, 328.5×58, r=7)
+        Rectangle {
+            x: 178.5
+            y: 77
+            width: 328.5
+            height: 58
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: sheet.fieldRim
+            clip: true
+
+            TextEdit {
+                anchors.fill: parent
+                anchors.margins: 5
+                text: sheet.calendarDescription
+                onTextChanged: sheet.calendarDescription = text
+                color: sheet.labelInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                wrapMode: TextEdit.Wrap
+            }
+        }
+
+        // "Ignore alerts" checkbox (179.5, 142, 16×16)
+        Item {
+            x: 179.5
+            y: 142
+            width: 140
+            height: 16
+
+            Rectangle {
+                width: 16
+                height: 16
+                radius: 4.5
+                color: sheet.ignoreAlerts ? sheet.checkOnFill : sheet.checkOffFill
+
+                Canvas {
+                    anchors.fill: parent
+                    visible: sheet.ignoreAlerts
+                    property bool dark: Theme.dark
+                    property bool act: sheet.activeControls
+                    onDarkChanged: requestPaint()
+                    onActChanged: requestPaint()
+                    onVisibleChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d");
+                        c.clearRect(0, 0, width, height);
+                        c.strokeStyle = sheet.checkGlyph;
+                        c.lineWidth = 1.7;
+                        c.lineCap = "round";
+                        c.lineJoin = "round";
+                        c.beginPath();
+                        c.moveTo(4.0, 8.3);
+                        c.lineTo(6.8, 11.2);
+                        c.lineTo(12.0, 4.8);
+                        c.stroke();
+                    }
+                }
+            }
+
+            Text {
+                x: 22
+                y: 0
+                height: 16
+                text: "Ignore alerts"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: sheet.ignoreAlerts = !sheet.ignoreAlerts
+            }
+        }
+
+        // Publish… button (20, 177, 79×24, r=6)
+        Rectangle {
+            x: 20
+            y: 177
+            width: 79
+            height: 24
+            radius: 6
+            color: pubArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Publish…"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: pubArea
+                anchors.fill: parent
+                onClicked: {
+                    sheet.dismiss();
+                    sheet.publishRequested();
+                }
+            }
+        }
+
+        // Cancel button (350, 177, 72×24, r=6)
+        Rectangle {
+            x: 350
+            y: 177
+            width: 72
+            height: 24
+            radius: 6
+            color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: cancelArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+
+        // OK button (434, 177, 72×24, r=6)
+        Rectangle {
+            x: 434
+            y: 177
+            width: 72
+            height: 24
+            radius: 6
+            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                id: okArea
+                anchors.fill: parent
+                onClicked: sheet.submit()
+            }
+        }
+    }
+
+    Keys.onEscapePressed: dismiss()
+}

@@ -76,6 +76,9 @@ qt_add_qml_module(ambrosia-calendar
         qml/BackupRestoreSheet.qml
         qml/DefaultAppSheet.qml
         qml/ImportProgressSheet.qml
+        qml/InspectorTimeZoneSheet.qml
+        qml/LocalCalendarInfoSheet.qml
+        qml/RemindersCalendarInfoSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
