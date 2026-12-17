@@ -370,6 +370,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ScriptEditorGeneralPane.qml
         qml/ScriptEditorEditingPane.qml
         qml/ArchivePasswordSheet.qml
+        qml/ColorSyncNumbersTagPane.qml
+        qml/QuartzFilterMonoSamplingPane.qml
+        qml/ICloudAddFamilyOptionsPane.qml
+        qml/PreviewKeywordsInspectorPane.qml
+        qml/PreviewFileInfoInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
