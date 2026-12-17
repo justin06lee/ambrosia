@@ -30,6 +30,7 @@ Window {
         go("playlist", id);
     }
     function openEQPresets() { eqPresetsSheet.open(); }
+    function openSmartPlaylist() { smartPlaylistSheet.open(); }
 
     title: "Music"
     width: Look.windowWidth
@@ -603,5 +604,13 @@ Window {
         }
 
         EQPresetsSheet { id: eqPresetsSheet; visible: false }
+        SmartPlaylistSheet {
+            id: smartPlaylistSheet
+            visible: false
+            onCreated: (name, spec) => {
+                const id = Library.createPlaylist(name);
+                win.go("playlist", id);
+            }
+        }
     }
 }
