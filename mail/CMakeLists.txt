@@ -80,6 +80,10 @@ qt_add_qml_module(ambrosia-mail
         qml/EditEmailAliasesSheet.qml
         qml/AdvancedServerSettingsSheet.qml
         qml/ImapAdvancedSettingsSheet.qml
+        qml/ImapAccountInfoPane.qml
+        qml/ImapMailboxBehaviorsPane.qml
+        qml/PopAccountInfoPane.qml
+        qml/PopMailboxBehaviorsPane.qml
         qml/LinkSheet.qml
 )
 
