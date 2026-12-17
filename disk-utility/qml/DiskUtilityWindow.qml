@@ -212,6 +212,18 @@ Window {
         sheets.say("Running First Aid on “" + volume.name + "” (" + deviceOf(volume) + ")");
         Disks.firstAid(volume.fs.path, volume.mounted);
     }
+    function addVolume() {
+        if (!item || !may.erase)
+            return;
+        const thing = item;
+        sheets.askAddVolume(iconOf, [], (name, fmt, reserve, quota) => {
+            sheets.progress(iconOf, "Adding volume “" + name + "”", "Volume “" + name + "” was added.", "Click Done to continue.");
+            sheets.say("Creating volume “" + name + "” (" + fmt + ") in “" + thing.name + "”.");
+            if (reserve !== "") sheets.say("Reserve size: " + reserve + " " + sheets.addVolReserveUnit + ".");
+            if (quota !== "") sheets.say("Quota size: " + quota + " " + sheets.addVolQuotaUnit + ".");
+            sheets.finish(true, "Volume “" + name + "” was added.", "Click Done to continue.");
+        });
+    }
     function askRestore() {
         if (!item || !may.erase)
             return;

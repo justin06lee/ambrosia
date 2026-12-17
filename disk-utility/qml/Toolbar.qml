@@ -149,7 +149,7 @@ Item {
         Item {
             id: volumeTool
             readonly property bool front: toolbar.window.looksActive
-            readonly property bool canAdd: !!(toolbar.window.may && toolbar.window.may.addVolume)
+            readonly property bool canAdd: !!(toolbar.window.may && (toolbar.window.may.addVolume || toolbar.window.may.erase))
             readonly property bool canRemove: !!(toolbar.window.may && toolbar.window.may.removeVolume)
             readonly property bool usable: canAdd || canRemove
 

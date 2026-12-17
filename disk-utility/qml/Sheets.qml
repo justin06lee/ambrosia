@@ -39,6 +39,14 @@ Rectangle {
     property string restoreFrom: ""
     property bool restoreNewVolume: false
     property var onRestore: null
+    // addVolume (+ optional sizeOptions)
+    property var addVolFormats: []
+    property string addVolFormat: "apfs"
+    property string addVolReserve: ""
+    property string addVolReserveUnit: "MB"
+    property string addVolQuota: ""
+    property string addVolQuotaUnit: "MB"
+    property var onAddVolume: null
     // image: the folder it is saved in, and what to do once asked
     property string folder
     property var places: []
@@ -66,6 +74,27 @@ Rectangle {
     property string doneTitle
     property string doneText
 
+    function askAddVolume(icon, formats, then) {
+        sheets.icon = icon;
+        sheets.title = "Add APFS volume to container?";
+        sheets.detail = "APFS volumes share storage space within their container. Provide a name and format, and click Add to proceed.";
+        sheets.addVolFormats = formats && formats.length > 0 ? formats : [
+            { text: "APFS", value: "apfs" },
+            { text: "APFS (Encrypted)", value: "apfs-enc" },
+            { text: "APFS (Case-sensitive)", value: "apfs-cs" },
+            { text: "Btrfs", value: "btrfs" },
+            { text: "ext4", value: "ext4" }
+        ];
+        sheets.addVolFormat = sheets.addVolFormats[0].value;
+        sheets.addVolReserve = "";
+        sheets.addVolQuota = "";
+        sheets.addVolReserveUnit = "MB";
+        sheets.addVolQuotaUnit = "MB";
+        sheets.onAddVolume = then;
+        addVolNameBox.input.text = "";
+        mode = "addVolume";
+        addVolNameBox.input.forceActiveFocus();
+    }
     function askRestore(icon, name, sources, then) {
         sheets.icon = icon;
         sheets.title = "Would you like to restore to \"" + name + "\"?";
@@ -187,6 +216,22 @@ Rectangle {
             close();
             if (then)
                 then(from, toNew);
+        } else if (mode === "addVolume") {
+            const name = addVolNameBox.input.text.trim();
+            if (name === "")
+                return;
+            const then = sheets.onAddVolume;
+            const fmt = sheets.addVolFormat;
+            const res = sheets.addVolReserve;
+            const quo = sheets.addVolQuota;
+            close();
+            if (then)
+                then(name, fmt, res, quo);
+        } else if (mode === "sizeOptions") {
+            sheets.addVolReserve = reserveBox.input.text.trim();
+            sheets.addVolQuota = quotaBox.input.text.trim();
+            mode = "addVolume";
+            addVolNameBox.input.forceActiveFocus();
         } else if (mode === "image") {
             if (!sheets.imageReady)
                 return;
@@ -306,11 +351,16 @@ Rectangle {
         // A word under the form makes the sheet longer, downward.
         anchors.verticalCenterOffset: saving && sheets.imageTrouble !== "" ? 12 : 0
         readonly property bool saving: sheets.mode === "image"
-        width: narrow ? Look.alertWidth : saving ? Look.saveWidth : sheets.mode === "restore" ? 480 : Look.sheetWidth
+        width: narrow ? Look.alertWidth : saving ? Look.saveWidth
+             : sheets.mode === "restore" ? 480
+             : sheets.mode === "addVolume" ? 421
+             : sheets.mode === "sizeOptions" ? 342 : Look.sheetWidth
         height: sheets.mode === "alert" ? alertBody.height
               : saving ? 405 + (sheets.imageTrouble !== "" ? 24 : 0)
               : sheets.mode === "erase" ? (sheets.whole ? 256 : 224)
               : sheets.mode === "restore" ? 175
+              : sheets.mode === "addVolume" ? 224
+              : sheets.mode === "sizeOptions" ? 240
               : sheets.mode === "unlock" ? 150
               : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
@@ -331,7 +381,7 @@ Rectangle {
         Keys.onEscapePressed: sheets.cancel()
 
         DiskIcon {
-            visible: !card.saving
+            visible: !card.saving && sheets.mode !== "sizeOptions"
             x: 19
             y: 19
             kind: sheets.icon
@@ -340,22 +390,92 @@ Rectangle {
         // A form's words, beside the picture.
         Label {
             id: formTitle
-            visible: !card.narrow && !card.saving
-            x: sheets.mode === "restore" ? 90 : 91
-            y: sheets.mode === "erase" ? 22 : sheets.mode === "restore" ? 20 : 19
+            visible: !card.narrow && !card.saving && sheets.mode !== "sizeOptions"
+            x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
+            y: sheets.mode === "erase" ? 22 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
             width: card.width - x - 18
             elide: Text.ElideRight
             text: sheets.mode === "progress" && !sheets.running ? sheets.doneTitle : sheets.title
             font.weight: 700
         }
         Label {
-            visible: sheets.mode === "erase" || sheets.mode === "restore" || (sheets.mode === "progress" && !sheets.running)
-            x: sheets.mode === "restore" ? 90 : 91
-            y: sheets.mode === "erase" ? 46 : sheets.mode === "restore" ? 44 : 43
+            visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume" || (sheets.mode === "progress" && !sheets.running)
+            x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
+            y: sheets.mode === "erase" ? 46 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
             width: card.width - x - 18
             wrapMode: Text.Wrap
             text: sheets.mode === "progress" ? sheets.doneText : sheets.detail
             style: Theme.text.footnote
+        }
+
+        // Add APFS Volume (421×224 pt, SUAddAPFSVolumeSheetController.nib)
+        Item {
+            visible: sheets.mode === "addVolume"
+            anchors.fill: parent
+            Label {
+                x: 104 - implicitWidth
+                y: 108
+                text: "Name:"
+                font.pixelSize: 13
+            }
+            Field { id: addVolNameBox; x: 110; y: 103.5; width: 256; height: 25 }
+            Label {
+                x: 104 - implicitWidth
+                y: 140
+                text: "Format:"
+                font.pixelSize: 13
+            }
+            PrefPopup {
+                x: 110
+                y: 136
+                width: 256
+                height: 24
+                color: Look.formPush
+                items: sheets.addVolFormats
+                current: sheets.addVolFormat
+                onChosen: (value) => sheets.addVolFormat = value
+            }
+            PushButton {
+                x: 20
+                y: 180
+                width: 111
+                height: 24
+                text: "Size Options…"
+                onClicked: {
+                    reserveBox.input.text = sheets.addVolReserve;
+                    quotaBox.input.text = sheets.addVolQuota;
+                    sheets.mode = "sizeOptions";
+                    reserveBox.input.forceActiveFocus();
+                }
+            }
+        }
+
+        // Size Options sub-sheet (342×240 pt, SUAddAPFSVolumeSheetController.nib)
+        Item {
+            visible: sheets.mode === "sizeOptions"
+            anchors.fill: parent
+            Label { x: 18; y: 20; width: 306; text: "Size Options"; font.weight: 700 }
+            Label {
+                x: 18; y: 44; width: 306; wrapMode: Text.Wrap
+                text: "APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate."
+                style: Theme.text.footnote
+            }
+            Label { x: 140 - implicitWidth; y: 124; text: "Reserve Size:"; font.pixelSize: 13 }
+            Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24 }
+            PrefPopup {
+                x: 218; y: 120; width: 67.5; height: 24; color: Look.formPush
+                items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
+                current: sheets.addVolReserveUnit
+                onChosen: (v) => sheets.addVolReserveUnit = v
+            }
+            Label { x: 140 - implicitWidth; y: 156; text: "Quota Size:"; font.pixelSize: 13 }
+            Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24 }
+            PrefPopup {
+                x: 218; y: 152; width: 67.5; height: 24; color: Look.formPush
+                items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
+                current: sheets.addVolQuotaUnit
+                onChosen: (v) => sheets.addVolQuotaUnit = v
+            }
         }
 
         // Restore: source volume/image pop-up, Image… chooser, and "Restore to new volume" checkbox.
@@ -715,7 +835,7 @@ Rectangle {
             y: card.height - (card.saving ? 44 : 20 + 24)
             spacing: card.saving ? 8 : 12
             PushButton {
-                visible: sheets.mode !== "progress"
+                visible: sheets.mode !== "progress" && sheets.mode !== "sizeOptions"
                 width: card.saving ? 79 : sheets.mode === "restore" ? 71.5 : 70
                 height: 24
                 text: "Cancel"
@@ -724,14 +844,16 @@ Rectangle {
             PushButton {
                 width: card.saving ? 79 : sheets.mode === "restore" ? 71.5 : 70
                 height: 24
-                primary: sheets.mode !== "erase" && sheets.mode !== "restore"
+                primary: sheets.mode !== "erase" && sheets.mode !== "restore" && sheets.mode !== "addVolume"
                 enabled: sheets.mode === "progress" ? !sheets.running
                        : sheets.mode === "unlock" ? passwordBox.input.text !== "" && !sheets.unlocking
-                       : sheets.mode === "restore" ? true
+                       : sheets.mode === "restore" || sheets.mode === "addVolume" || sheets.mode === "sizeOptions" ? true
                        : card.saving ? sheets.imageReady
                        : sheets.format !== ""
                 text: sheets.mode === "erase" ? "Erase"
                     : sheets.mode === "restore" ? "Restore"
+                    : sheets.mode === "addVolume" ? "Add"
+                    : sheets.mode === "sizeOptions" ? "OK"
                     : sheets.mode === "unlock" ? "Unlock"
                     : card.saving ? "Save" : "Done"
                 onClicked: sheets.accept()
