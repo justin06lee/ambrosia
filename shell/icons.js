@@ -85,6 +85,18 @@ var glyphs = {
         stroke: circle(12, 12, 4) +
             "M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
     },
+    sunMin: {
+        fill: circle(12, 12, 3.2) +
+            circle(12, 5.2, 0.95) + circle(12, 18.8, 0.95) +
+            circle(5.2, 12, 0.95) + circle(18.8, 12, 0.95) +
+            circle(7.2, 7.2, 0.95) + circle(16.8, 16.8, 0.95) +
+            circle(7.2, 16.8, 0.95) + circle(16.8, 7.2, 0.95),
+    },
+    sunMax: {
+        fill: circle(12, 12, 3.8),
+        stroke: "M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M5.6 18.4l1.9-1.9M16.5 7.5l1.9-1.9",
+        width: 1.5,
+    },
     speaker: { stroke: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" },
     speakerOff: { stroke: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9.5l5 5M20.5 9.5l-5 5" },
     contrast: {
@@ -108,10 +120,12 @@ var glyphs = {
     },
     stageManager: {
         stroke: rect(9.2, 6, 11.3, 12, 2.2),
+        width: 1.25,
         fill: rect(3.5, 6.2, 3.2, 3.2, 0.8) + rect(3.5, 10.4, 3.2, 3.2, 0.8) + rect(3.5, 14.6, 3.2, 3.2, 0.8),
     },
     screenMirroring: {
-        stroke: rect(3.5, 5.5, 12.5, 9.5, 2) + rect(8, 9, 12.5, 9.5, 2),
+        stroke: "M5.5 15.2a2 2 0 0 1-2-2V7.2a2 2 0 0 1 2-2h9.2a2 2 0 0 1 2 2v1.6" + rect(7.6, 9.2, 12.9, 9.6, 2),
+        width: 1.35,
     },
     headphones: { stroke: "M4 14v-2a8 8 0 0 1 16 0v2" + rect(3.5, 13.5, 4, 7, 1.5) + rect(16.5, 13.5, 4, 7, 1.5) },
     speakerbox: { stroke: rect(6.5, 3.5, 11, 17, 2.5) + circle(12, 14.5, 2.5), fill: circle(12, 7.5, 1) },
