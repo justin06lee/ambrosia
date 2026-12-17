@@ -68,6 +68,10 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/CreateRaidProgressPane.qml
         qml/FinishedRaidPane.qml
         qml/BaseProgressSheet.qml
+        qml/RaidAddMembersSheet.qml
+        qml/SelectDisksPane.qml
+        qml/RaidDiskTable.qml
+        qml/RaidDisksEmptyView.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
