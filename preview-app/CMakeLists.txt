@@ -107,6 +107,10 @@ qt_add_qml_module(ambrosia-preview
         qml/PrintAccessoryPane.qml
         qml/InspectorImageInfoPane.qml
         qml/InspectorPdfInfoPane.qml
+        qml/Inspector3DFileInfoPane.qml
+        qml/InspectorQuickLookInfoPane.qml
+        qml/BookmarkAnnotationRow.qml
+        qml/PostScriptLoadingView.qml
         qml/PushButton.qml
         qml/PageImage.qml
         qml/ScrollThumb.qml
