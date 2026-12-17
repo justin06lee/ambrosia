@@ -192,4 +192,7 @@ QtObject {
     readonly property color infoHairline: dark ? "#3a3938" : "#e8e8e8"
     readonly property color infoTitle: dark ? "#a6a5a4" : "#565656"
     readonly property color infoText: dark ? "#e2e1e1" : "#2c2c2c"
+    readonly property color infoScrollTrack: dark ? "#343332" : "#f5f5f5"
+    readonly property color infoScrollThumb: dark ? "#abaaaa" : "#858585"
+    readonly property color infoScrollCorner: dark ? "#363433" : "#fafafa"
 }
