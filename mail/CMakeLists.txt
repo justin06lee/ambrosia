@@ -88,6 +88,10 @@ qt_add_qml_module(ambrosia-mail
         qml/ServerSettingsPane.qml
         qml/LibraryImportPane.qml
         qml/LibraryUpgradePane.qml
+        qml/JunkMailPrefsPane.qml
+        qml/ChildAccountInfoPane.qml
+        qml/ParentAccountServerPane.qml
+        qml/ImportAssistantPane.qml
         qml/LinkSheet.qml
 )
 
