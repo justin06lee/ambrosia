@@ -345,6 +345,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SuchengInputPrefsPane.qml
         qml/AppleIdKeepUsingSheet.qml
         qml/VoiceOverAirPlayConfirmSheet.qml
+        qml/ScreenSharingLockMessageSheet.qml
+        qml/TouchAlternativesPrefsPane.qml
+        qml/TouchControlTapConfigPane.qml
+        qml/TouchControlSliderConfigPane.qml
+        qml/WirelessDiagnosticsProgressPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
