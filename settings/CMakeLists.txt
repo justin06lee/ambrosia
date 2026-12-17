@@ -365,6 +365,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DictionaryLabelSheet.qml
         qml/ScreenSharingAccessibilitySheet.qml
         qml/GrapherFrameLimitsPane.qml
+        qml/GrapherNumberFormatPane.qml
+        qml/ArchiveUtilitySettingsPane.qml
+        qml/ScriptEditorGeneralPane.qml
+        qml/ScriptEditorEditingPane.qml
+        qml/ArchivePasswordSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
