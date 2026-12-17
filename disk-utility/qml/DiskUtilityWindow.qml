@@ -166,7 +166,15 @@ Window {
         if (sheets.mode !== "")
             return;
         renaming = "";
-        sheets.askImage(Logic.eraseFormats(Disks.formats), makeImage);
+        const fmts = Logic.eraseFormats(Disks.formats);
+        createImageSheet.open(fmts, (cfg) => {
+            const matched = fmts.find(e => e.name === cfg.format || e.type === cfg.format);
+            const format = matched ? matched.type : (cfg.format || "ext4");
+            const scheme = cfg.partitions.indexOf("GUID") >= 0 ? "gpt" : cfg.partitions.indexOf("Apple") >= 0 ? "dos" : "";
+            const file = cfg.name + ".img";
+            const path = App.home + "/" + file;
+            makeImage(path, file, cfg.bytes, format, cfg.name, scheme);
+        });
     }
     function makeImage(path, file, bytes, format, name, scheme) {
         const open = Array.from(Disks.blocks).some(block => block.loop && block.backingFile === path);
@@ -277,7 +285,7 @@ Window {
         const thing = item;
         const sources = all.filter(entry => entry.kind === "volume" && entry.id !== thing.id)
             .map(entry => ({ text: entry.name, value: entry.block ? entry.block.path : entry.id }));
-        sheets.askRestore(iconOf, thing.name, sources, (from, toNew) => {
+        restoreSheet.open(iconOf, thing.name, sources, (from, toNew) => {
             sheets.progress(iconOf, "Restoring “" + thing.name + "”", "Restore process is complete.", "Click Done to continue.");
             sheets.say("Restoring from " + from + " to “" + thing.name + "”" + (toNew ? " (new volume)" : "") + ".");
             sheets.finish(true, "Restore process is complete.", "Click Done to continue.");
@@ -691,6 +699,16 @@ Window {
         }
         RaidAssistantSheet {
             id: raidAssistantSheet
+            anchors.fill: parent
+            window: win
+        }
+        RestoreSheet {
+            id: restoreSheet
+            anchors.fill: parent
+            window: win
+        }
+        CreateImageSheet {
+            id: createImageSheet
             anchors.fill: parent
             window: win
         }
