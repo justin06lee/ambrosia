@@ -52,6 +52,11 @@ qt_add_qml_module(ambrosia-calculator
         qml/GraphActionProgressSheet.qml
         qml/GraphCoordinates3DPane.qml
         qml/GraphCoordinates2DPane.qml
+        qml/GraphInterpolatorBar.qml
+        qml/GraphInterpolatorParamsPane.qml
+        qml/GraphIntegratorOptionsPane.qml
+        qml/GraphIntegratorModeBar.qml
+        qml/GraphRootDisplayPane.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)
