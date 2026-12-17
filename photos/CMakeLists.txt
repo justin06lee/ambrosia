@@ -75,6 +75,9 @@ qt_add_qml_module(ambrosia-photos
         qml/ActionProgressSheet.qml
         qml/LibraryUpgradeProgressView.qml
         qml/StoryExportOptionsSheet.qml
+        qml/KeywordsManagerSheet.qml
+        qml/SlideshowTransitionPane.qml
+        qml/SlideshowDurationPane.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml

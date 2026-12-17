@@ -1,0 +1,132 @@
+import QtQuick
+import Ambrosia
+
+// Photos Keyword Manager sheet (501x300 pt, measured offscreen from macOS 26
+// Photos.app IPXKeywordsManager.nib).
+Item {
+    id: root
+
+    property bool dark: false
+    property var keywords: []
+    property int selectedIndex: -1
+
+    signal addRequested()
+    signal removeRequested()
+    signal renameRequested()
+    signal shortcutRequested()
+    signal accepted()
+
+    implicitWidth: 501
+    implicitHeight: 300
+
+    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
+    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color zebraAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#ffffff"
+    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#303030" : "#dadada"
+    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color segDiv: dark ? "#585858" : "#bdbdbd"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.ground
+
+        // Keyword table (14, 20, 473x233)
+        Rectangle {
+            x: 14; y: 20
+            width: 473; height: 233
+            color: root.tableBg
+            border.width: 1
+            border.color: root.tableRim
+            clip: true
+
+            // Zebra rows (19pt pitch starting at y=29 inside box)
+            Item {
+                x: 1; y: 29
+                width: 471; height: 203
+                clip: true
+                Repeater {
+                    model: 12
+                    delegate: Rectangle {
+                        required property int index
+                        x: 0; y: index * 19
+                        width: 471; height: 19
+                        color: (index % 2 === 1) ? root.zebraAlt : root.tableBg
+                    }
+                }
+
+                ListView {
+                    anchors.fill: parent
+                    model: root.keywords
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        width: ListView.view.width; height: 19
+                        color: index === root.selectedIndex ? (root.dark ? "#2c4a75" : "#0066ff") : "transparent"
+                        Text {
+                            x: 10; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.name || ""
+                            color: index === root.selectedIndex ? "#ffffff" : root.ink
+                            font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering
+                        }
+                        Text {
+                            x: 407; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.shortcut || ""
+                            color: index === root.selectedIndex ? "#ffffff" : root.ink
+                            font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
+                    }
+                }
+            }
+
+            // Header labels
+            Text { x: 11; y: 8; text: "Keyword"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 408; y: 8; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+
+            // Column divider tick (x=416 in root => x=402 inside box)
+            Rectangle { x: 402; y: 7; width: 1; height: 16; color: root.colTick }
+
+            // Header bottom hairline
+            Rectangle { x: 1; y: 28; width: 471; height: 1; color: root.hdrSep }
+            Rectangle { visible: root.dark; x: 1; y: 29; width: 471; height: 0.5; color: root.hdrSubSep }
+        }
+
+        // + | - segmented control (14, 265, 64x24, r=6)
+        Rectangle {
+            x: 14; y: 265; width: 64; height: 24; radius: 6
+            color: root.btnBg
+            Rectangle { x: 11; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
+            Rectangle { x: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
+            Rectangle { x: 31.5; y: 5; width: 1; height: 14; color: root.segDiv }
+            Rectangle { x: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
+            MouseArea { x: 0; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
+            MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeRequested() }
+        }
+
+        Rectangle {
+            x: 84; y: 265; width: 73; height: 24; radius: 6
+            color: renMa.pressed ? root.btnPressed : root.btnBg
+            Text { anchors.centerIn: parent; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            MouseArea { id: renMa; anchors.fill: parent; onClicked: root.renameRequested() }
+        }
+
+        Rectangle {
+            x: 163; y: 265; width: 76.5; height: 24; radius: 6
+            color: scMa.pressed ? root.btnPressed : root.btnBg
+            Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            MouseArea { id: scMa; anchors.fill: parent; onClicked: root.shortcutRequested() }
+        }
+
+        Rectangle {
+            x: 421; y: 265; width: 66; height: 24; radius: 6
+            color: okMa.pressed ? root.btnPressed : root.btnBg
+            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted() }
+        }
+    }
+}
