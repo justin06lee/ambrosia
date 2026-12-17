@@ -1051,13 +1051,14 @@ Window {
             color: Look.dim
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
             Rectangle {
+                id: dateCard
                 anchors.centerIn: parent
-                width: 300
-                height: 112
-                radius: 20
+                width: 288
+                height: 126
+                radius: 16
                 color: Look.cardFill
-                border.width: 0.5
-                border.color: Look.rim
+                border.width: 1
+                border.color: Look.formRim
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
@@ -1070,25 +1071,89 @@ Window {
                 Keys.onEscapePressed: dateSheet.finish(false)
                 Keys.onReturnPressed: dateSheet.finish(true)
                 Keys.onEnterPressed: dateSheet.finish(true)
+                Image {
+                    x: 24
+                    y: 18
+                    width: 64
+                    height: 64
+                    sourceSize: Qt.size(128, 128)
+                    source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+                }
                 Label {
-                    x: 110 - width
-                    y: 32 - height / 2
+                    x: 103
+                    y: 17
+                    text: "Go to date"
+                    font.pixelSize: 13
+                    font.weight: 700
+                    color: Look.text
+                }
+                Label {
+                    x: 103
+                    y: 43
                     text: "Date:"
+                    font.pixelSize: 13
+                    color: Look.text
                 }
                 StepField {
                     id: dateField
-                    x: 118
-                    y: 22
+                    x: 141.5
+                    y: 38.5
+                    width: 91.5
+                    height: 25
+                    radius: 6
+                    textSize: 13
+                    plainSlash: true
                     kind: "date"
                     value: dateSheet.wanted
                     onEdited: (value) => dateSheet.wanted = value
                 }
+                Rectangle {
+                    id: dateStepper
+                    x: 236
+                    y: 39
+                    width: 20
+                    height: 24
+                    radius: 6
+                    color: Look.dark ? "#363636" : "#efefef"
+                    Rectangle {
+                        x: 2
+                        y: 12
+                        width: 16
+                        height: 0.5
+                        color: Look.dark ? "#5b5b5b" : "#d5d5d5"
+                    }
+                    Canvas {
+                        anchors.fill: parent
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.strokeStyle = Look.dark ? "#c4c4c4" : "#444444";
+                            ctx.lineWidth = 1.4;
+                            ctx.lineCap = "round";
+                            ctx.lineJoin = "round";
+                            ctx.beginPath();
+                            ctx.moveTo(6.5, 8.2); ctx.lineTo(10, 4.7); ctx.lineTo(13.5, 8.2);
+                            ctx.moveTo(6.5, 15.8); ctx.lineTo(10, 19.3); ctx.lineTo(13.5, 15.8);
+                            ctx.stroke();
+                        }
+                    }
+                    MouseArea {
+                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        height: 12
+                        onClicked: { dateField.forceActiveFocus(); dateField.step(1); }
+                    }
+                    MouseArea {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: 12
+                        onClicked: { dateField.forceActiveFocus(); dateField.step(-1); }
+                    }
+                }
                 Row {
-                    x: parent.width - width - 20
-                    y: parent.height - 24 - 18
-                    spacing: 10
-                    PushButton { text: "Cancel"; implicitWidth: 72; onClicked: dateSheet.finish(false) }
-                    PushButton { text: "Show"; implicitWidth: 72; primary: true; onClicked: dateSheet.finish(true) }
+                    x: 112
+                    y: 83
+                    spacing: 12
+                    PushButton { text: "Cancel"; width: 72; height: 24; onClicked: dateSheet.finish(false) }
+                    PushButton { text: "Show"; width: 72; height: 24; primary: true; onClicked: dateSheet.finish(true) }
                 }
             }
         }
