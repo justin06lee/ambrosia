@@ -36,6 +36,8 @@ Platform.MenuBar {
         }
         Platform.MenuItem { text: "Open Disk Image…"; shortcut: "Ctrl+Alt+O"; onTriggered: bar.disks.act("open", bar.disks.openImage) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "RAID Assistant…"; onTriggered: bar.disks.act("raid", bar.disks.askRaidAssistant) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Run First Aid…"; enabled: bar.disks.may.firstAid; onTriggered: bar.disks.askFirstAid() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get Info"; shortcut: "Ctrl+I"; enabled: bar.disks.may.info; onTriggered: bar.disks.act("info", bar.disks.showInfo) }

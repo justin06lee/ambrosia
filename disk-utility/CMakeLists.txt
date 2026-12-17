@@ -55,6 +55,7 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/ConvertToApfsSheet.qml
         qml/EraseSheet.qml
         qml/EraseSecurityOptionsSheet.qml
+        qml/RaidAssistantSheet.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
