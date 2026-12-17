@@ -105,6 +105,8 @@ qt_add_qml_module(ambrosia-files
         qml/ViewOptionsCard.qml
         qml/CompressOptionsSheet.qml
         qml/CompressPasswordSheet.qml
+        qml/EncryptDiskSheet.qml
+        qml/DecryptDiskSheet.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml
