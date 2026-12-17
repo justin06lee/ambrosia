@@ -66,6 +66,10 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Add APFS Volume…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("addVolume", bar.disks.addVolume) }
     }
     Menu {
+        title: "Images"
+        Platform.MenuItem { text: "Resize…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("resizeImage", bar.disks.askResizeImage) }
+    }
+    Menu {
         title: "View"
         Platform.MenuItem { text: "Show Only Volumes"; shortcut: "Ctrl+1"; checkable: true; checked: !bar.disks.everything; onTriggered: bar.disks.act("volumes", () => bar.disks.everything = false) }
         Platform.MenuItem { text: "Show All Devices"; shortcut: "Ctrl+2"; checkable: true; checked: bar.disks.everything; onTriggered: bar.disks.act("devices", () => bar.disks.everything = true) }
