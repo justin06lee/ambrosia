@@ -42,6 +42,11 @@ qt_add_qml_module(ambrosia-calculator
         qml/rpn.mjs
         qml/ConvertDisplay.qml
         qml/UnitPicker.qml
+        qml/GraphLineStylePane.qml
+        qml/GraphSurfaceDisplayPane.qml
+        qml/GraphCurveDisplayPane.qml
+        qml/GraphGradientDisplayPane.qml
+        qml/GraphParameterTablePane.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)
