@@ -112,6 +112,7 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactCustomLabelSheet.qml
         qml/ContactSmartGroupIntervalRow.qml
         qml/ContactKeychainPasswordSheet.qml
+        qml/ContactsVCardPrefsPane.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
