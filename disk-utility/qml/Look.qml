@@ -94,8 +94,8 @@ QtObject {
     // Where 26 tall from 99 to 39 short of the right, 19 and 55 down, their
     // names ending at 93; a rule 18 under them; buttons 79 by 26, 8 apart,
     // 19 from the right and 18 from the foot, a rule 21 over them.
-    readonly property int saveWidth: 430
-    readonly property color saveRule: dark ? "#1affffff" : "#1a000000"
+    readonly property int saveWidth: 431
+    readonly property color saveRule: dark ? "#4e4945" : "#e8e8e8"
     readonly property int sheetRadius: 16
     readonly property int alertWidth: 260
     readonly property int alertRadius: 26
@@ -175,14 +175,14 @@ QtObject {
     readonly property color sidebarChosen: dark ? "#007aff" : "#0170f5"
     readonly property color sidebarChosenInactive: dark ? "#52504e" : "#d5d4d4"
 
-    readonly property color sheetFill: dark ? "#2f2a26" : "#ffffff"
+    readonly property color sheetFill: dark ? "#302b27" : "#ffffff"
     readonly property color alertFill: dark ? "#3d3a3a" : "#efefee"
     readonly property color sheetRim: dark ? "#737271" : "#ffffff"
-    readonly property color formRim: dark ? "#2f2a26" : "#ffffff"
-    readonly property color formPush: dark ? "#413c39" : "#efefef"
+    readonly property color formRim: dark ? "#302b27" : "#ffffff"
+    readonly property color formPush: dark ? "#433d3a" : "#efefef"
     readonly property color dim: dark ? "#20000000" : "#2d000000"
     readonly property color field: dark ? "#1a1919" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color fieldRim: dark ? "#3c3733" : "#eeeeee"
     readonly property color focusRing: dark ? "#2b6e9b" : "#97b7fb"
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
