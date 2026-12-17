@@ -337,6 +337,7 @@ PreferencesWindow {
             FlatButton {
                 x: 154; y: 260; width: 128
                 text: "Import Settings…"
+                onClicked: importSheet.open(Prefs.importEncoder, Prefs.importQuality, Prefs.importErrorCorrection)
             }
 
             Rectangle { x: 0; y: 299.5; width: parent.width; height: 1; color: settings.sepColor }
@@ -426,6 +427,16 @@ PreferencesWindow {
             HelpCircle { x: 20; y: 356 }
             FlatButton { x: 718; y: 356; width: 66; text: "Cancel"; onClicked: settings.close() }
             FlatButton { x: 796; y: 356; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+        }
+    }
+
+    ImportSettingsSheet {
+        id: importSheet
+        visible: false
+        onSaved: (enc, qual, err) => {
+            Prefs.importEncoder = enc;
+            Prefs.importQuality = qual;
+            Prefs.importErrorCorrection = err;
         }
     }
 }

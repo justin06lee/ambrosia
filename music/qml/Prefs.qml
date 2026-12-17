@@ -33,6 +33,9 @@ QtObject {
     property string mediaLocation: "~/Music/Media"
     property bool keepMediaOrganized: false
     property bool copyToMediaFolder: false
+    property string importEncoder: "AAC Encoder"
+    property string importQuality: "High Quality (256 kbps)"
+    property bool importErrorCorrection: false
 
     // Advanced
     property bool addDeletePlaylistSongs: true
@@ -67,6 +70,9 @@ QtObject {
         property alias mediaLocation: prefs.mediaLocation
         property alias keepMediaOrganized: prefs.keepMediaOrganized
         property alias copyToMediaFolder: prefs.copyToMediaFolder
+        property alias importEncoder: prefs.importEncoder
+        property alias importQuality: prefs.importQuality
+        property alias importErrorCorrection: prefs.importErrorCorrection
         property alias addDeletePlaylistSongs: prefs.addDeletePlaylistSongs
         property alias addDeleteFavoriteSongs: prefs.addDeleteFavoriteSongs
         property alias autoUpdateArtwork: prefs.autoUpdateArtwork

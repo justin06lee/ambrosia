@@ -1,0 +1,404 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Music
+
+// Settings ▸ Files ▸ Import Settings…, pixel-matched to macOS 26 Music's
+// ImportSettings.nib (544×321 pt sheet: Import Using & Setting pop-ups,
+// Details recessed card, Audio CD error correction checkbox + caption,
+// Apple Music note, ? help button, Cancel and OK buttons).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property bool showValues: true
+    property alias cardItem: card
+    property string encoder: "AAC Encoder"
+    property string quality: "High Quality (256 kbps)"
+    property bool errorCorrection: false
+    property string openMenu: ""
+    property bool helpOpen: false
+    signal saved(string encoder, string quality, bool errorCorrection)
+
+    readonly property var encoders: [
+        "AAC Encoder",
+        "AIFF Encoder",
+        "Apple Lossless Encoder",
+        "MP3 Encoder",
+        "WAV Encoder"
+    ]
+    readonly property var qualities: encoder === "Apple Lossless Encoder"
+        ? ["Automatic"]
+        : (encoder === "AIFF Encoder" || encoder === "WAV Encoder")
+            ? ["Automatic", "44.100 kHz, 16-bit, Stereo", "48.000 kHz, 24-bit, Stereo"]
+            : ["High Quality (256 kbps)", "iTunes Plus", "Good Quality (128 kbps)", "Spoken Podcast"]
+
+    readonly property string detailsText: {
+        if (encoder === "Apple Lossless Encoder")
+            return "Automatic sample rate, sample size, and channels. Lossless compression preserves original audio quality.";
+        if (encoder === "AIFF Encoder" || encoder === "WAV Encoder")
+            return quality + ". Uncompressed PCM audio suitable for archival and editing.";
+        if (encoder === "MP3 Encoder")
+            return quality + ", 44.100 kHz, Stereo. Broadly compatible compressed audio.";
+        return quality + ", 44.100 kHz, Stereo, Optimized for MMX/SSE2. High-efficiency audio encoding.";
+    }
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color detailFill: Theme.dark ? "#252525" : "#f7f7f7"
+    readonly property color chkFill: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color btnFace: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color secInk: Theme.dark ? "#a5a5a5" : "#555555"
+
+    function open(curEnc, curQual, curErr) {
+        encoder = curEnc || "AAC Encoder";
+        quality = curQual || "High Quality (256 kbps)";
+        errorCorrection = !!curErr;
+        openMenu = "";
+        helpOpen = false;
+        visible = true;
+    }
+
+    function dismiss() {
+        openMenu = "";
+        helpOpen = false;
+        visible = false;
+    }
+
+    function submit() {
+        openMenu = "";
+        helpOpen = false;
+        visible = false;
+        saved(encoder, quality, errorCorrection);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 50
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 544
+        height: 321
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: {
+                sheet.openMenu = "";
+                sheet.helpOpen = false;
+            }
+        }
+
+        component PopField: Rectangle {
+            id: pf
+            property string value: ""
+            property string menuKey: ""
+            x: 167; width: 251; height: 24; radius: 6.5
+            color: pfMa.pressed ? sheet.btnPressed : sheet.btnFace
+
+            Text {
+                visible: sheet.showValues
+                x: 11.5; width: parent.width - 32
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: pf.value
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+
+            Canvas {
+                width: 10; height: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                anchors.verticalCenter: parent.verticalCenter
+                property color inkColor: sheet.bodyInk
+                onInkColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = inkColor;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 5.2);
+                    ctx.lineTo(5.0, 2.2);
+                    ctx.lineTo(8.0, 5.2);
+                    ctx.moveTo(2.0, 8.8);
+                    ctx.lineTo(5.0, 11.8);
+                    ctx.lineTo(8.0, 8.8);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: pfMa
+                anchors.fill: parent
+                onClicked: {
+                    sheet.helpOpen = false;
+                    sheet.openMenu = (sheet.openMenu === pf.menuKey) ? "" : pf.menuKey;
+                }
+            }
+        }
+
+        // Import Using row
+        Text {
+            x: 13; y: 14.5; width: 150
+            horizontalAlignment: Text.AlignRight
+            text: "Import Using:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+        PopField { y: 10; value: sheet.encoder; menuKey: "encoder" }
+
+        // Setting row
+        Text {
+            x: 13; y: 49.5; width: 150
+            horizontalAlignment: Text.AlignRight
+            text: "Setting:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+        PopField { y: 45; value: sheet.quality; menuKey: "quality" }
+
+        // Details label + recessed card (x=169, y=91, w=274, h=53, r=10)
+        Text {
+            x: 168; y: 77.5
+            text: "Details"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 169; y: 91; width: 274; height: 53; radius: 10
+            color: sheet.detailFill
+            Text {
+                visible: sheet.showValues
+                anchors.fill: parent
+                anchors.leftMargin: 10; anchors.rightMargin: 10
+                anchors.topMargin: 8; anchors.bottomMargin: 8
+                wrapMode: Text.WordWrap
+                text: sheet.detailsText
+                font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
+                color: sheet.secInk
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Audio CD error correction checkbox (x=167, y=157)
+        Item {
+            x: 167; y: 157; width: 310; height: 16
+            Rectangle {
+                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                color: sheet.errorCorrection ? "#017aff" : sheet.chkFill
+                Canvas {
+                    visible: sheet.errorCorrection
+                    anchors.fill: parent
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = "#ffffff";
+                        ctx.lineWidth = 1.85;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.0, 8.2);
+                        ctx.lineTo(6.8, 11.4);
+                        ctx.lineTo(12.2, 4.6);
+                        ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22.5
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Use error correction when reading Audio CDs"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: sheet.errorCorrection = !sheet.errorCorrection
+            }
+        }
+
+        // Caption under checkbox (x=186, y=177.5, w=277, 11 pt)
+        Text {
+            x: 186; y: 177.5; width: 277
+            wrapMode: Text.WordWrap
+            text: "Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing."
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            lineHeight: 1.08
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Note (x=167, y=229.5, w=300, 11 pt)
+        Text {
+            x: 167; y: 229.5; width: 300
+            wrapMode: Text.WordWrap
+            text: "Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store."
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            lineHeight: 1.08
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Circular ? help button (x=20, y=277, 24×24, r=12)
+        Rectangle {
+            x: 20; y: 277; width: 24; height: 24; radius: 12
+            color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "?"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: helpMa
+                anchors.fill: parent
+                onClicked: {
+                    sheet.openMenu = "";
+                    sheet.helpOpen = !sheet.helpOpen;
+                }
+            }
+        }
+
+        Rectangle {
+            visible: sheet.helpOpen
+            z: 30
+            x: 20; y: 228; width: 260; height: 42; radius: 8
+            color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
+            border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
+            Text {
+                anchors.fill: parent; anchors.margins: 8
+                text: "Choose the audio format and bitrate used when importing CDs or converting files."
+                wrapMode: Text.WordWrap
+                font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Cancel button (x=348, y=277.5, w=84, h=24, r=6.5)
+        Rectangle {
+            x: 348; y: 277.5; width: 84; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK button (x=440, y=277.5, w=84, h=24, r=6.5)
+        Rectangle {
+            x: 440; y: 277.5; width: 84; height: 24; radius: 6.5
+            color: !sheet.activeControls ? sheet.btnFace
+                : okMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.weight: sheet.activeControls ? 500 : 400
+                color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+
+        // Shared dropdown menu
+        Rectangle {
+            readonly property var menuConfig: {
+                if (sheet.openMenu === "encoder") return { x: 167, y: 36, w: 251, cur: sheet.encoder, items: sheet.encoders, pick: (v) => { sheet.encoder = v; sheet.quality = sheet.qualities[0]; } };
+                if (sheet.openMenu === "quality") return { x: 167, y: 71, w: 251, cur: sheet.quality, items: sheet.qualities, pick: (v) => sheet.quality = v };
+                return null;
+            }
+            visible: menuConfig !== null
+            z: 35
+            x: menuConfig ? menuConfig.x : 0
+            y: menuConfig ? menuConfig.y : 0
+            width: menuConfig ? menuConfig.w : 100
+            height: popCol.implicitHeight + 8
+            radius: 7
+            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
+            border.width: 1
+            border.color: Theme.dark ? "#464646" : "#d8d8d8"
+
+            Column {
+                id: popCol
+                x: 4; y: 4; width: parent.width - 8
+                Repeater {
+                    model: parent.parent.menuConfig ? parent.parent.menuConfig.items : []
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: parent.width; height: 22; radius: 4
+                        color: itemMa.containsMouse ? "#017aff" : "transparent"
+                        Text {
+                            x: 18; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            visible: parent.parent.parent.menuConfig && modelData === parent.parent.parent.menuConfig.cur
+                            x: 5; anchors.verticalCenter: parent.verticalCenter
+                            text: "✓"
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: itemMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                if (parent.parent.parent.menuConfig)
+                                    parent.parent.parent.menuConfig.pick(modelData);
+                                sheet.openMenu = "";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
