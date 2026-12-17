@@ -50,7 +50,7 @@ Page {
                 }
                 InfoButton {
                     x: row.width - Look.boxPadding - width - 2
-                    anchors.verticalCenter: parent.verticalCenter
+                    y: 11.5
                     onClicked: {
                         page.shown = row.modelData;
                         fullNameField.text = page.nameOf(row.modelData);
@@ -82,7 +82,7 @@ Page {
             }
             InfoButton {
                 x: parent.width - Look.boxPadding - width - 2
-                anchors.verticalCenter: parent.verticalCenter
+                y: 11.5
                 onClicked: guestSheet.open = true
             }
         }
@@ -92,7 +92,8 @@ Page {
         height: 44
         Row {
             anchors.right: parent.right
-            y: 4
+            anchors.rightMargin: 10
+            y: 0
             spacing: 10
             PushButton {
                 text: qsTr("Add Group…")
@@ -122,6 +123,7 @@ Page {
         }
         FormRow {
             height: 52
+            firstLine: Look.popupHeight
             label: qsTr("Network account server")
             PushButton {
                 text: qsTr("Edit…")
