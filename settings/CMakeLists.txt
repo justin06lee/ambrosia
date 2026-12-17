@@ -186,6 +186,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrinterSupplyLevelRow.qml
         qml/ColorProfileFirstAidPane.qml
         qml/ColorProfileHeaderPane.qml
+        qml/ColorSyncDevicesPane.qml
+        qml/ColorSyncProfilesPane.qml
+        qml/ColorSyncCalculatorPane.qml
+        qml/SystemProfileProgressSheet.qml
+        qml/SystemProfilePrivacySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
