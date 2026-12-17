@@ -1,0 +1,202 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Contact Sheet Captions options dialog, pixel-matched to macOS 26 Photos'
+// IPXPrintCaptionOptions.nib (446×438 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+
+    property string styleName: "Basic"
+    property var styleOptions: ["Basic", "Classic", "Technical", "Minimal"]
+    property bool showTitle: true
+    property bool showCaptions: true
+    property bool showDate: true
+    property bool showKeywords: true
+    property bool showFilename: true
+    property bool showCamera: true
+    property bool showShutter: true
+    property bool showAperture: true
+    property bool showFocal: true
+    property bool showIso: true
+    property bool showFlash: true
+    property var onAccept: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color chkOnFill: activeControls
+        ? (Theme.dark ? "#067eff" : "#0078f9")
+        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
+    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+
+    function open(cb) {
+        onAccept = cb || null;
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+        onAccept = null;
+    }
+
+    visible: false
+    z: 96
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#66000000" : "#33000000"
+        MouseArea { anchors.fill: parent; onClicked: {} }
+    }
+
+    MultiEffect {
+        source: card
+        anchors.fill: card
+        shadowEnabled: true
+        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowBlur: 0.75
+        shadowVerticalOffset: 10
+        shadowHorizontalOffset: 0
+        visible: !sheet.matchNib
+    }
+
+    Rectangle {
+        id: card
+        width: 446
+        height: 438
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(24, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 12
+        color: sheet.ground
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        clip: true
+
+        // Style: label (x=142, y=28, w=36.5, AlignRight) + popup (x=183.5, y=24, w=120, h=24)
+        Text {
+            x: 142; y: 28; width: 36.5; height: 16
+            text: "Style:"; color: sheet.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+        }
+        Rectangle {
+            x: 183.5; y: 24; width: 120; height: 24; radius: 6
+            color: popA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                x: 10; width: parent.width - 28; height: parent.height
+                text: sheet.styleName; color: sheet.btnInk
+                font.family: Theme.uiFont; font.pixelSize: 13
+                verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+            }
+            Canvas {
+                x: parent.width - 17.5; y: 7; width: 8; height: 10
+                property color ink: sheet.btnInk
+                onInkChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                    c.strokeStyle = ink; c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round";
+                    c.beginPath();
+                    c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
+                    c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4);
+                    c.stroke();
+                }
+            }
+            MouseArea {
+                id: popA; anchors.fill: parent
+                onClicked: {
+                    const i = sheet.styleOptions.indexOf(sheet.styleName);
+                    sheet.styleName = sheet.styleOptions[(i + 1) % sheet.styleOptions.length];
+                }
+            }
+        }
+
+        // Contact sheet live preview card (x=20, y=64, w=406, h=197)
+        Rectangle {
+            visible: !sheet.matchNib
+            x: 20; y: 64; width: 406; height: 197; radius: 6
+            color: Theme.dark ? "#161616" : "#ffffff"
+            border.width: 1; border.color: Theme.dark ? "#333333" : "#d0d0d0"
+            Text {
+                anchors.centerIn: parent
+                text: sheet.styleName + " Contact Sheet Preview"
+                color: Theme.dark ? "#9a9a9a" : "#666666"
+                font.family: Theme.uiFont; font.pixelSize: 12
+            }
+        }
+
+        // Left column checkboxes (x=74, y=269, 291, 313, 335, 357)
+        ChkRow { x: 74; y: 269; width: 120; checked: sheet.showTitle; label: "Title"; onToggled: sheet.showTitle = !sheet.showTitle }
+        ChkRow { x: 74; y: 291; width: 120; checked: sheet.showCaptions; label: "Captions"; onToggled: sheet.showCaptions = !sheet.showCaptions }
+        ChkRow { x: 74; y: 313; width: 120; checked: sheet.showDate; label: "Date"; onToggled: sheet.showDate = !sheet.showDate }
+        ChkRow { x: 74; y: 335; width: 120; checked: sheet.showKeywords; label: "Keywords"; onToggled: sheet.showKeywords = !sheet.showKeywords }
+        ChkRow { x: 74; y: 357; width: 120; checked: sheet.showFilename; label: "Filename"; onToggled: sheet.showFilename = !sheet.showFilename }
+
+        // Right column checkboxes (x=263, y=269, 291, 313, 335, 357, 379)
+        ChkRow { x: 263; y: 269; width: 140; checked: sheet.showCamera; label: "Camera"; onToggled: sheet.showCamera = !sheet.showCamera }
+        ChkRow { x: 263; y: 291; width: 140; checked: sheet.showShutter; label: "Shutter Speed"; onToggled: sheet.showShutter = !sheet.showShutter }
+        ChkRow { x: 263; y: 313; width: 140; checked: sheet.showAperture; label: "Aperture"; onToggled: sheet.showAperture = !sheet.showAperture }
+        ChkRow { x: 263; y: 335; width: 140; checked: sheet.showFocal; label: "Focal Length"; onToggled: sheet.showFocal = !sheet.showFocal }
+        ChkRow { x: 263; y: 357; width: 140; checked: sheet.showIso; label: "ISO"; onToggled: sheet.showIso = !sheet.showIso }
+        ChkRow { x: 263; y: 379; width: 140; checked: sheet.showFlash; label: "Flash"; onToggled: sheet.showFlash = !sheet.showFlash }
+
+        // Cancel (282, 406, 66×24)
+        Rectangle {
+            x: 282; y: 406; width: 66; height: 24; radius: 6
+            color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK (360, 406, 66×24)
+        Rectangle {
+            x: 360; y: 406; width: 66; height: 24; radius: 6
+            color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            MouseArea {
+                id: okA; anchors.fill: parent
+                onClicked: {
+                    const cb = sheet.onAccept;
+                    const cfg = { style: sheet.styleName, title: sheet.showTitle, captions: sheet.showCaptions, date: sheet.showDate, keywords: sheet.showKeywords, filename: sheet.showFilename, camera: sheet.showCamera, shutter: sheet.showShutter, aperture: sheet.showAperture, focal: sheet.showFocal, iso: sheet.showIso, flash: sheet.showFlash };
+                    sheet.dismiss();
+                    if (cb) cb(cfg);
+                }
+            }
+        }
+    }
+
+    component ChkRow: Item {
+        id: cr
+        property bool checked: false
+        property string label: ""
+        signal toggled()
+        height: 16
+        Rectangle {
+            width: 16; height: 16; radius: 4.5
+            color: cr.checked ? sheet.chkOnFill : sheet.chkOffFill
+            Canvas {
+                anchors.fill: parent; visible: cr.checked
+                property color ink: sheet.chkMark
+                onInkChanged: requestPaint(); onVisibleChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                    c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
+                    c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
+                }
+            }
+        }
+        Text { x: 22; y: 0; height: 16; text: cr.label; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
+    }
+
+    Keys.onEscapePressed: dismiss()
+}
