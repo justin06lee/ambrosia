@@ -33,10 +33,12 @@ Platform.MenuBar {
         Platform.Menu {
             title: "New Image"
             Platform.MenuItem { text: "Blank Image…"; shortcut: "Ctrl+N"; onTriggered: bar.disks.act("new", bar.disks.askImage) }
+            Platform.MenuItem { text: "Image from Folder…"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.disks.act("imageFromFolder", bar.disks.askImageFromFolder) }
         }
         Platform.MenuItem { text: "Open Disk Image…"; shortcut: "Ctrl+Alt+O"; onTriggered: bar.disks.act("open", bar.disks.openImage) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "RAID Assistant…"; onTriggered: bar.disks.act("raid", bar.disks.askRaidAssistant) }
+        Platform.MenuItem { text: "Delete RAID Set…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("deleteRaid", bar.disks.askDeleteRaid) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Run First Aid…"; enabled: bar.disks.may.firstAid; onTriggered: bar.disks.askFirstAid() }
         Platform.MenuSeparator {}

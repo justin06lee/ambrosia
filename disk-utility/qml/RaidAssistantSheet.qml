@@ -4,8 +4,10 @@ import Ambrosia
 
 // RAID Assistant wizard sheet, pixel-matched to macOS 26 Disk Utility's
 // SURAIDAssistantWindowController.nib (606×429 pt),
-// SUChooseRAIDTypeController.nib (485×321 pt), and
-// SURAIDPropertiesController.nib (485×325 pt).
+// SUChooseRAIDTypeController.nib (485×321 pt),
+// SURAIDPropertiesController.nib (485×325 pt),
+// SUCreateRAIDProgressController.nib (485×321 pt), and
+// SUFinishedRAIDController.nib (485×321 pt).
 Item {
     id: sheet
 
@@ -15,8 +17,10 @@ Item {
     property alias cardItem: card
     property alias chooseCard: choosePane
     property alias propsCard: propsPane
+    property alias progressCard: progressPane
+    property alias finishedCard: finishedPane
 
-    // 0 = Select RAID type, 1 = Configure RAID properties
+    // 0 = Select RAID type, 1 = Configure RAID properties, 2 = Creating RAID set, 3 = Finished
     property int step: 0
     // 0 = Striped (RAID 0), 1 = Mirrored (RAID 1), 2 = Concatenated (JBOD)
     property int raidType: 0
@@ -28,6 +32,10 @@ Item {
     property string selectedChunkSize: "32 KB"
     property var chunkOptions: ["16 KB", "32 KB", "64 KB", "128 KB", "256 KB"]
     property bool autoRebuild: true
+    property real createProgress: 0.0
+    property string progressStatus: ""
+    property string finishedHeading: "Success / Failure Message <DNL>"
+    property string failureReason: ""
     property var onFinish: null
 
     readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
@@ -116,7 +124,10 @@ Item {
             x: 101
             y: 20
             height: 16
-            text: sheet.step === 0 ? "Select RAID type" : "Configure RAID properties"
+            text: sheet.step === 0 ? "Select RAID type"
+                : sheet.step === 1 ? "Configure RAID properties"
+                : sheet.step === 2 ? "Creating RAID set"
+                : "RAID Assistant"
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -545,6 +556,110 @@ Item {
                     wrapMode: Text.WordWrap
                 }
             }
+
+            // Step 2: SUCreateRAIDProgressController.nib (485×321 pt)
+            Rectangle {
+                id: progressPane
+                width: 485
+                height: 321
+                color: sheet.ground
+                visible: sheet.step === 2
+
+                // Progress bar track (20, 156.5, 445×8, r=4, 0.5pt rim)
+                Rectangle {
+                    x: 20
+                    y: 156.5
+                    width: 445
+                    height: 8
+                    radius: 4
+                    color: Theme.dark ? "#303030" : "#dedede"
+                    border.width: 0.5
+                    border.color: Theme.dark ? "#383838" : "#cecece"
+
+                    Rectangle {
+                        x: 0
+                        y: 0
+                        width: Math.max(4, Math.round(445 * Math.max(0, Math.min(1, sheet.createProgress))))
+                        height: 8
+                        radius: 4
+                        color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                    }
+                }
+
+                // Status text below progress bar (20, 178.5, 445×16)
+                Text {
+                    x: 20
+                    y: 178.5
+                    width: 445
+                    height: 16
+                    text: sheet.progressStatus
+                    color: sheet.labelInk
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+            }
+
+            // Step 3: SUFinishedRAIDController.nib (485×321 pt)
+            Rectangle {
+                id: finishedPane
+                width: 485
+                height: 321
+                color: sheet.ground
+                visible: sheet.step === 3
+
+                // Status icon (194.5, 67, 96×96 — hidden in nib match mode)
+                Rectangle {
+                    x: 194.5
+                    y: 67
+                    width: 96
+                    height: 96
+                    radius: 48
+                    color: sheet.failureReason === "" ? "#28cd41" : "#ff3b30"
+                    visible: !sheet.matchNib
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: sheet.failureReason === "" ? "✓" : "!"
+                        color: "#ffffff"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 48
+                        font.weight: Font.Bold
+                    }
+                }
+
+                // Centered 18pt bold message (NSTextField x=18, w=449, y_top=321-150=171, h=21)
+                Text {
+                    x: 18
+                    y: 171
+                    width: 449
+                    height: 21
+                    text: sheet.finishedHeading
+                    color: sheet.headingInk
+                    font.family: Theme.uiFont
+                    font.pixelSize: 18
+                    font.weight: Font.Bold
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                // Optional centered 13pt failure reason (18, 200, 449×16)
+                Text {
+                    x: 18
+                    y: 200
+                    width: 449
+                    height: 16
+                    visible: sheet.failureReason !== ""
+                    text: sheet.failureReason
+                    color: sheet.labelInk
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+            }
         }
 
         // Bottom Help (?) button (x=20, y=385, w=24, h=24)
@@ -630,7 +745,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: sheet.step === 0 ? "Next" : "Create"
+                text: sheet.step === 0 ? "Next" : sheet.step === 1 ? "Create" : "Done"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -638,11 +753,14 @@ Item {
             MouseArea {
                 id: nextArea
                 anchors.fill: parent
+                enabled: sheet.step !== 2
                 onClicked: {
                     if (sheet.step === 0)
                         sheet.step = 1;
-                    else
+                    else if (sheet.step === 1)
                         sheet.submit();
+                    else
+                        sheet.dismiss();
                 }
             }
         }
