@@ -205,6 +205,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverAudioConfirmSheet.qml
         qml/VoiceOverNavigationPane.qml
         qml/VoiceOverTrackpadCommandsSheet.qml
+        qml/VoiceOverGeneralPane.qml
+        qml/VoiceOverExternalDriveSheet.qml
+        qml/VoiceOverPunctuationSheet.qml
+        qml/VoiceOverBrailleTableSheet.qml
+        qml/VoiceOverRecognitionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
