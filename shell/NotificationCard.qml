@@ -50,10 +50,10 @@ Item {
     Glass {
         anchors.fill: parent
         material: "clear"
-        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
-        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
+        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(1, 1, 1, 0.54)
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.86)
         edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
-        radius: 22
+        radius: 19
         // A blank card peeks out from under another: no shadow of its own,
         // which would fill the cut round its corners.
         shadow: card.blank ? null : Theme.color.shadow.popover
@@ -121,7 +121,7 @@ Item {
                 }
             }
             Label {
-                width: parent.width
+                width: Math.max(0, parent.width - 22)
                 visible: text !== ""
                 text: Settings.notificationPreviews ? card.body : "Notification"
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.84)
