@@ -72,6 +72,11 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/SelectDisksPane.qml
         qml/RaidDiskTable.qml
         qml/RaidDisksEmptyView.qml
+        qml/DiscBurnSetupSheet.qml
+        qml/DiscEraseSetupSheet.qml
+        qml/DiscBurnProgressSheet.qml
+        qml/DiscEraseProgressSheet.qml
+        qml/DiscBurnQueueWindow.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
