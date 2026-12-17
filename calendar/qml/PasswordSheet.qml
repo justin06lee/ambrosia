@@ -1,0 +1,214 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Calendar
+
+// Calendar password / keychain prompt sheet, pixel-matched to macOS 26
+// Calendar's PasswordPanel.nib (431×247 pt modal sheet).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property string descriptionText: "Enter the password for your calendar account."
+    property string reasonText: "Calendar needs your password to keep events synchronized."
+    property bool rememberKeychain: false
+    property var onDone: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color checkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color reasonInk: activeControls
+        ? (Theme.dark ? "#c8c8c8" : "#272727")
+        : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function ask(desc, reason, cb) {
+        descriptionText = desc || "Enter the password for your calendar account.";
+        reasonText = reason || "Calendar needs your password to keep events synchronized.";
+        rememberKeychain = false;
+        pwInput.text = "";
+        onDone = cb || null;
+        visible = true;
+        Qt.callLater(() => pwInput.forceActiveFocus());
+    }
+
+    function dismiss() {
+        visible = false;
+        onDone = null;
+    }
+
+    function submit() {
+        const cb = onDone;
+        const pw = pwInput.text;
+        const save = rememberKeychain;
+        dismiss();
+        if (cb) cb(pw, save);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 431
+        height: 247
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        // Description heading (x=20, y=20)
+        Text {
+            x: 20; y: 20; width: 391
+            wrapMode: Text.WordWrap
+            text: sheet.descriptionText
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            lineHeight: 1.08
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+
+        // Reason body (x=20, y=77)
+        Text {
+            x: 20; y: 77; width: 391
+            wrapMode: Text.WordWrap
+            text: sheet.reasonText
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            lineHeight: 1.15
+            color: sheet.reasonInk
+            renderType: Text.NativeRendering
+        }
+
+        // Secure password field (x=19, y=139, w=393, h=26, r=7.5)
+        Rectangle {
+            x: 19; y: 139; width: 393; height: 26; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: pwInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+            }
+        }
+
+        // Remember this password in my keychain (x=20, y=172)
+        Item {
+            x: 20; y: 172; width: 316; height: 16
+            Rectangle {
+                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                color: sheet.rememberKeychain ? sheet.checkChecked : sheet.checkUnchecked
+                Canvas {
+                    visible: sheet.rememberKeychain
+                    anchors.fill: parent
+                    property color tickColor: sheet.checkTick
+                    onTickColorChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = tickColor;
+                        ctx.lineWidth = 1.8;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.2, 8.2);
+                        ctx.lineTo(6.9, 11.0);
+                        ctx.lineTo(11.9, 5.2);
+                        ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16
+                verticalAlignment: Text.AlignVCenter
+                text: "Remember this password in my keychain"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.labelInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.rememberKeychain = !sheet.rememberKeychain }
+        }
+
+        // Bottom buttons: Cancel & OK
+        Rectangle {
+            x: 255; y: 203; width: 72; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        Rectangle {
+            x: 339; y: 203; width: 72; height: 24; radius: 6.5
+            color: okMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
+                : sheet.primaryFill
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.primaryInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+    }
+}
