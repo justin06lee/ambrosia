@@ -284,7 +284,7 @@ Rectangle {
         width: narrow ? Look.alertWidth : saving ? Look.saveWidth : Look.sheetWidth
         height: sheets.mode === "alert" ? alertBody.height
               : saving ? 405 + (sheets.imageTrouble !== "" ? 24 : 0)
-              : sheets.mode === "erase" ? (sheets.whole ? 258 : 226)
+              : sheets.mode === "erase" ? (sheets.whole ? 256 : 224)
               : sheets.mode === "unlock" ? 150
               : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
@@ -316,7 +316,7 @@ Rectangle {
             id: formTitle
             visible: !card.narrow && !card.saving
             x: 91
-            y: 19
+            y: sheets.mode === "erase" ? 22 : 19
             width: card.width - x - 19
             elide: Text.ElideRight
             text: sheets.mode === "progress" && !sheets.running ? sheets.doneTitle : sheets.title
@@ -325,7 +325,7 @@ Rectangle {
         Label {
             visible: sheets.mode === "erase" || (sheets.mode === "progress" && !sheets.running)
             x: 91
-            y: 43
+            y: sheets.mode === "erase" ? 46 : 43
             width: card.width - x - 19
             wrapMode: Text.Wrap
             text: sheets.mode === "progress" ? sheets.doneText : sheets.detail
@@ -336,23 +336,23 @@ Rectangle {
         Item {
             visible: sheets.mode === "erase"
             anchors.fill: parent
-            FieldName { y: 110; text: "Name:" }
-            Field { id: nameBox; x: 145; y: 106 }
-            FieldName { y: 142; text: "Format:" }
+            FieldName { y: 108; text: "Name:" }
+            Field { id: nameBox; x: 145; y: 103.5; width: 256; height: 25 }
+            FieldName { y: 140; text: "Format:" }
             PrefPopup {
                 x: 145
-                y: 138
+                y: 136
                 width: 256
                 color: Look.formPush
                 items: sheets.formats.map(entry => ({ text: entry.name, value: entry.type }))
                 current: sheets.format
                 onChosen: (value) => sheets.format = value
             }
-            FieldName { visible: sheets.whole; y: 174; text: "Scheme:" }
+            FieldName { visible: sheets.whole; y: 172; text: "Scheme:" }
             PrefPopup {
                 visible: sheets.whole
                 x: 145
-                y: 170
+                y: 168
                 width: 256
                 color: Look.formPush
                 items: Logic.schemes.map(entry => ({ text: entry.name, value: entry.key }))
