@@ -40,6 +40,7 @@ Window {
     function openNewMailbox() { newMailboxSheet.open(); }
     function openNewSmartMailbox() { smartMailboxSheet.open(); }
     function openNewFavorite() { newFavoriteSheet.open(); }
+    function openDeliveryFallback(reason) { deliveryFallbackSheet.open(reason); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
@@ -539,5 +540,11 @@ Window {
         ConnectionDoctorSheet { id: connectionDoctorSheet; visible: false }
         PreviousRecipientsSheet { id: previousRecipientsSheet; visible: false }
         NewFavoriteSheet { id: newFavoriteSheet; visible: false }
+        DeliveryFallbackSheet {
+            id: deliveryFallbackSheet
+            visible: false
+            onOpenConnectionDoctor: connectionDoctorSheet.open()
+            onOpenSmtpSettings: Preferences.show("Mail", "SettingsWindow")
+        }
     }
 }
