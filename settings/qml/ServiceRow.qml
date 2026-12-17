@@ -15,13 +15,15 @@ Item {
     property bool plain: false
     property real topInset: 0
 
-    readonly property var look: ({
-        wifi: { glyph: "wifi", tint: "blue" },
-        ethernet: { glyph: "ethernet", tint: "gray" },
-        bluetooth: { glyph: "bluetooth", tint: "blue" },
-        modem: { glyph: "cellular", tint: "green" },
-        vpn: { glyph: "network", tint: "blue" },
-    })[service.kind] ?? { glyph: "ethernet", tint: "gray" }
+    readonly property var look: service.kind === "thunderbolt" || String(service.name ?? "").toLowerCase().includes("thunderbolt")
+        ? { glyph: "bolt", tint: "gray" }
+        : ({
+            wifi: { glyph: "wifi", tint: "blue" },
+            ethernet: { glyph: "ethernet", tint: "gray" },
+            bluetooth: { glyph: "bluetooth", tint: "blue" },
+            modem: { glyph: "cellular", tint: "green" },
+            vpn: { glyph: "network", tint: "blue" },
+        })[service.kind] ?? { glyph: "ethernet", tint: "gray" }
 
     width: parent ? parent.width : Look.boxWidth
     height: 52
