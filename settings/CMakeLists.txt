@@ -266,6 +266,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverExportBar.qml
         qml/AutomatorDictationHeaderBar.qml
         qml/AutomatorActionOptionsBar.qml
+        qml/ScreenSharingBlockPrefsPane.qml
+        qml/ScreenSharingDisplayPrefsPane.qml
+        qml/AirPortPrefsPane.qml
+        qml/AirPortRestartSheet.qml
+        qml/AirPortRestoreDefaultsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
