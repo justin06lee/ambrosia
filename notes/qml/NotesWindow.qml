@@ -595,6 +595,15 @@ Window {
     function showImportErrors(msg, log) {
         importErrorSheet.open(msg, log);
     }
+    function openLearnMoreSmartFolders() {
+        learnMoreSmartFoldersSheet.open();
+    }
+    function openLearnMoreTags() {
+        learnMoreTagsSheet.open();
+    }
+    function openSharedNotesNotify(cb) {
+        sharedNotesNotifySheet.open(cb);
+    }
     function renameFolder(from, to) {
         renaming = "";
         const wanted = String(to).trim();
@@ -990,6 +999,23 @@ Window {
         }
         ImportErrorSheet {
             id: importErrorSheet
+            anchors.fill: parent
+            window: win
+        }
+        LearnMoreSmartFoldersSheet {
+            id: learnMoreSmartFoldersSheet
+            anchors.fill: parent
+            window: win
+            onOpenLearnMoreTags: learnMoreTagsSheet.open()
+        }
+        LearnMoreTagsSheet {
+            id: learnMoreTagsSheet
+            anchors.fill: parent
+            window: win
+            onOpenLearnMoreSmartFolders: learnMoreSmartFoldersSheet.open()
+        }
+        SharedNotesNotifySheet {
+            id: sharedNotesNotifySheet
             anchors.fill: parent
             window: win
         }
