@@ -170,6 +170,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KeychainSearchListSheet.qml
         qml/AddCertificateSheet.qml
         qml/PasswordPreviewPane.qml
+        qml/BluetoothTransferSheet.qml
+        qml/BluetoothFileBrowserPane.qml
+        qml/BluetoothErrorSheet.qml
+        qml/AudioDevicePane.qml
+        qml/AudioInterDevicePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
