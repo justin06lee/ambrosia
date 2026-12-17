@@ -113,6 +113,10 @@ qt_add_qml_module(ambrosia-files
         qml/AirDropNotAvailableView.qml
         qml/AirDropDiscoverablePopover.qml
         qml/ICloudNoDocumentsView.qml
+        qml/ICloudUpgradeView.qml
+        qml/NewFolderSheet.qml
+        qml/InsertBlankDiscSheet.qml
+        qml/SearchCriteriaSheet.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml

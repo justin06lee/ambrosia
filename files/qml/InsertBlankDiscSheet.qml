@@ -1,0 +1,70 @@
+import QtQuick
+import Ambrosia
+
+// Finder Burn Disc "Insert a blank disc" sheet (464x122 pt, measured
+// offscreen from macOS 26 Finder.app PBFNewMediaWindow.nib).
+Item {
+    id: root
+
+    property bool dark: false
+    property string headingText: "To begin, insert a blank disc."
+    property string folderName: "^0"
+    property string requiredCapacity: "^1"
+
+    signal cancelled()
+
+    implicitWidth: 464
+    implicitHeight: 122
+
+    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
+    readonly property color headingInk: dark ? "#ffffff" : "#000000"
+    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color btnBg: dark ? "#303030" : "#dadada"
+    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.ground
+
+        Canvas {
+            x: 20; y: 18; width: 64; height: 64
+            onPaint: {
+                var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                c.fillStyle = "#48b6ee";
+                c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
+                c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
+                var g = c.createLinearGradient(0, 16, 0, 56);
+                g.addColorStop(0, "#68caf8"); g.addColorStop(1, "#3baae6");
+                c.fillStyle = g;
+                c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+            }
+        }
+
+        Text {
+            x: 94; y: 18; width: 350
+            text: root.headingText
+            color: root.headingInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 700
+            renderType: Text.NativeRendering
+        }
+
+        Text {
+            x: 94; y: 42; width: 350
+            wrapMode: Text.WordWrap
+            text: "This disc will be burned with the contents of \u201c" + root.folderName + "\u201d. You need a disc with a capacity of at least " + root.requiredCapacity + "."
+            color: root.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            renderType: Text.NativeRendering
+        }
+
+        Rectangle {
+            x: 378; y: 78; width: 66; height: 24; radius: 6
+            color: cancelMa.pressed ? root.btnPressed : root.btnBg
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
+        }
+    }
+}
