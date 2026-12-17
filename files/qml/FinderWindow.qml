@@ -654,6 +654,11 @@ Window {
     function openGoTo(initialText) {
         goToCard.open(initialText);
     }
+    readonly property bool viewOptionsOpen: viewOptionsCard.visible
+    function toggleViewOptions() {
+        if (viewOptionsCard.visible) viewOptionsCard.dismiss();
+        else viewOptionsCard.open();
+    }
     function openConnect(initialText) {
         connectToCard.open(initialText);
     }
@@ -1556,6 +1561,12 @@ Window {
             z: 2
             finder: win
         }
+        ViewOptionsCard {
+            id: viewOptionsCard
+            anchors.fill: parent
+            z: 2
+            finder: win
+        }
         PanelAlert {
             id: panelAlert
             anchors.fill: parent
@@ -1690,6 +1701,9 @@ Window {
             break;
         case Qt.Key_K:
             if (ctrl && !shift && !alt) win.act("connectToServer", () => win.openConnect());
+            break;
+        case Qt.Key_J:
+            if (ctrl && !shift && !alt && !win.isPanel) win.act("viewOptions", win.toggleViewOptions);
             break;
         case Qt.Key_C:
             if (ctrl && shift) win.act("computer", () => win.goPlace("computer"));
