@@ -72,6 +72,9 @@ qt_add_qml_module(ambrosia-photos
         qml/PrintCaptionOptionsSheet.qml
         qml/LibraryRepairSheet.qml
         qml/LibraryUpgradeSheet.qml
+        qml/ActionProgressSheet.qml
+        qml/LibraryUpgradeProgressView.qml
+        qml/StoryExportOptionsSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml

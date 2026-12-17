@@ -1025,6 +1025,16 @@ Window {
             anchors.fill: parent
             window: win
         }
+        ActionProgressSheet {
+            id: actionProgressSheet
+            anchors.fill: parent
+            window: win
+        }
+        StoryExportOptionsSheet {
+            id: storyExportOptionsSheet
+            anchors.fill: parent
+            window: win
+        }
 
         // The window's rim, over everything.
         Rectangle {
