@@ -214,6 +214,11 @@ qt_add_qml_module(ambrosia-settings
         qml/IdentityCreatePasswordSheet.qml
         qml/IdentityCreateAccountSheet.qml
         qml/NetworkAudioBrowserWindow.qml
+        qml/PasswordAssistantPane.qml
+        qml/CertificateTrustSheet.qml
+        qml/ChooseIdentitySheet.qml
+        qml/CertificateDisplaySheet.qml
+        qml/CertificateGroupDisplaySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
