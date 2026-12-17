@@ -474,6 +474,12 @@ Window {
     function askDuplicate(impName, impSrc, exName, exSrc, cb) {
         duplicatePhotoSheet.ask(impName, impSrc, exName, exSrc, cb);
     }
+    function showExportResults(title, msg, tblMsg, failures, revealCb) {
+        exportResultsSheet.open(title, msg, tblMsg, failures, revealCb);
+    }
+    function showUnreadableFiles(unreadableList) {
+        unreadableFilesSheet.open(unreadableList);
+    }
     function showInfo() {
         info.visible ? info.close() : info.show();
     }
@@ -982,6 +988,16 @@ Window {
         }
         ExportSlideshowSheet {
             id: exportSlideshowSheet
+            anchors.fill: parent
+            window: win
+        }
+        ExportResultsSheet {
+            id: exportResultsSheet
+            anchors.fill: parent
+            window: win
+        }
+        UnreadableFilesSheet {
+            id: unreadableFilesSheet
             anchors.fill: parent
             window: win
         }

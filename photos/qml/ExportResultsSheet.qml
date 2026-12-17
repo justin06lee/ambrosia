@@ -1,0 +1,299 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import QtQuick.Effects
+import Ambrosia
+
+// Export Results failure report sheet, pixel-matched to macOS 26 Photos'
+// IPXExportFailureWindow.nib (680×535 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property string dialogTitle: "Export Failed"
+    property string dialogMessage: "Some files could not be exported from your Photos library."
+    property string tableMessage: "The following files encountered errors during export:"
+    property var items: [] // [{ filename, error }]
+    property var onReveal: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color bezelColor: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color headerDivColor: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color headerLineTop: Theme.dark ? "#383838" : "#e5e5e5"
+    readonly property color headerLineBot: Theme.dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color rowAlt: Theme.dark ? "#292929" : "#f4f5f5"
+
+    function open(title, msg, tblMsg, failures, revealCb) {
+        if (title !== undefined) dialogTitle = title;
+        if (msg !== undefined) dialogMessage = msg;
+        if (tblMsg !== undefined) tableMessage = tblMsg;
+        items = failures || [];
+        onReveal = revealCb || null;
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+        onReveal = null;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 680
+        height: 535
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            shadowScale: 1
+        }
+
+        // Top 3 message blocks (20, 20 / 20, 62 / 20, 104, 13pt Regular).
+        Text {
+            x: 20
+            y: 20
+            width: 640
+            height: 34
+            text: sheet.dialogTitle
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Normal
+            color: sheet.labelInk
+        }
+
+        Text {
+            x: 20
+            y: 62
+            width: 628
+            height: 34
+            text: sheet.dialogMessage
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Normal
+            color: sheet.labelInk
+        }
+
+        Text {
+            x: 20
+            y: 104
+            width: 628
+            height: 34
+            text: sheet.tableMessage
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Normal
+            color: sheet.labelInk
+        }
+
+        // Failure table (20, 146, 640×312 pt).
+        Rectangle {
+            x: 20
+            y: 146
+            width: 640
+            height: 312
+            color: sheet.ground
+            border.width: 1
+            border.color: sheet.bezelColor
+
+            // Column headers (28pt tall).
+            Item {
+                x: 1
+                y: 1
+                width: parent.width - 2
+                height: 27
+
+                Text {
+                    x: 10
+                    y: 0
+                    width: 145
+                    height: 27
+                    text: "Filenames"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: sheet.labelInk
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Rectangle {
+                    x: 157
+                    y: 6
+                    width: 1
+                    height: 16
+                    color: sheet.headerDivColor
+                }
+
+                Text {
+                    x: 163
+                    y: 0
+                    width: parent.width - 170
+                    height: 27
+                    text: "Errors"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: sheet.labelInk
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
+            // Header bottom hairline (y = 28 -> 174pt).
+            Rectangle {
+                x: 1
+                y: 28
+                width: parent.width - 2
+                height: 1
+                color: sheet.headerLineTop
+            }
+            Rectangle {
+                x: 1
+                y: 29
+                width: parent.width - 2
+                height: 0.5
+                color: sheet.headerLineBot
+            }
+
+            ListView {
+                x: 1
+                y: 30
+                width: parent.width - 2
+                height: parent.height - 31
+                model: sheet.items
+                clip: true
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width
+                    height: 17
+                    color: index % 2 === 1 ? sheet.rowAlt : "transparent"
+
+                    Text {
+                        x: 10
+                        y: 0
+                        width: 145
+                        height: parent.height
+                        text: modelData.filename || ""
+                        textFormat: Text.PlainText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        color: sheet.labelInk
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        x: 163
+                        y: 0
+                        width: parent.width - 170
+                        height: parent.height
+                        text: modelData.error || ""
+                        textFormat: Text.PlainText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        color: sheet.labelInk
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+
+        // Reveal in Finder button (443, 491, 120×24 pt, radius 6).
+        Rectangle {
+            x: 443
+            y: 491
+            width: 120
+            height: 24
+            radius: 6
+            color: revArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Reveal in Finder"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.btnInk
+            }
+
+            MouseArea {
+                id: revArea
+                anchors.fill: parent
+                onClicked: {
+                    if (sheet.onReveal) sheet.onReveal();
+                    sheet.dismiss();
+                }
+            }
+        }
+
+        // OK primary button (575, 491, 85×24 pt, radius 6).
+        Rectangle {
+            x: 575
+            y: 491
+            width: 85
+            height: 24
+            radius: 6
+            color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.primaryInk
+            }
+
+            MouseArea {
+                id: okArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+    }
+
+    Keys.onReturnPressed: sheet.dismiss()
+    Keys.onEscapePressed: sheet.dismiss()
+}
