@@ -108,6 +108,10 @@ qt_add_qml_module(ambrosia-mail
         qml/SearchingOverlayPane.qml
         qml/RuleCriterionBar.qml
         qml/LinkSheet.qml
+        qml/ContactAccountCredentialsSheet.qml
+        qml/ContactCustomLabelSheet.qml
+        qml/ContactSmartGroupIntervalRow.qml
+        qml/ContactKeychainPasswordSheet.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
