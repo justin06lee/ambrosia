@@ -352,7 +352,7 @@ Rectangle {
         anchors.verticalCenterOffset: saving && sheets.imageTrouble !== "" ? 12 : 0
         readonly property bool saving: sheets.mode === "image"
         width: narrow ? Look.alertWidth : saving ? Look.saveWidth
-             : sheets.mode === "restore" ? 480
+             : (sheets.mode === "restore" || sheets.mode === "progress") ? 480
              : sheets.mode === "addVolume" ? 421
              : sheets.mode === "sizeOptions" ? 342 : Look.sheetWidth
         height: sheets.mode === "alert" ? alertBody.height
@@ -362,7 +362,7 @@ Rectangle {
               : sheets.mode === "addVolume" ? 224
               : sheets.mode === "sizeOptions" ? 240
               : sheets.mode === "unlock" ? 150
-              : sheets.mode === "progress" ? (sheets.details ? 318 : 134) : 0
+              : sheets.mode === "progress" ? (sheets.details ? 330 : 177) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
         color: narrow ? Look.alertFill : Look.sheetFill
         border.width: 1
@@ -753,9 +753,9 @@ Rectangle {
             Rectangle {
                 id: track
                 visible: sheets.running
-                x: 91
-                y: 48
-                width: card.width - x - 19
+                x: 92
+                y: 71
+                width: 368
                 height: 6
                 radius: 3
                 color: Look.dark ? "#545250" : "#e0e0e0"
@@ -774,10 +774,10 @@ Rectangle {
                 }
             }
             Item {
-                x: 87
-                y: 84
-                width: showLabel.implicitWidth + 22
-                height: 20
+                x: 20
+                y: 89
+                width: showLabel.implicitWidth + 24
+                height: 18
                 Glyph {
                     x: 0
                     anchors.verticalCenter: parent.verticalCenter
@@ -787,7 +787,7 @@ Rectangle {
                 }
                 Label {
                     id: showLabel
-                    x: 16
+                    x: 21
                     anchors.verticalCenter: parent.verticalCenter
                     text: sheets.details ? "Hide Details" : "Show Details"
                     style: Theme.text.footnote
@@ -798,10 +798,10 @@ Rectangle {
             }
             Rectangle {
                 visible: sheets.details
-                x: 19
-                y: 112
-                width: card.width - 38
-                height: 150
+                x: 20
+                y: 113
+                width: 440
+                height: 162
                 radius: 6
                 color: Look.logFill
                 border.width: 0.5
