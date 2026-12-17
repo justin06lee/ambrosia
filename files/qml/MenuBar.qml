@@ -159,6 +159,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: bar.finder.tabBarShown ? "Hide Tab Bar" : "Show Tab Bar"; shortcut: "Ctrl+Shift+T"; enabled: bar.finder.tabs.length < 2; onTriggered: bar.finder.act("tabBar", () => bar.finder.tabBarAlways = !bar.finder.tabBarAlways) }
         Platform.MenuItem { text: bar.finder.model.showHidden ? "Hide Hidden Files" : "Show Hidden Files"; shortcut: "Ctrl+Shift+."; onTriggered: bar.finder.act("hidden", () => bar.finder.model.showHidden = !bar.finder.model.showHidden) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.finder.viewOptionsOpen ? "Hide View Options" : "Show View Options"; shortcut: "Ctrl+J"; onTriggered: bar.finder.act("viewOptions", bar.finder.toggleViewOptions) }
+        Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.
         Platform.MenuItem { text: bar.finder.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.finder.visibility === Window.FullScreen ? bar.finder.showNormal() : bar.finder.showFullScreen() }
