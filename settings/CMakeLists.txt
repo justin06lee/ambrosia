@@ -310,6 +310,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SafariBookmarkFolderSheet.qml
         qml/SafariUserAgentSheet.qml
         qml/SafariPrintOptionsPane.qml
+        qml/SafariSearchPrefsPane.qml
+        qml/SafariQuickWebsitesSheet.qml
+        qml/SafariDownloadsPopover.qml
+        qml/SafariReadingListEmptyPane.qml
+        qml/SafariFavoritesEmptyPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
