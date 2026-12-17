@@ -91,6 +91,10 @@ qt_add_qml_module(ambrosia-notes
         qml/InvitationView.qml
         qml/ImportNotesAccessory.qml
         qml/NewFolderNameSheet.qml
+        qml/SmartFolderComposerSheet.qml
+        qml/WhatsNewSheet.qml
+        qml/WelcomeToNotesSheet.qml
+        qml/PrintAccessoryView.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
