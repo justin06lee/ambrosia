@@ -97,6 +97,13 @@ Item {
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(1, 1, 1, 0.96)
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.42)
+                    shadowBlur: 0.45
+                    shadowVerticalOffset: 1
+                }
             }
 
             Capsule {

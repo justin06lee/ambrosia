@@ -1,0 +1,397 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Mail
+
+// Mailbox ▸ New Mailbox…, pixel-matched to macOS 26 Mail's NewMailboxPanel.nib
+// (418×216 pt sheet: 64×64 folder icon, "New Mailbox" heading + instructions,
+// Location pop-up, Name text field, ? help button, Cancel / OK buttons).
+Item {
+    id: sheet
+
+    property bool activeControls: true
+    property string location: "On My Mac"
+    property var locations: ["On My Mac", "iCloud"]
+    property bool locOpen: false
+    property bool helpOpen: false
+    signal created(string location, string name)
+
+    readonly property bool canCreate: nameInput.text.trim().length > 0
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
+    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+
+    function open() {
+        nameInput.text = "";
+        locOpen = false;
+        helpOpen = false;
+        visible = true;
+        nameInput.forceActiveFocus();
+    }
+
+    function dismiss() {
+        locOpen = false;
+        helpOpen = false;
+        visible = false;
+    }
+
+    function submit() {
+        const trimmed = nameInput.text.trim();
+        if (trimmed === "") return;
+        locOpen = false;
+        helpOpen = false;
+        visible = false;
+        created(location, trimmed);
+    }
+
+    anchors.fill: parent
+    visible: false
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 418
+        height: 216
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: {
+                sheet.locOpen = false;
+                sheet.helpOpen = false;
+            }
+        }
+
+        // 64×64 macOS 26 blue folder icon (x=20, y=20)
+        Canvas {
+            x: 20; y: 20; width: 64; height: 64
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                // Back tab + folder body
+                ctx.fillStyle = "#48b6f3";
+                ctx.beginPath();
+                ctx.moveTo(4, 14);
+                ctx.quadraticCurveTo(4, 9, 9, 9);
+                ctx.lineTo(22, 9);
+                ctx.quadraticCurveTo(26, 9, 28, 13);
+                ctx.lineTo(55, 13);
+                ctx.quadraticCurveTo(60, 13, 60, 18);
+                ctx.lineTo(60, 48);
+                ctx.quadraticCurveTo(60, 54, 54, 54);
+                ctx.lineTo(10, 54);
+                ctx.quadraticCurveTo(4, 54, 4, 48);
+                ctx.closePath();
+                ctx.fill();
+
+                // Front bright sky-blue face
+                const grad = ctx.createLinearGradient(0, 17, 0, 54);
+                grad.addColorStop(0.0, "#66cbfa");
+                grad.addColorStop(1.0, "#41b2f0");
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundedRect(4, 17, 56, 37, 5, 5);
+                ctx.fill();
+
+                // Subtle top highlight lip
+                ctx.strokeStyle = "rgba(255,255,255,0.35)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(8, 17.5);
+                ctx.lineTo(56, 17.5);
+                ctx.stroke();
+            }
+        }
+
+        // Title: "New Mailbox" (x=90, y=20, 13 pt Bold)
+        Text {
+            x: 90; y: 20
+            text: "New Mailbox"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 700
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Instruction message (x=90, y=49, w=310, 11 pt Regular)
+        Text {
+            x: 90; y: 49; width: 310
+            text: "Choose a location for the new mailbox, then enter a name for it."
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: 400
+            lineHeight: 1.25
+            color: sheet.bodyInk
+            renderType: Text.NativeRendering
+        }
+
+        // "Location:" label (right-aligned to x=86, y=110)
+        Text {
+            x: 20; y: 110; width: 66
+            horizontalAlignment: Text.AlignRight
+            text: "Location:"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: 500
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Location pop-up button (x=92, y=104, w=236, h=24, radius=6)
+        Rectangle {
+            id: locBtn
+            x: 92; y: 104; width: 236; height: 24; radius: 6
+            color: locMa.pressed ? sheet.btnPressed : sheet.btnFace
+
+            Text {
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 30
+                elide: Text.ElideRight
+                text: sheet.location
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+
+            Canvas {
+                width: 10; height: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                property color inkColor: sheet.ink
+                onInkColorChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = inkColor;
+                    ctx.lineWidth = 1.35;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 5.2);
+                    ctx.lineTo(5.0, 2.2);
+                    ctx.lineTo(8.0, 5.2);
+                    ctx.moveTo(2.0, 8.8);
+                    ctx.lineTo(5.0, 11.8);
+                    ctx.lineTo(8.0, 8.8);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: locMa
+                anchors.fill: parent
+                onClicked: {
+                    sheet.helpOpen = false;
+                    sheet.locOpen = !sheet.locOpen;
+                }
+            }
+        }
+
+        // Location dropdown menu
+        Rectangle {
+            visible: sheet.locOpen
+            z: 30
+            x: 92; y: 130; width: 236
+            height: locCol.implicitHeight + 8
+            radius: 7
+            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
+            border.width: 1
+            border.color: Theme.dark ? "#464646" : "#d8d8d8"
+
+            Column {
+                id: locCol
+                x: 4; y: 4; width: parent.width - 8
+                Repeater {
+                    model: sheet.locations
+                    delegate: Rectangle {
+                        required property string modelData
+                        width: parent.width; height: 22; radius: 4
+                        color: itemMa.containsMouse ? "#017aff" : "transparent"
+                        Text {
+                            x: 18; anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        Text {
+                            visible: modelData === sheet.location
+                            x: 5; anchors.verticalCenter: parent.verticalCenter
+                            text: "✓"
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: itemMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                sheet.location = modelData;
+                                sheet.locOpen = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // "Name:" label (right-aligned to x=86, y=143)
+        Text {
+            x: 20; y: 143; width: 66
+            horizontalAlignment: Text.AlignRight
+            text: "Name:"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: 500
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Name text field (x=91, y=138, w=308, h=24, radius=6)
+        Rectangle {
+            x: 91; y: 138; width: 308; height: 24; radius: 6
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: sheet.ink
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Help ? circular button (x=20, y=172, w=24, h=24, radius=12)
+        Rectangle {
+            x: 20; y: 172; width: 24; height: 24; radius: 12
+            color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "?"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: helpMa
+                anchors.fill: parent
+                onClicked: {
+                    sheet.locOpen = false;
+                    sheet.helpOpen = !sheet.helpOpen;
+                }
+            }
+        }
+
+        // Inline help popover
+        Rectangle {
+            visible: sheet.helpOpen
+            z: 30
+            x: 20; y: 124; width: 224; height: 42; radius: 8
+            color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
+            border.width: 1
+            border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
+            Text {
+                anchors.fill: parent; anchors.margins: 8
+                text: "Create a local mailbox on your computer or inside an IMAP account."
+                wrapMode: Text.WordWrap
+                font.family: Theme.uiFont; font.pixelSize: 10
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+        }
+
+        // Cancel button (x=254, y=172, w=66, h=24, radius=6)
+        Rectangle {
+            x: 254; y: 172; width: 66; height: 24; radius: 6
+            color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: cancelMa
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+
+        // OK button (x=332, y=172, w=66, h=24, radius=6)
+        Rectangle {
+            x: 332; y: 172; width: 66; height: 24; radius: 6
+            color: !sheet.activeControls ? sheet.btnFace
+                : !sheet.canCreate ? sheet.btnDisabled
+                : okMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: (sheet.activeControls && sheet.canCreate) ? 500 : 400
+                color: !sheet.activeControls ? sheet.bodyInk
+                    : sheet.canCreate ? "#ffffff" : sheet.disabledInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: okMa
+                anchors.fill: parent
+                enabled: sheet.canCreate
+                onClicked: sheet.submit()
+            }
+        }
+    }
+}

@@ -36,6 +36,7 @@ Window {
         composeSheet.openWith(toAddr, subj, bodyText, dId);
     }
     function openAddAccount() { accountSheet.visible = true; }
+    function openNewMailbox() { newMailboxSheet.open(); }
     function selectMessage(id) {
         selectedId = id;
         if (id !== "")
@@ -527,5 +528,6 @@ Window {
 
         ComposeSheet { id: composeSheet; visible: false }
         AccountSheet { id: accountSheet; visible: false }
+        NewMailboxSheet { id: newMailboxSheet; visible: false }
     }
 }
