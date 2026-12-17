@@ -465,6 +465,9 @@ Window {
         if (targetCount > 0)
             exportSheet.open();
     }
+    function newSmartAlbum() {
+        smartAlbumSheet.open();
+    }
     function showInfo() {
         info.visible ? info.close() : info.show();
     }
@@ -943,6 +946,15 @@ Window {
             anchors.fill: parent
             window: win
             onConfirmed: (opts) => exporter.open()
+        }
+        SmartAlbumSheet {
+            id: smartAlbumSheet
+            anchors.fill: parent
+            window: win
+            onCreated: (name, matchMode, rules) => {
+                const id = Library.addAlbum(name, "");
+                if (id) win.go("album:" + id);
+            }
         }
 
         // The window's rim, over everything.

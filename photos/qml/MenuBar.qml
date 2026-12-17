@@ -44,6 +44,11 @@ Platform.MenuBar {
             shortcut: "Ctrl+N"
             onTriggered: bar.photos.act("new", bar.photos.newAlbum)
         }
+        Platform.MenuItem {
+            text: "New Smart Album…"
+            shortcut: "Ctrl+Alt+N"
+            onTriggered: bar.photos.act("newSmartAlbum", bar.photos.newSmartAlbum)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+Shift+I"; onTriggered: bar.photos.act("import", bar.photos.importFiles) }
         Platform.MenuItem {

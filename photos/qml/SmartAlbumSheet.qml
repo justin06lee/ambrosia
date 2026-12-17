@@ -1,0 +1,315 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Photos
+
+// File ▸ New Smart Album… (⌥⌘N), pixel-matched to macOS 26 Photos'
+// IPXSmartAlbumEditorView.nib (634×145 pt base sheet expanding with live
+// predicate rows).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool showRules: true
+    property alias cardItem: card
+
+    property string albumName: ""
+    property string matchMode: "all" // "all" | "any"
+    property var rules: [{ field: "Photo", op: "is", value: "favorite" }]
+
+    readonly property var fieldChoices: ["Photo", "Keyword", "Title", "Filename", "Date Captured", "Camera Model", "Aperture", "ISO"]
+    readonly property var opChoices: ["is", "is not", "contains", "does not contain", "begins with", "ends with"]
+
+    readonly property int extraHeight: showRules ? (rules.length * 32 + 8) : 0
+    readonly property int sheetHeight: 145 + extraHeight
+
+    signal created(string name, string matchMode, var rules)
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxFill: Theme.dark ? "#252525" : "#f7f7f7"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function open() {
+        albumName = "Untitled Smart Album";
+        nameInput.text = albumName;
+        matchMode = "all";
+        rules = [{ field: "Photo", op: "is", value: "favorite" }];
+        visible = true;
+        Qt.callLater(() => {
+            nameInput.forceActiveFocus();
+            nameInput.selectAll();
+        });
+    }
+
+    function dismiss() {
+        visible = false;
+    }
+
+    function addRule(afterIndex) {
+        const next = rules.slice();
+        next.splice(afterIndex + 1, 0, { field: "Keyword", op: "contains", value: "" });
+        rules = next;
+    }
+
+    function removeRule(idx) {
+        if (rules.length <= 1) return;
+        const next = rules.slice();
+        next.splice(idx, 1);
+        rules = next;
+    }
+
+    function cycleField(idx) {
+        const next = rules.slice();
+        const cur = fieldChoices.indexOf(next[idx].field);
+        next[idx] = Object.assign({}, next[idx], { field: fieldChoices[(cur + 1) % fieldChoices.length] });
+        rules = next;
+    }
+
+    function cycleOp(idx) {
+        const next = rules.slice();
+        const cur = opChoices.indexOf(next[idx].op);
+        next[idx] = Object.assign({}, next[idx], { op: opChoices[(cur + 1) % opChoices.length] });
+        rules = next;
+    }
+
+    function setRuleValue(idx, val) {
+        const next = rules.slice();
+        next[idx] = Object.assign({}, next[idx], { value: val });
+        rules = next;
+    }
+
+    function submit() {
+        const nm = nameInput.text.trim() || "Untitled Smart Album";
+        const r = rules.slice();
+        const m = matchMode;
+        dismiss();
+        created(nm, m, r);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 634
+        height: sheet.sheetHeight
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        // Row 1: Smart Album Name
+        Text {
+            x: 20; y: 16; height: 24
+            verticalAlignment: Text.AlignVCenter
+            text: "Smart Album Name:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 148; y: 16; width: 349; height: 24; radius: 7.5
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: nameInput
+                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                verticalAlignment: Text.AlignVCenter
+                text: sheet.albumName
+                onTextEdited: sheet.albumName = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.headingInk
+                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submit()
+            }
+        }
+
+        // Row 2: Match condition label
+        Text {
+            x: 20; y: 49; width: 340
+            text: (sheet.showRules && sheet.rules.length > 1)
+                ? ("Match " + sheet.matchMode + " of the following conditions:")
+                : "Match the following condition:"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+            MouseArea {
+                enabled: sheet.showRules && sheet.rules.length > 1
+                anchors.fill: parent
+                onClicked: sheet.matchMode = (sheet.matchMode === "all" ? "any" : "all")
+            }
+        }
+
+        // Rule container box (x=23, y=73.5, w=588, h=10 empty / expands with rows)
+        Rectangle {
+            x: 23; y: 73.5; width: 588; height: 10 + sheet.extraHeight
+            radius: 5
+            color: sheet.boxFill
+
+            Column {
+                visible: sheet.showRules
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 8
+                Repeater {
+                    model: sheet.rules
+                    delegate: Item {
+                        required property int index
+                        required property var modelData
+                        width: parent.width; height: 24
+
+                        // Field selector pill
+                        Rectangle {
+                            x: 0; y: 0; width: 132; height: 24; radius: 6.5
+                            color: sheet.ctrlFill
+                            Text {
+                                x: 10; anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 26; elide: Text.ElideRight
+                                text: modelData.field
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: sheet.labelInk; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                anchors.right: parent.right; anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "↕"; font.pixelSize: 10; color: sheet.labelInk
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleField(index) }
+                        }
+
+                        // Operator selector pill
+                        Rectangle {
+                            x: 140; y: 0; width: 132; height: 24; radius: 6.5
+                            color: sheet.ctrlFill
+                            Text {
+                                x: 10; anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 26; elide: Text.ElideRight
+                                text: modelData.op
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: sheet.labelInk; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                anchors.right: parent.right; anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "↕"; font.pixelSize: 10; color: sheet.labelInk
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.cycleOp(index) }
+                        }
+
+                        // Value field
+                        Rectangle {
+                            x: 280; y: 0; width: 232; height: 24; radius: 6.5
+                            color: sheet.fieldFill
+                            border.width: 1; border.color: sheet.fieldRim
+                            TextInput {
+                                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                                verticalAlignment: Text.AlignVCenter
+                                text: modelData.value
+                                onTextEdited: sheet.setRuleValue(index, text)
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: sheet.headingInk
+                                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                                clip: true
+                            }
+                        }
+
+                        // Remove (-) and Add (+) buttons
+                        Rectangle {
+                            x: 520; y: 2; width: 22; height: 20; radius: 10
+                            color: sheet.ctrlFill
+                            opacity: sheet.rules.length > 1 ? 1.0 : 0.45
+                            Text { anchors.centerIn: parent; text: "−"; font.pixelSize: 13; color: sheet.labelInk }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.removeRule(index) }
+                        }
+                        Rectangle {
+                            x: 548; y: 2; width: 22; height: 20; radius: 10
+                            color: sheet.ctrlFill
+                            Text { anchors.centerIn: parent; text: "+"; font.pixelSize: 13; color: sheet.labelInk }
+                            MouseArea { anchors.fill: parent; onClicked: sheet.addRule(index) }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Bottom-left match count (at runtime)
+        Text {
+            visible: sheet.showRules
+            x: 20; y: card.height - 40; width: 266
+            text: sheet.rules.length === 1 ? "1 condition active" : (sheet.rules.length + " conditions active")
+            font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+            color: Theme.dark ? "#9a9a9a" : "#707070"
+            renderType: Text.NativeRendering
+        }
+
+        // Bottom-right Cancel & OK
+        Rectangle {
+            x: 462; y: card.height - 44; width: 70; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        Rectangle {
+            x: 544; y: card.height - 44; width: 70; height: 24; radius: 6.5
+            color: okMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
+                : sheet.primaryFill
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.primaryInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+    }
+}
