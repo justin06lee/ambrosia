@@ -1,0 +1,105 @@
+import QtQuick
+import Ambrosia
+
+// ColorSync Profiles split-pane inspector, pixel-matched to macOS 26
+// ColorSync Utility Profiles.nib (584×397 pt).
+Rectangle {
+    id: root
+
+    implicitWidth: 584
+    implicitHeight: 397
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string profileName: ""
+    property string profilePath: ""
+    property string profileClass: ""
+    property string profileSpace: ""
+    property string profilePcs: ""
+    property string profileVersion: ""
+    property string profileCreated: ""
+    property string profileSize: ""
+
+    signal openClicked()
+    signal helpClicked()
+
+    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
+    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+
+    // Left profile outline table (0,0 261×397)
+    Rectangle {
+        x: 0; y: 0; width: 261; height: 397
+        color: root.tableBg
+        border.width: 1; border.color: root.tableBorder
+        clip: true
+
+        Rectangle {
+            x: 1; y: 1; width: 259; height: 27; color: root.tableBg
+            Text {
+                x: 19; y: 0; height: 27; text: "Profile"
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                verticalAlignment: Text.AlignVCenter
+            }
+            Canvas {
+                x: 243; y: 8; width: 10; height: 11
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.reset()
+                    ctx.strokeStyle = Theme.dark ? "#c4c4c4" : "#555555"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(2, 4); ctx.lineTo(5, 1); ctx.lineTo(8, 4); ctx.stroke()
+                    ctx.beginPath(); ctx.moveTo(2, 7); ctx.lineTo(5, 10); ctx.lineTo(8, 7); ctx.stroke()
+                }
+            }
+        }
+        Rectangle { x: 1; y: 28; width: 259; height: 1; color: root.headerLine }
+        Rectangle { x: 1; y: 29; width: 259; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+    }
+
+    // Right metadata fields
+    readonly property var metaRows: [
+        { y: 20,  label: "Name:",    val: root.profileName,    w: 230 },
+        { y: 35,  label: "Path:",    val: root.profilePath,    w: 175 },
+        { y: 50,  label: "Class:",   val: root.profileClass,   w: 230 },
+        { y: 65,  label: "Space:",   val: root.profileSpace,   w: 230 },
+        { y: 80,  label: "PCS:",     val: root.profilePcs,     w: 230 },
+        { y: 95,  label: "Version:", val: root.profileVersion, w: 230 },
+        { y: 110, label: "Created:", val: root.profileCreated, w: 230 },
+        { y: 125, label: "Size:",    val: root.profileSize,    w: 230 },
+        { y: 147, label: "Lab Plot:",val: "",                  w: 230 }
+    ]
+
+    Repeater {
+        model: root.metaRows
+        Item {
+            y: modelData.y; width: 584; height: 14
+            Text {
+                x: 280; y: 0; width: 48.5; height: 14
+                text: modelData.label; color: root.labelInk
+                font.family: Theme.uiFont; font.pixelSize: 11
+                horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+            }
+            Text {
+                x: 336.5; y: 0; width: modelData.w; height: 14
+                text: modelData.val; color: root.labelInk
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
+                verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle
+            }
+        }
+    }
+
+    Rectangle {
+        x: 515.5; y: 32; width: 48.5; height: 20; radius: 5; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Open"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked() }
+    }
+
+    Rectangle {
+        x: 540; y: 353; width: 24; height: 24; radius: 12; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
+    }
+}
