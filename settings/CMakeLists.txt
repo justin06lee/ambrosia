@@ -385,6 +385,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuickTimeJobProgressSheet.qml
         qml/QuickTimeLoadingClipsSheet.qml
         qml/QuickTimePreparingVideoPane.qml
+        qml/ImageBrowserMonitorPane.qml
+        qml/QuartzMathInspectorPane.qml
+        qml/QuartzRandomInspectorPane.qml
+        qml/QuartzGradientInspectorPane.qml
+        qml/QuartzSmoothInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
