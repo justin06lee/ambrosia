@@ -1,0 +1,585 @@
+import QtQuick
+import QtQuick.Window
+import Ambrosia
+import Mail
+
+// Mail Settings (Mail ▸ Settings…, ⌘,), measured offscreen from macOS 26
+// Mail.app's ViewerPreferences, FontsAndColorsPreferences, and
+// ComposingPreferences nibs (5 tabs: General, Accounts, Fonts & Colors,
+// Viewing, Composing).
+PreferencesWindow {
+    id: settings
+
+    dark: App.dark
+    forceActive: App.active
+    wide: 547
+    ground: dark ? "#1e1e1e" : "#ffffff"
+    strip: dark ? "#2a2928" : "#f4f4f4"
+    tabs: [
+        { title: "General", glyph: "gear", page: general },
+        { title: "Accounts", glyph: "accounts", page: accounts },
+        { title: "Fonts & Colors", glyph: "page", page: fontsColors },
+        { title: "Viewing", glyph: "sidebar", page: viewing },
+        { title: "Composing", glyph: "document", page: composing },
+    ]
+
+    readonly property color btnFace: dark ? "#363636" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color quoteRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color chkOff: dark ? "#3d3d3d" : "#ebebeb"
+
+    component Label13: Text {
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    component Caption11: Text {
+        color: settings.colors.label.secondary
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        renderType: Text.NativeRendering
+    }
+
+    component RightLabel: Text {
+        property real rightEdge: 198
+        property real topY: 0
+        x: rightEdge - implicitWidth
+        y: topY
+        color: settings.colors.label.primary
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.NativeRendering
+    }
+
+    component FlatButton: Rectangle {
+        id: fb
+        property string text: ""
+        signal clicked()
+        height: 24
+        radius: 6
+        color: ma.pressed ? settings.btnPressed : settings.btnFace
+        Text {
+            anchors.centerIn: parent
+            text: fb.text
+            color: settings.colors.label.primary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.NativeRendering
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            onClicked: fb.clicked()
+        }
+    }
+
+    component Check: PrefCheck {
+        dark: settings.dark
+        front: settings.looksActive
+        offFill: settings.chkOff
+    }
+
+    component Radio: PrefRadio {
+        dark: settings.dark
+        front: settings.looksActive
+    }
+
+    component Popup: PrefPopup {
+        dark: settings.dark
+        color: settings.btnFace
+        height: 24
+    }
+
+    component HelpCircle: Rectangle {
+        width: 24; height: 24; radius: 12
+        color: settings.btnFace
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            color: settings.colors.label.primary
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 500
+            renderType: Text.NativeRendering
+        }
+    }
+
+    // Tab 1: General
+    Component {
+        id: general
+        Item {
+            implicitHeight: 276
+
+            RightLabel { rightEdge: 205; topY: 24; text: "Check for new messages:" }
+            Popup {
+                x: 213; y: 20; width: 220
+                items: [
+                    { text: "Automatically", value: "auto" },
+                    { text: "Every minute", value: "1m" },
+                    { text: "Every 5 minutes", value: "5m" },
+                    { text: "Every 15 minutes", value: "15m" },
+                    { text: "Every hour", value: "60m" },
+                    { text: "Manually", value: "manual" },
+                ]
+                current: Prefs.checkInterval
+                onChosen: (v) => Prefs.checkInterval = v
+            }
+
+            RightLabel { rightEdge: 205; topY: 60; text: "New messages sound:" }
+            Popup {
+                x: 213; y: 56; width: 220
+                items: [
+                    { text: "None", value: "none" },
+                    { text: "New Messages Sound", value: "new-mail" },
+                    { text: "Boop", value: "boop" },
+                    { text: "Breeze", value: "breeze" },
+                    { text: "Crystal", value: "crystal" },
+                    { text: "Sonar", value: "sonar" },
+                ]
+                current: Prefs.newMailSound
+                onChosen: (v) => Prefs.newMailSound = v
+            }
+
+            RightLabel { rightEdge: 205; topY: 96; text: "Dock unread count:" }
+            Popup {
+                x: 213; y: 92; width: 220
+                items: [
+                    { text: "Inbox Only", value: "inbox" },
+                    { text: "All Mailboxes", value: "all" },
+                    { text: "Off", value: "off" },
+                ]
+                current: Prefs.dockBadge
+                onChosen: (v) => Prefs.dockBadge = v
+            }
+
+            RightLabel { rightEdge: 205; topY: 132; text: "Downloads folder:" }
+            Popup {
+                x: 213; y: 128; width: 220
+                items: [
+                    { text: "Downloads", value: "~/Downloads" },
+                    { text: "Desktop", value: "~/Desktop" },
+                    { text: "Documents", value: "~/Documents" },
+                ]
+                current: Prefs.downloadsFolder
+                onChosen: (v) => Prefs.downloadsFolder = v
+            }
+
+            RightLabel { rightEdge: 205; topY: 168; text: "Follow Up:" }
+            Check {
+                x: 213; y: 168
+                text: "Enable message follow up suggestions"
+                checked: Prefs.followUpSuggestions
+                onToggled: Prefs.followUpSuggestions = !Prefs.followUpSuggestions
+            }
+
+            HelpCircle { x: 503; y: 232 }
+        }
+    }
+
+    // Tab 2: Accounts
+    Component {
+        id: accounts
+        Item {
+            implicitHeight: 276
+
+            Label13 {
+                x: 24; y: 22
+                text: "Mail Accounts"
+                font.weight: 600
+            }
+            Rectangle {
+                x: 24; y: 48
+                width: 499; height: 156
+                radius: 8
+                color: settings.dark ? "#282828" : "#f9f9f9"
+                border.width: 1
+                border.color: settings.quoteRim
+                ListView {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    model: MailStore.accounts
+                    clip: true
+                    delegate: Item {
+                        required property var modelData
+                        width: ListView.view.width
+                        height: 36
+                        Label13 {
+                            x: 10; y: 4
+                            text: modelData.name || modelData.email || "Account"
+                            font.weight: 500
+                        }
+                        Caption11 {
+                            x: 10; y: 20
+                            text: modelData.email || ""
+                        }
+                    }
+                }
+                Label13 {
+                    visible: MailStore.accounts.length === 0
+                    anchors.centerIn: parent
+                    text: "No Accounts Configured"
+                    color: settings.colors.label.secondary
+                }
+            }
+            FlatButton {
+                x: 24; y: 216
+                width: 112
+                text: "Sync All Mail"
+                onClicked: MailStore.syncAll()
+            }
+            HelpCircle { x: 503; y: 232 }
+        }
+    }
+
+    // Tab 3: Fonts & Colors (547x301 pt, measured from FontsAndColorsPreferences.nib)
+    Component {
+        id: fontsColors
+        Item {
+            implicitHeight: 301
+
+            readonly property var quotePalette: [
+                { text: "Blue", value: "blue", hex: "#007aff" },
+                { text: "Green", value: "green", hex: "#34c759" },
+                { text: "Magenta", value: "magenta", hex: "#ff2d55" },
+                { text: "Purple", value: "purple", hex: "#af52de" },
+                { text: "Orange", value: "orange", hex: "#ff9500" },
+            ]
+            function quoteHex(val) {
+                for (let i = 0; i < quotePalette.length; i++)
+                    if (quotePalette[i].value === val) return quotePalette[i].hex;
+                return settings.colors.label.primary;
+            }
+
+            component FontBox: Rectangle {
+                property string labelText: ""
+                width: 314.5; height: 24; radius: 6
+                color: settings.fieldBg
+                border.width: 1
+                border.color: settings.fieldRim
+                Label13 {
+                    anchors.centerIn: parent
+                    text: parent.labelText
+                }
+            }
+
+            RightLabel { rightEdge: 128; topY: 23; text: "Message list font:" }
+            FontBox { x: 134; y: 19; labelText: Prefs.listFont }
+            FlatButton { x: 456.5; y: 19; width: 72.5; text: "Select…" }
+
+            RightLabel { rightEdge: 128; topY: 58; text: "Message font:" }
+            FontBox { x: 134; y: 54; labelText: Prefs.messageFont }
+            FlatButton { x: 456.5; y: 54; width: 72.5; text: "Select…" }
+
+            RightLabel { rightEdge: 128; topY: 93; text: "Fixed-width font:" }
+            FontBox { x: 134; y: 89; labelText: Prefs.fixedFont }
+            FlatButton { x: 456.5; y: 89; width: 72.5; text: "Select…" }
+
+            Check {
+                x: 19; y: 130
+                text: "Use fixed-width font for plain text messages"
+                checked: Prefs.fixedWidthPlain
+                onToggled: Prefs.fixedWidthPlain = !Prefs.fixedWidthPlain
+            }
+            Check {
+                x: 19; y: 162
+                text: "Color quoted text"
+                checked: Prefs.colorQuoted
+                onToggled: Prefs.colorQuoted = !Prefs.colorQuoted
+            }
+
+            Popup {
+                x: 34; y: 190; width: 144
+                items: fontsColorsPage.quotePalette
+                current: Prefs.quoteColor1
+                onChosen: (v) => Prefs.quoteColor1 = v
+            }
+            Popup {
+                x: 34; y: 222; width: 144
+                items: fontsColorsPage.quotePalette
+                current: Prefs.quoteColor2
+                onChosen: (v) => Prefs.quoteColor2 = v
+            }
+            Popup {
+                x: 34; y: 254; width: 144
+                items: fontsColorsPage.quotePalette
+                current: Prefs.quoteColor3
+                onChosen: (v) => Prefs.quoteColor3 = v
+            }
+
+            id: fontsColorsPage
+            Rectangle {
+                x: 190; y: 190
+                width: 253; height: 88
+                color: "transparent"
+                border.width: 1
+                border.color: settings.quoteRim
+                Label13 {
+                    x: 6; y: 5
+                    text: "Level One"
+                    color: Prefs.colorQuoted ? fontsColorsPage.quoteHex(Prefs.quoteColor1) : settings.colors.label.primary
+                }
+                Label13 {
+                    x: 6; y: 31
+                    text: "Level Two"
+                    color: Prefs.colorQuoted ? fontsColorsPage.quoteHex(Prefs.quoteColor2) : settings.colors.label.primary
+                }
+                Label13 {
+                    x: 6; y: 57
+                    text: "Level Three"
+                    color: Prefs.colorQuoted ? fontsColorsPage.quoteHex(Prefs.quoteColor3) : settings.colors.label.primary
+                }
+            }
+
+            HelpCircle { x: 513; y: 254 }
+        }
+    }
+
+    // Tab 4: Viewing (543x412 pt Dark / 543x390 pt Light, measured from ViewerPreferences.nib)
+    Component {
+        id: viewing
+        Item {
+            readonly property real dShift: settings.dark ? 0 : -22
+            implicitHeight: 412 + dShift
+
+            Label13 { x: 41; y: 20; text: "List preview:" }
+            Popup {
+                x: 127.5; y: 16; width: 95
+                items: [
+                    { text: "None", value: "0" },
+                    { text: "1 Line", value: "1" },
+                    { text: "2 Lines", value: "2" },
+                    { text: "3 Lines", value: "3" },
+                    { text: "4 Lines", value: "4" },
+                    { text: "5 Lines", value: "5" },
+                ]
+                current: Prefs.listPreview
+                onChosen: (v) => Prefs.listPreview = v
+            }
+
+            Label13 { x: 41; y: 54; text: "Move discarded messages into:" }
+            Popup {
+                x: 242; y: 50; width: 95
+                items: [
+                    { text: "Trash", value: "trash" },
+                    { text: "Archive", value: "archive" },
+                ]
+                current: Prefs.discardTarget
+                onChosen: (v) => Prefs.discardTarget = v
+            }
+
+            Check {
+                x: 43; y: 82
+                text: "Automatically view next message after discarding or archiving a message"
+                checked: Prefs.autoViewNext
+                onToggled: Prefs.autoViewNext = !Prefs.autoViewNext
+            }
+
+            Label13 { x: 41; y: 122; text: "Show message headers:" }
+            Popup {
+                x: 198.5; y: 118; width: 115
+                items: [
+                    { text: "None", value: "none" },
+                    { text: "Default", value: "default" },
+                    { text: "All", value: "all" },
+                ]
+                current: Prefs.headerDetail
+                onChosen: (v) => Prefs.headerDetail = v
+            }
+
+            Check {
+                x: 56; y: 150
+                text: "Display unread messages with bold font"
+                checked: Prefs.boldUnread
+                onToggled: Prefs.boldUnread = !Prefs.boldUnread
+            }
+            Check {
+                x: 56; y: 172
+                text: "Use Smart Addresses"
+                checked: Prefs.smartAddresses
+                onToggled: Prefs.smartAddresses = !Prefs.smartAddresses
+            }
+            Caption11 { x: 75; y: 188; text: "Turn this off to always display names and addresses." }
+            Check {
+                visible: settings.dark
+                x: 56; y: 208
+                text: "Use dark backgrounds for messages"
+                checked: Prefs.darkMessageBackgrounds
+                onToggled: Prefs.darkMessageBackgrounds = !Prefs.darkMessageBackgrounds
+            }
+
+            Label13 { x: 41; y: 236 + dShift; text: "View conversations:" }
+            Check {
+                x: 56; y: 260 + dShift
+                text: "Highlight messages with color when not grouped"
+                checked: Prefs.highlightUngrouped
+                onToggled: Prefs.highlightUngrouped = !Prefs.highlightUngrouped
+            }
+            // NSColorWell (53x28 rounded pill bezel with inner 47x22 swatch)
+            Rectangle {
+                x: 382; y: 260 + dShift
+                width: 53; height: 28; radius: 14
+                color: settings.btnFace
+                Rectangle {
+                    x: 3; y: 3
+                    width: 47; height: 22; radius: 11
+                    color: Prefs.highlightColor
+                }
+            }
+            Caption11 { x: 73; y: 279 + dShift; text: "Use the View menu to group messages by conversation." }
+            Check {
+                x: 56; y: 301 + dShift
+                text: "Include related messages"
+                checked: Prefs.includeRelated
+                onToggled: Prefs.includeRelated = !Prefs.includeRelated
+            }
+            Check {
+                x: 56; y: 323 + dShift
+                text: "Show most recent message at the top"
+                checked: Prefs.mostRecentTop
+                onToggled: Prefs.mostRecentTop = !Prefs.mostRecentTop
+            }
+
+            Label13 { x: 41; y: 355 + dShift; text: "Mark as Read Behavior:" }
+            Popup {
+                x: 193; y: 351 + dShift; width: 127.5
+                items: [
+                    { text: "Default", value: "default" },
+                    { text: "Never Automatically", value: "never" },
+                ]
+                current: Prefs.markAsRead
+                onChosen: (v) => Prefs.markAsRead = v
+            }
+            Caption11 { x: 41; y: 378 + dShift; text: "Visible messages are marked as read when opening a conversation." }
+
+            HelpCircle { x: 503; y: 372 + dShift }
+        }
+    }
+
+    // Tab 5: Composing (measured from ComposingPreferences.nib)
+    Component {
+        id: composing
+        Item {
+            implicitHeight: 540
+
+            Label13 { x: 38; y: 16; text: "Composing:" }
+            Label13 { x: 72; y: 46; text: "Message format:" }
+            Popup {
+                x: 187; y: 42; width: 163
+                items: [
+                    { text: "Rich Text", value: "rich" },
+                    { text: "Plain Text", value: "plain" },
+                ]
+                current: Prefs.messageFormat
+                onChosen: (v) => Prefs.messageFormat = v
+            }
+            Label13 { x: 72; y: 80; text: "Check spelling:" }
+            Popup {
+                x: 187; y: 76; width: 163
+                items: [
+                    { text: "As I Type", value: "type" },
+                    { text: "When I Click Send", value: "send" },
+                    { text: "Never", value: "never" },
+                ]
+                current: Prefs.checkSpelling
+                onChosen: (v) => Prefs.checkSpelling = v
+            }
+            Check {
+                x: 75; y: 114
+                text: "Automatically"
+                checked: Prefs.autoCopySelf
+                onToggled: Prefs.autoCopySelf = !Prefs.autoCopySelf
+            }
+            Popup {
+                x: 187; y: 110; width: 109
+                items: [
+                    { text: "Cc:", value: "cc" },
+                    { text: "Bcc:", value: "bcc" },
+                ]
+                current: Prefs.autoCopyKind
+                onChosen: (v) => Prefs.autoCopyKind = v
+            }
+            Label13 { x: 304; y: 114; text: "myself" }
+
+            Label13 { x: 38; y: 164; text: "Addressing:" }
+            Check {
+                x: 75; y: 194
+                text: "When sending to a group, show all member addresses"
+                checked: Prefs.showGroupMembers
+                onToggled: Prefs.showGroupMembers = !Prefs.showGroupMembers
+            }
+            Check {
+                x: 75; y: 224
+                text: "Mark addresses not ending with"
+                checked: Prefs.markExternalDomains
+                onToggled: Prefs.markExternalDomains = !Prefs.markExternalDomains
+            }
+            Rectangle {
+                x: 298.5; y: 220; width: 207; height: 24; radius: 6
+                color: settings.fieldBg
+                border.width: 1
+                border.color: settings.fieldRim
+                TextInput {
+                    anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: Prefs.internalDomains
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                    onTextEdited: Prefs.internalDomains = text
+                }
+            }
+            Label13 { x: 73; y: 254; text: "Send new messages from:" }
+            Popup {
+                x: 240.5; y: 250; width: 252.5
+                items: [{ text: "Automatically select best account", value: "auto" }]
+                current: Prefs.sendFromAccount
+                onChosen: (v) => Prefs.sendFromAccount = v
+            }
+
+            Label13 { x: 38; y: 304; text: "Responding:" }
+            Check {
+                x: 75; y: 334
+                text: "Personalize Smart Replies"
+                checked: Prefs.personalizeSmartReplies
+                onToggled: Prefs.personalizeSmartReplies = !Prefs.personalizeSmartReplies
+            }
+            Check {
+                x: 75; y: 364
+                text: "Use the same message format as the original message"
+                checked: Prefs.sameFormatAsOriginal
+                onToggled: Prefs.sameFormatAsOriginal = !Prefs.sameFormatAsOriginal
+            }
+            Caption11 { x: 92; y: 384; text: "Respond using Rich or Plain Text" }
+            Check {
+                x: 75; y: 406
+                text: "Quote the text of the original message"
+                checked: Prefs.quoteOriginal
+                onToggled: Prefs.quoteOriginal = !Prefs.quoteOriginal
+            }
+            Check {
+                x: 75; y: 432
+                text: "Increase quote level"
+                checked: Prefs.increaseQuoteLevel
+                onToggled: Prefs.increaseQuoteLevel = !Prefs.increaseQuoteLevel
+            }
+            Label13 { x: 72; y: 458; text: "When quoting text in replies or forwards:" }
+            Radio {
+                x: 73; y: 482
+                text: "Include all of the original message text"
+                chosen: Prefs.quoteScope === "all"
+                onPicked: Prefs.quoteScope = "all"
+            }
+            Radio {
+                x: 73; y: 506
+                text: "Include selected text, if any; otherwise include all text"
+                chosen: Prefs.quoteScope === "selected"
+                onPicked: Prefs.quoteScope = "selected"
+            }
+        }
+    }
+}

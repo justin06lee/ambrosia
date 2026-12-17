@@ -17,8 +17,14 @@ qt_add_executable(ambrosia-mail
 )
 target_compile_definitions(ambrosia-mail PRIVATE MAIL_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
 set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/PreferencesWindow.qml PROPERTIES QT_RESOURCE_ALIAS PreferencesWindow.qml)
+set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS Preferences.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS PrefCheck.qml)
+set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
+set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
 
 qt_add_qml_module(ambrosia-mail
     URI Mail
@@ -29,9 +35,16 @@ qt_add_qml_module(ambrosia-mail
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml
+        ../kit/PreferencesWindow.qml
+        ../kit/Preferences.qml
+        ../kit/PrefCheck.qml
+        ../kit/PrefRadio.qml
+        ../kit/PrefPopup.qml
         qml/Main.qml
         qml/MailWindow.qml
         qml/Look.qml
+        qml/Prefs.qml
+        qml/SettingsWindow.qml
         qml/Capsule.qml
         qml/TrafficLights.qml
         qml/Sidebar.qml
