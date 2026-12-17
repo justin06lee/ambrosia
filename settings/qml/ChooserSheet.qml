@@ -15,7 +15,9 @@ Sheet {
     property string chosen
     readonly property var shown: {
         const words = search.text.trim().toLowerCase();
-        return words === "" ? items : items.filter(each => each.text.toLowerCase().includes(words));
+        return words === "" ? items : items.filter(each =>
+            each.text.toLowerCase().includes(words)
+            || (each.sub && each.sub.toLowerCase().includes(words)));
     }
 
     sheetWidth: 515
@@ -108,7 +110,7 @@ Sheet {
                     width: parent.width - 24
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
-                    text: row.modelData.text
+                    text: row.modelData.sub ? row.modelData.text + " — " + row.modelData.sub : row.modelData.text
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
                 }
                 MouseArea {

@@ -51,11 +51,10 @@ QVariantMap languageEntry(const QString &code, bool primary = false)
     QString text = native.isEmpty() ? code : native.left(1).toUpper() + native.mid(1);
     if (code.contains(u'_'))
         text += u" ("_s + language.nativeTerritoryName() + u')';
-    if (!english.isEmpty() && english != native)
-        text += u" — "_s + english + (primary ? u" — Primary"_s : QString());
-    else if (primary)
-        text += u" — Primary"_s;
-    return {{u"value"_s, code}, {u"text"_s, text}};
+    QString sub = english.isEmpty() ? text : english;
+    if (primary)
+        sub += u" — Primary"_s;
+    return {{u"value"_s, code}, {u"text"_s, text}, {u"sub"_s, sub}};
 }
 }
 
