@@ -110,6 +110,9 @@ qt_add_qml_module(ambrosia-files
         qml/BurnDiscSheet.qml
         qml/ApplyPrivilegesSheet.qml
         qml/UserGroupSheet.qml
+        qml/AirDropNotAvailableView.qml
+        qml/AirDropDiscoverablePopover.qml
+        qml/ICloudNoDocumentsView.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml

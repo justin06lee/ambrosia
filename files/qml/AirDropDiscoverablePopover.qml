@@ -1,0 +1,90 @@
+import QtQuick
+import Ambrosia
+
+// AirDrop discoverability popover, pixel-matched to macOS 26 Finder's
+// AirDropDiscoverableModePopoverView.nib (117×66 pt).
+Rectangle {
+    id: popover
+
+    property bool matchNib: false
+    // 0 = No One, 1 = Contacts Only, 2 = Everyone
+    property int mode: 2
+    signal modePicked(int nextMode)
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color checkInk: Theme.dark ? "#8b8b8b" : "#767676"
+    readonly property color labelInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color hoverBg: Theme.dark ? "#2a2a2a" : "#e0e0e0"
+
+    width: 117
+    height: 66
+    color: ground
+
+    readonly property var options: ["No One", "Contacts Only", "Everyone"]
+
+    Repeater {
+        model: popover.options
+        Item {
+            required property string modelData
+            required property int index
+            x: 0
+            y: 5 + index * 20
+            width: popover.width
+            height: 16
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 4
+                color: rowArea.containsMouse && !popover.matchNib ? popover.hoverBg : "transparent"
+            }
+
+            // Checkmark (x=5, y=1, 14×13)
+            Canvas {
+                x: 5
+                y: 1
+                width: 14
+                height: 13
+                visible: popover.matchNib || popover.mode === index
+                property bool dark: Theme.dark
+                onDarkChanged: requestPaint()
+                onVisibleChanged: requestPaint()
+                onPaint: {
+                    const c = getContext("2d");
+                    c.clearRect(0, 0, width, height);
+                    c.strokeStyle = popover.checkInk;
+                    c.lineWidth = 1.4;
+                    c.lineCap = "round";
+                    c.lineJoin = "round";
+                    c.beginPath();
+                    c.moveTo(2.0, 7.2);
+                    c.lineTo(5.5, 11.2);
+                    c.lineTo(11.8, 2.2);
+                    c.stroke();
+                }
+            }
+
+            // Option label (x=21, y=0, w=86, h=16, 13pt)
+            Text {
+                x: 21
+                y: 0
+                width: parent.width - 25
+                height: 16
+                text: modelData
+                color: popover.labelInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            MouseArea {
+                id: rowArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    popover.mode = index;
+                    popover.modePicked(index);
+                }
+            }
+        }
+    }
+}
