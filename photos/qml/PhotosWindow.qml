@@ -468,6 +468,9 @@ Window {
     function newSmartAlbum() {
         smartAlbumSheet.open();
     }
+    function openLibraryChooser() {
+        libraryChooserSheet.open();
+    }
     function showInfo() {
         info.visible ? info.close() : info.show();
     }
@@ -955,6 +958,11 @@ Window {
                 const id = Library.addAlbum(name, "");
                 if (id) win.go("album:" + id);
             }
+        }
+        LibraryChooserSheet {
+            id: libraryChooserSheet
+            anchors.fill: parent
+            window: win
         }
 
         // The window's rim, over everything.

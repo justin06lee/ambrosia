@@ -51,6 +51,7 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+Shift+I"; onTriggered: bar.photos.act("import", bar.photos.importFiles) }
+        Platform.MenuItem { text: "Choose Library…"; onTriggered: bar.photos.act("chooseLibrary", bar.photos.openLibraryChooser) }
         Platform.MenuItem {
             text: bar.some === 0 ? "Export…" : bar.count("Export 1 Photo…", "Export % Photos…")
             shortcut: "Ctrl+Shift+E"
