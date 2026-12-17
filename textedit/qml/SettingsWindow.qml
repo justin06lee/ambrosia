@@ -333,10 +333,20 @@ Window {
         Heading { mid: 253; text: "Font" }
         // The two buttons start where the longer label ends (127 on a Mac).
         Line { id: plainLabel; x: 43; mid: 275; text: "Plain text font:" }
-        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
+        EncodingsPanel {
+        id: encodingsPanel
+        visible: false
+    }
+
+    Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
         Line { id: richLabel; x: 43; mid: 299; text: "Rich text font:" }
-        Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
+        EncodingsPanel {
+        id: encodingsPanel
+        visible: false
+    }
+
+    Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
         // What a new document's properties start as (File ▸ Show
@@ -394,6 +404,8 @@ Window {
             { text: "Unicode (UTF-8)", value: "utf-8" },
             { text: "Unicode (UTF-16)", value: "utf-16" },
             { text: "Western (ISO Latin 1)", value: "latin1" },
+            {},
+            { text: "Customize Encodings List…", value: "customize:" },
         ]
         component Pop: PrefPopup {
             property real mid
@@ -418,14 +430,14 @@ Window {
             mid: 248
             items: parent.encodings
             current: Prefs.openEncoding
-            onChosen: (value) => Prefs.openEncoding = value
+            onChosen: (value) => value === "customize:" ? encodingsPanel.show() : (Prefs.openEncoding = value)
         }
         Line { id: savingLabel; x: 43; mid: 276; text: "Saving files:" }
         Pop {
             mid: 276
             items: parent.encodings
             current: Prefs.saveEncoding
-            onChosen: (value) => Prefs.saveEncoding = value
+            onChosen: (value) => value === "customize:" ? encodingsPanel.show() : (Prefs.saveEncoding = value)
         }
 
         // How a web page is written (html.mjs's options).
@@ -453,6 +465,11 @@ Window {
             onChosen: (value) => Prefs.htmlEncoding = value
         }
         Check { mid: 414; text: "Preserve white space"; checked: Prefs.htmlPreserve; onToggled: Prefs.htmlPreserve = !checked }
+    }
+
+    EncodingsPanel {
+        id: encodingsPanel
+        visible: false
     }
 
     Push {
