@@ -62,6 +62,10 @@ qt_add_qml_module(ambrosia-mail
         qml/ImapQuotaSheet.qml
         qml/DynamicErrorSheet.qml
         qml/TrackingProtectionSheet.qml
+        qml/AccountSummaryPane.qml
+        qml/ExportAccessoryView.qml
+        qml/PrintingProgressSheet.qml
+        qml/MessageSaverAccessory.qml
         qml/LinkSheet.qml
 )
 
