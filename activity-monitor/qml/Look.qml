@@ -48,8 +48,8 @@ QtObject {
     readonly property real nameX: 54.5
     readonly property real cellPad: 10.5
     readonly property real headPad: 12.5
-    readonly property int trailing: 26
-    readonly property int minName: 150
+    readonly property int trailing: 25
+    readonly property int minName: 120
     readonly property int textSize: 12
 
     // Under the table: a rule, then a box 90 tall and 580 wide (590 on
@@ -65,7 +65,7 @@ QtObject {
     readonly property color ground: dark ? "#272423" : "#ffffff"
     readonly property color band: dark ? "#33312f" : "#f5f5f5"
     readonly property color headerRule: dark ? "#4c4b4a" : "#e5e5e5"
-    readonly property color columnRule: dark ? "#4a4a49" : "#e0e0e0"
+    readonly property color columnRule: dark ? "#545352" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#6b6a69" : "#f0f0f0"

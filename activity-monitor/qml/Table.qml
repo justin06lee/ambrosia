@@ -27,7 +27,7 @@ Item {
         return column ? widths[tab.key + "/" + column.key] ?? column.width : 0;
     }
     readonly property real fixed: {
-        let sum = Look.trailing;
+        let sum = tab.trailing ?? Look.trailing;
         for (let i = 0; i < columns.length; ++i)
             sum += columnWidth(i);
         return sum;
@@ -151,7 +151,7 @@ Item {
                     required property int index
                     // After the name column, then after each of the others.
                     readonly property int column: index - 1
-                    x: (column < 0 ? table.nameWidth : table.columnX(column) + table.columnWidth(column)) - 1
+                    x: (column < 0 ? table.nameWidth : table.columnX(column) + table.columnWidth(column))
                     width: 1
                     height: Look.header
                     Rectangle {

@@ -6,6 +6,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QProcess>
+#include <QSysInfo>
 
 #include <functional>
 
@@ -356,7 +357,7 @@ void Sampler::sample()
     m_first = false;
 
     struct Row {
-        int pid = 0, ppid = 0, pgid = 0, threads = 0;
+        int pid = 0, ppid = 0, pgid = 0, threads = 0, ports = -1;
         uint uid = 0;
         double cpu = -1, cpuTime = 0, wakeups = -1;
         qint64 memory = 0, read = -1, written = -1;
@@ -458,13 +459,17 @@ void Sampler::sample()
             row.read = after(io, "\nread_bytes:");
             row.written = after(io, "\nwrite_bytes:");
         }
-        if (m_wantNetwork && row.mine) {
-            // Which connections are its: the sockets among its open files.
-            // One several processes hold goes to the first that had it.
+        if ((m_wantNetwork || m_wantPorts) && row.mine) {
+            // Count open file descriptors (shown as Ports on Memory) and map
+            // sockets to processes when the Network tab is active.
             snprintf(path, sizeof path, "/proc/%d/fd", pid);
             if (DIR *files = opendir(path)) {
+                int fds = 0;
                 while (const dirent *file = readdir(files)) {
                     if (file->d_name[0] == '.')
+                        continue;
+                    ++fds;
+                    if (!m_wantNetwork)
                         continue;
                     snprintf(path, sizeof path, "/proc/%d/fd/%s", pid, file->d_name);
                     const ssize_t length = readlink(path, link, sizeof link - 1);
@@ -479,6 +484,7 @@ void Sampler::sample()
                         socket->pid = pid;
                 }
                 closedir(files);
+                row.ports = fds;
             }
         }
         rows.append(row);
@@ -511,6 +517,10 @@ void Sampler::sample()
     m_system = machine(allThreads, count, seconds);
     const QSet<int> holding = m_wantSleep ? awake() : QSet<int>();
 
+    static const QString archKind = [] {
+        const QString arch = QSysInfo::currentCpuArchitecture();
+        return arch == QLatin1String("arm64") ? QStringLiteral("ARM64") : arch;
+    }();
     QVariantList list;
     list.reserve(rows.size() + 1);
     if (kernel.threads > 0) {
@@ -523,8 +533,12 @@ void Sampler::sample()
         row.insert(QStringLiteral("name"), QStringLiteral("kernel_task"));
         row.insert(QStringLiteral("icon"), QString());
         row.insert(QStringLiteral("threads"), kernel.threads);
+        row.insert(QStringLiteral("ports"), -1);
         row.insert(QStringLiteral("cpu"), kernel.cpu);
         row.insert(QStringLiteral("cpuTime"), kernel.cpuTime);
+        row.insert(QStringLiteral("kind"), archKind);
+        row.insert(QStringLiteral("gpu"), 0.0);
+        row.insert(QStringLiteral("gpuTime"), 0.0);
         row.insert(QStringLiteral("active"), kernel.cpu > 0);
         row.insert(QStringLiteral("memory"), m_kernelMemory);
         row.insert(QStringLiteral("wakeups"), -1);
@@ -552,8 +566,12 @@ void Sampler::sample()
         row.insert(QStringLiteral("name"), app ? known.appName : known.name);
         row.insert(QStringLiteral("icon"), app ? known.icon : QString());
         row.insert(QStringLiteral("threads"), one.threads);
+        row.insert(QStringLiteral("ports"), one.ports);
         row.insert(QStringLiteral("cpu"), one.cpu);
         row.insert(QStringLiteral("cpuTime"), one.cpuTime);
+        row.insert(QStringLiteral("kind"), archKind);
+        row.insert(QStringLiteral("gpu"), 0.0);
+        row.insert(QStringLiteral("gpuTime"), 0.0);
         row.insert(QStringLiteral("active"), one.active);
         row.insert(QStringLiteral("memory"), one.memory);
         row.insert(QStringLiteral("wakeups"), one.wakeups);
