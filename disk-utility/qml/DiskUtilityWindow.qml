@@ -258,11 +258,11 @@ Window {
         if (!item || !may.erase)
             return;
         const thing = item;
-        sheets.askAddVolume(iconOf, [], (name, fmt, reserve, quota) => {
+        addApfsVolumeSheet.open(thing.name, (name, fmt, reserve, resUnit, quota, quoUnit) => {
             sheets.progress(iconOf, "Adding volume “" + name + "”", "Volume “" + name + "” was added.", "Click Done to continue.");
             sheets.say("Creating volume “" + name + "” (" + fmt + ") in “" + thing.name + "”.");
-            if (reserve !== "") sheets.say("Reserve size: " + reserve + " " + sheets.addVolReserveUnit + ".");
-            if (quota !== "") sheets.say("Quota size: " + quota + " " + sheets.addVolQuotaUnit + ".");
+            if (reserve !== "") sheets.say("Reserve size: " + reserve + " " + resUnit + ".");
+            if (quota !== "") sheets.say("Quota size: " + quota + " " + quoUnit + ".");
             sheets.finish(true, "Volume “" + name + "” was added.", "Click Done to continue.");
         });
     }
@@ -653,6 +653,11 @@ Window {
         }
         ResizeImageSheet {
             id: resizeImageSheet
+            anchors.fill: parent
+            window: win
+        }
+        AddApfsVolumeSheet {
+            id: addApfsVolumeSheet
             anchors.fill: parent
             window: win
         }

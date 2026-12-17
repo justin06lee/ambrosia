@@ -1,0 +1,348 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Add APFS Volume modal sheet, pixel-matched to macOS 26 Disk Utility's
+// SUAddAPFSVolumeSheetController.nib (421×216 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool showIcon: false
+    property alias cardItem: card
+
+    property string headingText: "Add APFS volume to container?"
+    property string bodyText: "APFS volumes share storage space within their container. Provide a name and format, and click Add to proceed."
+    property string volumeName: ""
+    property string selectedFormat: ""
+    property var formatOptions: ["APFS", "APFS (Encrypted)", "APFS (Case-sensitive)", "APFS (Case-sensitive, Encrypted)"]
+    property string reserveSize: ""
+    property string reserveUnit: "MB"
+    property string quotaSize: ""
+    property string quotaUnit: "MB"
+    property var onConfirm: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function open(containerName, cb) {
+        headingText = containerName ? ("Add APFS volume to " + containerName + "?") : "Add APFS volume to container?";
+        volumeName = "";
+        selectedFormat = formatOptions[0];
+        reserveSize = "";
+        reserveUnit = "MB";
+        quotaSize = "";
+        quotaUnit = "MB";
+        onConfirm = cb || null;
+        visible = true;
+        nameInput.forceActiveFocus();
+    }
+
+    function dismiss() {
+        visible = false;
+        onConfirm = null;
+    }
+
+    function submit() {
+        const cb = onConfirm;
+        const name = volumeName.trim() || "Untitled";
+        const fmt = selectedFormat || "APFS";
+        const res = reserveSize.trim();
+        const resU = reserveUnit;
+        const quo = quotaSize.trim();
+        const quoU = quotaUnit;
+        visible = false;
+        onConfirm = null;
+        if (cb) cb(name, fmt, res, resU, quo, quoU);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 421
+        height: 216
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            shadowScale: 1
+        }
+
+        // Heading ("Add APFS volume to container?", 92, 21, 207×16 pt, 13pt Bold).
+        Text {
+            x: 92
+            y: 21
+            width: 309
+            height: 16
+            text: sheet.headingText
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            color: sheet.headingInk
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        // Explanatory text (92, 45, 204×42 pt, 11pt Regular).
+        Text {
+            x: 92
+            y: 45
+            width: 204
+            text: sheet.bodyText
+            textFormat: Text.PlainText
+            wrapMode: Text.WordWrap
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: Font.Normal
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            color: sheet.labelInk
+        }
+
+        // Name: label (60.5, 104, 43.5×16 pt, right-aligned).
+        Text {
+            x: 52
+            y: 104
+            width: 50
+            height: 16
+            text: "Name:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Normal
+            color: sheet.labelInk
+        }
+
+        // Name text field (110, 100, 256×24 pt; AppKit draws 1pt rim 1pt outside -> 109, 99, 258×26, r=7).
+        Rectangle {
+            x: 109
+            y: 99
+            width: 258
+            height: 26
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                anchors.fill: parent
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                text: sheet.volumeName
+                onTextEdited: sheet.volumeName = text
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.labelInk
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Format: label (53, 136, 51×16 pt, right-aligned).
+        Text {
+            x: 52
+            y: 136
+            width: 50
+            height: 16
+            text: "Format:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Normal
+            color: sheet.labelInk
+        }
+
+        // Format popup button (110, 132, 256×24 pt, radius 6).
+        Rectangle {
+            id: formatPopup
+            x: 110
+            y: 132
+            width: 256
+            height: 24
+            radius: 6
+            color: formatArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                x: 10
+                y: 0
+                width: parent.width - 30
+                height: parent.height
+                text: sheet.selectedFormat
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.btnInk
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+
+            Canvas {
+                x: parent.width - 18
+                y: 6
+                width: 10
+                height: 12
+                property color ink: sheet.btnInk
+                onInkChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 4.5);
+                    ctx.lineTo(5.0, 1.5);
+                    ctx.lineTo(8.0, 4.5);
+                    ctx.moveTo(2.0, 7.5);
+                    ctx.lineTo(5.0, 10.5);
+                    ctx.lineTo(8.0, 7.5);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: formatArea
+                anchors.fill: parent
+                onClicked: {
+                    const idx = sheet.formatOptions.indexOf(sheet.selectedFormat);
+                    sheet.selectedFormat = sheet.formatOptions[(idx + 1) % sheet.formatOptions.length];
+                }
+            }
+        }
+
+        // Size Options… button (13, 179, 111×24 pt, radius 6).
+        Rectangle {
+            x: 13
+            y: 179
+            width: 111
+            height: 24
+            radius: 6
+            color: sizeArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Size Options…"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.btnInk
+            }
+
+            MouseArea {
+                id: sizeArea
+                anchors.fill: parent
+                onClicked: sizeOptionsSheet.open(sheet.reserveSize, sheet.reserveUnit, sheet.quotaSize, sheet.quotaUnit, (r, ru, q, qu) => {
+                    sheet.reserveSize = r;
+                    sheet.reserveUnit = ru;
+                    sheet.quotaSize = q;
+                    sheet.quotaUnit = qu;
+                })
+            }
+        }
+
+        // Cancel button (242, 179, 66×24 pt, radius 6).
+        Rectangle {
+            x: 242
+            y: 179
+            width: 66
+            height: 24
+            radius: 6
+            color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.btnInk
+            }
+
+            MouseArea {
+                id: cancelArea
+                anchors.fill: parent
+                onClicked: sheet.dismiss()
+            }
+        }
+
+        // Add primary button (324, 179, 70×24 pt, radius 6).
+        Rectangle {
+            x: 324
+            y: 179
+            width: 70
+            height: 24
+            radius: 6
+            color: addArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Add"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Normal
+                color: sheet.primaryInk
+            }
+
+            MouseArea {
+                id: addArea
+                anchors.fill: parent
+                onClicked: sheet.submit()
+            }
+        }
+    }
+
+    ApfsSizeOptionsSheet {
+        id: sizeOptionsSheet
+        anchors.fill: parent
+        activeControls: sheet.activeControls
+    }
+
+    Keys.onEscapePressed: sheet.dismiss()
+}
