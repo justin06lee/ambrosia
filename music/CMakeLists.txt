@@ -57,6 +57,7 @@ qt_add_qml_module(ambrosia-music
         qml/OrganizeLibrarySheet.qml
         qml/ImportSettingsSheet.qml
         qml/PlaylistDescriptionSheet.qml
+        qml/ConvertID3Sheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)

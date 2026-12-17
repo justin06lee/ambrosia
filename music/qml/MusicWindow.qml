@@ -36,6 +36,7 @@ Window {
         const pl = Library.playlists.find(p => p.id === selectedPlaylist);
         playlistDescSheet.open(pl ? pl.name : "Playlist Description", "");
     }
+    function openConvertID3() { convertID3Sheet.open(); }
 
     title: "Music"
     width: Look.windowWidth
@@ -628,6 +629,10 @@ Window {
         }
         PlaylistDescriptionSheet {
             id: playlistDescSheet
+            visible: false
+        }
+        ConvertID3Sheet {
+            id: convertID3Sheet
             visible: false
         }
     }
