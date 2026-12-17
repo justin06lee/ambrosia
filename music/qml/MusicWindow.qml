@@ -31,6 +31,7 @@ Window {
     }
     function openEQPresets() { eqPresetsSheet.open(); }
     function openSmartPlaylist() { smartPlaylistSheet.open(); }
+    function openOrganizeLibrary() { organizeLibrarySheet.open(); }
 
     title: "Music"
     width: Look.windowWidth
@@ -610,6 +611,15 @@ Window {
             onCreated: (name, spec) => {
                 const id = Library.createPlaylist(name);
                 win.go("playlist", id);
+            }
+        }
+        OrganizeLibrarySheet {
+            id: organizeLibrarySheet
+            visible: false
+            onConfirmed: (consolidateFiles, reorganizeFiles) => {
+                if (consolidateFiles) Prefs.copyToMediaFolder = true;
+                if (reorganizeFiles) Prefs.keepMediaOrganized = true;
+                Library.rescan();
             }
         }
     }
