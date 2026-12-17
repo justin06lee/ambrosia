@@ -1019,6 +1019,11 @@ Window {
             anchors.fill: parent
             window: win
         }
+        NewFolderNameSheet {
+            id: newFolderNameSheet
+            anchors.fill: parent
+            window: win
+        }
         Alert {
             id: alert
             anchors.fill: parent
