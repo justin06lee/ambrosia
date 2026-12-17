@@ -180,7 +180,7 @@ Rectangle {
     }
     Rectangle {
         id: arrows
-        x: doneButton.x - width - 8.5
+        x: doneButton.x - width - 8
         y: 4.5
         width: 32
         height: 22
@@ -308,7 +308,7 @@ Rectangle {
         readonly property bool canReplace: bar.matches > 0
         Rectangle {
             anchors.left: parent.left
-            width: 64
+            width: 62
             height: parent.height
             topLeftRadius: 6; bottomLeftRadius: 6
             color: repOneArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
@@ -327,7 +327,7 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 64
+            x: 62
             y: 5
             width: 1
             height: 12
@@ -335,7 +335,7 @@ Rectangle {
         }
         Rectangle {
             anchors.right: parent.right
-            width: 32
+            width: 33.5
             height: parent.height
             topRightRadius: 6; bottomRightRadius: 6
             color: repAllArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
