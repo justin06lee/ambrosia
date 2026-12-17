@@ -554,6 +554,9 @@ Window {
 
     // A new calendar, its name to be typed in the list: in the first
     // color none has yet.
+    function newSubscription() {
+        subscribeSheet.open();
+    }
     function newCalendar() {
         const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value)) ?? Logic.colors[calendars.length % Logic.colors.length];
         const id = addCalendar("Untitled", free.value);
@@ -671,7 +674,7 @@ Window {
         toolbar.focusSearch();
     }
     function takeKeys() {
-        if (!alert.visible && !calendarSheet.visible && !dateSheet.visible)
+        if (!alert.visible && !calendarSheet.visible && !dateSheet.visible && !subscribeSheet.visible)
             keys.forceActiveFocus();
     }
     function toggleZoom() {
@@ -1024,6 +1027,11 @@ Window {
         }
         CalendarSheet {
             id: calendarSheet
+            anchors.fill: parent
+            window: win
+        }
+        SubscribeSheet {
+            id: subscribeSheet
             anchors.fill: parent
             window: win
         }

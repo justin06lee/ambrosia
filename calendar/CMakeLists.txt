@@ -61,6 +61,7 @@ qt_add_qml_module(ambrosia-calendar
         qml/Tick.qml
         qml/EventCard.qml
         qml/CalendarSheet.qml
+        qml/SubscribeSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
