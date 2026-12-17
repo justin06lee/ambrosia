@@ -1,0 +1,620 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// Subscribed Calendar Get Info sheet, pixel-matched to macOS 26 Calendar's
+// SubscriptionCalendarInspector.nib (525×341 pt).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property alias cardItem: card
+
+    property string headingText: "Calendar Info"
+    property string calendarName: ""
+    property string colorName: ""
+    property color swatchColor: "transparent"
+    property var colorSwatches: [
+        { name: "Blue", hex: "#1b89f5" },
+        { name: "Green", hex: "#50b848" },
+        { name: "Red", hex: "#ea4335" },
+        { name: "Orange", hex: "#f59300" },
+        { name: "Pink", hex: "#e64a8b" },
+        { name: "Purple", hex: "#9b51e0" }
+    ]
+    property string subscriptionUrl: ""
+    property string locationName: ""
+    property var locationOptions: ["On My Mac", "iCloud"]
+    property bool removeAlerts: true
+    property bool removeAttachments: false
+    property string lastUpdatedText: "Today"
+    property string autoRefresh: "Every 15 minutes"
+    property var refreshOptions: ["No", "Every 5 minutes", "Every 15 minutes", "Every hour", "Every day", "Every week"]
+    property bool ignoreAlerts: true
+    property var onSave: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color checkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function open(info, cb) {
+        headingText = (info && info.name) ? info.name : "Subscribed Calendar";
+        calendarName = (info && info.name) ? info.name : "";
+        subscriptionUrl = (info && info.url) ? info.url : "";
+        locationName = (info && info.location) ? info.location : "On My Mac";
+        removeAlerts = info ? (info.removeAlerts !== false) : true;
+        removeAttachments = info ? !!info.removeAttachments : false;
+        lastUpdatedText = (info && info.lastUpdated) ? info.lastUpdated : "Just now";
+        autoRefresh = (info && info.autoRefresh) ? info.autoRefresh : "Every 15 minutes";
+        ignoreAlerts = info ? (info.ignoreAlerts !== false) : true;
+        swatchColor = (info && info.color) ? info.color : "#1b89f5";
+        onSave = cb || null;
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+        onSave = null;
+    }
+
+    function submit() {
+        const cb = onSave;
+        const result = {
+            name: calendarName.trim(),
+            url: subscriptionUrl.trim(),
+            location: locationName,
+            removeAlerts: removeAlerts,
+            removeAttachments: removeAttachments,
+            autoRefresh: autoRefresh,
+            ignoreAlerts: ignoreAlerts,
+            color: swatchColor
+        };
+        visible = false;
+        onSave = null;
+        if (cb) cb(result);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 525
+        height: 341
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            shadowScale: 1
+        }
+
+        // Folder / calendar icon (20, 20, 64×64 pt).
+        Canvas {
+            x: 20
+            y: 20
+            width: 64
+            height: 64
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = "#56bcf7";
+                ctx.beginPath();
+                ctx.moveTo(4, 15);
+                ctx.quadraticCurveTo(4, 10, 9, 10);
+                ctx.lineTo(23, 10);
+                ctx.quadraticCurveTo(26, 10, 29, 14);
+                ctx.lineTo(55, 14);
+                ctx.quadraticCurveTo(60, 14, 60, 19);
+                ctx.lineTo(60, 52);
+                ctx.quadraticCurveTo(60, 56, 55, 56);
+                ctx.lineTo(9, 56);
+                ctx.quadraticCurveTo(4, 56, 4, 52);
+                ctx.closePath();
+                ctx.fill();
+                const g = ctx.createLinearGradient(0, 18, 0, 56);
+                g.addColorStop(0, "#6ad0ff");
+                g.addColorStop(1, "#3baae9");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.roundedRect(4, 18, 56, 38, 4.5, 4.5);
+                ctx.fill();
+            }
+        }
+
+        // Heading (92, 20, 413×17 pt, 14pt Bold).
+        Text {
+            x: 92
+            y: 20
+            width: 413
+            height: 17
+            text: sheet.headingText
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 14
+            font.weight: Font.Bold
+            color: sheet.headingInk
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        // Name: row (y = 47).
+        Text {
+            x: 90
+            y: 51
+            width: 122
+            height: 16
+            text: "Name:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+        }
+
+        Rectangle {
+            x: 219
+            y: 46
+            width: 232
+            height: 26
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: nameInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: TextInput.AlignVCenter
+                text: sheet.calendarName
+                onTextEdited: sheet.calendarName = text
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.labelInk
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+            }
+        }
+
+        // Color swatch popup (464, 47, 41×24 pt, radius 6).
+        Rectangle {
+            x: 464
+            y: 47
+            width: 41
+            height: 24
+            radius: 6
+            color: colArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Rectangle {
+                visible: sheet.swatchColor.a > 0
+                x: 8
+                y: 7
+                width: 10
+                height: 10
+                radius: 2
+                color: sheet.swatchColor
+            }
+
+            Canvas {
+                x: parent.width - 15
+                y: 6
+                width: 10
+                height: 12
+                property color ink: sheet.btnInk
+                onInkChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
+                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: colArea
+                anchors.fill: parent
+                onClicked: {
+                    const idx = sheet.colorSwatches.findIndex(c => c.hex.toLowerCase() === sheet.swatchColor.toString().toLowerCase());
+                    sheet.swatchColor = sheet.colorSwatches[(idx + 1) % sheet.colorSwatches.length].hex;
+                }
+            }
+        }
+
+        // Subscribed to: row (y = 80).
+        Text {
+            x: 90
+            y: 84
+            width: 122
+            height: 16
+            text: "Subscribed to:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+        }
+
+        Rectangle {
+            x: 219
+            y: 79
+            width: 287
+            height: 26
+            radius: 7
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
+
+            TextInput {
+                id: urlInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: TextInput.AlignVCenter
+                text: sheet.subscriptionUrl
+                onTextEdited: sheet.subscriptionUrl = text
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.labelInk
+                selectionColor: "#017aff"
+                selectedTextColor: "#ffffff"
+                clip: true
+            }
+        }
+
+        // Location: row (y = 117).
+        Text {
+            x: 90
+            y: 121
+            width: 122
+            height: 16
+            text: "Location:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+        }
+
+        Rectangle {
+            x: 220
+            y: 117
+            width: 250
+            height: 24
+            radius: 6
+            color: locArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                x: 12
+                y: 0
+                width: parent.width - 32
+                height: parent.height
+                text: sheet.locationName
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.btnInk
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+
+            Canvas {
+                x: parent.width - 18
+                y: 6
+                width: 10
+                height: 12
+                property color ink: sheet.btnInk
+                onInkChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
+                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: locArea
+                anchors.fill: parent
+                onClicked: {
+                    const i = sheet.locationOptions.indexOf(sheet.locationName);
+                    sheet.locationName = sheet.locationOptions[(i + 1) % sheet.locationOptions.length];
+                }
+            }
+        }
+
+        // Remove: Alerts & Attachments checkboxes (y = 153, y = 177).
+        Text {
+            x: 90
+            y: 153
+            width: 122
+            height: 16
+            text: "Remove:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+        }
+
+        Item {
+            x: 220
+            y: 153
+            width: 110
+            height: 16
+
+            Rectangle {
+                width: 16; height: 16; radius: 4.5
+                color: sheet.removeAlerts ? sheet.checkChecked : sheet.checkUnchecked
+                Canvas {
+                    anchors.fill: parent
+                    visible: sheet.removeAlerts
+                    property color ink: sheet.checkTick
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                        ctx.beginPath(); ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16; text: "Alerts"; textFormat: Text.PlainText
+                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.labelInk; verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.removeAlerts = !sheet.removeAlerts }
+        }
+
+        Item {
+            x: 220
+            y: 177
+            width: 130
+            height: 16
+
+            Rectangle {
+                width: 16; height: 16; radius: 4.5
+                color: sheet.removeAttachments ? sheet.checkChecked : sheet.checkUnchecked
+                Canvas {
+                    anchors.fill: parent
+                    visible: sheet.removeAttachments
+                    property color ink: sheet.checkTick
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                        ctx.beginPath(); ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16; text: "Attachments"; textFormat: Text.PlainText
+                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.labelInk; verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.removeAttachments = !sheet.removeAttachments }
+        }
+
+        // Last updated: row (y = 205).
+        Text {
+            x: 90
+            y: 205
+            width: 122
+            height: 16
+            text: "Last updated:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+        }
+        Text {
+            x: 220
+            y: 205
+            width: 285
+            height: 16
+            text: sheet.lastUpdatedText
+            textFormat: Text.PlainText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        // Auto-refresh: row (y = 235).
+        Text {
+            x: 90
+            y: 239
+            width: 122
+            height: 16
+            text: "Auto-refresh:"
+            textFormat: Text.PlainText
+            horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.labelInk
+        }
+
+        Rectangle {
+            x: 220
+            y: 235
+            width: 250
+            height: 24
+            radius: 6
+            color: refArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                x: 12
+                y: 0
+                width: parent.width - 32
+                height: parent.height
+                text: sheet.autoRefresh
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.btnInk
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Canvas {
+                x: parent.width - 18
+                y: 6
+                width: 10
+                height: 12
+                property color ink: sheet.btnInk
+                onInkChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
+                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.stroke();
+                }
+            }
+
+            MouseArea {
+                id: refArea
+                anchors.fill: parent
+                onClicked: {
+                    const i = sheet.refreshOptions.indexOf(sheet.autoRefresh);
+                    sheet.autoRefresh = sheet.refreshOptions[(i + 1) % sheet.refreshOptions.length];
+                }
+            }
+        }
+
+        // Ignore alerts checkbox (220, 273).
+        Item {
+            x: 220
+            y: 273
+            width: 140
+            height: 16
+
+            Rectangle {
+                width: 16; height: 16; radius: 4.5
+                color: sheet.ignoreAlerts ? sheet.checkChecked : sheet.checkUnchecked
+                Canvas {
+                    anchors.fill: parent
+                    visible: sheet.ignoreAlerts
+                    property color ink: sheet.checkTick
+                    onInkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                        ctx.beginPath(); ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16; text: "Ignore alerts"; textFormat: Text.PlainText
+                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.labelInk; verticalAlignment: Text.AlignVCenter
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.ignoreAlerts = !sheet.ignoreAlerts }
+        }
+
+        // Cancel button (349, 297, 72×24 pt, radius 6).
+        Rectangle {
+            x: 349
+            y: 297
+            width: 72
+            height: 24
+            radius: 6
+            color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.btnInk
+            }
+            MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // OK primary button (433, 297, 72×24 pt, radius 6).
+        Rectangle {
+            x: 433
+            y: 297
+            width: 72
+            height: 24
+            radius: 6
+            color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+
+            Text {
+                anchors.centerIn: parent
+                text: "OK"
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.primaryInk
+            }
+            MouseArea { id: okArea; anchors.fill: parent; onClicked: sheet.submit() }
+        }
+    }
+
+    Keys.onReturnPressed: sheet.submit()
+    Keys.onEscapePressed: sheet.dismiss()
+}

@@ -560,6 +560,12 @@ Window {
     function openPublish() {
         publishSheet.open("");
     }
+    function openSubscriptionInfo(info, cb) {
+        subscriptionInfoSheet.open(info, cb);
+    }
+    function showCalendarPublished(calName, url) {
+        calendarPublishedSheet.open(calName, url);
+    }
     function askAuth(titleText, msgText, cb) {
         authSheet.ask(titleText, msgText, cb);
     }
@@ -1078,6 +1084,16 @@ Window {
         }
         PasswordSheet {
             id: passwordSheet
+            anchors.fill: parent
+            window: win
+        }
+        SubscriptionInfoSheet {
+            id: subscriptionInfoSheet
+            anchors.fill: parent
+            window: win
+        }
+        CalendarPublishedSheet {
+            id: calendarPublishedSheet
             anchors.fill: parent
             window: win
         }
