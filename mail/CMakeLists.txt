@@ -84,6 +84,10 @@ qt_add_qml_module(ambrosia-mail
         qml/ImapMailboxBehaviorsPane.qml
         qml/PopAccountInfoPane.qml
         qml/PopMailboxBehaviorsPane.qml
+        qml/EwsMailboxBehaviorsPane.qml
+        qml/ServerSettingsPane.qml
+        qml/LibraryImportPane.qml
+        qml/LibraryUpgradePane.qml
         qml/LinkSheet.qml
 )
 
