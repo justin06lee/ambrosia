@@ -1,0 +1,251 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Photos
+
+// Duplicate Photo import conflict sheet, pixel-matched to macOS 26 Photos'
+// IPXImportDuplicatePanelController.nib (382×312 pt modal sheet).
+Item {
+    id: sheet
+
+    property var window: null
+    property bool activeControls: true
+    property bool showThumbs: true
+    property alias cardItem: card
+
+    property string headingText: "Duplicate Photo"
+    property string importingName: "Importing File Name"
+    property string existingName: "Existing File Name"
+    property string importingSource: ""
+    property string existingSource: ""
+    property bool applyToAll: false
+    property var onDecide: null
+
+    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: activeControls
+        ? (Theme.dark ? "#363636" : "#efefef")
+        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color checkChecked: activeControls
+        ? "#017aff"
+        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+
+    function ask(impName, impSrc, exName, exSrc, cb) {
+        headingText = "Duplicate Photo";
+        importingName = impName || "Importing Photo";
+        existingName = exName || "Existing Photo";
+        importingSource = impSrc || "";
+        existingSource = exSrc || "";
+        applyToAll = false;
+        onDecide = cb || null;
+        visible = true;
+    }
+
+    function finish(action) {
+        const cb = onDecide;
+        const all = applyToAll;
+        visible = false;
+        onDecide = null;
+        if (cb) cb(action, all);
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 45
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.finish("cancel")
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 382
+        height: 312
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        // Centered bold heading (y=18)
+        Text {
+            x: 20; y: 18; width: parent.width - 40
+            horizontalAlignment: Text.AlignHCenter
+            text: sheet.headingText
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+
+        // Left column: Importing
+        Text {
+            x: 31; y: 55; width: 145
+            horizontalAlignment: Text.AlignHCenter
+            text: "Importing"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            visible: sheet.showThumbs
+            x: 31; y: 82; width: 145; height: 108; radius: 6
+            color: Theme.dark ? "#141414" : "#f0f0f0"
+            border.width: 1; border.color: Theme.dark ? "#303030" : "#dcdcdc"
+            clip: true
+            Image {
+                anchors.fill: parent
+                source: sheet.importingSource
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+        }
+        Text {
+            x: 31; y: 199; width: 145; elide: Text.ElideMiddle
+            horizontalAlignment: Text.AlignHCenter
+            text: sheet.importingName
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+
+        // Right column: Existing
+        Text {
+            x: 201; y: 55; width: 145
+            horizontalAlignment: Text.AlignHCenter
+            text: "Existing"
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            color: sheet.headingInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            visible: sheet.showThumbs
+            x: 201; y: 82; width: 145; height: 108; radius: 6
+            color: Theme.dark ? "#141414" : "#f0f0f0"
+            border.width: 1; border.color: Theme.dark ? "#303030" : "#dcdcdc"
+            clip: true
+            Image {
+                anchors.fill: parent
+                source: sheet.existingSource
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+            }
+        }
+        Text {
+            x: 201; y: 199; width: 145; elide: Text.ElideMiddle
+            horizontalAlignment: Text.AlignHCenter
+            text: sheet.existingName
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            color: sheet.labelInk
+            renderType: Text.NativeRendering
+        }
+
+        // Apply to all duplicates checkbox (x=206, y=232)
+        Item {
+            x: 206; y: 232; width: 162; height: 16
+            Rectangle {
+                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                color: sheet.applyToAll ? sheet.checkChecked : sheet.checkUnchecked
+                Canvas {
+                    visible: sheet.applyToAll
+                    anchors.fill: parent
+                    property color tickColor: sheet.checkTick
+                    onTickColorChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = tickColor;
+                        ctx.lineWidth = 1.8;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.2, 8.2);
+                        ctx.lineTo(6.9, 11.0);
+                        ctx.lineTo(11.9, 5.2);
+                        ctx.stroke();
+                    }
+                }
+            }
+            Text {
+                x: 22; y: 0; height: 16
+                verticalAlignment: Text.AlignVCenter
+                text: "Apply to all duplicates"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.labelInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { anchors.fill: parent; onClicked: sheet.applyToAll = !sheet.applyToAll }
+        }
+
+        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=6.5)
+        Rectangle {
+            x: 20; y: 268; width: 66; height: 24; radius: 6.5
+            color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.finish("cancel") }
+        }
+
+        Rectangle {
+            x: 185.5; y: 268; width: 100.5; height: 24; radius: 6.5
+            color: skipMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Don’t Import"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.btnInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: skipMa; anchors.fill: parent; onClicked: sheet.finish("skip") }
+        }
+
+        Rectangle {
+            x: 298; y: 268; width: 64; height: 24; radius: 6.5
+            color: impMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
+                : sheet.primaryFill
+            Text {
+                anchors.centerIn: parent
+                text: "Import"
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                color: sheet.primaryInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: impMa; anchors.fill: parent; onClicked: sheet.finish("import") }
+        }
+    }
+}

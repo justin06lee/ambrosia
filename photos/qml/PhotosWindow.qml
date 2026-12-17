@@ -471,6 +471,9 @@ Window {
     function openLibraryChooser() {
         libraryChooserSheet.open();
     }
+    function askDuplicate(impName, impSrc, exName, exSrc, cb) {
+        duplicatePhotoSheet.ask(impName, impSrc, exName, exSrc, cb);
+    }
     function showInfo() {
         info.visible ? info.close() : info.show();
     }
@@ -961,6 +964,11 @@ Window {
         }
         LibraryChooserSheet {
             id: libraryChooserSheet
+            anchors.fill: parent
+            window: win
+        }
+        DuplicatePhotoSheet {
+            id: duplicatePhotoSheet
             anchors.fill: parent
             window: win
         }
