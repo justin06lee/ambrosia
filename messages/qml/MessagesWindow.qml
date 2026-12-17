@@ -402,7 +402,7 @@ Window {
                     readonly property real topPad: isGroupHead ? (index === 0 ? 0 : 10) : 3
 
                     width: msgList.width
-                    height: topPad + bubble.height + (isLast && fromMe && modelData.delivered ? 18 : 0) + (reactions.length > 0 ? 14 : 0)
+                    height: topPad + bubble.height + (isLast && fromMe && modelData.delivered ? 18 : 0) + (reactions.length > 0 ? 22 : 0)
 
                     // Iconic macOS 26 iMessage curved corner tail on the last bubble of a sender run
                     Shape {
@@ -426,7 +426,7 @@ Window {
                     Rectangle {
                         id: bubble
                         x: msgRow.fromMe ? (parent.width - width - 22) : 22
-                        y: msgRow.topPad + (msgRow.reactions.length > 0 ? 12 : 0)
+                        y: msgRow.topPad + (msgRow.reactions.length > 0 ? 20 : 0)
                         width: Math.min(parent.width * 0.66, msgTxt.implicitWidth + 28)
                         height: msgTxt.implicitHeight + 16
                         radius: 18
@@ -449,11 +449,11 @@ Window {
                         }
                     }
 
-                    // macOS 26 Tapback speech-bubble pins floating on the bubble corner
+                    // macOS 26 Tapback speech-bubble pins floating cleanly above the bubble corner
                     Row {
                         visible: msgRow.reactions.length > 0
-                        x: msgRow.fromMe ? bubble.x - 12 : bubble.x + bubble.width - width + 12
-                        y: msgRow.topPad - 3
+                        x: msgRow.fromMe ? bubble.x - 10 : bubble.x + bubble.width - width + 10
+                        y: bubble.y - 20
                         spacing: 4
                         Repeater {
                             model: msgRow.reactions
@@ -464,14 +464,14 @@ Window {
                                 // Tiny trailing speech-bubble pin dots toward the message corner
                                 Rectangle {
                                     x: msgRow.fromMe ? 19 : 2
-                                    y: 20
+                                    y: 21
                                     width: 7; height: 7; radius: 3.5
                                     color: parent.pinBg
                                     border.width: 0.5; border.color: Look.pillRim
                                 }
                                 Rectangle {
                                     x: msgRow.fromMe ? 24 : 0
-                                    y: 25
+                                    y: 26
                                     width: 4; height: 4; radius: 2
                                     color: parent.pinBg
                                 }
