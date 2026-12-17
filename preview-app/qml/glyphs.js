@@ -30,6 +30,7 @@ var glyphs = {
     // The inspector's tabs: a page with its lines (General Info), and
     // an i in a ring (More Info).
     page: { stroke: "M7.2 3.5h6.6l4.5 4.5v10.4a2.1 2.1 0 0 1-2.1 2.1H7.2a2.1 2.1 0 0 1-2.1-2.1V5.6a2.1 2.1 0 0 1 2.1-2.1zM13.6 3.7v4.5h4.5M8.6 12.6h6.8M8.6 16h6.8", width: 1.5 },
+    pageBlank: { stroke: "M7.2 3.5h6.6l4.5 4.5v10.4a2.1 2.1 0 0 1-2.1 2.1H7.2a2.1 2.1 0 0 1-2.1-2.1V5.6a2.1 2.1 0 0 1 2.1-2.1zM13.6 3.7v4.5h4.5", width: 1.6 },
     info: { stroke: circle(12, 12, 8.6) + "M12 11.2v5.2", fill: circle(12, 7.9, 1.05), width: 1.6 },
     // Classic serif "i" used in the macOS 26 Preview toolbar Info+Share capsule.
     infoSerif: { stroke: "M12 10.2v8.2M10.0 10.2h2.0M9.6 18.4h4.8", fill: circle(12, 5.5, 1.3), width: 1.75 },

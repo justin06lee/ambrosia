@@ -17,10 +17,13 @@ Item {
     readonly property url file: window.files[pdf ? 0 : window.index] ?? ""
     readonly property int page: window.view?.currentPage ?? 0
     property string tab: "general"
-    readonly property var tabs: pdf
-        ? [{ key: "general", glyph: "page", name: "General Info" }]
-        : [{ key: "general", glyph: "page", name: "General Info" },
-           { key: "more", glyph: "info", name: "More Info" }]
+    readonly property var tabs: [
+        { key: "general", glyph: "pageBlank", name: "General Info" },
+        { key: "more", glyph: "infoSerif", name: "More Info" },
+        { key: "keywords", glyph: "search", name: "Keywords" },
+        { key: "annotations", glyph: "highlighter", name: "Annotations" },
+    ]
+    property var keywords: []
     onPdfChanged: tab = "general"
 
     readonly property var general: pdf
@@ -115,7 +118,7 @@ Item {
                     Glyph {
                         anchors.centerIn: parent
                         name: segItem.modelData.glyph
-                        size: 15
+                        size: 16
                         color: segItem.chosen ? "#ffffff" : (Look.dark ? "#d6d4d2" : "#1d1d1d")
                     }
                     TapHandler { onTapped: panel.tab = segItem.modelData.key }
@@ -331,6 +334,103 @@ Item {
                                 renderType: Text.NativeRendering
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // Keywords tab: document keywords list (matching macOS 26 Preview Inspector tab 3).
+    Item {
+        visible: panel.tab === "keywords"
+        x: 0
+        y: 58
+        width: parent.width
+        height: parent.height - y
+
+        Rectangle {
+            x: 10
+            width: parent.width - 20
+            height: Math.max(120, kwCol.height + 16)
+            radius: 10
+            color: panel.cardFill
+
+            Text {
+                visible: panel.keywords.length === 0
+                anchors.centerIn: parent
+                text: "No Keywords"
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: panel.valueInk
+                renderType: Text.NativeRendering
+            }
+            Column {
+                id: kwCol
+                x: 10
+                y: 8
+                width: parent.width - 20
+                Repeater {
+                    model: panel.keywords
+                    Text {
+                        required property string modelData
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: modelData
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        color: panel.labelInk
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+        }
+    }
+
+    // Annotations tab: lists Markup items on the active image/document (tab 4).
+    Item {
+        visible: panel.tab === "annotations"
+        x: 0
+        y: 58
+        width: parent.width
+        height: parent.height - y
+
+        readonly property var items: (panel.window.view && panel.window.view.marks) ? panel.window.view.marks : []
+
+        Rectangle {
+            x: 10
+            width: parent.width - 20
+            height: Math.max(120, annCol.height + 16)
+            radius: 10
+            color: panel.cardFill
+
+            Text {
+                visible: parent.parent.items.length === 0
+                anchors.centerIn: parent
+                text: "No Annotations"
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: panel.valueInk
+                renderType: Text.NativeRendering
+            }
+            Column {
+                id: annCol
+                x: 10
+                y: 8
+                width: parent.width - 20
+                Repeater {
+                    model: parent.parent.items
+                    Text {
+                        required property var modelData
+                        required property int index
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        text: (modelData.kind ?? "Annotation") + (modelData.text ? ": " + modelData.text : " #" + (index + 1))
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        color: panel.labelInk
+                        elide: Text.ElideRight
+                        width: parent.width
+                        renderType: Text.NativeRendering
                     }
                 }
             }
