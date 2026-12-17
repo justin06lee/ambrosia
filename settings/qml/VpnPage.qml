@@ -48,16 +48,17 @@ Page {
                 }
                 Switch {
                     id: toggle
-                    x: info.x - width - 10
-                    anchors.verticalCenter: parent.verticalCenter
+                    x: info.x - width - 12
+                    y: 11
+                    large: true
                     checked: vpn.modelData.state !== "disconnected"
                     onToggled: Network.setVpnActive(vpn.modelData.uuid, !checked)
                     Accessible.name: vpn.modelData.name
                 }
                 Glyph {
                     id: info
-                    x: parent.width - 11 - width
-                    anchors.verticalCenter: parent.verticalCenter
+                    x: parent.width - 12.5 - width
+                    y: 11.5
                     name: "info"
                     size: 17
                     color: Theme.color.label.secondary
