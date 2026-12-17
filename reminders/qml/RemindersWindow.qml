@@ -778,6 +778,12 @@ Window {
         commitEdit();
         listSheet.edit(id);
     }
+    function openTimeZonePicker(tz, cb) {
+        timeZonePickerSheet.open(tz, cb);
+    }
+    function openLearnMoreSmartLists() {
+        learnMoreSmartListsSheet.open();
+    }
     function showInfo() {
         if (chosen !== "") {
             commitEdit();
@@ -1075,6 +1081,16 @@ Window {
         }
         ListSheet {
             id: listSheet
+            anchors.fill: parent
+            window: win
+        }
+        TimeZonePickerSheet {
+            id: timeZonePickerSheet
+            anchors.fill: parent
+            window: win
+        }
+        LearnMoreSmartListsSheet {
+            id: learnMoreSmartListsSheet
             anchors.fill: parent
             window: win
         }
