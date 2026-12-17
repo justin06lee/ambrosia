@@ -120,6 +120,10 @@ qt_add_qml_module(ambrosia-preview
         qml/GeneralPrefsPane.qml
         qml/ImagesPrefsPane.qml
         qml/PdfPrefsPane.qml
+        qml/RenderingPrefsPane.qml
+        qml/SearchResultRow.qml
+        qml/SearchResultsGroupHeader.qml
+        qml/SectionHeaderBar.qml
         qml/PushButton.qml
         qml/PageImage.qml
         qml/ScrollThumb.qml
