@@ -298,6 +298,18 @@ Window {
             sheets.finish(true, "RAID setup complete.", "Click Done to continue.");
         });
     }
+    function askDeleteRaid() {
+        if (!item || item.system)
+            return;
+        raidDeleteSheet.open(item.name, null);
+    }
+    function askImageFromFolder() {
+        imageFromFolderSheet.open(App.home || "", (cfg) => {
+            sheets.progress(iconOf, "Creating Disk Image", "Disk image created.", "Click Done to continue.");
+            sheets.say("Format: " + cfg.imageFormat + ", Encryption: " + cfg.encryption + ".");
+            sheets.finish(true, "Operation successful.", "Click Done to continue.");
+        });
+    }
     function askErase() {
         if (!item || !may.erase)
             return;
@@ -702,6 +714,11 @@ Window {
             anchors.fill: parent
             window: win
         }
+        RaidDeleteSheet {
+            id: raidDeleteSheet
+            anchors.fill: parent
+            window: win
+        }
         RestoreSheet {
             id: restoreSheet
             anchors.fill: parent
@@ -709,6 +726,11 @@ Window {
         }
         CreateImageSheet {
             id: createImageSheet
+            anchors.fill: parent
+            window: win
+        }
+        ImageFromFolderSheet {
+            id: imageFromFolderSheet
             anchors.fill: parent
             window: win
         }
