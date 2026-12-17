@@ -355,6 +355,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncCicpTagPane.qml
         qml/TouchControlSwipeConfigPane.qml
         qml/WirelessDiagnosticsDropPane.qml
+        qml/GrapherCurveDisplayPane.qml
+        qml/GrapherSurfaceDisplayPane.qml
+        qml/GrapherExpressionTablePane.qml
+        qml/GrapherIntersectionDisplayPane.qml
+        qml/WirelessDiagnosticsMonitorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
