@@ -17,6 +17,8 @@ Singleton {
     property alias dark: adapter.dark
     property alias accent: adapter.accent
     property alias doNotDisturb: adapter.doNotDisturb
+    property alias airdrop: adapter.airdrop
+    property alias stageManager: adapter.stageManager
     // The desktop picture: "nectar" (ours, day or night with the appearance),
     // a picture's path, or a color as "#rrggbb"; how a picture fits the
     // screen; the pictures added so far, for Settings to offer again.
@@ -118,6 +120,8 @@ Singleton {
             property bool dark: false
             property string accent: "blue"
             property bool doNotDisturb: false
+            property string airdrop: "contacts"
+            property bool stageManager: false
             property string wallpaper: "nectar"
             // "fill", "fit", "stretch", "center" or "tile".
             property string wallpaperFit: "fill"

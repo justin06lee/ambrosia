@@ -101,6 +101,17 @@ var glyphs = {
             circle(12, 12, 3),
     },
     nightlight: { stroke: "M3 17h18M7 17a5 5 0 0 1 10 0M12 6.5V9M5.6 10.6l1.2 1.2M18.4 10.6l-1.2 1.2M8 20.5h8" },
+    airdrop: {
+        stroke: "M7.6 17.8a7.4 7.4 0 1 1 8.8 0M9.5 15.8a4.8 4.8 0 1 1 5 0M11.1 13.7a2.1 2.1 0 1 1 1.8 0",
+        fill: circle(12, 12.2, 1.3),
+    },
+    stageManager: {
+        stroke: rect(9.2, 6, 11.3, 12, 2.2),
+        fill: rect(3.5, 6.2, 3.2, 3.2, 0.8) + rect(3.5, 10.4, 3.2, 3.2, 0.8) + rect(3.5, 14.6, 3.2, 3.2, 0.8),
+    },
+    screenMirroring: {
+        stroke: rect(3.5, 5.5, 12.5, 9.5, 2) + rect(8, 9, 12.5, 9.5, 2),
+    },
     headphones: { stroke: "M4 14v-2a8 8 0 0 1 16 0v2" + rect(3.5, 13.5, 4, 7, 1.5) + rect(16.5, 13.5, 4, 7, 1.5) },
     speakerbox: { stroke: rect(6.5, 3.5, 11, 17, 2.5) + circle(12, 14.5, 2.5), fill: circle(12, 7.5, 1) },
     gear: {

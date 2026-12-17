@@ -25,7 +25,8 @@ Item {
     readonly property Region blurArea: Region { item: cc; radius: Theme.radius.controlCenter }
     readonly property var blurAreas: [
         wifiMod.blurArea, btMod.blurArea, nowPlaying.blurArea,
-        focusMod.blurArea, nightMod.blurArea, darkMod.blurArea,
+        airdropMod.blurArea, stageMod.blurArea, mirrorMod.blurArea,
+        darkMod.blurArea, nightMod.blurArea, focusMod.blurArea,
         Brightness.available ? displayMod.blurArea : null,
         sound.blurArea, accentMod.blurArea
     ].filter(r => r !== null)
@@ -41,7 +42,7 @@ Item {
     readonly property int unit: Theme.size.controlCenter.unit
     readonly property int gap: Theme.size.controlCenter.gap
     readonly property int pad: Theme.size.controlCenter.padding
-    readonly property int rowCount: Brightness.available ? 6 : 5
+    readonly property int rowCount: Brightness.available ? 7 : 6
     // Lit on-states; off while closing and until a beat after opening.
     property bool lit: false
 
@@ -236,10 +237,70 @@ Item {
             }
         }
 
+        // AirDrop / local sharing
+        Pill {
+            id: airdropMod
+            position: cc.cell(0, 2)
+            icon: "airdrop"
+            glyph: 22
+            title: "AirDrop"
+            on: Settings.airdrop !== "off"
+            detail: Settings.airdrop === "off" ? "Off" : Settings.airdrop === "everyone" ? "Everyone" : "Contacts\nOnly"
+            onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
+            onOpened: {
+                Popups.close();
+                Session.settings("sharing");
+            }
+        }
+
+        // Stage Manager
+        Circle {
+            id: stageMod
+            position: cc.cell(2, 2)
+            icon: "stageManager"
+            iconSize: 28
+            on: Settings.stageManager
+            monochromeOn: true
+            onToggled: Settings.stageManager = !Settings.stageManager
+        }
+
+        // Screen Mirroring
+        Circle {
+            id: mirrorMod
+            position: cc.cell(3, 2)
+            icon: "screenMirroring"
+            iconSize: 28
+            on: false
+            onToggled: {
+                Popups.close();
+                Session.settings("displays");
+            }
+        }
+
+        // Appearance (Dark / Light)
+        Circle {
+            id: darkMod
+            position: cc.cell(0, 3)
+            icon: "contrast"
+            iconSize: 28
+            on: Settings.dark
+            monochromeOn: true
+            onToggled: Appearance.setDark(!Settings.dark)
+        }
+
+        // Night Shift
+        Circle {
+            id: nightMod
+            position: cc.cell(1, 3)
+            icon: "nightlight"
+            on: Appearance.nightLight
+            onToggled: Appearance.setNightLight(!Appearance.nightLight)
+        }
+
         // Focus: Do Not Disturb holds notification banners back.
         Pill {
             id: focusMod
-            position: cc.cell(0, 2)
+            position: cc.cell(2, 3)
             icon: "moonSolid"
             glyph: 21
             title: "Focus"
@@ -249,29 +310,11 @@ Item {
             onOpened: Settings.doNotDisturb = !Settings.doNotDisturb
         }
 
-        Circle {
-            id: nightMod
-            position: cc.cell(2, 2)
-            icon: "nightlight"
-            on: Appearance.nightLight
-            onToggled: Appearance.setNightLight(!Appearance.nightLight)
-        }
-
-        Circle {
-            id: darkMod
-            position: cc.cell(3, 2)
-            icon: "contrast"
-            iconSize: 28
-            on: Settings.dark
-            monochromeOn: true
-            onToggled: Appearance.setDark(!Settings.dark)
-        }
-
         // Display brightness, when the display can be dimmed.
         Bar {
             id: displayMod
             visible: Brightness.available
-            position: cc.cell(0, 3)
+            position: cc.cell(0, 4)
             title: "Display"
             value: Brightness.value
             lowIcon: "sun"
@@ -288,7 +331,7 @@ Item {
         Bar {
             id: sound
             readonly property var sink: Pipewire.defaultAudioSink
-            position: cc.cell(0, Brightness.available ? 4 : 3)
+            position: cc.cell(0, Brightness.available ? 5 : 4)
             title: "Sound"
             enabled: !!sink?.audio
             value: sink?.audio?.muted ? 0 : (sink?.audio?.volume ?? 0)
@@ -308,7 +351,7 @@ Item {
         // Accent
         Module {
             id: accentMod
-            readonly property point position: cc.cell(0, Brightness.available ? 5 : 4)
+            readonly property point position: cc.cell(0, Brightness.available ? 6 : 5)
             x: position.x
             y: position.y
             width: cc.span(4)
@@ -478,6 +521,8 @@ Item {
                 text: pill.detail
                 style: Theme.text.caption
                 color: cc.ccSubInk
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 13
                 elide: Text.ElideRight
             }
         }
