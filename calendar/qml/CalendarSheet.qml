@@ -4,9 +4,9 @@ import Ambrosia
 import Calendar
 import "calendar.mjs" as Logic
 
-// A calendar's name and color, on a card over the dimmed window (Get
-// Info, from the calendar list). Return keeps what it says, Escape leaves
-// the calendar as it was. (Ours, in a Mac's manner.)
+// Calendar Get Info sheet, matched to macOS 26 Calendar's LocalCalendarInspector.nib
+// (526×224 pt): 64 pt app icon, bold title, Name field + 41×24 color pop-up beside it,
+// multi-line Description box, Ignore alerts checkbox, and Cancel / OK buttons.
 Rectangle {
     id: sheet
 
@@ -14,6 +14,9 @@ Rectangle {
     // The calendar it is about.
     property string about: ""
     property string tint: Logic.blue
+    property string descriptionText: ""
+    property bool ignoreAlerts: false
+    property bool colorMenuOpen: false
 
     function edit(id) {
         const calendar = window.calendarOf(id);
@@ -22,6 +25,10 @@ Rectangle {
         about = id;
         tint = calendar.color;
         name.text = calendar.name;
+        descriptionText = calendar.description ?? "";
+        descEdit.text = descriptionText;
+        ignoreAlerts = !!calendar.ignoreAlerts;
+        colorMenuOpen = false;
         open();
     }
     function open() {
@@ -33,6 +40,7 @@ Rectangle {
         if (!visible)
             return;
         visible = false;
+        colorMenuOpen = false;
         const wanted = name.text.trim();
         if (keep && wanted !== "")
             window.updateCalendar(about, wanted, tint);
@@ -42,14 +50,19 @@ Rectangle {
     visible: false
     radius: window.corner
     color: Look.dim
-    // Nothing under the card takes a click while it asks.
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
+        onWheel: (wheel) => wheel.accepted = true
+        onPressed: sheet.colorMenuOpen = false
+    }
 
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 400
-        height: 176
+        width: 526
+        height: 224
         radius: 16
         color: Look.cardFill
         border.width: 1
@@ -63,29 +76,49 @@ Rectangle {
             shadowVerticalOffset: 8
             blurMax: 48
         }
-        Keys.onEscapePressed: sheet.finish(false)
+        Keys.onEscapePressed: {
+            if (sheet.colorMenuOpen)
+                sheet.colorMenuOpen = false;
+            else
+                sheet.finish(false);
+        }
         Keys.onReturnPressed: sheet.finish(true)
         Keys.onEnterPressed: sheet.finish(true)
 
+        Image {
+            x: 20
+            y: 20
+            width: 64
+            height: 64
+            sourceSize: Qt.size(128, 128)
+            source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+        }
+
         Label {
-            x: 22
-            y: 18
-            width: parent.width - 44
+            x: 99
+            y: 21
+            width: 407
             elide: Text.ElideRight
-            text: "“" + (sheet.window.calendarOf(sheet.about)?.name ?? "") + "” Info"
-            style: Theme.text.headline
+            text: "“" + (sheet.window.calendarOf(sheet.about)?.name ?? name.text) + "” Info"
+            font.pixelSize: 14
+            font.weight: 700
+            color: Look.text
         }
+
         Label {
-            x: 84 - width
-            y: 59 - height / 2
+            x: 172 - width
+            y: 51
             text: "Name:"
+            font.pixelSize: 13
+            color: Look.text
         }
+
         Rectangle {
             id: nameBox
-            x: 92
-            y: 47
-            width: parent.width - x - 22
-            height: 24
+            x: 179
+            y: 46.5
+            width: 277
+            height: 25
             radius: 6
             color: Look.field
             border.width: 1
@@ -116,52 +149,207 @@ Rectangle {
                 Accessible.name: "Name"
             }
         }
-        Label {
-            x: 84 - width
-            y: 96 - height / 2
-            text: "Color:"
-        }
-        Row {
-            x: 92
-            y: 85
-            spacing: 4
-            Repeater {
-                model: Logic.colors
-                Item {
-                    id: dot
-                    required property var modelData
-                    readonly property bool chosen: modelData.value === sheet.tint
-                    width: 22
-                    height: 22
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.name: modelData.name
-                    Accessible.checked: chosen
-                    // The chosen one stands in a ring of its color.
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 11
-                        color: "transparent"
-                        border.width: 2
-                        border.color: dot.modelData.value
-                        visible: dot.chosen
-                    }
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: dot.chosen ? 14 : 18
-                        height: width
-                        radius: width / 2
-                        color: dot.modelData.value
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: sheet.tint = dot.modelData.value }
+
+        // Color swatch pop-up button (x=465, y=46, 41×24, r=6)
+        Rectangle {
+            id: colorPop
+            x: 465
+            y: 46
+            width: 41
+            height: 24
+            radius: 6
+            color: colorMouse.pressed ? (Look.dark ? "#464544" : "#dcdcdc") : (Look.dark ? "#363636" : "#efefef")
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: "Color"
+
+            Rectangle {
+                visible: sheet.tint !== ""
+                x: 9
+                anchors.verticalCenter: parent.verticalCenter
+                width: 10
+                height: 10
+                radius: 5
+                color: sheet.tint
+            }
+            Canvas {
+                x: 24
+                y: 0
+                width: 12
+                height: 24
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.strokeStyle = Look.dark ? "#e4e4e4" : "#303030";
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(2.5, 10.0); ctx.lineTo(6.0, 6.5); ctx.lineTo(9.5, 10.0);
+                    ctx.moveTo(2.5, 14.0); ctx.lineTo(6.0, 17.5); ctx.lineTo(9.5, 14.0);
+                    ctx.stroke();
                 }
             }
+            MouseArea {
+                id: colorMouse
+                anchors.fill: parent
+                onClicked: sheet.colorMenuOpen = !sheet.colorMenuOpen
+            }
         }
+
+        Label {
+            x: 172 - width
+            y: 84
+            text: "Description:"
+            font.pixelSize: 13
+            color: Look.text
+        }
+
+        Rectangle {
+            id: descBox
+            x: 179
+            y: 80.5
+            width: 327.5
+            height: 57
+            radius: 6
+            color: Look.field
+            border.width: 1
+            border.color: descEdit.activeFocus ? "transparent" : Look.fieldRim
+            Rectangle {
+                visible: descEdit.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: descBox.radius + 3
+                color: "transparent"
+                border.width: 3
+                border.color: Look.focusRing
+            }
+            TextEdit {
+                id: descEdit
+                anchors { fill: parent; margins: 6 }
+                wrapMode: TextEdit.Wrap
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: Look.text
+                selectionColor: Look.selection
+                selectedTextColor: Look.text
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                onTextChanged: sheet.descriptionText = text
+            }
+        }
+
+        // Ignore alerts checkbox (x=179.5, y=145.5)
+        Item {
+            id: ignoreRow
+            x: 179.5
+            y: 145.5
+            width: 160
+            height: 18
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: "Ignore alerts"
+            Accessible.checked: sheet.ignoreAlerts
+
+            Rectangle {
+                id: chkBox
+                x: 0
+                y: 1
+                width: 16
+                height: 16
+                radius: 4.5
+                color: sheet.ignoreAlerts ? (Look.dark ? "#545454" : "#dcdcdc") : (Look.dark ? "#3d3d3d" : "#ebebeb")
+                border.width: sheet.ignoreAlerts ? 0 : 0.5
+                border.color: Look.dark ? "#555555" : "#d0d0d0"
+                Canvas {
+                    visible: sheet.ignoreAlerts
+                    anchors.fill: parent
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = Look.dark ? "#ffffff" : "#1d1d1d";
+                        ctx.lineWidth = 1.9;
+                        ctx.lineCap = "round";
+                        ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(4.0, 8.2);
+                        ctx.lineTo(6.8, 11.4);
+                        ctx.lineTo(12.2, 4.6);
+                        ctx.stroke();
+                    }
+                }
+            }
+            Label {
+                x: 22
+                y: 1
+                text: "Ignore alerts"
+                font.pixelSize: 13
+                color: Look.text
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: sheet.ignoreAlerts = !sheet.ignoreAlerts
+            }
+        }
+
         Row {
-            x: parent.width - width - 22
-            y: parent.height - 24 - 20
-            spacing: 10
-            PushButton { text: "Cancel"; implicitWidth: 72; onClicked: sheet.finish(false) }
-            PushButton { text: "OK"; implicitWidth: 72; primary: true; onClicked: sheet.finish(true) }
+            x: 350
+            y: 180
+            spacing: 12
+            PushButton { text: "Cancel"; width: 72; height: 24; onClicked: sheet.finish(false) }
+            PushButton { text: "OK"; width: 72; height: 24; primary: true; onClicked: sheet.finish(true) }
+        }
+
+        // Pop-up color picker dropdown anchored beneath colorPop
+        Rectangle {
+            visible: sheet.colorMenuOpen
+            x: colorPop.x - 95
+            y: colorPop.y + colorPop.height + 4
+            width: 136
+            height: colorCol.implicitHeight + 10
+            radius: 10
+            color: Look.dark ? "#2c2c2c" : "#ffffff"
+            border.width: 0.5
+            border.color: Look.formRim
+            z: 20
+
+            Column {
+                id: colorCol
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 5 }
+                spacing: 1
+                Repeater {
+                    model: Logic.colors
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool chosen: modelData.value === sheet.tint
+                        width: parent.width
+                        height: 22
+                        radius: 6
+                        color: cmArea.containsMouse ? Theme.accent.bg : "transparent"
+                        Row {
+                            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                            spacing: 8
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 10; height: 10; radius: 5
+                                color: modelData.value
+                            }
+                            Label {
+                                text: modelData.name
+                                font.pixelSize: 13
+                                color: cmArea.containsMouse ? "#ffffff" : Look.text
+                            }
+                        }
+                        MouseArea {
+                            id: cmArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                sheet.tint = modelData.value;
+                                sheet.colorMenuOpen = false;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
