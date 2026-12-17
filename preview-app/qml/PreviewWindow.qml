@@ -229,6 +229,11 @@ Window {
         if (showsDocument && view.pageCount > 1)
             goCard.ask(view.currentPage + 1, view.pageCount, (page) => view.jump(page - 1));
     }
+    // Tools ▸ Adjust Color…
+    function adjustColor() {
+        if (editable)
+            adjustColorCard.visible ? adjustColorCard.dismiss() : adjustColorCard.open();
+    }
     // Tools ▸ Adjust Size…
     function adjustSize() {
         if (editable)
@@ -453,6 +458,7 @@ Window {
     Shortcut { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; enabled: win.view?.canGoForward ?? false; onActivated: win.act("forward", () => win.view.forward()); onActivatedAmbiguously: win.act("forward", () => win.view.forward()) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.edited; onActivated: win.act("save", win.save); onActivatedAmbiguously: win.act("save", win.save) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspect); onActivatedAmbiguously: win.act("inspect", win.inspect) }
+    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: win.editable; onActivated: win.act("adjustColor", win.adjustColor); onActivatedAmbiguously: win.act("adjustColor", win.adjustColor) }
     Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.canMarkup || win.markupShown; onActivated: win.act("markup", win.toggleMarkup); onActivatedAmbiguously: win.act("markup", win.toggleMarkup) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
@@ -717,6 +723,11 @@ Window {
         }
         SizeCard {
             id: sizeCard
+            anchors.fill: parent
+            window: win
+        }
+        AdjustColorCard {
+            id: adjustColorCard
             anchors.fill: parent
             window: win
         }

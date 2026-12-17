@@ -88,6 +88,7 @@ qt_add_qml_module(ambrosia-preview
         qml/PdfView.qml
         qml/ImageView.qml
         qml/SizeCard.qml
+        qml/AdjustColorCard.qml
         qml/GoCard.qml
         qml/MarkupBar.qml
         qml/MarkupLayer.qml
