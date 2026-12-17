@@ -44,6 +44,11 @@ Platform.MenuBar {
         title: "File"
         Platform.MenuItem { text: "New Note"; shortcut: "Ctrl+N"; onTriggered: bar.notes.act("new", bar.notes.newNote) }
         Platform.MenuItem { text: "New Folder"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.notes.act("newFolder", bar.notes.newFolder) }
+        Platform.MenuItem {
+            text: "Rename Folder…"
+            enabled: bar.notes.folderNames.includes(bar.notes.folder)
+            onTriggered: bar.notes.act("renameFolder", bar.notes.askRenameFolder)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.notes.act("close", bar.notes.close) }
         Platform.MenuSeparator {}
