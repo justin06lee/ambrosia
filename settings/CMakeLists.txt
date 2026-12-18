@@ -560,6 +560,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ICloudDocumentSpaceAlertView.qml
         qml/GraphEditorEmptyInspectorPane.qml
         qml/QuartzExpressionEditorPane.qml
+        qml/MediaSharingPlaylistsSheet.qml
+        qml/ChineseInputCodeLookupSheet.qml
+        qml/ThermalWarningPane.qml
+        qml/WirelessDiagnosticsSummarySheet.qml
+        qml/DisplayCalibratorNamePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
