@@ -920,6 +920,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RemindersPopulateSheet.qml
         qml/ContactsTemplatePrefsPane.qml
         qml/ContactsAccountsPrefsPane.qml
+        qml/DeviceModeDisabledPane.qml
+        qml/DeviceTestModePane.qml
+        qml/ImageFilterMiniBrowserSheet.qml
+        qml/PrintFinishingTemplateRow.qml
+        qml/AccountAppsSelectionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
