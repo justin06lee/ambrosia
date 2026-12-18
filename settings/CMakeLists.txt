@@ -505,6 +505,11 @@ qt_add_qml_module(ambrosia-settings
         qml/NotesUpgradeAccountSheet.qml
         qml/FeedbackAddInfoFooter.qml
         qml/QuartzTimelineEditorPane.qml
+        qml/DeviceAutofillSettingsSheet.qml
+        qml/DeviceBackupChangePasswordSheet.qml
+        qml/DeviceAccessibilityOptionsSheet.qml
+        qml/DeviceBackupUnlockSheet.qml
+        qml/DeviceAdvancedSyncPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
