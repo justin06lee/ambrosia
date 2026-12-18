@@ -1,0 +1,79 @@
+// macOS 26 Software License Agreement sheet (CKLicenseAgreementSheet-win-640x500).
+import QtQuick
+import Ambrosia
+
+Rectangle {
+    id: root
+    implicitWidth: 640
+    implicitHeight: 500
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    property string licenseText: ""
+    signal disagreed()
+    signal agreed()
+
+    // Scrollable license text container: x=20..620 (w=600), y=17..437 (h=420)
+    Rectangle {
+        x: 20
+        y: 17
+        width: 600
+        height: 420
+        color: root.dark ? "#1e1e1e" : "#ffffff"
+        border.width: 1
+        border.color: root.dark ? "#353535" : "#dddddd"
+        clip: true
+
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 10
+            contentWidth: width
+            contentHeight: bodyText.implicitHeight
+            clip: true
+
+            Text {
+                id: bodyText
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: root.licenseText
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                color: root.dark ? "#e0e0e0" : "#1a1a1a"
+                renderType: Text.QtRendering
+            }
+        }
+    }
+
+    component SheetBtn: Rectangle {
+        property string label: ""
+        signal clicked()
+        y: 457
+        width: 84
+        height: 24
+        radius: 6
+        color: btnMa.pressed
+            ? (root.dark ? "#424242" : "#d0d0d0")
+            : (root.dark ? "#303030" : "#e3e3e3")
+
+        Text {
+            anchors.centerIn: parent
+            text: parent.label
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            id: btnMa
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: parent.clicked()
+        }
+    }
+
+    SheetBtn { x: 440; label: "Disagree"; onClicked: root.disagreed() }
+    SheetBtn { x: 536; label: "Agree";    onClicked: root.agreed() }
+}
