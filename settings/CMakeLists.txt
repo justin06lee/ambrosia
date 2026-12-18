@@ -670,6 +670,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WebAppPrivacySettingsPane.qml
         qml/WidgetSearchPane.qml
         qml/SceneKitRenderPassBar.qml
+        qml/PrinterSharingSettingsPane.qml
+        qml/DefaultBrowserImportSheet.qml
+        qml/HeadPointerOptionsSheet.qml
+        qml/InterpolationCurveInspectorPane.qml
+        qml/ParticleSystemInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
