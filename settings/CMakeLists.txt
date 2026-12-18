@@ -515,6 +515,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KerberosPasswordPolicyPopover.qml
         qml/AccountProviderPickerSheet.qml
         qml/ProfileEnrollmentSheet.qml
+        qml/DirectoryEditorPane.qml
+        qml/AppletProgressSheet.qml
+        qml/DirectoryServicePickerSheet.qml
+        qml/AccountRemovalProgressSheet.qml
+        qml/ImageDescriptionEditorSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
