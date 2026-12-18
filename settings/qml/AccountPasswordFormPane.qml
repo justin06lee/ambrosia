@@ -1,0 +1,208 @@
+import QtQuick
+import Ambrosia
+
+// Admin Account Password / Verify / Password Hint form (ADMAddRecordController-view-453x149, 453x155pt).
+// Measured against macOS 26 SystemAdministration ADMAddRecordController in Dark and Light modes.
+Item {
+    id: root
+    implicitWidth: 453
+    implicitHeight: 155
+    width: implicitWidth
+    height: implicitHeight
+
+    property bool dark: Theme.dark
+    property string passwordText: ""
+    property string verifyText: ""
+    property string hintText: ""
+    property string errorMessage: "The password is incorrect."
+
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color errorColor: "#ff2600"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    Text {
+        x: 60
+        y: 5
+        width: 66
+        height: 16
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        text: "Password:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.primaryText
+    }
+
+    Rectangle {
+        x: 133
+        y: 0
+        width: 272
+        height: 26
+        radius: 6
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        Text {
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Required"
+            visible: pwInput.text.length === 0
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.placeholderColor
+        }
+
+        TextInput {
+            id: pwInput
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            verticalAlignment: TextInput.AlignVCenter
+            echoMode: TextInput.Password
+            text: root.passwordText
+            onTextChanged: root.passwordText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.primaryText
+            clip: true
+        }
+    }
+
+    Text {
+        x: 132
+        y: 28
+        width: 274
+        height: 14
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        text: root.errorMessage
+        visible: root.errorMessage.length > 0
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Bold
+        color: root.errorColor
+    }
+
+    Text {
+        x: 83
+        y: 49
+        width: 43
+        height: 16
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        text: "Verify:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.primaryText
+    }
+
+    Rectangle {
+        x: 133
+        y: 44
+        width: 301
+        height: 26
+        radius: 6
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        Text {
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Verify"
+            visible: verInput.text.length === 0
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.placeholderColor
+        }
+
+        TextInput {
+            id: verInput
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            verticalAlignment: TextInput.AlignVCenter
+            echoMode: TextInput.Password
+            text: root.verifyText
+            onTextChanged: root.verifyText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.primaryText
+            clip: true
+        }
+    }
+
+    Text {
+        x: 31.5
+        y: 89
+        width: 94.5
+        height: 16
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        text: "Password Hint:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.primaryText
+    }
+
+    Text {
+        x: 30.5
+        y: 107
+        width: 94.5
+        height: 14
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        text: "(Recommended)"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.primaryText
+    }
+
+    Rectangle {
+        x: 133
+        y: 88
+        width: 301
+        height: 48
+        radius: 6
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        Text {
+            x: 7
+            y: 5
+            height: 16
+            verticalAlignment: Text.AlignVCenter
+            text: "Hint (Recommended)"
+            visible: hintInput.text.length === 0
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.placeholderColor
+        }
+
+        TextEdit {
+            id: hintInput
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            anchors.topMargin: 5
+            anchors.bottomMargin: 5
+            text: root.hintText
+            onTextChanged: root.hintText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.primaryText
+            wrapMode: TextEdit.Wrap
+            clip: true
+        }
+    }
+}

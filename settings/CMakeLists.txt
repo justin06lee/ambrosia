@@ -675,6 +675,11 @@ qt_add_qml_module(ambrosia-settings
         qml/HeadPointerOptionsSheet.qml
         qml/InterpolationCurveInspectorPane.qml
         qml/ParticleSystemInspectorPane.qml
+        qml/ImageKernelEditorPane.qml
+        qml/PatchRendererInspectorPane.qml
+        qml/CertificatePrefPreviewPane.qml
+        qml/AudioMatrixLegendCard.qml
+        qml/AccountPasswordFormPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
