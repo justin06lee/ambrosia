@@ -495,6 +495,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzInputTypePane.qml
         qml/ImageCropZoomPopover.qml
         qml/SafariStartImportCard.qml
+        qml/KeychainConfirmAccessSheet.qml
+        qml/SecurityPassphrasePromptSheet.qml
+        qml/SaveToBooksSheet.qml
+        qml/GrapherColorListPane.qml
+        qml/RecoveryKeyEntryPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
