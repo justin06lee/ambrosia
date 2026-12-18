@@ -605,6 +605,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DiskUtilityLoadingDisksPane.qml
         qml/ICloudKeychainPasswordOptionPane.qml
         qml/BluetoothNoHardwareSheet.qml
+        qml/AirPodsPressHoldPane.qml
+        qml/AirPodsListeningModePane.qml
+        qml/DeviceManagementAboutPane.qml
+        qml/MarkupSignatureSourcePane.qml
+        qml/GrapherConditionsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
