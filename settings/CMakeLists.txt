@@ -1065,6 +1065,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintPaperSizePickerRow.qml
         qml/PrintPresetsPickerRow.qml
         qml/PrintVendorOptionsDisclosureRow.qml
+        qml/PrintCustomPresetDialog.qml
+        qml/PrinterFeatureSetsRow.qml
+        qml/KeychainPassphraseUnlockSheet.qml
+        qml/KeychainPassphraseNewSheet.qml
+        qml/KeychainPassphraseChangeSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
