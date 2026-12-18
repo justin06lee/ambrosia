@@ -730,6 +730,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SingleBandDeviceHoverCard.qml
         qml/SingleBandNetworkHoverCard.qml
         qml/InfoCommentsDisclosureSection.qml
+        qml/AudioNetAddHostSheet.qml
+        qml/AudioNetSendPane.qml
+        qml/VietnameseOrthographyPane.qml
+        qml/HangulHanjaEntrySheet.qml
+        qml/SmartCardLoginForm.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
