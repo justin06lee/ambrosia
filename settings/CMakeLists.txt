@@ -1015,6 +1015,11 @@ qt_add_qml_module(ambrosia-settings
         qml/StorageVolumeWorkspacePane.qml
         qml/RaidVolumeWorkspacePane.qml
         qml/DingbatsCategoryPickerPane.qml
+        qml/RemindersQuickBarLocationButton.qml
+        qml/PhotosMetadataFilenameRow.qml
+        qml/ContactsListCountFooterRow.qml
+        qml/CalendarAlertInstanceRow.qml
+        qml/ContactsCompactHeaderRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
