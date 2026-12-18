@@ -940,6 +940,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncProfileMetadataPane.qml
         qml/AirportReplaceStationRow.qml
         qml/AirportReplaceConfigRow.qml
+        qml/PrinterWebPageFooterBar.qml
+        qml/PrintFormatForRow.qml
+        qml/PrintPaperSizeRow.qml
+        qml/PrintPresetsRow.qml
+        qml/PrintFeatureSetsHeader.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
