@@ -500,6 +500,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SaveToBooksSheet.qml
         qml/GrapherColorListPane.qml
         qml/RecoveryKeyEntryPane.qml
+        qml/PhotosUrlEntrySheet.qml
+        qml/NotesShareExtensionSheet.qml
+        qml/NotesUpgradeAccountSheet.qml
+        qml/FeedbackAddInfoFooter.qml
+        qml/QuartzTimelineEditorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
