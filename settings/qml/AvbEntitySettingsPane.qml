@@ -1,0 +1,139 @@
+// macOS 26 AVB Entity Settings pane — pixel-matched to
+// AVB Configuration_Main_VisibleEntitySettings-view-365x210 in Dark & Light modes at 2x Retina.
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 365
+    implicitHeight: 210
+    width: implicitWidth
+    height: implicitHeight
+    clip: true
+
+    property bool dark: Theme.dark
+    property bool showAdvanced: true
+    property bool showDeveloper: true
+    property bool entityCollapsed: false
+    property bool ignoreControllerFlag: false
+    property bool showAllInterfaces: false
+
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
+    readonly property color cbOnFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    component SectionHeading: Text {
+        x: 20
+        width: 325
+        height: 16
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        color: root.labelColor
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    component AvbCheck: Item {
+        property bool checked: false
+        property string label: ""
+        signal toggled()
+        x: 20
+        width: 325
+        height: 16
+
+        Rectangle {
+            x: 0
+            y: 0
+            width: 16
+            height: 16
+            radius: 4
+            color: parent.checked ? root.cbOnFill : root.cbOffFill
+
+            Canvas {
+                id: avbMark
+                anchors.fill: parent
+                visible: parent.parent.checked
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = root.cbCheckColor
+                    ctx.lineWidth = 1.7
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.2, 8.3)
+                    ctx.lineTo(6.9, 11.0)
+                    ctx.lineTo(11.9, 5.0)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { avbMark.requestPaint() }
+                }
+                Connections {
+                    target: avbMark.parent.parent
+                    function onCheckedChanged() { avbMark.requestPaint() }
+                }
+            }
+        }
+
+        Text {
+            x: 22
+            y: 0
+            height: 16
+            text: parent.label
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.labelColor
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: parent.toggled()
+        }
+    }
+
+    SectionHeading { y: 20; text: "Visible Entity Settings" }
+    AvbCheck {
+        y: 42
+        checked: root.showAdvanced
+        label: "Show advanced settings"
+        onToggled: root.showAdvanced = !root.showAdvanced
+    }
+    AvbCheck {
+        y: 64
+        checked: root.showDeveloper
+        label: "Show developer settings"
+        onToggled: root.showDeveloper = !root.showDeveloper
+    }
+    AvbCheck {
+        y: 86
+        checked: root.entityCollapsed
+        label: "Entity info collapsed by default"
+        onToggled: root.entityCollapsed = !root.entityCollapsed
+    }
+
+    SectionHeading { y: 108; text: "Entity Discovery" }
+    AvbCheck {
+        y: 130
+        checked: root.ignoreControllerFlag
+        label: "Ignore general controller ignore flag on all entities"
+        onToggled: root.ignoreControllerFlag = !root.ignoreControllerFlag
+    }
+
+    SectionHeading { y: 152; text: "Assistants" }
+    AvbCheck {
+        y: 174
+        checked: root.showAllInterfaces
+        label: "Show all device AVB interfaces"
+        onToggled: root.showAllInterfaces = !root.showAllInterfaces
+    }
+}
