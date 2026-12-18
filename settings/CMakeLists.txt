@@ -585,6 +585,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FileVaultUnlockUsersPane.qml
         qml/NetworkBridgeCreateSheet.qml
         qml/NetworkVirtualInterfacesSheet.qml
+        qml/FileVaultUsersContinueSheet.qml
+        qml/SpeechPhraseListSheet.qml
+        qml/TrackpadScrollOptionsSheet.qml
+        qml/SwitchControlTimingSheet.qml
+        qml/SwitchControlTypeSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
