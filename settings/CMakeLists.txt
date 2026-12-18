@@ -1040,6 +1040,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WirelessDiagnosticsNotConnectedPane.qml
         qml/WirelessDiagnosticsWifiOffPane.qml
         qml/WirelessDiagnosticsMonitoringPane.qml
+        qml/WirelessDiagnosticsCreateReportPane.qml
+        qml/WirelessDiagnosticsRunningPane.qml
+        qml/WirelessDiagnosticsDropDetectedPane.qml
+        qml/KeychainNotePreviewHeader.qml
+        qml/KeychainPasswordPreviewHeader.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
