@@ -530,6 +530,11 @@ qt_add_qml_module(ambrosia-settings
         qml/TouchAlternativesIntroSheet.qml
         qml/SafariDefaultBrowserCard.qml
         qml/AccountPasswordPromptSheet.qml
+        qml/DateTimeManualPrefsPane.qml
+        qml/InspectorSearchSheet.qml
+        qml/ColorSyncUtilityEmptyPane.qml
+        qml/SyncResetConfirmSheet.qml
+        qml/GameCenterCustomInviteSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
