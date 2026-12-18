@@ -790,6 +790,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DisplayBrightnessButtonsPane.qml
         qml/DisplayPowerButtonPane.qml
         qml/PrintCopiesRow.qml
+        qml/PrintDoubleSidedRow.qml
+        qml/PrintScalingRow.qml
+        qml/PrintOrientationRow.qml
+        qml/PrintQualityRow.qml
+        qml/PrintReverseOrientationRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
