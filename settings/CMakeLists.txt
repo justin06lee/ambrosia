@@ -960,6 +960,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PhotosRetouchSizeSlider.qml
         qml/ContactsNameFieldsEditor.qml
         qml/DirectoryAccountFieldsPane.qml
+        qml/ShowAllFooterRow.qml
+        qml/ShowMoreLinkRow.qml
+        qml/PreparingProgressSheet.qml
+        qml/AccountInlineSignInPane.qml
+        qml/SeparatePasswordSetupSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
