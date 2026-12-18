@@ -445,6 +445,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ShortcutCaptureSheet.qml
         qml/ConsoleSaveSearchBar.qml
         qml/WebPrintOptionsAccessoryPane.qml
+        qml/MidiNetworkSetupPane.qml
+        qml/ColorSyncProfileTagsPane.qml
+        qml/ColorSyncChromaticMatrixPane.qml
+        qml/ConsoleStartStreamingPane.qml
+        qml/AutomatorActionOptionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
