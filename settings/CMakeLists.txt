@@ -550,6 +550,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SystemUpdateProgressPane.qml
         qml/FindMySignOutPasswordSheet.qml
         qml/StartupDiskUserPickerSheet.qml
+        qml/NetworkEditLocationsSheet.qml
+        qml/VocabularyEditorSheet.qml
+        qml/VocabularyListSheet.qml
+        qml/AssistiveControlTypingPane.qml
+        qml/SpokenContentPrefsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
