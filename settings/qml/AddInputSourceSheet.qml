@@ -1,0 +1,167 @@
+// macOS 26 System Settings Keyboard Add Input Source sheet (IntlPreferencesUI).
+// Pixel-matched against macOS 26 IPAddInputSourceSheet-win-523x392 (523×392 pt) in Dark & Light.
+import QtQuick
+import Ambrosia 1.0
+
+Item {
+    id: root
+    implicitWidth: 523
+    implicitHeight: 392
+    width: implicitWidth
+    height: implicitHeight
+
+    property string searchQuery: ""
+
+    signal cancelled()
+    signal addRequested()
+
+    readonly property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color grooveEdge: dark ? "#363636" : "#e4e4e4"
+    readonly property color grooveMid: dark ? "#2b2b2b" : "#f0f0f0"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+
+    onDarkChanged: searchGlyph.requestPaint()
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    Text {
+        x: 20
+        y: 17
+        text: "Browse using language and select an input source to add"
+        color: root.textColor
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Medium
+    }
+
+    // Left language list well (x:20 y:40 w:183 h:296)
+    Rectangle {
+        x: 20
+        y: 40
+        width: 183
+        height: 296
+        color: root.wellFill
+        border.width: 1
+        border.color: root.wellBorder
+    }
+
+    // Right preview top horizontal groove (x:210 y:40 w:293 h:2)
+    Rectangle { x: 210; y: 40.0; width: 293; height: 0.5; color: root.grooveEdge }
+    Rectangle { x: 210; y: 40.5; width: 293; height: 1.0; color: root.grooveMid }
+    Rectangle { x: 210; y: 41.5; width: 293; height: 0.5; color: root.grooveEdge }
+
+    // Bottom-left Search field (x:19 y:347 w:185 h:26 r:13)
+    Rectangle {
+        x: 19
+        y: 347
+        width: 185
+        height: 26
+        radius: 13
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        Canvas {
+            id: searchGlyph
+            x: 8
+            y: 6
+            width: 14
+            height: 14
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = root.placeholderColor.toString()
+                ctx.lineWidth = 1.3
+                ctx.lineCap = "round"
+                ctx.beginPath()
+                ctx.arc(5.5, 5.5, 3.8, 0, Math.PI * 2)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.moveTo(8.4, 8.4)
+                ctx.lineTo(11.6, 11.6)
+                ctx.stroke()
+            }
+        }
+
+        Text {
+            x: 24
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.searchQuery.length === 0
+            text: "Search"
+            color: root.placeholderColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 24
+            anchors.rightMargin: 10
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.searchQuery
+            onTextEdited: root.searchQuery = text
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            clip: true
+        }
+    }
+
+    // Cancel button (x:351 y:348 w:70 h:24)
+    Rectangle {
+        x: 351
+        y: 348
+        width: 70
+        height: 24
+        radius: 6
+        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+
+        MouseArea {
+            id: cancelArea
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
+    }
+
+    // Add button (x:433 y:348 w:70 h:24)
+    Rectangle {
+        x: 433
+        y: 348
+        width: 70
+        height: 24
+        radius: 6
+        color: addArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Add"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+
+        MouseArea {
+            id: addArea
+            anchors.fill: parent
+            onClicked: root.addRequested()
+        }
+    }
+}
