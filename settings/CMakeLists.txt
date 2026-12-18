@@ -650,6 +650,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FreeformPrintAccessoryPane.qml
         qml/BackToMyMacSignInSheet.qml
         qml/PhotosParallaxSettingsSheet.qml
+        qml/SafariTabsSettingsPane.qml
+        qml/SafariProfileExtensionsPane.qml
+        qml/SafariFeatureFlagsPane.qml
+        qml/CaptiveNetworkPortalView.qml
+        qml/SetupPreferredLanguagesPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
