@@ -520,6 +520,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DirectoryServicePickerSheet.qml
         qml/AccountRemovalProgressSheet.qml
         qml/ImageDescriptionEditorSheet.qml
+        qml/OpenDirectoryAddServerSheet.qml
+        qml/PdfExportProgressSheet.qml
+        qml/ThemeChangeProgressSheet.qml
+        qml/ICloudPrivacyInfoSheet.qml
+        qml/MarkupCreateSignaturePopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
