@@ -950,6 +950,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorActionHeaderBar.qml
         qml/NotesEmptyListPlaceholder.qml
         qml/OpticalDiscNameRow.qml
+        qml/ContactsCardEditHeader.qml
+        qml/NotesInternalFeaturesPane.qml
+        qml/PhotosAlbumQuickActionsRow.qml
+        qml/PhotosMetadataActionsGrid.qml
+        qml/AudioEntitySetupSummaryPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
