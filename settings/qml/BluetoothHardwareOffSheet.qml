@@ -1,0 +1,135 @@
+// macOS 26 Bluetooth Hardware is Off validation sheet.
+// Pixel-matched against macOS 26 HardwareValidation-win-481x131 (481×133 pt) in Dark & Light.
+import QtQuick
+import Ambrosia 1.0
+
+Item {
+    id: root
+    implicitWidth: 481
+    implicitHeight: 133
+    width: implicitWidth
+    height: implicitHeight
+
+    signal leaveOffRequested()
+    signal turnOnRequested()
+
+    readonly property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    // Vector Bluetooth squircle icon (x:26 y:24 w:52 h:52)
+    Canvas {
+        id: btIcon
+        x: 26
+        y: 24
+        width: 52
+        height: 52
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var r = 12, w = width, h = height
+            var grad = ctx.createLinearGradient(0, 0, 0, h)
+            grad.addColorStop(0.00, "#0cb2fa")
+            grad.addColorStop(0.25, "#0aa6fa")
+            grad.addColorStop(0.50, "#0694fc")
+            grad.addColorStop(0.75, "#0483fc")
+            grad.addColorStop(1.00, "#0275fc")
+            ctx.fillStyle = grad
+            ctx.beginPath()
+            ctx.moveTo(r, 0)
+            ctx.lineTo(w - r, 0)
+            ctx.arcTo(w, 0, w, r, r)
+            ctx.lineTo(w, h - r)
+            ctx.arcTo(w, h, w - r, h, r)
+            ctx.lineTo(r, h)
+            ctx.arcTo(0, h, 0, h - r, r)
+            ctx.lineTo(0, r)
+            ctx.arcTo(0, 0, r, 0, r)
+            ctx.closePath()
+            ctx.fill()
+
+            ctx.strokeStyle = "#ffffff"
+            ctx.lineWidth = 3.1
+            ctx.lineCap = "round"
+            ctx.lineJoin = "round"
+            ctx.beginPath()
+            ctx.moveTo(17.5, 17.5)
+            ctx.lineTo(34.0, 34.0)
+            ctx.lineTo(26.0, 42.0)
+            ctx.lineTo(26.0, 10.0)
+            ctx.lineTo(34.0, 18.0)
+            ctx.lineTo(17.5, 34.5)
+            ctx.stroke()
+        }
+    }
+
+    Text {
+        x: 92
+        y: 20
+        text: "Bluetooth Hardware is Off"
+        color: root.textColor
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+    }
+
+    Text {
+        x: 92
+        y: 44
+        width: 360
+        wrapMode: Text.WordWrap
+        text: "In order to use this application, the Bluetooth hardware must be on.\nDo you want to turn it on?"
+        color: root.textColor
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        lineHeight: 1.06
+    }
+
+    // Leave Bluetooth Off (x:152 y:90 w:152 h:24)
+    Rectangle {
+        x: 152
+        y: 90
+        width: 152
+        height: 24
+        radius: 6
+        color: root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "Leave Bluetooth Off"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.leaveOffRequested()
+        }
+    }
+
+    // Turn Bluetooth On (x:316 y:90 w:145 h:24)
+    Rectangle {
+        x: 316
+        y: 90
+        width: 145
+        height: 24
+        radius: 6
+        color: root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "Turn Bluetooth On"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.turnOnRequested()
+        }
+    }
+}

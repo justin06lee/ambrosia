@@ -590,6 +590,11 @@ qt_add_qml_module(ambrosia-settings
         qml/TrackpadScrollOptionsSheet.qml
         qml/SwitchControlTimingSheet.qml
         qml/SwitchControlTypeSheet.qml
+        qml/FileSharingFolderUnavailableView.qml
+        qml/FileVaultManagedRecoveryKeyView.qml
+        qml/BluetoothSharingDisabledSheet.qml
+        qml/BluetoothHardwareOffSheet.qml
+        qml/ICloudWaitForApprovalPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
