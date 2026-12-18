@@ -880,6 +880,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioStreamFormatsTablePane.qml
         qml/QuickActionExtensionsBar.qml
         qml/DirectoryUtilitySummarySheet.qml
+        qml/AccessoryConnectionPolicyRow.qml
+        qml/DictationMicrophoneAlertSheet.qml
+        qml/RemoteAppleEventsSharingPane.qml
+        qml/RouterReplacementChoicePane.qml
+        qml/AudioEntityConfigurationsTablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
