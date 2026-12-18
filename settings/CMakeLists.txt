@@ -655,6 +655,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SafariFeatureFlagsPane.qml
         qml/CaptiveNetworkPortalView.qml
         qml/SetupPreferredLanguagesPane.qml
+        qml/ICloudKeychainOptInPane.qml
+        qml/MigrationConnectionDetailsSheet.qml
+        qml/AudioEntitySearchSheet.qml
+        qml/LowBatteryOverlayView.qml
+        qml/AirDropHeaderView.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
