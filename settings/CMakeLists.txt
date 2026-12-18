@@ -755,6 +755,11 @@ qt_add_qml_module(ambrosia-settings
         qml/InfoNameExtensionDisclosureSection.qml
         qml/FileVaultSetupUpsellView.qml
         qml/SolariumSearchBar.qml
+        qml/GameCenterSearchBar.qml
+        qml/FaceTimeActionBar.qml
+        qml/CertificateProgressSheet.qml
+        qml/LearnMoreDocumentSheet.qml
+        qml/InputMethodProcessingSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
