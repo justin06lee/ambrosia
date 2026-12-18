@@ -545,6 +545,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AvbChangeRequestAssistantSheet.qml
         qml/ICloudSignOutPasswordSheet.qml
         qml/FeedbackSignedOutPane.qml
+        qml/BluetoothPasscodeOptionsSheet.qml
+        qml/AvbPtpInstanceSettingsSheet.qml
+        qml/SystemUpdateProgressPane.qml
+        qml/FindMySignOutPasswordSheet.qml
+        qml/StartupDiskUserPickerSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
