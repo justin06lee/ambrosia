@@ -665,6 +665,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FeedbackLicenseAgreementSheet.qml
         qml/AccessibilityShortcutPickerSheet.qml
         qml/WirelessDiagnosticsRunPane.qml
+        qml/HelloScreenSaverOptionsSheet.qml
+        qml/SafariEmptyFavoritesBanner.qml
+        qml/WebAppPrivacySettingsPane.qml
+        qml/WidgetSearchPane.qml
+        qml/SceneKitRenderPassBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
