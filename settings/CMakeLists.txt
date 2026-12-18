@@ -915,6 +915,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ShareLocationToggleRow.qml
         qml/ScreenshotSaveLocationBar.qml
         qml/ContactsCapsuleSearchField.qml
+        qml/SceneKitTechniqueInspectorSheet.qml
+        qml/WifiNetworkSelectorRow.qml
+        qml/RemindersPopulateSheet.qml
+        qml/ContactsTemplatePrefsPane.qml
+        qml/ContactsAccountsPrefsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
