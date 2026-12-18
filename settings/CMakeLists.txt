@@ -435,6 +435,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzMeshVerticesPane.qml
         qml/QuartzOpenClConverterPane.qml
         qml/QuartzXmlDownloaderPane.qml
+        qml/ICloudDriveSyncPane.qml
+        qml/PppoeConnectionPane.qml
+        qml/WifiClientInfoPopover.qml
+        qml/WebSaveFormatAccessoryPane.qml
+        qml/QuartzFilterListPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
