@@ -715,6 +715,11 @@ qt_add_qml_module(ambrosia-settings
         qml/EthernetLinkHoverCard.qml
         qml/AudioControlConfigSection.qml
         qml/AudioSensorUnitSection.qml
+        qml/AppleIdChangePasswordSheet.qml
+        qml/KeychainChangePassphraseSheet.qml
+        qml/KeychainNewPassphraseSheet.qml
+        qml/KeychainUnlockPassphraseSheet.qml
+        qml/AppDataAccessPrivacySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
