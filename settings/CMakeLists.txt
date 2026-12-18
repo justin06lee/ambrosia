@@ -480,6 +480,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrinterSupplyLevelsPane.qml
         qml/WalletNotificationsSheet.qml
         qml/VoiceOverTrainingShell.qml
+        qml/ScriptEventLogPane.qml
+        qml/ShareAccountEmptySheet.qml
+        qml/AirPortBaseSummaryPane.qml
+        qml/AirPortInternetAlertPopover.qml
+        qml/QuartzImageDimensionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
