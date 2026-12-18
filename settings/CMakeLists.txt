@@ -930,6 +930,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorActionEmptyDescPane.qml
         qml/AutomatorFilterCriterionRow.qml
         qml/RemindersCustomRepeatMonthsPane.qml
+        qml/ChineseSpecializedVocabPane.qml
+        qml/RemindersCustomRepeatYearsPane.qml
+        qml/AvbEntityPreferencesSheet.qml
+        qml/LogoutRetryActionBar.qml
+        qml/AirportExtendStationRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
