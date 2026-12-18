@@ -1005,6 +1005,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirportCreateBannerPane.qml
         qml/CapsuleSearchFieldBar.qml
         qml/SiriLanguageSelectRow.qml
+        qml/MigrationToAnotherMacPane.qml
+        qml/ChallengeRecipientBar.qml
+        qml/AudioStreamFormatTablePane.qml
+        qml/ContactsSectionHeaderRow.qml
+        qml/NetworkMenuTimerHeaderRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
