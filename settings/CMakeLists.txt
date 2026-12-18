@@ -1050,6 +1050,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirportExtendWifiNetworkRow.qml
         qml/AirportExtendBaseStationRow.qml
         qml/ColorSyncMetaTagPane.qml
+        qml/GraphSettingsKeyValueTable.qml
+        qml/WirelessDiagnosticsAssistantWindow.qml
+        qml/DirectoryValueChooserSheet.qml
+        qml/KeychainSearchConfigSheet.qml
+        qml/FeedbackAssistantSettingsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
