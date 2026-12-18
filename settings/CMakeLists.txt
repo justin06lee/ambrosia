@@ -700,6 +700,11 @@ qt_add_qml_module(ambrosia-settings
         qml/IPodSyncOptionsPane.qml
         qml/VendorPrinterOptionsSheet.qml
         qml/ClockDomainConfigSection.qml
+        qml/BrowserProfileGeneralPane.qml
+        qml/InputMethodLookupSheet.qml
+        qml/ComputerTimeExpiredSheet.qml
+        qml/DeviceConfigImportSheet.qml
+        qml/AppleAccountSignInBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
