@@ -840,6 +840,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceNotFoundPopover.qml
         qml/WebDeveloperMenuToggleRow.qml
         qml/InfoPreviewDisclosureSection.qml
+        qml/InfoOpenWithDisclosureSection.qml
+        qml/AirPlayFourDigitPinField.qml
+        qml/AirPlaySixDigitPinField.qml
+        qml/InfoTaggingHeaderSection.qml
+        qml/FirstLoginProgressSpinnerPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
