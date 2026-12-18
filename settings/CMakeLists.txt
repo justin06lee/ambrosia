@@ -1035,6 +1035,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SearchResultMediaFilenameRow.qml
         qml/ICloudServiceCheckboxRow.qml
         qml/LoginSimpleMessagePopover.qml
+        qml/FeedbackEmptySelectionPane.qml
+        qml/WirelessDiagnosticsNoProblemPane.qml
+        qml/WirelessDiagnosticsNotConnectedPane.qml
+        qml/WirelessDiagnosticsWifiOffPane.qml
+        qml/WirelessDiagnosticsMonitoringPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
