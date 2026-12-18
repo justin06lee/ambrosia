@@ -580,6 +580,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FileSharingFolderOptionsSheet.qml
         qml/ContentCachingDnsSheet.qml
         qml/VoiceControlCommandEditorPane.qml
+        qml/WifiAdvancedOptionsPane.qml
+        qml/FileVaultRecoveryKeySheet.qml
+        qml/FileVaultUnlockUsersPane.qml
+        qml/NetworkBridgeCreateSheet.qml
+        qml/NetworkVirtualInterfacesSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
