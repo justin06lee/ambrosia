@@ -630,6 +630,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FlightStatusCard.qml
         qml/CompactFlightStatusCard.qml
         qml/ICloudDriveStorageFullBanner.qml
+        qml/AccessibilityVoiceSettingsSheet.qml
+        qml/TranslationLanguagesSheet.qml
+        qml/ResetAccountPasswordSheet.qml
+        qml/TimeMachineSelectBackupDiskSheet.qml
+        qml/SavedCreditCardsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
