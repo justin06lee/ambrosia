@@ -965,6 +965,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PreparingProgressSheet.qml
         qml/AccountInlineSignInPane.qml
         qml/SeparatePasswordSetupSheet.qml
+        qml/AccountSigningOutSheet.qml
+        qml/WifiHostSecurityRow.qml
+        qml/AdminCredentialFieldsPane.qml
+        qml/PasswordChangeLoadingSheet.qml
+        qml/FeedbackInstructionsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
