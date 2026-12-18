@@ -745,6 +745,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WebFindBannerBar.qml
         qml/AudioConfigurationInfoSection.qml
         qml/SoundBankSynthPane.qml
+        qml/AudioFilePlayerUnitPane.qml
+        qml/BaseStationNameForm.qml
+        qml/EgpuForceDisconnectSheet.qml
+        qml/GameMatchesFooterBar.qml
+        qml/PreviewDateOptionsGroup.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
