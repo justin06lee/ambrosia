@@ -1030,6 +1030,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MediaClipCollectionTile.qml
         qml/FastUserSwitchCredentialsForm.qml
         qml/PreviewSearchResultPageRow.qml
+        qml/WifiCreateNetworkNameRow.qml
+        qml/DeviceBrowserSectionHeader.qml
+        qml/SearchResultMediaFilenameRow.qml
+        qml/ICloudServiceCheckboxRow.qml
+        qml/LoginSimpleMessagePopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
