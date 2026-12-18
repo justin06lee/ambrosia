@@ -1025,6 +1025,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ICloudSettingUpAccountPane.qml
         qml/ICloudSecurityCodeEnrollHeader.qml
         qml/ICloudKeychainPasswordOptInBanner.qml
+        qml/MailFontFamilyInspectorPopup.qml
+        qml/AccountBeneficiaryPromptSheet.qml
+        qml/MediaClipCollectionTile.qml
+        qml/FastUserSwitchCredentialsForm.qml
+        qml/PreviewSearchResultPageRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
