@@ -855,6 +855,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AddBookmarkSheet.qml
         qml/CameraDevicePickerRow.qml
         qml/CustomCommandCreationSheet.qml
+        qml/SpotlightPrivacyEmptyListPane.qml
+        qml/SpokenContentOptionsSheet.qml
+        qml/FilterImageMetadataEmptyPane.qml
+        qml/PrintPreviewFooterBar.qml
+        qml/ConsoleArchiveLoadingBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
