@@ -980,6 +980,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirportWifiNetworkRow.qml
         qml/AirportExtendStationConfigRow.qml
         qml/DeviceHeaderActionBar.qml
+        qml/PrintPrinterSelectorRow.qml
+        qml/ModalConfirmFooterSheet.qml
+        qml/KeychainExportFormatRow.qml
+        qml/KeychainDestinationRow.qml
+        qml/DowntimeCommConfirmSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
