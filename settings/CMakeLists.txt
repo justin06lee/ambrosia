@@ -795,6 +795,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintOrientationRow.qml
         qml/PrintQualityRow.qml
         qml/PrintReverseOrientationRow.qml
+        qml/PrintLayoutDirectionRow.qml
+        qml/PrintPagesPerSheetRow.qml
+        qml/PrintBorderRow.qml
+        qml/PrintFlipHorizontallyRow.qml
+        qml/PrintCollateSheetsRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
