@@ -465,6 +465,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorPickerCmykSlidersPane.qml
         qml/ColorPickerSlidersHeaderPane.qml
         qml/ColorSyncGammaCurvePane.qml
+        qml/ColorPickerRgbSlidersPane.qml
+        qml/ContactsSendUpdatesSheet.qml
+        qml/ContactsPrintStylePane.qml
+        qml/MarkupSignaturesPopover.qml
+        qml/FeedbackFollowupBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
