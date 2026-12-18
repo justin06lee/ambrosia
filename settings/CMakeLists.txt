@@ -900,6 +900,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioPtpPortSettingsSheet.qml
         qml/SceneKitRendererSettingsSheet.qml
         qml/VfxRendererSettingsSheet.qml
+        qml/AppKitTextRulerAccessoryBar.qml
+        qml/LoginPasswordPolicyPopover.qml
+        qml/PreferencesEmptyPanelSheet.qml
+        qml/PrintPreviewActionFooter.qml
+        qml/QuartzNodeSettingsTablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
