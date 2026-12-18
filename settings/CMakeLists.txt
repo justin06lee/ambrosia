@@ -635,6 +635,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ResetAccountPasswordSheet.qml
         qml/TimeMachineSelectBackupDiskSheet.qml
         qml/SavedCreditCardsSheet.qml
+        qml/SpotlightUnitConversionCard.qml
+        qml/CreditCardEditorPane.qml
+        qml/MigrationTransferSelectionSheet.qml
+        qml/ScreenSharingDeclinedSheet.qml
+        qml/TrackpadGestureOptionRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
