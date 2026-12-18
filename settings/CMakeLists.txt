@@ -805,6 +805,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintScaleToFitRow.qml
         qml/PrintScaleDownOnlyRow.qml
         qml/DeviceFileSharingTablePane.qml
+        qml/AvbSystemSettingsPane.qml
+        qml/AvbControllerRequestSettingsPane.qml
+        qml/CreateAudioTapSheet.qml
+        qml/EditAudioTapPane.qml
+        qml/VirtualAvbDeviceEditorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
