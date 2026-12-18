@@ -485,6 +485,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirPortBaseSummaryPane.qml
         qml/AirPortInternetAlertPopover.qml
         qml/QuartzImageDimensionsPane.qml
+        qml/QuartzPhysicsInputsPane.qml
+        qml/QuartzSphereSubdivisionsPane.qml
+        qml/QuartzMultitouchOptionsPane.qml
+        qml/QuartzJavaScriptEditorPane.qml
+        qml/CsvPasswordImportAccessoryPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
