@@ -1060,6 +1060,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintPageOrientationRow.qml
         qml/PrintScalingStepperRow.qml
         qml/PrintShowWebPageRow.qml
+        qml/PrintFormatTargetRow.qml
+        qml/PrintMediaQualityRow.qml
+        qml/PrintPaperSizePickerRow.qml
+        qml/PrintPresetsPickerRow.qml
+        qml/PrintVendorOptionsDisclosureRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
