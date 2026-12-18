@@ -985,6 +985,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KeychainExportFormatRow.qml
         qml/KeychainDestinationRow.qml
         qml/DowntimeCommConfirmSheet.qml
+        qml/KeychainKeyPreviewHeader.qml
+        qml/MultipeerBrowserSheet.qml
+        qml/StorageCategoryPopoverCard.qml
+        qml/AccountEnableCheckboxRow.qml
+        qml/ObjectListFilterBarPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
