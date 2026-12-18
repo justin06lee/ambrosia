@@ -1055,6 +1055,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DirectoryValueChooserSheet.qml
         qml/KeychainSearchConfigSheet.qml
         qml/FeedbackAssistantSettingsPane.qml
+        qml/PrintCopiesStepperRow.qml
+        qml/PrintDuplexModeRow.qml
+        qml/PrintPageOrientationRow.qml
+        qml/PrintScalingStepperRow.qml
+        qml/PrintShowWebPageRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
