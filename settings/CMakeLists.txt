@@ -775,6 +775,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RemindersSmartListFilterHeader.qml
         qml/ScreenTimeCommunicationLimitsPane.qml
         qml/DevicePairingCodeSheet.qml
+        qml/PreferredLanguagePickerSheet.qml
+        qml/RemindersNewListSheet.qml
+        qml/LookupNoResultsPane.qml
+        qml/LookupNoDictionaryPane.qml
+        qml/PairedDevicesListSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
