@@ -810,6 +810,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CreateAudioTapSheet.qml
         qml/EditAudioTapPane.qml
         qml/VirtualAvbDeviceEditorPane.qml
+        qml/AirPodsCrownRotationRow.qml
+        qml/AirPodsEarDetectionRow.qml
+        qml/AirPodsAutoAnswerCallsRow.qml
+        qml/AirPodsMicSwitchingRow.qml
+        qml/AirPodsSmartRoutingRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
