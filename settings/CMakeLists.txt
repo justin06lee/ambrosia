@@ -555,6 +555,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VocabularyListSheet.qml
         qml/AssistiveControlTypingPane.qml
         qml/SpokenContentPrefsPane.qml
+        qml/AlternatePointerSwitchesPane.qml
+        qml/SwitchReassignBar.qml
+        qml/ICloudDocumentSpaceAlertView.qml
+        qml/GraphEditorEmptyInspectorPane.qml
+        qml/QuartzExpressionEditorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
