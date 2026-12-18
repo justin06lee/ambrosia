@@ -1020,6 +1020,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ContactsListCountFooterRow.qml
         qml/CalendarAlertInstanceRow.qml
         qml/ContactsCompactHeaderRow.qml
+        qml/AccountRecoveryHeaderPane.qml
+        qml/ClipboardInfoViewerPane.qml
+        qml/ICloudSettingUpAccountPane.qml
+        qml/ICloudSecurityCodeEnrollHeader.qml
+        qml/ICloudKeychainPasswordOptInBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

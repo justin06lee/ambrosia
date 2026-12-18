@@ -1,0 +1,66 @@
+// ICloudSettingUpAccountPane.qml — macOS 26 CoreCDP iCloud account setup determination progress view
+// Nib: CoreCDPUI / iCDPDeterminationView-view-430x440 (430x440)
+import QtQuick
+import Ambrosia 1.0
+
+Rectangle {
+    id: root
+    implicitWidth: 430
+    implicitHeight: 440
+    width: implicitWidth
+    height: implicitHeight
+
+    property bool isDark: Theme.dark
+    property string statusText: "Setting Up Account..."
+    property bool spinning: false
+    property int phase: 0
+
+    color: isDark ? "#1e1e1e" : "#f6f6f6"
+
+    onIsDarkChanged: spinnerCanvas.requestPaint()
+    onPhaseChanged: spinnerCanvas.requestPaint()
+
+    Timer {
+        interval: 80
+        repeat: true
+        running: root.spinning
+        onTriggered: root.phase = (root.phase + 1) % 8
+    }
+
+    Canvas {
+        id: spinnerCanvas
+        x: 207
+        y: 186
+        width: 16
+        height: 16
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var cols = root.isDark
+                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
+                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+            var cx = 7.75
+            var cy = 7.75
+            ctx.lineWidth = 1.6
+            ctx.lineCap = "round"
+            for (var i = 0; i < 8; i++) {
+                var a = ((i + root.phase) % 8) * Math.PI / 4 - Math.PI / 2
+                ctx.strokeStyle = cols[i]
+                ctx.beginPath()
+                ctx.moveTo(cx + Math.cos(a) * 3.5, cy + Math.sin(a) * 3.5)
+                ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
+                ctx.stroke()
+            }
+        }
+    }
+
+    Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 213
+        text: root.statusText
+        color: root.isDark ? "#fafafa" : "#060606"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Medium
+    }
+}
