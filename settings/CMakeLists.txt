@@ -720,6 +720,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KeychainNewPassphraseSheet.qml
         qml/KeychainUnlockPassphraseSheet.qml
         qml/AppDataAccessPrivacySheet.qml
+        qml/SmartCardPairSheet.qml
+        qml/ProblemReportFilerSheet.qml
+        qml/AirPodsDoubleTapPane.qml
+        qml/AudioVideoUnitSection.qml
+        qml/WirelessDeviceHoverCard.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
