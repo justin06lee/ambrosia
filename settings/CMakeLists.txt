@@ -645,6 +645,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SafariWebsiteDataSheet.qml
         qml/SafariSavedAutoFillDataSheet.qml
         qml/SafariCloudTabsPopover.qml
+        qml/PreviewAdjustSizeSheet.qml
+        qml/PhotosLibraryScanningView.qml
+        qml/FreeformPrintAccessoryPane.qml
+        qml/BackToMyMacSignInSheet.qml
+        qml/PhotosParallaxSettingsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
