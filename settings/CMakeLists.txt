@@ -705,6 +705,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ComputerTimeExpiredSheet.qml
         qml/DeviceConfigImportSheet.qml
         qml/AppleAccountSignInBanner.qml
+        qml/CreateBrowserProfileSheet.qml
+        qml/NoiseControlTogglePane.qml
+        qml/DateFormatterInspectorPane.qml
+        qml/AudioInputJackSection.qml
+        qml/AudioOutputJackSection.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
