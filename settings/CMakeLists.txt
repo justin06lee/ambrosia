@@ -970,6 +970,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AdminCredentialFieldsPane.qml
         qml/PasswordChangeLoadingSheet.qml
         qml/FeedbackInstructionsSheet.qml
+        qml/AvatarCropEditorSheet.qml
+        qml/MediaTrackGridRefreshPane.qml
+        qml/FeedbackWelcomeContinueSheet.qml
+        qml/RecoveryKeyActionsFooterPane.qml
+        qml/DeviceDiagnosticsEmptyPickerSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
