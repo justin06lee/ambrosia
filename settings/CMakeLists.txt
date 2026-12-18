@@ -525,6 +525,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ThemeChangeProgressSheet.qml
         qml/ICloudPrivacyInfoSheet.qml
         qml/MarkupCreateSignaturePopover.qml
+        qml/VoiceOverElementLabelSheet.qml
+        qml/JoystickKeyMappingSheet.qml
+        qml/TouchAlternativesIntroSheet.qml
+        qml/SafariDefaultBrowserCard.qml
+        qml/AccountPasswordPromptSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
