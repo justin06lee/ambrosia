@@ -1,0 +1,123 @@
+import QtQuick
+import Ambrosia
+
+// Notification Center Widget Search pane (NCWidgetSearchViewController-view-320x265, 320x265pt).
+// Measured against macOS 26 NotificationCenter NCWidgetSearchViewController in Dark and Light modes.
+Item {
+    id: root
+    implicitWidth: 320
+    implicitHeight: 265
+    width: implicitWidth
+    height: implicitHeight
+
+    property bool dark: Theme.dark
+    property string searchQuery: ""
+    property var results: []
+
+    signal resultPicked(int index)
+
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color searchFill: dark ? "#161616" : "#ffffff"
+    readonly property color searchBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color searchPlaceholder: dark ? "#9e9e9e" : "#767676"
+    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    Rectangle {
+        x: 33
+        y: 31
+        width: 254
+        height: 26
+        radius: 13
+        color: root.searchFill
+        border.width: 1
+        border.color: root.searchBorder
+
+        Canvas {
+            id: widgetSearchIcon
+            x: 8
+            y: 6
+            width: 14
+            height: 14
+            property color iconColor: root.searchPlaceholder
+            onIconColorChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = iconColor;
+                ctx.lineWidth = 1.45;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.arc(5.6, 5.6, 4.1, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(8.7, 8.7);
+                ctx.lineTo(12.2, 12.2);
+                ctx.stroke();
+            }
+        }
+
+        TextInput {
+            id: widgetSearchInput
+            x: 24
+            y: 5
+            width: 220
+            height: 16
+            text: root.searchQuery
+            onTextChanged: root.searchQuery = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.primaryText
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+
+            Text {
+                anchors.fill: parent
+                verticalAlignment: Text.AlignVCenter
+                text: "Search"
+                visible: widgetSearchInput.text.length === 0
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: root.searchPlaceholder
+            }
+        }
+    }
+
+    Rectangle {
+        x: 34
+        y: 67.5
+        width: 286
+        height: 1
+        color: root.sepColor
+    }
+
+    ListView {
+        x: 0
+        y: 69
+        width: 320
+        height: 180
+        clip: true
+        model: root.results
+        delegate: Item {
+            width: ListView.view.width
+            height: 28
+            Text {
+                x: 34
+                anchors.verticalCenter: parent.verticalCenter
+                text: modelData
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: root.primaryText
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.resultPicked(index)
+            }
+        }
+    }
+}
