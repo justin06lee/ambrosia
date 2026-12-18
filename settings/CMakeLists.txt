@@ -890,6 +890,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioInputMappingTablesPane.qml
         qml/AudioVirtualEntityDisclosureRow.qml
         qml/AudioMediaClockSetupTablePane.qml
+        qml/ConnectedUsersShutdownAlert.qml
+        qml/WirelessCaptureSnifferSheet.qml
+        qml/AudioOutputMappingTablesPane.qml
+        qml/AdminCredentialsFormPane.qml
+        qml/AudioPtpPortOverrideSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
