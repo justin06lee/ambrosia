@@ -610,6 +610,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceManagementAboutPane.qml
         qml/MarkupSignatureSourcePane.qml
         qml/GrapherConditionsSheet.qml
+        qml/GenmojiSuggestionsOnboardingCard.qml
+        qml/BluetoothDevicePairingSheet.qml
+        qml/ICloudAccountGeneralPane.qml
+        qml/NoConnectedDevicesPane.qml
+        qml/DirectoryNewAttributeSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
