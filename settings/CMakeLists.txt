@@ -990,6 +990,11 @@ qt_add_qml_module(ambrosia-settings
         qml/StorageCategoryPopoverCard.qml
         qml/AccountEnableCheckboxRow.qml
         qml/ObjectListFilterBarPane.qml
+        qml/WifiJoinIdentityRow.qml
+        qml/EmojiSkinToneTipPopover.qml
+        qml/RemindersRepeatWeekDayRow.qml
+        qml/ChallengeFriendsHeaderSheet.qml
+        qml/SafariBookmarksSidebarPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
