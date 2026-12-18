@@ -460,6 +460,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FontStyleReplaceSheet.qml
         qml/GameControllerGesturesPane.qml
         qml/ScreenSharingTransfersPane.qml
+        qml/ColorPickerGrayscaleSlidersPane.qml
+        qml/ColorPickerHsbSlidersPane.qml
+        qml/ColorPickerCmykSlidersPane.qml
+        qml/ColorPickerSlidersHeaderPane.qml
+        qml/ColorSyncGammaCurvePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
