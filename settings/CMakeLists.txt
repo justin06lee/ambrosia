@@ -800,6 +800,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintBorderRow.qml
         qml/PrintFlipHorizontallyRow.qml
         qml/PrintCollateSheetsRow.qml
+        qml/PrintSheetsToPrintRow.qml
+        qml/PrintSheetOrderRow.qml
+        qml/PrintScaleToFitRow.qml
+        qml/PrintScaleDownOnlyRow.qml
+        qml/DeviceFileSharingTablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

@@ -1,0 +1,98 @@
+// macOS 26 Print Dialog Sheet Order row — pixel-matched to PMPaperHandling-view-478x30-6
+// in Dark & Light modes at 2x Retina.
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 478
+    implicitHeight: 30
+    width: implicitWidth
+    height: implicitHeight
+    clip: true
+
+    property bool dark: Theme.dark
+    property var orders: ["Automatic", "Normal", "Reverse"]
+    property int currentIndex: 0
+    readonly property string currentText: orders[currentIndex] || "Automatic"
+
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color popupText: dark ? "#e4e4e4" : "#222222"
+    readonly property color chevColor: dark ? "#dfdfdf" : "#232323"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    Text {
+        x: 12
+        y: 7
+        width: 120
+        height: 16
+        text: "Sheet Order"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.textColor
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Rectangle {
+        x: 357
+        y: 3
+        width: 109
+        height: 24
+        radius: 6
+        color: root.popupFill
+
+        Text {
+            x: 12
+            y: 4
+            width: parent.width - 28
+            height: 16
+            text: root.currentText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.popupText
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        Canvas {
+            id: orderChev
+            x: parent.width - 17
+            y: 4
+            width: 12
+            height: 16
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                ctx.strokeStyle = root.chevColor
+                ctx.lineWidth = 1.4
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(3.0, 6.2)
+                ctx.lineTo(6.0, 3.2)
+                ctx.lineTo(9.0, 6.2)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.moveTo(3.0, 9.8)
+                ctx.lineTo(6.0, 12.8)
+                ctx.lineTo(9.0, 9.8)
+                ctx.stroke()
+            }
+            Connections {
+                target: root
+                function onDarkChanged() { orderChev.requestPaint() }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.currentIndex = (root.currentIndex + 1) % root.orders.length
+        }
+    }
+}
