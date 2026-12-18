@@ -830,6 +830,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ConnectedGuestInfoPopover.qml
         qml/ConnectedGuestIpPopover.qml
         qml/ProfilerConfigurationPane.qml
+        qml/ConnectedGuestMacPopover.qml
+        qml/UtilityAboutBoxSheet.qml
+        qml/BaseStationPasswordPopover.qml
+        qml/BookmarkAddressEditPopover.qml
+        qml/SignatureDescriptionRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
