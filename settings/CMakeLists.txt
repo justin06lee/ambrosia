@@ -850,6 +850,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenSharingConnectProgressSheet.qml
         qml/RecoveryKeyActionSheet.qml
         qml/SetupAssistantInfoSheet.qml
+        qml/LicenseAgreementSheet.qml
+        qml/ExtendedFindBar.qml
+        qml/AddBookmarkSheet.qml
+        qml/CameraDevicePickerRow.qml
+        qml/CustomCommandCreationSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
