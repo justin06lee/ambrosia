@@ -835,6 +835,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BaseStationPasswordPopover.qml
         qml/BookmarkAddressEditPopover.qml
         qml/SignatureDescriptionRow.qml
+        qml/CalendarCustomAlarmPopover.qml
+        qml/BrowserDeveloperPreferencesPane.qml
+        qml/DeviceNotFoundPopover.qml
+        qml/WebDeveloperMenuToggleRow.qml
+        qml/InfoPreviewDisclosureSection.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
