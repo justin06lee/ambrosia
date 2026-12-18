@@ -535,6 +535,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncUtilityEmptyPane.qml
         qml/SyncResetConfirmSheet.qml
         qml/GameCenterCustomInviteSheet.qml
+        qml/KoreanInputPrefsPane.qml
+        qml/PinyinInputPrefsPane.qml
+        qml/CharacterViewerCategoriesSheet.qml
+        qml/AvbVirtualEntityConfigSheet.qml
+        qml/AvbChangeRequestUnsatisfiableSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
