@@ -1000,6 +1000,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MediaLibraryPickerPanel.qml
         qml/MediaAuthCancelSheet.qml
         qml/PhotosPrintTitleRow.qml
+        qml/KerberosComplexPasswordPolicyPopover.qml
+        qml/DuplicateItemChooseSheet.qml
+        qml/AirportCreateBannerPane.qml
+        qml/CapsuleSearchFieldBar.qml
+        qml/SiriLanguageSelectRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
