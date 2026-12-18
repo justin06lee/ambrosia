@@ -860,6 +860,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FilterImageMetadataEmptyPane.qml
         qml/PrintPreviewFooterBar.qml
         qml/ConsoleArchiveLoadingBar.qml
+        qml/MailAccountInformationPane.qml
+        qml/MailServerSettingsPane.qml
+        qml/MailVerifyingServerSheet.qml
+        qml/RapportPairingCodeSheet.qml
+        qml/SourceReportSearchBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
