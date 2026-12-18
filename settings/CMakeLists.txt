@@ -895,6 +895,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioOutputMappingTablesPane.qml
         qml/AdminCredentialsFormPane.qml
         qml/AudioPtpPortOverrideSheet.qml
+        qml/TimeMachineLatestBackupRow.qml
+        qml/StrokeInputHintBanner.qml
+        qml/AudioPtpPortSettingsSheet.qml
+        qml/SceneKitRendererSettingsSheet.qml
+        qml/VfxRendererSettingsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
