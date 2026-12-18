@@ -750,6 +750,11 @@ qt_add_qml_module(ambrosia-settings
         qml/EgpuForceDisconnectSheet.qml
         qml/GameMatchesFooterBar.qml
         qml/PreviewDateOptionsGroup.qml
+        qml/ColorSwatchPopover.qml
+        qml/AudioInstrumentSelectorBar.qml
+        qml/InfoNameExtensionDisclosureSection.qml
+        qml/FileVaultSetupUpsellView.qml
+        qml/SolariumSearchBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
