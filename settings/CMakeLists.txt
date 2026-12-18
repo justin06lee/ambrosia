@@ -905,6 +905,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PreferencesEmptyPanelSheet.qml
         qml/PrintPreviewActionFooter.qml
         qml/QuartzNodeSettingsTablePane.qml
+        qml/TerminalInspectorEmptyPane.qml
+        qml/TvAdvancedPreferencesSheet.qml
+        qml/ScreenshotCaptureModeBar.qml
+        qml/ScreenRecordingModeBar.qml
+        qml/PrivateBrowsingProtectionsBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
