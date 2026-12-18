@@ -510,6 +510,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceAccessibilityOptionsSheet.qml
         qml/DeviceBackupUnlockSheet.qml
         qml/DeviceAdvancedSyncPane.qml
+        qml/FileVaultRecoveryKeyView.qml
+        qml/LocationServicesInfoSheet.qml
+        qml/KerberosPasswordPolicyPopover.qml
+        qml/AccountProviderPickerSheet.qml
+        qml/ProfileEnrollmentSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
