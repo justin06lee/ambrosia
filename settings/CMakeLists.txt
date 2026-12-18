@@ -780,6 +780,11 @@ qt_add_qml_module(ambrosia-settings
         qml/LookupNoResultsPane.qml
         qml/LookupNoDictionaryPane.qml
         qml/PairedDevicesListSheet.qml
+        qml/RemindersSharePeopleSheet.qml
+        qml/LookupSearchingIndicator.qml
+        qml/RevertToDefaultsActionBar.qml
+        qml/ToolbarOrderingSheet.qml
+        qml/MailChildAccountEnablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
