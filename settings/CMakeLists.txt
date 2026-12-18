@@ -640,6 +640,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MigrationTransferSelectionSheet.qml
         qml/ScreenSharingDeclinedSheet.qml
         qml/TrackpadGestureOptionRow.qml
+        qml/SafariAutoFillSettingsPane.qml
+        qml/SafariSecuritySettingsPane.qml
+        qml/SafariWebsiteDataSheet.qml
+        qml/SafariSavedAutoFillDataSheet.qml
+        qml/SafariCloudTabsPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
