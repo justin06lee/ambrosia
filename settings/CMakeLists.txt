@@ -865,6 +865,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailVerifyingServerSheet.qml
         qml/RapportPairingCodeSheet.qml
         qml/SourceReportSearchBar.qml
+        qml/PrintNewPresetSheet.qml
+        qml/AppKitFindSearchBar.qml
+        qml/RulerMarkerAccessibilitySheet.qml
+        qml/FinderGoToPathBar.qml
+        qml/DeviceLicenseAgreementSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
