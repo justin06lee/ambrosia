@@ -885,6 +885,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RemoteAppleEventsSharingPane.qml
         qml/RouterReplacementChoicePane.qml
         qml/AudioEntityConfigurationsTablePane.qml
+        qml/AudioEntityNamesTablePane.qml
+        qml/PointerLockBannerBar.qml
+        qml/AudioInputMappingTablesPane.qml
+        qml/AudioVirtualEntityDisclosureRow.qml
+        qml/AudioMediaClockSetupTablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
