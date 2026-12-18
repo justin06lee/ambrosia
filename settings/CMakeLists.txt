@@ -475,6 +475,11 @@ qt_add_qml_module(ambrosia-settings
         qml/IncompatibleSoftwarePane.qml
         qml/SetupAppearancePickerPane.qml
         qml/RecoveryContactsPromptPane.qml
+        qml/PrintColorMatchingPane.qml
+        qml/FamilyInviteMethodSheet.qml
+        qml/PrinterSupplyLevelsPane.qml
+        qml/WalletNotificationsSheet.qml
+        qml/VoiceOverTrainingShell.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
