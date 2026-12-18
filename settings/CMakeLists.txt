@@ -1010,6 +1010,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioStreamFormatTablePane.qml
         qml/ContactsSectionHeaderRow.qml
         qml/NetworkMenuTimerHeaderRow.qml
+        qml/ApfsVolumeWorkspacePane.qml
+        qml/StorageDeviceWorkspacePane.qml
+        qml/StorageVolumeWorkspacePane.qml
+        qml/RaidVolumeWorkspacePane.qml
+        qml/DingbatsCategoryPickerPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
