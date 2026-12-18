@@ -765,6 +765,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailBlockedSendersPane.qml
         qml/MailEditEmailAliasesSheet.qml
         qml/MailEwsMailboxBehaviorsPane.qml
+        qml/MailPopMailboxBehaviorsPane.qml
+        qml/MailImapMailboxBehaviorsPane.qml
+        qml/MailPopAccountInfoPane.qml
+        qml/MailEwsServerSettingsPane.qml
+        qml/MailOutgoingAccountPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
