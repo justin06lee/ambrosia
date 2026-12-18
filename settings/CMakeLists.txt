@@ -565,6 +565,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ThermalWarningPane.qml
         qml/WirelessDiagnosticsSummarySheet.qml
         qml/DisplayCalibratorNamePane.qml
+        qml/AudioUnitNetReceivePane.qml
+        qml/AudioUnitGraphicEqPane.qml
+        qml/CharacterInputCodesCard.qml
+        qml/CalendarItemBrowserSheet.qml
+        qml/FeedbackDaemonUtilitySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
