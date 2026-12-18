@@ -440,6 +440,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiClientInfoPopover.qml
         qml/WebSaveFormatAccessoryPane.qml
         qml/QuartzFilterListPane.qml
+        qml/ColorSyncPrintMatchingPane.qml
+        qml/SpeechLanguageChooserSheet.qml
+        qml/ShortcutCaptureSheet.qml
+        qml/ConsoleSaveSearchBar.qml
+        qml/WebPrintOptionsAccessoryPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
