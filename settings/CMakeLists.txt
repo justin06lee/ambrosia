@@ -845,6 +845,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirPlaySixDigitPinField.qml
         qml/InfoTaggingHeaderSection.qml
         qml/FirstLoginProgressSpinnerPane.qml
+        qml/DocumentExportProgressSheet.qml
+        qml/AudioUnitHeaderBar.qml
+        qml/ScreenSharingConnectProgressSheet.qml
+        qml/RecoveryKeyActionSheet.qml
+        qml/SetupAssistantInfoSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
