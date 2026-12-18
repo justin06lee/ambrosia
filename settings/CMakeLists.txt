@@ -680,6 +680,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertificatePrefPreviewPane.qml
         qml/AudioMatrixLegendCard.qml
         qml/AccountPasswordFormPane.qml
+        qml/MailItemPickerSheet.qml
+        qml/MissingBurnDeviceSheet.qml
+        qml/DirectoryServersListPane.qml
+        qml/DirectoryUnbindAuthSheet.qml
+        qml/NetworkInterfaceSummarySection.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
