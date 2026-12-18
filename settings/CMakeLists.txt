@@ -995,6 +995,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RemindersRepeatWeekDayRow.qml
         qml/ChallengeFriendsHeaderSheet.qml
         qml/SafariBookmarksSidebarPane.qml
+        qml/NetworkRequestsDebuggerPane.qml
+        qml/FeedbackResponseHeaderRow.qml
+        qml/MediaLibraryPickerPanel.qml
+        qml/MediaAuthCancelSheet.qml
+        qml/PhotosPrintTitleRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
