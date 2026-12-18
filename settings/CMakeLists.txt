@@ -660,6 +660,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioEntitySearchSheet.qml
         qml/LowBatteryOverlayView.qml
         qml/AirDropHeaderView.qml
+        qml/FeedbackAssignTeammateSheet.qml
+        qml/FeedbackTopicPickerPane.qml
+        qml/FeedbackLicenseAgreementSheet.qml
+        qml/AccessibilityShortcutPickerSheet.qml
+        qml/WirelessDiagnosticsRunPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
