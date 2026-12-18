@@ -1,0 +1,233 @@
+// macOS 26 System Settings Add Preferred Language sheet (IntlPreferencesUI).
+// Pixel-matched against macOS 26 IPAddLanguageSheet-win-515x400 (515×408 pt) in Dark & Light.
+import QtQuick
+import Ambrosia 1.0
+
+Item {
+    id: root
+    implicitWidth: 515
+    implicitHeight: 408
+    width: implicitWidth
+    height: implicitHeight
+
+    property string searchQuery: ""
+    property bool showUnsupportedNotice: true
+
+    signal helpRequested()
+    signal cancelled()
+    signal addRequested()
+
+    readonly property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+
+    onDarkChanged: {
+        searchGlyph.requestPaint()
+        warnGlyph.requestPaint()
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    Text {
+        x: 20
+        y: 25
+        text: "Select a preferred language to add"
+        color: root.textColor
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Medium
+    }
+
+    // Search field (x:334 y:19 w:162 h:26 r:13)
+    Rectangle {
+        x: 334
+        y: 19
+        width: 162
+        height: 26
+        radius: 13
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        Canvas {
+            id: searchGlyph
+            x: 8
+            y: 6
+            width: 14
+            height: 14
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = root.placeholderColor.toString()
+                ctx.lineWidth = 1.3
+                ctx.lineCap = "round"
+                ctx.beginPath()
+                ctx.arc(5.5, 5.5, 3.8, 0, Math.PI * 2)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.moveTo(8.4, 8.4)
+                ctx.lineTo(11.6, 11.6)
+                ctx.stroke()
+            }
+        }
+
+        Text {
+            x: 24
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.searchQuery.length === 0
+            text: "Search"
+            color: root.placeholderColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 24
+            anchors.rightMargin: 10
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.searchQuery
+            onTextEdited: root.searchQuery = text
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            clip: true
+        }
+    }
+
+    // Language list well (x:20 y:52 w:475 h:268)
+    Rectangle {
+        x: 20
+        y: 52
+        width: 475
+        height: 268
+        color: root.wellFill
+        border.width: 1
+        border.color: root.wellBorder
+    }
+
+    // Caution triangle badge (x:20 y:329 w:16 h:15)
+    Canvas {
+        id: warnGlyph
+        x: 20
+        y: 329
+        width: 16
+        height: 15
+        visible: root.showUnsupportedNotice
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            ctx.beginPath()
+            ctx.moveTo(8.0, 1.2)
+            ctx.lineTo(14.8, 13.6)
+            ctx.lineTo(1.2, 13.6)
+            ctx.closePath()
+            ctx.fillStyle = "#f5c211"
+            ctx.fill()
+            ctx.strokeStyle = root.dark ? "#e8e8e8" : "#d6d6d6"
+            ctx.lineWidth = 1.1
+            ctx.lineJoin = "round"
+            ctx.stroke()
+
+            ctx.fillStyle = "#ffffff"
+            ctx.fillRect(7.3, 5.0, 1.4, 4.4)
+            ctx.beginPath()
+            ctx.arc(8.0, 11.2, 0.85, 0, Math.PI * 2)
+            ctx.fill()
+        }
+    }
+
+    Text {
+        x: 44
+        y: 329
+        visible: root.showUnsupportedNotice
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
+        text: "While some applications and web pages can use the selected language, it is not fully\nsupported by macOS."
+        color: root.textColor
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Medium
+    }
+
+    // Circular Help button (x:20 y:364 w:24 h:24)
+    Rectangle {
+        x: 20
+        y: 364
+        width: 24
+        height: 24
+        radius: 12
+        color: helpArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 14
+        }
+
+        MouseArea {
+            id: helpArea
+            anchors.fill: parent
+            onClicked: root.helpRequested()
+        }
+    }
+
+    // Cancel button (x:343 y:364 w:70 h:24)
+    Rectangle {
+        x: 343
+        y: 364
+        width: 70
+        height: 24
+        radius: 6
+        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+
+        MouseArea {
+            id: cancelArea
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
+    }
+
+    // Add button (x:425 y:364 w:70 h:24)
+    Rectangle {
+        x: 425
+        y: 364
+        width: 70
+        height: 24
+        radius: 6
+        color: addArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Add"
+            color: root.textColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
+
+        MouseArea {
+            id: addArea
+            anchors.fill: parent
+            onClicked: root.addRequested()
+        }
+    }
+}

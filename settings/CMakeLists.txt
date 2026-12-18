@@ -620,6 +620,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MarkupCameraSignaturePane.qml
         qml/AppleIdCompactSignInPane.qml
         qml/MessagesAppleIdSignInPane.qml
+        qml/AddPreferredLanguageSheet.qml
+        qml/AddInputSourceSheet.qml
+        qml/InternetAccountExtensionSignInPane.qml
+        qml/TextRulerAddStyleSheet.qml
+        qml/TextLinkDestinationSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
