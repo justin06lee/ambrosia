@@ -455,6 +455,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DiskImageFormatOptionsPane.qml
         qml/ExtensionWebsitesAccessoryPane.qml
         qml/ImageCaptureInfoPane.qml
+        qml/FontStyleColorsSheet.qml
+        qml/FontStyleSelectSheet.qml
+        qml/FontStyleReplaceSheet.qml
+        qml/GameControllerGesturesPane.qml
+        qml/ScreenSharingTransfersPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
