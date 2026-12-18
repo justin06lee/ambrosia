@@ -910,6 +910,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenshotCaptureModeBar.qml
         qml/ScreenRecordingModeBar.qml
         qml/PrivateBrowsingProtectionsBanner.qml
+        qml/AutoFillContactPopover.qml
+        qml/StorageFilesTableHeader.qml
+        qml/ShareLocationToggleRow.qml
+        qml/ScreenshotSaveLocationBar.qml
+        qml/ContactsCapsuleSearchField.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
