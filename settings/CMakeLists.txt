@@ -470,6 +470,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ContactsPrintStylePane.qml
         qml/MarkupSignaturesPopover.qml
         qml/FeedbackFollowupBar.qml
+        qml/EraseAdminAuthPane.qml
+        qml/EraseTimeMachineBackupSheet.qml
+        qml/IncompatibleSoftwarePane.qml
+        qml/SetupAppearancePickerPane.qml
+        qml/RecoveryContactsPromptPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
