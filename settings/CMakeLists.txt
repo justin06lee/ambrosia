@@ -815,6 +815,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirPodsAutoAnswerCallsRow.qml
         qml/AirPodsMicSwitchingRow.qml
         qml/AirPodsSmartRoutingRow.qml
+        qml/LoginPolicyBannerSheet.qml
+        qml/AutomatorGetWebpageTextAction.qml
+        qml/BrailleBluetoothLoadingPane.qml
+        qml/WirelessAdditionalInfoPane.qml
+        qml/WirelessRouterInfoPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
