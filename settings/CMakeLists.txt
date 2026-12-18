@@ -760,6 +760,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertificateProgressSheet.qml
         qml/LearnMoreDocumentSheet.qml
         qml/InputMethodProcessingSheet.qml
+        qml/MailAdvancedServerSettingsSheet.qml
+        qml/MailImapAdvancedServerSheet.qml
+        qml/MailBlockedSendersPane.qml
+        qml/MailEditEmailAliasesSheet.qml
+        qml/MailEwsMailboxBehaviorsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
