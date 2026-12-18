@@ -710,6 +710,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DateFormatterInspectorPane.qml
         qml/AudioInputJackSection.qml
         qml/AudioOutputJackSection.qml
+        qml/ConnectedClientIpHoverCard.qml
+        qml/ConnectedClientMacHoverCard.qml
+        qml/EthernetLinkHoverCard.qml
+        qml/AudioControlConfigSection.qml
+        qml/AudioSensorUnitSection.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
