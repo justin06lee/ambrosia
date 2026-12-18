@@ -600,6 +600,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KeychainAddCertificateSheet.qml
         qml/MidiNewConfigSheet.qml
         qml/MidiEditConfigsSheet.qml
+        qml/BrailleAssignCommandsSheet.qml
+        qml/VoiceOverReorderItemsSheet.qml
+        qml/DiskUtilityLoadingDisksPane.qml
+        qml/ICloudKeychainPasswordOptionPane.qml
+        qml/BluetoothNoHardwareSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
