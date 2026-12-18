@@ -925,6 +925,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ImageFilterMiniBrowserSheet.qml
         qml/PrintFinishingTemplateRow.qml
         qml/AccountAppsSelectionPane.qml
+        qml/AccountEmptyListPane.qml
+        qml/AccountDetailActionSheet.qml
+        qml/AutomatorActionEmptyDescPane.qml
+        qml/AutomatorFilterCriterionRow.qml
+        qml/RemindersCustomRepeatMonthsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
