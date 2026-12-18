@@ -820,6 +820,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BrailleBluetoothLoadingPane.qml
         qml/WirelessAdditionalInfoPane.qml
         qml/WirelessRouterInfoPane.qml
+        qml/PrinterQueueProgressBar.qml
+        qml/InternetConnectionPopover.qml
+        qml/RemoteControlledBanner.qml
+        qml/AccountLoadingInfoSheet.qml
+        qml/AuthorizationUnlockSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
