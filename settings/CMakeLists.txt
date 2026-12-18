@@ -955,6 +955,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PhotosAlbumQuickActionsRow.qml
         qml/PhotosMetadataActionsGrid.qml
         qml/AudioEntitySetupSummaryPane.qml
+        qml/NotesAddHashtagSheet.qml
+        qml/PhotosAcknowledgementsBtn.qml
+        qml/PhotosRetouchSizeSlider.qml
+        qml/ContactsNameFieldsEditor.qml
+        qml/DirectoryAccountFieldsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
