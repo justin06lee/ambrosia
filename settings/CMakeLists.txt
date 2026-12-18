@@ -735,6 +735,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VietnameseOrthographyPane.qml
         qml/HangulHanjaEntrySheet.qml
         qml/SmartCardLoginForm.qml
+        qml/AudioListeningTestResultsSheet.qml
+        qml/AccessibilityScriptActionCell.qml
+        qml/KerberosLocalPasswordForm.qml
+        qml/KerberosPasswordChangeForm.qml
+        qml/AirPlayPasswordPromptView.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
