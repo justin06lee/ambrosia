@@ -870,6 +870,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RulerMarkerAccessibilitySheet.qml
         qml/FinderGoToPathBar.qml
         qml/DeviceLicenseAgreementSheet.qml
+        qml/LoginMasterPasswordResetPopover.qml
+        qml/LoginPasswordExpirationPopover.qml
+        qml/LoginAppleAccountResetPopover.qml
+        qml/PrivacyAccessGrantNotice.qml
+        qml/DeviceSyncLoadingPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
