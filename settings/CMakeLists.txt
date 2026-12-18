@@ -570,6 +570,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CharacterInputCodesCard.qml
         qml/CalendarItemBrowserSheet.qml
         qml/FeedbackDaemonUtilitySheet.qml
+        qml/NetworkNewConfigSheet.qml
+        qml/NetworkAggregateCreateSheet.qml
+        qml/RemoteManagementSettingsSheet.qml
+        qml/ContentCachingPrefsPane.qml
+        qml/FullKeyboardAccessPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
