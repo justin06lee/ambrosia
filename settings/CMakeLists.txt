@@ -875,6 +875,11 @@ qt_add_qml_module(ambrosia-settings
         qml/LoginAppleAccountResetPopover.qml
         qml/PrivacyAccessGrantNotice.qml
         qml/DeviceSyncLoadingPane.qml
+        qml/AudioMediaClockTablePane.qml
+        qml/AudioStreamConnectionsTablePane.qml
+        qml/AudioStreamFormatsTablePane.qml
+        qml/QuickActionExtensionsBar.qml
+        qml/DirectoryUtilitySummarySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
