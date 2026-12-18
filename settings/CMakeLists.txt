@@ -740,6 +740,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KerberosLocalPasswordForm.qml
         qml/KerberosPasswordChangeForm.qml
         qml/AirPlayPasswordPromptView.qml
+        qml/DeviceAutoFillBar.qml
+        qml/HideMyEmailAutoFillRow.qml
+        qml/WebFindBannerBar.qml
+        qml/AudioConfigurationInfoSection.qml
+        qml/SoundBankSynthPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
