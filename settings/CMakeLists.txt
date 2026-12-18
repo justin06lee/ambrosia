@@ -450,6 +450,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncChromaticMatrixPane.qml
         qml/ConsoleStartStreamingPane.qml
         qml/AutomatorActionOptionsPane.qml
+        qml/ImageFilterBrowserPane.qml
+        qml/ColorSyncGammaTablePane.qml
+        qml/DiskImageFormatOptionsPane.qml
+        qml/ExtensionWebsitesAccessoryPane.qml
+        qml/ImageCaptureInfoPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
