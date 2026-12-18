@@ -690,6 +690,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertificateSigningRequestDropPane.qml
         qml/ServiceCredentialsFormRow.qml
         qml/AudioUnitConfigSection.qml
+        qml/DeviceSyncOptionsPane.qml
+        qml/DeviceBackupPasswordSheet.qml
+        qml/DeviceManageBackupsSheet.qml
+        qml/DeviceSoftwareUpdateSection.qml
+        qml/KerberosCertificatePickerPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

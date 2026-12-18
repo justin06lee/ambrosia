@@ -35,7 +35,7 @@ license=(LicenseRef-TBD)
 makedepends=(bun git librsvg cmake ninja qt6-base qt6-declarative qt6-svg kio kservice kwindowsystem taglib karchive libarchive freetype2 purpose sonnet
              kdecoration kcoreaddons pulseaudio-qt networkmanager-qt bluez-qt libkscreen wayland wayland-protocols
              kwin extra-cmake-modules vulkan-headers libepoxy libdrm qt6-webengine libexif qt6-multimedia)
-options=(!debug)
+options=(!debug !lto)
 
 _root="$(realpath "$startdir/..")"
 
