@@ -945,6 +945,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintPaperSizeRow.qml
         qml/PrintPresetsRow.qml
         qml/PrintFeatureSetsHeader.qml
+        qml/DeviceSyncFooterBar.qml
+        qml/CertAssistantIntroPane.qml
+        qml/AutomatorActionHeaderBar.qml
+        qml/NotesEmptyListPlaceholder.qml
+        qml/OpticalDiscNameRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
