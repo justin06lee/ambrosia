@@ -595,6 +595,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothSharingDisabledSheet.qml
         qml/BluetoothHardwareOffSheet.qml
         qml/ICloudWaitForApprovalPane.qml
+        qml/KeychainNewCertPrefSheet.qml
+        qml/KeychainNewPasswordItemSheet.qml
+        qml/KeychainAddCertificateSheet.qml
+        qml/MidiNewConfigSheet.qml
+        qml/MidiEditConfigsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
