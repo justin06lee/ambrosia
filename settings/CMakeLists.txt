@@ -975,6 +975,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FeedbackWelcomeContinueSheet.qml
         qml/RecoveryKeyActionsFooterPane.qml
         qml/DeviceDiagnosticsEmptyPickerSheet.qml
+        qml/OnboardingEnableTogglePane.qml
+        qml/AirportConnectNetworkRow.qml
+        qml/AirportWifiNetworkRow.qml
+        qml/AirportExtendStationConfigRow.qml
+        qml/DeviceHeaderActionBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
