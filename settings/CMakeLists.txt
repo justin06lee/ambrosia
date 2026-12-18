@@ -785,6 +785,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RevertToDefaultsActionBar.qml
         qml/ToolbarOrderingSheet.qml
         qml/MailChildAccountEnablePane.qml
+        qml/AvbEntitySettingsPane.qml
+        qml/QuickLookSimulatorPane.qml
+        qml/DisplayBrightnessButtonsPane.qml
+        qml/DisplayPowerButtonPane.qml
+        qml/PrintCopiesRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
