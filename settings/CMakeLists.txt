@@ -625,6 +625,11 @@ qt_add_qml_module(ambrosia-settings
         qml/InternetAccountExtensionSignInPane.qml
         qml/TextRulerAddStyleSheet.qml
         qml/TextLinkDestinationSheet.qml
+        qml/TextListFormatSheet.qml
+        qml/TextRulerReplaceAlertSheet.qml
+        qml/FlightStatusCard.qml
+        qml/CompactFlightStatusCard.qml
+        qml/ICloudDriveStorageFullBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
