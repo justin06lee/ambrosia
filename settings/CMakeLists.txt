@@ -615,6 +615,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ICloudAccountGeneralPane.qml
         qml/NoConnectedDevicesPane.qml
         qml/DirectoryNewAttributeSheet.qml
+        qml/ContactNameEditorPane.qml
+        qml/AutomatorResultsView.qml
+        qml/MarkupCameraSignaturePane.qml
+        qml/AppleIdCompactSignInPane.qml
+        qml/MessagesAppleIdSignInPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
