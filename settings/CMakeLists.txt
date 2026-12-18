@@ -825,6 +825,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RemoteControlledBanner.qml
         qml/AccountLoadingInfoSheet.qml
         qml/AuthorizationUnlockSheet.qml
+        qml/InternetAccountSetupSheet.qml
+        qml/AlternatingAppTablePane.qml
+        qml/ConnectedGuestInfoPopover.qml
+        qml/ConnectedGuestIpPopover.qml
+        qml/ProfilerConfigurationPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
