@@ -1045,6 +1045,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WirelessDiagnosticsDropDetectedPane.qml
         qml/KeychainNotePreviewHeader.qml
         qml/KeychainPasswordPreviewHeader.qml
+        qml/DirectoryLoadingProgressSheet.qml
+        qml/AvailableDirectoryDomainsSheet.qml
+        qml/AirportExtendWifiNetworkRow.qml
+        qml/AirportExtendBaseStationRow.qml
+        qml/ColorSyncMetaTagPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
