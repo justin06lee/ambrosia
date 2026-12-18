@@ -575,6 +575,11 @@ qt_add_qml_module(ambrosia-settings
         qml/RemoteManagementSettingsSheet.qml
         qml/ContentCachingPrefsPane.qml
         qml/FullKeyboardAccessPane.qml
+        qml/FileSharingStopTimerSheet.qml
+        qml/FileSharingSmbOptionsSheet.qml
+        qml/FileSharingFolderOptionsSheet.qml
+        qml/ContentCachingDnsSheet.qml
+        qml/VoiceControlCommandEditorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
