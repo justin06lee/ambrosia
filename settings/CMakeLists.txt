@@ -695,6 +695,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceManageBackupsSheet.qml
         qml/DeviceSoftwareUpdateSection.qml
         qml/KerberosCertificatePickerPopover.qml
+        qml/AdvertisingPrivacyPane.qml
+        qml/KerberosEmbeddedLoginForm.qml
+        qml/IPodSyncOptionsPane.qml
+        qml/VendorPrinterOptionsSheet.qml
+        qml/ClockDomainConfigSection.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
