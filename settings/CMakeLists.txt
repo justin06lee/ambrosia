@@ -490,6 +490,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzMultitouchOptionsPane.qml
         qml/QuartzJavaScriptEditorPane.qml
         qml/CsvPasswordImportAccessoryPane.qml
+        qml/QuartzPublishedPortsPane.qml
+        qml/QuartzDepthBufferPane.qml
+        qml/QuartzInputTypePane.qml
+        qml/ImageCropZoomPopover.qml
+        qml/SafariStartImportCard.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
