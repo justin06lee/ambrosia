@@ -1,0 +1,93 @@
+// AvbChangeRequestAssistantSheet.qml — macOS 26 AVB Assistant Change Request dialog
+// Nib: AVB Audio Configuration.app/AACChangeRequestAssistantWindowController-win-480x112 (480x112)
+import QtQuick
+import Ambrosia 1.0
+
+Rectangle {
+    id: root
+    implicitWidth: 480
+    implicitHeight: 112
+    width: implicitWidth
+    height: implicitHeight
+    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property string headingText: ""
+    property string detailText: ""
+    signal ignoreRequestClicked()
+    signal runAssistantClicked()
+
+    readonly property color ctrlInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+
+    // Left icon bezel (74x74 at x: 18, y: 18)
+    Canvas {
+        id: asstBezel
+        x: 18; y: 18; width: 74; height: 74
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var rim = Theme.dark ? "#666666" : "#ffffff"
+            var capFill = Theme.dark ? "#272727" : "#ececec"
+
+            ctx.fillStyle = capFill
+            ctx.beginPath()
+            ctx.moveTo(2, 8.5); ctx.lineTo(2, 5); ctx.quadraticCurveTo(2, 2, 5, 2)
+            ctx.lineTo(69, 2); ctx.quadraticCurveTo(72, 2, 72, 5); ctx.lineTo(72, 8.5)
+            ctx.closePath(); ctx.fill()
+
+            ctx.beginPath()
+            ctx.moveTo(2, 65.5); ctx.lineTo(2, 69); ctx.quadraticCurveTo(2, 72, 5, 72)
+            ctx.lineTo(69, 72); ctx.quadraticCurveTo(72, 72, 72, 69); ctx.lineTo(72, 65.5)
+            ctx.closePath(); ctx.fill()
+
+            ctx.strokeStyle = rim
+            ctx.lineWidth = 2.0; ctx.lineCap = "round"
+            ctx.beginPath()
+            ctx.moveTo(1, 7.5); ctx.lineTo(1, 5.5); ctx.quadraticCurveTo(1, 1, 5.5, 1)
+            ctx.lineTo(68.5, 1); ctx.quadraticCurveTo(73, 1, 73, 5.5); ctx.lineTo(73, 7.5)
+            ctx.stroke()
+
+            ctx.beginPath()
+            ctx.moveTo(1, 66.5); ctx.lineTo(1, 68.5); ctx.quadraticCurveTo(1, 73, 5.5, 73)
+            ctx.lineTo(68.5, 73); ctx.quadraticCurveTo(73, 73, 73, 68.5); ctx.lineTo(73, 66.5)
+            ctx.stroke()
+        }
+        Connections { target: Theme; function onDarkChanged() { asstBezel.requestPaint() } }
+    }
+
+    Text {
+        x: 96; y: 20; width: 366; height: 16
+        text: root.headingText
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        color: root.ctrlInk
+        elide: Text.ElideRight
+        verticalAlignment: Text.AlignVCenter
+    }
+    Text {
+        x: 96; y: 44; width: 366; height: 16
+        text: root.detailText
+        font.family: Theme.uiFont; font.pixelSize: 13
+        color: root.ctrlInk
+        elide: Text.ElideRight
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Rectangle {
+        x: 230; y: 68; width: 112.5; height: 24; radius: 6
+        color: root.btnFill
+        Text {
+            anchors.centerIn: parent; text: "Ignore request"
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.ignoreRequestClicked() }
+    }
+    Rectangle {
+        x: 354.5; y: 68; width: 105.5; height: 24; radius: 6
+        color: root.btnFill
+        Text {
+            anchors.centerIn: parent; text: "Run assistant"
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.runAssistantClicked() }
+    }
+}

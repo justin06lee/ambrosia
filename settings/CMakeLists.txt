@@ -540,6 +540,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CharacterViewerCategoriesSheet.qml
         qml/AvbVirtualEntityConfigSheet.qml
         qml/AvbChangeRequestUnsatisfiableSheet.qml
+        qml/AvbMaxTransitSettingsPane.qml
+        qml/AvbChangeRequestSimpleSheet.qml
+        qml/AvbChangeRequestAssistantSheet.qml
+        qml/ICloudSignOutPasswordSheet.qml
+        qml/FeedbackSignedOutPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
