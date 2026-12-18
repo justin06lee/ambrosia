@@ -725,6 +725,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AirPodsDoubleTapPane.qml
         qml/AudioVideoUnitSection.qml
         qml/WirelessDeviceHoverCard.qml
+        qml/UsdViewportSettingsPopover.qml
+        qml/DualBandNetworkHoverCard.qml
+        qml/SingleBandDeviceHoverCard.qml
+        qml/SingleBandNetworkHoverCard.qml
+        qml/InfoCommentsDisclosureSection.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
