@@ -935,6 +935,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AvbEntityPreferencesSheet.qml
         qml/LogoutRetryActionBar.qml
         qml/AirportExtendStationRow.qml
+        qml/ContactsSidebarSearchPane.qml
+        qml/ContactsCardActionBar.qml
+        qml/ColorSyncProfileMetadataPane.qml
+        qml/AirportReplaceStationRow.qml
+        qml/AirportReplaceConfigRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

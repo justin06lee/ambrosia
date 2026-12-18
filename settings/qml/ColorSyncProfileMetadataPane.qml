@@ -1,0 +1,34 @@
+import QtQuick
+import Ambrosia
+
+// macOS 26 ColorSync Profile Metadata Pane — pixel-matched to MetaTag-view-487x155 (487x155pt)
+Rectangle {
+    id: root
+    property bool dark: Theme.dark
+    property string heading: "Profile Metadata"
+    property var entries: []
+
+    width: 487
+    height: 155
+    implicitWidth: 487
+    implicitHeight: 155
+    color: dark ? "#1e1e1e" : "#f6f6f6"
+
+    Text {
+        x: 40
+        y: 40.5
+        text: root.heading
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Bold
+        color: root.dark ? "#ffffff" : "#000000"
+    }
+
+    Rectangle {
+        x: 40
+        y: 63
+        width: 407
+        height: 52
+        color: root.dark ? "#1e1e1e" : "#ffffff"
+    }
+}
