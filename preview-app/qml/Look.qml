@@ -59,13 +59,13 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#32302d" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#31302e" : "#ffffff"
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRule: dark ? "#5a5554" : "#dbdad9"
-    readonly property color ground: dark ? "#292624" : "#ffffff"
+    readonly property color ground: dark ? "#282726" : "#ffffff"
     readonly property color hairline: dark ? "#393838" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#52504d" : "#fcfcfc"
+    readonly property color capsule: dark ? "#51504e" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#6e6b69" : "#f2f2f2"
     readonly property color capsuleDivider: dark ? "#888583" : "#cfcfcf"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"

@@ -108,12 +108,12 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int infoRow: 19
 
-    readonly property color toolbarFill: dark ? "#2d2c2b" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302b28" : "#efefee"
+    readonly property color toolbarFill: dark ? "#2e2d2c" : "#ffffff"
+    readonly property color sidebarFill: dark ? "#2f2b29" : "#f1f0ef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color ground: dark ? "#272423" : "#ffffff"
-    readonly property color hairline: dark ? "#4e4b4b" : "#dbdbd9"
-    readonly property color toolbarHairline: dark ? "#393837" : "#e8e8e8"
+    readonly property color ground: dark ? "#262322" : "#ffffff"
+    readonly property color hairline: dark ? "#4d4948" : "#dbdbd9"
+    readonly property color toolbarHairline: dark ? "#383735" : "#e8e8e8"
     readonly property color rule: dark ? "#464443" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
     readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
@@ -138,7 +138,7 @@ QtObject {
     readonly property color note: dark ? "#a5a4a4" : "#707070"
     readonly property color faint: dark ? "#717171" : "#7e7e7e"
     readonly property color boxRim: dark ? "#a6a5a4" : "#8b8b8b"
-    readonly property color tableFill: dark ? "#32302e" : "#ffffff"
+    readonly property color tableFill: dark ? "#312e2d" : "#ffffff"
     readonly property color tableRim: dark ? "#808080" : "#d1d1d1"
     // The bar: true sRGB borders and fills measured from live macOS 26 Disk Utility (Dark & Light).
     readonly property var partColors: dark
