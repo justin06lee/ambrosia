@@ -1230,6 +1230,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ActivityMonitorDiagnosticsSheet.qml
         qml/MidiNetworkEntrySheet.qml
         qml/ScreenSharingBlockedUsersPane.qml
+        qml/DisplayConnectedModePane.qml
+        qml/BluetoothStartupWindowPrefsPane.qml
+        qml/ActivityMonitorCancelingSheet.qml
+        qml/FolderActionsAttachScriptSheet.qml
+        qml/FolderActionsSetupPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
