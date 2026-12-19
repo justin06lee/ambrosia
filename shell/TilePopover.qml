@@ -4,23 +4,23 @@ import QtQuick.Effects
 import QtQuick.Shapes
 import Ambrosia
 
-// Pixel-matched macOS 26 green-light tiling popover (Move & Resize / Fill &
+// Pixel-matched macOS 27 green-light tiling popover (Move & Resize / Fill &
 // Arrange / Full Screen): unified seamless top-caret speech bubble pointing at
-// the green traffic light, 25x20 pt crisp mini-screen glyphs at 53.5 pt pitch,
+// the green traffic light, 25.5x20 pt crisp mini-screen glyphs at 53.5 pt pitch,
 // and Full Screen row with split-window icon and right chevron.
 Item {
     id: popover
 
     property var request: null
     readonly property var targetWindow: request?.window ?? ({ row: -1, child: -1 })
-    readonly property Region blurArea: Region { item: bodyBox; radius: 12 }
+    readonly property Region blurArea: Region { item: bodyBox; radius: 15 }
     property string hoveredTitle: ""
 
     readonly property int caretH: 10
-    readonly property real caretTipX: 26.8
+    readonly property real caretTipX: 27.0
     readonly property real bodyW: 240
     readonly property real bodyH: 192
-    readonly property real rad: 12
+    readonly property real rad: 15
 
     readonly property var moveRow: [
         { name: "Left",   where: "Window Quick Tile Left",   kind: "left" },
@@ -68,7 +68,7 @@ Item {
         height: popover.bodyH
     }
 
-    // Unified seamless macOS 26 speech-bubble body + top S-curve caret.
+    // Unified seamless macOS 27 speech-bubble body + top S-curve caret.
     Shape {
         id: bubble
         anchors.fill: parent
@@ -83,7 +83,7 @@ Item {
 
         ShapePath {
             fillColor: Theme.dark ? "#44403f" : "#fefefe"
-            strokeColor: Theme.dark ? "#575554" : "#b1b1b1"
+            strokeColor: Theme.dark ? "#666361" : "#b1b1b1"
             strokeWidth: 1
             joinStyle: ShapePath.RoundJoin
 
@@ -94,17 +94,17 @@ Item {
                 x: 0.5 + bubble.r; y: bubble.topY
                 radiusX: bubble.r; radiusY: bubble.r
             }
-            // Left caret base -> smooth macOS 26 bell-curve up to rounded tip at (cx, 1).
+            // Left caret base -> smooth macOS 27 bell-curve up to rounded tip at (cx, 1).
             PathCubic {
-                control1X: bubble.cx - 8.2; control1Y: bubble.topY
-                control2X: bubble.cx - 4.8; control2Y: 0.8
-                x: bubble.cx; y: 0.8
+                control1X: bubble.cx - 6.8; control1Y: bubble.topY
+                control2X: bubble.cx - 4.2; control2Y: 1.0
+                x: bubble.cx; y: 1.0
             }
             // Tip down smooth bell-curve to right caret base.
             PathCubic {
-                control1X: bubble.cx + 4.8; control1Y: 0.8
-                control2X: bubble.cx + 8.2; control2Y: bubble.topY
-                x: bubble.cx + 15.0; y: bubble.topY
+                control1X: bubble.cx + 4.2; control1Y: 1.0
+                control2X: bubble.cx + 6.8; control2Y: bubble.topY
+                x: bubble.cx + 13.0; y: bubble.topY
             }
             // Top edge to top-right corner.
             PathLine { x: 0.5 + bubble.w - bubble.r; y: bubble.topY }
@@ -274,7 +274,7 @@ Item {
                 required property var modelData
                 required property int index
                 spec: modelData
-                x: 14.5 + index * 53.5
+                x: 14.75 + index * 53.5
                 y: 33.0
             }
         }
@@ -304,7 +304,7 @@ Item {
                 required property var modelData
                 required property int index
                 spec: modelData
-                x: 14.5 + index * 53.5
+                x: 14.75 + index * 53.5
                 y: 112.0
             }
         }
@@ -327,9 +327,9 @@ Item {
             radius: 6
             color: fsArea.containsMouse ? Theme.accent.bg : "transparent"
 
-            // Crisp 12x9.5 pt split-window icon on left (x = 10 inside row -> x = 16 in body).
+            // Crisp 12x9.5 pt split-window icon on left (x = 10.5 inside row -> x = 16.5 in body).
             Rectangle {
-                x: 10
+                x: 10.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12
                 height: 9.5
@@ -356,9 +356,9 @@ Item {
                 color: fsArea.containsMouse ? "#ffffff" : (Theme.dark ? "#ececec" : "#1d1d1f")
             }
 
-            // Right chevron (>) at x = 212.5 in body -> x = 206.5 in row.
+            // Right chevron (>) at x = 214.0 in body -> x = 207.0 in row.
             Shape {
-                x: 206.5
+                x: 207.0
                 anchors.verticalCenter: parent.verticalCenter
                 width: 6
                 height: 9
