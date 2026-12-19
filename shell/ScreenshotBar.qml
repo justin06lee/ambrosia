@@ -3,10 +3,11 @@ import QtQuick
 import QtQuick.Shapes
 import Ambrosia
 
-// The macOS 26 ⇧⌘5 floating Liquid Glass Screenshot & Screen Recording toolbar:
-// close circle, 3 capture modes (Entire Screen, Selected Window, Selected Portion),
-// separator, 3 record modes (with circular record badge), separator, Options ⌄
-// pop-up menu, and primary Capture / Record action button.
+// The macOS 27.3 ⇧⌘5 floating Liquid Glass Screenshot & Screen Recording toolbar:
+// 547×50 pt rounded rectangle (radius 16) with close circle, 3 capture modes
+// (Entire Screen, Selected Window, Selected Portion), separator, 3 record modes
+// (with circular record badge), separator, Options ⌄ pop-up menu, and primary
+// Capture / Record action button (radius 10).
 Item {
     id: bar
 
@@ -22,14 +23,14 @@ Item {
     readonly property bool recordingMode: mode.startsWith("record-")
     readonly property color ink: Theme.dark ? "#e8e8ea" : "#404042"
     readonly property color sepColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
-    readonly property color pillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color pillColor: Theme.dark ? "#575757" : "#d1d1d1"
     readonly property color hoverColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
 
     signal dismissed()
     signal triggered(string mode)
     signal optionsRequested(real globalX, real globalY)
 
-    readonly property Region blurArea: Region { item: bar; radius: 25 }
+    readonly property Region blurArea: Region { item: bar; radius: 16 }
 
     width: 547
     height: 50
@@ -37,10 +38,10 @@ Item {
     Glass {
         anchors.fill: parent
         material: "clear"
-        radius: 25
-        tint: Theme.dark ? Qt.rgba(0.10, 0.10, 0.11, 0.56) : Qt.rgba(1, 1, 1, 0.64)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.46) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.16)
+        radius: 16
+        tint: Theme.dark ? "#414141" : "#e3e3e3"
+        rimColor: Theme.dark ? "#747474" : "#ffffff"
+        edgeColor: Theme.dark ? "#202020" : "#8a8a8a"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -106,7 +107,7 @@ Item {
 
         x: Math.round(cx - width / 2)
         y: 7
-        width: 39
+        width: 44
         height: 36
 
         Rectangle {
@@ -357,14 +358,14 @@ Item {
         }
     }
 
-    // Primary Capture / Record button: x=464, y=7, 76x36, flat true-sRGB #007aff full-pill radius=18 (25-7)
+    // Primary Capture / Record button: x=464, y=7, 76x36, concentric rounded rect radius=10 (macOS 27.3)
     Rectangle {
         id: actionBtn
         x: 464
         y: 7
         width: 76
         height: 36
-        radius: height / 2
+        radius: 10
         color: actMouse.pressed ? "#0064d6" : Theme.accent.bg
 
         Label {
