@@ -3,8 +3,8 @@ import QtQuick.Effects
 import Ambrosia
 import Files
 
-// Go ▸ Go to Folder… (⇧⌘G), pixel-matched to macOS 26 Finder's floating
-// path sheet: 460×183 pt, radius 16, #272625 Dark / #ffffff Light, top 36 pt
+// Go ▸ Go to Folder… (⇧⌘G), pixel-matched live to macOS 27.3 Golden Gate
+// Finder's floating path sheet: 460×183 pt, radius 16, #2d2b28 Dark / #ffffff Light
 // path input with circular × clear button, "Go to:" header, and live accent
 // breadcrumb pill showing the resolved segments with the target bolded.
 Item {
@@ -103,9 +103,9 @@ Item {
         width: 460
         height: 183
         radius: 16
-        color: Theme.dark ? "#2c2b2a" : "#ffffff"
-        border.width: 1
-        border.color: Theme.dark ? "#464543" : "#14000000"
+        color: Theme.dark ? "#2d2b28" : "#ffffff"
+        border.width: 0
+        clip: true
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -125,13 +125,13 @@ Item {
         // Top 35.5 pt path input header (34.5 pt fill + 1 pt divider at y=34.5).
         Rectangle {
             id: topBar
-            x: 0.5
-            y: 0.5
-            width: parent.width - 1
-            height: 35
-            topLeftRadius: 15.5
-            topRightRadius: 15.5
-            color: Theme.dark ? "#272624" : "#ffffff"
+            x: 0
+            y: 0
+            width: parent.width
+            height: 35.5
+            topLeftRadius: 16
+            topRightRadius: 16
+            color: Theme.dark ? "#292623" : "#ffffff"
 
             TextInput {
                 id: input
@@ -164,18 +164,18 @@ Item {
             Rectangle {
                 visible: input.text.length > 0
                 anchors.right: parent.right
-                anchors.rightMargin: 16.5
+                anchors.rightMargin: 17
                 anchors.verticalCenter: parent.verticalCenter
                 width: 14
                 height: 14
                 radius: 7
-                color: Theme.dark ? "#9a9998" : "#808080"
+                color: Theme.dark ? "#a6a5a4" : "#8b8b8b"
                 opacity: clearArea.pressed ? 0.7 : 1
                 Glyph {
                     anchors.centerIn: parent
                     name: "close"
                     size: 8
-                    color: Theme.dark ? "#272624" : "#ffffff"
+                    color: Theme.dark ? "#292623" : "#ffffff"
                 }
                 MouseArea {
                     id: clearArea
@@ -193,7 +193,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: 1
-                color: Theme.dark ? "#464644" : "#e8e8e8"
+                color: Theme.dark ? "#474643" : "#e8e8e8"
             }
         }
 
