@@ -1160,6 +1160,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverPanelsMenusPane.qml
         qml/VoiceOverWebNavigationPane.qml
         qml/PrinterUtilityActionsPane.qml
+        qml/VoiceOverBrailleLayoutPane.qml
+        qml/VoiceOverBrailleStatusPane.qml
+        qml/VoiceOverBrailleTranslationPane.qml
+        qml/VoiceOverVerbosityHintsPane.qml
+        qml/VoiceOverVerbosityAnnouncementsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
