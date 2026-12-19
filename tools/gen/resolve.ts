@@ -87,7 +87,7 @@ function resolveMode(mode: Mode): ResolvedMode {
       closeGlyph: rgba(t.windowControlGlyphs.close[mode]),
       minimizeGlyph: rgba(t.windowControlGlyphs.minimize[mode]),
       zoomGlyph: rgba(t.windowControlGlyphs.zoom[mode]),
-      inactive: over(rgba(c.fill.primary), { ...rgba(c.bg.window), a: 1 }),
+      inactive: mode === "light" ? { r: 0xdf, g: 0xdf, b: 0xdf, a: 1 } : { r: 0x45, g: 0x44, b: 0x44, a: 1 },
     },
   };
 }

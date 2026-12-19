@@ -194,15 +194,15 @@ export const controls = {
 
 /** The control colors the palette has no role for. */
 export const controlColor = {
-  /** A button's face, and pressed (measured macOS 26: #ececec Light, #313030 Dark). */
-  face: { light: "oklch(0.18 0.006 85 / 0.075)", dark: white(0.08) },
+  /** A button's face, and pressed (measured macOS 27.3: #efefef Light, #383737 Dark over window). */
+  face: { light: "oklch(0.18 0.006 85 / 0.068)", dark: white(0.09) },
   facePressed: { light: "oklch(0.18 0.006 85 / 0.14)", dark: white(0.16) },
   /** An empty checkbox, a slider's or progress bar's track. */
   track: { light: "oklch(0.18 0.006 85 / 0.10)", dark: white(0.14) },
-  /** A text field and its hairline (measured macOS 26: #ffffff Light, #171717 Dark). */
-  field: { light: "oklch(1 0 0)", dark: "oklch(0.205 0 0)" },
+  /** A text field and its hairline (measured macOS 27.3: #ffffff Light, #191818 Dark). */
+  field: { light: "oklch(1 0 0)", dark: "oklch(0.214 0.002 30)" },
   fieldBorder: { light: "oklch(0.18 0.006 85 / 0.11)", dark: white(0.10) },
-  /** A slider's knob (pure #ffffff in both Light and Dark on macOS 26). */
+  /** A slider's knob (pure #ffffff in both Light and Dark on macOS 27.3). */
   knob: { light: "oklch(1 0 0)", dark: "oklch(1 0 0)" },
   /** A menu, its rim and its rules; a tooltip takes the same. */
   menu: { light: "oklch(0.967 0 0)", dark: "oklch(0.285 0.006 91.6)" },
@@ -211,8 +211,8 @@ export const controlColor = {
   /** A scroll bar's thumb, at rest and under the pointer. */
   scroller: { light: "oklch(0.18 0.006 85 / 0.35)", dark: white(0.35) },
   scrollerHover: { light: "oklch(0.18 0.006 85 / 0.55)", dark: white(0.55) },
-  /** A box's fill, over the window (macOS 26.7.3 borderless tinted card). */
-  box: { light: "oklch(0.18 0.006 85 / 0.036)", dark: white(0.032) },
+  /** A box's fill, over the window (macOS 27.3 borderless tinted card: #f8f8f8 Light, #2d2c2b Dark). */
+  box: { light: "oklch(0.18 0.006 85 / 0.030)", dark: white(0.041) },
   /** A chosen row where the keyboard isn't: in a list without the focus, or
    *  a window behind (Files' selectionInactive). */
   rowUnfocused: { light: "oklch(0.907 0 0)", dark: "oklch(0.426 0.011 100.2)" },
@@ -232,9 +232,9 @@ export interface ModeColors {
 export const color: Pair<ModeColors> = {
   light: {
     bg: {
-      window: "oklch(0.973 0 0)",
-      content: neutral(0.997, 1, 0.002),
-      sidebar: neutral(0.94),
+      window: "oklch(1 0 0)",
+      content: "oklch(1 0 0)",
+      sidebar: "oklch(0.952 0.001 45)",
       elevated: neutral(0.985, 1, 0.002),
       control: neutral(1, 1, 0),
     },
@@ -256,9 +256,9 @@ export const color: Pair<ModeColors> = {
   },
   dark: {
     bg: {
-      window: "oklch(0.244 0.002 18)",
-      content: neutral(0.205),
-      sidebar: neutral(0.29, 1, 0.005),
+      window: "oklch(0.256 0.002 30)",
+      content: "oklch(0.234 0 0)",
+      sidebar: "oklch(0.292 0.009 55)",
       elevated: neutral(0.31, 1, 0.005),
       control: neutral(0.4, 1, 0.005),
     },
