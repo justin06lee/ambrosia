@@ -139,7 +139,7 @@ QtObject {
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
     readonly property color face: dark ? "#403f3d" : "#e7e7e7"
-    readonly property color windowFace: dark ? "#393837" : "#efefef"
+    readonly property color windowFace: dark ? "#383737" : "#efefef"
     readonly property color faceDisabled: dark ? "#383735" : "#efefef"
     readonly property color inkDisabled: dark ? "#6b6968" : "#bebebe"
     readonly property color facePressed: dark ? "#4a4948" : "#d8d8d8"
@@ -177,7 +177,7 @@ QtObject {
     readonly property color sheetRule: dark ? "#34312f" : "#f5f5f5"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
-    readonly property color helpFace: dark ? "#393837" : "#efefef"
+    readonly property color helpFace: dark ? "#383737" : "#efefef"
     readonly property color menu: dark ? "#312d29" : "#f5f5f5"
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"

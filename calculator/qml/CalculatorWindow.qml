@@ -37,7 +37,7 @@ Window {
     readonly property int keyPitch: 54
     readonly property real keysX: 10
     readonly property real keysY: 133
-    readonly property color face: "#272423"
+    readonly property color face: "#272422"
 
     // "basic", "scientific" or "programmer": kept, as a Mac's view is
     // (changed by setMode: each has its own kind of sum).

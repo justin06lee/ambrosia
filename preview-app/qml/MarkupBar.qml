@@ -27,13 +27,13 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Look.dark ? "#302e2d" : "#ffffff"
+        color: Look.toolbarFill
     }
     Rectangle {
-        y: parent.height - 0.5
+        y: parent.height
         width: parent.width
         height: 0.5
-        color: Look.dark ? "#393837" : "#e8e8e8"
+        color: Look.dark ? "#3a3938" : "#e8e8e8"
     }
     // (A click on the bar's ground is not the picture's.)
     MouseArea { anchors.fill: parent; onPressed: bar.window.takeKeys() }
