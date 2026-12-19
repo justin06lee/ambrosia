@@ -9,15 +9,15 @@ QtObject {
     readonly property int windowWidth: 960
     readonly property int windowHeight: 640
     readonly property int windowRadius: 22
-    readonly property int sidebarInset: 8
-    readonly property int sidebarWidth: 276
+    readonly property int sidebarInset: 0
+    readonly property int sidebarWidth: 292
     readonly property int sidebarRadius: 16
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#282828" : "#f2f2f2"
-    readonly property color sidebarRim: dark ? "#3e3e3e" : "#dcdcdc"
+    readonly property color sidebarFill: dark ? "#2f2b28" : "#f0efee"
+    readonly property color sidebarRim: dark ? "#4e4946" : "#dad9d8"
     readonly property color selectedRow: Theme.accent.bg
     readonly property color hoverRow: dark ? "#16ffffff" : "#0b000000"
     readonly property color pillFill: dark ? "#363636" : "#fdfdfd"
