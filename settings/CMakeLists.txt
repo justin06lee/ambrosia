@@ -1110,6 +1110,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailSmartRuleVipRow.qml
         qml/MailSmartRuleTodayRow.qml
         qml/MailSmartRuleExactAgeRow.qml
+        qml/WifiProfileIdentityRow.qml
+        qml/WifiProfilePasswordRow.qml
+        qml/WifiProfileModeRow.qml
+        qml/SearchManagerBarRow.qml
+        qml/MailSmartRuleAccountRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
