@@ -1460,6 +1460,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SwitchTypePickerPane.qml
         qml/AlternatePointerToggleRow.qml
         qml/PhotoBoothLiveControlBar.qml
+        qml/ChooseApplicationSheet.qml
+        qml/ChooseFromListSheet.qml
+        qml/ChooseUrlSheet.qml
+        qml/PhotoBoothStillControlBar.qml
+        qml/PictureTakerZoomBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
