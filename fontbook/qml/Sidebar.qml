@@ -13,10 +13,11 @@ Item {
 
     required property var window
     readonly property var parts: Book.sections(Library.languages, window.collections)
+    property bool sidebarFocused: true
 
     width: Look.sidebarWidth
 
-    // Flush full-height sidebar matching macOS 26 Font Book.
+    // Flush full-height sidebar matching macOS 27.3 Golden Gate Font Book.
     Rectangle {
         anchors.fill: parent
         topLeftRadius: sidebar.window.corner
@@ -79,9 +80,10 @@ Item {
                             id: row
                             required property var modelData
                             readonly property bool chosen: sidebar.window.section === modelData.key
+                            readonly property bool accentPill: chosen && sidebar.window.looksActive && sidebar.sidebarFocused
                             readonly property bool accentIcon: modelData.badge === undefined && modelData.glyph !== "gear"
                             readonly property bool renaming: modelData.collection !== undefined && sidebar.window.renaming === modelData.collection
-                            readonly property color ink: sidebar.window.looksActive ? Look.sidebarText : Look.sidebarTextInactive
+                            readonly property color ink: accentPill ? "#ffffff" : (sidebar.window.looksActive ? Look.sidebarText : Look.sidebarTextInactive)
                             width: column.width
                             height: Look.sidebarRow
 
@@ -91,14 +93,15 @@ Item {
                                 width: parent.width - Look.sidebarInset * 2
                                 height: parent.height
                                 radius: 10
-                                color: sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive
+                                color: row.accentPill ? Look.sidebarActive : (sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive)
                             }
                             Glyph {
                                 x: Look.sidebarGlyphX - 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.badge !== undefined ? "badge" : row.modelData.glyph
                                 size: 19
-                                color: !sidebar.window.looksActive ? Look.sidebarTextInactive
+                                color: row.accentPill ? "#ffffff"
+                                    : !sidebar.window.looksActive ? Look.sidebarTextInactive
                                     : row.accentIcon ? Theme.accent.bg
                                     : (Look.dark ? "#9e9c9b" : "#6b6b6b")
                             }
@@ -112,7 +115,7 @@ Item {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 7
                                 font.weight: 700
-                                color: sidebar.window.looksActive ? (Look.dark ? "#9e9c9b" : "#6b6b6b") : Look.sidebarTextInactive
+                                color: row.accentPill ? "#ffffff" : (sidebar.window.looksActive ? (Look.dark ? "#9e9c9b" : "#6b6b6b") : Look.sidebarTextInactive)
                             }
                             Label {
                                 visible: !row.renaming
