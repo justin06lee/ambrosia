@@ -1,0 +1,228 @@
+// macOS 26 Keychain Access Certificate Preference Attributes tab pane (CertificatePrefEditor-Attributes_t0i0-534x326).
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 534
+    implicitHeight: 326
+
+    property bool isDark: Theme.dark
+    property string itemName: ""
+    property string itemWhere: ""
+    property var certificates: [""]
+    property int certificateIndex: 0
+    property string certificateDetails: ""
+    property bool dirty: false
+
+    signal certificateChanged(int index)
+    signal saveRequested()
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
+    }
+
+    Text {
+        x: 20
+        y: 23
+        width: 128
+        horizontalAlignment: Text.AlignRight
+        text: "Name:"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.isDark ? "#fbfbfb" : "#000000"
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 154.5
+        y: 18
+        width: 360.5
+        height: 24
+        radius: 6
+        color: root.isDark ? "#171717" : "#ffffff"
+        border.width: 1
+        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.itemName
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: root.isDark ? "#fbfbfb" : "#000000"
+            selectByMouse: true
+            clip: true
+            renderType: Text.QtRendering
+            onTextEdited: {
+                root.itemName = text
+                root.dirty = true
+            }
+        }
+    }
+
+    Text {
+        x: 20
+        y: 50
+        width: 128
+        horizontalAlignment: Text.AlignRight
+        text: "Where:"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.isDark ? "#fbfbfb" : "#000000"
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 154.5
+        y: 45
+        width: 360.5
+        height: 24
+        radius: 6
+        color: root.isDark ? "#171717" : "#ffffff"
+        border.width: 1
+        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.itemWhere
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: root.isDark ? "#fbfbfb" : "#000000"
+            selectByMouse: true
+            clip: true
+            renderType: Text.QtRendering
+            onTextEdited: {
+                root.itemWhere = text
+                root.dirty = true
+            }
+        }
+    }
+
+    Text {
+        x: 20
+        y: 79.5
+        width: 128
+        horizontalAlignment: Text.AlignRight
+        text: "Preferred Certificate:"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.isDark ? "#fbfbfb" : "#000000"
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 155.5
+        y: 76
+        width: 190
+        height: 20
+        radius: 5
+        color: root.isDark ? "#363636" : "#efefef"
+
+        Text {
+            x: 9
+            width: parent.width - 28
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            text: root.certificates[root.certificateIndex] || ""
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            renderType: Text.QtRendering
+        }
+
+        Canvas {
+            id: certChev
+            width: 8
+            height: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 7
+            anchors.verticalCenter: parent.verticalCenter
+            property bool dk: root.isDark
+            onDkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.lineWidth = 1.25
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(1.5, 4.5); ctx.lineTo(4, 2.2); ctx.lineTo(6.5, 4.5)
+                ctx.moveTo(1.5, 7.5); ctx.lineTo(4, 9.8); ctx.lineTo(6.5, 7.5)
+                ctx.stroke()
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                if (root.certificates.length > 1) {
+                    root.certificateIndex = (root.certificateIndex + 1) % root.certificates.length
+                    root.dirty = true
+                    root.certificateChanged(root.certificateIndex)
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        x: 20
+        y: 105
+        width: 494
+        height: 174
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        border.width: 1
+        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+
+        Text {
+            anchors.fill: parent
+            anchors.margins: 10
+            wrapMode: Text.WordWrap
+            text: root.certificateDetails
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: root.isDark ? "#fbfbfb" : "#000000"
+            renderType: Text.QtRendering
+        }
+    }
+
+    Rectangle {
+        x: 419.5
+        y: 287
+        width: 94.5
+        height: 20
+        radius: 5
+        color: root.dirty
+               ? (root.isDark ? "#363636" : "#efefef")
+               : (root.isDark ? "#2b2b2b" : "#f7f7f7")
+
+        Text {
+            anchors.centerIn: parent
+            text: "Save Changes"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.dirty
+                   ? (root.isDark ? "#e6e6e6" : "#1f1f1f")
+                   : (root.isDark ? "#6a6a6a" : "#c3c3c3")
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.dirty
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                root.dirty = false
+                root.saveRequested()
+            }
+        }
+    }
+}
