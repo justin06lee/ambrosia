@@ -1465,6 +1465,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ChooseUrlSheet.qml
         qml/PhotoBoothStillControlBar.qml
         qml/PictureTakerZoomBar.qml
+        qml/AutomatorFolderListViewPane.qml
+        qml/AutomatorFolderColumnViewPane.qml
+        qml/AutomatorRenameAddDatePane.qml
+        qml/AutomatorRenameReplaceTextPane.qml
+        qml/AutomatorCropImageScalePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
