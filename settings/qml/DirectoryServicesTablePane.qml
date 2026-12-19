@@ -1,0 +1,186 @@
+// macOS 26 Directory Utility Services tab pane (MainWindow-Services_t1i0-777x485).
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 777
+    implicitHeight: 485
+
+    property bool isDark: Theme.dark
+    property var services: []
+    property int selectedIndex: -1
+
+    signal serviceToggled(int index, bool enabled)
+    signal editServiceRequested(int index)
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
+    }
+
+    Rectangle {
+        x: 20
+        y: 20
+        width: 737
+        height: 426
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        border.width: 1
+        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+
+        Item {
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: 27
+
+            Text {
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Enable"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: root.isDark ? "#e3e3e3" : "#262626"
+                renderType: Text.QtRendering
+            }
+            Rectangle { x: 55; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+
+            Text {
+                x: 61
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Service"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: root.isDark ? "#e3e3e3" : "#262626"
+                renderType: Text.QtRendering
+            }
+            Rectangle { x: 336; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+
+            Text {
+                x: 342
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Version"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: root.isDark ? "#e3e3e3" : "#262626"
+                renderType: Text.QtRendering
+            }
+            Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+        }
+
+        Rectangle {
+            x: 1
+            y: 28
+            width: parent.width - 2
+            height: 1
+            color: root.isDark ? "#393939" : "#e5e5e5"
+        }
+
+        Rectangle {
+            x: 1
+            y: 29
+            width: parent.width - 2
+            height: 0.5
+            color: root.isDark ? "#343434" : "#eaeaea"
+        }
+
+        Item {
+            x: 1
+            y: 29.5
+            width: parent.width - 2
+            height: parent.height - 30.5
+            clip: true
+
+            Repeater {
+                model: 20
+                Rectangle {
+                    required property int index
+                    x: 0
+                    y: index === 0 ? 0 : (19.5 + (index - 1) * 20)
+                    width: parent.width
+                    height: index === 0 ? 19.5 : 20
+                    color: (index % 2 === 0)
+                           ? (root.isDark ? "#1e1e1e" : "#ffffff")
+                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
+                }
+            }
+
+            ListView {
+                anchors.fill: parent
+                clip: true
+                model: root.services
+                delegate: Rectangle {
+                    required property int index
+                    required property var modelData
+                    width: ListView.view.width
+                    height: 20
+                    color: root.selectedIndex === index ? Theme.accent : "transparent"
+
+                    Text {
+                        x: 61; width: 270; anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: modelData.service || ""
+                        font.family: Theme.uiFont; font.pixelSize: 11
+                        color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
+                        renderType: Text.QtRendering
+                    }
+                    Text {
+                        x: 342; width: 355; anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: modelData.version || ""
+                        font.family: Theme.uiFont; font.pixelSize: 11
+                        color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
+                        renderType: Text.QtRendering
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.selectedIndex = index
+                    }
+                }
+            }
+        }
+    }
+
+    // Small square edit pencil button (23x20) painted via Canvas (alpha=255)
+    Canvas {
+        id: editBtnCanvas
+        x: 20
+        y: 453
+        width: 23
+        height: 20
+        property bool dk: root.isDark
+        onDkChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var g = ctx.createLinearGradient(0, 1, 0, height - 1)
+            g.addColorStop(0, dk ? "#4b4b4b" : "#fafafa")
+            g.addColorStop(1, dk ? "#424242" : "#f5f5f5")
+            ctx.fillStyle = g
+            ctx.fillRect(1, 1, width - 2, height - 2)
+            ctx.strokeStyle = dk ? "#646464" : "#b4b4b4"
+            ctx.lineWidth = 1
+            ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
+            // Pencil icon
+            ctx.strokeStyle = dk ? "#e7e7e7" : "#313131"
+            ctx.lineWidth = 1.4
+            ctx.lineCap = "round"
+            ctx.beginPath()
+            ctx.moveTo(7.5, 14.5); ctx.lineTo(15.0, 7.0)
+            ctx.stroke()
+            ctx.fillStyle = dk ? "#e7e7e7" : "#313131"
+            ctx.beginPath()
+            ctx.moveTo(6.5, 15.5); ctx.lineTo(8.5, 14.8); ctx.lineTo(7.2, 13.5)
+            ctx.closePath(); ctx.fill()
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.editServiceRequested(root.selectedIndex)
+        }
+    }
+}
