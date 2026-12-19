@@ -1240,6 +1240,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DisplayCalibratorNativeGammaPane.qml
         qml/GrapherMouseRotationPrefsPane.qml
         qml/LdapRecordAttributePickerSheet.qml
+        qml/GrapherExportPrefsPane.qml
+        qml/GrapherDocumentPrefsPane.qml
+        qml/GrapherEquationsPrefsPane.qml
+        qml/GrapherNumericAccuracyPrefsPane.qml
+        qml/ServerBrowserAddSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
