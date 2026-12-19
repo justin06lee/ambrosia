@@ -105,15 +105,16 @@ QtObject {
     readonly property int inspectorHeight: 382
     readonly property int inspectorRadius: 16
     readonly property int titleBar: 32
+    // Live active macOS 27.3 Golden Gate Activity Monitor Inspector true sRGB (Round 796).
     readonly property color inspectorBar: dark ? "#2d2c2c" : "#ffffff"
-    readonly property color inspectorBarRule: dark ? "#383735" : "#e8e8e8"
+    readonly property color inspectorBarRule: dark ? "#373636" : "#e8e8e8"
     readonly property color inspectorTitle: dark ? "#a3a2a2" : "#565656"
-    readonly property color inspectorGround: dark ? "#242322" : "#ffffff"
+    readonly property color inspectorGround: dark ? "#232222" : "#ffffff"
     readonly property color inspectorInk: dark ? "#e2e2e2" : "#2b2b2b"
-    readonly property color inspectorBox: dark ? "#2d2c2b" : "#f8f8f8"
-    readonly property color inspectorBoxRim: dark ? "#4b4a49" : "#efefef"
-    readonly property color segments: dark ? "#383737" : "#efefef"
-    readonly property color segmentChosen: dark ? "#575656" : "#f6f6f6"
+    readonly property color inspectorBox: dark ? "#2c2b2b" : "#f8f8f8"
+    readonly property color inspectorBoxRim: dark ? "#4a4949" : "#efefef"
+    readonly property color segments: dark ? "#373737" : "#efefef"
+    readonly property color segmentChosen: dark ? "#606060" : "#f9f9f9"
     readonly property color segmentChosenRim: dark ? "#858282" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
     readonly property color link: dark ? "#429cff" : "#0068da"
