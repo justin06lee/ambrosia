@@ -1,0 +1,110 @@
+// macOS 26 Automator Ask for Photos prompt row — pixel-matched to
+// AskforPhotos main-view-560x42 in Dark & Light modes at 2x Retina.
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 560
+    implicitHeight: 42
+    width: implicitWidth
+    height: implicitHeight
+    clip: true
+
+    property bool dk: Theme.dark
+    property string promptText: ""
+    property bool allowMultiple: false
+
+    signal promptTextEdited(string text)
+    signal allowMultipleToggled(bool enabled)
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+    }
+
+    Text {
+        x: 10.5
+        y: 14.5
+        text: "Prompt:"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 59
+        y: 9
+        width: 280
+        height: 24
+        radius: 5.5
+        color: root.dk ? "#161616" : "#ffffff"
+        border.width: 1
+        border.color: root.dk ? "#333333" : "#d1d1d1"
+
+        Text {
+            visible: root.promptText.length === 0
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Choose Photos"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.dk ? "#9e9e9e" : "#757575"
+            renderType: Text.QtRendering
+        }
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.promptText
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.dk ? "#fafafa" : "#060606"
+            clip: true
+            renderType: Text.QtRendering
+            onTextEdited: {
+                root.promptText = text
+                root.promptTextEdited(text)
+            }
+        }
+    }
+
+    Item {
+        x: 346
+        y: 14
+        width: 145
+        height: 14
+
+        Rectangle {
+            x: 0
+            y: 0
+            width: 14
+            height: 14
+            radius: 4.5
+            color: root.allowMultiple
+                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                : (root.dk ? "#343434" : "#dedede")
+        }
+
+        Text {
+            x: 18.5
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Allow multiple selection"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                root.allowMultiple = !root.allowMultiple
+                root.allowMultipleToggled(root.allowMultiple)
+            }
+        }
+    }
+}
