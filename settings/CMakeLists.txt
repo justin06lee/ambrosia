@@ -1225,6 +1225,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MigrationPrepareSourcePane.qml
         qml/MailImportItemsTablePane.qml
         qml/PointerControlOptionsPane.qml
+        qml/QuickTimeOpenUrlSheet.qml
+        qml/QuickTimeGoToTimecodeSheet.qml
+        qml/ActivityMonitorDiagnosticsSheet.qml
+        qml/MidiNetworkEntrySheet.qml
+        qml/ScreenSharingBlockedUsersPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
