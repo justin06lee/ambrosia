@@ -3,31 +3,31 @@ import QtQuick.Window
 import Ambrosia
 import Messages
 
-// Messages Settings (Messages ▸ Settings…, ⌘,), measured offscreen from
-// macOS 26 Messages.app's CKPrefsGeneral, CKiMessagePreferences, and
-// CKPrefsSharedWithYou nibs (598×641 pt General body, 3 tabs).
+// Messages Settings (Messages ▸ Settings…, ⌘,), calibrated to macOS 27.3 Golden Gate
+// PreferencesWindow true-sRGB palette (598×641 pt General body, 3 tabs).
 PreferencesWindow {
     id: settings
 
     dark: App.dark
     forceActive: App.active
     wide: 598
-    ground: dark ? "#1e1e1e" : "#ffffff"
-    strip: dark ? "#2a2928" : "#f4f4f4"
+    ground: dark ? "#292623" : "#ffffff"
+    strip: dark ? "#312e2d" : "#ffffff"
+    hairline: dark ? "#3a3837" : "#e8e8e8"
     tabs: [
         { title: "General", glyph: "gear", page: general },
         { title: "iMessage", glyph: "bubble", page: imessage },
         { title: "Shared with You", glyph: "people", page: shared },
     ]
 
-    readonly property color btnFace: dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color sepColor: dark ? "#424242" : "#eaeaea"
-    readonly property color sliderTrack: dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color btnFace: dark ? "#3b3938" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color fieldBg: dark ? "#191918" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3a3837" : "#e0e0e0"
+    readonly property color sepColor: dark ? "#474643" : "#e8e8e8"
+    readonly property color sliderTrack: dark ? "#41403d" : "#e9e9e9"
     readonly property color sliderFillInactive: dark ? "#5d5d5d" : "#d0d0d0"
-    readonly property color chkOff: dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color chkOff: dark ? "#41403d" : "#e9e9e9"
 
     component Name: Text {
         property real topY: 0

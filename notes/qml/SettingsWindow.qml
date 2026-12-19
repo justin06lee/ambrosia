@@ -3,7 +3,7 @@ import QtQuick.Window
 import Ambrosia
 import Notes
 
-// Notes' Settings, from the Notes menu or ⌘,: complete macOS 26 Notes Settings
+// Notes' Settings, from the Notes menu or ⌘,: macOS 27.3 Golden Gate Notes Settings
 // (548×689 Dark / 548×665 Light — "Use dark backgrounds for note content" shows
 // only in Dark mode), with 371 pt pop-ups at x = 157, Notes' amber checkboxes
 // (#fcba30 / #f7b526, black checkmark) & text-size slider, locked notes controls,
@@ -13,12 +13,12 @@ PreferencesWindow {
 
     wide: 548
     title: "Notes Settings"
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
-    hairline: dark ? "#383737" : "#e8e8e8"
-    readonly property color ruleColor: dark ? "#454343" : "#e8e8e8"
-    readonly property color ctrlFill: dark ? "#383737" : "#efefef"
-    readonly property color offFill: dark ? "#3f3e3e" : "#e9e9e9"
+    strip: dark ? "#312e2d" : "#ffffff"
+    ground: dark ? "#292623" : "#ffffff"
+    hairline: dark ? "#3a3837" : "#e8e8e8"
+    readonly property color ruleColor: dark ? "#474643" : "#e8e8e8"
+    readonly property color ctrlFill: dark ? "#3b3938" : "#efefef"
+    readonly property color offFill: dark ? "#41403d" : "#e9e9e9"
     readonly property color amber: dark ? "#fcba30" : "#f7b526"
     readonly property real darkExtra: dark ? 24 : 0
     tabs: [{ title: "General", glyph: "gear", page: general }]

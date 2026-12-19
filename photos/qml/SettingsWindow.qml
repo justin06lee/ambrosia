@@ -5,18 +5,18 @@ import Ambrosia
 import Photos
 
 // Photos' Settings, from the Photos menu or ⌘,: the kit's 3-tab window
-// (General | iCloud | Shared Library), measured from macOS 26's
-// IPXGeneralPreferences, IPXiCloudPreferences & IPXSharedLibraryPreferences
-// nibs (580 wide, labels right-aligned to 187.5, controls from 193.5).
+// (General | iCloud | Shared Library), calibrated to macOS 27.3 Golden Gate
+// PreferencesWindow true-sRGB palette (580 wide, labels right-aligned to 187.5,
+// controls from 193.5).
 PreferencesWindow {
     id: settings
 
     dark: App.dark
     forceActive: App.active
     wide: 580
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#2d2c2c" : "#f9f9f9"
-    hairline: dark ? "#383737" : "#e8e8e8"
+    strip: dark ? "#312e2d" : "#ffffff"
+    ground: dark ? "#292623" : "#ffffff"
+    hairline: dark ? "#3a3837" : "#e8e8e8"
     title: "Photos Settings"
     tabs: [
         { title: "General", glyph: "gear", page: general },

@@ -3,17 +3,17 @@ import QtQuick.Window
 import Ambrosia
 import Music
 
-// Music Settings (Music ▸ Settings…, ⌘,), measured offscreen from macOS 26
-// Music.app's MAPreferences.storyboardc (4 tabs: General, Playback, Files,
-// Advanced).
+// Music Settings (Music ▸ Settings…, ⌘,), calibrated to macOS 27.3 Golden Gate
+// PreferencesWindow true-sRGB palette (4 tabs: General, Playback, Files, Advanced).
 PreferencesWindow {
     id: settings
 
     dark: App.dark
     forceActive: App.active
-    wide: tabs[chosen]?.wide ?? 794
-    ground: dark ? "#1e1e1e" : "#ffffff"
-    strip: dark ? "#2a2928" : "#f4f4f4"
+    wide: tabs[current]?.wide ?? 794
+    ground: dark ? "#292623" : "#ffffff"
+    strip: dark ? "#312e2d" : "#ffffff"
+    hairline: dark ? "#3a3837" : "#e8e8e8"
     tabs: [
         { title: "General", glyph: "gear", page: general, wide: 680 },
         { title: "Playback", glyph: "play", page: playback, wide: 640 },
@@ -21,11 +21,11 @@ PreferencesWindow {
         { title: "Advanced", glyph: "gears", page: advanced, wide: 882 },
     ]
 
-    readonly property color btnFace: dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color sepColor: dark ? "#424242" : "#eaeaea"
-    readonly property color chkOff: dark ? "#3d3d3d" : "#ebebeb"
-    readonly property color sliderTrack: dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color btnFace: dark ? "#3b3938" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color sepColor: dark ? "#474643" : "#e8e8e8"
+    readonly property color chkOff: dark ? "#41403d" : "#e9e9e9"
+    readonly property color sliderTrack: dark ? "#41403d" : "#e9e9e9"
     readonly property color sliderFillInactive: dark ? "#5d5d5d" : "#d0d0d0"
 
     component Label13: Text {
