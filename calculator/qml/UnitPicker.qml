@@ -100,8 +100,8 @@ Window {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    fillColor: "#312d29"
-                    strokeColor: "#4a4744"
+                    fillColor: "#3d3935"
+                    strokeColor: "#53504d"
                     strokeWidth: 1
                     joinStyle: ShapePath.RoundJoin
                     PathSvg {
@@ -118,9 +118,9 @@ Window {
             width: 310
             height: 24
             radius: 12
-            color: "#181818"
+            color: "#1c1c1c"
             border.width: 1
-            border.color: search.activeFocus ? "transparent" : "#313030"
+            border.color: search.activeFocus ? "transparent" : "#514f4c"
 
             Rectangle {
                 visible: search.activeFocus
@@ -183,8 +183,8 @@ Window {
             height: 49
             orientation: ListView.Horizontal
             clip: true
-            leftMargin: 12
-            rightMargin: 12
+            leftMargin: 10
+            rightMargin: 10
             spacing: 0
             opacity: picker.query.trim() === "" ? 1 : 0.4
             model: Units.categories
@@ -192,7 +192,7 @@ Window {
                 id: kind
                 required property var modelData
                 readonly property bool shown: picker.query.trim() === "" && picker.category === modelData.name
-                width: kindName.implicitWidth + 22
+                width: kindName.implicitWidth + 19
                 height: kinds.height
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
@@ -203,16 +203,16 @@ Window {
                     width: parent.width
                     height: 25
                     radius: 12.5
-                    color: "#ff9300"
+                    color: "#ff9d00"
                 }
                 Text {
                     id: kindName
-                    x: 11
+                    x: 9.5
                     y: 3
                     height: 25
                     verticalAlignment: Text.AlignVCenter
                     text: kind.modelData.name
-                    color: kind.shown ? "white" : "#ff9300"
+                    color: kind.shown ? "white" : "#ff9d00"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 700
@@ -233,7 +233,7 @@ Window {
             y: 91
             width: parent.width
             height: 1
-            color: "#464443"
+            color: "#575651"
         }
 
         // That kind's units, or the ones found.
@@ -272,7 +272,7 @@ Window {
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeColor: "#ff9300"
+                        strokeColor: "#ff9d00"
                         strokeWidth: 1.8
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
@@ -286,7 +286,7 @@ Window {
                     y: 23 - baselineOffset
                     elide: Text.ElideRight
                     text: row.modelData.name
-                    color: row.inUse ? "#ff9300" : "white"
+                    color: row.inUse ? "#ff9d00" : "white"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 500
@@ -295,7 +295,7 @@ Window {
                     x: 34
                     y: 37 - baselineOffset
                     text: row.modelData.symbol
-                    color: row.inUse ? "#ff9300" : "#7a7978"
+                    color: row.inUse ? "#ff9d00" : "#8e8c89"
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     font.weight: 500
@@ -306,7 +306,7 @@ Window {
                     y: parent.height - 0.5
                     width: parent.width - 34 - 17
                     height: 0.5
-                    color: "#51504e"
+                    color: "#585651"
                 }
                 MouseArea {
                     id: rowArea
@@ -336,7 +336,7 @@ Window {
             Rectangle {
                 width: parent.width
                 height: 0.5
-                color: "#464443"
+                color: "#575651"
             }
             Text {
                 x: 16
