@@ -3,9 +3,9 @@ import QtQuick.Effects
 import Ambrosia
 import Preview
 
-// Go ▸ Go to Page… (⌥⌘G), pixel-matched to macOS 26 Preview's 184×92 pt sheet
-// (radius 16): "Go to page:" (11 pt) beside a 74.5×22 left-aligned text field
-// with 3 pt focus ring, and two 66×24 rectangular buttons (Cancel, OK).
+// Go ▸ Go to Page… (⌥⌘G), pixel-matched to live active macOS 27.3 Preview's
+// 184×92 pt sheet (radius 22): "Go to page:" (11 pt) beside a 74.5×22
+// left-aligned text field with 3 pt focus ring, and two 66×24 buttons.
 Rectangle {
     id: sheet
 
@@ -46,10 +46,8 @@ Rectangle {
         anchors.centerIn: parent
         width: 184
         height: 92
-        radius: 16
-        color: Theme.dark ? "#2b231f" : "#ffffff"
-        border.width: 1
-        border.color: Theme.dark ? "#3d3733" : "#e8e8e8"
+        radius: 22
+        color: Theme.dark ? "#312d2b" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -74,20 +72,20 @@ Rectangle {
             y: 20
             width: 74.5
             height: 22
-            radius: 5
-            color: Theme.dark ? "#191818" : "#ffffff"
+            radius: 6
+            color: Theme.dark ? "#1a1919" : "#ffffff"
             border.width: 1
-            border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#dcdcdc")
+            border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#353332" : "#dcdcdc")
             Accessible.role: Accessible.EditableText
             Accessible.name: "Page"
             Rectangle {
                 visible: entry.activeFocus
                 anchors.fill: parent
                 anchors.margins: -3
-                radius: 8
+                radius: 9
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#296b99" : "#97b7fb"
+                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
             }
             TextInput {
                 id: entry
@@ -115,8 +113,8 @@ Rectangle {
             y: 48
             width: 66
             height: 24
-            radius: 6
-            face: Theme.dark ? "#3e3734" : "#efefef"
+            radius: 7
+            face: Theme.dark ? "#44403d" : "#efefef"
             text: "Cancel"
             onClicked: sheet.done(false)
         }
@@ -125,7 +123,7 @@ Rectangle {
             y: 48
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             text: "OK"
             primary: true
             enabled: sheet.fine
