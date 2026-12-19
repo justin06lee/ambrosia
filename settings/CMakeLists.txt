@@ -1135,6 +1135,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothDeviceNameRow.qml
         qml/InspectorBarStylePopup.qml
         qml/InspectorBarTypefacePopup.qml
+        qml/NotesFolderGeneratorPane.qml
+        qml/NotesSampleContentSheet.qml
+        qml/ContactsPersonOrgRow.qml
+        qml/ContactsPersonNameRow.qml
+        qml/ContactsPersonCountFooter.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
