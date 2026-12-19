@@ -3,9 +3,9 @@ import QtQuick
 import Ambrosia
 import Mail
 
-// Exact visual metrics measured from live 2x Retina macOS 26.6.2 Mail (/tmp/air-mail.png):
+// Visual metrics matched to macOS 27.3 Golden Gate (build 26C62):
 // - 1152x720 window, 18 pt corners, pure #ffffff Light / #1e1e1e Dark canvas
-// - Pane 1: floating rounded Liquid Glass sidebar card x=8, y=8, w=204, radius=18
+// - Pane 1: flush edge-to-edge full-bleed sidebar (w=220, #2f2b28/#f0efee, 0.5 pt hairline #4e4946/#dad9d8)
 // - Pane 2: 392 pt message list with Primary/Transactions/Updates/Promotions pills + blue unread dots
 // - Pane 3: floating 36 pt Liquid Glass toolbar capsules + reading pane
 QtObject {
@@ -18,8 +18,8 @@ QtObject {
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
 
-    readonly property int sidebarInset: 8
-    readonly property int sidebarWidth: 204
+    readonly property int sidebarInset: 0
+    readonly property int sidebarWidth: 220
     readonly property int sidebarRadius: 18
     readonly property int listWidth: 392
 
@@ -27,8 +27,8 @@ QtObject {
     readonly property color accentSoft: dark ? "#330a84ff" : "#1a007aff"
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#282828" : "#f2f2f2"
-    readonly property color sidebarRim: dark ? "#3e3e3e" : "#dcdcdc"
+    readonly property color sidebarFill: dark ? "#2f2b28" : "#f0efee"
+    readonly property color sidebarRim: dark ? "#4e4946" : "#dad9d8"
     readonly property color selectedSidebar: dark ? "#464646" : "#dedede"
     readonly property color hoverRow: dark ? "#333333" : "#e5e5e5"
     readonly property color selectedMsg: dark ? "#1e3a5f" : "#dceaff"
