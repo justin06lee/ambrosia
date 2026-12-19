@@ -35,12 +35,12 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#3a3939" : "#efefef"
+    readonly property color ground: dark ? "#464646" : "#f2f2f2"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
-    readonly property color push: dark ? "#4c4b4b" : "#e0e0e0"
-    readonly property color ink: dark ? "#e4e4e4" : "#282828"
+    readonly property color push: dark ? "#565656" : "#e2e2e2"
+    readonly property color ink: dark ? "#e4e4e4" : "#272727"
     readonly property bool centered: !secret && headText.lineCount <= 1 && (detail === "" || detailText.lineCount <= 1)
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
@@ -112,7 +112,7 @@ Window {
         radius: 26
         color: alert.ground
         border.width: 1
-        border.color: alert.dark ? "#716f6f" : "#ffffff"
+        border.color: alert.dark ? "#797979" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -157,7 +157,7 @@ Window {
                 width: 216
                 Words { id: headText; text: alert.heading; font.weight: 700 }
                 Item { visible: alert.detail !== ""; width: 1; height: 10 }
-                Words { id: detailText; visible: alert.detail !== ""; text: alert.detail }
+                Words { id: detailText; width: 212; visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
                     visible: alert.secret
