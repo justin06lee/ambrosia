@@ -19,8 +19,9 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 52
+            height: page.busy ? 36 : 52
             PaneIcon {
+                visible: !page.busy
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 size: 28
@@ -28,7 +29,7 @@ Page {
                 tint: "gray"
             }
             Column {
-                x: Look.boxPadding + 28 + 10
+                x: page.busy ? Look.boxPadding : Look.boxPadding + 28 + 10
                 anchors.verticalCenter: parent.verticalCenter
                 width: actionRow.x - x - 12
                 spacing: 1
@@ -59,19 +60,22 @@ Page {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
+                Spinner {
+                    running: page.busy
+                    anchors.verticalCenter: parent.verticalCenter
+                }
                 PushButton {
+                    visible: !page.busy
                     text: qsTr("Check Now")
-                    enabled: !page.busy
                     onClicked: Updates.check()
                 }
                 PushButton {
-                    visible: page.count > 0
+                    visible: page.count > 0 && !page.busy
                     text: qsTr("Update Now")
-                    enabled: !page.busy
                     onClicked: confirm.open = true
                 }
                 InfoButton {
-                    visible: page.count > 0
+                    visible: page.count > 0 && !page.busy
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: packagesSheet.open = true
                 }
@@ -171,7 +175,7 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: Look.help + 4
+        height: page.busy ? Look.help + 22 : Look.help + 4
         HelpButton {
             anchors.right: parent.right
             anchors.bottom: parent.bottom

@@ -108,6 +108,7 @@ Page {
             }
         }
         Item {
+            property real dividerInset: 43
             width: parent.width
             height: 36.5
             Label {
@@ -123,6 +124,7 @@ Page {
             }
         }
         Item {
+            property real dividerInset: 43
             width: parent.width
             height: 36.5
             Label {

@@ -8,7 +8,7 @@ import Settings
 Page {
     id: page
 
-    readonly property var colors: [Theme.color.palette.red, Theme.color.palette.orange, Theme.color.palette.yellow, Look.dark ? "#767574" : "#989898", Theme.color.palette.blue, Theme.color.palette.purple]
+    readonly property var colors: [Look.dark ? "#ff4245" : "#ff373c", Theme.color.palette.orange, Theme.color.palette.yellow, Look.dark ? "#6f6f6e" : "#9d9d9d", Theme.color.palette.blue, Theme.color.palette.purple]
     property var shownCategory: null
     Component.onCompleted: Storage.start()
     Component.onDestruction: Storage.stop()
@@ -46,7 +46,7 @@ Page {
                 height: 21
                 radius: 4
                 clip: true
-                color: Look.dark ? "#504f4d" : "#dbdbdb"
+                color: Look.dark ? "#4f4d4c" : "#dbdbdb"
                 // Immediate used-space bar fill even while categories are still calculating
                 Rectangle {
                     visible: Storage.total > 0 && Storage.used > 0
@@ -56,7 +56,7 @@ Page {
                     bottomLeftRadius: bar.radius
                     topRightRadius: width >= bar.width - 1 ? bar.radius : 0
                     bottomRightRadius: width >= bar.width - 1 ? bar.radius : 0
-                    color: Look.dark ? "#767574" : "#989898"
+                    color: Look.dark ? "#6f6f6e" : "#9d9d9d"
                 }
                 Row {
                     Repeater {
