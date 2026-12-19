@@ -1410,6 +1410,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorSetVariableRow.qml
         qml/AutomatorSpeakVoiceRow.qml
         qml/AutomatorNewCalendarRow.qml
+        qml/AutomatorSystemProfilePane.qml
+        qml/AutomatorImportAudioRow.qml
+        qml/AutomatorSongNameCaseRow.qml
+        qml/AutomatorTextEditModeRow.qml
+        qml/AutomatorSelectedMailRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
