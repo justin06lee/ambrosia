@@ -1330,6 +1330,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorCanvasDimensionsPane.qml
         qml/AutomatorSubfolderRepeatRow.qml
         qml/AutomatorExtractPagesRow.qml
+        qml/AutomatorQuitAppsPane.qml
+        qml/AutomatorWaitForActionPane.qml
+        qml/AutomatorLoopWorkflowPane.qml
+        qml/AutomatorReviewImagesFilterRow.qml
+        qml/AutomatorFilterParagraphsRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
