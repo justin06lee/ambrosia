@@ -1385,6 +1385,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GameCenterFriendActionsRow.qml
         qml/GameCenterManageAppleIdRow.qml
         qml/AccountServerPortSslRow.qml
+        qml/HangulHanjaDictionarySheet.qml
+        qml/AccessibilityTextActionCell.qml
+        qml/AccessibilityAppActionCell.qml
+        qml/CharacterReadingsInfoPane.qml
+        qml/CharacterEncodingInfoPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
