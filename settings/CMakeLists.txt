@@ -1370,6 +1370,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorFromSlideNumberRow.qml
         qml/AutomatorChangeImageTypeRow.qml
         qml/AutomatorSelectedPhotosRow.qml
+        qml/AirDropTurnOnWifiPane.qml
+        qml/PointerDoubleClickSpeedRow.qml
+        qml/PointerSpringLoadingDelayRow.qml
+        qml/ICloudAccountUnverifiedPane.qml
+        qml/GrapherIntegratorStepsRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
