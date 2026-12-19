@@ -735,6 +735,9 @@ PanelWindow {
                 height: parent.height * item.art * most
                 scale: 1 / most
                 tiled: !item.plain
+                iconStyle: Settings.iconStyle
+                accentColor: Theme.accent.bg
+                squircleRim: item.draggable
                 IconImage {
                     anchors.fill: parent
                     source: item.iconSource
