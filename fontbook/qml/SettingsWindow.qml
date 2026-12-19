@@ -3,19 +3,19 @@ import QtQuick.Window
 import Ambrosia
 import FontBook
 
-// Font Book's Settings, from Font Book ▸ Settings… or ⌘,: matched to macOS 26
-// Font Book Settings (600×249 pt, 4 tabs: General | Sidebar | Installation | Advanced).
+// Font Book's Settings, from Font Book ▸ Settings… or ⌘,: matched to live active
+// macOS 27.3 Golden Gate (600×249 pt, 4 tabs: General | Sidebar | Installation | Advanced).
 PreferencesWindow {
     id: settings
 
     wide: 600
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#2c2b2b" : "#ffffff"
-    ground: dark ? "#232221" : "#ffffff"
-    hairline: dark ? "#373634" : "#e8e8e8"
-    readonly property color ruleColor: dark ? "#3e3d3b" : "#e9e9e9"
-    readonly property color checkOff: dark ? "#3e3d3b" : "#e9e9e9"
-    readonly property color btnFill: dark ? "#373736" : "#efefef"
+    strip: dark ? "#31302e" : "#ffffff"
+    ground: dark ? "#282726" : "#ffffff"
+    hairline: dark ? "#3a3938" : "#e8e8e8"
+    readonly property color ruleColor: dark ? "#414140" : "#e9e9e9"
+    readonly property color checkOff: dark ? "#414140" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a39" : "#efefef"
 
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -64,7 +64,7 @@ PreferencesWindow {
             Rectangle {
                 x: 322.5; y: 85.5
                 width: 119; height: 24
-                radius: 6
+                radius: 7
                 color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
                     anchors.centerIn: parent
@@ -82,10 +82,10 @@ PreferencesWindow {
                 id: maxBox
                 x: 322.5; y: 116.5
                 width: 24.5; height: 22
-                radius: 5
-                color: settings.dark ? "#181817" : "#ffffff"
+                radius: 6
+                color: settings.dark ? "#191919" : "#ffffff"
                 border.width: 1
-                border.color: maxInput.activeFocus ? "transparent" : (settings.dark ? "#383736" : "#dedede")
+                border.color: maxInput.activeFocus ? "transparent" : (settings.dark ? "#3a3938" : "#dedede")
                 Rectangle {
                     visible: maxInput.activeFocus
                     anchors.fill: parent
@@ -93,7 +93,7 @@ PreferencesWindow {
                     radius: maxBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: settings.dark ? "#1e6796" : "#93b3f7"
+                    border.color: settings.dark ? "#1e6796" : "#97b7fb"
                 }
                 TextInput {
                     id: maxInput
