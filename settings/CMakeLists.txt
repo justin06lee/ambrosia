@@ -1130,6 +1130,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuickLookReminderRow.qml
         qml/AssistantCardHeaderBar.qml
         qml/MailSmartRuleBeforeDateRow.qml
+        qml/ColorPanelControlsFooter.qml
+        qml/BluetoothPairingCodeRow.qml
+        qml/BluetoothDeviceNameRow.qml
+        qml/InspectorBarStylePopup.qml
+        qml/InspectorBarTypefacePopup.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
