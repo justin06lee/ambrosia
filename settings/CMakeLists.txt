@@ -1425,6 +1425,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorFilterFinderRow.qml
         qml/AutomatorFilterUrlsRow.qml
         qml/CardDavAccountConfigTypeRow.qml
+        qml/AutomatorCalendarBrowserSheet.qml
+        qml/AutomatorSpecifiedServersPane.qml
+        qml/AutomatorSpecifiedContactsPane.qml
+        qml/AutomatorFindContactsRow.qml
+        qml/AutomatorFindCalendarRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
