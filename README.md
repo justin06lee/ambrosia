@@ -358,7 +358,7 @@ assets/        banner, icon and the "nectar" day/night wallpapers
    is begun (`style/`): push buttons, checkboxes, radio buttons, text
    fields, pop-ups, steppers, sliders, progress and scroll bars, menus,
    tabs, group boxes, the rows and headers of lists, trees and tables, and
-   toolbars are drawn as macOS 26 draws them, over Breeze for the rest; it is
+   toolbars are drawn as macOS 27 draws them, over Breeze for the rest; it is
    the session's style, and its menus are glass where KWin blurs behind
    them. The
    "Ambrosia" icon theme is begun: the pointer (a Mac's black arrow and white

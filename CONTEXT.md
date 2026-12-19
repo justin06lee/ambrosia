@@ -125,7 +125,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
    since 2026-10-28 they're our own KWin decoration plugin (`decoration/`,
    its sizes and colors from `dist/kdecoration/tokens.h`), with rounded
    corners all round and all three glyphs on hover, as on a Mac. The glyphs
-   are macOS 26's shapes, fitted at 2x and kept once in the tokens; the frame,
+   are macOS 27's shapes, fitted at 2x and kept once in the tokens; the frame,
    Files and GTK's titlebuttons all draw them. GTK 3's lights match too (14
    wide, 23 apart), and GTK 4's since round 32 (measured in the test VM;
    there the light is the button's image, see GTK apps' controls below). A
@@ -703,7 +703,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
    (Per-surface blur and saturation, and the rim's bend, came with the
    glass effect, 2026-11-25: see "Glass" under the traps.)
 2. Gaps in the shell (Shell lane, 2026-11-10). **Notification Center** is
-   on the clock, as macOS 26 (`NotificationCenter.qml`, its store
+   on the clock, as macOS 27 (`NotificationCenter.qml`, its store
    `NotificationStore.qml`, one card for it and the banners): past
    notifications by app as stacks that spread, clear one, an app's or all,
    the Focus state on top, kept across restarts; Focus holds back banners,
@@ -943,7 +943,7 @@ package repo below), and they carry `shell/` and `session/` as they are.
 
 ## Machines
 
-- **This Mac** (since 2026-11-16): a Mac mini (M4, 16 GB, macOS 26,
+- **This Mac** (since 2026-11-16): a Mac mini (M4, 16 GB, macOS 27.3 Golden Gate build 26C62, updated 2026-12-16 from macOS 26,
   `justins-mac-mini-1` on the tailnet); the repo is at
   `~/code/github.com/justin06lee/ambrosia`. bun and gh are set up, and Homebrew's qtbase, cmake and
   ninja (for `make gallery`, the Qt widget style) and qtdeclarative with

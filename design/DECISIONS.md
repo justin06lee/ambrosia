@@ -51,8 +51,9 @@ reads as cheap the moment anything is slightly off.
 
 Status: accepted
 
-Sidebars sit flush against the window edge and blur what's behind the window.
-They don't float over the app's own content the way macOS 26 sidebars do.
+Sidebars sit flush against the window edge and blur what's behind the window,
+matching macOS 27 Golden Gate's return to flush edge-to-edge sidebars (rather
+than macOS 26 Tahoe's floating inset cards).
 
 **Why:** behind-window glass only needs the app to mark a region translucent;
 the compositor does the blur (KWin's blur protocol takes a region). That works
@@ -120,7 +121,7 @@ interrupted.
 Status: accepted
 
 Close, minimize and zoom are three 14px circles in red, yellow and green on the
-left, measured from macOS 26. Glyphs appear on hover, and inactive windows show
+left, measured from macOS 27. Glyphs appear on hover, and inactive windows show
 them gray. Every window gets them: KWin draws them through our own decoration
 plugin, GTK's client-side titlebars through our GTK styling.
 
