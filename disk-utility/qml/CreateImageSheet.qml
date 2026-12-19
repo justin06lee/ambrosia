@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Create Blank Disk Image sheet, pixel-matched to macOS 26 Disk Utility's
-// CreateDiskImageAccessory.nib (448×202 pt accessory + modal action footer).
+// Create Blank Disk Image sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility's
+// Blank Image accessory & footer (431×252 pt, true sRGB Dark & Light).
 Item {
     id: sheet
 
@@ -17,24 +17,24 @@ Item {
     property string sizeText: "100 MB"
     property string selectedFormat: "APFS"
     property var formatOptions: ["APFS", "ext4", "exFAT", "MS-DOS (FAT32)"]
-    property string selectedEncryption: "none"
-    property var encryptionOptions: ["none", "128-bit AES encryption (recommended)", "256-bit AES encryption (more secure, but slower)"]
-    property string selectedPartitions: "Single partition - GUID Partition Map"
-    property var partitionOptions: ["Single partition - GUID Partition Map", "Single partition - Apple Partition Map", "Hard disk"]
-    property string selectedImageFormat: "read/write disk image"
-    property var imageFormatOptions: ["read/write disk image", "sparse disk image", "sparse bundle disk image"]
+    property string selectedEncryption: "None"
+    property var encryptionOptions: ["None", "128-bit AES encryption (recommended)", "256-bit AES encryption (more secure, but slower)"]
+    property string selectedPartitions: "GUID Partition Map"
+    property var partitionOptions: ["GUID Partition Map", "Apple Partition Map", "No partition map"]
+    property string selectedImageFormat: "RAW Image"
+    property var imageFormatOptions: ["RAW Image", "sparse disk image", "sparse bundle disk image"]
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#2a2726" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#d4d4d4"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (Theme.dark ? "#3d3a39" : "#efefef")
+        : (Theme.dark ? "#33312f" : "#f6f6f6")
+    readonly property color ctrlPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
+    readonly property color sepColor: Theme.dark ? "#484646" : "#e8e8e8"
+    readonly property color labelInk: Theme.dark ? "#f0efef" : "#1c1c1c"
+    readonly property color btnInk: Theme.dark ? "#ecebeb" : "#1c1c1c"
 
     function open(formats, cb) {
         imageName = "Untitled";
@@ -104,27 +104,27 @@ Item {
 
     Rectangle {
         id: card
-        width: 448
-        height: sheet.matchNib ? 202 : 244
+        width: 431
+        height: sheet.matchNib ? 187 : 252
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
-        radius: sheet.matchNib ? 0 : 12
+        y: Math.max(0, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.dark ? "#434140" : "#e8e8e8"
         clip: true
 
-        // Exact CreateDiskImageAccessory.nib view (448×202 pt)
+        // Exact macOS 27.3 Blank Image accessory view (431×187 pt)
         Rectangle {
             id: accessory
-            width: 448
-            height: 202
+            width: 431
+            height: 187
             color: sheet.ground
 
             // Name:
             Text {
-                x: 18
-                y: 24
+                x: 0
+                y: 9
                 width: 95
                 height: 14
                 text: "Name:"
@@ -134,10 +134,9 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
-            // Small NSTextField outer-rim law: (119-1, 20-1, 309+2, 22+2)
             Rectangle {
-                x: 118
-                y: 19
+                x: 101
+                y: 4
                 width: 311
                 height: 24
                 radius: 6
@@ -162,8 +161,8 @@ Item {
 
             // Size:
             Text {
-                x: 18
-                y: 50
+                x: 0
+                y: 36
                 width: 95
                 height: 14
                 text: "Size:"
@@ -175,8 +174,8 @@ Item {
             }
             Rectangle {
                 visible: !sheet.matchNib
-                x: 118
-                y: 46
+                x: 101
+                y: 31
                 width: 311
                 height: 24
                 radius: 6
@@ -198,10 +197,10 @@ Item {
                 }
             }
 
-            // Format: (y=77 label, y=74 popup)
+            // Format: (y=62 label, y=59 popup)
             Text {
-                x: 18
-                y: 77
+                x: 0
+                y: 62
                 width: 95
                 height: 14
                 text: "Format:"
@@ -212,8 +211,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 119
-                y: 74
+                x: 102
+                y: 59
                 width: 309
                 value: sheet.selectedFormat
                 onCycle: {
@@ -222,19 +221,19 @@ Item {
                 }
             }
 
-            // 1pt horizontal separator (x=20, y=100.5, w=408, h=1)
+            // 1pt horizontal separator (x=12, y=85.5, w=399, h=1)
             Rectangle {
-                x: 20
-                y: 100.5
-                width: 408
+                x: 12
+                y: 85.5
+                width: 399
                 height: 1
                 color: sheet.sepColor
             }
 
-            // Encryption: (y=112 label, y=109 popup)
+            // Encryption: (y=97 label, y=94 popup)
             Text {
-                x: 18
-                y: 112
+                x: 0
+                y: 97
                 width: 95
                 height: 14
                 text: "Encryption:"
@@ -245,8 +244,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 119
-                y: 109
+                x: 102
+                y: 94
                 width: 309
                 value: sheet.selectedEncryption
                 onCycle: {
@@ -255,10 +254,10 @@ Item {
                 }
             }
 
-            // Partitions: (y=139 label, y=136 popup)
+            // Partitions: (y=124 label, y=121 popup)
             Text {
-                x: 18
-                y: 139
+                x: 0
+                y: 124
                 width: 95
                 height: 14
                 text: "Partitions:"
@@ -269,8 +268,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 119
-                y: 136
+                x: 102
+                y: 121
                 width: 309
                 value: sheet.selectedPartitions
                 onCycle: {
@@ -279,10 +278,10 @@ Item {
                 }
             }
 
-            // Image Format: (y=166 label, y=163 popup)
+            // Image Format: (y=151 label, y=148 popup)
             Text {
-                x: 18
-                y: 166
+                x: 0
+                y: 151
                 width: 95
                 height: 14
                 text: "Image Format:"
@@ -293,8 +292,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 119
-                y: 163
+                x: 102
+                y: 148
                 width: 309
                 value: sheet.selectedImageFormat
                 onCycle: {
@@ -304,45 +303,52 @@ Item {
             }
         }
 
-        // Live action buttons (Cancel / Save) below accessory
-        Row {
+        // Full-width footer divider at y=186.5
+        Rectangle {
             visible: !sheet.matchNib
-            anchors.right: parent.right
-            anchors.rightMargin: 20
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
-            spacing: 12
+            x: 0
+            y: 186.5
+            width: parent.width
+            height: 1
+            color: sheet.sepColor
+        }
 
-            Rectangle {
-                width: 72
-                height: 24
-                radius: 6
-                color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-                Text {
-                    anchors.centerIn: parent
-                    text: "Cancel"
-                    color: sheet.btnInk
-                    font.family: Theme.uiFont
-                    font.pixelSize: 13
-                }
-                MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
+        // Live action buttons (Cancel / Save) below accessory (x=244.5 & 331.5, y=208, w=79, h=24)
+        Rectangle {
+            visible: !sheet.matchNib
+            x: 244.5
+            y: 208
+            width: 79
+            height: 24
+            radius: 6
+            color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                color: sheet.btnInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
             }
+            MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
 
-            Rectangle {
-                width: 72
-                height: 24
-                radius: 6
-                color: saveA.pressed ? "#0064d2" : (Theme.dark ? "#067eff" : "#0078f9")
-                Text {
-                    anchors.centerIn: parent
-                    text: "Save"
-                    color: "#ffffff"
-                    font.family: Theme.uiFont
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
-                }
-                MouseArea { id: saveA; anchors.fill: parent; onClicked: sheet.submit() }
+        Rectangle {
+            visible: !sheet.matchNib
+            x: 331.5
+            y: 208
+            width: 79
+            height: 24
+            radius: 6
+            color: saveA.pressed ? "#0064d2" : "#007aff"
+            Text {
+                anchors.centerIn: parent
+                text: "Save"
+                color: "#ffffff"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: Font.Medium
             }
+            MouseArea { id: saveA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
 
