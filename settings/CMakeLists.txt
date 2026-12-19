@@ -1070,6 +1070,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KeychainPassphraseUnlockSheet.qml
         qml/KeychainPassphraseNewSheet.qml
         qml/KeychainPassphraseChangeSheet.qml
+        qml/AirPodsDoubleTapOptionRow.qml
+        qml/WatchUnlockAuthSheet.qml
+        qml/ColorSyncImageInfoSheet.qml
+        qml/ColorSyncImageResizeSheet.qml
+        qml/AddPrinterIpConfigPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
