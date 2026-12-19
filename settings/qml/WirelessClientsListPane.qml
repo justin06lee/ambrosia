@@ -1,0 +1,75 @@
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 520
+    implicitHeight: 189
+    width: implicitWidth
+    height: implicitHeight
+
+    readonly property bool dk: Theme.dark
+    property var clients: []
+    property int selectedIndex: -1
+    signal clientSelected(int index)
+
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dk ? "#dfdfdf" : "#262626"
+    readonly property color boxBg: dk ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dk ? "#353535" : "#e5e5e5"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bg
+    }
+
+    Text {
+        x: 20
+        y: 9
+        width: 180
+        horizontalAlignment: Text.AlignRight
+        text: "Wireless Clients:"
+        color: root.ink
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 207
+        y: 8
+        width: 293
+        height: 173
+        color: root.boxBg
+        border.width: 1
+        border.color: root.boxBorder
+        clip: true
+
+        ListView {
+            anchors.fill: parent
+            anchors.margins: 1
+            model: root.clients
+            delegate: Rectangle {
+                width: ListView.view.width
+                height: 20
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                Text {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData
+                    color: index === root.selectedIndex ? "#ffffff" : root.ink
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    renderType: Text.QtRendering
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.selectedIndex = index
+                        root.clientSelected(index)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1255,6 +1255,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GrapherIntegrateAreaPane.qml
         qml/GrapherIntegrateStepsPane.qml
         qml/GrapherRootFinderModePane.qml
+        qml/WirelessClientsListPane.qml
+        qml/ArchiveAnalyzingStatusBar.qml
+        qml/AccessoryNameFieldRow.qml
+        qml/SpeakerNameFieldRow.qml
+        qml/ReplaceConfigurationPickerRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
