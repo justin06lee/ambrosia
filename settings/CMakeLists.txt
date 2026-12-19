@@ -1200,6 +1200,11 @@ qt_add_qml_module(ambrosia-settings
         qml/TerminalWindowGroupsPrefsPane.qml
         qml/MidiDevicePropertiesPane.qml
         qml/QuartzNumberPortRangePane.qml
+        qml/TerminalInspectorInfoPane.qml
+        qml/TerminalGeneralPrefsPane.qml
+        qml/DirectoryEditorInspectorPane.qml
+        qml/PhotosContactSheetOptionsPane.qml
+        qml/MigrationPairingCodePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
