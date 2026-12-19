@@ -1485,6 +1485,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MusicLongPromptSheet.qml
         qml/MusicShortPromptSheet.qml
         qml/PhotosIcloudNoticePane.qml
+        qml/TextEditNewDocumentPrefsPane.qml
+        qml/ScreenSharingBlockUserSheet.qml
+        qml/GrapherIntegrateVolumeRow.qml
+        qml/GrapherRootFindModeRow.qml
+        qml/GrapherVectorDisplayBox.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
