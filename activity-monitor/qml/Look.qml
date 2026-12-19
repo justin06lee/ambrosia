@@ -61,16 +61,16 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#2c2b2a" : "#ffffff"
+    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
     readonly property color ground: dark ? "#272423" : "#ffffff"
-    readonly property color band: dark ? "#33312f" : "#f5f5f5"
+    readonly property color band: dark ? "#33312f" : "#f4f5f5"
     readonly property color headerRule: dark ? "#4c4b4a" : "#e5e5e5"
     readonly property color columnRule: dark ? "#545352" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
+    readonly property color capsule: dark ? "#51504d" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#6b6a69" : "#f0f0f0"
     readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
-    readonly property color tabChosen: dark ? "#63625f" : "#eaeaea"
+    readonly property color tabChosen: dark ? "#666563" : "#ebebeb"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
