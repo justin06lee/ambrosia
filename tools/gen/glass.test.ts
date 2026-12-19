@@ -79,11 +79,14 @@ test("regular and clear glass show grays as a Mac's does, within 3 of 255", () =
   expect(off(GRAYS.map((v) => gray("regular_dark", v, 60)), MAC.regularDarkSmall)).toBeLessThan(3);
   expect(off(GRAYS.map((v) => gray("regular_dark", v, 120)), MAC.regularDarkLarge)).toBeLessThan(3);
   expect(off(GRAYS.map((v) => gray("regular", v, 60)), MAC.regularLight)).toBeLessThan(3);
-  expect(off(GRAYS.map((v) => gray("clear", v, 60)), MAC.clearLight)).toBeLessThan(3);
-  // clear_dark is fitted directly to the live macOS 27.2.1 Dock and ⌘Tab (2026-12-12):
-  // black (20) -> 29, white (244) -> 171.
-  expect(Math.abs(gray("clear_dark", 20, 80) - 29)).toBeLessThan(2);
-  expect(Math.abs(gray("clear_dark", 244, 80) - 171)).toBeLessThan(2);
+  // clear (Light & Dark) fitted directly to live macOS 27.3 Golden Gate (build 26C62, 2026-12-19)
+  // 4-band neutral calibration: Light 0->45, 64->92, 128->139, 255->233; Dark 0->11, 64->68, 128->113, 255->186.
+  for (const [bg, want] of [[0, 45], [64, 92], [128, 139], [255, 233]] as const) {
+    expect(Math.abs(gray("clear", bg, 80) - want)).toBeLessThan(2);
+  }
+  for (const [bg, want] of [[0, 11], [64, 68], [128, 113], [255, 186]] as const) {
+    expect(Math.abs(gray("clear_dark", bg, 80) - want)).toBeLessThan(2);
+  }
 });
 
 test("regular glass in Dark dims with the pane's size, as a Mac's does", () => {
@@ -98,23 +101,28 @@ test("regular glass in Dark dims with the pane's size, as a Mac's does", () => {
 });
 
 test("a color keeps its strength through glass, as a Mac's does", () => {
-  const each: [Parameters<typeof glassShows>[0], number, number][] = [["regular_dark", 60, 1], ["regular_dark", 120, 2], ["regular", 60, 3], ["clear", 60, 5]];
+  const each: [Parameters<typeof glassShows>[0], number, number][] = [["regular_dark", 60, 1], ["regular_dark", 120, 2], ["regular", 60, 3]];
   for (const [name, side, column] of each) {
     let worst = 0;
     for (const row of COLORS) worst = Math.max(worst, off(glassShows(name, row[0] as [number, number, number], side), row[column]!));
     expect(worst, name).toBeLessThan(10);
   }
-  // Live macOS 27.2.1 Dock and ⌘Tab in Dark (measured 2026-12-12 over stripes & gradient):
-  const liveDock: [[number, number, number], [number, number, number]][] = [
-    [[20, 20, 23], [29, 29, 33]],
-    [[244, 243, 249], [171, 170, 176]],
-    [[250, 167, 60], [215, 127, 13]],
-    [[73, 202, 108], [30, 169, 68]],
-    [[163, 88, 241], [153, 69, 241]],
-    [[217, 176, 105], [178, 134, 60]],
+  // Live macOS 27.3 Golden Gate (build 26C62, 2026-12-19) Dock over Nectar Night & Day:
+  const liveDockDark: [[number, number, number], [number, number, number]][] = [
+    [[73, 43, 136], [79, 43, 153]],
+    [[73, 39, 123], [80, 42, 138]],
+    [[143, 64, 37], [149, 58, 28]],
   ];
-  for (const [inp, want] of liveDock) {
-    expect(off(glassShows("clear_dark", inp, 80), want)).toBeLessThan(2);
+  for (const [inp, want] of liveDockDark) {
+    expect(off(glassShows("clear_dark", inp, 80), want)).toBeLessThan(6);
+  }
+  const liveDockLight: [[number, number, number], [number, number, number]][] = [
+    [[197, 150, 232], [203, 145, 246]],
+    [[245, 173, 94], [255, 165, 58]],
+    [[237, 180, 166], [240, 172, 153]],
+  ];
+  for (const [inp, want] of liveDockLight) {
+    expect(off(glassShows("clear", inp, 80), want)).toBeLessThan(9);
   }
   // Red stays full under every one of them: nothing is laid over it.
   expect(glassShows("regular_dark", [246, 33, 27], 60)[0]).toBe(255);

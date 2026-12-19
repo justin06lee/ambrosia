@@ -883,11 +883,12 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
 
         const bool isDark = std::string_view(material.name).ends_with("_dark");
         const float paneScale = float(viewport.scale() * std::min(data.xScale(), data.yScale()));
-        // Rim optical parameters measured on macOS 27.2.1 (Dock, ⌘Tab, NSGlassEffectView):
+        // Rim optical parameters measured on macOS 27.3 Golden Gate (Dock, ⌘Tab, NSGlassEffectView):
         // x: specular rim strength (stronger on clear Dock/⌘Tab, gentler on regular cards),
-        // y: light-mode additive lift, z: dark appearance flag, w: side cut-glass edge darkening.
+        // y: light-mode specular lift (0.26 clear -> +48/255 on black, +41 on mid, +19 on white),
+        // z: dark appearance flag, w: side cut-glass edge darkening.
         const QVector4D rim = (sheet.pane && sheet.whole && !isBackdrop)
-            ? QVector4D(isClear ? 0.80f : 0.62f, isClear ? 0.42f : 0.16f, isDark ? 1.0f : 0.0f, 0.35f)
+            ? QVector4D(isClear ? 0.80f : 0.62f, isClear ? 0.26f : 0.16f, isDark ? 1.0f : 0.0f, 0.35f)
             : QVector4D(0.0f, 0.0f, isDark ? 1.0f : 0.0f, 0.0f);
 
         m_onscreenPass.shader->setUniform(m_onscreenPass.mvpMatrixLocation, projectionMatrix);

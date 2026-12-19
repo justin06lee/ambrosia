@@ -23,13 +23,13 @@ PanelWindow {
     // Padding, gaps and corners keep their proportion to the icons.
     readonly property real proportion: icon / Theme.size.dock.icon
     readonly property int pad: Math.round(Theme.size.dock.padding * proportion)
-    // macOS 26 measured horizontal end padding is tighter than vertical padding
-    // (8.0pt endPad vs 10.5pt top/botPad at 29pt tile -> 0.276 * tile = 14pt at 52pt).
-    readonly property int endPad: Math.round(14 * proportion)
+    // macOS 27.3 Golden Gate measured Dock padding at 52pt tile: 18pt left/right end pad, 16pt top/bottom.
+    readonly property int endPad: Math.round(18 * proportion)
     readonly property int gap: Math.round(Theme.size.dock.gap * proportion)
-    // macOS 26 measured Dock corner (turn-in ~0.32 * H -> 22pt at 52pt icon).
-    readonly property real corner: 22 * proportion
-    readonly property int margin: Theme.size.dock.margin
+    // macOS 27.3 Golden Gate measured Dock corner radius (26pt at 84pt thickness -> continuous turn-in 39.5pt).
+    readonly property real corner: 26 * proportion
+    // macOS 27.3 Golden Gate measured bottom screen margin: 5.5pt (11px @ 2x; rounded 5pt integer).
+    readonly property int margin: 5
     readonly property int thickness: icon + 2 * pad
     // macOS 26 measured Dock separator: 72/100 of Dock thickness (60pt at 84pt),
     // translucent white 0.29 Dark / black 0.26 Light.
