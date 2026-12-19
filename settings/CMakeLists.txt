@@ -1195,6 +1195,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SwitchControlSwitchesPane.qml
         qml/DirectoryServicesTablePane.qml
         qml/DirectorySearchPolicyPane.qml
+        qml/FinderColumnViewOptionsPane.qml
+        qml/TerminalEncodingsPrefsPane.qml
+        qml/TerminalWindowGroupsPrefsPane.qml
+        qml/MidiDevicePropertiesPane.qml
+        qml/QuartzNumberPortRangePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
