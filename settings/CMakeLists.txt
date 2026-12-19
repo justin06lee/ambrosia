@@ -1085,6 +1085,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrinterGenericFeaturesRow.qml
         qml/WiredNetworkManualSetupPane.qml
         qml/GrapherViewAnglesPanel.qml
+        qml/MailSmartRuleRelativeDateRow.qml
+        qml/MailSmartRuleAttachmentRow.qml
+        qml/MailSmartRuleDateRangeRow.qml
+        qml/PrinterFindActionRow.qml
+        qml/SoftwareUpdateRestartingPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
