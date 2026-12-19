@@ -1450,6 +1450,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorMediaBrowserAddSheet.qml
         qml/AutomatorChooseMoviesRow.qml
         qml/AutomatorChoosePhotosRow.qml
+        qml/AudioAuditionPane.qml
+        qml/AudioAuditionShortcutsSheet.qml
+        qml/ContentCachingClientsPane.qml
+        qml/MouseKeysOptionsSheet.qml
+        qml/MouseKeysToggleRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
