@@ -1445,6 +1445,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PointerCameraOptionsSheet.qml
         qml/PointerOptionsActionSheet.qml
         qml/AutomatorSpecifiedPhotosPane.qml
+        qml/AudioListeningTestPane.qml
+        qml/AutomatorFolderViewsPane.qml
+        qml/AutomatorMediaBrowserAddSheet.qml
+        qml/AutomatorChooseMoviesRow.qml
+        qml/AutomatorChoosePhotosRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
