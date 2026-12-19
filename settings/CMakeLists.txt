@@ -1270,6 +1270,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailRuleForwardActionRow.qml
         qml/MailRuleReplyActionRow.qml
         qml/MailRuleRunScriptActionRow.qml
+        qml/MailRuleSetColorActionRow.qml
+        qml/MailRuleFlagActionRow.qml
+        qml/MailRuleNotifyActionRow.qml
+        qml/MailRuleStopEvaluatingActionRow.qml
+        qml/MailRuleRedirectActionRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
