@@ -1420,6 +1420,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorVisualsFullScreenRow.qml
         qml/AutomatorSlideshowPickerRow.qml
         qml/AutomatorNewAlbumRow.qml
+        qml/AutomatorNewPlaylistRow.qml
+        qml/AutomatorPrintFinderRow.qml
+        qml/AutomatorFilterFinderRow.qml
+        qml/AutomatorFilterUrlsRow.qml
+        qml/CardDavAccountConfigTypeRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
