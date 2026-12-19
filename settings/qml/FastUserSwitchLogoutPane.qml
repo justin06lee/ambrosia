@@ -1,0 +1,88 @@
+// macOS 26 Fast User Switching logout wait pane (FUS Logout Pane-view-242x186).
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 242
+    implicitHeight: 186
+
+    property bool isDark: Theme.dark
+    property var activeUsers: []
+    property string statusText: "Waiting for users to log out..."
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+    }
+
+    Rectangle {
+        x: 0
+        y: 5
+        width: 242
+        height: 135
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        border.width: 1
+        border.color: root.isDark ? "#353535" : "#e5e5e5"
+
+        ListView {
+            anchors.fill: parent
+            anchors.margins: 2
+            clip: true
+            model: root.activeUsers
+            delegate: Item {
+                width: ListView.view.width
+                height: 24
+                Text {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: modelData
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: root.isDark ? "#fafafa" : "#060606"
+                    renderType: Text.QtRendering
+                }
+            }
+        }
+    }
+
+    Canvas {
+        id: spinnerCanvas
+        x: 0
+        y: 150
+        width: 16
+        height: 16
+        property bool darkMode: root.isDark
+        onDarkModeChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var cx = 8.0
+            var cy = 8.0
+            ctx.lineCap = "round"
+            ctx.lineWidth = 1.6
+            for (var i = 0; i < 12; i++) {
+                var a = (i * 30 - 90) * Math.PI / 180.0
+                var alpha = 0.18 + (i / 11.0) * 0.62
+                ctx.strokeStyle = root.isDark
+                    ? "rgba(180,180,180," + alpha.toFixed(2) + ")"
+                    : "rgba(110,110,110," + alpha.toFixed(2) + ")"
+                ctx.beginPath()
+                ctx.moveTo(cx + Math.cos(a) * 3.6, cy + Math.sin(a) * 3.6)
+                ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
+                ctx.stroke()
+            }
+        }
+    }
+
+    Text {
+        x: 24
+        y: 149
+        text: root.statusText
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Normal
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+}

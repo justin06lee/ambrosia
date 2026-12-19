@@ -1075,6 +1075,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncImageInfoSheet.qml
         qml/ColorSyncImageResizeSheet.qml
         qml/AddPrinterIpConfigPane.qml
+        qml/AutomatorRecordingHud.qml
+        qml/FastUserSwitchLogoutPane.qml
+        qml/PhotosLibraryChooserSheet.qml
+        qml/DeviceSyncMusicOptionsPane.qml
+        qml/PhotosWelcomeEmptyPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
