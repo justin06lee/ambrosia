@@ -1430,6 +1430,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorSpecifiedContactsPane.qml
         qml/AutomatorFindContactsRow.qml
         qml/AutomatorFindCalendarRow.qml
+        qml/ActiveDirectoryAdminPane.qml
+        qml/DirectoryUtilityServicesPane.qml
+        qml/ColorSyncInputCurvesPane.qml
+        qml/ColorSyncOutputCurvesPane.qml
+        qml/AutomatorGetVariableRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
