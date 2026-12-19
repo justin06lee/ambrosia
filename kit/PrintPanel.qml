@@ -40,20 +40,20 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // True sRGB sampled directly from live macOS 27.3 Golden Gate NSPrintPanel (Dark & Light).
-    readonly property color ground: dark ? "#2f2b28" : "#ffffff"
-    readonly property color side: dark ? "#352c28" : "#f0efee"
-    readonly property color sideDivider: dark ? "#494644" : "#e8e8e8"
-    readonly property color box: dark ? "#36322f" : "#f9f9f9"
-    readonly property color boxRim: dark ? "#3d3937" : "#f3f3f3"
-    readonly property color rule: dark ? "#524e4d" : "#e3e3e3"
-    readonly property color field: dark ? "#1a1a19" : "#fefefe"
+    // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel over neutral backdrop (Dark & Light).
+    readonly property color ground: dark ? "#272423" : "#ffffff"
+    readonly property color side: dark ? "#2e2a28" : "#f0efee"
+    readonly property color sideDivider: dark ? "#474645" : "#e8e8e8"
+    readonly property color box: dark ? "#2f2c2b" : "#f9f9f9"
+    readonly property color boxRim: dark ? "#363332" : "#f3f3f3"
+    readonly property color rule: dark ? "#4c4a49" : "#e3e3e3"
+    readonly property color field: dark ? "#1a1919" : "#fefefe"
     readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#2c709e" : "#93b3f7"
-    readonly property color knob: dark ? "#45413e" : "#e8e8e8"
-    readonly property color knobLow: dark ? "#363331" : "#e2e2e2"
-    readonly property color push: dark ? "#413e3b" : "#efefef"
-    readonly property color pushOff: dark ? "#383432" : "#f6f6f6"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
+    readonly property color knob: dark ? "#413f3d" : "#e8e8e8"
+    readonly property color knobLow: dark ? "#343230" : "#e2e2e2"
+    readonly property color push: dark ? "#3a3837" : "#efefef"
+    readonly property color pushOff: dark ? "#312e2d" : "#f6f6f6"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
