@@ -162,7 +162,7 @@ Item {
         Marker {
             required property real modelData
             required property int index
-            y: 5.5
+            y: 6.0
             shapeWidth: 6
             // The stop is at the arrowhead's flat side.
             x: Math.round(ruler.origin - 0.5 + shown * ruler.zoom)
@@ -175,7 +175,7 @@ Item {
     }
     // The right indent, from the text's right edge.
     Marker {
-        y: 8.5
+        y: 9.0
         position: ruler.textWidth - ruler.rightIndent
         path: "M0 0h9v2L4.5 6L0 2z"
         hitY: 0.5
@@ -184,7 +184,7 @@ Item {
     }
     // The left indent: the first line stays where it is.
     Marker {
-        y: 8.5
+        y: 9.0
         position: ruler.leftIndent
         path: "M0 0h9v2L4.5 6L0 2z"
         hitY: 0.5
@@ -196,7 +196,7 @@ Item {
     }
     // The first line's indent.
     Marker {
-        y: 4.5
+        y: 5.0
         position: ruler.leftIndent + ruler.firstIndent
         path: "M0 0h9v2h-4v2h-1v-2h-4z"
         hitY: -3
