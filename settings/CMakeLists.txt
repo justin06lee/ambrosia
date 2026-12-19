@@ -1320,6 +1320,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothPairingPinRow.qml
         qml/GrapherRootInitialValuesPane.qml
         qml/GrapherRootFindResultsPane.qml
+        qml/SpokenContentTypingFeedbackSheet.qml
+        qml/SwitchControlAssignPromptRow.qml
+        qml/SwitchControlHoldDurationsSheet.qml
+        qml/AutomatorChangeAppearanceRow.qml
+        qml/SwitchControlDwellTriggerPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
