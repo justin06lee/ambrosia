@@ -1360,6 +1360,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenSaverWordOfDayConfigSheet.qml
         qml/AutomatorExecuteSqlPane.qml
         qml/AutomatorWebpageImageUrlsRow.qml
+        qml/AutomatorSlideNumberRow.qml
+        qml/AutomatorResizeDimensionsPane.qml
+        qml/AutomatorDvdButtonTypesRow.qml
+        qml/AutomatorMoviesPerMenuRow.qml
+        qml/AutomatorFindTracksRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
