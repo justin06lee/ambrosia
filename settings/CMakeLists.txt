@@ -1220,6 +1220,11 @@ qt_add_qml_module(ambrosia-settings
         qml/HeadPointerExpressionsPane.qml
         qml/QuartzMaxValueRangePane.qml
         qml/KeyboardAccessCommandsPane.qml
+        qml/VoiceOverBluetoothBrailleDetailPane.qml
+        qml/VoiceOverUsbBrailleDetailPane.qml
+        qml/MigrationPrepareSourcePane.qml
+        qml/MailImportItemsTablePane.qml
+        qml/PointerControlOptionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
