@@ -726,18 +726,25 @@ Window {
                 interactive: contentHeight > height
                 verticalLayoutDirection: ListView.BottomToTop
                 boundsBehavior: Flickable.StopAtBounds
-                model: win.rpn ? win.stackRows.slice().reverse() : []
+                model: {
+                    if (!win.rpn) return [];
+                    const rows = win.stackRows.slice();
+                    while (rows.length < 4) rows.unshift("");
+                    return rows.reverse();
+                }
                 onCountChanged: positionViewAtBeginning()
                 delegate: Item {
                     id: stackRow
                     required property string modelData
+                    required property int index
                     width: stack.width
                     height: 34.5
 
                     Rectangle {
+                        visible: stackRow.index < stack.count - 1
                         width: parent.width
                         height: 1
-                        color: "#4b4a49"
+                        color: "#4c4a48"
                     }
                     Text {
                         width: parent.width
@@ -830,7 +837,7 @@ Window {
                     label: modelData.name === "ac" ? win.clearLabel : modelData.name === "=" && win.rpn ? "enter" : modelData.label ?? ""
                     glyph: modelData.glyph ?? ""
                     kind: modelData.kind ?? "digit"
-                    textSize: modelData.name === "=" && win.rpn ? (win.scientific ? 19 : 17) : 0
+                    textSize: modelData.name === "=" && win.rpn ? (win.scientific ? 19 : 16) : 0
                     lit: win.looksActive
                     flashed: win.flashed === modelData.name
                     onPressed: win.press(modelData.name)
