@@ -19,15 +19,15 @@ Rectangle {
     signal refreshRequested()
     signal saveRequested()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#292623" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+        ? (Theme.dark ? "#3b3938" : "#efefef")
+        : (Theme.dark ? "#32302e" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4846" : "#dcdcdc"
+    readonly property color checkUnchecked: Theme.dark ? "#41403d" : "#e9e9e9"
     readonly property color checkChecked: activeControls
-        ? "#017aff"
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+        ? "#007aff"
+        : (Theme.dark ? "#4a4846" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (Theme.dark ? "#dfdfdf" : "#272727")
