@@ -1375,6 +1375,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PointerSpringLoadingDelayRow.qml
         qml/ICloudAccountUnverifiedPane.qml
         qml/GrapherIntegratorStepsRow.qml
+        qml/BluetoothPairingPasscodeSheet.qml
+        qml/PrinterSoftwarePickerSheet.qml
+        qml/ICloudSecondaryAccountPane.qml
+        qml/ICloudStorageHeaderRow.qml
+        qml/ICloudSigningInSpinnerPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
