@@ -255,6 +255,10 @@ var glyphs = {
         fill: circle(15.5, 11.2, 2.0) + "M11.7 17.5c0-2.0 1.7-3.4 3.8-3.4s3.8 1.4 3.8 3.4z",
         width: 1.7,
     },
+    screenMirroring: {
+        stroke: rect(7.5, 8.5, 13, 10, 2) + "M16.5 5.5h-11a2 2 0 0 0-2 2v7",
+        width: 1.8,
+    },
     caching: { stroke: circle(12, 12, 8.2) + "M12 7.5v7.5M8.8 12.2L12 15.4l3.2-3.2", width: 1.8 },
     binoculars: { stroke: circle(7.5, 14.5, 3.8) + circle(16.5, 14.5, 3.8) + "M6 11l1.5-5h2.5M18 11l-1.5-5H14M10.5 13h3", width: 1.7 },
     locationArrow: { fill: "M19.5 4.5L4.5 11.2l6.3 1.9 1.9 6.4z" },
