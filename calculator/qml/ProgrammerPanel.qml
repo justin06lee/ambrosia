@@ -31,7 +31,7 @@ Item {
         signal picked(string name)
         height: 24
         radius: 6
-        color: "#393837"
+        color: "#3a3837"
         width: row.width
         Row {
             id: row
@@ -90,7 +90,7 @@ Item {
         width: hide.implicitWidth + 22
         height: 24
         radius: 6
-        color: hideArea.pressed ? "#4c4a49" : "#393837"
+        color: hideArea.pressed ? "#4c4a49" : "#3a3837"
         Accessible.role: Accessible.Button
         Accessible.name: hide.text
         Text {
