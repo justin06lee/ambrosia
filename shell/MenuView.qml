@@ -55,9 +55,9 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: exact macOS 26 Help search capsule (10pt inset, 24pt tall, full pill).
-    readonly property int fieldHeight: 24
-    readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 10 : 5))
+    // The field: exact macOS 27.3 Help search capsule (10pt inset, 28pt tall, full pill).
+    readonly property int fieldHeight: 28
+    readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 4 : 5))
 
     implicitWidth: Math.max(search ? 360 : minWidth, rows.widest + 2 * padding)
     implicitHeight: rows.implicitHeight + 2 * padding + fieldRoom
@@ -164,9 +164,9 @@ Item {
         width: menu.width - 20
         height: menu.fieldHeight
         radius: height / 2
-        color: Theme.dark ? Qt.rgba(0.06, 0.06, 0.06, 0.80) : Qt.rgba(1, 1, 1, 0.90)
-        border.width: 0.5
-        border.color: Theme.dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.14)
+        color: Theme.dark ? "#202020" : "#fcfcfc"
+        border.width: 0.75
+        border.color: Theme.dark ? "#545454" : "#e9e9e9"
 
         Icon {
             id: magnifier
