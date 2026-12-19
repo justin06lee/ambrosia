@@ -1,0 +1,89 @@
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 370
+    implicitHeight: 43
+    width: implicitWidth
+    height: implicitHeight
+
+    property bool dk: Theme.dark
+    property string label: "If events are recurring, delete"
+    property var modes: ["all events, past & future", "this occurrence only", "this and future occurrences"]
+    property int currentIndex: 0
+    signal modeSelected(int index, string name)
+
+    onDkChanged: chevronCanvas.requestPaint()
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+    }
+
+    Text {
+        x: 10
+        y: 15
+        text: root.label
+        color: root.dk ? "#fafafa" : "#060606"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 177
+        y: 10
+        width: 183
+        height: 24
+        radius: 6
+        color: popArea.pressed
+               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
+               : (root.dk ? "#303030" : "#e3e3e3")
+
+        Text {
+            x: 11
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 30
+            elide: Text.ElideRight
+            text: root.modes[root.currentIndex] || ""
+            color: root.dk ? "#dfdfdf" : "#232323"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            renderType: Text.QtRendering
+        }
+
+        Canvas {
+            id: chevronCanvas
+            x: parent.width - 19
+            y: 6
+            width: 12
+            height: 12
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.lineWidth = 1.4
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(2.5, 4.3)
+                ctx.lineTo(5.5, 1.4)
+                ctx.lineTo(8.5, 4.3)
+                ctx.moveTo(2.5, 7.7)
+                ctx.lineTo(5.5, 10.6)
+                ctx.lineTo(8.5, 7.7)
+                ctx.stroke()
+            }
+        }
+
+        MouseArea {
+            id: popArea
+            anchors.fill: parent
+            onClicked: {
+                root.currentIndex = (root.currentIndex + 1) % root.modes.length
+                root.modeSelected(root.currentIndex, root.modes[root.currentIndex])
+            }
+        }
+    }
+}
