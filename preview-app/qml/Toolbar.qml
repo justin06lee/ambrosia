@@ -90,7 +90,7 @@ Item {
         width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 46 : 14))
         elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
-        style: Theme.text.headline
+        font.pixelSize: 15
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
     }
@@ -111,7 +111,7 @@ Item {
     Row {
         id: mainTools
         x: toolbar.overflowing
-            ? Math.min(rightTools.x - Look.gap - width, toolbar.titleLeft + 144)
+            ? Math.min(rightTools.x - Look.gap - width, toolbar.titleLeft + 147.5)
             : rightTools.x - Look.gap - width
         y: (Look.toolbar - Look.control) / 2
         spacing: Look.gap
