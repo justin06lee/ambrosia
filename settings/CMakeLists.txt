@@ -1175,6 +1175,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GrapherFunctionsTablePane.qml
         qml/GlutInitializationPrefsPane.qml
         qml/ColorSyncPhosphorValuesPane.qml
+        qml/ContactsEnvelopeLayoutPane.qml
+        qml/PrinterInfoGeneralPane.qml
+        qml/VoiceOverWebRotorPane.qml
+        qml/ColorSyncResponseCurvesPane.qml
+        qml/ColorSyncMftTablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
