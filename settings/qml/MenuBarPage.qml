@@ -2,11 +2,10 @@ import QtQuick
 import Ambrosia
 import Settings
 
-// Menu Bar, as macOS 26 System Settings lays it out: hiding, menu bar
-// background, recent items count, Control Gallery suggestions, the Menu Bar
-// Controls banner card with Add Controls…, the system controls list (Clock,
-// Spotlight, Wi-Fi, Bluetooth, AirDrop, Battery, Focus, Sound, Now Playing),
-// and Allow in the Menu Bar for app status items.
+// Menu Bar, as macOS 27.3 Golden Gate System Settings lays it out: hiding,
+// menu bar background, recent items count, Control Gallery suggestions,
+// Menu Bar Options (Clock, Spotlight, Wi-Fi, Bluetooth, AirDrop, Battery,
+// Focus, Screen Mirroring, Display, Sound, Now Playing), and app status items.
 Page {
     id: page
 
@@ -116,74 +115,7 @@ Page {
         }
     }
 
-    SectionHeading { text: qsTr("Menu Bar Controls") }
-    Box {
-        Item {
-            width: parent.width
-            height: 79
-            clip: true
-
-            Label {
-                x: Look.boxPadding
-                y: 12
-                width: 295
-                style: Theme.text.caption
-                color: Theme.color.label.secondary
-                wrapMode: Text.WordWrap
-                lineHeightMode: Text.FixedHeight
-                lineHeight: 14
-                text: qsTr("System and app controls can be configured to\nappear in both Control Center and the menu bar.")
-            }
-            PushButton {
-                x: Look.boxPadding
-                y: 45
-                text: qsTr("Add Controls…")
-                onClicked: {}
-            }
-
-            // Miniature macOS 26 Menu Bar & Control Center diagram at top-right.
-            Item {
-                x: parent.width - 134
-                y: 0
-                width: 134
-                height: 79
-                // Top miniature menu bar strip
-                Rectangle {
-                    x: 8; y: 2; width: 126; height: 11; radius: 3
-                    color: Look.dark ? "#3a3837" : "#e5e5e7"
-                    Row {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 5
-                        Repeater {
-                            model: 7
-                            Rectangle { width: 4; height: 4; radius: 2; color: Look.dark ? "#7d7b7a" : "#9c9c9f" }
-                        }
-                    }
-                }
-                // Miniature Control Center tiles grid
-                Item {
-                    x: 56; y: 17; width: 72; height: 56
-                    readonly property color tileBg: Look.dark ? "#3e3c3b" : "#dedee1"
-                    readonly property color tileRim: Look.dark ? "#5a5857" : "#cbcbd0"
-                    // 2x2 top-left circular tiles
-                    Rectangle { x: 0; y: 0; width: 14; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    Rectangle { x: 18; y: 0; width: 14; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    Rectangle { x: 0; y: 18; width: 14; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    Rectangle { x: 18; y: 18; width: 14; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    // Top-right 2x2 square tile (Now Playing)
-                    Rectangle { x: 36; y: 0; width: 32; height: 32; radius: 8; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    // Bottom-left wide pill (Display/Sound)
-                    Rectangle { x: 0; y: 36; width: 32; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    // Bottom-right 2 circles
-                    Rectangle { x: 36; y: 36; width: 14; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                    Rectangle { x: 54; y: 36; width: 14; height: 14; radius: 7; color: parent.tileBg; border.width: 0.7; border.color: parent.tileRim }
-                }
-            }
-        }
-    }
-
+    SectionHeading { text: qsTr("Menu Bar Options") }
     Box {
         Item {
             width: parent.width
@@ -213,6 +145,8 @@ Page {
         Control { key: "airdrop"; text: qsTr("AirDrop"); glyph: "airdrop"; tint: "white" }
         Control { key: "battery"; text: qsTr("Battery"); glyph: "battery"; tint: "green"; visible: App.hasBattery }
         Control { key: "focus"; text: qsTr("Focus"); glyph: "focus"; tint: "indigo"; idles: true }
+        Control { key: "mirror"; text: qsTr("Screen Mirroring"); glyph: "displays"; tint: "blue"; idles: true }
+        Control { key: "display"; text: qsTr("Display"); glyph: "displays"; tint: "blue"; idles: true }
         Control { key: "sound"; text: qsTr("Sound"); glyph: "sound"; tint: "pink"; idles: true }
         Control { key: "nowplaying"; text: qsTr("Now Playing"); glyph: "play"; tint: "pink"; idles: true }
     }
