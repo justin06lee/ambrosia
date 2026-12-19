@@ -27,9 +27,9 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // True sRGB measured from live macOS 26 Finder Settings (Dark & Light).
+    // True sRGB measured from live macOS 27.3 Golden Gate Settings (Dark & Light).
     property color strip: dark ? "#302d2c" : "#ffffff"
-    property color ground: dark ? "#272422" : "#ffffff"
+    property color ground: dark ? "#262423" : "#ffffff"
     property color hairline: dark ? "#393835" : "#e8e8e8"
     property color accent: "#007aff"
     property bool tabPill: true
