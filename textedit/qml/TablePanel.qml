@@ -28,19 +28,19 @@ Window {
     property bool dark: Theme.dark
     readonly property var table: editor.table
     readonly property bool on: table.rows !== undefined
-    // Sampled in true sRGB from live macOS 26 TextEdit Table panel (Dark & Light, inactive & active).
-    readonly property color ground: dark ? "#222221" : "#ffffff"
+    // Sampled in true sRGB from live macOS 27.3 Golden Gate TextEdit Table panel (Dark & Light).
+    readonly property color ground: dark ? "#292624" : "#ffffff"
     readonly property color ink: dark ? "#dddddd" : "#272727"
     readonly property color faint: dark ? "#5c5c5c" : "#b6b6b6"
     readonly property color digitsOff: dark ? "#515151" : "#bfbfbf"
-    readonly property color field: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#30302e" : "#eeeeee"
-    readonly property color focusRing: dark ? "#256b9a" : "#97b7fb"
-    readonly property color face: dark ? "#373736" : "#efefef"
-    readonly property color faceOff: dark ? "#2c2c2b" : "#f6f6f6"
+    readonly property color field: dark ? "#191918" : "#ffffff"
+    readonly property color fieldRim: dark ? "#343231" : "#eeeeee"
+    readonly property color focusRing: dark ? "#276c9b" : "#97b7fb"
+    readonly property color face: dark ? "#3b3938" : "#efefef"
+    readonly property color faceOff: dark ? "#32302e" : "#f6f6f6"
     // The joined buttons' face, chosen part, parting and marks while off.
-    readonly property color groupOff: dark ? "#373736" : "#efefef"
-    readonly property color chosenOff: dark ? "#464644" : "#e1e1e1"
+    readonly property color groupOff: dark ? "#3b3938" : "#efefef"
+    readonly property color chosenOff: dark ? "#4a4846" : "#e1e1e1"
     readonly property color partOn: dark ? "#6f6f6e" : "#bdbdbd"
     readonly property color partOff: dark ? "#646463" : "#b5b5b5"
     readonly property color markOff: dark ? "#6d6d6c" : "#a4a4a4"
@@ -48,8 +48,8 @@ Window {
     readonly property color arrowOff: dark ? "#9e9e9e" : "#7b7b7b"
     readonly property color stepLine: on ? (dark ? "#5a5a59" : "#d2d2d2") : (dark ? "#51514f" : "#dadada")
     readonly property color pressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color chosen: dark ? "#545453" : "#d5d5d5"
-    readonly property color rule: dark ? "#424241" : "#e8e8e8"
+    readonly property color chosen: dark ? "#585655" : "#d5d5d5"
+    readonly property color rule: dark ? "#474644" : "#e8e8e8"
 
     // The joined buttons' marks, each in its 17 by 24 part: five lines a
     // point thick two apart, or a bar and arrows with heads 6 by 3.
@@ -300,6 +300,8 @@ Window {
             panel: panel
             title: "Table"
             dark: panel.dark
+            band: panel.dark ? "#31302d" : "#ffffff"
+            line: panel.dark ? "#3a3838" : "#e8e8e8"
         }
 
         Item {
