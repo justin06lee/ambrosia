@@ -25,9 +25,10 @@ Rectangle {
         model: Math.max(0, box.shown.length - 1)
         Rectangle {
             required property int index
-            x: Look.boxPadding
+            readonly property real lead: box.shown[index]?.dividerInset ?? Look.boxPadding
+            x: lead
             y: box.shown[index].y + box.shown[index].height
-            width: box.width - 2 * Look.boxPadding
+            width: box.width - lead - Look.boxPadding
             height: 1
             color: Look.hairline
         }
