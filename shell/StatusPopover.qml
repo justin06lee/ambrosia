@@ -7,10 +7,10 @@ import Quickshell.Services.UPower
 import QtQuick
 import Ambrosia
 
-// macOS 26 floating Liquid Glass Menu Bar & Control Center status popover:
+// macOS 27.3 floating Liquid Glass Menu Bar & Control Center status popover:
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
-// meniscus, header title + toggle switch (or live Sound slider), 26x26 circular
-// white/blue active device badges, and a Settings footer row.
+// meniscus, header title + macOS 27 oblong-knob toggle switch (or live Sound
+// slider), 26x26 circular white/blue active device badges, and a Settings footer row.
 // Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "nowplaying".
 Item {
     id: pop
@@ -307,26 +307,27 @@ Item {
         }
     }
 
-    // Inline macOS 26 pill toggle switch (40×22, #246EF7 on / translucent off)
+    // Inline macOS 27.3 Liquid Glass switch (36×16 track with 20×13 oblong capsule knob,
+    // matching settings/qml/Switch.qml and live macOS 27.3 Control Center popovers).
     component PillSwitch: Item {
         id: sw
         property bool checked: false
         signal toggled()
-        width: 40
-        height: 22
+        width: 36
+        height: 16
 
         Rectangle {
             anchors.fill: parent
-            radius: 11
+            radius: height / 2
             color: sw.checked ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.16))
             Behavior on color { ColorAnimation { duration: 130 } }
         }
         Rectangle {
-            width: 18
-            height: 18
-            radius: 9
-            y: 2
-            x: sw.checked ? parent.width - width - 2 : 2
+            width: 20
+            height: 13
+            radius: height / 2
+            y: 1.5
+            x: sw.checked ? parent.width - width - 1.5 : 1.5
             color: "#ffffff"
             Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         }
