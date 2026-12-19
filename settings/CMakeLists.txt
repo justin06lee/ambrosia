@@ -1260,6 +1260,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AccessoryNameFieldRow.qml
         qml/SpeakerNameFieldRow.qml
         qml/ReplaceConfigurationPickerRow.qml
+        qml/MailCustomHeadersSheet.qml
+        qml/MailSmartMailboxFolderSheet.qml
+        qml/PhotosArchivedSharedAlbumsBanner.qml
+        qml/PhotoBoothUpdateFilesProgressSheet.qml
+        qml/PhotoBoothMigrationErrorSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
