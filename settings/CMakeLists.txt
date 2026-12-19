@@ -1345,6 +1345,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorSameDomainUrlsRow.qml
         qml/AutomatorArticleImagesRow.qml
         qml/AutomatorMailAccountScopeRow.qml
+        qml/MusicBatchTrackInfoPane.qml
+        qml/AutomatorPrintFaxOptionsPane.qml
+        qml/AutomatorMenuLocationPane.qml
+        qml/AutomatorConfirmRunRow.qml
+        qml/AutomatorOriginalDomainUrlsRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
