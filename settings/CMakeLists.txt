@@ -1105,6 +1105,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FontPanelColumnsBrowser.qml
         qml/LocalSavePanelFooter.qml
         qml/RemoteSavePanelFooter.qml
+        qml/VoiceOverTextFieldsPane.qml
+        qml/MailSmartRuleFlagRow.qml
+        qml/MailSmartRuleVipRow.qml
+        qml/MailSmartRuleTodayRow.qml
+        qml/MailSmartRuleExactAgeRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
