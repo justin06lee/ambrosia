@@ -1215,6 +1215,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DirectoryBsdLocalNodePane.qml
         qml/BluetoothObjectPushConfirmPane.qml
         qml/BluetoothObjectPushProgressPane.qml
+        qml/ContactsAccountInfoPane.qml
+        qml/CalendarAccountInfoPane.qml
+        qml/HeadPointerExpressionsPane.qml
+        qml/QuartzMaxValueRangePane.qml
+        qml/KeyboardAccessCommandsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
