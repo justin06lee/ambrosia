@@ -1,0 +1,370 @@
+// macOS 26 Accessibility Mouse Keys Options sheet — pixel-matched to
+// AccessibilitySettingsExtension PointerControl-win-416x223 in Dark & Light modes at 2x Retina.
+import QtQuick
+import Ambrosia
+
+Item {
+    id: root
+    implicitWidth: 416
+    implicitHeight: 223
+    width: implicitWidth
+    height: implicitHeight
+    clip: true
+
+    property bool dk: Theme.dark
+    property bool optionFiveTimes: true
+    property bool ignoreBuiltInTrackpad: true
+    property real initialDelay: 0.5
+    property real maximumSpeed: 0.6667
+
+    signal cancelled()
+    signal accepted()
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+    }
+
+    // Checkbox 1: Press the Option key five times to toggle Mouse Keys
+    Item {
+        x: 20
+        y: 20
+        width: 370
+        height: 16
+
+        Rectangle {
+            x: 0
+            y: 0
+            width: 16
+            height: 16
+            radius: 5
+            color: root.optionFiveTimes
+                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                : (root.dk ? "#343434" : "#dedede")
+
+            Canvas {
+                id: chk1Canvas
+                anchors.fill: parent
+                visible: root.optionFiveTimes
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.lineWidth = 1.75
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.2)
+                    ctx.lineTo(6.8, 11.1)
+                    ctx.lineTo(12.1, 4.9)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDkChanged() { chk1Canvas.requestPaint() }
+                    function onOptionFiveTimesChanged() { chk1Canvas.requestPaint() }
+                }
+            }
+        }
+
+        Text {
+            x: 22
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Press the Option key five times to toggle Mouse Keys"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.optionFiveTimes = !root.optionFiveTimes
+        }
+    }
+
+    // Checkbox 2: Ignore built-in trackpad when Mouse Keys is on
+    Item {
+        x: 20
+        y: 44
+        width: 370
+        height: 16
+
+        Rectangle {
+            x: 0
+            y: 0
+            width: 16
+            height: 16
+            radius: 5
+            color: root.ignoreBuiltInTrackpad
+                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                : (root.dk ? "#343434" : "#dedede")
+
+            Canvas {
+                id: chk2Canvas
+                anchors.fill: parent
+                visible: root.ignoreBuiltInTrackpad
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.lineWidth = 1.75
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.2)
+                    ctx.lineTo(6.8, 11.1)
+                    ctx.lineTo(12.1, 4.9)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDkChanged() { chk2Canvas.requestPaint() }
+                    function onIgnoreBuiltInTrackpadChanged() { chk2Canvas.requestPaint() }
+                }
+            }
+        }
+
+        Text {
+            x: 22
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Ignore built-in trackpad when Mouse Keys is on"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.ignoreBuiltInTrackpad = !root.ignoreBuiltInTrackpad
+        }
+    }
+
+    // Initial Delay slider
+    Text {
+        x: 51
+        y: 78.5
+        text: "Initial Delay:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Medium
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    Item {
+        x: 130.5
+        y: 78
+        width: 254
+        height: 18
+
+        Rectangle {
+            x: 0
+            y: 5
+            width: parent.width
+            height: 6
+            radius: 3
+            color: root.dk ? "#343434" : "#dedede"
+        }
+
+        Rectangle {
+            x: 0
+            y: 5
+            width: Math.round(root.initialDelay * (parent.width - 19)) + 9.5
+            height: 6
+            radius: 3
+            color: root.dk ? "#515151" : "#bfbfbf"
+        }
+
+        Repeater {
+            model: 5
+            delegate: Rectangle {
+                required property int index
+                x: 9.25 + index * (234.5 / 4.0)
+                y: 14.5
+                width: 1.5
+                height: 1.5
+                radius: 0.75
+                color: root.dk ? "#4f4f4f" : "#bebebe"
+            }
+        }
+
+        Rectangle {
+            x: Math.round(root.initialDelay * (parent.width - width))
+            y: 0
+            width: 19
+            height: 16
+            radius: 8
+            color: "#ffffff"
+            border.width: root.dk ? 0 : 0.5
+            border.color: "#dcdcdc"
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onPressed: function(m) { root.initialDelay = Math.max(0, Math.min(1, (m.x - 9.5) / (width - 19))) }
+            onPositionChanged: function(m) {
+                if (pressed) root.initialDelay = Math.max(0, Math.min(1, (m.x - 9.5) / (width - 19)))
+            }
+        }
+    }
+
+    Text {
+        x: 124
+        y: 96.5
+        text: "Short"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    Text {
+        x: 363.5
+        y: 96.5
+        text: "Long"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    // Maximum Speed slider
+    Text {
+        x: 20
+        y: 127.5
+        text: "Maximum Speed:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Medium
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    Item {
+        x: 130.5
+        y: 127
+        width: 254
+        height: 18
+
+        Rectangle {
+            x: 0
+            y: 5
+            width: parent.width
+            height: 6
+            radius: 3
+            color: root.dk ? "#343434" : "#dedede"
+        }
+
+        Rectangle {
+            x: 0
+            y: 5
+            width: Math.round(root.maximumSpeed * (parent.width - 19)) + 9.5
+            height: 6
+            radius: 3
+            color: root.dk ? "#515151" : "#bfbfbf"
+        }
+
+        Repeater {
+            model: 16
+            delegate: Rectangle {
+                required property int index
+                x: 9.25 + index * (234.5 / 15.0)
+                y: 14.5
+                width: 1.5
+                height: 1.5
+                radius: 0.75
+                color: root.dk ? "#4f4f4f" : "#bebebe"
+            }
+        }
+
+        Rectangle {
+            x: Math.round(root.maximumSpeed * (parent.width - width))
+            y: 0
+            width: 19
+            height: 16
+            radius: 8
+            color: "#ffffff"
+            border.width: root.dk ? 0 : 0.5
+            border.color: "#dcdcdc"
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onPressed: function(m) { root.maximumSpeed = Math.max(0, Math.min(1, (m.x - 9.5) / (width - 19))) }
+            onPositionChanged: function(m) {
+                if (pressed) root.maximumSpeed = Math.max(0, Math.min(1, (m.x - 9.5) / (width - 19)))
+            }
+        }
+    }
+
+    Text {
+        x: 126
+        y: 145.5
+        text: "Slow"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    Text {
+        x: 365.5
+        y: 145.5
+        text: "Fast"
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        font.weight: Font.Medium
+        color: root.dk ? "#fafafa" : "#060606"
+        renderType: Text.QtRendering
+    }
+
+    // Cancel & OK buttons
+    Rectangle {
+        x: 252
+        y: 179
+        width: 66
+        height: 24
+        radius: 6
+        color: cancelMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.QtRendering
+        }
+        MouseArea {
+            id: cancelMa
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
+    }
+
+    Rectangle {
+        x: 330
+        y: 179
+        width: 66
+        height: 24
+        radius: 6
+        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        Text {
+            anchors.centerIn: parent
+            text: "OK"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.QtRendering
+        }
+        MouseArea {
+            id: okMa
+            anchors.fill: parent
+            onClicked: root.accepted()
+        }
+    }
+}
