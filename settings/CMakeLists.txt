@@ -1455,6 +1455,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ContentCachingClientsPane.qml
         qml/MouseKeysOptionsSheet.qml
         qml/MouseKeysToggleRow.qml
+        qml/AutomatorAskForServersPane.qml
+        qml/SpeakPointerOptionsSheet.qml
+        qml/SwitchTypePickerPane.qml
+        qml/AlternatePointerToggleRow.qml
+        qml/PhotoBoothLiveControlBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
