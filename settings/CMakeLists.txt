@@ -1125,6 +1125,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CameraNotAvailableBanner.qml
         qml/WifiProfileUsernameRow.qml
         qml/MailSmartRuleMailboxRow.qml
+        qml/ColorPickerSpectrumPane.qml
+        qml/PhotosMetadataLocationHeader.qml
+        qml/QuickLookReminderRow.qml
+        qml/AssistantCardHeaderBar.qml
+        qml/MailSmartRuleBeforeDateRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
