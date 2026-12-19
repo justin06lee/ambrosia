@@ -1155,6 +1155,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SpotlightCalculationPreviewRow.qml
         qml/AssistantSmsSnippetCard.qml
         qml/AssistantSeeMoreResultRow.qml
+        qml/VoiceOverTouchTransparencyPane.qml
+        qml/VoiceOverCursorVisualsPane.qml
+        qml/VoiceOverPanelsMenusPane.qml
+        qml/VoiceOverWebNavigationPane.qml
+        qml/PrinterUtilityActionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
