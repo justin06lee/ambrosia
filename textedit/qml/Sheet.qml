@@ -15,7 +15,7 @@ Rectangle {
     property real cardWidth: 300
     property real cardHeight: 200
     property real cardRadius: 16
-    property color cardColor: Theme.dark ? "#2c2620" : "#ffffff"
+    property color cardColor: Theme.dark ? "#2a2727" : "#ffffff"
     property bool cardBorder: true
     default property alias content: card.data
     signal accepted()
@@ -44,7 +44,7 @@ Rectangle {
         radius: sheet.cardRadius
         color: sheet.cardColor
         border.width: sheet.cardBorder ? 1 : 0
-        border.color: Theme.dark ? "#463f3c" : "#e8e8e8"
+        border.color: Theme.dark ? "#434141" : "#e8e8e8"
         focus: true
         Keys.onReturnPressed: sheet.accepted()
         Keys.onEnterPressed: sheet.accepted()

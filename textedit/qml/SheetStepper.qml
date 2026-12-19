@@ -13,8 +13,8 @@ Rectangle {
     width: 20
     height: 24
     radius: 6
-    color: !enabled ? (Theme.dark ? "#362f2a" : "#f6f6f6")
-         : (tap.pressed ? (Theme.dark ? "#55524e" : "#d8d8d8") : (Theme.dark ? "#3f3935" : "#efefef"))
+    color: !enabled ? (Theme.dark ? "#333131" : "#f6f6f6")
+         : (tap.pressed ? (Theme.dark ? "#55524e" : "#d8d8d8") : (Theme.dark ? "#3d3a3a" : "#efefef"))
 
     Item {
         visible: stepper.enabled && !stepper.downEnabled
@@ -29,7 +29,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             height: stepper.height
             radius: stepper.radius
-            color: Theme.dark ? "#362f2a" : "#f6f6f6"
+            color: Theme.dark ? "#333131" : "#f6f6f6"
         }
     }
 
@@ -38,7 +38,7 @@ Rectangle {
         y: Math.round(parent.height / 2) - 0.5
         width: parent.width - 6
         height: 1
-        color: Theme.dark ? "#5a5551" : "#d4d4d4"
+        color: Theme.dark ? "#605d5d" : "#d2d2d2"
         opacity: stepper.enabled ? 1 : 0.7
     }
 

@@ -40,11 +40,11 @@ Rectangle {
     Component.onCompleted: if (number) input.text = value.toFixed(decimals)
 
     width: 36.5
-    height: 22
+    height: 24
     radius: 6
-    color: Theme.dark ? "#191918" : "#ffffff"
+    color: Theme.dark ? "#191919" : "#ffffff"
     border.width: 1
-    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#3e3a36" : "#eeeeee")
+    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#363333" : "#eeeeee")
 
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
@@ -54,7 +54,7 @@ Rectangle {
         visible: input.activeFocus
         color: "transparent"
         border.width: 3
-        border.color: Theme.dark ? "#2a6c99" : "#97b7fb"
+        border.color: Theme.dark ? "#286d9c" : "#97b7fb"
     }
     MouseArea {
         anchors.fill: parent
@@ -63,8 +63,8 @@ Rectangle {
     }
     TextInput {
         id: input
-        x: 4
-        width: parent.width - 8
+        x: 5
+        width: parent.width - 10
         height: parent.height
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: field.align
