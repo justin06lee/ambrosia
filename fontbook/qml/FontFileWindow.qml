@@ -160,7 +160,7 @@ Window {
                 text: win.told.styles.length > 0 ? Book.specimen(win.told) : ""
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
-                font.pixelSize: 32
+                font.pixelSize: 36
                 lineHeight: 0.96
                 color: win.looksActive ? (Look.dark ? "#e2e1e1" : "#2c2c2c") : Look.textInactive
             }
@@ -214,16 +214,17 @@ Window {
                 width: parent.width
                 height: 43
                 Glyph {
-                    x: 13
+                    x: 17
                     anchors.verticalCenter: parent.verticalCenter
                     name: win.validationExpanded ? "chevronDown" : "chevronRight"
                     size: 10
                     color: Theme.color.label.secondary
                 }
                 Label {
-                    x: 28
+                    x: 37.5
                     anchors.verticalCenter: parent.verticalCenter
                     style: Theme.text.caption
+                    font.weight: 700
                     color: Theme.color.label.secondary
                     text: qsTr("Validation Report (1 issue)")
                 }
