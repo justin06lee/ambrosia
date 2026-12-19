@@ -1475,6 +1475,11 @@ qt_add_qml_module(ambrosia-settings
         qml/EmailAccountAdvancedSheet.qml
         qml/CalendarPortSslKerberosRow.qml
         qml/PanelEditorDirectionSpeedCell.qml
+        qml/InstallerLicenseAgreeSheet.qml
+        qml/FamilyControlsAuthFields.qml
+        qml/PanelEditorActionCell.qml
+        qml/PanelEditorToolbarCell.qml
+        qml/PanelEditorPanelCell.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
