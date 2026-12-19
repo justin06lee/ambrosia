@@ -1145,6 +1145,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MusicConvertId3Sheet.qml
         qml/PreviewPrintOptionsPane.qml
         qml/PreviewScaleFactorSheet.qml
+        qml/WifiManualJoinNetworkNameRow.qml
+        qml/WifiManualJoinSecurityRow.qml
+        qml/WifiManualJoinModeRow.qml
+        qml/WifiManualJoinPasswordRow.qml
+        qml/WifiManualJoinIdentityRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
