@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Effects
 import Ambrosia
 import Files
 
@@ -120,7 +121,7 @@ Window {
             width: 14
             height: 14
             radius: 4
-            color: chk.checked ? "#007aff" : (Theme.dark ? "#41403f" : "#e9e9e9")
+            color: chk.checked ? "#007aff" : (Theme.dark ? "#41403d" : "#e9e9e9")
             Canvas {
                 visible: chk.checked
                 anchors.fill: parent
@@ -265,7 +266,7 @@ Window {
                         x: parent.width - 9 - width
                         y: 54 - win.titleBar - baselineOffset
                         font.pixelSize: 13
-                        font.weight: 700
+                        font.weight: 400
                         text: info.size
                     }
                     Label {
@@ -418,11 +419,21 @@ Window {
                 InfoSection {
                     title: "Preview:"
                     topPad: 5.5
-                    bottomPad: 8.5
+                    bottomPad: 8
                     width: parent.width
                     Item {
                         width: parent.width
                         height: info.preview === "image" ? picture.height : info.preview === "text" ? 480 : 128
+                        Rectangle {
+                            id: picMask
+                            visible: false
+                            layer.enabled: true
+                            x: picture.x
+                            width: picture.width
+                            height: picture.height
+                            radius: 7
+                            color: "black"
+                        }
                         Image {
                             id: picture
                             visible: info.preview === "image"
@@ -435,6 +446,11 @@ Window {
                             sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
                             smooth: true
                             mipmap: true
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: picMask
+                            }
                         }
                         // Text, on a page of a letter's shape.
                         Rectangle {
