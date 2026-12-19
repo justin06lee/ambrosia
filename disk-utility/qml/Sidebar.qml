@@ -173,7 +173,7 @@ Item {
                                 x: Look.sidebarInset
                                 width: parent.width - Look.sidebarInset * 2
                                 height: parent.height
-                                radius: 6
+                                radius: 10
                                 color: sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive
                             }
                             MouseArea {

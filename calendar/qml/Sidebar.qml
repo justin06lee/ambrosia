@@ -81,7 +81,7 @@ Rectangle {
                     y: 1
                     width: parent.width - 2 * Look.sidebarInset
                     height: parent.height - 2
-                    radius: 8
+                    radius: 10
                     color: Look.sidebarChosen
                 }
                 MouseArea {
