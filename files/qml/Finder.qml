@@ -213,28 +213,28 @@ QtObject {
     }
 
     // Window colors, light and dark (true sRGB measured live at 2x Retina on
-    // macOS 26 Finder).
+    // active macOS 27.3 Golden Gate Finder).
     readonly property color content: dark ? "#262423" : "#ffffff"
-    readonly property color sidebar: dark ? "#302b28" : "#f0efee"
+    readonly property color sidebar: dark ? "#302c2b" : "#efefef"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
-    readonly property color sidebarRim: dark ? "#4c4a48" : "#dadada"
-    readonly property color listGround: dark ? "#272623" : "#ffffff"
-    readonly property color listHeaderFill: dark ? "#312e2d" : "#ffffff"
-    readonly property color listHeaderRule: dark ? "#4e4b4a" : "#e5e5e5"
-    readonly property color listHeaderRuleLip: dark ? "#393837" : "#e8e8e8"
+    readonly property color sidebarRim: dark ? "#4e4a49" : "#dad9d9"
+    readonly property color listGround: dark ? "#262423" : "#ffffff"
+    readonly property color listHeaderFill: dark ? "#302e2c" : "#ffffff"
+    readonly property color listHeaderRule: dark ? "#4c4b49" : "#e5e5e5"
+    readonly property color listHeaderRuleLip: dark ? "#383837" : "#e8e8e8"
     readonly property color listHeaderDivider: dark ? "#555352" : "#e5e5e5"
     readonly property color listHeaderSortedInk: dark ? "#ffffff" : "#575757"
     readonly property color listHeaderInk: dark ? "#a6a4a3" : "#808080"
     readonly property color listSelection: dark ? "#0059d1" : "#0064e1"
     readonly property color listPrimaryInk: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color listSecondaryInk: dark ? "#a6a5a4" : "#8b8b8b"
-    readonly property color stripe: dark ? "#33322f" : "#f4f5f5"
+    readonly property color stripe: dark ? "#32312f" : "#f4f5f5"
     readonly property color separator: dark ? "#7f7d7c" : "#cfcfcf"
-    readonly property color capsule: dark ? "#494845" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6a6867" : "#ffffff"
-    readonly property color segmentSelected: dark ? "#5e5c5b" : "#eaeaea"
+    readonly property color capsule: dark ? "#494845" : "#fcfcfb"
+    readonly property color capsuleRim: dark ? "#686765" : "#ffffff"
+    readonly property color segmentSelected: dark ? "#5e5c5b" : "#e8e8e8"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     readonly property color selectionInactive: dark ? "#464646" : "#dcdcdc"
     readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
@@ -253,10 +253,10 @@ QtObject {
     readonly property color lookButton: dark ? "#424242" : "#eaeaea"
     readonly property color lookButtonText: dark ? "#eeeeee" : "#505050"
     readonly property color lookPage: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color infoTitleBar: dark ? "#32302d" : "#ffffff"
-    readonly property color infoBarHairline: dark ? "#3a3838" : "#e8e8e8"
-    readonly property color infoRule: dark ? "#474644" : "#e8e8e8"
-    readonly property color infoPage: dark ? "#292624" : "#ffffff"
+    readonly property color infoTitleBar: dark ? "#302e2c" : "#ffffff"
+    readonly property color infoBarHairline: dark ? "#393837" : "#e8e8e8"
+    readonly property color infoRule: dark ? "#464443" : "#e8e8e8"
+    readonly property color infoPage: dark ? "#272423" : "#ffffff"
     readonly property color progressTitleFill: dark ? "#302e2e" : "#ffffff"
     readonly property color progressTitleRule: dark ? "#393838" : "#e8e8e8"
     readonly property color progressGround: dark ? "#272624" : "#ffffff"
@@ -276,13 +276,13 @@ QtObject {
     readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // Tab bar, column ground/gutter/grip/scroll thumb: measured live at 2x
-    // Retina on macOS 26 Finder (Dark + Light, Round 200).
-    readonly property color columnGround: dark ? "#272423" : "#ffffff"
-    readonly property color columnGutter: dark ? "#33312f" : "#f5f5f5"
+    // Retina on active macOS 27.3 Golden Gate Finder (Dark + Light).
+    readonly property color columnGround: dark ? "#262423" : "#ffffff"
+    readonly property color columnGutter: dark ? "#32312f" : "#f5f5f5"
     readonly property color columnGrip: dark ? "#6c6b6a" : "#bebebe"
     readonly property color columnScrollThumb: dark ? "#aaa9a9" : "#858585"
-    // Path bar: calibrated against true-sRGB macOS 26 Finder (Round 187).
-    readonly property color pathBarFill: dark ? "#272423" : "#ffffff"
+    // Path bar: calibrated against true-sRGB macOS 27.3 Finder.
+    readonly property color pathBarFill: dark ? "#262423" : "#ffffff"
     readonly property color pathBarRule: dark ? "#4b4948" : "#e1e1e1"
     readonly property color pathBarInk: dark ? "#a6a5a4" : "#8a8a8a"
     // Status bar & Icon-Size Slider: calibrated against true-sRGB macOS 26 Finder (Round 186).

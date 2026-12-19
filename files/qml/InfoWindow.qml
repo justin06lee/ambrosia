@@ -443,9 +443,9 @@ Window {
                             width: parent.width - 33
                             height: parent.height
                             radius: 6
-                            color: Finder.infoPage
-                            border.width: Theme.dark ? 0 : 1
-                            border.color: Finder.infoRule
+                            color: Theme.dark ? "#1e1e1e" : "#ffffff"
+                            border.width: 1
+                            border.color: Theme.dark ? "#3a3a3a" : Finder.infoRule
                             clip: true
                             Text {
                                 x: 8
