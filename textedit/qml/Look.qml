@@ -34,7 +34,7 @@ QtObject {
     // The title bar, the format bar under it (no line between them), the
     // ruler under that: where each ends, from the window's top.
     readonly property real titleBar: 32.5
-    readonly property real formatBar: 68.5
+    readonly property real formatBar: 68.0
     readonly property real ruler: 100.5
     readonly property int lightsX: 9
     readonly property int lightsY: 9
@@ -46,7 +46,7 @@ QtObject {
     // The format bar's controls: 20 tall from 40 down, corners 6.
     readonly property int controlY: 40
     readonly property int control: 20
-    readonly property int controlRadius: 5
+    readonly property int controlRadius: 6
 
     // The ruler: its line at 83, a mark every centimetre (28.35) from 5,
     // the longer ones with their number every second one.
@@ -59,22 +59,23 @@ QtObject {
     readonly property int richInset: 5
     readonly property int plainInset: 10
 
-    readonly property color bar: dark ? "#312e2d" : "#ffffff"
+    // Live active macOS 27.3 Golden Gate TextEdit true sRGB (Round 791).
+    readonly property color bar: dark ? "#302e2d" : "#ffffff"
     readonly property color barLine: dark ? "#383735" : "#e8e8e8"
-    readonly property color controlFill: dark ? "#4f4c4b" : "#ececec"
+    readonly property color controlFill: dark ? "#4e4c4b" : "#ececec"
     readonly property color controlChosen: dark ? "#1882ff" : "#0072f9"
     readonly property color controlPressed: dark ? "#525150" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#908e8d" : "#b5b5b5"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
-    readonly property color fieldRim: dark ? "#42403f" : "#e6e6e6"
+    readonly property color fieldRim: dark ? "#41403f" : "#e6e6e6"
     readonly property color fieldButton: dark ? "#3a3a39" : "#ececec"
     readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
     readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
-    readonly property color rulerFill: dark ? "#262322" : "#ffffff"
+    readonly property color rulerFill: dark ? "#242322" : "#ffffff"
     readonly property color rulerMark: dark ? "#636261" : "#c5c5c5"
-    readonly property color rulerEdgeTop: dark ? "#403e3c" : "#e8e8e8"
-    readonly property color rulerEdge: dark ? "#323232" : "#e8e8e8"
+    readonly property color rulerEdgeTop: dark ? "#3f3e3c" : "#e9e9e9"
+    readonly property color rulerEdge: dark ? "#323232" : "#e9e9e9"
     readonly property color rulerNumber: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color marker: dark ? "#a5a5a4" : "#8a8a8a"
     readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
