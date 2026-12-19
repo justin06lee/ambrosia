@@ -115,7 +115,7 @@ Window {
             }
         }
 
-        // Left floating Liquid Glass sidebar card
+        // Left flush edge-to-edge macOS 27.3 sidebar
         Sidebar {
             id: sidebar
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
