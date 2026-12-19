@@ -1295,6 +1295,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuartzFilterImageCompressionRow.qml
         qml/QuartzFilterImageConvolutionRow.qml
         qml/BluetoothPairingCodeFieldRow.qml
+        qml/AirDropLegacyModePopover.qml
+        qml/ScreenTimeLimitWarningSheet.qml
+        qml/AuthorizingProgressSheet.qml
+        qml/AppSecurityWarningSuppressRow.qml
+        qml/PrintApplyFinishingsRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
