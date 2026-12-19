@@ -874,9 +874,9 @@ Window {
                 width: 260
                 height: 138
                 radius: 26
-                color: "#3a3939"
+                color: "#464646"
                 border.width: 1
-                border.color: "#716f6f"
+                border.color: "#797979"
                 Text {
                     x: 22
                     y: 20
@@ -911,7 +911,7 @@ Window {
                         width: 110
                         height: 28
                         radius: 14
-                        color: answerArea.pressed ? "#5e5c5c" : "#4c4b4b"
+                        color: answerArea.pressed ? "#646464" : "#565656"
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.text
                         Text {

@@ -45,9 +45,9 @@ Rectangle {
         width: 260
         height: column.y + column.height + 16
         radius: 26
-        color: Theme.dark ? "#3a3939" : "#efefef"
+        color: Theme.dark ? "#464646" : "#f2f2f2"
         border.width: 1
-        border.color: Theme.dark ? "#716f6f" : "#ffffff"
+        border.color: Theme.dark ? "#797979" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -82,7 +82,7 @@ Rectangle {
                 font.weight: 700
                 lineHeight: 16
                 lineHeightMode: Text.FixedHeight
-                color: Theme.dark ? "#e4e4e4" : "#282828"
+                color: Theme.dark ? "#e4e4e4" : "#272727"
             }
             Item { visible: alert.detail !== ""; width: 1; height: 10 }
             Label {
@@ -95,7 +95,7 @@ Rectangle {
                 style: Theme.text.body
                 lineHeight: 16
                 lineHeightMode: Text.FixedHeight
-                color: Theme.dark ? "#e4e4e4" : "#282828"
+                color: Theme.dark ? "#e4e4e4" : "#272727"
             }
             Item { width: 1; height: 16 }
             Row {
