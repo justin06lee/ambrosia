@@ -111,7 +111,7 @@ Window {
         border.color: Look.dark ? "#28ffffff" : "#18000000"
         clip: true
 
-        // Pane 1: Floating rounded Liquid Glass Sidebar
+        // Pane 1: Flush edge-to-edge macOS 27.3 Sidebar
         Sidebar {
             id: sidebar
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
