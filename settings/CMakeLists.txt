@@ -1490,6 +1490,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GrapherIntegrateVolumeRow.qml
         qml/GrapherRootFindModeRow.qml
         qml/GrapherVectorDisplayBox.qml
+        qml/GrapherCalculateFooterBar.qml
+        qml/GrapherEvaluatorInputBox.qml
+        qml/GrapherIntegrationMethodRow.qml
+        qml/GrapherInterpolationOrderRow.qml
+        qml/GrapherInterpolatorFooterBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
