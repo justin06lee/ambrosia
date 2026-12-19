@@ -1140,6 +1140,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ContactsPersonOrgRow.qml
         qml/ContactsPersonNameRow.qml
         qml/ContactsPersonCountFooter.qml
+        qml/MusicAacEncoderSheet.qml
+        qml/MusicPcmEncoderSheet.qml
+        qml/MusicConvertId3Sheet.qml
+        qml/PreviewPrintOptionsPane.qml
+        qml/PreviewScaleFactorSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
