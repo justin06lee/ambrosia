@@ -78,7 +78,7 @@ Flickable {
                             anchors.rightMargin: 8
                             anchors.topMargin: 2
                             anchors.bottomMargin: 2
-                            radius: 8
+                            radius: 10
                             color: row.dropLit ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08))
                             visible: row.current || row.dropLit
                         }

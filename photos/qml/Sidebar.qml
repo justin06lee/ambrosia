@@ -106,7 +106,7 @@ Rectangle {
                         y: 1
                         width: parent.width - 2 * Look.listInset
                         height: parent.height - 2
-                        radius: 8
+                        radius: 10
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
                     }
                     // Pictures dragged over an album: a ring says it takes
@@ -117,7 +117,7 @@ Rectangle {
                         y: 1
                         width: parent.width - 2 * Look.listInset
                         height: parent.height - 2
-                        radius: 8
+                        radius: 10
                         color: "transparent"
                         border.width: 2
                         border.color: Theme.accent.bg

@@ -199,7 +199,7 @@ Item {
                         y: 1
                         width: parent.width - 2 * Look.sidebarInset
                         height: parent.height - 2
-                        radius: 9
+                        radius: 10
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
                     }
                     // Reminders carried over it.
@@ -209,7 +209,7 @@ Item {
                         y: 1
                         width: parent.width - 2 * Look.sidebarInset
                         height: parent.height - 2
-                        radius: 9
+                        radius: 10
                         color: Qt.alpha(Theme.accent.bg, 0.16)
                         border.width: 1.5
                         border.color: Theme.accent.bg

@@ -114,7 +114,7 @@ Item {
                         y: 1
                         width: parent.width - 2 * Look.sidebarInset
                         height: parent.height - 2
-                        radius: 8
+                        radius: 10
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
                     }
                     // A dragged note would land here.
@@ -124,7 +124,7 @@ Item {
                         y: 1
                         width: parent.width - 2 * Look.sidebarInset
                         height: parent.height - 2
-                        radius: 8
+                        radius: 10
                         color: row.chosen ? "transparent" : Look.sidebarChosen
                         border.width: 2
                         border.color: Look.tint
