@@ -1115,6 +1115,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiProfileModeRow.qml
         qml/SearchManagerBarRow.qml
         qml/MailSmartRuleAccountRow.qml
+        qml/LowMemoryForceQuitPanel.qml
+        qml/KeychainPreferencesPane.qml
+        qml/SoftwareLicenseNoticePane.qml
+        qml/WifiProfileShowPasswordRow.qml
+        qml/WifiProfileSecurityRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
