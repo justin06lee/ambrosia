@@ -1120,6 +1120,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SoftwareLicenseNoticePane.qml
         qml/WifiProfileShowPasswordRow.qml
         qml/WifiProfileSecurityRow.qml
+        qml/VoiceOverDateTimePane.qml
+        qml/ICloudStatusActionButtons.qml
+        qml/CameraNotAvailableBanner.qml
+        qml/WifiProfileUsernameRow.qml
+        qml/MailSmartRuleMailboxRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
