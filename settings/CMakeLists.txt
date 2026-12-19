@@ -1470,6 +1470,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorRenameAddDatePane.qml
         qml/AutomatorRenameReplaceTextPane.qml
         qml/AutomatorCropImageScalePane.qml
+        qml/AutomatorRenameSequentialPane.qml
+        qml/AutomatorCropDimensionsRow.qml
+        qml/EmailAccountAdvancedSheet.qml
+        qml/CalendarPortSslKerberosRow.qml
+        qml/PanelEditorDirectionSpeedCell.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
