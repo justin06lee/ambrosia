@@ -44,7 +44,7 @@ Rectangle {
         width: 350
         height: 135
         radius: 16
-        color: Theme.dark ? "#2a241f" : "#ffffff"
+        color: Theme.dark ? "#2c2823" : "#ffffff"
         border.width: 1
         border.color: Theme.dark ? "#3c3833" : "#e8e8e8"
         layer.enabled: true
@@ -69,7 +69,7 @@ Rectangle {
             width: 310
             height: 47
             radius: 6
-            color: Theme.dark ? "#191818" : "#ffffff"
+            color: Theme.dark ? "#191918" : "#ffffff"
             border.width: 1
             border.color: field.activeFocus ? "transparent" : (Theme.dark ? "#44413e" : "#e8e8e8")
             // The ring a Mac draws round the field that has the keys.
@@ -117,7 +117,7 @@ Rectangle {
             y: 99
             width: 86.5
             small: true
-            face: Theme.dark ? "#3d3834" : "#efefef"
+            face: Theme.dark ? "#3f3b36" : "#efefef"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
@@ -126,7 +126,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
-            face: Theme.dark ? "#3d3834" : "#efefef"
+            face: Theme.dark ? "#3f3b36" : "#efefef"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }
