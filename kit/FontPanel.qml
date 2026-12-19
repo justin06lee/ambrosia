@@ -30,15 +30,16 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Sampled in true sRGB from live macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#2b2a27" : "#efefee"
-    readonly property color right: dark ? "#20201e" : "#ffffff"
-    readonly property color barFill: dark ? "#20201e" : "#ffffff"
-    readonly property color divider: dark ? "#4b4a48" : "#d9d9d8"
-    readonly property color tile: dark ? "#212120" : "#fcfcfc"
+    // Sampled in true sRGB from live active macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
+    readonly property color left: dark ? "#332b24" : "#f0efee"
+    readonly property color right: dark ? "#272422" : "#ffffff"
+    readonly property color barFill: dark ? "#272422" : "#ffffff"
+    readonly property color divider: dark ? "#504a45" : "#dad9d8"
+    readonly property color tile: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color chosenFamilyActive: "#007aff"
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
     readonly property color chosenFace: dark ? "#464646" : "#dcdcdc"
-    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#32332f" : "#e6e6e6"
     readonly property color capsule: dark ? "#444442" : "#fbfbfb"
     readonly property color ink: colors.label.primary
@@ -213,8 +214,8 @@ Window {
                         onActiveChanged: if (active) panel.startSystemMove()
                     }
                     Row {
-                        x: 12
-                        y: 13.5
+                        x: 11
+                        y: 12.5
                         spacing: 7
                         HoverHandler { id: fontLightsHover }
                         Repeater {
@@ -222,13 +223,15 @@ Window {
                             Rectangle {
                                 id: fLight
                                 required property int index
-                                readonly property bool lit: index === 0 && (panel.active || fontLightsHover.hovered)
+                                readonly property bool lit: (index === 0 || index === 2) && (panel.active || fontLightsHover.hovered)
                                 width: 11.5
                                 height: 11.5
                                 radius: 5.75
-                                color: lit ? Theme.windowControls.close : (panel.dark ? "#52504e" : "#d9d9d9")
+                                color: !lit ? (panel.dark ? "#52504e" : "#d9d9d9")
+                                     : index === 0 ? Theme.windowControls.close : Theme.windowControls.zoom
                                 border.width: lit ? 0.6 : 0.5
-                                border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
+                                border.color: !lit ? Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
+                                     : index === 0 ? Theme.windowControls.closeRim : Theme.windowControls.zoomRim
                                 Rectangle {
                                     visible: fLight.lit
                                     anchors.fill: parent
@@ -334,12 +337,12 @@ Window {
                     }
                     Rectangle {
                         visible: row.chosen
-                        x: 8
+                        x: 9
                         y: 1
-                        width: parent.width - 16
+                        width: parent.width - 27
                         height: 30
-                        radius: 8
-                        color: panel.chosenFamily
+                        radius: 10
+                        color: panel.active ? panel.chosenFamilyActive : panel.chosenFamily
                     }
                     Rectangle {
                         visible: !row.heading
@@ -367,7 +370,7 @@ Window {
                         elide: Text.ElideRight
                         text: row.modelData.family
                         font.weight: row.chosen ? 600 : 400
-                        color: row.chosen ? panel.ink : panel.quiet
+                        color: row.chosen && panel.active ? "#ffffff" : (row.chosen ? panel.ink : panel.quiet)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -393,16 +396,10 @@ Window {
             height: 38
             topRightRadius: 14
             color: panel.barFill
+            // macOS 27.3 seamless top bar (no horizontal divider rule beneath controls).
             DragHandler {
                 target: null
                 onActiveChanged: if (active) panel.startSystemMove()
-            }
-
-            Rectangle {
-                y: parent.height - 0.5
-                width: parent.width
-                height: 0.5
-                color: panel.divider
             }
 
             Rectangle {
@@ -534,7 +531,7 @@ Window {
                     text: "Aa"
                     font.pixelSize: 11
                     font.weight: 500
-                    color: panel.faint
+                    color: panel.ink
                 }
             }
 
@@ -558,7 +555,7 @@ Window {
                     height: 10
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeColor: panel.faint
+                        strokeColor: panel.ink
                         strokeWidth: 1.35
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
