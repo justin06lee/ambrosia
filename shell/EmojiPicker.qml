@@ -5,13 +5,13 @@ import QtQuick.Shapes
 import Ambrosia
 import "emoji.js" as Emoji
 
-// The macOS 26 Emoji & Symbols picker (⌃⌘Space):
-// - Search pill + Character Viewer / Symbols mode toggle (⌘) in header
+// The macOS 27 Emoji & Symbols compact popover (⌃⌘Space):
+// - Top Search capsule (300×28 pt, blue focus ring) directly at top (no 36 pt title strip)
 // - Frequently Used + 8 Emoji categories OR full Unicode Symbols categories
 //   (Technical ⌘⌥⌃⇧, Arrows, Math, Currency, Punctuation, Bullets & Stars, Greek)
 // - Press-and-hold (or right-click) skin-tone popover (Fitzpatrick 🏻🏼🏽🏾🏿)
 //   with per-emoji remembered tone in emoji.json
-// - Selected emoji / symbol name footer bar above the category strip
+// - Bottom category strip with trailing '>' Symbols / Character Viewer mode toggle
 // - Arrows move, Return or click inserts via ambrosia-input, Escape clears/closes
 Item {
     id: panel
@@ -304,17 +304,17 @@ Item {
         field.cursorVisible = true;
     }
 
-    // Exact measured macOS 26 Emoji & Symbols geometry: 320 × 481 pt.
+    // Exact measured macOS 27.3 Golden Gate Emoji & Symbols compact popover: 320 × 444 pt.
     width: 320
-    height: 481
+    height: 444
 
     Glass {
         anchors.fill: parent
         material: "clear"
         radius: 22
-        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.46) : Qt.rgba(0.98, 0.98, 0.99, 0.58)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.88)
-        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.42) : Qt.rgba(0, 0, 0, 0.18)
+        tint: Theme.dark ? "#464646" : "#f2f2f2"
+        rimColor: Theme.dark ? "#797979" : "#ffffff"
+        edgeColor: Theme.dark ? "#282828" : "#808080"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -327,128 +327,11 @@ Item {
         }
     }
 
-    // Top utility row: macOS 26 circular Close (×) button on top-left & Character Viewer toggle on top-right.
-    Item {
-        id: topBar
-        x: 0
-        y: 0
-        width: parent.width
-        height: 36
-
-        // Close (×) circle at (11, 11), 13×13 pt
-        Rectangle {
-            id: closeBtn
-            x: 11
-            y: 11
-            width: 13
-            height: 13
-            radius: 6.5
-            color: Theme.dark
-                ? Qt.rgba(1, 1, 1, closeMouse.containsMouse ? 0.82 : 0.62)
-                : Qt.rgba(0.24, 0.14, 0.10, closeMouse.containsMouse ? 0.86 : 0.72)
-
-            Shape {
-                anchors.centerIn: parent
-                width: 7
-                height: 7
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: Theme.dark ? Qt.rgba(0.16, 0.12, 0.15, 0.92) : Qt.rgba(1, 0.96, 0.95, 0.95)
-                    strokeWidth: 1.4
-                    capStyle: ShapePath.RoundCap
-                    fillColor: "transparent"
-                    PathMove { x: 1.5; y: 1.5 }
-                    PathLine { x: 5.5; y: 5.5 }
-                    PathMove { x: 5.5; y: 1.5 }
-                    PathLine { x: 1.5; y: 5.5 }
-                }
-            }
-
-            MouseArea {
-                id: closeMouse
-                anchors.fill: parent
-                anchors.margins: -4
-                hoverEnabled: true
-                onClicked: Popups.close()
-            }
-        }
-
-        // Top-right Character Viewer / Symbols mode toggle ([... ⌘]) at (292, 12), 16×12 pt
-        Rectangle {
-            id: modeBtn
-            x: 292
-            y: 12
-            width: 16
-            height: 12
-            radius: 2.5
-            color: panel.symbolsMode
-                ? Theme.accent.bg
-                : (modeMouse.containsMouse ? Theme.color.fill.secondary : "transparent")
-            border.width: 1.25
-            border.color: panel.symbolsMode
-                ? Theme.accent.bg
-                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.84) : Qt.rgba(0, 0, 0, 0.82))
-
-            // Three tiny header dots on top-left inside the mini Character Viewer glyph
-            Row {
-                x: 2.5
-                y: 2.5
-                spacing: 1
-                Repeater {
-                    model: 3
-                    Rectangle {
-                        width: 1.2
-                        height: 1.2
-                        radius: 0.6
-                        color: panel.symbolsMode
-                            ? Theme.accent.fg
-                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.84) : Qt.rgba(0, 0, 0, 0.82))
-                    }
-                }
-            }
-            // Tiny rule + ⌘ glyph inside the right half
-            Rectangle {
-                x: 2.5
-                y: 5.5
-                width: 4.5
-                height: 1
-                color: panel.symbolsMode ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.72))
-            }
-            Rectangle {
-                x: 2.5
-                y: 8
-                width: 4.5
-                height: 1
-                color: panel.symbolsMode ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.72))
-            }
-            Text {
-                anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
-                text: "⌘"
-                font.family: Theme.uiFont
-                font.pixelSize: 7
-                font.weight: Font.Bold
-                color: panel.symbolsMode ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86))
-            }
-
-            MouseArea {
-                id: modeMouse
-                anchors.fill: parent
-                anchors.margins: -4
-                hoverEnabled: true
-                onClicked: {
-                    panel.tonePopup = null;
-                    panel.symbolsMode = !panel.symbolsMode;
-                    field.forceActiveFocus();
-                }
-            }
-        }
-    }
-
-    // Full-width macOS 26 Search capsule: x=10, y=43, w=300, h=28, radius=14
+    // Full-width macOS 27.3 Search capsule directly at top: x=10, y=10, w=300, h=28, radius=14
     Item {
         id: header
         x: 10
-        y: 43
+        y: 10
         width: 300
         height: 28
 
@@ -456,19 +339,19 @@ Item {
             id: well
             anchors.fill: parent
             radius: height / 2
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.04)
+            color: Theme.dark ? "#707071" : "#ebebec"
             border.width: 0.5
-            border.color: (field.activeFocus && field.text !== "") ? "transparent" : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18))
+            border.color: field.activeFocus ? "transparent" : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18))
 
-            // macOS 26 full-capsule blue outer focus ring when actively typing/focused
+            // macOS 27.3 full-capsule blue outer focus ring while search field is focused
             Rectangle {
-                visible: field.activeFocus && field.text !== ""
+                visible: field.activeFocus
                 anchors.fill: parent
                 anchors.margins: -2.5
                 radius: well.radius + 2.5
                 color: "transparent"
                 border.width: 2.5
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                border.color: Theme.dark ? "#3578a6" : "#8bacf2"
             }
 
             Icon {
@@ -570,13 +453,13 @@ Item {
         }
     }
 
-    // The grid: 6 columns × 48 pt wide = 288 pt, 8 visible rows × 44 pt tall = 356 pt
+    // The grid: 6 columns × 48 pt wide = 288 pt, 8 visible rows × 44 pt tall = 353 pt
     ListView {
         id: list
         x: 8
-        y: 80
+        y: 47
         width: 288
-        height: 356
+        height: 353
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: panel.rows
@@ -684,24 +567,24 @@ Item {
         }
     }
 
-    // macOS 26 overlay capsule scrollbar on the right edge (x=306, y=84, w=10, h=349)
+    // macOS 27.3 overlay capsule scrollbar on the right edge (x=306, y=51, w=11, h=346)
     Rectangle {
         id: scrollTrack
         visible: list.contentHeight > list.height
         x: 306
-        y: 84
-        width: 10
-        height: 349
-        radius: 5
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.22)
+        y: 51
+        width: 11
+        height: 346
+        radius: 5.5
+        color: Theme.dark ? "#7b7b7b" : "#ababab"
 
         Rectangle {
             id: scrollThumb
             width: parent.width
-            radius: 5
+            radius: 5.5
             height: Math.max(22, parent.height * Math.min(1, list.visibleArea.heightRatio))
             y: Math.max(0, Math.min(parent.height - height, list.visibleArea.yPosition * parent.height))
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.68) : Qt.rgba(0.24, 0.08, 0.08, 0.78)
+            color: Theme.dark ? "#c3c3c3" : "#414141"
         }
 
         MouseArea {
@@ -716,40 +599,21 @@ Item {
         }
     }
 
-    // Subtle hover name label centered in the empty top utility bar (never occludes grid emojis)
-    Row {
-        visible: panel.highlightActive && panel.currentCell !== null && panel.tonePopup === null
-        anchors { top: parent.top; topMargin: 10; horizontalCenter: parent.horizontalCenter }
-        spacing: 5
-        Label {
-            text: panel.currentCell ? panel.currentCell.name : ""
-            style: Theme.text.caption
-            font.weight: Font.Medium
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.62)
-        }
-        Label {
-            visible: panel.currentCell !== null && !panel.currentCell.isSymbol && panel.supportsTone(panel.currentCell.base)
-            text: "· Hold for tone"
-            style: Theme.text.caption
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(0, 0, 0, 0.42)
-        }
-    }
-
     Rectangle {
         id: rule
         x: 0
-        y: 437
+        y: 400
         width: parent.width
         height: 0.5
         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
     }
 
     // Bottom category strip: 9 categories (31.75 pt pitch) + trailing '>' Symbols
-    // switcher (18.5 pt slot) = 304.25 pt centered (measured live on macOS 26 Emoji Picker).
+    // switcher (18.5 pt slot) = 304.25 pt centered (measured live on macOS 27.3 Emoji Picker).
     Row {
         id: strip
         anchors { top: rule.bottom; horizontalCenter: parent.horizontalCenter }
-        height: 43
+        height: 43.5
         opacity: panel.wanted === "" ? 1 : 0.35
 
         readonly property var tabsModel: {
