@@ -117,7 +117,7 @@ QtObject {
     readonly property int menuRow: 24
 
     // Colors, light and dark (true sRGB calibrated from macOS 26 System Settings).
-    readonly property color window: dark ? "#262423" : "#ffffff"
+    readonly property color window: dark ? "#242322" : "#ffffff"
     readonly property color sidebar: dark ? "#302b28" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
@@ -131,7 +131,7 @@ QtObject {
     readonly property real sheetFade: 0.12
     readonly property real sheetFadeIcon: 0.2
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
-    readonly property color box: dark ? "#2e2d2c" : "#f8f8f8"
+    readonly property color box: dark ? "#2d2c2b" : "#f8f8f8"
     readonly property color hairline: dark ? "#3a3938" : "#eeeeee"
     readonly property color capsule: dark ? "#494745" : "#fcfcfc"
     readonly property color capsuleRim: dark ? "#6c6a69" : "#ffffff"
