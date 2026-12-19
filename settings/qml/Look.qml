@@ -62,7 +62,7 @@ QtObject {
     readonly property int contentX: 232
     readonly property int margin: 20
     readonly property int displayBand: 158     // Displays' band, under the toolbar
-    readonly property int boxWidth: 470
+    readonly property int boxWidth: 468
     readonly property int boxRadius: 12
     readonly property int boxGap: 10
     readonly property int boxPadding: 10
@@ -116,13 +116,13 @@ QtObject {
     readonly property int help: 24
     readonly property int menuRow: 24
 
-    // Colors, light and dark (true sRGB calibrated from macOS 26 System Settings).
+    // Colors, light and dark (true sRGB calibrated from active macOS 27.3 Golden Gate System Settings).
     readonly property color window: dark ? "#242322" : "#ffffff"
-    readonly property color sidebar: dark ? "#302b28" : "#f0efee"
+    readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.88 : 0.90)
-    readonly property color sidebarRim: dark ? "#4e4a48" : "#dad9d8"
+    readonly property color sidebarRim: dark ? "#4e4a48" : "#dad9d9"
     readonly property color search: dark ? "#66615d" : "#eeedec"
     readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
     // Under a sheet the sidebar's labels fade to this, its icons and search
@@ -132,27 +132,27 @@ QtObject {
     readonly property real sheetFadeIcon: 0.2
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
     readonly property color box: dark ? "#2d2c2b" : "#f8f8f8"
-    readonly property color hairline: dark ? "#3a3938" : "#eeeeee"
-    readonly property color capsule: dark ? "#494745" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6c6a69" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#7f7e7c" : "#cfcfcf"
+    readonly property color hairline: dark ? "#393837" : "#eeeeee"
+    readonly property color capsule: dark ? "#484644" : "#fcfcfb"
+    readonly property color capsuleRim: dark ? "#676664" : "#ffffff"
+    readonly property color capsuleDivider: dark ? "#7e7c7b" : "#cfcfcf"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
-    readonly property color face: dark ? "#41403f" : "#e7e7e7"
+    readonly property color face: dark ? "#403f3d" : "#e7e7e7"
     readonly property color windowFace: dark ? "#393837" : "#efefef"
     readonly property color faceDisabled: dark ? "#383735" : "#efefef"
     readonly property color inkDisabled: dark ? "#6b6968" : "#bebebe"
     readonly property color facePressed: dark ? "#4a4948" : "#d8d8d8"
     // A push button's corners, not a capsule's.
     readonly property int pushRadius: 6
-    readonly property color track: dark ? "#474644" : "#e3e3e3"
+    readonly property color track: dark ? "#464443" : "#e3e3e3"
     readonly property color accentBlue: dark ? "#127eff" : "#0078fa"
     readonly property color sidebarSelected: dark ? "#007aff" : "#0170f5"
-    readonly property color switchOff: dark ? "#474644" : "#e1e1e1"
+    readonly property color switchOff: dark ? "#454342" : "#e1e1e1"
     // On, under a sheet (the window drawn inactive): gray, not the accent;
     // dark measured through the sheet's dim, light a guess.
     readonly property color switchInactive: dark ? "#565555" : "#cbcbcb"
-    readonly property color knob: dark ? "#f5f5f5" : "#ffffff"
+    readonly property color knob: "#ffffff"
     readonly property color connected: dark ? "#6ad667" : Theme.color.palette.green // Wi-Fi's dot
     readonly property color notConnected: dark ? "#f45754" : Theme.color.palette.red // Network's
     readonly property color connecting: Theme.color.palette.yellow
@@ -183,9 +183,9 @@ QtObject {
     readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
     // A table across the foot of a box (Sound's devices): its fill, the rule
     // under its header, a row chosen while the table hasn't the focus.
-    readonly property color tableFill: dark ? "#3b3a39" : "#f1f1f1"
+    readonly property color tableFill: dark ? "#3a3938" : "#f1f1f1"
     readonly property color tableRule: dark ? "#3e3d3c" : "#e5e5e5"
-    readonly property color tableChosen: dark ? "#696867" : "#e3e3e3"
+    readonly property color tableChosen: dark ? "#686767" : "#e3e3e3"
 
     // The pane icons' colors: each a rounded square lit from above, as
     // System Settings' are (top, bottom).

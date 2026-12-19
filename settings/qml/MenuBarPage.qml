@@ -145,7 +145,7 @@ Page {
         Control { key: "airdrop"; text: qsTr("AirDrop"); glyph: "airdrop"; tint: "white" }
         Control { key: "battery"; text: qsTr("Battery"); glyph: "battery"; tint: "green"; visible: App.hasBattery }
         Control { key: "focus"; text: qsTr("Focus"); glyph: "focus"; tint: "indigo"; idles: true }
-        Control { key: "mirror"; text: qsTr("Screen Mirroring"); glyph: "displays"; tint: "blue"; idles: true }
+        Control { key: "mirror"; text: qsTr("Screen Mirroring"); glyph: "screenMirroring"; tint: "teal"; idles: true }
         Control { key: "display"; text: qsTr("Display"); glyph: "displays"; tint: "blue"; idles: true }
         Control { key: "sound"; text: qsTr("Sound"); glyph: "sound"; tint: "pink"; idles: true }
         Control { key: "nowplaying"; text: qsTr("Now Playing"); glyph: "play"; tint: "pink"; idles: true }
