@@ -418,6 +418,8 @@ PanelWindow {
 
             // Top-hit icon on the right end of the search bar, as macOS 27 Spotlight shows.
             AppTile {
+                        iconStyle: Settings.iconStyle
+                        accentColor: Theme.accent.bg
                 id: topHitTile
                 readonly property var hit: search.results[search.current] ?? null
                 visible: hit !== null
@@ -495,6 +497,8 @@ PanelWindow {
                         anchors.fill: parent
 
                         AppTile {
+                        iconStyle: Settings.iconStyle
+                        accentColor: Theme.accent.bg
                             id: calcIcon
                             x: Theme.space.s2
                             anchors.verticalCenter: parent.verticalCenter
@@ -524,6 +528,8 @@ PanelWindow {
 
                     // Standard result row
                     AppTile {
+                        iconStyle: Settings.iconStyle
+                        accentColor: Theme.accent.bg
                         id: appIcon
                         visible: !rowWrap.isHeading && !rowWrap.isCalcHero
                         x: Theme.space.s2

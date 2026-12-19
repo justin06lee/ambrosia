@@ -86,6 +86,8 @@ Item {
                 width: Math.round(32 * 256 / 208)
                 height: width
                 tiled: !card.iconPlain
+                iconStyle: Settings.iconStyle
+                accentColor: Theme.accent.bg
                 IconImage {
                     anchors.fill: parent
                     source: card.iconSource

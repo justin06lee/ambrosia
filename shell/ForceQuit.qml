@@ -270,6 +270,8 @@ Item {
                                 width: 16
                                 height: 16
                                 tiled: Theme.tileIcons.includes(row.modelData.icon)
+                                iconStyle: Settings.iconStyle
+                                accentColor: Theme.accent.bg
                                 IconImage {
                                     anchors.fill: parent
                                     source: Quickshell.iconPath(Apps.iconName(row.modelData.icon), "application-x-executable")
