@@ -1395,6 +1395,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ContactsAccountTypeRow.qml
         qml/LdapAuthenticationTypeRow.qml
         qml/LdapServerScopeRow.qml
+        qml/AutomatorSortOrderRow.qml
+        qml/AutomatorSpecifiedItemsPane.qml
+        qml/AutomatorCompactItemsPane.qml
+        qml/GameCenterRemoveReportRow.qml
+        qml/CalendarAccountTypeRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
