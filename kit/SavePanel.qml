@@ -34,16 +34,17 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // Sampled directly in true sRGB from live macOS 26 compact NSSavePanel (Dark & Light).
-    readonly property color titleBar: dark ? "#30302d" : "#ffffff"
-    readonly property color titleBarLine: dark ? "#393838" : "#e8e8e8"
-    readonly property color ground: dark ? "#272624" : "#ffffff"
-    readonly property color panelRim: dark ? "#403e3d" : "#14000000"
+    // Sampled directly in true sRGB from live active macOS 27.3 Golden Gate compact NSSavePanel (Dark & Light).
+    readonly property color titleBar: dark ? "#292623" : "#ffffff"
+    readonly property color titleBarLine: "transparent"
+    readonly property color titleInk: dark ? "#a29c9e" : "#646463"
+    readonly property color ground: dark ? "#292623" : "#ffffff"
+    readonly property color panelRim: dark ? "#42413c" : "#18000000"
     readonly property color rule: dark ? "#3f3d3b" : "#e5e5e5"
-    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#333231" : "#eeeeee"
-    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
-    readonly property color push: dark ? "#3a3938" : "#efefef"
+    readonly property color focusRing: dark ? "#276c9a" : "#97b7fb"
+    readonly property color push: dark ? "#3b3937" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#a7a5a4" : "#7a7a7a"
 
@@ -247,7 +248,7 @@ Window {
 
         width: 79
         height: 24
-        radius: 6
+        radius: 7
         readonly property bool lit: primary && enabled && panel.looksActive
         color: lit ? "#007aff" : panel.push
         Accessible.role: Accessible.Button
@@ -273,25 +274,30 @@ Window {
         anchors.fill: parent
         radius: 16
         color: panel.ground
+        border.width: 1
+        border.color: panel.panelRim
 
-        // 32 pt macOS 26 compact Save titlebar.
+        // 32 pt macOS 27.3 seamless compact Save header (no divider rule).
         Rectangle {
-            width: parent.width
-            height: 32
-            topLeftRadius: 16
-            topRightRadius: 16
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: 31
+            topLeftRadius: 15
+            topRightRadius: 15
             color: panel.titleBar
             Words {
-                x: 20
+                x: 19
                 anchors.verticalCenter: parent.verticalCenter
                 text: panel.title
                 font.pixelSize: 13
                 font.weight: Font.Bold
-                color: panel.looksActive ? panel.ink : panel.quiet
+                color: panel.looksActive ? panel.titleInk : panel.quiet
             }
             DragHandler { target: null; onActiveChanged: if (active) panel.startSystemMove() }
         }
         Rectangle {
+            visible: panel.titleBarLine.a > 0
             y: 32
             width: parent.width
             height: 0.5
@@ -409,23 +415,23 @@ Window {
                     .concat([{ text: "" }, { text: "Other…", value: "other:" }])
                 current: panel.folder
                 onChosen: (value) => value === "other:" ? panel.browse() : panel.folder = value
-                // Crisp macOS 26 blue folder icon inside Where pop-up.
+                // Crisp macOS 27.3 blue folder icon inside Where pop-up (x=13..27 pt).
                 Shape {
-                    x: 10
-                    y: 5
-                    width: 15
-                    height: 13
+                    x: 13
+                    y: 6
+                    width: 14
+                    height: 12
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeWidth: -1
                         fillColor: "#3aaaf6"
-                        PathSvg { path: "M1.5 0.5h3.8c.5 0 .9.2 1.2.6l.8 1.0H13.5c.8 0 1.5.7 1.5 1.5v7.9c0 .8-.7 1.5-1.5 1.5h-12C.7 13 0 12.3 0 11.5V2C0 1.2.7.5 1.5.5z" }
+                        PathSvg { path: "M1.4 0.4h3.6c.45 0 .85.2 1.15.55l.75.95H12.6c.75 0 1.4.65 1.4 1.4v7.3c0 .75-.65 1.4-1.4 1.4h-11.2C.65 12 0 11.35 0 10.6V1.8C0 1.05.65.4 1.4.4z" }
                     }
                     ShapePath {
                         strokeWidth: 0.5
                         strokeColor: "#2e96dc"
                         fillColor: "#63c8ff"
-                        PathSvg { path: "M1.5 3.3h12c.8 0 1.5.7 1.5 1.5v6.7c0 .8-.7 1.5-1.5 1.5h-12C.7 13 0 12.3 0 11.5V4.8c0-.8.7-1.5 1.5-1.5z" }
+                        PathSvg { path: "M1.4 3.0h11.2c.75 0 1.4.65 1.4 1.4v6.2c0 .75-.65 1.4-1.4 1.4h-11.2C.65 12 0 11.35 0 10.6V4.4c0-.75.65-1.4 1.4-1.4z" }
                     }
                 }
             }
@@ -435,7 +441,7 @@ Window {
                 y: 121
                 width: 24
                 height: 24
-                radius: 6
+                radius: 7
                 color: panel.push
                 Accessible.role: Accessible.Button
                 Accessible.name: "Show more options"
