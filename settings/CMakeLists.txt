@@ -1090,6 +1090,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailSmartRuleDateRangeRow.qml
         qml/PrinterFindActionRow.qml
         qml/SoftwareUpdateRestartingPane.qml
+        qml/VoiceOverMovingAroundPane.qml
+        qml/VoiceOverSelectControlsPane.qml
+        qml/VoiceOverPracticeReviewPane.qml
+        qml/SoftwareUpdateRequiredBanner.qml
+        qml/PrinterWebPageActionRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
