@@ -1250,6 +1250,11 @@ qt_add_qml_module(ambrosia-settings
         qml/TerminalSaveAsSheet.qml
         qml/TerminalRestoreAnsiButtonBar.qml
         qml/TerminalRestoreProfileColorBar.qml
+        qml/WebGalleryLayoutOptionsSheet.qml
+        qml/GrapherEquationShortcutsSheet.qml
+        qml/GrapherIntegrateAreaPane.qml
+        qml/GrapherIntegrateStepsPane.qml
+        qml/GrapherRootFinderModePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
