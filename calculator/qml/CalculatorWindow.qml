@@ -691,7 +691,7 @@ Window {
                 x: win.programmer ? 10 : 10
                 width: parent.width - 2 * x
                 height: 40
-                y: (win.programmer ? 126 : 127.5) - height
+                y: 126 - height
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignBottom
                 text: win.shown.main
