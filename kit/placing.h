@@ -44,6 +44,7 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QHash>
+#include <QIcon>
 #include <QLibrary>
 #include <QLibraryInfo>
 #include <QPlatformSurfaceEvent>
@@ -274,6 +275,10 @@ inline QString kitFrameName(const QString &key, int names = 256)
 // where windows can't be named).
 inline KitPlacer *kitPlacing(QGuiApplication *app)
 {
+    if (QIcon::themeName().isEmpty() || QIcon::themeName() == QLatin1String("hicolor")) {
+        QIcon::setThemeName(QStringLiteral("Ambrosia"));
+        QIcon::setFallbackThemeName(QStringLiteral("breeze"));
+    }
     static QPointer<KitPlacer> placer;
     if (placer)
         return placer;

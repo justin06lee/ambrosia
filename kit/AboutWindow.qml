@@ -3,12 +3,13 @@ import QtQuick.Window
 import Ambrosia
 
 // A Mac's About panel, as every app of ours shows it from the menu named
-// for it. Measured in true sRGB from live macOS 26 (Dark & Light, 2× Retina):
-// 284×204 pt frameless rounded window (radius 16), red close + disabled
-// yellow/green traffic lights (x=9, 32, 55, y=9, size=14) over the window's
-// own color (#272624 Dark / #ffffff Light) with no title; the icon in a 69 box
-// at y=38, name in bold 15 on baseline 126.0, version in 11 on 148.0, two lines
-// of 12 on 169.0 and 183.0, all centered. One source for every app.
+// for it. Verified in true sRGB against live macOS 27.3 Golden Gate (Dark &
+// Light, 2× Retina): 284×204 pt frameless rounded window (radius 16), red
+// close + disabled yellow/green traffic lights (x=9, 32, 55, y=9, size=14)
+// over the window's own color (#272624 Dark / #ffffff Light) with no title;
+// the icon in a 69 box at y=38, name in bold 15 on baseline 126.0, version in
+// 10 on 148.5, two lines of 11 on 169.5 and 182.5, all centered. One source
+// for every app.
 Window {
     id: about
 
@@ -135,9 +136,9 @@ Window {
             sourceSize: Qt.size(138, 138)
             source: about.icon ? "file:///usr/share/icons/Ambrosia/apps/scalable/" + about.icon + ".svg" : ""
         }
-        Line { line: 126.5; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
-        Line { line: 147.5; text: "Version " + about.version; font.pixelSize: 10 }
-        Line { line: 168.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
+        Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
+        Line { line: 148.5; text: "Version " + about.version; font.pixelSize: 10 }
+        Line { line: 169.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
         Line { line: 182.5; text: "Released under the MIT License."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
     }
 
