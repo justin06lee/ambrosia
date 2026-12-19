@@ -3,12 +3,12 @@ import QtQuick.Controls.Basic as Controls
 import Ambrosia
 import Preview
 
-// The inspector (Tools ▸ Show Inspector, ⌘I): macOS 26 Preview's 270 pt
-// right-hand sidebar pane measured in true sRGB from live macOS 26 Dark & Light
-// captures (out/ref/preview-inspector-r194/): top full-pill segmented control
-// (250×28, radius 14, #107fff/#0074fb active pill) over grouped rounded cards
-// (radius 10, #37322e/#eae9e8, 36 pt single-line / 56 pt wrapped rows with
-// 1 pt internal hairlines). Supports General Info and More Info tabs.
+// The inspector (Tools ▸ Show Inspector, ⌘I): macOS 27.3 Preview's 270 pt
+// right-hand sidebar pane verified in true sRGB against live macOS 27.3 Dark &
+// Light captures (out/ref/r764-preview-inspector-27/): top full-pill segmented
+// control (250×28, radius 14, #107fff/#0074fb active pill) over grouped rounded
+// cards (radius 10, #37332f/#e9e9e9, 36 pt single-line / 56 pt wrapped rows
+// with 1 pt internal hairlines). Supports General Info and More Info tabs.
 Item {
     id: panel
 
@@ -57,11 +57,11 @@ Item {
     readonly property color bg: Look.dark ? "#302b27" : "#f0efee"
     readonly property color leftRule: Look.dark ? "#4e4945" : "#dbdad9"
     readonly property color topRule: Look.dark ? "#413c39" : "#dbdad9"
-    readonly property color segTrack: Look.dark ? "#4e4945" : "#e1e0e0"
+    readonly property color segTrack: Look.dark ? "#4e4946" : "#e0e0e0"
     readonly property color segActive: Look.dark ? "#107fff" : "#0074fb"
     readonly property color segDivider: Look.dark ? "#6a6561" : "#c9c8c7"
-    readonly property color cardFill: Look.dark ? "#37322e" : "#eae9e8"
-    readonly property color rowRule: Look.dark ? "#4e4945" : "#e1e0df"
+    readonly property color cardFill: Look.dark ? "#37332f" : "#e9e9e9"
+    readonly property color rowRule: Look.dark ? "#4e4a46" : "#e0e0e0"
     readonly property color labelInk: Look.dark ? "#ffffff" : "#000000"
     readonly property color valueInk: Look.dark ? "#898481" : "#8c8b8a"
 
