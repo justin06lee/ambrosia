@@ -1080,6 +1080,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PhotosLibraryChooserSheet.qml
         qml/DeviceSyncMusicOptionsPane.qml
         qml/PhotosWelcomeEmptyPane.qml
+        qml/FontSizesEditorSheet.qml
+        qml/PdfGoToPageSheet.qml
+        qml/PrinterGenericFeaturesRow.qml
+        qml/WiredNetworkManualSetupPane.qml
+        qml/GrapherViewAnglesPanel.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
