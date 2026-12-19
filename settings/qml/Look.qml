@@ -157,11 +157,11 @@ QtObject {
     readonly property color notConnected: dark ? "#f45754" : Theme.color.palette.red // Network's
     readonly property color connecting: Theme.color.palette.yellow
     // Displays: seamless window ground across the top band with a delicate 0.5 pt
-    // divider rule matching macOS 26 Displays.
-    readonly property color bandTop: dark ? "#272524" : "#fefefe"
-    readonly property color bandBottom: dark ? "#32312f" : "#f5f5f5"
+    // divider rule matching macOS 27.3 Golden Gate Displays.
+    readonly property color bandTop: dark ? "#242322" : "#fefefe"
+    readonly property color bandBottom: dark ? "#31302e" : "#f5f5f5"
     readonly property color band: bandTop
-    readonly property color bandRule: dark ? "#403f3d" : "#e9e9e9"
+    readonly property color bandRule: dark ? "#3f3e3c" : "#e9e9e9"
     // Wallpaper: crisp rounded 8 pt tiles with clean selection ring.
     readonly property color tileRing: dark ? "#78ffffff" : "#c8c8c8"
     readonly property int tileRadius: 8
