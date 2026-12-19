@@ -116,7 +116,7 @@ Window {
     onVisibleChanged: {
         if (visible) {
             App.decorate(win, Look.inspectorRadius);
-            Qt.callLater(App.shown, win, true);
+            Qt.callLater(() => App.shown(win, true));
         }
     }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
