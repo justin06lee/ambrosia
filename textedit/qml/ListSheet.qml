@@ -73,7 +73,8 @@ Sheet {
         width: 100.5
         height: 20
         radius: 5.5
-        face: Theme.dark ? "#45413d" : "#efefef"
+        alignLeft: true
+        face: Theme.dark ? "#3f3935" : "#efefef"
         text: (sheet.rows.find(row => row.value === sheet.marker) ?? { text: sheet.others[sheet.marker] ?? "•" }).text
         items: sheet.rows
         current: sheet.marker
@@ -123,7 +124,7 @@ Sheet {
         width: 14
         height: 14
         radius: 4
-        color: sheet.prepend ? "#007aff" : (Theme.dark ? "#4a4743" : "#e9e9e9")
+        color: sheet.prepend ? "#007aff" : (Theme.dark ? "#45403b" : "#e9e9e9")
         Glyph {
             anchors.centerIn: parent
             visible: sheet.prepend
@@ -143,6 +144,7 @@ Sheet {
         y: 125
         width: 90
         small: true
+        face: Theme.dark ? "#3f3935" : "#efefef"
         text: "Cancel"
         onClicked: sheet.answer(false)
     }
