@@ -1300,6 +1300,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AuthorizingProgressSheet.qml
         qml/AppSecurityWarningSuppressRow.qml
         qml/PrintApplyFinishingsRow.qml
+        qml/PrintFaxUseCoverPageRow.qml
+        qml/PrintFaxDialingPrefixRow.qml
+        qml/PrintDestinationPaperSizeRow.qml
+        qml/PrintApplyWatermarkRow.qml
+        qml/AnnotationSignatureUnavailablePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
