@@ -3,8 +3,8 @@ import QtQuick.Effects
 import Ambrosia
 import Preview
 
-// Tools ▸ Adjust Size…: macOS 26 Preview's 415×414 pt sheet measured in true
-// sRGB from live macOS 26 Dark & Light captures (out/ref/preview-sizecard-r195/):
+// Tools ▸ Adjust Size…: macOS 27.3 Preview's 415×414 pt sheet measured in true
+// sRGB from live macOS 27.3 Dark & Light captures (out/ref/r779-preview-sheets-27/):
 // Image Dimensions card (Fit into presets, Width/Height fields with proportional
 // lock bracket, unit pop-up, Resolution + unit pop-up, Scale proportionally &
 // Resample image checkboxes), Resulting Size card, and Cancel / OK buttons.
@@ -123,12 +123,12 @@ Rectangle {
     color: "#33000000"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
-    readonly property color sheetBg: Theme.dark ? "#312c28" : "#ffffff"
-    readonly property color cardBg: Theme.dark ? "#383331" : "#f8f8f8"
-    readonly property color popupBg: Theme.dark ? "#4a4543" : "#e7e7e7"
+    readonly property color sheetBg: Theme.dark ? "#302b27" : "#ffffff"
+    readonly property color cardBg: Theme.dark ? "#37332f" : "#f8f8f8"
+    readonly property color popupBg: Theme.dark ? "#494642" : "#e7e7e7"
     readonly property color fieldBg: Theme.dark ? "#1c1a1a" : "#fefefe"
-    readonly property color fieldRim: Theme.dark ? "#3a3735" : "#e5e5e5"
-    readonly property color cancelBg: Theme.dark ? "#443f3b" : "#efefef"
+    readonly property color fieldRim: Theme.dark ? "#433f3b" : "#e7e7e7"
+    readonly property color cancelBg: Theme.dark ? "#433d3a" : "#efefef"
     readonly property color ink: Theme.dark ? "#e1e1e1" : "#1d1d1d"
     readonly property color headingInk: Theme.dark ? "#e1e1e1" : "#262626"
 
@@ -136,23 +136,25 @@ Rectangle {
         id: field
         property alias input: entry
         property string name
+        property bool forceFocused: false
+        readonly property bool focused: entry.activeFocus || forceFocused
         signal typed()
         width: 106
-        height: 24
-        radius: 6
+        height: 26
+        radius: 7
         color: sheet.fieldBg
-        border.width: entry.activeFocus ? 0 : 1
+        border.width: focused ? 0 : 1
         border.color: sheet.fieldRim
         Accessible.role: Accessible.EditableText
         Accessible.name: name
         Rectangle {
-            visible: entry.activeFocus
+            visible: field.focused
             anchors.fill: parent
-            anchors.margins: -2.5
+            anchors.margins: -2
             radius: field.radius + 2.5
             color: "transparent"
-            border.width: 2.5
-            border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+            border.width: 3.5
+            border.color: Theme.dark ? "#2f729f" : "#93b3f7"
         }
         TextInput {
             id: entry
@@ -196,7 +198,7 @@ Rectangle {
         // Section 1 heading: Image Dimensions.
         Text {
             x: 31
-            y: 18
+            y: 20.5
             text: "Image Dimensions"
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -204,14 +206,14 @@ Rectangle {
             renderType: Text.NativeRendering
         }
 
-        // Section 1 grouped card (x=20, y=31.5, 375×222, r=10).
+        // Section 1 grouped card (x=20, y=32, 375×222, r=13).
         Rectangle {
             id: dimCard
             x: 20
-            y: 31.5
+            y: 32
             width: 375
             height: 222
-            radius: 10
+            radius: 13
             color: sheet.cardBg
 
             // Fit into row (y=20).
@@ -253,10 +255,10 @@ Rectangle {
                 renderType: Text.NativeRendering
             }
 
-            // Width row (y=63.5).
+            // Width row (y=63).
             Text {
                 x: 8
-                y: 63.5 + Math.round((24 - height) / 2)
+                y: 63 + Math.round((26 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "Width:"
@@ -268,17 +270,17 @@ Rectangle {
             Field {
                 id: wide
                 x: 88
-                y: 63.5
+                y: 63
                 name: "Width"
                 input.KeyNavigation.tab: tall.input
                 input.KeyNavigation.backtab: resField.input
                 onTyped: sheet.follow(true)
             }
 
-            // Height row (y=97.5).
+            // Height row (y=97).
             Text {
                 x: 8
-                y: 97.5 + Math.round((24 - height) / 2)
+                y: 97 + Math.round((26 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "Height:"
@@ -290,7 +292,7 @@ Rectangle {
             Field {
                 id: tall
                 x: 88
-                y: 97.5
+                y: 97
                 name: "Height"
                 input.KeyNavigation.tab: resField.input
                 input.KeyNavigation.backtab: wide.input
@@ -300,15 +302,15 @@ Rectangle {
             // Proportional lock bracket connecting Width and Height.
             Item {
                 visible: sheet.locked
-                x: 202
-                y: 76.5
-                width: 24
-                height: 33
-                Rectangle { x: 0; y: 0; width: 10; height: 1; color: Theme.dark ? "#0c0b0b" : "#1d1d1d" }
-                Rectangle { x: 9; y: 0; width: 1; height: 33; color: Theme.dark ? "#0c0b0b" : "#1d1d1d" }
-                Rectangle { x: 0; y: 32; width: 10; height: 1; color: Theme.dark ? "#0c0b0b" : "#1d1d1d" }
+                x: 200
+                y: 73.5
+                width: 26
+                height: 37
+                Rectangle { x: 0; y: 0; width: 12.5; height: 1.5; color: "#000000" }
+                Rectangle { x: 11; y: 0; width: 1.5; height: 37; color: "#000000" }
+                Rectangle { x: 0; y: 35.5; width: 12.5; height: 1.5; color: "#000000" }
                 Glyph {
-                    x: 12
+                    x: 14.5
                     anchors.verticalCenter: parent.verticalCenter
                     name: "lock"
                     size: 11
@@ -339,10 +341,10 @@ Rectangle {
                 }
             }
 
-            // Resolution row (y=132).
+            // Resolution row (y=131).
             Text {
                 x: 4
-                y: 132 + Math.round((24 - height) / 2)
+                y: 131 + Math.round((26 - height) / 2)
                 width: 76
                 horizontalAlignment: Text.AlignRight
                 text: "Resolution:"
@@ -354,7 +356,7 @@ Rectangle {
             Field {
                 id: resField
                 x: 88
-                y: 132
+                y: 131
                 name: "Resolution"
                 input.text: "144"
                 input.KeyNavigation.tab: wide.input
@@ -381,6 +383,8 @@ Rectangle {
             PrefCheck {
                 x: 89
                 y: 164
+                dark: Theme.dark
+                front: true
                 text: "Scale proportionally"
                 checked: sheet.locked
                 onToggled: {
@@ -391,6 +395,8 @@ Rectangle {
             PrefCheck {
                 x: 89
                 y: 186
+                dark: Theme.dark
+                front: true
                 text: "Resample image"
                 checked: sheet.resample
                 onToggled: sheet.resample = !sheet.resample
@@ -400,7 +406,7 @@ Rectangle {
         // Section 2 heading: Resulting Size.
         Text {
             x: 31
-            y: 260
+            y: 262.5
             text: "Resulting Size"
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -408,13 +414,13 @@ Rectangle {
             renderType: Text.NativeRendering
         }
 
-        // Section 2 grouped card (x=20, y=273.5, 375×76, r=10).
+        // Section 2 grouped card (x=20, y=274, 375×76, r=13).
         Rectangle {
             x: 20
-            y: 273.5
+            y: 274
             width: 375
             height: 76
-            radius: 10
+            radius: 13
             color: sheet.cardBg
 
             Text {
@@ -439,13 +445,13 @@ Rectangle {
             }
         }
 
-        // Bottom Cancel & OK buttons (y=369.5, h=24, w=66 each).
+        // Bottom Cancel & OK buttons (y=370, h=24, w=66 each).
         Rectangle {
             x: 251
-            y: 369.5
+            y: 370
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? (Theme.dark ? "#544f4b" : "#dedede") : sheet.cancelBg
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
@@ -461,10 +467,10 @@ Rectangle {
         }
         Rectangle {
             x: 329
-            y: 369.5
+            y: 370
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? "#0064d6" : "#007aff")
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
