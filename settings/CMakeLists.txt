@@ -1265,6 +1265,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PhotosArchivedSharedAlbumsBanner.qml
         qml/PhotoBoothUpdateFilesProgressSheet.qml
         qml/PhotoBoothMigrationErrorSheet.qml
+        qml/PhotosSignInICloudPane.qml
+        qml/MailMessageImportIntroPane.qml
+        qml/MailRuleForwardActionRow.qml
+        qml/MailRuleReplyActionRow.qml
+        qml/MailRuleRunScriptActionRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
