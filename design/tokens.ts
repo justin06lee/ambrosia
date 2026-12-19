@@ -433,10 +433,10 @@ export const material = {
   },
   clear: {
     blur: 4.5, saturate: 1.5,
-    tint: { light: neutral(0.895, 0.32, 0), dark: neutral(0.28, 0.28, 0) },
+    tint: { light: neutral(0.742, 0.262, 0), dark: neutral(0.28, 0.28, 0) },
     law: {
-      light: { saturate: 1.38, gain: 0.672, lift: 0.281 },
-      dark: { saturate: 1.5, gain: 0.84, knee: [0.2, 0.2], lift: 0.05 },
+      light: { saturate: 1.74, gain: 0.738, lift: 0.176 },
+      dark: { saturate: 1.38, gain: 0.92, knee: [0.236, 0.236], lift: 0.045 },
     },
   },
   /** Blur only, for surfaces whose content carries the glass (control center). */

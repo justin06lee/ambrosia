@@ -200,8 +200,12 @@ void main(void)
             float liftEdge = 0.36 * pow(max(1.0 - lum, 0.0), 1.5);
             color.rgb = clamp(satEdge + vec3(liftEdge * r), 0.0, 1.0);
         } else {
-            // Light mode luminous specular rim (fitted to active macOS 27 Light glass).
-            color.rgb = clamp(color.rgb + vec3(rim.y * r), 0.0, 1.0);
+            // Light mode vibrant specular rim (fitted to macOS 27.3 Golden Gate Light glass:
+            // preserves wallpaper hue along the meniscus while attenuating lift over white).
+            float lum = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
+            vec3 satEdge = vec3(lum) + (1.0 + 0.18 * r) * (color.rgb - vec3(lum));
+            float liftEdge = rim.y * (1.0 - 0.50 * lum);
+            color.rgb = clamp(satEdge + vec3(liftEdge * r), 0.0, 1.0);
         }
 
         // Subtle 0.5pt outer cut-glass edge darkening where vertical rim is absent (sides).
