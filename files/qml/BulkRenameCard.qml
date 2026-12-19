@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Ambrosia
 import Files
 
-// File ▸ Rename N Items…, pixel-matched to macOS 26 Finder's BulkRenameWindow.nib
+// File ▸ Rename N Items…, pixel-matched to macOS 27.3 Golden Gate Finder's BulkRenameWindow
 // (489 pt wide; Replace Text 132 pt, Add Text 103 pt, Format 161 pt):
 // Replace Text (Find / Replace with), Add Text (text + after/before name), and
 // Format (Name and Index / Counter / Date, Custom Format, Start numbers at,
@@ -20,16 +20,16 @@ Item {
     property string formatWhere: "after"   // "after" | "before"
     property string openPopup: ""          // "" | "mode" | "addWhere" | "formatKind" | "formatWhere"
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color hairline: Theme.dark ? "#424242" : "#eaeaea"
-    readonly property color headInk: Theme.dark ? "#98989d" : "#7c7c7c"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#1d1d1d"
-    readonly property color focusRing: Theme.dark ? "#296c99" : "#97b7fb"
+    readonly property color ground: Theme.dark ? "#2a2726" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
+    readonly property color btnFace: Theme.dark ? "#3d3a39" : "#efefef"
+    readonly property color btnPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
+    readonly property color hairline: Theme.dark ? "#484646" : "#e8e8e8"
+    readonly property color headInk: Theme.dark ? "#8b8988" : "#808080"
+    readonly property color ink: Theme.dark ? "#f0efef" : "#1c1c1c"
+    readonly property color btnInk: Theme.dark ? "#ecebeb" : "#1c1c1c"
+    readonly property color focusRing: Theme.dark ? "#286d9b" : "#97b7fb"
 
     readonly property int bodyHeight: mode === "replace" ? 67 : (mode === "add" ? 38 : 96)
     readonly property int cardHeight: 25 + bodyHeight + 40
@@ -263,10 +263,10 @@ Item {
         anchors.centerIn: parent
         width: 489
         height: sheet.cardHeight
-        radius: 12
+        radius: 16
         color: sheet.ground
         border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.dark ? "#434140" : "#e8e8e8"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -315,7 +315,7 @@ Item {
             x: 0; y: 25; width: parent.width; height: 67
             Label { x: 20; y: 41; text: "Find:"; font.pixelSize: 11; color: sheet.ink }
             MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24 }
-            Label { x: 235; y: 41; text: "Replace with:"; font.pixelSize: 11; color: sheet.ink }
+            Label { x: 237; y: 41; text: "Replace with:"; font.pixelSize: 11; color: sheet.ink }
             MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
         }
 
@@ -407,13 +407,13 @@ Item {
                 width: 73
                 height: 24
                 radius: 6
-                color: !sheet.canRename ? (Theme.dark ? "#2b2b2b" : "#f7f7f7") : (renMa.pressed ? "#0064d6" : "#017aff")
+                color: !sheet.canRename ? (Theme.dark ? "#33312f" : "#f6f6f6") : (renMa.pressed ? "#0064d6" : "#017aff")
                 Label {
                     anchors.centerIn: parent
                     text: "Rename"
                     font.pixelSize: 13
                     font.weight: sheet.canRename ? 500 : 400
-                    color: sheet.canRename ? "#ffffff" : (Theme.dark ? "#666666" : "#b8b8b8")
+                    color: sheet.canRename ? "#ffffff" : (Theme.dark ? "#6d6b69" : "#b8b8b8")
                 }
                 MouseArea { id: renMa; anchors.fill: parent; enabled: sheet.canRename; onClicked: sheet.applyRename() }
             }
