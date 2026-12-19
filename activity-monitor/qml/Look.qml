@@ -67,10 +67,11 @@ QtObject {
     readonly property color headerRule: dark ? "#4c4b4a" : "#e5e5e5"
     readonly property color columnRule: dark ? "#545352" : "#e5e5e5"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#51504d" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6b6a69" : "#f0f0f0"
+    // Live active macOS 27.3 Golden Gate Activity Monitor true sRGB (Round 795).
+    readonly property color capsule: dark ? "#52514f" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#82817e" : "#f0f0f0"
     readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
-    readonly property color tabChosen: dark ? "#666563" : "#ebebeb"
+    readonly property color tabChosen: dark ? "#656461" : "#e8e8e8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
     // behind, and when what it does can't be done.
