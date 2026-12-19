@@ -12,6 +12,9 @@ PreferencesWindow {
 
     dark: App.dark
     forceActive: App.active
+    strip: dark ? "#312e2d" : "#ffffff"
+    ground: dark ? "#292623" : "#ffffff"
+    hairline: dark ? "#3a3837" : "#e8e8e8"
     Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
     title: "Files Settings"
     current: Prefs.tab
@@ -108,7 +111,7 @@ PreferencesWindow {
             Text {
                 x: 53.5
                 y: 254
-                width: 278
+                width: 298
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
@@ -137,7 +140,7 @@ PreferencesWindow {
             Text {
                 x: 51
                 y: 355
-                width: 292
+                width: 312
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13

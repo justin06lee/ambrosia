@@ -24,7 +24,7 @@ Item {
     signal toggled()
 
     property bool dark: Theme.dark
-    property color offFill: dark ? "#41403c" : "#e9e9e9"
+    property color offFill: dark ? "#41403d" : "#e9e9e9"
     property color accent: dark ? "#127eff" : "#0078fa"
     property color checkInk: Theme.accent.fg
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
