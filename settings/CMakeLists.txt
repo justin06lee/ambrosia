@@ -1275,6 +1275,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailRuleNotifyActionRow.qml
         qml/MailRuleStopEvaluatingActionRow.qml
         qml/MailRuleRedirectActionRow.qml
+        qml/QuickTimeClipLoadingSheet.qml
+        qml/QuickTimeClipLoadingCancelSheet.qml
+        qml/QuickTimeFinishingRecordingSheet.qml
+        qml/PreviewScaleSheet.qml
+        qml/PreviewSearchSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
