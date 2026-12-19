@@ -1505,6 +1505,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SecurityWarningDetailsRow.qml
         qml/ImageKitFilterBrowserSmallPane.qml
         qml/PrintFeedFromRow.qml
+        qml/PhotosKeywordsManagerPane.qml
+        qml/GrapherNoEditorBar.qml
+        qml/MailRuleHeaderCriterionRow.qml
+        qml/AudioFormatSegmentedBar.qml
+        qml/GrapherIntegrateRadialRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
