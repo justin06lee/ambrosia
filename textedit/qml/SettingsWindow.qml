@@ -27,15 +27,15 @@ Window {
     readonly property bool looksActive: active || App.active
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
-    // True sRGB measured from live macOS 26 TextEdit Settings (Dark & Light).
-    readonly property color ground: dark ? "#262423" : "#ffffff"
-    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
-    readonly property color boxEdge: dark ? "#4c4b4a" : "#efefef"
-    readonly property color face: dark ? "#41403f" : "#e7e7e7"
-    readonly property color restoreFace: dark ? "#393837" : "#efefef"
+    // True sRGB measured from live active macOS 27.3 Golden Gate TextEdit Settings (Dark & Light).
+    readonly property color ground: dark ? "#272423" : "#ffffff"
+    readonly property color boxFill: dark ? "#302d2c" : "#f8f8f8"
+    readonly property color boxEdge: dark ? "#4e4b4a" : "#efefef"
+    readonly property color face: dark ? "#42403f" : "#e7e7e7"
+    readonly property color restoreFace: dark ? "#3a3837" : "#efefef"
     readonly property color fieldFill: dark ? "#1a1919" : "#fefefe"
     readonly property color fieldEdge: dark ? "#3a3938" : "#e7e7e7"
-    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#97b7fb"
     property int tab: 0
 
     title: "Settings"
@@ -69,7 +69,7 @@ Window {
         box: 14
         size: 11
         dark: settings.dark
-        offFill: settings.dark ? "#474644" : "#e3e3e3"
+        offFill: settings.dark ? "#484644" : "#e3e3e3"
         front: settings.looksActive
         // (Its words end inside the box: any too long stand a little closer.)
         room: 409 - x - 14 - 4
@@ -93,9 +93,9 @@ Window {
             width: 14
             height: 14
             radius: 7
-            color: radio.chosen && settings.looksActive ? (settings.dark ? "#147eff" : "#0278fa")
+            color: radio.chosen && settings.looksActive ? "#007aff"
                  : radio.chosen ? (settings.dark ? "#545250" : "#d8d8d8")
-                 : settings.dark ? "#474644" : "#e2e2e2"
+                 : settings.dark ? "#474443" : "#e4e4e4"
             Rectangle {
                 anchors.centerIn: parent
                 visible: radio.chosen
@@ -256,8 +256,8 @@ Window {
             dark: settings.dark
             standard: true
             forceActive: settings.looksActive
-            band: settings.dark ? "#302d2c" : "#ffffff"
-            line: settings.dark ? "#383837" : "#e8e8e8"
+            band: settings.dark ? "#312e2d" : "#ffffff"
+            line: settings.dark ? "#393837" : "#e8e8e8"
             topLeftRadius: 16
             topRightRadius: 16
         }
@@ -282,7 +282,7 @@ Window {
         width: 241.5
         height: 24
         radius: 7
-        color: settings.dark ? "#393837" : "#efefef"
+        color: settings.dark ? "#3a3837" : "#efefef"
         Repeater {
             model: tabs.names
             Rectangle {
@@ -294,7 +294,7 @@ Window {
                 width: tabs.width / 2 - 4
                 height: tabs.height - 4
                 radius: 6
-                color: !on ? "transparent" : settings.dark ? "#595856" : "#f6f6f6"
+                color: !on ? "transparent" : settings.dark ? "#5a5755" : "#f6f6f6"
                 border.width: on ? 0.5 : 0
                 border.color: settings.dark ? "#737270" : "#dcdcdc"
                 Text {
