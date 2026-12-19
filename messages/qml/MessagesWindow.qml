@@ -55,49 +55,43 @@ Window {
         border.color: Look.dark ? "#28ffffff" : "#18000000"
         clip: true
 
-        // Left floating Liquid Glass conversation sidebar
+        // Left flush edge-to-edge macOS 27.3 conversation sidebar
         Item {
             id: sidebarWrap
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-            width: Look.sidebarWidth + 2 * Look.sidebarInset
+            width: Look.sidebarWidth
+            clip: true
 
-            Repeater {
-                model: [
-                    { dy: 12, pad: 10, a: Look.dark ? 0.24 : 0.05 },
-                    { dy: 6,  pad: 5,  a: Look.dark ? 0.22 : 0.06 },
-                    { dy: 2,  pad: 2,  a: Look.dark ? 0.18 : 0.05 },
-                    { dy: 1,  pad: 0,  a: Look.dark ? 0.14 : 0.04 },
-                ]
-                Rectangle {
-                    required property var modelData
-                    x: sidebarCard.x - modelData.pad
-                    y: sidebarCard.y + modelData.dy - modelData.pad
-                    width: sidebarCard.width + 2 * modelData.pad
-                    height: sidebarCard.height + 2 * modelData.pad
-                    radius: Look.sidebarRadius + modelData.pad
-                    color: Qt.rgba(0, 0, 0, modelData.a)
-                }
+            // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
+            Rectangle {
+                x: 0
+                y: 0
+                width: parent.width + Look.windowRadius
+                height: parent.height
+                radius: win.corner
+                color: Look.sidebarFill
             }
 
+            // Crisp macOS 27.3 0.5 pt vertical hairline separating sidebar from thread pane
             Rectangle {
+                anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+                width: 0.5
+                color: Look.sidebarRim
+                z: 10
+            }
+
+            Item {
                 id: sidebarCard
-                x: Look.sidebarInset
-                y: Look.sidebarInset
-                width: Look.sidebarWidth
-                height: parent.height - 2 * Look.sidebarInset
-                radius: Look.sidebarRadius
-                color: Look.sidebarFill
-                border.width: 0.5
-                border.color: Look.sidebarRim
+                anchors.fill: parent
                 clip: true
 
-                // Top drag zone: Traffic lights + Connect Relay & Compose Liquid Glass circles
+                // Top drag zone: Traffic lights (20, 19) + Connect Relay & Compose Liquid Glass circles
                 Item {
                     id: sideHeader
-                    width: parent.width; height: 48
+                    width: parent.width; height: 52
                     DragHandler { onActiveChanged: if (active) win.startSystemMove() }
 
-                    TrafficLights { x: 12; y: 12; window: win }
+                    TrafficLights { x: 20; y: 19; window: win }
 
                     Row {
                         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
