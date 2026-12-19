@@ -1440,6 +1440,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MusicExportFormatRow.qml
         qml/ContactsPickerSearchBar.qml
         qml/FinderToolbarSearchField.qml
+        qml/ContentCachingMoveCacheSheet.qml
+        qml/PrinterSharingAccessCell.qml
+        qml/PointerCameraOptionsSheet.qml
+        qml/PointerOptionsActionSheet.qml
+        qml/AutomatorSpecifiedPhotosPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
