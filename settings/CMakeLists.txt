@@ -1100,6 +1100,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrinterChargeWebPageActionRow.qml
         qml/ICloudLoginLinksFooter.qml
         qml/ICloudStorageUpgradePromptBanner.qml
+        qml/VoiceOverSteppersPane.qml
+        qml/ExpansionSlotNoticeSheet.qml
+        qml/FontPanelColumnsBrowser.qml
+        qml/LocalSavePanelFooter.qml
+        qml/RemoteSavePanelFooter.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
