@@ -14,6 +14,9 @@ Rectangle {
     required property var window
     property real cardWidth: 300
     property real cardHeight: 200
+    property real cardRadius: 16
+    property color cardColor: Theme.dark ? "#2c2620" : "#ffffff"
+    property bool cardBorder: true
     default property alias content: card.data
     signal accepted()
     signal cancelled()
@@ -38,9 +41,9 @@ Rectangle {
         anchors.centerIn: parent
         width: sheet.cardWidth
         height: sheet.cardHeight
-        radius: 16
-        color: Theme.dark ? "#2c2620" : "#ffffff"
-        border.width: 1
+        radius: sheet.cardRadius
+        color: sheet.cardColor
+        border.width: sheet.cardBorder ? 1 : 0
         border.color: Theme.dark ? "#463f3c" : "#e8e8e8"
         focus: true
         Keys.onReturnPressed: sheet.accepted()

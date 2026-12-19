@@ -21,6 +21,9 @@ Sheet {
 
     cardWidth: 450
     cardHeight: 225
+    cardRadius: 24
+    cardColor: Theme.dark ? "#322e2a" : "#ffffff"
+    cardBorder: false
     readonly property Editor hands: window.editor
     property bool favorites: false
     // The document's styles and which is shown.
@@ -48,14 +51,16 @@ Sheet {
         return JSON.stringify(style);
     }
     function face(style) {
-        return style.bold && style.italic ? "Bold Italic" : style.bold ? "Bold" : style.italic ? "Italic" : "Regular";
+        return style.bold && style.italic ? "Bold Italic" : style.bold ? "Bold" : style.italic ? "Italic" : "";
     }
     // As AppKit says one: its font, then its ruler; with neither, what it
     // sets.
     function said(entry) {
         const style = entry.style ?? {}, parts = [];
-        if (entry.font && style.family)
-            parts.push(style.family + " " + face(style) + " " + Number(style.size ?? 12).toFixed(1));
+        if (entry.font && style.family) {
+            const f = face(style);
+            parts.push(style.family + (f ? " " + f : "") + " " + Number(style.size ?? 12).toFixed(1));
+        }
         if (entry.ruler)
             parts.push(entry.ruler.said ?? "Left aligned");
         if (parts.length === 0) {
@@ -143,7 +148,7 @@ Sheet {
         width: 219
         height: 20
         radius: 6
-        color: Theme.dark ? "#45403d" : "#efefef"
+        color: Theme.dark ? "#45413d" : "#efefef"
         Accessible.role: Accessible.PageTabList
         Repeater {
             model: ["Document Styles", "Favorite Styles"]
@@ -178,7 +183,7 @@ Sheet {
         width: 410
         height: 95
         radius: 6
-        color: Theme.dark ? "#292624" : "#ffffff"
+        color: Theme.dark ? "#282724" : "#ffffff"
         clip: true
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -230,9 +235,9 @@ Sheet {
                 width: 26
                 height: 16
                 radius: 4
-                color: press.pressed && cell.modelData.can ? (Theme.dark ? "#45403d" : "#efefef") : (Theme.dark ? "#322d2b" : "#ffffff")
+                color: press.pressed && cell.modelData.can ? (Theme.dark ? "#45413d" : "#efefef") : (Theme.dark ? "#322e2a" : "#ffffff")
                 border.width: 1
-                border.color: Theme.dark ? "#3d3835" : "#f5f5f5"
+                border.color: Theme.dark ? "#3f3b37" : "#f4f4f4"
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
                 Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can ? 1 : 0.6 }

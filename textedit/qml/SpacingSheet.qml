@@ -14,6 +14,9 @@ Sheet {
 
     cardWidth: 293
     cardHeight: 267
+    cardRadius: 24
+    cardColor: Theme.dark ? "#322e2a" : "#ffffff"
+    cardBorder: false
     // Called with the options when OK is pressed.
     property var then: null
     property bool exact: false
