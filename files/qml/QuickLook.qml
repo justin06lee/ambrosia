@@ -292,7 +292,7 @@ Window {
             x: visible ? panel.width - 8 - width : panel.width
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
-            width: Math.round(openText.implicitWidth) + 21
+            width: Math.round(openText.implicitWidth) + 24
             height: 24
             radius: height / 2
             color: Finder.lookButton
@@ -316,7 +316,7 @@ Window {
         }
 
         // A picture, as itself: in full screen, as large as the screen takes.
-        // Clipped to concentric macOS 26 inner rounded corners (lookInnerRadius = 17pt).
+        // Clipped to concentric macOS 26 inner rounded corners (lookInnerRadius = 16pt).
         Item {
             id: pictureFrame
             visible: look.picture
