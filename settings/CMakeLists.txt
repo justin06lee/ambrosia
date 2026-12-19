@@ -1480,6 +1480,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PanelEditorActionCell.qml
         qml/PanelEditorToolbarCell.qml
         qml/PanelEditorPanelCell.qml
+        qml/StickiesFindReplacePanel.qml
+        qml/MailHyperlinkSheet.qml
+        qml/MusicLongPromptSheet.qml
+        qml/MusicShortPromptSheet.qml
+        qml/PhotosIcloudNoticePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
