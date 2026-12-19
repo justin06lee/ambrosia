@@ -1315,6 +1315,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothDeviceNameFieldRow.qml
         qml/VoiceControlMenuTitleField.qml
         qml/VoiceControlKeyCaptureField.qml
+        qml/PhotosSlideshowFormatRow.qml
+        qml/VoiceControlSaveWorkflowButton.qml
+        qml/BluetoothPairingPinRow.qml
+        qml/GrapherRootInitialValuesPane.qml
+        qml/GrapherRootFindResultsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
