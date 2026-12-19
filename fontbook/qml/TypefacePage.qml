@@ -15,8 +15,8 @@ Item {
     required property var window
     readonly property var family: window.openedFamily
     readonly property var style: family?.styles[window.openedStyle] ?? null
-    readonly property int size: Book.specimenSize(window.sizes.page)
-    readonly property int box: Book.glyphBox(window.sizes.page) + 3
+    readonly property int size: Math.round(Book.specimenSize(window.sizes.page) * 0.75)
+    readonly property int box: Book.glyphBox(window.sizes.page) + 4
     readonly property real avail: Math.max(box, width - 50 - 67)
     readonly property var fit: Book.columns(avail, box, 25)
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
@@ -65,14 +65,18 @@ Item {
         height: parent.height
         bottomMargin: 24
         cellWidth: page.box + page.fit.gap
-        cellHeight: page.box + 25.5
+        cellHeight: page.box + 25
         model: page.repertoireOpen ? repertoire : null
         boundsBehavior: Flickable.StopAtBounds
         // What is over the boxes grows and shrinks (a fold, a new width,
         // another style): a page that stood at its top stays there.
         property real origin: 0
+        property bool userScrolled: false
+        onMovementStarted: userScrolled = true
+        Component.onCompleted: Qt.callLater(() => positionViewAtBeginning())
+        onCountChanged: if (!userScrolled) Qt.callLater(() => positionViewAtBeginning())
         onOriginYChanged: {
-            if (Math.abs(contentY - origin) < 2)
+            if (!userScrolled || Math.abs(contentY - origin) < 2)
                 contentY = originY;
             origin = originY;
         }
@@ -107,16 +111,16 @@ Item {
                 font.styleName: page.style?.name ?? ""
                 font.pixelSize: page.size
                 lineHeightMode: Text.FixedHeight
-                lineHeight: Math.round(page.size * 1.08)
+                lineHeight: Math.round(page.size * 1.4)
                 color: page.ink
             }
-            Item { width: 1; height: page.previewOpen ? 31 : 8 }
+            Item { width: 1; height: page.previewOpen ? 43 : 8 }
             Heading {
                 text: "Repertoire"
                 open: page.repertoireOpen
                 onToggled: page.repertoireOpen = !page.repertoireOpen
             }
-            Item { width: 1; height: 37 }
+            Item { width: 1; height: 36 }
             }
         }
 
