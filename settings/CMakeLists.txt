@@ -1285,6 +1285,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorPhotoDurationPane.qml
         qml/AutomatorKeynotePresentationPane.qml
         qml/AutomatorSlideshowCommandPane.qml
+        qml/PhotosKeywordsManagerSheet.qml
+        qml/NotesRenameAttachmentSheet.qml
+        qml/MailRuleDeleteActionRow.qml
+        qml/MailRuleBounceDockActionRow.qml
+        qml/AutomatorMapTypePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
