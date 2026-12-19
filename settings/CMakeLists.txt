@@ -1325,6 +1325,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SwitchControlHoldDurationsSheet.qml
         qml/AutomatorChangeAppearanceRow.qml
         qml/SwitchControlDwellTriggerPane.qml
+        qml/AudioCustomEncoderSheet.qml
+        qml/AutomatorCombinePagesPane.qml
+        qml/AutomatorCanvasDimensionsPane.qml
+        qml/AutomatorSubfolderRepeatRow.qml
+        qml/AutomatorExtractPagesRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
