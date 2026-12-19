@@ -1380,6 +1380,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ICloudSecondaryAccountPane.qml
         qml/ICloudStorageHeaderRow.qml
         qml/ICloudSigningInSpinnerPane.qml
+        qml/SpotlightSearchTableSheet.qml
+        qml/GameCenterContactRequestsRow.qml
+        qml/GameCenterFriendActionsRow.qml
+        qml/GameCenterManageAppleIdRow.qml
+        qml/AccountServerPortSslRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
