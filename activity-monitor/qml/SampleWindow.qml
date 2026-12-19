@@ -58,12 +58,12 @@ Window {
         id: frame
         anchors.fill: parent
         radius: win.corner
-        color: Theme.dark ? "#1e1e1e" : "#ffffff"
+        color: Theme.dark ? "#292623" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#d8d8d8"
+        border.color: Theme.dark ? "#42403d" : "#d8d8d8"
         clip: true
 
-        // 32pt macOS 26 titlebar with TrafficLights and centered window title.
+        // 32pt macOS 27.3 titlebar with TrafficLights and centered window title.
         Rectangle {
             id: titleBar
             x: 0
@@ -72,7 +72,7 @@ Window {
             height: 32
             topLeftRadius: win.corner
             topRightRadius: win.corner
-            color: Theme.dark ? "#282828" : "#f6f6f6"
+            color: Theme.dark ? "#312e2d" : "#ffffff"
 
             DragHandler {
                 target: null
@@ -92,15 +92,15 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
-                color: Theme.dark ? "#dfdfdf" : "#242424"
+                color: Theme.dark ? "#a6a4a2" : "#565656"
             }
 
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 1
-                color: Theme.dark ? "#393939" : "#e5e5e5"
+                height: 0.5
+                color: Theme.dark ? "#3a3837" : "#e8e8e8"
             }
         }
 

@@ -1,8 +1,9 @@
 import QtQuick
 import Ambrosia
 
-// Activity Monitor per-core CPU History collection tile (⌘3), pixel-matched
-// to macOS 26's SMCPUHistoryCollectionViewItem.nib (202×42 pt).
+// Activity Monitor per-core CPU History collection tile (⌘3), matched to
+// live macOS 27.3 Golden Gate CPU History (pure #000000 canvas in Dark & Light,
+// white core label, green user / red system history ticks).
 Rectangle {
     id: root
 
@@ -12,7 +13,7 @@ Rectangle {
 
     width: 202
     height: 42
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: "#000000"
 
     Canvas {
         x: 2
@@ -34,11 +35,11 @@ Rectangle {
                 const sh = sys * height;
                 const uh = u * height;
                 if (sh > 0) {
-                    ctx.fillStyle = "#ff453a";
+                    ctx.fillStyle = "#ff3b30";
                     ctx.fillRect(x, height - sh, Math.ceil(step), sh);
                 }
                 if (uh > 0) {
-                    ctx.fillStyle = "#48b6ee";
+                    ctx.fillStyle = "#2fd046";
                     ctx.fillRect(x, height - sh - uh, Math.ceil(step), uh);
                 }
             }
@@ -50,8 +51,8 @@ Rectangle {
     }
 
     Text {
-        x: 6
-        y: 6
+        x: 4
+        y: 4
         text: root.coreLabel
         color: "#ffffff"
         font.family: Theme.uiFont
