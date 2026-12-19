@@ -1435,6 +1435,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncInputCurvesPane.qml
         qml/ColorSyncOutputCurvesPane.qml
         qml/AutomatorGetVariableRow.qml
+        qml/InstallerLogWindowPane.qml
+        qml/JapaneseInputProcessingSheet.qml
+        qml/MusicExportFormatRow.qml
+        qml/ContactsPickerSearchBar.qml
+        qml/FinderToolbarSearchField.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
