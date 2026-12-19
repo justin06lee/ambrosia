@@ -14,9 +14,9 @@ Sheet {
 
     cardWidth: 293
     cardHeight: 267
-    cardRadius: 24
-    cardColor: Theme.dark ? "#322e2a" : "#ffffff"
-    cardBorder: false
+    cardRadius: 16
+    cardColor: Theme.dark ? "#2a2727" : "#ffffff"
+    cardBorder: true
     // Called with the options when OK is pressed.
     property var then: null
     property bool exact: false
@@ -63,7 +63,7 @@ Sheet {
         height: 24
         SheetField {
             id: number
-            y: 1
+            y: 0
             number: true
             align: TextInput.AlignRight
             enabled: row.on
@@ -116,7 +116,7 @@ Sheet {
         width: 44
         height: 20
         radius: 5.5
-        color: Theme.dark ? "#45413d" : "#efefef"
+        color: Theme.dark ? "#3d3a3a" : "#efefef"
         Sign { glyph: "equal"; chosen: sheet.exact; onTapped: sheet.exact = true }
         Sign { x: 22; glyph: "atLeast"; chosen: !sheet.exact; onTapped: sheet.exact = false }
     }
@@ -129,7 +129,7 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? (Theme.dark ? "#127eff" : "#0078fa") : (Theme.dark ? "#45413d" : "#efefef")
+        color: sheet.capped && !sheet.exact ? (Theme.dark ? "#127eff" : "#0078fa") : (Theme.dark ? "#3d3a3a" : "#efefef")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"

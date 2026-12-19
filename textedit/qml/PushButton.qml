@@ -13,7 +13,7 @@ Rectangle {
     property bool onAlert: false
     property bool small: false
     // The face when not the default button.
-    property color face: Theme.dark ? "#45413d" : "#efefef"
+    property color face: Theme.dark ? "#3d3a3a" : "#efefef"
     signal clicked()
 
     implicitWidth: Math.max(primary && !small ? 64 : 0, label.implicitWidth + (small ? 20 : 26))
