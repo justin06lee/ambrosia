@@ -1290,6 +1290,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailRuleDeleteActionRow.qml
         qml/MailRuleBounceDockActionRow.qml
         qml/AutomatorMapTypePane.qml
+        qml/LocalAuthPasswordSwitchUserSheet.qml
+        qml/LocalAuthUsePasswordSheet.qml
+        qml/QuartzFilterImageCompressionRow.qml
+        qml/QuartzFilterImageConvolutionRow.qml
+        qml/BluetoothPairingCodeFieldRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
