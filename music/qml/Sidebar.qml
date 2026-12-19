@@ -2,9 +2,9 @@ import QtQuick
 import Ambrosia
 import Music
 
-// macOS 26.6.2 Music floating rounded Liquid Glass sidebar card:
-// x=8, y=8, w=199, radius=18, feathered 4-layer drop shadow, #f8f7f7 / #282726,
-// active pill #eeeded with Apple Music crimson (#f21a32) icon & label.
+// macOS 27.3 Golden Gate Music flush edge-to-edge sidebar:
+// full-bleed left pane (w=215, #2f2b28/#f0efee), 0.5 pt vertical hairline divider,
+// traffic lights (20, 19), active pill with Apple Music crimson (#f21a32) icon & label.
 Item {
     id: sidebar
 
@@ -14,48 +14,41 @@ Item {
     signal navigate(string section, string playlistId)
     signal newPlaylistRequested()
 
-    width: Look.sidebarWidth + 2 * Look.sidebarInset
+    width: Look.sidebarWidth
+    clip: true
 
-    // 4-layer feathered drop shadow matching macOS 26 floating sidebar card
-    Repeater {
-        model: [
-            { dy: 12, pad: 10, a: Look.dark ? 0.24 : 0.05 },
-            { dy: 6,  pad: 5,  a: Look.dark ? 0.22 : 0.06 },
-            { dy: 2,  pad: 2,  a: Look.dark ? 0.18 : 0.05 },
-            { dy: 1,  pad: 0,  a: Look.dark ? 0.14 : 0.04 },
-        ]
-        Rectangle {
-            required property var modelData
-            x: card.x - modelData.pad
-            y: card.y + modelData.dy - modelData.pad
-            width: card.width + 2 * modelData.pad
-            height: card.height + 2 * modelData.pad
-            radius: Look.sidebarRadius + modelData.pad
-            color: Qt.rgba(0, 0, 0, modelData.a)
-        }
+    // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
+    Rectangle {
+        x: 0
+        y: 0
+        width: parent.width + Look.windowRadius
+        height: parent.height
+        radius: sidebar.window.visibility === Window.Maximized ? 0 : Look.windowRadius
+        color: Look.sidebarFill
     }
 
+    // Crisp macOS 27.3 0.5 pt vertical hairline separating sidebar from content pane
     Rectangle {
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 0.5
+        color: Look.sidebarRim
+        z: 10
+    }
+
+    Item {
         id: card
-        x: Look.sidebarInset
-        y: Look.sidebarInset
-        width: Look.sidebarWidth
-        height: parent.height - 2 * Look.sidebarInset
-        radius: Look.sidebarRadius
-        color: Look.sidebarFill
-        border.width: 0.5
-        border.color: Look.sidebarRim
+        anchors.fill: parent
         clip: true
 
-        // Top drag zone + clean matte traffic lights at (11, 11) inside card = (19, 19) in window
+        // Top drag zone + clean traffic lights at (20, 19) matching macOS 27.3 flush sidebars
         Item {
             id: topZone
             width: parent.width
-            height: 44
+            height: 52
             DragHandler { onActiveChanged: if (active) sidebar.window.startSystemMove() }
             TrafficLights {
-                x: 11
-                y: 11
+                x: 20
+                y: 19
                 window: sidebar.window
             }
         }

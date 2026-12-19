@@ -3,9 +3,9 @@ import QtQuick
 import Ambrosia
 import Music
 
-// Visual metrics measured directly from live 2x Retina macOS 26.6.2 Music (/tmp/air-music.png):
+// Visual metrics matched to macOS 27.3 Golden Gate (build 26C62):
 // - 980x600 window, 18 pt continuous corners, pure #ffffff Light / #1e1e1e Dark canvas
-// - Floating rounded Liquid Glass sidebar card: x=8, y=8, w=199, radius=18, #f8f7f7 / #282726
+// - Flush edge-to-edge full-bleed sidebar: w=215, #2f2b28/#f0efee, 0.5 pt hairline #4e4946/#dad9d8
 // - Selected sidebar pill: radius=10, #eeeded / #383736, Apple Music crimson #f21a32 icon & text
 // - Floating bottom Liquid Glass player pill: h=56, radius=28, inset 18 pt from bottom edge
 QtObject {
@@ -18,8 +18,8 @@ QtObject {
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
 
-    readonly property int sidebarInset: 8
-    readonly property int sidebarWidth: 199
+    readonly property int sidebarInset: 0
+    readonly property int sidebarWidth: 215
     readonly property int sidebarRadius: 18
 
     readonly property int playerHeight: 56
@@ -29,8 +29,8 @@ QtObject {
     readonly property color accentSoft: dark ? "#33f21a32" : "#1af21a32"
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#282828" : "#f2f2f2"
-    readonly property color sidebarRim: dark ? "#3e3e3e" : "#dcdcdc"
+    readonly property color sidebarFill: dark ? "#2f2b28" : "#f0efee"
+    readonly property color sidebarRim: dark ? "#4e4946" : "#dad9d8"
     readonly property color selectedRow: dark ? "#464646" : "#dedede"
     readonly property color hoverRow: dark ? "#333333" : "#e5e5e5"
     readonly property color cardFill: dark ? "#282828" : "#f4f4f5"
