@@ -1365,6 +1365,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorDvdButtonTypesRow.qml
         qml/AutomatorMoviesPerMenuRow.qml
         qml/AutomatorFindTracksRow.qml
+        qml/AutomatorFindPhotosRow.qml
+        qml/AutomatorScaleImageSizeRow.qml
+        qml/AutomatorFromSlideNumberRow.qml
+        qml/AutomatorChangeImageTypeRow.qml
+        qml/AutomatorSelectedPhotosRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
