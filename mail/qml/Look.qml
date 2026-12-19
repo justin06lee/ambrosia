@@ -42,12 +42,12 @@ QtObject {
     readonly property color secondary: dark ? "#98989d" : "#6e6e73"
     readonly property color tertiary: dark ? "#6c6c70" : "#8e8e93"
 
-    // macOS 26 Tahoe modal form sheets (Add Account, Compose) — true sRGB
+    // macOS 27.3 Golden Gate modal form sheets (Add Account, Compose) — true sRGB
     readonly property color sheetScrim: dark ? "#20000000" : "#2d000000"
-    readonly property color sheetFill: dark ? "#262626" : "#ffffff"
+    readonly property color sheetFill: dark ? "#2c2823" : "#ffffff"
     readonly property color sheetRim: dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldFill: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
     readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
-    readonly property color formPush: dark ? "#363636" : "#efefef"
+    readonly property color formPush: dark ? "#3f3b36" : "#efefef"
 }

@@ -121,17 +121,17 @@ QtObject {
     readonly property int sidebarInset: 10
     readonly property int miniHeight: 226
 
-    // Dark & Light: true-sRGB matched to macOS 26.6.2 Calendar.
+    // Dark & Light: true-sRGB matched to macOS 27.3 Golden Gate Calendar.
     readonly property color ground: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color cell: dark ? "#262322" : "#ffffff"
-    readonly property color cellWeekend: dark ? "#2d2b29" : "#f9f9f9"
+    readonly property color cell: dark ? "#242322" : "#ffffff"
+    readonly property color cellWeekend: dark ? "#2c2b2a" : "#f9f9f9"
     readonly property color allDayCell: dark ? "#2e2d2c" : "#ffffff"
     readonly property color allDayWeekend: dark ? "#302e2d" : "#ffffff"
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
-    readonly property color line: dark ? "#404040" : "#19000000"
+    readonly property color line: dark ? "#404040" : "#e6e6e6"
     readonly property color allDayRuleColor: dark ? "#404040" : "#d8d8d8"
-    readonly property color headRule: dark ? "#4a4a4a" : "#c7c7cc"
+    readonly property color headRule: dark ? "#4c4c4c" : "#c7c6cc"
     readonly property color panel: dark ? "#312b28" : "#f0efee"
     readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
     readonly property color sidebarEdge: dark ? "#383635" : "#d8d7d6"
@@ -155,7 +155,7 @@ QtObject {
     readonly property color title: dark ? "#ececec" : "#1d1d1d"
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
-    readonly property color weekend: dark ? "#a8a7a7" : "#808080"
+    readonly property color weekend: dark ? "#a8a7a7" : "#888888"
     readonly property color otherMonth: dark ? "#646261" : "#b4b4b4"
     readonly property color second: dark ? "#a2a2a2" : "#808080"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
