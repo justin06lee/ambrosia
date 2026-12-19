@@ -17,7 +17,7 @@ Page {
     // The band: each display's picture and name, the chosen one's in bold.
     Item {
         width: Look.boxWidth
-        height: Look.displayBand + 13
+        height: Look.displayBand + 12.5
 
         Rectangle {
             x: -Look.margin
