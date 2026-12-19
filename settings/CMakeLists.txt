@@ -1340,6 +1340,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorDeleteRecurringEventsRow.qml
         qml/AutomatorChooseSongsPromptRow.qml
         qml/AutomatorBirthdayFilterRow.qml
+        qml/ContactsExportFormatPane.qml
+        qml/AutomatorSlideshowSetupPane.qml
+        qml/AutomatorSameDomainUrlsRow.qml
+        qml/AutomatorArticleImagesRow.qml
+        qml/AutomatorMailAccountScopeRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
