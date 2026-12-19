@@ -1495,6 +1495,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GrapherIntegrationMethodRow.qml
         qml/GrapherInterpolationOrderRow.qml
         qml/GrapherInterpolatorFooterBar.qml
+        qml/MusicEqPresetsSheet.qml
+        qml/AutomatorFilterWhosePane.qml
+        qml/ImageKitFilterBrowserPane.qml
+        qml/AutomatorWatchMeDoPane.qml
+        qml/AccountSetupFooterBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
