@@ -31,7 +31,7 @@ QtObject {
     readonly property int lightPitch: 23
     readonly property real sidebarButtonX: 95.5
     readonly property real sidebarButtonWidth: 49
-    readonly property real titleX: 168
+    readonly property real titleX: 164.5
     readonly property int titleAfterSidebar: 22
     readonly property real zoomWidth: 110
     readonly property real highlightWidth: 75
@@ -59,14 +59,15 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    readonly property color toolbarFill: dark ? "#31302e" : "#ffffff"
+    // Live active macOS 27.3 Golden Gate Preview true sRGB (Round 792).
+    readonly property color toolbarFill: dark ? "#312e2d" : "#ffffff"
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRule: dark ? "#5a5554" : "#dbdad9"
-    readonly property color ground: dark ? "#282726" : "#ffffff"
-    readonly property color hairline: dark ? "#393838" : "#e8e8e8"
+    readonly property color ground: dark ? "#292624" : "#ffffff"
+    readonly property color hairline: dark ? "#3a3838" : "#e8e8e8"
     readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color capsule: dark ? "#51504e" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6e6b69" : "#f2f2f2"
+    readonly property color capsule: dark ? "#53514f" : "#fcfcfc"
+    readonly property color capsuleRim: dark ? "#817d7b" : "#ededed"
     readonly property color capsuleDivider: dark ? "#888583" : "#cfcfcf"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph and the title: in the window in front, behind, and

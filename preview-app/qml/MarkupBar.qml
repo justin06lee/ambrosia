@@ -33,7 +33,7 @@ Item {
         y: parent.height
         width: parent.width
         height: 0.5
-        color: Look.dark ? "#3a3938" : "#e8e8e8"
+        color: Look.hairline
     }
     // (A click on the bar's ground is not the picture's.)
     MouseArea { anchors.fill: parent; onPressed: bar.window.takeKeys() }
