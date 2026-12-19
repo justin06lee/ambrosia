@@ -90,9 +90,9 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 26
-        tint: Theme.dark ? "#3b3a39" : "#e8e8e8"
-        rimColor: Theme.dark ? "#72706e" : "#ffffff"
-        edgeColor: Theme.dark ? "#72706e" : "#22000000"
+        tint: Theme.dark ? "#464646" : "#f2f2f2"
+        rimColor: Theme.dark ? "#797979" : "#ffffff"
+        edgeColor: Theme.dark ? "#282828" : "#808080"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -101,7 +101,7 @@ Item {
         anchors.fill: parent
     }
 
-    // macOS 26 NSAlert layout: left-aligned icon, bold 13pt title, 13pt primary body,
+    // macOS 27 NSAlert layout: left-aligned icon, bold 13pt title, 13pt primary body,
     // left-aligned wrapping suppression checkbox, full-capsule 110x28 buttons.
     Column {
         id: content
@@ -166,7 +166,7 @@ Item {
 
         Label {
             id: bodyText
-            width: parent.width
+            width: 212
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")

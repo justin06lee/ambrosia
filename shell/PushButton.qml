@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// A macOS 26 Liquid Glass full-pill push button (28 pt tall, radius height/2):
+// A macOS 27 Liquid Glass full-pill push button (28 pt tall, radius height/2):
 // the default one wears the accent with a subtle top specular meniscus sheen.
 Item {
     id: button
@@ -20,7 +20,7 @@ Item {
             ? (Theme.dark ? "#343332" : "#e9e9e9")
             : button.primary
                 ? (area.pressed ? "#0064d6" : "#007aff")
-                : (area.pressed ? (Theme.dark ? "#5c5a59" : "#cccccc") : (Theme.dark ? "#4e4c4b" : "#d9d9d9"))
+                : (area.pressed ? (Theme.dark ? "#646261" : "#d0d0d0") : (Theme.dark ? "#565656" : "#e2e2e2"))
         border.width: 0
     }
 

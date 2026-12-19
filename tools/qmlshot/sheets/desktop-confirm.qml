@@ -5,5 +5,5 @@ import "../../../out/build/qmlshot/shell"
 
 // A confirmation.
 Desk {
-    then: () => bar.ambrosiaMenu()[8].action()
+    then: () => bar.ambrosiaMenu().find(m => m.text === "Restart…").action()
 }
