@@ -3,9 +3,9 @@ import QtQuick.Effects
 import Ambrosia
 import Files
 
-// View ▸ Show View Options (⌘J), pixel-matched to macOS 26 Finder's
-// ViewOptionsWindow.nib (236 pt wide utility panel; Icon view content 236×509 pt,
-// plus List, Column, and Gallery view modes matching the nib's NSTabView).
+// View ▸ Show View Options (⌘J), pixel-matched live to macOS 27.3 Golden Gate
+// Finder's ViewOptionsWindow (236 pt wide utility panel: 24 pt title bar +
+// 608 pt Icon view body = 236×632 pt, plus List, Column, and Gallery modes).
 Item {
     id: sheet
 
@@ -36,30 +36,36 @@ Item {
         : mode === "column" ? "column view" : "gallery view"
     readonly property string sortLabel: {
         const col = finder && finder.model ? finder.model.sortColumn : "name";
+        if (col === "none") return "None";
         if (col === "kind") return "Kind";
         if (col === "date") return "Date Modified";
         if (col === "size") return "Size";
         return "Name";
     }
-    readonly property int bodyHeight: mode === "icon" ? 509
+    readonly property int titleBarHeight: 24
+    readonly property int bodyHeight: mode === "icon" ? 608
         : mode === "list" ? 548
         : mode === "column" ? 290 : 352
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#424242" : "#eaeaea"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#efefef"
+    // True sRGB measured live at 2x Retina on macOS 27.3 Golden Gate Finder.
+    readonly property color titleFill: Theme.dark ? "#2e2d2c" : "#ffffff"
+    readonly property color titleSep: Theme.dark ? "#383737" : "#e8e8e8"
+    readonly property color ground: Theme.dark ? "#242323" : "#ffffff"
+    readonly property color sepColor: Theme.dark ? "#454343" : "#e8e8e8"
+    readonly property color ctrlFill: Theme.dark ? "#383737" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color cbOff: Theme.dark ? "#3d3d3d" : "#ebebeb"
-    readonly property color cbDisabled: Theme.dark ? "#2f2f2f" : "#f5f5f5"
-    readonly property color cbOnBg: activeControls ? "#017aff" : (Theme.dark ? "#484848" : "#e2e2e2")
-    readonly property color cbOnInk: activeControls ? "#ffffff" : (Theme.dark ? "#e7e7e7" : "#2c2c2c")
-    readonly property color trackFill: activeControls ? "#017aff" : (Theme.dark ? "#5d5d5d" : "#d0d0d0")
-    readonly property color trackBg: Theme.dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color cbOff: Theme.dark ? "#3f3e3e" : "#e9e9e9"
+    readonly property color cbDisabled: Theme.dark ? "#323131" : "#f4f4f4"
+    readonly property color cbOnBg: activeControls ? "#007aff" : (Theme.dark ? "#494848" : "#e0e0e0")
+    readonly property color cbOnInk: activeControls ? "#ffffff" : (Theme.dark ? "#eaeaea" : "#262626")
+    readonly property color trackFill: activeControls ? "#007aff" : (Theme.dark ? "#5d5d5d" : "#cbcbcb")
+    readonly property color trackBg: Theme.dark ? "#3f3e3e" : "#e9e9e9"
     readonly property color tickColor: Theme.dark ? "#5c5c5c" : "#d0d0d0"
-    readonly property color iconGlyph: Theme.dark ? "#a7a7a7" : "#919191"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color iconGlyph: Theme.dark ? "#a7a7a7" : "#808080"
+    readonly property color ink: Theme.dark ? "#fbfbfb" : "#1c1c1c"
+    readonly property color bodyInk: Theme.dark ? "#e8e8e8" : "#262626"
+    readonly property color titleInk: activeControls ? ink : (Theme.dark ? "#767574" : "#b8b8b8")
+    readonly property color disabledInk: Theme.dark ? "#6b6a6a" : "#b8b8b8"
 
     function open() {
         openPopup = "";
@@ -207,7 +213,7 @@ Item {
         Rectangle {
             id: face
             anchors.fill: parent
-            radius: 5
+            radius: 6
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Label {
@@ -367,11 +373,11 @@ Item {
         anchors.rightMargin: 20
         anchors.verticalCenter: parent.verticalCenter
         width: 236
-        height: 28 + sheet.bodyHeight
-        radius: 12
+        height: sheet.titleBarHeight + sheet.bodyHeight
+        radius: 17
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.width: 0
+        clip: true
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -388,17 +394,28 @@ Item {
             onPressed: sheet.openPopup = ""
         }
 
-        // 28 pt utility title bar
+        // 24 pt utility title bar (macOS 27.3 Golden Gate)
         Item {
             id: titleBar
             width: parent.width
-            height: 28
+            height: sheet.titleBarHeight
+            clip: true
 
             Rectangle {
-                x: 10
-                anchors.verticalCenter: parent.verticalCenter
-                width: 12; height: 12; radius: 6
-                color: "#ff5f57"
+                x: 0; y: 0
+                width: parent.width
+                height: parent.height + card.radius
+                radius: card.radius
+                color: sheet.titleFill
+            }
+
+            Rectangle {
+                x: 8
+                y: 8
+                width: 10; height: 10; radius: 5
+                color: sheet.activeControls ? "#ff5f57" : (Theme.dark ? "#575656" : "#f1f1f4")
+                border.width: !sheet.activeControls ? 0.5 : 0
+                border.color: Theme.dark ? "#7c7c7b" : "#d0d0d4"
                 MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
             }
 
@@ -410,16 +427,21 @@ Item {
                 text: sheet.finder ? sheet.finder.placeName : "Files"
                 font.pixelSize: 12
                 font.weight: 600
-                color: sheet.ink
+                color: sheet.titleInk
             }
 
-            HSep { y: 27 }
+        }
+        Rectangle {
+            x: 0; y: sheet.titleBarHeight
+            width: parent.width; height: 0.5
+            z: 2
+            color: sheet.titleSep
         }
 
-        // Body — exact ViewOptionsWindow.nib coordinates (236 × bodyHeight pt)
+        // Body — exact macOS 27.3 ViewOptionsWindow coordinates (236 × bodyHeight pt)
         Item {
             id: body
-            x: 0; y: 28
+            x: 0; y: sheet.titleBarHeight
             width: 236
             height: sheet.bodyHeight
 
@@ -443,12 +465,12 @@ Item {
             Label {
                 x: 20; y: 68
                 text: "Group By:"
-                font.pixelSize: 11; font.weight: 500
+                font.pixelSize: 11; font.weight: 400
                 color: sheet.ink
             }
             MiniPopUp {
                 popupId: "groupBy"
-                x: 102.5; y: 65; width: 113.5
+                x: 82; y: 65; width: 134
                 current: sheet.groupBy
                 items: ["None", "Name", "Kind", "Date Modified", "Size"]
                 onPicked: (v) => sheet.groupBy = v
@@ -457,14 +479,14 @@ Item {
             Label {
                 x: 20; y: 96
                 text: "Sort By:"
-                font.pixelSize: 11; font.weight: 500
+                font.pixelSize: 11; font.weight: 400
                 color: sheet.ink
             }
             MiniPopUp {
                 popupId: "sortBy"
-                x: 102.5; y: 93; width: 113.5
+                x: 82; y: 93; width: 134
                 current: sheet.sortLabel
-                items: ["Name", "Kind", "Date Modified", "Size"]
+                items: ["None", "Name", "Kind", "Date Modified", "Size"]
                 onPicked: (v) => sheet.applySort(v)
             }
             HSep { y: 120.5 }
@@ -477,28 +499,102 @@ Item {
                 Label {
                     x: 20; y: 130
                     text: "Icon size:"
-                    font.pixelSize: 11; font.weight: 500
+                    font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
                 }
                 Label {
                     x: 78; y: 130
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
-                    text: sz + " × " + sz
-                    font.pixelSize: 11; font.weight: 500
+                    text: sz + "×" + sz
+                    font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
+                }
+
+                // Small document icon left of Icon size slider (x=22, y=149, 12×14 pt)
+                Canvas {
+                    x: 22; y: 149; width: 12; height: 14
+                    property bool isDark: Theme.dark
+                    onIsDarkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        const fold = 4.2;
+                        ctx.beginPath();
+                        ctx.moveTo(0.8, 0.8);
+                        ctx.lineTo(width - fold, 0.8);
+                        ctx.lineTo(width - 0.8, fold);
+                        ctx.lineTo(width - 0.8, height - 0.8);
+                        ctx.lineTo(0.8, height - 0.8);
+                        ctx.closePath();
+                        ctx.fillStyle = "#f4f4f4";
+                        ctx.fill();
+                        if (!isDark) {
+                            ctx.strokeStyle = "#d4d4d4";
+                            ctx.lineWidth = 0.7;
+                            ctx.stroke();
+                        }
+                        ctx.beginPath();
+                        ctx.moveTo(width - fold, 0.8);
+                        ctx.lineTo(width - fold, fold);
+                        ctx.lineTo(width - 0.8, fold);
+                        ctx.closePath();
+                        ctx.fillStyle = isDark ? "#c8c8c8" : "#dadada";
+                        ctx.fill();
+                    }
                 }
 
                 TickSlider {
                     x: 44; y: 147
-                    minVal: 16; maxVal: 128; ticks: 9
-                    value: sheet.finder ? sheet.finder.iconSize : 64
-                    onMoved: (v) => { if (sheet.finder) sheet.finder.iconSize = Math.round(v / 4) * 4; }
+                    minVal: 0; maxVal: 1; ticks: 9
+                    // macOS 27 Finder Icon size uses a sqrt scale from 16 to 512 (64 sits at 0.2147).
+                    value: {
+                        const sz = Math.max(16, Math.min(512, sheet.finder ? sheet.finder.iconSize : 64));
+                        return (Math.sqrt(sz) - 4) / (Math.sqrt(512) - 4);
+                    }
+                    onMoved: (v) => {
+                        if (!sheet.finder) return;
+                        const root = 4 + Math.max(0, Math.min(1, v)) * (Math.sqrt(512) - 4);
+                        sheet.finder.iconSize = Math.max(16, Math.min(512, Math.round((root * root) / 4) * 4));
+                    }
+                }
+
+                // Large document icon right of Icon size slider (x=189, y=142, 22×28 pt)
+                Canvas {
+                    x: 189; y: 142; width: 22; height: 28
+                    property bool isDark: Theme.dark
+                    onIsDarkChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        const fold = 7.5;
+                        ctx.beginPath();
+                        ctx.moveTo(0.8, 0.8);
+                        ctx.lineTo(width - fold, 0.8);
+                        ctx.lineTo(width - 0.8, fold);
+                        ctx.lineTo(width - 0.8, height - 0.8);
+                        ctx.lineTo(0.8, height - 0.8);
+                        ctx.closePath();
+                        ctx.fillStyle = "#f4f4f4";
+                        ctx.fill();
+                        if (!isDark) {
+                            ctx.strokeStyle = "#d4d4d4";
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                        ctx.beginPath();
+                        ctx.moveTo(width - fold, 0.8);
+                        ctx.lineTo(width - fold, fold);
+                        ctx.lineTo(width - 0.8, fold);
+                        ctx.closePath();
+                        ctx.fillStyle = isDark ? "#c8c8c8" : "#dadada";
+                        ctx.fill();
+                    }
                 }
 
                 Label {
                     x: 20; y: 175
                     text: "Grid spacing:"
-                    font.pixelSize: 11; font.weight: 500
+                    font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
                 }
 
@@ -556,12 +652,12 @@ Item {
                 Label {
                     x: 20; y: 237
                     text: "Text size:"
-                    font.pixelSize: 11; font.weight: 500
+                    font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
                 }
                 MiniPopUp {
                     popupId: "textSize"
-                    x: 77.5; y: 234; width: 64
+                    x: 78; y: 234; width: 63
                     current: String(sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => sheet.textSize = parseInt(v, 10)
@@ -570,7 +666,7 @@ Item {
                 Label {
                     x: 20; y: 262
                     text: "Label position:"
-                    font.pixelSize: 11; font.weight: 500
+                    font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
                 }
                 MiniRadio {
@@ -606,7 +702,7 @@ Item {
                 Label {
                     x: 20; y: 385
                     text: "Background:"
-                    font.pixelSize: 11; font.weight: 500
+                    font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
                 }
                 MiniRadio {
@@ -645,10 +741,10 @@ Item {
                 visible: sheet.mode === "list"
                 anchors.fill: parent
 
-                Label { x: 20; y: 148; text: "Icon size:"; font.pixelSize: 11; font.weight: 500; color: sheet.ink }
+                Label { x: 20; y: 148; text: "Icon size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
                 MiniRadio { x: 95; y: 170; label: ""; checked: !sheet.listLargeIcon; onSelected: sheet.listLargeIcon = false }
                 MiniRadio { x: 140; y: 170; label: ""; checked: sheet.listLargeIcon; onSelected: sheet.listLargeIcon = true }
-                Label { x: 20; y: 197; text: "Text size:"; font.pixelSize: 11; font.weight: 500; color: sheet.ink }
+                Label { x: 20; y: 197; text: "Text size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
                 MiniPopUp {
                     popupId: "listTextSize"
                     x: 77.5; y: 194; width: 64
@@ -656,7 +752,7 @@ Item {
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => sheet.textSize = parseInt(v, 10)
                 }
-                Label { x: 20; y: 222; text: "Show Columns:"; font.pixelSize: 11; font.weight: 500; color: sheet.ink }
+                Label { x: 20; y: 222; text: "Show Columns:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
                 MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: true }
                 MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false }
                 MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false }
@@ -676,7 +772,7 @@ Item {
                 visible: sheet.mode === "column"
                 anchors.fill: parent
 
-                Label { x: 20; y: 133; text: "Text size:"; font.pixelSize: 11; font.weight: 500; color: sheet.ink }
+                Label { x: 20; y: 133; text: "Text size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
                 MiniPopUp {
                     popupId: "colTextSize"
                     x: 77.5; y: 130; width: 64
@@ -689,7 +785,7 @@ Item {
                 MiniCheck {
                     x: 20; y: 198
                     label: "Show preview column"
-                    checked: sheet.finder ? sheet.finder.showPreview : true
+                    checked: sheet.finder && sheet.finder.showPreview !== undefined ? sheet.finder.showPreview : true
                     onToggled: { if (sheet.finder) sheet.finder.showPreview = !sheet.finder.showPreview; }
                 }
                 MiniCheck { x: 20; y: 218; label: "Resize columns to fit filenames"; checked: sheet.colResizeToFit; onToggled: sheet.colResizeToFit = !sheet.colResizeToFit }
@@ -701,7 +797,7 @@ Item {
                 visible: sheet.mode === "gallery"
                 anchors.fill: parent
 
-                Label { x: 20; y: 130; text: "Thumbnail size:"; font.pixelSize: 11; font.weight: 500; color: sheet.ink }
+                Label { x: 20; y: 130; text: "Thumbnail size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
                 MiniRadio { x: 29; y: 212; label: "Small"; checked: sheet.galleryThumbSize === 0; onSelected: sheet.galleryThumbSize = 0 }
                 MiniRadio { x: 95; y: 212; label: "Medium"; checked: sheet.galleryThumbSize === 1; onSelected: sheet.galleryThumbSize = 1 }
                 MiniRadio { x: 165; y: 212; label: "Large"; checked: sheet.galleryThumbSize === 2; onSelected: sheet.galleryThumbSize = 2 }
@@ -709,7 +805,7 @@ Item {
                 MiniCheck {
                     x: 20; y: 243
                     label: "Show preview column"
-                    checked: sheet.finder ? sheet.finder.showPreview : true
+                    checked: sheet.finder && sheet.finder.showPreview !== undefined ? sheet.finder.showPreview : true
                     onToggled: { if (sheet.finder) sheet.finder.showPreview = !sheet.finder.showPreview; }
                 }
                 MiniCheck { x: 20; y: 263; label: "Show icon preview"; checked: sheet.showIconPreview; onToggled: sheet.showIconPreview = !sheet.showIconPreview }
@@ -717,11 +813,11 @@ Item {
                 HSep { y: 302 }
             }
 
-            // Bottom "Use as Defaults" button (y = bodyHeight - 40, 121×20 pt)
+            // Bottom "Use as Defaults" button (y = bodyHeight - 40, 120×20 pt)
             Rectangle {
-                x: 57.5
+                x: 58
                 y: sheet.bodyHeight - 40
-                width: 121; height: 20; radius: 5
+                width: 120; height: 20; radius: 6
                 color: uadMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
                 Label {
