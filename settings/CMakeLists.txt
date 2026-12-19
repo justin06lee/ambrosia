@@ -1305,6 +1305,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintDestinationPaperSizeRow.qml
         qml/PrintApplyWatermarkRow.qml
         qml/AnnotationSignatureUnavailablePane.qml
+        qml/NetworkAccountServerSummaryRow.qml
+        qml/VoiceOverTrainingPromptSheet.qml
+        qml/SyncReviewChangesFilterBar.qml
+        qml/PhotoBookPagesChoicePane.qml
+        qml/AccountSafariCredentialSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
