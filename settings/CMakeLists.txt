@@ -1280,6 +1280,11 @@ qt_add_qml_module(ambrosia-settings
         qml/QuickTimeFinishingRecordingSheet.qml
         qml/PreviewScaleSheet.qml
         qml/PreviewSearchSheet.qml
+        qml/MailRuleFullNameCriterionRow.qml
+        qml/AutomatorUpdateSlideImagesPane.qml
+        qml/AutomatorPhotoDurationPane.qml
+        qml/AutomatorKeynotePresentationPane.qml
+        qml/AutomatorSlideshowCommandPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
