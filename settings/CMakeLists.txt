@@ -1095,6 +1095,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverPracticeReviewPane.qml
         qml/SoftwareUpdateRequiredBanner.qml
         qml/PrinterWebPageActionRow.qml
+        qml/MailSmartRuleTextMatchRow.qml
+        qml/MailSmartRuleBetweenAgesRow.qml
+        qml/PrinterChargeWebPageActionRow.qml
+        qml/ICloudLoginLinksFooter.qml
+        qml/ICloudStorageUpgradePromptBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
