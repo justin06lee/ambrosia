@@ -50,7 +50,7 @@ Rectangle {
         width: 320
         height: column.height + 36
         radius: 16
-        color: Theme.dark ? "#2a241f" : "#ffffff"
+        color: Theme.dark ? "#2c2823" : "#ffffff"
         border.width: 1
         border.color: Theme.dark ? "#3c3833" : "#e8e8e8"
         layer.enabled: true

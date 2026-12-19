@@ -124,7 +124,7 @@ QtObject {
     readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3e3b39" : "#e7e7e7"
 
-    readonly property color cardFill: dark ? "#2a241f" : "#ffffff"
+    readonly property color cardFill: dark ? "#2c2823" : "#ffffff"
     readonly property color formRim: dark ? "#3c3833" : "#e8e8e8"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
