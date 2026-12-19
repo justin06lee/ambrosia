@@ -5,7 +5,7 @@ import Calendar
 import "calendar.mjs" as Logic
 
 // Calendar's Settings, from the Calendar menu or ⌘,: the kit's window
-// calibrated to macOS 26 Calendar Settings (Dark & Light 2× Retina):
+// calibrated to macOS 27.3 Golden Gate Calendar Settings (Dark & Light 2× Retina):
 // 4 toolbar tabs (General 629×646, Accounts 537×380, Alerts 537×479,
 // Advanced 537×426) with Calendar's red accent (#ff484a / #fa373b) on the
 // active tab and checkboxes, section rules, rounded group box on Alerts,
@@ -15,16 +15,16 @@ PreferencesWindow {
 
     wide: tabs[current]?.wide ?? 537
     title: tabs[current]?.title ?? "Settings"
-    strip: current === 0 ? (dark ? "#2d2d2c" : "#ffffff") : (dark ? "#2e2d2d" : "#ffffff")
-    ground: current === 0 ? (dark ? "#242323" : "#ffffff") : (dark ? "#262423" : "#ffffff")
-    hairline: dark ? "#383837" : "#e8e8e8"
+    strip: dark ? "#312e2d" : "#ffffff"
+    ground: dark ? "#292623" : "#ffffff"
+    hairline: dark ? "#3a3837" : "#e8e8e8"
     accent: Look.red
-    readonly property color ruleColor: current === 3 ? (dark ? "#464443" : "#e5e5e5") : (dark ? "#454343" : "#e5e5e5")
-    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
-    readonly property color groundPopup: current === 0 ? (dark ? "#383737" : "#efefef") : (dark ? "#393837" : "#efefef")
-    readonly property color cardPopup: dark ? "#41403f" : "#e7e7e7"
-    readonly property color disabledPopup: dark ? "#2e2d2d" : "#f5f5f5"
-    readonly property color checkOff: dark ? "#403f3d" : "#e9e9e9"
+    readonly property color ruleColor: dark ? "#474643" : "#e5e5e5"
+    readonly property color boxFill: dark ? "#312e2d" : "#f8f8f8"
+    readonly property color groundPopup: dark ? "#3b3938" : "#efefef"
+    readonly property color cardPopup: dark ? "#45413d" : "#e7e7e7"
+    readonly property color disabledPopup: dark ? "#32302e" : "#f5f5f5"
+    readonly property color checkOff: dark ? "#41403d" : "#e9e9e9"
     readonly property color checkAccent: dark ? "#ff484a" : "#fa373b"
     readonly property color linkBlue: dark ? "#188cff" : "#007aff"
 
