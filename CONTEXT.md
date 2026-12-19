@@ -4,16 +4,18 @@ Read this first when picking the project back up. It records where things
 stand, how the work runs, and what's next. The README covers the project
 itself, `design/DESIGN.md` the rules, and `design/DECISIONS.md` the choices.
 
-**The standing goal (Justin, 2026-11-18):** keep building until Ambrosia can't
-be told from macOS in look and feel. Work in rounds: take the biggest visible
-gap, build it, check it with a screenshot, commit, take the next.
-`docs/GAPS.md` is the running list, ranked, with a log of the rounds; keep it
-current. Ask Justin only about architecture (platforms, the base distro, the
-compositor); decide the rest.
+**The standing goal (Justin, 2026-11-18; updated 2026-12-19 to macOS 27 Golden Gate):**
+keep building until Ambrosia can't be told from **macOS 27 (Golden Gate,
+27.3 build 26C62)** in look and feel. Work in rounds: take the biggest visible
+gap, build it, check it pixel-for-pixel (`pixeq` + 4-panel quad against live
+macOS 27.3 on `charizard`), commit, take the next. `docs/GAPS.md` is the
+running list, ranked, with a log of the rounds; keep it current. Ask Justin
+only about architecture (platforms, the base distro, the compositor); decide
+the rest.
 
 ## What this is
 
-A Linux distro on Arch that looks and feels like macOS: glass, springs, one
+A Linux distro on Arch that looks and feels identical to macOS 27 (Golden Gate): glass, springs, one
 consistent design across every toolkit. Its fonts, icons and wallpapers are its
 own. The user wants it to feel identical to a Mac in the hands, and judges
 details by comparing against their own Mac (screenshots, screen recordings).
