@@ -309,8 +309,8 @@ Item {
             onOpened: Settings.doNotDisturb = !Settings.doNotDisturb
         }
 
-        // Display brightness: always shown at row 5 as macOS 26 does; dims
-        // only the track when the screen has no controllable backlight.
+        // Display brightness: macOS 27.3 Golden Gate removed the right-end monitor
+        // button so the track runs full width between sunMin and sunMax.
         Bar {
             id: displayMod
             position: cc.cell(0, 4)
@@ -319,12 +319,8 @@ Item {
             value: Brightness.available ? Brightness.value : 0
             lowIcon: "sunMin"
             highIcon: "sunMax"
-            endButton: "display"
+            endButton: ""
             onMoved: value => { if (Brightness.available) Brightness.set(value); }
-            onEndClicked: {
-                Popups.close();
-                Session.settings("displays");
-            }
         }
 
         // Sound, and its output at the end.
@@ -440,6 +436,14 @@ Item {
             radius: mod.radius
             shadow: cc.moduleShadow
             ring: true
+        }
+        // macOS 27.3 Golden Gate Control Center tints Light clear capsules slightly
+        // darker (-37,-17,-15 vs backdrop) so white labels keep crisp contrast.
+        Rectangle {
+            anchors.fill: parent
+            visible: !Theme.dark
+            radius: mod.radius
+            color: Qt.rgba(0.05, 0.06, 0.09, 0.17)
         }
     }
 
@@ -559,6 +563,12 @@ Item {
             radius: circ.width / 2
             shadow: cc.moduleShadow
             ring: true
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: !circ.showOn && !Theme.dark
+            radius: circ.width / 2
+            color: Qt.rgba(0.05, 0.06, 0.09, 0.17)
         }
 
         RectangularShadow {
