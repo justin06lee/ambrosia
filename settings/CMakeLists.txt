@@ -1210,6 +1210,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ActiveDirectoryMappingsPane.qml
         qml/VoiceOverNoBrailleDisplayPane.qml
         qml/SwitchControlTypingPane.qml
+        qml/ContactsServerSettingsPane.qml
+        qml/CalendarServerSettingsPane.qml
+        qml/DirectoryBsdLocalNodePane.qml
+        qml/BluetoothObjectPushConfirmPane.qml
+        qml/BluetoothObjectPushProgressPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
