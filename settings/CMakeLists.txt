@@ -1180,6 +1180,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverWebRotorPane.qml
         qml/ColorSyncResponseCurvesPane.qml
         qml/ColorSyncMftTablePane.qml
+        qml/KeychainCertPreferencePane.qml
+        qml/ProcessInspectorMemoryPane.qml
+        qml/ProcessInspectorStatsPane.qml
+        qml/AudioMidiGeneralPrefsPane.qml
+        qml/AudioMidiToneVolumePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
