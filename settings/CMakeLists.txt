@@ -1205,6 +1205,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DirectoryEditorInspectorPane.qml
         qml/PhotosContactSheetOptionsPane.qml
         qml/MigrationPairingCodePane.qml
+        qml/MidiDevicePortsPane.qml
+        qml/MidiDeviceCiPane.qml
+        qml/ActiveDirectoryMappingsPane.qml
+        qml/VoiceOverNoBrailleDisplayPane.qml
+        qml/SwitchControlTypingPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
