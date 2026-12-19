@@ -1,7 +1,7 @@
 /* The glass recipe, shared by the preview and the review site.
    Materials and colors come from dist/web/tokens.css. */
 
-/* macOS 26 Liquid Glass: translucent tint + backdrop blur, vertical top/bottom
+/* macOS 27.3 Golden Gate Liquid Glass: translucent tint + backdrop blur, vertical top/bottom
    specular meniscus rim, crisp hairline edge, and subtle grain against banding. */
 
 .glass {
