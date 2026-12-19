@@ -3,8 +3,8 @@ import QtQuick.Effects
 import Ambrosia
 import Preview
 
-// Tools ▸ Assign Profile…, pixel-matched to macOS 26 Preview's
-// PVProfileSelector.nib (426×137 pt sheet: bold "Assign ColorSync Profile to Image"
+// Tools ▸ Assign Profile…, pixel-matched to live active macOS 27.3 Preview
+// (554×137 pt sheet, radius 26: bold "Assign ColorSync Profile to Image"
 // heading, "ColorSync Profile:" pop-up button, Cancel and OK buttons).
 Item {
     id: sheet
@@ -15,6 +15,7 @@ Item {
     property string profile: "Existing Profile in Image"
     property var profiles: [
         "Existing Profile in Image",
+        "ACES CG Linear (Academy Color Encoding System AP1)",
         "sRGB IEC61966-2.1",
         "Display P3",
         "Adobe RGB (1998)",
@@ -26,11 +27,11 @@ Item {
     property bool menuOpen: false
     signal assigned(string profileName)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#322e2a" : "#ffffff"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+        ? (Theme.dark ? "#45413d" : "#efefef")
+        : (Theme.dark ? "#3b3733" : "#ebebeb")
+    readonly property color btnPressed: Theme.dark ? "#54504c" : "#dcdcdc"
     readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
     readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
 
@@ -74,12 +75,10 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 426
+        width: 554
         height: 137
-        radius: 16
+        radius: 26
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -118,9 +117,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Profile pop-up button (x=149, y=55, w=257, h=24, r=6.5)
+        // Profile pop-up button (x=149, y=55, w=385, h=24, r=7)
         Rectangle {
-            x: 149; y: 55; width: 257; height: 24; radius: 6.5
+            x: 149; y: 55; width: 385; height: 24; radius: 7
             color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
@@ -172,7 +171,7 @@ Item {
         Rectangle {
             visible: sheet.menuOpen
             z: 30
-            x: 149; y: 81; width: 257
+            x: 149; y: 81; width: 385
             height: popCol.implicitHeight + 8
             radius: 7
             color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
@@ -217,9 +216,9 @@ Item {
             }
         }
 
-        // Cancel button (x=262, y=93, w=66, h=24, r=6.5)
+        // Cancel button (x=390, y=93, w=66, h=24, r=7)
         Rectangle {
-            x: 262; y: 93; width: 66; height: 24; radius: 6.5
+            x: 390; y: 93; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -233,11 +232,11 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=340, y=93, w=66, h=24, r=6.5)
+        // OK button (x=468, y=93, w=66, h=24, r=7)
         Rectangle {
-            x: 340; y: 93; width: 66; height: 24; radius: 6.5
+            x: 468; y: 93; width: 66; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : "#017aff"
+                : okMa.pressed ? "#0066d6" : "#007aff"
             Text {
                 anchors.centerIn: parent
                 text: "OK"
