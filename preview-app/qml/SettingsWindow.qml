@@ -3,7 +3,7 @@ import QtQuick.Window
 import Ambrosia
 import Preview
 
-// Preview's Settings, from the Preview menu or ⌘,: complete macOS 26 Preview
+// Preview's Settings, from the Preview menu or ⌘,: complete macOS 27.3 Preview
 // Settings (500 pt wide, 4 tabs: General 500×221, Images 500×216, PDF 500×268,
 // 3D 500×180), true sRGB calibrated Dark & Light.
 PreferencesWindow {
@@ -14,9 +14,9 @@ PreferencesWindow {
     forceActive: App.active
     wide: 500
     tabPill: false
-    strip: dark ? "#2d2c2b" : "#ffffff"
-    ground: dark ? "#242322" : "#ffffff"
-    hairline: dark ? "#383735" : "#e8e8e8"
+    strip: dark ? "#31302e" : "#ffffff"
+    ground: dark ? "#292626" : "#ffffff"
+    hairline: dark ? "#3a3838" : "#e8e8e8"
     title: tabs[current].title
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -41,23 +41,23 @@ PreferencesWindow {
         id: general
         Item {
             implicitHeight: 132.5
-            Name { text: "Window background:"; edge: 194; mid: 33 }
+            Name { text: "Window background:"; edge: 194; mid: 32.5 }
             // The color behind a picture or a PDF's pages: a click picks one.
             Rectangle {
                 id: well
                 x: 203
-                y: 20
+                y: 19.5
                 width: 46
                 height: 26
                 radius: 13
-                color: settings.dark ? "#3f3e3c" : "#e9e9e9"
+                color: settings.dark ? "#414040" : "#e9e9e9"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Window background"
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 3
                     radius: height / 2
-                    color: Prefs.ground !== "" ? Prefs.ground : Look.ground
+                    color: Prefs.ground !== "" ? Prefs.ground : (settings.dark ? "#1e1e1e" : "#ffffff")
                     border.width: 1
                     border.color: settings.dark ? "#444444" : "#e3e3e3"
                 }
@@ -68,11 +68,11 @@ PreferencesWindow {
             }
             Rectangle {
                 x: 269
-                y: 21
-                width: 58
+                y: 20.5
+                width: 58.5
                 height: 24
-                radius: 6
-                color: reset.pressed ? (settings.dark ? "#484746" : "#d8d8d8") : settings.dark ? "#383737" : "#efefef"
+                radius: 7
+                color: reset.pressed ? (settings.dark ? "#4a4848" : "#d8d8d8") : settings.dark ? "#3b3939" : "#efefef"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Reset"
                 Text {
@@ -103,16 +103,26 @@ PreferencesWindow {
 
             Name { text: "Name:"; edge: 241.5; mid: 100.5 }
             Rectangle {
-                x: 250.5
-                y: 87.5
-                width: 156
-                height: 26
-                radius: 6
-                color: settings.dark ? "#181818" : "#ffffff"
-                border.width: 1
-                border.color: settings.dark ? "#313030" : "#eeeeee"
+                x: 250
+                y: 88
+                width: 157
+                height: 25
+                radius: 7
+                color: settings.dark ? "#191919" : "#ffffff"
+                border.width: nameInput.activeFocus ? 0 : 1
+                border.color: settings.dark ? "#353333" : "#e6e6e6"
                 opacity: Prefs.addAnnotationName ? 1 : 0.45
+                Rectangle {
+                    visible: nameInput.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -2
+                    radius: 9
+                    color: "transparent"
+                    border.width: 3
+                    border.color: settings.dark ? "#276c9b" : "#97b7fb"
+                }
                 TextInput {
+                    id: nameInput
                     x: 7
                     width: parent.width - 14
                     anchors.verticalCenter: parent.verticalCenter
@@ -224,7 +234,7 @@ PreferencesWindow {
                 y: 96.5
                 width: 152.5
                 dark: settings.dark
-                color: settings.dark ? "#383737" : "#efefef"
+                color: settings.dark ? "#3b3939" : "#efefef"
                 items: [
                     { text: "Continuous Scroll", value: "continuous" },
                     { text: "Single Page", value: "single" },
