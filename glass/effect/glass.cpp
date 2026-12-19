@@ -38,7 +38,12 @@
 #include "x11window.h"
 #endif
 
+#include <QDir>
+#include <QFile>
 #include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
 #include <QLoggingCategory>
 #include <QMatrix4x4>
 #include <QTimer>
@@ -187,6 +192,16 @@ GlassEffect::GlassEffect()
         slotWindowAdded(window);
     }
 
+    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QDir().mkpath(cfgDir);
+    m_settingsPath = cfgDir + QStringLiteral("/settings.json");
+    m_settingsWatcher.addPath(cfgDir);
+    if (QFile::exists(m_settingsPath))
+        m_settingsWatcher.addPath(m_settingsPath);
+    connect(&m_settingsWatcher, &QFileSystemWatcher::fileChanged, this, &GlassEffect::readGlassTint);
+    connect(&m_settingsWatcher, &QFileSystemWatcher::directoryChanged, this, &GlassEffect::readGlassTint);
+    readGlassTint();
+
     m_valid = true;
     GlassProtocol::self()->announce(true);
     retireBlur();
@@ -225,9 +240,28 @@ void GlassEffect::retireBlur()
     });
 }
 
+void GlassEffect::readGlassTint()
+{
+    if (QFile::exists(m_settingsPath) && !m_settingsWatcher.files().contains(m_settingsPath))
+        m_settingsWatcher.addPath(m_settingsPath);
+    QFile file(m_settingsPath);
+    float next = 0.5f;
+    if (file.open(QIODevice::ReadOnly)) {
+        const QJsonObject obj = QJsonDocument::fromJson(file.readAll()).object();
+        const QJsonValue v = obj.value(QStringLiteral("glassTint"));
+        if (v.isDouble())
+            next = std::clamp(float(v.toDouble()), 0.0f, 1.0f);
+    }
+    if (std::abs(next - m_glassTint) > 0.001f) {
+        m_glassTint = next;
+        effects->addRepaintFull();
+    }
+}
+
 void GlassEffect::reconfigure(ReconfigureFlags flags)
 {
     // KWin loads its blur again when it reads its settings again.
+    readGlassTint();
     retireBlur();
     effects->addRepaintFull();
 }
@@ -836,15 +870,46 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         // no tint over it, else the law as it comes out under that tint.
         // The knee goes by the pane's smaller side as designed (not as an
         // animation has it scaled). Another app's blur is as it is.
+        const bool isBackdrop = std::string_view(material.name) == "backdrop";
+        const bool isClear = std::string_view(material.name).starts_with("clear");
+        const bool isDark = std::string_view(material.name).ends_with("_dark");
         QVector3D tone(1, 0, 0);
         if (sheet.pane) {
             const Tokens::Law &law = sheet.whole ? material.whole : material.tinted;
             const float side = std::min(sheet.box.width(), sheet.box.height());
             const float along = std::clamp((side - Tokens::toneSmall) / (Tokens::toneLarge - Tokens::toneSmall), 0.0f, 1.0f);
-            tone = QVector3D(law.gain, law.kneeSmall + (law.kneeLarge - law.kneeSmall) * along, law.lift);
+            float gain = law.gain;
+            float knee = law.kneeSmall + (law.kneeLarge - law.kneeSmall) * along;
+            float lift = law.lift;
+            // macOS 27.3 Golden Gate NSGlassTintAmount (0.0 Clear .. 0.5 Default .. 1.0 Tinted):
+            // empirically fitted to NSGlassEffectView (exact identity at 0.5; modulates regular/thin/thick
+            // at full strength and clear at 0.75x so Spotlight, Menus, Notifications & Dock respond live).
+            if (!isBackdrop && std::abs(m_glassTint - 0.5f) > 0.001f) {
+                const float w = isClear ? 0.75f : 1.0f;
+                if (!isDark) {
+                    if (m_glassTint < 0.5f) {
+                        const float s = (0.5f - m_glassTint) * 2.0f * w;
+                        gain *= (1.0f + 0.286f * s);
+                        lift = std::max(0.0f, lift - 0.122f * s);
+                    } else {
+                        const float s = (m_glassTint - 0.5f) * 2.0f * w;
+                        gain *= (1.0f - 0.388f * s);
+                        lift = std::min(0.95f, lift + 0.168f * s);
+                    }
+                } else {
+                    if (m_glassTint < 0.5f) {
+                        const float s = (0.5f - m_glassTint) * 2.0f * w;
+                        knee *= (1.0f - 0.10f * s);
+                    } else {
+                        const float s = (m_glassTint - 0.5f) * 2.0f * w;
+                        gain *= (1.0f - 0.39f * s);
+                        knee *= (1.0f - 0.39f * s);
+                        lift = std::min(0.45f, lift + 0.024f * s);
+                    }
+                }
+            }
+            tone = QVector3D(gain, knee, lift);
         }
-        const bool isBackdrop = std::string_view(material.name) == "backdrop";
-        const bool isClear = std::string_view(material.name).starts_with("clear");
         if (sheet.pane) {
             // The design's lens, in this view's pixels (the shader fits
             // it to the pane's corner and size). Backdrop is blur-only, no lens.
@@ -881,7 +946,6 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
             corners = cornerRadius.scaled(viewport.scale()).rounded().toVector();
         }
 
-        const bool isDark = std::string_view(material.name).ends_with("_dark");
         const float paneScale = float(viewport.scale() * std::min(data.xScale(), data.yScale()));
         // Rim optical parameters measured on macOS 27.3 Golden Gate (Dock, ⌘Tab, NSGlassEffectView):
         // x: specular rim strength (stronger on clear Dock/⌘Tab, gentler on regular cards),

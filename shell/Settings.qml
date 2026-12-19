@@ -16,6 +16,10 @@ Singleton {
     property alias appearance: adapter.appearance
     property alias dark: adapter.dark
     property alias accent: adapter.accent
+    property alias accentMode: adapter.accentMode
+    property alias glassTint: adapter.glassTint
+    property alias highlightColor: adapter.highlightColor
+    property alias iconStyle: adapter.iconStyle
     property alias doNotDisturb: adapter.doNotDisturb
     property alias airdrop: adapter.airdrop
     property alias stageManager: adapter.stageManager
@@ -119,6 +123,10 @@ Singleton {
             property string appearance: "light"
             property bool dark: false
             property string accent: "blue"
+            property string accentMode: "multicolor"
+            property real glassTint: 0.5
+            property string highlightColor: "auto"
+            property string iconStyle: "default"
             property bool doNotDisturb: false
             property string airdrop: "contacts"
             property bool stageManager: false

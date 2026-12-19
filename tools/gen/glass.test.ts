@@ -156,3 +156,49 @@ test("a tint says a law as nearly as a tint can", () => {
     for (const v of [0, 255]) expect(Math.abs((1 - alpha) * v + alpha * level - gray(name, v, 60)), `${name} ${v}`).toBeLessThan(5);
   }
 });
+
+test("macOS 27.3 Golden Gate glassTint slider modulates regular glass at 0.0 (Clear) and 1.0 (Tinted)", () => {
+  // Empirically measured live on macOS 27.3 Golden Gate NSGlassEffectView.regular (2026-12-19)
+  // over 4-band neutral [0, 64, 128, 255]:
+  // Light: 0.0 -> [113,144,175,239], 0.5 -> [144,167,192,242], 1.0 -> [187,201,216,247]
+  // Dark : 0.0 -> [20,83,128,174],   0.5 -> [20,83,126,164],   1.0 -> [26,58,82,102]
+  const applyTint = (name: Parameters<typeof glassShows>[0], v: number, tint: number) => {
+    const m = glassMaterial(name);
+    const isDark = name.endsWith("_dark");
+    let gain = m.gain;
+    let knee = kneeFor(m, 80);
+    let lift = m.lift;
+    if (!isDark) {
+      if (tint < 0.5) {
+        const s = (0.5 - tint) * 2;
+        gain *= 1 + 0.286 * s;
+        lift = Math.max(0, lift - 0.122 * s);
+      } else if (tint > 0.5) {
+        const s = (tint - 0.5) * 2;
+        gain *= 1 - 0.388 * s;
+        lift = Math.min(0.95, lift + 0.168 * s);
+      }
+    } else {
+      if (tint < 0.5) {
+        const s = (0.5 - tint) * 2;
+        knee *= 1 - 0.10 * s;
+      } else if (tint > 0.5) {
+        const s = (tint - 0.5) * 2;
+        gain *= 1 - 0.39 * s;
+        knee *= 1 - 0.39 * s;
+        lift = Math.min(0.45, lift + 0.024 * s);
+      }
+    }
+    const L = v / 255;
+    return Math.min(1, Math.max(0, L * Math.max(gain - knee * L, 0) + lift)) * 255;
+  };
+  const bands = [0, 64, 128, 255];
+  expect(off(bands.map((v) => applyTint("regular", v, 0.0)), [113, 144, 175, 239])).toBeLessThan(12);
+  expect(off(bands.map((v) => applyTint("regular", v, 1.0)), [187, 201, 216, 247])).toBeLessThan(12);
+  expect(off(bands.map((v) => applyTint("regular_dark", v, 1.0)), [26, 58, 82, 102])).toBeLessThan(12);
+  // Default 0.5 is exact identity
+  for (const v of bands) {
+    expect(applyTint("regular", v, 0.5)).toBeCloseTo(gray("regular", v, 80), 4);
+    expect(applyTint("regular_dark", v, 0.5)).toBeCloseTo(gray("regular_dark", v, 80), 4);
+  }
+});
