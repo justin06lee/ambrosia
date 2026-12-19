@@ -1500,6 +1500,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ImageKitFilterBrowserPane.qml
         qml/AutomatorWatchMeDoPane.qml
         qml/AccountSetupFooterBar.qml
+        qml/PrintFaxRecipientsRow.qml
+        qml/PrintFaxSubjectRow.qml
+        qml/SecurityWarningDetailsRow.qml
+        qml/ImageKitFilterBrowserSmallPane.qml
+        qml/PrintFeedFromRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
