@@ -1390,6 +1390,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AccessibilityAppActionCell.qml
         qml/CharacterReadingsInfoPane.qml
         qml/CharacterEncodingInfoPane.qml
+        qml/DisplayCalibratorTargetWhitePane.qml
+        qml/ChineseFuzzyPinyinRulesSheet.qml
+        qml/ContactsAccountTypeRow.qml
+        qml/LdapAuthenticationTypeRow.qml
+        qml/LdapServerScopeRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
