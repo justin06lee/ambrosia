@@ -23,9 +23,9 @@ Rectangle {
     // A grab can ask for the key window's look.
     property bool forceActive: false
     readonly property bool key: panel.active || forceActive
-    // The bar sits a little lighter than the panel's own ground in Dark.
-    property color band: dark ? "#2c2b2a" : "#ffffff"
-    property color line: dark ? "#363634" : "#e8e8e8"
+    // The bar sits a little lighter than the panel's own ground in Dark (standard 32 pt = #312e2d/#393837).
+    property color band: dark ? (standard ? "#312e2d" : "#2c2b2a") : "#ffffff"
+    property color line: dark ? (standard ? "#393837" : "#363634") : "#e8e8e8"
     // Lit lights are glass: a ring brighter above and below (darker at
     // the sides in Light) round a fill shading top to bottom; [ring top,
     // ring sides, ring bottom, fill top, fill middle, fill bottom].
