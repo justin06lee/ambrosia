@@ -1310,6 +1310,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SyncReviewChangesFilterBar.qml
         qml/PhotoBookPagesChoicePane.qml
         qml/AccountSafariCredentialSheet.qml
+        qml/SystemActionProgressSheet.qml
+        qml/SystemProfilePreparingSheet.qml
+        qml/BluetoothDeviceNameFieldRow.qml
+        qml/VoiceControlMenuTitleField.qml
+        qml/VoiceControlKeyCaptureField.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
