@@ -1335,6 +1335,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorLoopWorkflowPane.qml
         qml/AutomatorReviewImagesFilterRow.qml
         qml/AutomatorFilterParagraphsRow.qml
+        qml/AutomatorRunShellScriptPane.qml
+        qml/AutomatorApplyColorProfilePane.qml
+        qml/AutomatorDeleteRecurringEventsRow.qml
+        qml/AutomatorChooseSongsPromptRow.qml
+        qml/AutomatorBirthdayFilterRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
