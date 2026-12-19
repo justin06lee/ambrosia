@@ -1350,6 +1350,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorMenuLocationPane.qml
         qml/AutomatorConfirmRunRow.qml
         qml/AutomatorOriginalDomainUrlsRow.qml
+        qml/MusicBatchTrackOptionsPane.qml
+        qml/AutomatorSoapEndpointPane.qml
+        qml/AutomatorWebsitePopupPane.qml
+        qml/AutomatorMusicVolumePane.qml
+        qml/AutomatorSelectedTracksRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
