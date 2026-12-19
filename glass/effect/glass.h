@@ -14,6 +14,7 @@
 #include "opengl/glutils.h"
 #include "scene/item.h"
 
+#include <QFileSystemWatcher>
 #include <QList>
 #include <QVector3D>
 #include <QVector4D>
@@ -122,6 +123,7 @@ public Q_SLOTS:
 
 private:
     void retireBlur();
+    void readGlassTint();
     KWin::RegionF blurRegion(KWin::EffectWindow *w, const WindowGlass &glass) const;
     KWin::RegionF decorationBlurRegion(const KWin::EffectWindow *w) const;
     bool decorationSupportsBlurBehind(const KWin::EffectWindow *w) const;
@@ -170,6 +172,9 @@ private:
 
     bool m_valid = false;
     bool m_retiring = false;
+    float m_glassTint = 0.5f;
+    QString m_settingsPath;
+    QFileSystemWatcher m_settingsWatcher;
 #if KWIN_BUILD_X11
     long net_wm_blur_region = 0;
 #endif
