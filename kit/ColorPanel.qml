@@ -37,13 +37,13 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: dark ? "#262322" : "#ffffff"
     readonly property color raised: dark ? "#383736" : "#ececec"
-    readonly property color chosenFill: dark ? "#444342" : "#e5e5e5"
-    readonly property color field: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#2c2c2c" : "#eeeeee"
-    readonly property color rule: dark ? "#404040" : "#e8e8e8"
-    readonly property color cellRim: dark ? "#646261" : "#c8c8c8"
+    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
+    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#323030" : "#eeeeee"
+    readonly property color rule: dark ? "#464342" : "#e8e8e8"
+    readonly property color cellRim: dark ? "#646261" : "#c5c5c5"
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
 

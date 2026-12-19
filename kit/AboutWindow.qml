@@ -29,11 +29,11 @@ Window {
     title: name ? "About " + name : "About"
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
-    height: 206
+    height: 204
     minimumWidth: 284
     maximumWidth: 284
-    minimumHeight: 206
-    maximumHeight: 206
+    minimumHeight: 204
+    maximumHeight: 204
     color: "transparent"
 
     Rectangle {
