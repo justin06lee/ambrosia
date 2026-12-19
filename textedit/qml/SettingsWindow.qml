@@ -333,20 +333,10 @@ Window {
         Heading { mid: 253; text: "Font" }
         // The two buttons start where the longer label ends (127 on a Mac).
         Line { id: plainLabel; x: 43; mid: 275; text: "Plain text font:" }
-        EncodingsPanel {
-        id: encodingsPanel
-        visible: false
-    }
-
-    Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
+        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
         Line { id: richLabel; x: 43; mid: 299; text: "Rich text font:" }
-        EncodingsPanel {
-        id: encodingsPanel
-        visible: false
-    }
-
-    Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
+        Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
         // What a new document's properties start as (File ▸ Show
