@@ -1185,6 +1185,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ProcessInspectorStatsPane.qml
         qml/AudioMidiGeneralPrefsPane.qml
         qml/AudioMidiToneVolumePane.qml
+        qml/IcloudDocumentsAppsPane.qml
+        qml/IcloudLookMeUpAppsPane.qml
+        qml/SwitchControlGeneralPane.qml
+        qml/VoiceOverQuickNavPane.qml
+        qml/VoiceOverTrackpadCommanderPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
