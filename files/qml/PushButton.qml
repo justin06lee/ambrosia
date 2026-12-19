@@ -26,7 +26,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
-        font.weight: button.onAlert ? 500 : style.weight
+        font.weight: button.onAlert ? 500 : (style ? style.weight : 400)
         color: !button.enabled ? (Theme.dark ? "#6c6b6a" : "#b5b5b5")
                                : button.primary ? Theme.accent.fg : Theme.color.label.primary
     }

@@ -98,7 +98,8 @@ Item {
         DiskIcon {
             x: 20
             y: 20
-            size: 64
+            width: 64
+            height: 64
             kind: sheet.iconKind
             visible: !sheet.matchNib
         }
