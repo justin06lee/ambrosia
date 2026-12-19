@@ -19,7 +19,7 @@ Rectangle {
     color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
                    : (tap.pressed ? (Theme.dark ? "#4a4746" : "#d6d5d4")
                      : onFooter ? (Theme.dark ? "#4e4948" : "#d9d8d7")
-                     : onAlert ? (Theme.dark ? "#4c4b4b" : "#e0e0e0")
+                     : onAlert ? (Theme.dark ? "#565656" : "#e2e2e2")
                      : (Theme.dark ? "#3d3a3a" : "#e3e2e1"))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
