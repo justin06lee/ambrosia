@@ -1415,6 +1415,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorSongNameCaseRow.qml
         qml/AutomatorTextEditModeRow.qml
         qml/AutomatorSelectedMailRow.qml
+        qml/AutomatorSpecifiedMailItemsPane.qml
+        qml/AutomatorFilterCalendarRow.qml
+        qml/AutomatorVisualsFullScreenRow.qml
+        qml/AutomatorSlideshowPickerRow.qml
+        qml/AutomatorNewAlbumRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
