@@ -37,12 +37,14 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#262322" : "#ffffff"
-    readonly property color raised: dark ? "#383736" : "#ececec"
-    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
-    readonly property color field: dark ? "#191818" : "#ffffff"
+    readonly property color ground: dark ? "#292623" : "#ffffff"
+    readonly property color raised: dark ? "#3b3937" : "#ececec"
+    readonly property color chosenFill: dark ? "#4a4744" : "#fafafa"
+    readonly property color chosenRim: dark ? "#7f7b78" : "#e2e2e2"
+    readonly property color panelRim: dark ? "#42403d" : "#18000000"
+    readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#323030" : "#eeeeee"
-    readonly property color rule: dark ? "#464342" : "#e8e8e8"
+    readonly property color rule: dark ? "#484643" : "#e8e8e8"
     readonly property color cellRim: dark ? "#646261" : "#c5c5c5"
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
@@ -134,17 +136,17 @@ Window {
         return (two(color.r) + two(color.g) + two(color.b)).toUpperCase();
     }
 
-    // The page of each way is this tall (macOS 26 exact 268x454 pt layout + Opacity slider + unified utility bar).
+    // The page of each way is this tall (macOS 27.3 exact 266x454 pt layout + Opacity slider + unified utility bar).
     readonly property real titleBar: 22
     readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
     readonly property real opacityHeight: showsAlpha ? 50 : 0
     readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 57 + 18
     title: "Colors"
     flags: Qt.Tool | Qt.FramelessWindowHint
-    width: 268
+    width: 266
     height: tall
-    minimumWidth: 268
-    maximumWidth: 268
+    minimumWidth: 266
+    maximumWidth: 266
     minimumHeight: tall
     maximumHeight: tall
     color: "transparent"
@@ -400,10 +402,11 @@ Window {
             anchors.fill: parent
             radius: 14
             color: panel.ground
-            border.width: 0
+            border.width: 1
+            border.color: panel.panelRim
             clip: true
 
-            // Unified macOS 26 utility title bar: close-only lit traffic lights + centered charcoal title.
+            // Unified macOS 27.3 utility title bar: close & zoom lit (minimize disabled) + centered charcoal title.
             Item {
                 width: parent.width
                 height: panel.titleBar
@@ -412,8 +415,8 @@ Window {
                     onActiveChanged: if (active) panel.startSystemMove()
                 }
                 Row {
-                    x: 10
-                    y: 5.5
+                    x: 8
+                    y: 7.5
                     spacing: 7
                     HoverHandler { id: colorLightsHover }
                     Repeater {
@@ -421,13 +424,15 @@ Window {
                         Rectangle {
                             id: cLight
                             required property int index
-                            readonly property bool lit: index === 0 && (panel.active || colorLightsHover.hovered)
+                            readonly property bool lit: (index === 0 || index === 2) && (panel.active || colorLightsHover.hovered)
                             width: 11
                             height: 11
                             radius: 5.5
-                            color: lit ? Theme.windowControls.close : (panel.dark ? "#52504e" : "#d9d9d9")
+                            color: !lit ? (panel.dark ? "#52504e" : "#d9d9d9")
+                                 : index === 0 ? Theme.windowControls.close : Theme.windowControls.zoom
                             border.width: lit ? 0.6 : 0.5
-                            border.color: lit ? Theme.windowControls.closeRim : Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
+                            border.color: !lit ? Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
+                                 : index === 0 ? Theme.windowControls.closeRim : Theme.windowControls.zoomRim
                             Rectangle {
                                 visible: cLight.lit
                                 anchors.fill: parent
@@ -458,10 +463,11 @@ Window {
                 }
                 Words {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 1
                     text: "Colors"
                     font.pixelSize: 12
-                    font.weight: 700
-                    color: panel.active ? (panel.dark ? "#9e9d9d" : "#454545") : panel.faint
+                    font.weight: Font.Medium
+                    color: panel.active ? (panel.dark ? "#a5a4a4" : "#454545") : panel.faint
                 }
             }
 
@@ -484,9 +490,11 @@ Window {
                     id: way
                     required property string modelData
                     width: 44
-                    height: 25
+                    height: 28
                     radius: 10
                     color: panel.mode === modelData ? panel.chosenFill : "transparent"
+                    border.width: panel.mode === modelData ? 0.75 : 0
+                    border.color: panel.mode === modelData ? panel.chosenRim : "transparent"
                     Accessible.role: Accessible.PageTab
                     Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", spectrum: "Image Palettes", pencils: "Pencils" })[modelData]
 
@@ -1224,7 +1232,7 @@ Window {
 
         Rectangle {
             x: 20
-            y: 38 + panel.pageHeight + panel.opacityHeight
+            y: 38 + panel.pageHeight + panel.opacityHeight + 1
             width: panel.width - 40
             height: 1
             color: panel.rule
