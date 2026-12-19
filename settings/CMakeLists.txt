@@ -1235,6 +1235,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ActivityMonitorCancelingSheet.qml
         qml/FolderActionsAttachScriptSheet.qml
         qml/FolderActionsSetupPane.qml
+        qml/DisplayCalibratorAdminPane.qml
+        qml/DisplayCalibratorConclusionPane.qml
+        qml/DisplayCalibratorNativeGammaPane.qml
+        qml/GrapherMouseRotationPrefsPane.qml
+        qml/LdapRecordAttributePickerSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
