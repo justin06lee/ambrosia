@@ -1245,6 +1245,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GrapherEquationsPrefsPane.qml
         qml/GrapherNumericAccuracyPrefsPane.qml
         qml/ServerBrowserAddSheet.qml
+        qml/TerminalFindSheet.qml
+        qml/TerminalBackgroundBlurPopover.qml
+        qml/TerminalSaveAsSheet.qml
+        qml/TerminalRestoreAnsiButtonBar.qml
+        qml/TerminalRestoreProfileColorBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
