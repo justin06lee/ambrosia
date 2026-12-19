@@ -25,18 +25,22 @@ Rectangle {
         search.input.forceActiveFocus();
         search.input.selectAll();
     }
+    function focusReplace() {
+        replace.input.forceActiveFocus();
+        replace.input.selectAll();
+    }
 
     height: replacing ? 58 : 32
-    color: Look.dark ? "#252222" : "#ffffff"
+    color: Look.dark ? "#262322" : "#ffffff"
 
-    readonly property color btnFill: Look.dark ? "#383737" : "#efefef"
+    readonly property color btnFill: Look.dark ? "#393737" : "#efefef"
     readonly property color btnPress: Look.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnRule: Look.dark ? "#706f6f" : "#bdbdbd"
+    readonly property color btnRule: Look.dark ? "#716f6f" : "#bdbdbd"
     readonly property color btnText: Look.dark ? "#dfdfdf" : "#242424"
     readonly property color fieldFill: Look.dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: Look.dark ? "#313030" : "#eeeeee"
+    readonly property color fieldRim: Look.dark ? "#323030" : "#eeeeee"
 
-    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484646" : "#e0e0e0" }
+    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484745" : "#e0e0e0" }
 
     component Field: Rectangle {
         id: field
@@ -53,15 +57,15 @@ Rectangle {
         color: bar.fieldFill
         border.width: entry.activeFocus ? 0 : 1
         border.color: bar.fieldRim
-        // macOS 26 outer focus ring around the field.
+        // macOS 27 outer focus ring around the field.
         Rectangle {
             visible: entry.activeFocus
             anchors.fill: parent
-            anchors.margins: -2.5
-            radius: parent.radius + 2.5
+            anchors.margins: -3
+            radius: parent.radius + 3
             color: "transparent"
-            border.width: 2.5
-            border.color: Look.dark ? "#2c6f9d" : "#97b7fb"
+            border.width: 3
+            border.color: Look.dark ? "#256b9a" : "#97b7fb"
         }
         Glyph {
             visible: field.glyph !== ""
@@ -91,11 +95,11 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph === "search" ? 25 : field.glyph !== "" ? 24 : 8
+            x: field.glyph === "search" ? 22.5 : field.glyph !== "" ? 24 : 8
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
-            font.pixelSize: 12
+            font.pixelSize: 11
             color: Look.dark ? "#dcdcdc" : "#262626"
             selectionColor: Theme.accent.highlight
             selectedTextColor: Look.controlText
@@ -111,13 +115,13 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: entry.text === ""
             text: field.hint
-            font.pixelSize: 12
+            font.pixelSize: 11
             color: Look.titleNote
         }
         Label {
             id: count
             visible: field.note !== ""
-            x: parent.width - width - (clearBtn.visible ? 24 : 8)
+            x: parent.width - width - (clearBtn.visible ? 22.5 : 8)
             anchors.verticalCenter: parent.verticalCenter
             text: field.note
             style: Theme.text.footnote
@@ -128,11 +132,11 @@ Rectangle {
             id: clearBtn
             visible: field.clearable && entry.text !== ""
             anchors.right: parent.right
-            anchors.rightMargin: 5
+            anchors.rightMargin: 5.5
             anchors.verticalCenter: parent.verticalCenter
-            width: 12
-            height: 12
-            radius: 6
+            width: 11
+            height: 11
+            radius: 5.5
             color: Look.dark ? "#8d8d8d" : "#7f7f7f"
             Item {
                 anchors.centerIn: parent
@@ -169,28 +173,28 @@ Rectangle {
     Field {
         id: search
         x: 7
-        y: 4.5
-        width: arrows.x - x - 7.5
+        y: 5
+        width: (bar.replacing ? replaceGroup.x : arrows.x) - x - 7
         hint: "Find"
         glyph: "search"
         clearable: true
         pill: true
-        note: value === "" || bar.matches < 0 ? "" : bar.matches === 0 ? "Not found" : bar.matches + " found"
+        note: value === "" || bar.matches < 0 ? "" : bar.matches === 0 ? "Not found" : String(bar.matches)
         onAccepted: (direction) => bar.next(direction)
     }
     Rectangle {
         id: arrows
-        x: doneButton.x - width - 8
-        y: 4.5
+        x: bar.replacing ? replaceGroup.x + 25.5 : doneButton.x - width - 8
+        y: 6
         width: 32
-        height: 22
-        radius: 6
+        height: 20
+        radius: 5
         color: bar.btnFill
         Rectangle {
             anchors.left: parent.left
             width: parent.width / 2
             height: parent.height
-            topLeftRadius: 6; bottomLeftRadius: 6
+            topLeftRadius: 5; bottomLeftRadius: 5
             color: backArea.pressed ? bar.btnPress : "transparent"
             Glyph {
                 anchors.centerIn: parent
@@ -206,7 +210,7 @@ Rectangle {
         }
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 5
+            y: 4
             width: 1
             height: 12
             color: bar.btnRule
@@ -215,7 +219,7 @@ Rectangle {
             anchors.right: parent.right
             width: parent.width / 2
             height: parent.height
-            topRightRadius: 6; bottomRightRadius: 6
+            topRightRadius: 5; bottomRightRadius: 5
             color: fwdArea.pressed ? bar.btnPress : "transparent"
             Glyph {
                 anchors.centerIn: parent
@@ -232,16 +236,16 @@ Rectangle {
     }
     Rectangle {
         id: doneButton
-        x: replaceCheck.x - width - 8
-        y: 4.5
+        x: bar.replacing ? bar.width - 8 - width : replaceCheck.x - width - 8
+        y: bar.replacing ? 31 : 6
         width: 47.5
-        height: 22
-        radius: 6
+        height: 20
+        radius: 5
         color: doneArea.pressed ? bar.btnPress : bar.btnFill
         Label {
             anchors.centerIn: parent
             text: "Done"
-            font.pixelSize: 12
+            font.pixelSize: 11
             color: bar.btnText
         }
         MouseArea {
@@ -254,9 +258,9 @@ Rectangle {
     Item {
         id: replaceCheck
         x: bar.width - 68
-        y: 4.5
+        y: 6
         width: box.width + 5 + replaceLabel.implicitWidth
-        height: 22
+        height: 20
         Rectangle {
             id: box
             anchors.verticalCenter: parent.verticalCenter
@@ -274,10 +278,10 @@ Rectangle {
         }
         Label {
             id: replaceLabel
-            x: box.width + 5
+            x: box.width + 4.5
             anchors.verticalCenter: parent.verticalCenter
             text: "Replace"
-            font.pixelSize: 12
+            font.pixelSize: 11
             color: Look.dark ? "#e1e1e1" : "#272727"
         }
         MouseArea {
@@ -290,32 +294,32 @@ Rectangle {
         id: replace
         visible: bar.replacing
         x: 7
-        y: 30.5
+        y: 30
         width: search.width
         hint: "Replace"
         onAccepted: bar.replaceOne()
     }
-    // macOS 26 joined segmented pill: Replace | All.
+    // macOS 27 joined segmented pill: Replace | All.
     Rectangle {
         id: replaceGroup
         visible: bar.replacing
-        x: arrows.x
-        y: 30.5
+        x: doneButton.x - width - 8
+        y: 31
         width: 95.5
-        height: 22
-        radius: 6
+        height: 20
+        radius: 5
         color: bar.btnFill
         readonly property bool canReplace: bar.matches > 0
         Rectangle {
             anchors.left: parent.left
             width: 62
             height: parent.height
-            topLeftRadius: 6; bottomLeftRadius: 6
+            topLeftRadius: 5; bottomLeftRadius: 5
             color: repOneArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
             Label {
                 anchors.centerIn: parent
                 text: "Replace"
-                font.pixelSize: 12
+                font.pixelSize: 11
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
@@ -328,7 +332,7 @@ Rectangle {
         }
         Rectangle {
             x: 62
-            y: 5
+            y: 4
             width: 1
             height: 12
             color: bar.btnRule
@@ -337,12 +341,12 @@ Rectangle {
             anchors.right: parent.right
             width: 33.5
             height: parent.height
-            topRightRadius: 6; bottomRightRadius: 6
+            topRightRadius: 5; bottomRightRadius: 5
             color: repAllArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
             Label {
                 anchors.centerIn: parent
                 text: "All"
-                font.pixelSize: 12
+                font.pixelSize: 11
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
