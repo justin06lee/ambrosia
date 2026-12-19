@@ -25,13 +25,13 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
-    // Sampled in true sRGB from live macOS 26 TextEdit Document Properties panel (Dark & Light).
-    readonly property color ground: dark ? "#242322" : "#ffffff"
+    // Sampled in true sRGB from live active macOS 27.3 Golden Gate TextEdit Document Properties panel (Dark & Light).
+    readonly property color ground: dark ? "#292624" : "#ffffff"
     readonly property color ink: dark ? "#dddddd" : "#272727"
     readonly property color faint: dark ? "#979797" : "#858585"
-    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#256b9a" : "#97b7fb"
+    readonly property color focusRing: dark ? "#276c9b" : "#97b7fb"
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     readonly property int titleBar: 24
@@ -154,8 +154,8 @@ Window {
             dark: panel.dark
             zoomable: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#2d2c2b" : "#ffffff"
-            line: panel.dark ? "#383735" : "#e8e8e8"
+            band: panel.dark ? "#32302e" : "#ffffff"
+            line: panel.dark ? "#3a3838" : "#e8e8e8"
         }
 
         Item {

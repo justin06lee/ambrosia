@@ -57,7 +57,7 @@ Window {
     Rectangle {
         anchors.fill: parent
         radius: 14
-        color: panel.dark ? "#242322" : "#ffffff"
+        color: panel.dark ? "#272626" : "#ffffff"
         border.width: 0
         clip: true
 
@@ -67,8 +67,8 @@ Window {
             dark: panel.dark
             standard: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#2f2c2c" : "#ffffff"
-            line: panel.dark ? "#383735" : "#e8e8e8"
+            band: panel.dark ? "#31302e" : "#ffffff"
+            line: panel.dark ? "#393838" : "#e8e8e8"
         }
 
         Item {
@@ -85,7 +85,7 @@ Window {
                 height: 26
                 radius: 8
                 readonly property bool lit: (input.activeFocus && panel.active) || panel.forceActive
-                color: panel.dark ? "#181818" : "#ffffff"
+                color: panel.dark ? "#191919" : "#ffffff"
                 border.width: 1
                 border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : (panel.dark ? "#313030" : "#eeeeee")
                 Rectangle {
@@ -94,7 +94,7 @@ Window {
                     radius: parent.radius + 2
                     color: "transparent"
                     border.width: 2
-                    border.color: panel.dark ? "#256b9a" : "#97b7fb"
+                    border.color: panel.dark ? "#276c9b" : "#97b7fb"
                     visible: parent.lit
                 }
                 Rectangle {
@@ -139,7 +139,7 @@ Window {
                 y: 18
                 width: 62.5
                 height: 24
-                radius: 6
+                radius: 7
                 readonly property bool isPrimary: panel.active || panel.forceActive
                 color: isPrimary ? (selectTap.pressed ? "#0062cc" : "#007aff")
                                  : (selectTap.pressed ? (panel.dark ? "#464544" : "#dcdcdc") : (panel.dark ? "#373736" : "#efefef"))
