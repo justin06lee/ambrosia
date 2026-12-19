@@ -16,6 +16,7 @@ Rectangle {
     property real menuWidth: 0
     property real menuHeight: 420
     property color face: Look.controlFill
+    property bool alignLeft: false
     signal chosen(var value)
 
     height: Look.control
@@ -32,23 +33,23 @@ Rectangle {
     }
     Label {
         visible: button.glyph === ""
-        x: 3
-        width: parent.width - 24
+        x: button.alignLeft ? 9 : 3
+        width: parent.width - (button.alignLeft ? 28 : 24)
         anchors.verticalCenter: parent.verticalCenter
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: button.alignLeft ? Text.AlignLeft : Text.AlignHCenter
         elide: Text.ElideRight
         text: button.text
         // Smaller than the menus' type: "Helvetica" is 46 wide in a Mac's.
         font.pixelSize: 11
-        font.weight: 500
-        color: Look.controlText
+        font.weight: button.alignLeft ? Font.Normal : 500
+        color: button.alignLeft ? Theme.color.label.primary : Look.controlText
     }
     Glyph {
         x: parent.width - (button.chevron === "chevronDown" ? 17 : 17.5)
         anchors.verticalCenter: parent.verticalCenter
         name: button.chevron
         size: 12
-        color: Look.glyph
+        color: button.alignLeft ? Theme.color.label.primary : Look.glyph
     }
     MouseArea {
         id: area

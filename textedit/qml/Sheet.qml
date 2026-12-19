@@ -39,7 +39,7 @@ Rectangle {
         width: sheet.cardWidth
         height: sheet.cardHeight
         radius: 16
-        color: Theme.dark ? "#2c2421" : "#ffffff"
+        color: Theme.dark ? "#2c2620" : "#ffffff"
         border.width: 1
         border.color: Theme.dark ? "#463f3c" : "#e8e8e8"
         focus: true
