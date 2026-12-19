@@ -1355,6 +1355,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorWebsitePopupPane.qml
         qml/AutomatorMusicVolumePane.qml
         qml/AutomatorSelectedTracksRow.qml
+        qml/MusicEqualizerActionPane.qml
+        qml/ScreenSaverFlurryConfigSheet.qml
+        qml/ScreenSaverWordOfDayConfigSheet.qml
+        qml/AutomatorExecuteSqlPane.qml
+        qml/AutomatorWebpageImageUrlsRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
