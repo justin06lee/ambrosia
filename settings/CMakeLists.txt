@@ -1190,6 +1190,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SwitchControlGeneralPane.qml
         qml/VoiceOverQuickNavPane.qml
         qml/VoiceOverTrackpadCommanderPane.qml
+        qml/ActiveDirectoryUserExpPane.qml
+        qml/HeadPointerActionsPane.qml
+        qml/SwitchControlSwitchesPane.qml
+        qml/DirectoryServicesTablePane.qml
+        qml/DirectorySearchPolicyPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
