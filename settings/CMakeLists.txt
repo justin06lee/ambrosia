@@ -1150,6 +1150,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiManualJoinModeRow.qml
         qml/WifiManualJoinPasswordRow.qml
         qml/WifiManualJoinIdentityRow.qml
+        qml/WifiManualJoinShowPasswordRow.qml
+        qml/WifiManualJoinUsernameRow.qml
+        qml/SpotlightCalculationPreviewRow.qml
+        qml/AssistantSmsSnippetCard.qml
+        qml/AssistantSeeMoreResultRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
