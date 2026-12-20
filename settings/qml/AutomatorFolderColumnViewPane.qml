@@ -1,54 +1,54 @@
-// macOS 26 Automator Set Folder Views Column View tab pane — pixel-matched to
-// SetFolderViews main-Column_t0i2-472x76 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Automator Set Folder Views Column View tab pane — pixel-matched to
+// SetFolderViews main.nib Column tab (472x83) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 472
-    implicitHeight: 76
+    implicitHeight: 83
     width: implicitWidth
     height: implicitHeight
     clip: true
 
     property bool dk: Theme.dark
     property var textSizes: ["10 pt", "11 pt", "12 pt", "13 pt", "14 pt", "16 pt"]
-    property int textSizeIndex: 0
-    property bool showIcons: false
+    property int textSizeIndex: 2
+    property bool showIcons: true
     property bool showPreviewColumn: false
-    property bool disclosePreviewPane: false
+    property bool disclosePreviewPane: true
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
-        x: 1.5
-        y: -1.5
+        x: 2
+        y: 5.5
         text: "Text size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.Bold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 59.5
-        y: -5
+        y: 2
         width: 66
         height: 20
         radius: 5
-        color: tsMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef")
+        color: tsMa.pressed ? (root.dk ? "#474646" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
-            text: root.textSizes[root.textSizeIndex] || "10 pt"
+            text: root.textSizes[root.textSizeIndex] || "12 pt"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -61,7 +61,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -82,20 +82,46 @@ Item {
 
     Repeater {
         model: [
-            { key: "showIcons", label: "Show icons", y: 20 },
-            { key: "showPreviewColumn", label: "Show preview column", y: 40 },
-            { key: "disclosePreviewPane", label: "Disclose preview pane", y: 60 }
+            { key: "showIcons", label: "Show icons", y: 27 },
+            { key: "showPreviewColumn", label: "Show preview column", y: 47 },
+            { key: "disclosePreviewPane", label: "Disclose preview pane", y: 67 }
         ]
         delegate: Item {
             required property var modelData
+            readonly property bool checked: !!root[modelData.key]
             x: 2
             y: modelData.y
             width: 180
             height: 14
 
             Rectangle {
-                x: 0; y: 0; width: 14; height: 14; radius: 4.5
-                color: root[modelData.key] ? Theme.accent : (root.dk ? "#3d3d3d" : "#ebebeb")
+                x: 0; y: 0; width: 14; height: 14; radius: 4
+                color: checked
+                    ? (root.dk ? "#0d7eff" : "#0078fb")
+                    : (root.dk ? "#403f3f" : "#ebebeb")
+
+                Canvas {
+                    id: chk
+                    anchors.fill: parent
+                    visible: checked
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.reset()
+                        ctx.strokeStyle = "#ffffff"
+                        ctx.lineWidth = 1.7
+                        ctx.lineCap = "round"
+                        ctx.lineJoin = "round"
+                        ctx.beginPath()
+                        ctx.moveTo(3.4, 7.2)
+                        ctx.lineTo(5.9, 10.0)
+                        ctx.lineTo(10.6, 4.1)
+                        ctx.stroke()
+                    }
+                    Connections {
+                        target: root
+                        function onDkChanged() { chk.requestPaint() }
+                    }
+                }
             }
 
             Text {
@@ -104,7 +130,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#dfdfdf" : "#232323"
+                color: root.dk ? "#e5e5e5" : "#262626"
                 renderType: Text.QtRendering
             }
 
