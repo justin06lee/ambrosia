@@ -1,4 +1,4 @@
-// macOS 26 Contacts single-line person name list cell (PersonListCell-view-269x23).
+// macOS 27.3 Contacts single-line person name list cell (PersonListCell.nib, 269×23 pt).
 import QtQuick
 import Ambrosia
 
@@ -12,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -22,7 +22,7 @@ Item {
         text: root.personName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }
