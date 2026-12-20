@@ -2,32 +2,33 @@ import QtQuick
 import Ambrosia
 
 // Console Archive Shield high-volume logger confirmation sheet, pixel-matched to
-// macOS 26 Console.app ArchiveShieldViewController.nib (522×340 pt).
+// macOS 27.3 Console.app ArchiveShieldViewController.nib (522×344 pt).
 Rectangle {
     id: root
 
     implicitWidth: 522
-    implicitHeight: 340
+    implicitHeight: 344
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var processes: []
 
     signal cancelClicked()
     signal showAllClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSep: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
 
-    // Caution triangle + folder badge (64×64 at 20,16; badge 32×32 at 52,48)
+    // Caution triangle + folder badge (64×64 at 20,20; badge 32×32 at 52,52)
     Item {
-        x: 20; y: 16; width: 64; height: 64
+        x: 20; y: 20; width: 64; height: 64
         Canvas {
             anchors.fill: parent
             onPaint: {
@@ -56,22 +57,22 @@ Rectangle {
     }
 
     Text {
-        x: 99; y: 16; width: 403; height: 16
+        x: 99; y: 20; width: 403; height: 16
         text: "Show all messages?"
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 99; y: 40; width: 403; height: 56
+        x: 99; y: 44; width: 403; height: 56
         text: "A small number of processes account for a high volume of messages. To optimize performance, messages from these high-volume loggers are hidden. Showing all messages in this archive may adversely affect system performance."
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
         wrapMode: Text.WordWrap
     }
 
-    // High-volume loggers table (20,116 482×160)
+    // High-volume loggers table (20,120 482×160)
     Rectangle {
-        x: 20; y: 116; width: 482; height: 160
+        x: 20; y: 120; width: 482; height: 160
         color: root.headerBg
         border.width: 1; border.color: root.tableBorder
         clip: true
@@ -101,18 +102,18 @@ Rectangle {
             Rectangle { x: 450; y: 6; width: 1; height: 15; color: root.headerSep }
         }
         Rectangle { x: 1; y: 28; width: 480; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 480; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+        Rectangle { x: 1; y: 29; width: 480; height: 0.5; color: "#343434"; visible: root.dark }
     }
 
     Rectangle {
-        x: 282.5; y: 296; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 282.5; y: 300; width: 66; height: 24; radius: 7; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 360.5; y: 296; width: 140.5; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Show All Messages"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 360.5; y: 300; width: 140.5; height: 24; radius: 7; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Show All Messages"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showAllClicked() }
     }
 }
