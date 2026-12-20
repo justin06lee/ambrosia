@@ -8,21 +8,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string title: "Find Results"
     property string variableName: ""
     property string resultText: ""
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 31
         y: 9.5
         text: root.title
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -34,7 +35,7 @@ Item {
         width: 260
         height: 63
         radius: 14
-        color: root.dk ? "#252525" : "#eeeeee"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             visible: root.variableName.length > 0
@@ -43,7 +44,7 @@ Item {
             width: 84
             horizontalAlignment: Text.AlignRight
             text: root.variableName
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -53,7 +54,7 @@ Item {
             x: 100
             y: 23.5
             text: "="
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -66,7 +67,7 @@ Item {
             width: 134
             elide: Text.ElideRight
             text: root.resultText
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering

@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string title: "Initial Values"
     property string variableName: ""
     property string valueText: ""
@@ -16,14 +17,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 31
         y: 9.5
         text: root.title
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -35,7 +36,7 @@ Item {
         width: 260
         height: 63
         radius: 14
-        color: root.dk ? "#252525" : "#eeeeee"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             visible: root.variableName.length > 0
@@ -44,7 +45,7 @@ Item {
             width: 84
             horizontalAlignment: Text.AlignRight
             text: root.variableName
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -54,7 +55,7 @@ Item {
             x: 100
             y: 23.5
             text: "="
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -66,9 +67,9 @@ Item {
             width: 135.5
             height: 26
             radius: 6.5
-            color: root.dk ? "#171717" : "#ffffff"
+            color: root.dark ? "#1a1a1a" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#393939" : "#cacaca"
+            border.color: root.dark ? "#474646" : "#dbdbdb"
 
             TextInput {
                 anchors.fill: parent
@@ -76,7 +77,7 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.valueText
-                color: root.dk ? "#e1e1e1" : "#212121"
+                color: root.dark ? "#e7e7e7" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.QtRendering
