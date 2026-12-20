@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// ColorSync Profile First Aid pane, pixel-matched to macOS 26
+// ColorSync Profile First Aid pane, pixel-matched to macOS 27.3 Golden Gate
 // ColorSync Utility FirstAid.nib (600×430 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 600
     implicitHeight: 430
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string logText: ""
 
@@ -18,20 +19,20 @@ Rectangle {
     signal verifyClicked()
     signal helpClicked()
 
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     // Scrollable profile verification log area (0,0 600×374)
     Rectangle {
         x: 0; y: 0; width: 600; height: 374
-        color: Theme.dark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Text {
             x: 10; y: 8; width: 580; height: 358
             text: root.logText
-            color: Theme.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.monoFont; font.pixelSize: 11
             wrapMode: Text.WordWrap
         }

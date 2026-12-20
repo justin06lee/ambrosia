@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // ColorSync Utility ICC Profile mmod (Make & Model) tag inspector pane (MmodTag, 392x158).
-// Pixel-matched against macOS 26 ColorSync Utility.app (MmodTag.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate ColorSync Utility.app (MmodTag.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 392
     implicitHeight: 158
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string manufacturer: ""
@@ -17,7 +17,7 @@ Rectangle {
     property string serialNumber: ""
     property string manufactureDate: ""
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     Repeater {
         model: [
