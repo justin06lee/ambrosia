@@ -1,27 +1,28 @@
 import QtQuick
 import Ambrosia
 
-// Grapher Parameter Incrementor tool pane, pixel-matched to macOS 26
+// Grapher Parameter Incrementor tool pane, pixel-matched to macOS 27.3
 // Grapher Incrementor.nib (343×225 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 343
     implicitHeight: 225
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string exponent: "0"
 
     signal stepApplied(real delta)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color matBorder: Theme.dark ? "#565656" : "#afafaf"
-    readonly property color matDiv: Theme.dark ? "#808080" : "#afafaf"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color matBorder: dark ? "#676666" : "#afafaf"
+    readonly property color matDiv: dark ? "#919090" : "#afafaf"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     // Parameter canvas table (white in both Dark & Light, 10,10 323×164)
     Rectangle {
@@ -35,8 +36,8 @@ Rectangle {
         x: 10; y: 190; width: 121; height: 25
         border.width: 1; border.color: root.matBorder
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 1.0; color: Theme.dark ? "#3f3f3f" : "#f7f7f7" }
+            GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e5e5e5" }
+            GradientStop { position: 1.0; color: root.dark ? "#4d4c4c" : "#f6f6f6" }
         }
         Rectangle { x: 40; y: 1; width: 1; height: 23; color: root.matDiv }
         Rectangle { x: 80; y: 1; width: 1; height: 23; color: root.matDiv }
@@ -61,8 +62,8 @@ Rectangle {
         x: 139; y: 190; width: 121; height: 25
         border.width: 1; border.color: root.matBorder
         gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 1.0; color: Theme.dark ? "#3f3f3f" : "#f7f7f7" }
+            GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e5e5e5" }
+            GradientStop { position: 1.0; color: root.dark ? "#4d4c4c" : "#f6f6f6" }
         }
         Rectangle { x: 40; y: 1; width: 1; height: 23; color: root.matDiv }
         Rectangle { x: 80; y: 1; width: 1; height: 23; color: root.matDiv }

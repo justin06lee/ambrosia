@@ -2,24 +2,25 @@ import QtQuick
 import Ambrosia
 
 // Grapher.app Interpolator parameters table pane (Interpolator, 450x209).
-// Pixel-matched against macOS 26 Grapher.app (Interpolator.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Grapher.app (Interpolator.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 450
     implicitHeight: 209
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var parameters: []
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerText: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color cornerBg: dark ? "#2f2f2f" : "#fafafa"
 
     // Parameter table box (20, 20, 410x169)
     Rectangle {
@@ -39,21 +40,13 @@ Rectangle {
             height: 1
             color: root.headerRule
         }
-        Rectangle {
-            visible: root.dark
-            x: 1
-            y: 29
-            width: 408
-            height: 0.5
-            color: "#2e2e2e"
-        }
 
-        // Column divider ticks (absolute x = 49, 156, 253, 347 -> box-local x = 29, 136, 233, 327)
+        // Column divider ticks (box-local x = 29, 136, 233, 327, 391, 408)
         Repeater {
-            model: [29, 136, 233, 327]
+            model: [29, 136, 233, 327, 391, 408]
             Rectangle {
                 x: modelData
-                y: 7.5
+                y: 7
                 width: 1
                 height: 15
                 color: root.headerTick
@@ -91,13 +84,18 @@ Rectangle {
         Text {
             x: 333
             y: 8
-            width: 72
+            width: 54
             text: "Uncertainty"
             elide: Text.ElideRight
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.DemiBold
             color: root.headerText
+        }
+
+        Rectangle {
+            x: 394; y: 153; width: 15; height: 15
+            color: root.cornerBg; border.width: 0.5; border.color: root.headerTick
         }
 
         ListView {
