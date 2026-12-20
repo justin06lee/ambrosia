@@ -1,12 +1,12 @@
 // GameControllerGesturesPane.qml — Game Controller Home and Share button gesture settings pane
-// Nib: UniversalAccess.framework/DeviceOptionsControllerShareGestures-view-340x134 (872x134)
+// Nib: CoreBluetoothUI.framework/DeviceOptionsControllerShareGestures.nib (340×145)
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 872
-    implicitHeight: 134
+    implicitWidth: 340
+    implicitHeight: 145
     width: implicitWidth
     height: implicitHeight
 
@@ -18,10 +18,10 @@ Item {
     readonly property var homeOptions: ["Off", "LaunchPad"]
     readonly property var shareOptions: ["Off", "Start/Stop Recording", "Capture Highlight"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color popupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#e5e5e5" : "#222222"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#222222"
     readonly property color noteText: dark ? "#c9c9c9" : "#444444"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
@@ -30,16 +30,16 @@ Item {
         property string label: ""
         property string value: ""
         signal clicked()
-        width: 872; height: 24
+        width: 340; height: 24
         Text {
-            x: 550; y: 4; width: 139.5; height: 16
+            x: 18; y: 4; width: 139.5; height: 16
             horizontalAlignment: Text.AlignRight
             text: parent.label
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.labelText
         }
         Item {
-            x: 697.5; y: 0; width: 174.5; height: 24
+            x: 165.5; y: 0; width: 174.5; height: 24
             Rectangle { anchors.fill: parent; radius: 6; color: root.popupBg }
             Text {
                 x: 11; anchors.verticalCenter: parent.verticalCenter
@@ -69,20 +69,21 @@ Item {
     }
 
     GestureRow {
-        y: 19; label: "Home Long Press"; value: root.homeOptions[root.homeLongIndex]
+        y: 0; label: "Home Long Press"; value: root.homeOptions[root.homeLongIndex]
         onClicked: root.homeLongIndex = (root.homeLongIndex + 1) % root.homeOptions.length
     }
     GestureRow {
-        y: 53; label: "Share Double Press"; value: root.shareOptions[root.shareDoubleIndex]
+        y: 34; label: "Share Double Press"; value: root.shareOptions[root.shareDoubleIndex]
         onClicked: root.shareDoubleIndex = (root.shareDoubleIndex + 1) % root.shareOptions.length
     }
     GestureRow {
-        y: 87; label: "Share Long Press"; value: root.shareOptions[root.shareLongIndex]
+        y: 68; label: "Share Long Press"; value: root.shareOptions[root.shareLongIndex]
         onClicked: root.shareLongIndex = (root.shareLongIndex + 1) % root.shareOptions.length
     }
 
     Text {
-        x: 20; y: 119; width: 836
+        x: 20; y: 100; width: 300
+        wrapMode: Text.WordWrap
         text: "Capturing a highlight will instantly save the last 15 seconds of gameplay. This may reduce performance when playing games with a game controller."
         font.family: Theme.uiFont; font.pixelSize: 12
         color: root.noteText

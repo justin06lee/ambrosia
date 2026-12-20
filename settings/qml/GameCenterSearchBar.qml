@@ -1,4 +1,4 @@
-// macOS 26 Game Center pill Search bar — pixel-matched to GKSearchBarView-view-546x55
+// macOS 27.3 Game Center pill Search bar — pixel-matched to GKSearchBarView.nib (546×55)
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -17,11 +17,11 @@ Item {
 
     signal searchSubmitted(string text)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color inputText: dark ? "#fafafa" : "#060606"
-    readonly property color iconColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color inputText: dark ? "#e5e5e5" : "#222222"
+    readonly property color iconColor: dark ? "#adadad" : "#8a8a8a"
 
     Rectangle {
         anchors.fill: parent

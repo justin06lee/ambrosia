@@ -1,5 +1,5 @@
-// macOS 26 Game Center Turn-Based Matches footer bar — pixel-matched to
-// GKTurnBasedMatchesFooterView-view-460x49 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Game Center Turn-Based Matches footer bar — pixel-matched to
+// GKTurnBasedMatchesFooterView.nib (460×49) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -16,9 +16,9 @@ Item {
     signal newGameClicked()
     signal doneClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
 
     Rectangle {
         anchors.fill: parent

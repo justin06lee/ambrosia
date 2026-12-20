@@ -1,4 +1,4 @@
-// macOS 26 GLUT Preferences Initialization tab pane (GLUTPreferences-Initialization_t0i0-328x267).
+// macOS 27.3 GLUT Preferences Initialization tab pane (GLUTPreferences.nib, 328×267).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 328
     implicitHeight: 267
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string geomWidth: ""
     property string geomHeight: ""
     property string geomX: ""
@@ -25,16 +26,16 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component SmallField: Rectangle {
         property string value: ""
         signal edited(string text)
         height: 24; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -43,7 +44,7 @@ Item {
             text: parent.value
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
             onTextEdited: parent.edited(text)
         }
@@ -58,19 +59,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: parent.checked
-                ? (root.isDark ? "#484848" : "#e2e2e2")
-                : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chk
                 anchors.fill: parent
                 visible: parent.parent.checked
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#efefef" : "#222222"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
