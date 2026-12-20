@@ -1,3 +1,5 @@
+// macOS 27.3 Account Server Port & SSL row — pixel-matched to ContactsAccountsUIPlugin's
+// ServerPortAndSSLConfigurationView.nib (233×22 pt) in Dark & Light.
 import QtQuick
 import Ambrosia
 
@@ -12,13 +14,13 @@ Item {
     property string portText: ""
     property bool useSsl: true
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color cbOffFill: dk ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTickInk: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#ffffff" : "#000000"
+    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color cbOffFill: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTickInk: dk ? "#e7e7e7" : "#2c2c2c"
 
     onDkChanged: cbTick.requestPaint()
 

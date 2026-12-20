@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Activity Monitor — Canceling Diagnostics banner sheet (ActivityMonitor-win-449x57, 449×57)
+// macOS 27.3 Activity Monitor — Canceling Diagnostics banner sheet (ActivityMonitor-win-449x57, 449×57)
 Rectangle {
     id: root
 
@@ -12,7 +12,7 @@ Rectangle {
     implicitHeight: 57
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dk ? "#242222" : "#ffffff"
 
     onDkChanged: cancelSpinCanvas.requestPaint()
 

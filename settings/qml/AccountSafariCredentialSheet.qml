@@ -1,3 +1,5 @@
+// macOS 27.3 Account Safari Credential sheet — pixel-matched to AccountsUI's
+// ACUICredentialPromptViewController.nib (405×319 pt) in Dark & Light.
 import QtQuick
 import Ambrosia
 
@@ -8,13 +10,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
     signal cancelRequested()
     signal openSafariRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#303030"
+    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
