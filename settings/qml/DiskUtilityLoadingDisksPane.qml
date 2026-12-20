@@ -1,5 +1,5 @@
-// macOS 26 Disk Utility ▸ Loading Disks empty workspace view.
-// Pixel-matched against macOS 26 SUEmptyWorkspaceViewController-view-632x381 (632×381 pt) in Dark & Light.
+// macOS 27.3 Disk Utility ▸ Loading Disks empty workspace view.
+// Pixel-matched against macOS 27.3 SUEmptyWorkspaceViewController-view-632x381 (632×381 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -13,9 +13,9 @@ Item {
     property string statusText: "Loading disks"
     property bool spinning: false
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
