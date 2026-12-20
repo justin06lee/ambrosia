@@ -1,17 +1,18 @@
 import QtQuick
 import Ambrosia
 
-// Inline tag assignment popover content, pixel-matched to macOS 26 Finder's
-// TaggingPopoverContentView.nib (133.5×62 pt).
+// Inline tag assignment popover content, pixel-matched to macOS 27.3 Finder's
+// TaggingPopoverContentView.nib (238×165 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 133.5
-    implicitHeight: 62
+    implicitWidth: 238
+    implicitHeight: 165
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string itemName: "foo"
     property string heading: "Assign tags to '" + itemName + "'"
     property alias text: input.text
@@ -19,23 +20,24 @@ Rectangle {
 
     signal accepted(string tagText)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
-        x: 6; y: 5; width: root.width - 12; height: 14
+        x: 6; y: 5; width: root.width - 12; height: 15
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.heading
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         elide: Text.ElideMiddle
     }
 
     Rectangle {
-        x: 4; y: 24; width: root.width - 8; height: 26; radius: 6
+        x: 4; y: 24; width: root.width - 8; height: 26; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
