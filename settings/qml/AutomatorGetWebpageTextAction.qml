@@ -1,4 +1,4 @@
-// macOS 26 Automator Get Text from Webpage action (GetWebpageText-view-229x37).
+// macOS 27.3 Golden Gate Automator Get Text from Webpage action (GetWebpageText.nib 229x39).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 39
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var formatOptions: ["Plain Text", "Rich Text"]
@@ -21,7 +21,8 @@ Rectangle {
         text: "Get"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
+        font.weight: Font.Bold
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -34,8 +35,8 @@ Rectangle {
         height: 20
         radius: 5
         color: popupMa.pressed
-            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -43,7 +44,7 @@ Rectangle {
             text: root.formatOptions[root.formatIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -56,7 +57,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -92,7 +93,8 @@ Rectangle {
         text: "from Webpage"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
+        font.weight: Font.Bold
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 }
