@@ -1,4 +1,4 @@
-// AppKit Empty Preferences Panel Sheet (macOS 26 NSPreferences-win-600x400)
+// AppKit Empty Preferences Panel Sheet (macOS 27.3 NSPreferences-win-600x400)
 // 600x400 pt standard AppKit NSPreferences container with placeholder prompt,
 // circular Help button, and Apply / Cancel / OK action buttons.
 import QtQuick
@@ -19,10 +19,10 @@ Item {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color fgColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color promptColor: "#686868"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fgColor: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color promptColor: dark ? "#686868" : "#767676"
 
     Rectangle {
         anchors.fill: parent
@@ -31,11 +31,11 @@ Item {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 158
+        y: 159.5
         text: root.emptyPrompt
         color: root.promptColor
         font.family: Theme.uiFont
-        font.pixelSize: 20
+        font.pixelSize: 18
         font.weight: Font.Bold
     }
 
@@ -61,9 +61,9 @@ Item {
         }
     }
 
-    // Apply button (x=358, y=356, w=66, h=24, r=5)
+    // Apply button (x=358, y=356, w=66, h=24, r=6)
     Rectangle {
-        x: 358; y: 356; width: 66; height: 24; radius: 5
+        x: 358; y: 356; width: 66; height: 24; radius: 6
         color: root.btnColor
 
         Text {
@@ -83,9 +83,9 @@ Item {
         }
     }
 
-    // Cancel button (x=436, y=356, w=66, h=24, r=5)
+    // Cancel button (x=436, y=356, w=66, h=24, r=6)
     Rectangle {
-        x: 436; y: 356; width: 66; height: 24; radius: 5
+        x: 436; y: 356; width: 66; height: 24; radius: 6
         color: root.btnColor
 
         Text {
@@ -105,9 +105,9 @@ Item {
         }
     }
 
-    // OK button (x=514, y=356, w=66, h=24, r=5)
+    // OK button (x=514, y=356, w=66, h=24, r=6)
     Rectangle {
-        x: 514; y: 356; width: 66; height: 24; radius: 5
+        x: 514; y: 356; width: 66; height: 24; radius: 6
         color: root.btnColor
 
         Text {
