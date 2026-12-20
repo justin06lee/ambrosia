@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int defaultAccuracy: 2
     property int derivativeAccuracy: 2
     property int besselAccuracy: 2
@@ -25,16 +26,16 @@ Item {
     property int trigModeIndex: 0
     property string miscMaxIter: "100"
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color divCol: dk ? "#393939" : "#dddddd"
-    readonly property color popBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color trackLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color tickCol: dk ? "#4f4f4f" : "#bebebe"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color divCol: dark ? "#474646" : "#eaeaea"
+    readonly property color popBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tickCol: dark ? "#666666" : "#c9c9c9"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -119,6 +120,8 @@ Item {
                 y: 1
                 width: 10; height: 18; radius: 5
                 color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
             }
 
             MouseArea {
