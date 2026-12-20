@@ -15,12 +15,12 @@ Item {
     property int selectedIndex: -1
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color detailBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSub: "#2e2e2e"
-    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
-    readonly property color splitLine: dark ? "#353535" : "#e5e5e5"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color detailBg: dark ? "#242222" : "#ffffff"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSub: "#343434"
+    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color splitLine: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     // Top tag table
     Rectangle { x: 0; y: 0; width: 500; height: 144; color: root.tableBg }

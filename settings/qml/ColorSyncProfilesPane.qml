@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// ColorSync Profiles split-pane inspector, pixel-matched to macOS 26
+// ColorSync Profiles split-pane inspector, pixel-matched to macOS 27.3 Golden Gate
 // ColorSync Utility Profiles.nib (584×397 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 584
     implicitHeight: 397
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string profileName: ""
     property string profilePath: ""
@@ -24,12 +25,12 @@ Rectangle {
     signal openClicked()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     // Left profile outline table (0,0 261×397)
     Rectangle {
@@ -46,17 +47,20 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
             }
             Canvas {
+                id: profSortChev
                 x: 243; y: 8; width: 10; height: 11
+                property bool darkMode: root.dark
+                onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
-                    ctx.strokeStyle = Theme.dark ? "#c4c4c4" : "#555555"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.strokeStyle = root.dark ? "#c4c4c4" : "#555555"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(2, 4); ctx.lineTo(5, 1); ctx.lineTo(8, 4); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(2, 7); ctx.lineTo(5, 10); ctx.lineTo(8, 7); ctx.stroke()
                 }
             }
         }
         Rectangle { x: 1; y: 28; width: 259; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 259; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+        Rectangle { x: 1; y: 29; width: 259; height: 0.5; color: "#343434"; visible: root.dark }
     }
 
     // Right metadata fields
