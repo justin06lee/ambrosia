@@ -1,19 +1,19 @@
 import QtQuick
 import Ambrosia
 
-// Music Password Prompt sheet (470x183 pt, measured offscreen from macOS 26
+// Music Password Prompt sheet (470x183 pt, measured offscreen from macOS 27.3
 // Music.app PromptForPasswordOnlyPassword.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headingText: ""
     property string subtitleText: ""
     property string password: ""
     property bool rememberChecked: true
     property string rememberLabel: ""
     property string otherLabel: "Other"
-    property bool activeControls: false
+    property bool activeControls: true
 
     signal otherRequested()
     signal helpRequested()
@@ -22,16 +22,21 @@ Item {
 
     implicitWidth: 470
     implicitHeight: 183
+    width: implicitWidth
+    height: implicitHeight
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color primaryBg: activeControls ? "#017aff" : btnBg
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
 
     Rectangle {
         anchors.fill: parent
@@ -129,16 +134,16 @@ Item {
         }
 
         Rectangle {
-            x: 301; y: 139; width: 66; height: 24; radius: 6
+            x: 292.5; y: 139; width: 66; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 379; y: 139; width: 74; height: 24; radius: 6
-            color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            color: okMa.pressed ? (root.activeControls ? "#0066d6" : root.btnPressed) : root.primaryBg
+            Text { anchors.centerIn: parent; text: "OK"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.password, root.rememberChecked) }
         }
     }

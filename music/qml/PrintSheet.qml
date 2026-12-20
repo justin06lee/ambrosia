@@ -2,14 +2,17 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Music Print sheet, pixel-matched to macOS 26 Music's
+// Music Print sheet, pixel-matched to macOS 27.3 Music's
 // Printing.nib (622×304 pt).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 622
+    implicitHeight: 304
 
     // -1 = unselected (nib default), 0 = CD jewel case insert, 1 = Song list, 2 = Album list
     property int printMode: 1
@@ -18,16 +21,18 @@ Item {
     property var onPrint: null
     property var onPageSetup: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color radioOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#e5e5e5"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         printMode = 1;
@@ -47,7 +52,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -55,7 +61,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -67,11 +73,11 @@ Item {
         width: 622
         height: 304
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // "Print:" label (x=18, y=20, w=47.5, AlignRight)
@@ -199,8 +205,8 @@ Item {
         // Print… (x=532, y=260, w=70, h=24)
         Rectangle {
             x: 532; y: 260; width: 70; height: 24; radius: 6
-            color: printA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Print…"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            color: printA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            Text { anchors.centerIn: parent; text: "Print…"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
             MouseArea {
                 id: printA; anchors.fill: parent
                 onClicked: {

@@ -1,28 +1,32 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Music
 
-// File ▸ Edit Playlist Description…, pixel-matched to macOS 26 Music's
+// File ▸ Edit Playlist Description…, pixel-matched to macOS 27.3 Music's
 // PlaylistDescriptionDialog.nib (553×390 pt sheet: 34 pt bold playlist title,
 // 513×270 borderless description editor, Cancel and OK buttons).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property alias cardItem: card
+    implicitWidth: 553
+    implicitHeight: 390
     property string heading: "Playlist Description"
     property string descriptionText: ""
     signal saved(string description)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color editorFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color placeholderInk: Theme.dark ? "#6e6e6e" : "#8e8e8e"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color placeholderInk: dark ? "#6e6e6e" : "#8e8e8e"
 
     function open(titleText, currentDesc) {
         heading = titleText || "Playlist Description";
@@ -48,10 +52,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -62,15 +68,15 @@ Item {
         anchors.centerIn: parent
         width: 553
         height: 390
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -93,34 +99,40 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Borderless scrollable description editor (x=20, y=60, w=513, h=270)
-        Flickable {
-            x: 20; y: 60; width: 513; height: 270
-            contentHeight: Math.max(height, descEdit.implicitHeight + 12)
+        // Borderless scrollable description editor (x=20, y=60, w=513, h=266)
+        Rectangle {
+            x: 20; y: 60; width: 513; height: 266
+            color: sheet.editorFill
             clip: true
 
-            Text {
-                visible: descEdit.text.length === 0 && sheet.activeControls
-                x: 2; y: 2
-                text: "Add a description for this playlist…"
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.placeholderInk
-                renderType: Text.NativeRendering
-            }
+            Flickable {
+                anchors.fill: parent
+                contentHeight: Math.max(height, descEdit.implicitHeight + 12)
+                clip: true
 
-            TextEdit {
-                id: descEdit
-                width: parent.width
-                height: Math.max(parent.height, implicitHeight)
-                wrapMode: TextEdit.Wrap
-                selectByMouse: true
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.bodyInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
-                Keys.onEscapePressed: sheet.dismiss()
+                Text {
+                    visible: descEdit.text.length === 0 && sheet.activeControls && !sheet.matchNib
+                    x: 2; y: 2
+                    text: "Add a description for this playlist…"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.placeholderInk
+                    renderType: Text.NativeRendering
+                }
+
+                TextEdit {
+                    id: descEdit
+                    width: parent.width
+                    height: Math.max(parent.height, implicitHeight)
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.bodyInk
+                    selectionColor: "#017aff"
+                    selectedTextColor: "#ffffff"
+                    Keys.onEscapePressed: sheet.dismiss()
+                }
             }
         }
 

@@ -1,17 +1,20 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Music
 
-// File ▸ Organize Library…, pixel-matched to macOS 26 Music's
+// File ▸ Organize Library…, pixel-matched to macOS 27.3 Music's
 // OrganizeLibraryOptions.nib (460×225 pt sheet: Consolidate files checkbox +
 // description, Reorganize / Upgrade to iTunes Media organization checkbox +
 // description, Cancel and OK buttons).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property alias cardItem: card
+    implicitWidth: 460
+    implicitHeight: 225
     property bool consolidate: false
     property bool reorganize: false
     property string consolidateDesc: "Copy all media files used by your library into the Media folder. Original files will remain in their current locations."
@@ -19,16 +22,16 @@ Item {
     signal confirmed(bool consolidateFiles, bool reorganizeFiles)
 
     readonly property bool canConfirm: consolidate || reorganize
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color chkFill: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
 
     function open() {
         consolidate = false;
@@ -54,10 +57,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -68,15 +73,15 @@ Item {
         anchors.centerIn: parent
         width: 460
         height: 225
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -186,15 +191,15 @@ Item {
         Rectangle {
             x: 370; y: 181; width: 70; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
-                : !sheet.canConfirm ? sheet.btnDisabled
+                : (!sheet.canConfirm && !sheet.matchNib) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: (sheet.activeControls && sheet.canConfirm) ? 500 : 400
+                font.weight: (sheet.activeControls && (sheet.canConfirm || sheet.matchNib)) ? 500 : 400
                 color: !sheet.activeControls ? sheet.bodyInk
-                    : sheet.canConfirm ? "#ffffff" : sheet.disabledInk
+                    : (sheet.canConfirm || sheet.matchNib) ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering
             }
             MouseArea {
