@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes list cell with thumbnail image and folder badge, pixel-matched to macOS 26
+// Notes list cell with thumbnail image and folder badge, pixel-matched to macOS 27.3
 // Notes' ICMNoteListCellWithImageAndFolderView.nib (300×68 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 68
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string title: "New Note"
     property string dateText: "Today"
@@ -18,10 +18,10 @@ Rectangle {
     property string folderName: "Notes"
     property url thumbnailSource: ""
 
-    readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color dateInk: Theme.dark ? "#e8e8e8" : "#222222"
-    readonly property color snippetInk: Theme.dark ? "#9c9c9c" : "#6c6c6c"
-    readonly property color folderInk: Theme.dark ? "#969696" : "#6e6e6e"
+    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color dateInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color snippetInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color folderInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
         x: 19; y: 8; width: 218; height: 16
