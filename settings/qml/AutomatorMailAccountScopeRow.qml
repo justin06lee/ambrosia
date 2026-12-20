@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Get New Mail account scope row — pixel-matched to
+// Get New Mail main.nib (267x39) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -11,23 +13,24 @@ Item {
     property bool dk: Theme.dark
     property string label: "For:"
     property var accounts: ["All Accounts", "iCloud", "Work", "Personal"]
-    property int currentIndex: 0
+    property int currentIndex: -1
     signal accountSelected(int index, string name)
 
     onDkChanged: chevronCanvas.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 13
         text: root.label
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -38,16 +41,18 @@ Item {
         height: 20
         radius: 5
         color: popArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#474646" : "#e2e2e2")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 28
             elide: Text.ElideRight
-            text: root.accounts[root.currentIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            text: (root.currentIndex >= 0 && root.currentIndex < root.accounts.length)
+                ? (root.accounts[root.currentIndex] || "")
+                : ""
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -62,7 +67,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

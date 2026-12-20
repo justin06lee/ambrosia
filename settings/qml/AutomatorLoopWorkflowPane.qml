@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Loop Workflow pane — pixel-matched to
+// Loop.action main.nib (436x67) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -11,33 +13,38 @@ Item {
     property bool dk: Theme.dark
     property var loopModes: ["Ask to continue", "Loop automatically"]
     property int loopModeIndex: 0
-    property string stopCount: ""
+    property string stopCount: "0"
     property var unitModes: ["times", "minutes"]
-    property int unitIndex: 0
+    property int unitIndex: 1
     property var inputModes: ["Use the original input", "Use the current results"]
     property int inputIndex: 0
+    readonly property bool stopEnabled: loopModeIndex === 1
     signal stopCountEdited(string value)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     component SmallPopup: Rectangle {
         id: sp
         property var items: []
         property int currentIndex: 0
+        property bool active: true
         signal picked(int idx)
 
         height: 20
         radius: 5
-        color: spArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+        color: !sp.active
+               ? (root.dk ? "#302f2f" : "#f7f7f7")
+               : (spArea.pressed
+                  ? (root.dk ? "#474646" : "#e2e2e2")
+                  : (root.dk ? "#3b3a3a" : "#efefef"))
 
         Connections {
             target: root
             function onDkChanged() { spChv.requestPaint() }
+            function onStopEnabledChanged() { spChv.requestPaint() }
         }
 
         Text {
@@ -46,7 +53,9 @@ Item {
             width: parent.width - 28
             elide: Text.ElideRight
             text: sp.items[sp.currentIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: sp.active
+                ? (root.dk ? "#e5e5e5" : "#303030")
+                : (root.dk ? "#706f6f" : "#9e9e9e")
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -61,7 +70,9 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = sp.active
+                    ? (root.dk ? "#d8d8d8" : "#303030")
+                    : (root.dk ? "#6f6e6e" : "#9a9a9a")
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -79,6 +90,7 @@ Item {
         MouseArea {
             id: spArea
             anchors.fill: parent
+            enabled: sp.active
             onClicked: {
                 var nxt = (sp.currentIndex + 1) % sp.items.length
                 sp.currentIndex = nxt
@@ -98,9 +110,10 @@ Item {
         x: 223
         y: 14
         text: "Stop after"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -110,17 +123,20 @@ Item {
         width: 42
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
-            anchors.leftMargin: 5
+            anchors.leftMargin: 6
             anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
             text: root.stopCount
-            color: root.dk ? "#e1e1e1" : "#212121"
+            enabled: root.stopEnabled
+            color: root.stopEnabled
+                ? (root.dk ? "#e5e5e5" : "#262626")
+                : (root.dk ? "#706f6f" : "#9e9e9e")
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -136,6 +152,7 @@ Item {
         x: 330.5; y: 11; width: 94
         items: root.unitModes
         currentIndex: root.unitIndex
+        active: root.stopEnabled
         onPicked: function(i) { root.unitIndex = i }
     }
 
