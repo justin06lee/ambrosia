@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes Smart Folder Checklists filter row, pixel-matched to macOS 26 Notes'
+// Notes Smart Folder Checklists filter row, pixel-matched to macOS 27.3 Notes'
 // SmartFolderChecklistsFilterView.nib (480×20 pt).
 Rectangle {
     id: root
@@ -10,15 +10,15 @@ Rectangle {
     implicitHeight: 20
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
     clip: true
 
     property string selectedOption: "Any"
 
     signal optionClicked()
 
-    readonly property color popFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 0; y: 0; width: 131; height: 24; radius: 6

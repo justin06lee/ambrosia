@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes Smart Folder criterion row container (filter type pop-up, slot, - / + buttons,
-// bottom separator), pixel-matched to macOS 26 Notes' SmartFolderFilterRow.nib (695×117 pt).
+// bottom separator), pixel-matched to macOS 27.3 Notes' SmartFolderFilterRow.nib (695×117 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 117
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string selectedType: "Tags"
     property alias contentSlot: slotArea.data
@@ -20,9 +20,9 @@ Rectangle {
     signal removeClicked()
     signal addClicked()
 
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: Theme.dark ? "#474646" : "#eaeaea"
 
     // Filter type pop-up button (x=0, y=10, w=131, h=24, r=6)
     Rectangle {
