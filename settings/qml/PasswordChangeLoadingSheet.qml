@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Password Change Loading Sheet — pixel-matched to MMPasswordChangeWebView-win-367x344 (367x344pt)
+// macOS 27.3 Golden Gate Password Change Loading Sheet — pixel-matched to MMPasswordChangeWebView-win-367x344 (367x344pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -13,7 +13,7 @@ Rectangle {
     height: 344
     implicitWidth: 367
     implicitHeight: 344
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Timer {
         interval: 90
@@ -39,8 +39,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var cols = isDark
-                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
             ctx.lineCap = "round"
             ctx.lineWidth = 3.4
             for (var i = 0; i < 8; i++) {
@@ -48,8 +48,8 @@ Rectangle {
                 var ang = -Math.PI / 2 + i * (Math.PI / 4)
                 ctx.strokeStyle = cols[idx]
                 ctx.beginPath()
-                ctx.moveTo(16 + Math.cos(ang) * 7.5, 16 + Math.sin(ang) * 7.5)
-                ctx.lineTo(16 + Math.cos(ang) * 14.0, 16 + Math.sin(ang) * 14.0)
+                ctx.moveTo(16 + Math.cos(ang) * 8.2, 16 + Math.sin(ang) * 8.2)
+                ctx.lineTo(16 + Math.cos(ang) * 14.3, 16 + Math.sin(ang) * 14.3)
                 ctx.stroke()
             }
         }
@@ -62,17 +62,17 @@ Rectangle {
         height: 20
         radius: 5
         color: cancelMa.pressed
-            ? (root.dark ? "#2c2c2c" : "#e6e6e6")
-            : (root.dark ? "#1e1e1e" : "#f6f6f6")
+            ? (root.dark ? "#353434" : "#efefef")
+            : (root.dark ? "#242222" : "#ffffff")
         border.width: 1
-        border.color: root.dark ? "#292929" : "#e9e9e9"
+        border.color: root.dark ? "#343232" : "#f5f5f5"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
-            font.pixelSize: 12
-            color: root.dark ? "#e1e1e1" : "#202020"
+            font.pixelSize: 13
+            color: root.dark ? "#ffffff" : "#000000"
         }
 
         MouseArea {

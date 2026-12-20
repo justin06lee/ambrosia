@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Particle System inspector (QCParticleSystemUI-view-300x413, 300x413pt).
-// Measured against macOS 26 QuartzComposer QCParticleSystemUI in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate QuartzComposer QCParticleSystemUI in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 300
@@ -14,15 +14,15 @@ Item {
     property bool interpolateSizeAndColor: false
     property string startUpDelay: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color checkUnchecked: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color checkChecked: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color primaryText: dark ? "#ffffff" : "#000000"
+    readonly property color checkText: dark ? "#e6e6e6" : "#1f1f1f"
+    readonly property color checkUnchecked: dark ? "#484747" : "#e5e5e5"
+    readonly property color checkChecked: dark ? "#525151" : "#d2d2d2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
