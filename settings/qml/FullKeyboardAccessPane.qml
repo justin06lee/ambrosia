@@ -1,5 +1,5 @@
-// FullKeyboardAccessPane.qml — macOS 26 Accessibility Full Keyboard Access preferences pane
-// Nib: AccessibilitySettingsExtension.appex/KeyboardAccess-view-433x332 (433x332)
+// FullKeyboardAccessPane.qml — macOS 27.3 Accessibility Full Keyboard Access preferences pane
+// Nib: AccessibilitySettingsExtension.appex/KeyboardAccess.nib (433×332)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,19 +9,20 @@ Rectangle {
     implicitHeight: 332
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool fullKeyboardAccessEnabled: true
     signal optionsClicked()
     signal keyboardPreferencesClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbChkInk: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbChkInk: dark ? "#e7e7e7" : "#2c2c2c"
 
     Text {
         x: 20; y: 20; width: 393
@@ -48,7 +49,7 @@ Rectangle {
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { fkaChk.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { fkaChk.requestPaint() } }
         }
     }
     Text {
