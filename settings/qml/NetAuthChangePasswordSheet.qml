@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Network Share Change Password sheet (NetAuthAgent ChangePassword, 391x212).
-// Pixel-matched against macOS 26 NetAuthAgent.app (ChangePassword.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 NetAuthAgent.app (ChangePassword.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 391
     implicitHeight: 212
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string promptText: ""
@@ -19,12 +19,16 @@ Rectangle {
 
     signal cancelled()
     signal changePasswordClicked(string oldPw, string newPw)
+    signal passwordAssistantClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
+    readonly property color keyInk: dark ? "#a8a8a8" : "#919191"
+
+    onDarkChanged: keyCanvas.requestPaint()
 
     Text {
         x: 18
@@ -103,6 +107,56 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+        }
+    }
+
+    // Password Assistant key button (SFPasswordAssistantButton, x: 356..364.5, y: 94..110)
+    Item {
+        x: 352
+        y: 92
+        width: 16
+        height: 20
+
+        Canvas {
+            id: keyCanvas
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = root.keyInk
+                ctx.fillStyle = root.keyInk
+                ctx.lineWidth = 1.25
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                // Bow (top circle centered at (8.25, 6.2), radius 3.6)
+                ctx.beginPath()
+                ctx.arc(8.25, 6.2, 3.55, 0.35 * Math.PI, 2.15 * Math.PI, false)
+                ctx.stroke()
+                // Inner pinhole dot
+                ctx.beginPath()
+                ctx.arc(8.25, 5.1, 0.9, 0, Math.PI * 2)
+                ctx.fill()
+                // Blade & two teeth
+                ctx.beginPath()
+                ctx.moveTo(6.9, 9.6)
+                ctx.lineTo(6.9, 16.4)
+                ctx.lineTo(8.3, 17.6)
+                ctx.lineTo(9.7, 16.4)
+                ctx.lineTo(9.7, 15.2)
+                ctx.lineTo(10.8, 14.3)
+                ctx.lineTo(9.7, 13.4)
+                ctx.lineTo(9.7, 12.4)
+                ctx.lineTo(10.8, 11.5)
+                ctx.lineTo(9.7, 10.6)
+                ctx.lineTo(9.7, 9.6)
+                ctx.stroke()
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.passwordAssistantClicked()
         }
     }
 

@@ -1,4 +1,4 @@
-// macOS 26 Music Export Format picker row — pixel-matched to
+// macOS 27.3 Music Export Format picker row — pixel-matched to
 // Music FormatPopup-view-250x30 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,15 +11,18 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var formats: []
     property int currentIndex: -1
 
     signal formatSelected(int index, string format)
 
+    onDarkChanged: chev.requestPaint()
+
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -28,7 +31,7 @@ Item {
         text: "Format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -39,8 +42,8 @@ Item {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -51,7 +54,7 @@ Item {
                 : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -65,7 +68,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -77,10 +80,6 @@ Item {
                 ctx.lineTo(5.5, 9.9)
                 ctx.lineTo(8.6, 6.8)
                 ctx.stroke()
-            }
-            Connections {
-                target: root
-                function onDkChanged() { chev.requestPaint() }
             }
         }
 
