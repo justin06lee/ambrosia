@@ -1,4 +1,4 @@
-// macOS 26 Beats/AirPods Automatically Answer Calls row — pixel-matched to
+// macOS 27.3 Golden Gate Beats/AirPods Automatically Answer Calls row — pixel-matched to
 // AudioOptionsViewMagneticEarbudsControl-view-190x16 in Dark & Light at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -14,11 +14,11 @@ Item {
     property bool dark: Theme.dark
     property bool checked: true
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#e1e1e1" : "#212121"
-    readonly property color boxOff: dark ? "#343434" : "#dedede"
-    readonly property color boxOn: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkColor: dark ? "#e1e1e1" : "#202020"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxOn: dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkColor: "#ffffff"
 
     Rectangle {
         anchors.fill: parent

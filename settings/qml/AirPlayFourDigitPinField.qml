@@ -1,4 +1,4 @@
-// macOS 26 AirPlay 4-digit PIN entry field (AirPlayUIAgentPINUI-view-130x28).
+// macOS 27.3 Golden Gate AirPlay 4-digit PIN entry field (AirPlayUIAgentPINUI-view-130x28).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string pin: ""
@@ -37,7 +37,7 @@ Rectangle {
             width: 28
             height: 28
             radius: 5
-            color: root.dark ? "#1e1e1e" : "#f6f6f6"
+            color: root.dark ? "#242222" : "#ffffff"
             border.width: 1
             border.color: "#000000"
 
