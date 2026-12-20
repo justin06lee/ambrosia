@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// Grapher Line Style inspector pane, pixel-matched to macOS 26
+// Grapher Line Style inspector pane, pixel-matched to macOS 27.3
 // Grapher.app LineStyle.nib (201×445 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 201
     implicitHeight: 445
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string lineWidthText: "10.0"
     property real lineWidthSlider: 0.20
@@ -19,19 +20,17 @@ Rectangle {
 
     signal addPatternClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color trackEmpty: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackFill: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color tickColor: Theme.dark ? "#5a5a5a" : "#c0c0c0"
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color segOn: Theme.dark ? "#838383" : "#cfcfcf"
-    readonly property color segOff: Theme.dark ? "#3a3a3a" : "#f0f0f0"
-    readonly property color segBorder: Theme.dark ? "#838383" : "#afafaf"
-    readonly property color boxBg: Theme.dark ? "#252525" : "#eeeeee"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: "#0d7eff"
+    readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color presetBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color boxBg: dark ? "#2d2c2c" : "#f9f9f9"
 
     // Line Width row
     Text { x: 9; y: 9; height: 16; text: "Line Width:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
@@ -63,7 +62,10 @@ Rectangle {
                 color: root.tickColor
             }
         }
-        Rectangle { x: sld.thumbX; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff" }
+        Rectangle {
+            x: sld.thumbX; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
+        }
         MouseArea {
             anchors.fill: parent
             onPressed: (m) => { root.lineWidthSlider = Math.max(0, Math.min(1, (m.x - 5) / 51.5)) }
@@ -74,7 +76,7 @@ Rectangle {
     // Preset list box (10,36 181×76)
     Rectangle {
         x: 10; y: 36; width: 181; height: 76
-        color: root.tableBg; border.width: 1; border.color: Theme.dark ? "#353535" : "#dddddd"
+        color: root.tableBg; border.width: 1; border.color: root.presetBorder
     }
 
     // Pattern table (10,120 181×89)
@@ -97,7 +99,6 @@ Rectangle {
             }
         }
         Rectangle { x: 1; y: 28; width: 179; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 179; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
     }
 
     // Line cap 3-segment matrix (10,217 88×25)
@@ -108,10 +109,10 @@ Rectangle {
             Rectangle {
                 width: index === 0 ? 30 : 29; height: 25
                 border.width: 1
-                border.color: root.capStyle === index ? (Theme.dark ? "#838383" : "#afafaf") : (Theme.dark ? "#565656" : "#afafaf")
+                border.color: root.capStyle === index ? (root.dark ? "#949393" : "#afafaf") : (root.dark ? "#676666" : "#afafaf")
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: root.capStyle === index ? (Theme.dark ? "#838383" : "#c4c4c4") : (Theme.dark ? "#363636" : "#e3e3e3") }
-                    GradientStop { position: 1.0; color: root.capStyle === index ? (Theme.dark ? "#838383" : "#dadada") : (Theme.dark ? "#3f3f3f" : "#f7f7f7") }
+                    GradientStop { position: 0.0; color: root.capStyle === index ? (root.dark ? "#949393" : "#c5c5c5") : (root.dark ? "#424141" : "#e5e5e5") }
+                    GradientStop { position: 1.0; color: root.capStyle === index ? (root.dark ? "#949393" : "#dadada") : (root.dark ? "#4d4c4c" : "#f7f7f7") }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.capStyle = index }
             }
@@ -126,10 +127,10 @@ Rectangle {
             Rectangle {
                 width: index === 0 ? 29 : 28; height: 25
                 border.width: 1
-                border.color: root.joinStyle === index ? (Theme.dark ? "#838383" : "#afafaf") : (Theme.dark ? "#565656" : "#afafaf")
+                border.color: root.joinStyle === index ? (root.dark ? "#949393" : "#afafaf") : (root.dark ? "#676666" : "#afafaf")
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: root.joinStyle === index ? (Theme.dark ? "#838383" : "#c4c4c4") : (Theme.dark ? "#363636" : "#e3e3e3") }
-                    GradientStop { position: 1.0; color: root.joinStyle === index ? (Theme.dark ? "#838383" : "#dadada") : (Theme.dark ? "#3f3f3f" : "#f7f7f7") }
+                    GradientStop { position: 0.0; color: root.joinStyle === index ? (root.dark ? "#949393" : "#c5c5c5") : (root.dark ? "#424141" : "#e5e5e5") }
+                    GradientStop { position: 1.0; color: root.joinStyle === index ? (root.dark ? "#949393" : "#dadada") : (root.dark ? "#4d4c4c" : "#f7f7f7") }
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.joinStyle = index }
             }

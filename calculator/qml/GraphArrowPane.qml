@@ -1,27 +1,28 @@
 import QtQuick
 import Ambrosia
 
-// Grapher Arrow inspector pane, pixel-matched to macOS 26
+// Grapher Arrow inspector pane, pixel-matched to macOS 27.3
 // Grapher Arrow.nib (198×331 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 198
     implicitHeight: 331
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property real arrowSize: 2.0 / 6.0
     property real arrowWidth: 2.0 / 4.0
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color trackEmpty: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackFill: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color tickInk: Theme.dark ? "#565656" : "#b6b6b6"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: "#0d7eff"
+    readonly property color tickInk: dark ? "#666666" : "#c9c9c9"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
 
     // Arrow presets table (10,10 178×112)
     Rectangle {
@@ -47,7 +48,7 @@ Rectangle {
         }
         Rectangle {
             x: 43; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5; border.color: "#d4d4d4"
+            border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
         }
     }
 
@@ -68,7 +69,7 @@ Rectangle {
         }
         Rectangle {
             x: 64.5; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5; border.color: "#d4d4d4"
+            border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
         }
     }
 

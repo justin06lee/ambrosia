@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Grapher.app Interpolator mode selector bar (Interpolator, 450x59).
-// Pixel-matched against macOS 26 Grapher.app (Interpolator.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Grapher.app (Interpolator.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 450
     implicitHeight: 59
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int kindIndex: 0
@@ -17,12 +17,13 @@ Rectangle {
 
     signal interpolateClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color accentFill: "#017aff"
 
     Text {
-        x: 17
+        x: 14
         y: 20
         width: 139
         horizontalAlignment: Text.AlignRight
@@ -79,14 +80,14 @@ Rectangle {
         }
     }
 
-    // Interpolate button (333, 19, 97x24)
+    // Interpolate default button (333, 19, 97x24)
     Rectangle {
         x: 333
         y: 19
         width: 97
         height: 24
         radius: 6
-        color: root.btnFill
+        color: root.accentFill
 
         Text {
             anchors.centerIn: parent
@@ -94,7 +95,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.btnText
+            color: "#ffffff"
         }
 
         MouseArea {
