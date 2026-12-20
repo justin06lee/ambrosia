@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Contacts — Accounts > Server Settings tab (341×292)
+// macOS 27.3 Contacts — Accounts > Server Settings tab (ABAccountsPreferencesModule.nib, 341×292 pt)
 Rectangle {
     id: root
 
@@ -20,7 +20,7 @@ Rectangle {
     implicitHeight: 292
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dk ? "#242222" : "#ffffff"
 
     onDkChanged: scopeChevronCanvas.requestPaint()
 
@@ -31,10 +31,10 @@ Rectangle {
         width: 103
         horizontalAlignment: Text.AlignRight
         text: qsTr("Server Address:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -46,7 +46,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -54,7 +54,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: addrInput.text.length === 0
             text: qsTr("example.apple.com")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -85,10 +85,10 @@ Rectangle {
         width: 103
         horizontalAlignment: Text.AlignRight
         text: qsTr("Search Base:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -100,7 +100,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -108,7 +108,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: searchBaseInput.text.length === 0
             text: qsTr("ou=person, o=my company")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -139,10 +139,10 @@ Rectangle {
         width: 103
         horizontalAlignment: Text.AlignRight
         text: qsTr("Scope:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -152,16 +152,15 @@ Rectangle {
         width: 212.5
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.scopes[Math.max(0, Math.min(root.scopeIndex, root.scopes.length - 1))]
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
             renderType: Text.QtRendering
         }
 
@@ -174,7 +173,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -205,10 +204,10 @@ Rectangle {
         width: 103
         horizontalAlignment: Text.AlignRight
         text: qsTr("Server Path:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -220,7 +219,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -228,7 +227,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: pathInput.text.length === 0
             text: qsTr("/principals/user/")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -259,10 +258,10 @@ Rectangle {
         width: 103
         horizontalAlignment: Text.AlignRight
         text: qsTr("Port:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -274,7 +273,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -282,7 +281,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: portInput.text.length === 0
             text: qsTr("Auto")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -312,7 +311,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+        color: root.useSsl ? (root.dk ? "#4c4b4b" : "#e2e2e2") : (root.dk ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: sslCheckCanvas
@@ -346,7 +345,7 @@ Rectangle {
         x: 180
         y: 142
         text: qsTr("Use SSL")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dk ? "#e3e3e3" : "#343434"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering

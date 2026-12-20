@@ -1,12 +1,12 @@
 // ContactsSendUpdatesSheet.qml — Contacts send card updates composer sheet
-// Nib: Contacts.app/ABSendUpdatesPanel-win-384x243 (384x246)
+// Nib: macOS 27.3 Contacts.app/ABSendUpdatesPanel.nib (384×243 pt)
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 384
-    implicitHeight: 246
+    implicitHeight: 243
     width: implicitWidth
     height: implicitHeight
 
@@ -18,14 +18,14 @@ Item {
     signal cancelClicked()
     signal sendClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -50,7 +50,7 @@ Item {
         color: root.labelText
     }
     Item {
-        x: 0; y: 99; width: 384; height: 101
+        x: 0; y: 99; width: 384; height: 97
         clip: true
         Rectangle {
             x: 76; y: -1; width: 233; height: 26; radius: 6
@@ -66,7 +66,7 @@ Item {
             }
         }
         Rectangle {
-            x: 77; y: 32; width: 231; height: 68
+            x: 77; y: 32; width: 231; height: 65
             color: root.boxBg
             border.width: 1; border.color: root.boxBorder
             TextEdit {
@@ -80,21 +80,21 @@ Item {
     }
 
     Rectangle {
-        x: 15; y: 208.5; width: 24; height: 24; radius: 12
+        x: 15; y: 205.5; width: 24; height: 24; radius: 12
         color: root.btnFill
         Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }
     }
 
     Rectangle {
-        x: 196; y: 208; width: 78; height: 24; radius: 6
+        x: 196; y: 205; width: 78; height: 24; radius: 6
         color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 286; y: 208; width: 78; height: 24; radius: 6
+        x: 286; y: 205; width: 78; height: 24; radius: 6
         color: root.btnFill
         Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.sendClicked() }

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Contacts Sidebar Search Pane — pixel-matched to ABCleanWindow-view-281x383 (281x383pt)
+// macOS 27.3 Contacts Sidebar Search Pane — pixel-matched to ABCleanWindow.nib (281×383 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -11,7 +11,16 @@ Rectangle {
     height: 383
     implicitWidth: 281
     implicitHeight: 383
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
+
+    // Lower sidebar NSVisualEffectView ground (y: 50..383)
+    Rectangle {
+        x: 0
+        y: 50
+        width: parent.width
+        height: parent.height - 50
+        color: root.dark ? "#1e1e1e" : "#ffffff"
+    }
 
     Rectangle {
         x: 9
@@ -19,13 +28,13 @@ Rectangle {
         width: 263
         height: 26
         radius: 13
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#323131" : "#efefef"
 
         Canvas {
             id: searchGlass
-            x: 7
+            x: 11
             y: 5
             width: 16
             height: 16
@@ -34,7 +43,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#9e9e9e" : "#767676"
+                ctx.strokeStyle = isDark ? "#a6a6a6" : "#929292"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -49,15 +58,15 @@ Rectangle {
 
         TextInput {
             id: searchInput
-            x: 25
+            x: 35
             y: 4
-            width: parent.width - 36
+            width: parent.width - 46
             height: 18
             text: root.searchQuery
             onTextChanged: root.searchQuery = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             verticalAlignment: TextInput.AlignVCenter
             clip: true
 
@@ -68,7 +77,7 @@ Rectangle {
                 visible: searchInput.text.length === 0
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#9e9e9e" : "#767676"
+                color: root.dark ? "#a6a6a6" : "#929292"
             }
         }
     }
