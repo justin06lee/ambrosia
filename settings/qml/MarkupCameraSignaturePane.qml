@@ -1,5 +1,5 @@
-// macOS 26 Markup Signature Camera capture pane (AnnotationKit).
-// Pixel-matched against macOS 26 AKSignatureCameraCaptureView-view-359x394 (359×394 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Markup Signature Camera capture pane (AnnotationKit).
+// Pixel-matched against macOS 27.3 AKSignatureCameraCaptureView.nib (359×394 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -14,16 +14,21 @@ Item {
     signal cancelled()
     signal doneRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color captionColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color captionColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
     }
+
+    // Blue camera alignment baseline guide (y=199..201.5, full width)
+    Rectangle { x: 0; y: 199.0; width: parent.width; height: 0.5; color: root.dark ? "#10379c" : "#94acff" }
+    Rectangle { x: 0; y: 199.5; width: parent.width; height: 1.5; color: root.dark ? "#0e379e" : "#91a9fe" }
+    Rectangle { x: 0; y: 201.0; width: parent.width; height: 0.5; color: root.dark ? "#242225" : "#fdfdfe" }
 
     Text {
         x: 0
