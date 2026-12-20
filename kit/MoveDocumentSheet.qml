@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Move Document sheet, pixel-matched to macOS 26
-// AppKit.framework NSMovePanelContentView.nib (320×92 pt).
+// Shared macOS Move Document sheet, pixel-matched to macOS 27.3
+// AppKit.framework NSMovePanelContentView.nib (320×92 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 92
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string destinationLabel: "Documents"
 
@@ -18,9 +18,9 @@ Rectangle {
     signal cancelClicked()
     signal moveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
 
     Text {
         x: 18; y: 24; width: 57; height: 16
@@ -28,12 +28,13 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 83; y: 20; width: 217; height: 24; radius: 6
+        x: 83; y: 20; width: 217; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
@@ -41,6 +42,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -67,7 +69,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 150; y: 52; width: 66; height: 24; radius: 6
+        x: 150; y: 52; width: 66; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -75,13 +77,14 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 228; y: 52; width: 72; height: 24; radius: 6
+        x: 228; y: 52; width: 72; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -89,7 +92,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.moveClicked() }
     }
