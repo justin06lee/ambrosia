@@ -1,4 +1,4 @@
-// InputMethodLookupSheet — Chinese input method code lookup table (macOS 26 SimplifiedWindow-win-454x278).
+// InputMethodLookupSheet — Chinese input method code lookup table (macOS 27.3 CIMFindInputCodeTool SimplifiedWindow.nib, 454x278).
 import QtQuick
 import Ambrosia 1.0
 
@@ -6,22 +6,23 @@ Rectangle {
     id: root
     implicitWidth: 454
     implicitHeight: 278
-    width: 454
-    height: 278
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    width: implicitWidth
+    height: implicitHeight
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string queryText: ""
     property int selectedRow: -1
     property var rowsData: []
 
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color dividerInk: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headerInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color dividerInk: dark ? "#454545" : "#e5e5e5"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
 
     // Query input field
     Rectangle {
@@ -117,14 +118,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: Theme.dark ? "#383838" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: Theme.dark ? "#2e2e2e" : "#e5e5e5"
+            color: root.dark ? "#323232" : "#e9e9e9"
         }
 
         // Alternating 19pt rows (y=73.5..257 in window => local 29.5..213)

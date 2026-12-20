@@ -1,4 +1,4 @@
-// macOS 26 Finder Get Info tagging header section (InfoWindowTaggingHeaderView-view-265x89).
+// macOS 27.3 Finder Get Info tagging header section (InfoWindowTaggingHeaderView.nib, 265x71).
 import QtQuick
 import Ambrosia
 
@@ -8,33 +8,112 @@ Rectangle {
     implicitHeight: 71
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
+    property string itemName: "Name"
+    property string sizeText: "--"
     property string modifiedLabel: "Modified:"
     property string modifiedValue: ""
+    property string tagsText: ""
+
+    readonly property color primaryInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color secondaryInk: dark ? "#c8c8c8" : "#444444"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color sepInk: dark ? "#474646" : "#eaeaea"
 
     Text {
         x: 49
-        y: 28.5
+        y: 9
+        width: 190
+        height: 16
+        verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
+        text: root.itemName
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        color: root.primaryInk
+        renderType: Text.QtRendering
+    }
+
+    Text {
+        x: 242.5
+        y: 9
+        width: 16.5
+        height: 16
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        text: root.sizeText
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.primaryInk
+        renderType: Text.QtRendering
+    }
+
+    Text {
+        x: 49
+        y: 28
+        height: 14
+        verticalAlignment: Text.AlignVCenter
         text: root.modifiedLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        color: root.secondaryInk
         renderType: Text.QtRendering
     }
 
     Text {
         visible: root.modifiedValue.length > 0
         x: 102
-        y: 28.5
+        y: 28
         width: root.width - 114
+        height: 14
+        verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.modifiedValue
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.primaryInk
         renderType: Text.QtRendering
+    }
+
+    // Tagging token scroll box (4, 51, 257x15)
+    Rectangle {
+        x: 4
+        y: 51
+        width: 257
+        height: 15
+        color: root.boxFill
+        border.width: 1
+        border.color: root.boxBorder
+
+        Text {
+            visible: root.tagsText.length === 0
+            x: 2
+            y: 0
+            height: 14
+            verticalAlignment: Text.AlignVCenter
+            text: "Add Tags…"
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: root.secondaryInk
+            renderType: Text.QtRendering
+        }
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 2
+            anchors.rightMargin: 2
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.tagsText
+            onTextEdited: root.tagsText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: root.primaryInk
+            clip: true
+        }
     }
 
     // Bottom separator hairline: y=69.5, h=1
@@ -43,6 +122,6 @@ Rectangle {
         y: 69.5
         width: root.width
         height: 1
-        color: root.dark ? "#393939" : "#dddddd"
+        color: root.sepInk
     }
 }
