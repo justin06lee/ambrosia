@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Calendar Published confirmation sheet, pixel-matched to macOS 26 Calendar's
+// Calendar Published confirmation sheet, pixel-matched to macOS 27.3 Calendar's
 // PubSuccess.nib (460×174 pt).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property string headingText: "Your Calendar 'Home' has been published successfully, and can be subscribed at URL:"
@@ -17,16 +18,16 @@ Item {
     signal visitRequested(string url)
     signal mailRequested(string url)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(calName, url) {
         headingText = "Your Calendar '" + (calName || "Calendar") + "' has been published successfully, and can be subscribed at URL:";
@@ -56,11 +57,11 @@ Item {
         anchors.centerIn: parent
         width: 460
         height: 174
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
