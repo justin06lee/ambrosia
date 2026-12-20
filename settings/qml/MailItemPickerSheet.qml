@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Automator Mail item picker sheet (MailBrowser-win-408x195, 408x195pt).
-// Measured against macOS 26 Automator MailBrowser in Dark and Light modes.
+// Automator Mail item picker sheet (MailBrowser.nib, 408x195pt).
+// Measured against macOS 27.3 Golden Gate Automator MailBrowser in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 408
@@ -17,18 +17,18 @@ Item {
     signal cancelRequested()
     signal addRequested(int index)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellStripe: dark ? "#292929" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubRule: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#ffffff" : "#272727"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color wellStripe: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSubRule: dark ? "#343434" : "#ffffff"
+    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent
