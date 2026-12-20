@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Bluetooth OBEX file receive progress sheet, pixel-matched to macOS 26
+// Bluetooth OBEX file receive progress sheet, pixel-matched to macOS 27.3
 // IOBluetoothUI.framework OBEXObjectReceiveWindowController.nib (339×140 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 140
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string statusTitle: 'Receiving file "file.foo" from "target".'
     property string transferredText: "2.6 MB of 10 MB"
@@ -19,9 +20,9 @@ Rectangle {
 
     signal stopClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     // Folder icon (47×47 at 21,17)
     Item {
@@ -55,15 +56,15 @@ Rectangle {
     // Progress bar (21,78 235×6, radius 3)
     Rectangle {
         x: 21; y: 78; width: 235; height: 6; radius: 3
-        color: Theme.dark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: Theme.dark ? "#383838" : "#d8d8d8"
+        border.color: root.dark ? "#454444" : "#e5e5e5"
         clip: true
 
         Rectangle {
             x: 0; y: 0; height: 6; radius: 3
             width: root.progress > 0 ? Math.max(6, Math.min(235, 235 * root.progress)) : 3
-            color: root.progress > 0 ? "#0a84ff" : "#aaaaaa"
+            color: root.progress > 0 ? (root.dark ? "#0d7eff" : "#0078fb") : "#a9a9a9"
         }
     }
 
