@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Photos Retouch Size Slider — pixel-matched to IPXRetouchTouchBarSliderView-BBBAA77A32-C4EBFEA440-view-564x30 (564x30pt)
+// macOS 27.3 Golden Gate Photos Retouch Size Slider — pixel-matched to IPXRetouchTouchBarSliderView-BBBAA77A32-C4EBFEA440-view-564x30 (564x30pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -13,7 +13,7 @@ Rectangle {
     height: 30
     implicitWidth: 564
     implicitHeight: 30
-    color: dark ? "#565656" : "#ffffff"
+    color: dark ? "#666666" : "#ffffff"
 
     Text {
         x: 24
@@ -37,7 +37,7 @@ Rectangle {
             width: trackArea.width
             height: 6
             radius: 3
-            color: root.dark ? "#676767" : "#e6e6e6"
+            color: root.dark ? "#777777" : "#ebebeb"
         }
 
         Rectangle {
@@ -46,7 +46,7 @@ Rectangle {
             width: Math.max(6, thumb.x + thumb.width / 2)
             height: 6
             radius: 3
-            color: root.dark ? "#7c7c7c" : "#c5c5c5"
+            color: root.dark ? "#8d8c8c" : "#d0d0d0"
         }
 
         Rectangle {
@@ -57,6 +57,8 @@ Rectangle {
             height: 16
             radius: 8
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#e2e2e2"
         }
 
         MouseArea {
