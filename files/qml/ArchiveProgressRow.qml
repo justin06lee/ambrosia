@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Archive Utility expansion/compression progress row, pixel-matched to macOS 26
+// Archive Utility expansion/compression progress row, pixel-matched to macOS 27.3
 // Archive Utility.app ProgressView.nib (376×108 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 108
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string messageText: "Message Text"
     property string infoText: "Informational Text"
     property real progress: 0.0
@@ -19,11 +20,11 @@ Rectangle {
     signal cancelClicked()
     signal skipClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     Text {
         x: 20; y: 20; width: 252; height: 14
@@ -47,7 +48,7 @@ Rectangle {
             x: 0; y: 0
             width: Math.max(3, Math.min(parent.width, parent.width * root.progress))
             height: 6; radius: 3
-            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
+            color: root.progress > 0 ? Theme.accent : (root.dark ? "#b2b2b2" : "#b8b8b8")
         }
     }
 
@@ -70,7 +71,6 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
@@ -84,7 +84,6 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.skipClicked() }
     }

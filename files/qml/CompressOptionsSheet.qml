@@ -2,13 +2,16 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Compress with Options sheet, pixel-matched to macOS 26 Finder's
+// Compress with Options sheet, pixel-matched to macOS 27.3 Finder's
 // CompressWithOptions.nib (454×100 pt).
 Item {
     id: sheet
 
     property var finder: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
+    property bool encryptEnabled: true
     property alias cardItem: card
 
     property string selectedFormat: "Zip archive"
@@ -18,22 +21,21 @@ Item {
     property var urls: []
     property var onCompress: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color checkUnchecked: encryptEnabled ? (dark ? "#403f3f" : "#ebebeb") : (dark ? "#343232" : "#f5f5f5")
     readonly property color checkChecked: activeControls
-        ? "#017aff"
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+        ? "#007aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#272727")
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+        : (dark ? "#e5e5e5" : "#262626")
+    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disInk: dark ? "#6f6e6e" : "#b8b8b8"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(targetUrls, cb) {
         urls = targetUrls || [];
@@ -74,7 +76,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -88,15 +91,15 @@ Item {
         anchors.centerIn: parent
         width: 454
         height: 100
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -117,13 +120,13 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Format popup ("Zip archive", 155, 20, 279×24 pt, radius 6).
+        // Format popup ("Zip archive", 155, 20, 279×24 pt, radius 7).
         Rectangle {
             x: 155
             y: 20
             width: 279
             height: 24
-            radius: 6
+            radius: 7
             color: fmtArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -215,23 +218,24 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                color: sheet.labelInk
+                color: sheet.encryptEnabled ? sheet.labelInk : sheet.disInk
                 verticalAlignment: Text.AlignVCenter
             }
 
             MouseArea {
                 anchors.fill: parent
+                enabled: sheet.encryptEnabled
                 onClicked: sheet.encryptArchive = !sheet.encryptArchive
             }
         }
 
-        // Cancel button (270.5, 56, 66×24 pt, radius 6).
+        // Cancel button (270.5, 56, 66×24 pt, radius 7).
         Rectangle {
             x: 270.5
             y: 56
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -251,13 +255,13 @@ Item {
             }
         }
 
-        // Compress primary button (348.5, 56, 85.5×24 pt, radius 6).
+        // Compress primary button (348.5, 56, 85.5×24 pt, radius 7).
         Rectangle {
             x: 348.5
             y: 56
             width: 85.5
             height: 24
-            radius: 6
+            radius: 7
             color: compArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
