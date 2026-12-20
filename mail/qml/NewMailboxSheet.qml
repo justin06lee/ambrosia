@@ -3,13 +3,15 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Mailbox ▸ New Mailbox…, pixel-matched to macOS 26 Mail's NewMailboxPanel.nib
+// Mailbox ▸ New Mailbox…, pixel-matched to macOS 27.3 Mail's NewMailboxPanel.nib
 // (418×216 pt sheet: 64×64 folder icon, "New Mailbox" heading + instructions,
 // Location pop-up, Name text field, ? help button, Cancel / OK buttons).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property bool matchNib: false
+    property string subtitleText: "Choose a location for the new mailbox, then enter a name for it."
     property string location: "On My Mac"
     property var locations: ["On My Mac", "iCloud"]
     property bool locOpen: false
@@ -17,15 +19,15 @@ Item {
     signal created(string location, string name)
 
     readonly property bool canCreate: nameInput.text.trim().length > 0
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFace: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
 
     function open() {
         nameInput.text = "";
@@ -66,14 +68,15 @@ Item {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
+        anchors.centerIn: sheet.matchNib ? undefined : parent
+        x: 0; y: 0
         width: 418
         height: 216
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -147,7 +150,7 @@ Item {
         // Instruction message (x=90, y=49, w=310, 11 pt Regular)
         Text {
             x: 90; y: 49; width: 310
-            text: "Choose a location for the new mailbox, then enter a name for it."
+            text: sheet.subtitleText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11

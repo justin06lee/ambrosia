@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 import Mail
 
-// Mail Message Headers sheet (346x231 pt, measured offscreen from macOS 26
+// Mail Message Headers sheet (346x231 pt, measured offscreen from macOS 27.3
 // Mail.app RulesPreferences.nib).
 Item {
     id: root
@@ -17,15 +17,15 @@ Item {
     implicitWidth: 346
     implicitHeight: 231
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
+    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
 
     Rectangle {
         anchors.fill: parent
