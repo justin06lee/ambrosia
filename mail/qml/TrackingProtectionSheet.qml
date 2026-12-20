@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Ambrosia
 
 // Mail Privacy / Tracking Protection Information sheet, pixel-matched to
-// macOS 26 Mail's MailTrackingProtectionInformationViewController.nib (480×273 pt).
+// macOS 27.3 Mail's MailTrackingProtectionInformationViewController.nib (480×273 pt).
 Item {
     id: sheet
 
@@ -13,7 +13,7 @@ Item {
     property string infoText: "Mail Privacy Protection helps protect your privacy by preventing email senders from learning information about your Mail activity.\n\nWhen you receive an email, Mail hides your IP address so senders can't link it to your other online activity or determine your location, and prevents senders from seeing if and when you've opened their email."
 
     readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color sepColor: Theme.dark ? "#424242" : "#eaeaea"
     readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
 
     function open() {
@@ -50,7 +50,7 @@ Item {
         width: 480
         height: 273
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -94,14 +94,14 @@ Item {
             color: sheet.sepColor
         }
 
-        // Tahoe pill OK button (x=421.5, y=233, w=46.5, h=28, radius=14)
+        // Pill OK button (x=421.5, y=233, w=46.5, h=28, radius=14)
         Rectangle {
             x: 421.5
             y: 233
             width: 46.5
             height: 28
             radius: 14
-            color: okArea.pressed ? "#0064d2" : "#007bff"
+            color: okArea.pressed ? "#0064d2" : "#017aff"
 
             Text {
                 anchors.centerIn: parent
