@@ -1,5 +1,5 @@
 // AudioStreamFormatsTablePane.qml — AVB/Audio entity stream format table pane
-// Reference: macOS 26 AACEntitiesSetupStreamFormatsViewController-view-594x438 (594x438)
+// Reference: macOS 27 AACEntitiesSetupStreamFormatsViewController-view-594x438 (594x438)
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,19 +15,27 @@ Item {
 
     signal rowActivated(int index)
 
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSepColor: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSepShadow: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colSepColor: dark ? "#424242" : "#e5e5e5"
+    readonly property color outerBorderColor: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color innerBorderColor: dark ? "#3a3a3a" : "#ededed"
+    readonly property color hdrSepColor: dark ? "#393939" : "#e5e5e5"
+    readonly property color colSepColor: dark ? "#414141" : "#e5e5e5"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
-        border.width: 1
-        border.color: root.borderColor
+
+        // 2-ring Retina NSScrollView bezel (outer 0.5pt + inner 0.5pt)
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 0.5; color: root.outerBorderColor }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 0.5; color: root.outerBorderColor }
+        Rectangle { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.outerBorderColor }
+        Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.outerBorderColor }
+        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: root.innerBorderColor }
+        Rectangle { x: 0.5; y: parent.height - 1; width: parent.width - 1; height: 0.5; color: root.innerBorderColor }
+        Rectangle { x: 0.5; y: 0.5; width: 0.5; height: parent.height - 1; color: root.innerBorderColor }
+        Rectangle { x: parent.width - 1; y: 0.5; width: 0.5; height: parent.height - 1; color: root.innerBorderColor }
     }
 
     Item {
@@ -71,15 +79,6 @@ Item {
         width: parent.width - 2
         height: 1
         color: root.hdrSepColor
-    }
-
-    Rectangle {
-        visible: root.dark
-        x: 1
-        y: 29
-        width: parent.width - 2
-        height: 0.5
-        color: root.hdrSepShadow
     }
 
     ListView {
