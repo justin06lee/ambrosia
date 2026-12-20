@@ -1,5 +1,5 @@
-// FamilyInviteMethodSheet.qml — macOS 26 Family Sharing Send Invitations sheet
-// Nib: FamilyCircleUI.framework/FASharingViewController-view-480x216 (480x220)
+// FamilyInviteMethodSheet.qml — macOS 27.3 Family Sharing Send Invitations sheet
+// Nib: FamilyCircleUI.framework/FASharingViewController-view-480x220 (480x220)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 220
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string heading: "Send Invitations"
     property string subtitle: "Choose how you would like to send your invitation."
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
+    readonly property color labelInk: dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
 
     Text {
         x: 0; y: 20; width: root.width; height: 16
@@ -37,7 +38,7 @@ Rectangle {
         text: root.subtitle
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Font.Normal
         color: root.labelInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -57,7 +58,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             color: root.ctrlInk
         }
         MouseArea {
@@ -74,7 +75,7 @@ Rectangle {
             text: "Continue"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             color: root.ctrlInk
         }
         MouseArea {
