@@ -7,7 +7,8 @@ Item {
     implicitHeight: 180
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
 
     signal readLicense()
     signal disagreed()
@@ -15,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -43,7 +44,7 @@ Item {
         lineHeight: 16
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -54,14 +55,14 @@ Item {
         width: 105
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Read License"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -79,14 +80,14 @@ Item {
         width: 78
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Disagree"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -104,14 +105,14 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Agree"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
