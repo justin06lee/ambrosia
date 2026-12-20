@@ -1,15 +1,16 @@
-// AirPortBaseSummaryPane.qml — macOS 26 AirPort Utility Base Station Summary pane
+// AirPortBaseSummaryPane.qml — macOS 27.3 Golden Gate AirPort Utility Base Station Summary pane
 // Nib: AirPort Utility.app/AUSummaryViewController-view-520x458 (520x458)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 520
     implicitHeight: 458
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string modelText: ""
     property string serialText: ""
@@ -19,9 +20,9 @@ Rectangle {
     property string wifi5Text: ""
     signal updateFirmwareClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     readonly property var rows: [
         { k: "Model:", y: 21, v: root.modelText },
