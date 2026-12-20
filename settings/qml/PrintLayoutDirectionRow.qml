@@ -1,4 +1,4 @@
-// macOS 26 Print Dialog Layout Direction row — pixel-matched to PMLayout-view-478x30-5
+// macOS 27.3 Print Dialog Layout Direction row — pixel-matched to PMLayout-view-478x30-5
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -15,14 +15,14 @@ Item {
     // 0 = Z (L->R, T->B), 1 = S (R->L, T->B), 2 = N-right (T->B, L->R), 3 = N-left (T->B, R->L)
     property int directionIndex: 0
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color capsuleFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color selFill: dark ? "#4a4a4a" : "#c7c7c7"
-    readonly property color divColor: dark ? "#646464" : "#adadad"
-    readonly property color gridStroke: dark ? "#5b5b5b" : "#b4b4b4"
-    readonly property color gridSelStroke: dark ? "#6d6d6d" : "#9e9e9e"
-    readonly property color arrowColor: dark ? "#dfdfdf" : "#272727"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
+    readonly property color capsuleFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color selFill: dark ? "#5a5959" : "#d6d6d6"
+    readonly property color divColor: dark ? "#717070" : "#c1c1c1"
+    readonly property color gridStroke: dark ? "#686767" : "#b4b4b4"
+    readonly property color gridSelStroke: dark ? "#7a7979" : "#9e9e9e"
+    readonly property color arrowColor: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -52,11 +52,11 @@ Item {
 
         // Selected segment highlight capsule
         Rectangle {
-            x: root.directionIndex * 20
-            y: 1
-            width: 20
-            height: 26
-            radius: 10
+            x: root.directionIndex * 19.7
+            y: 0
+            width: 21
+            height: 28
+            radius: 10.5
             color: root.selFill
         }
 
