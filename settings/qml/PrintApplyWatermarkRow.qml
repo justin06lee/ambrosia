@@ -8,19 +8,20 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool applyWatermark: false
     signal applyWatermarkToggled(bool enabled)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color swOff: dk ? "#343434" : "#dedede"
-    readonly property color swOn: dk ? "#0a84ff" : "#007aff"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color swOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color swOn: dark ? "#4c4b4b" : "#e2e2e2"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 11; y: 8
+        x: 12; y: 7
         text: "Apply Watermark"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
         renderType: Text.QtRendering

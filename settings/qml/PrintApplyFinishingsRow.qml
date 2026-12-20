@@ -8,23 +8,24 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var finishings: ["", "Staple", "Punch", "Fold", "Booklet"]
     property int finishingIndex: 0
     signal finishingSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dk ? "#242424" : "#efefef"
-    readonly property color cardBorder: dk ? "#2a2a2a" : "#e8e8e8"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#353535" : "#dddddd"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2c2b2b" : "#f9f9f9"
+    readonly property color cardBorder: dark ? "#353434" : "#f4f4f4"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color btnBg: dark ? "#414040" : "#eaeaea"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
-    // Rounded card (0, 0, 496x34, r=10)
+    // Rounded card (0, 0, 496x34, r=12)
     Rectangle {
-        anchors.fill: parent; radius: 10
+        anchors.fill: parent; radius: 12
         color: root.cardBg
         border.width: 1; border.color: root.cardBorder
 
@@ -60,5 +61,5 @@ Item {
         }
     }
 
-    onDkChanged: finChev.requestPaint()
+    onDarkChanged: finChev.requestPaint()
 }
