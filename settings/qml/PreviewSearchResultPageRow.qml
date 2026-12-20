@@ -1,4 +1,4 @@
-// PreviewSearchResultPageRow.qml — macOS 26 Preview / Books search result page snippet row
+// PreviewSearchResultPageRow.qml — macOS 27.3 Preview / Books search result page snippet row
 // Nib: SearchResultsPageItemView-view-372x79 (372x79)
 import QtQuick
 import Ambrosia 1.0
@@ -10,44 +10,46 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string sectionTitle: "Section Title or Page #"
     property string matchCountText: "00 matches"
     property string snippetText: "3 lines of\nresults\nin context"
     signal clicked()
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 50
-        y: 6.5
+        y: 6
         width: 245
         elide: Text.ElideRight
         text: root.sectionTitle
         color: "#63686e"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.DemiBold
     }
 
     Text {
         anchors.right: parent.right
-        anchors.rightMargin: 7
-        y: 6.5
+        anchors.rightMargin: 6
+        y: 6
         text: root.matchCountText
         color: "#818b94"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Light
     }
 
     Text {
         x: 50
-        y: 26
-        width: 312
+        y: 25
+        width: 316
         text: root.snippetText
         color: "#63686e"
         font.family: Theme.uiFont
-        font.pixelSize: 12
+        font.pixelSize: 13
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         maximumLineCount: 3
