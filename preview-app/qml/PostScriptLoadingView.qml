@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Preview PostScript conversion loading view, pixel-matched to macOS 26's
+// Preview PostScript conversion loading view, pixel-matched to macOS 27.3's
 // PSContentLoadingView.nib (643×474 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -13,9 +13,9 @@ Rectangle {
 
     width: 643
     height: 474
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
 
     Canvas {
         visible: root.spinning

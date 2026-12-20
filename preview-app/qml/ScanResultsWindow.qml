@@ -1,26 +1,27 @@
 import QtQuick
 import Ambrosia
 
-// ImageKit Scan Results window, pixel-matched to macOS 26
+// ImageKit Scan Results window, pixel-matched to macOS 27.3
 // ImageKit.framework ScanResults.nib (574×186 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 574
     implicitHeight: 186
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool canClear: false
 
     signal clearClicked()
 
-    readonly property color topBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color btnBg: Theme.dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnBorder: Theme.dark ? "#292929" : "#e9e9e9"
-    readonly property color disInk: Theme.dark ? "#7a7a7a" : "#9c9c9c"
+    readonly property color topBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sepColor: dark ? "#424242" : "#eaeaea"
+    readonly property color btnBg: dark ? "#242222" : "#ffffff"
+    readonly property color btnBorder: dark ? "#343232" : "#f5f5f5"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
 
     // Scan results list area (0,0 574×160)
     Rectangle { x: 0; y: 0; width: 574; height: 160; color: root.topBg }
