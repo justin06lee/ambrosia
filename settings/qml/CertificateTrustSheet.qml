@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// System Certificate Trust sheet, pixel-matched to macOS 26
+// System Certificate Trust sheet, pixel-matched to macOS 27.3
 // SecurityInterface.framework CertTrustPanel.nib (587×440 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 440
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool alwaysTrust: false
 
@@ -19,14 +20,14 @@ Rectangle {
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     // Always trust small checkbox (16,128 550×14)
     Item {

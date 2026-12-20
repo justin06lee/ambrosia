@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Certificate Assistant Subject Information pane, pixel-matched to macOS 26
+// Certificate Assistant Subject Information pane, pixel-matched to macOS 27.3
 // Certificate Assistant.app CertInfo.nib (418×325 pt).
 Rectangle {
     id: root
@@ -10,12 +10,13 @@ Rectangle {
     implicitHeight: 325
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color phInk: Theme.dark ? "#8b8b8b" : "#787878"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color phInk: dark ? "#adadad" : "#8a8a8a"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 14; y: 11; width: 387; height: 54
