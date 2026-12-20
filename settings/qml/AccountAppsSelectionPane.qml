@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Account Apps Selection Pane — pixel-matched to ACUIAccountSetupViewController-view-405x299 (405x299pt)
+// macOS 27.3 Account Apps Selection Pane — pixel-matched to ACUIAccountSetupViewController-view-405x299 (405x299pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 299
     implicitWidth: 405
     implicitHeight: 299
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
@@ -31,6 +31,6 @@ Rectangle {
         height: 255
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#dddddd"
+        border.color: root.dark ? "#414040" : "#eaeaea"
     }
 }

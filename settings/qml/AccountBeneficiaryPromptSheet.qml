@@ -1,4 +1,4 @@
-// AccountBeneficiaryPromptSheet.qml — macOS 26 Apple Account Legacy Contact / Beneficiary detail sheet
+// AccountBeneficiaryPromptSheet.qml — macOS 27.3 Apple Account Legacy Contact / Beneficiary detail sheet
 // Nib: AOSUI / AOSUIAccountContactPromptController-view-485x256 (485x256)
 import QtQuick
 import Ambrosia 1.0
@@ -20,13 +20,25 @@ Rectangle {
     signal requestAccessClicked()
     signal doneClicked()
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
-    readonly property color primaryText: isDark ? "#fafafa" : "#060606"
+    readonly property color primaryText: isDark ? "#ffffff" : "#000000"
     readonly property color secondaryText: isDark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color dividerColor: isDark ? "#393939" : "#dddddd"
-    readonly property color btnFill: isDark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: isDark ? "#3c3c3c" : "#d5d5d5"
+    readonly property color dividerColor: isDark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: isDark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: isDark ? "#454444" : "#dcdcdc"
+
+    // Contact avatar placeholder ring (20, 20, 44×44, 0.5pt rim)
+    Rectangle {
+        x: 20
+        y: 20
+        width: 44
+        height: 44
+        radius: 22
+        color: "transparent"
+        border.width: 0.5
+        border.color: root.isDark ? "#0f0f0f" : "#8e8e8e"
+    }
 
     Text {
         x: 74.5
