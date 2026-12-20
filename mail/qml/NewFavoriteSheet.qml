@@ -3,12 +3,13 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Mailbox ▸ Add Favorite…, pixel-matched to macOS 26 Mail's
+// Mailbox ▸ Add Favorite…, pixel-matched to macOS 27.3 Mail's
 // NewFavoritePanel.nib (418×165 pt modal sheet).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property bool matchNib: false
     property bool useAppIcon: true
     property alias cardItem: card
 
@@ -19,16 +20,16 @@ Item {
 
     signal added(string mailboxName)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryFill: activeControls ? "#0d7eff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open() {
         const list = ["All Inboxes", "All Sent", "All Drafts", "Flagged", "Unread", "VIP", "Today", "Trash", "Archive", "Junk"];
@@ -69,14 +70,15 @@ Item {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
+        anchors.centerIn: sheet.matchNib ? undefined : parent
+        x: 0; y: 0
         width: 418
         height: 165
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -92,31 +94,40 @@ Item {
             onPressed: { sheet.menuOpen = false; sheet.helpOpen = false; }
         }
 
-        // Mail app icon badge (x=20, y=20, 64×64)
-        Rectangle {
+        // 64×64 macOS 27.3 blue folder icon (x=20, y=20)
+        Canvas {
             visible: sheet.useAppIcon
-            x: 20; y: 20; width: 64; height: 64; radius: 14
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#2ea8ff" }
-                GradientStop { position: 1.0; color: "#0066e6" }
-            }
-            Canvas {
-                anchors.fill: parent
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#ffffff";
-                    ctx.beginPath();
-                    ctx.roundedRect(12, 18, 40, 28, 4, 4);
-                    ctx.fill();
-                    ctx.strokeStyle = "#1a84f5";
-                    ctx.lineWidth = 2.0;
-                    ctx.beginPath();
-                    ctx.moveTo(14, 20);
-                    ctx.lineTo(32, 34);
-                    ctx.lineTo(50, 20);
-                    ctx.stroke();
-                }
+            x: 20; y: 20; width: 64; height: 64
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = "#48b6f3";
+                ctx.beginPath();
+                ctx.moveTo(4, 14);
+                ctx.quadraticCurveTo(4, 9, 9, 9);
+                ctx.lineTo(22, 9);
+                ctx.quadraticCurveTo(26, 9, 28, 13);
+                ctx.lineTo(55, 13);
+                ctx.quadraticCurveTo(60, 13, 60, 18);
+                ctx.lineTo(60, 48);
+                ctx.quadraticCurveTo(60, 54, 54, 54);
+                ctx.lineTo(10, 54);
+                ctx.quadraticCurveTo(4, 54, 4, 48);
+                ctx.closePath();
+                ctx.fill();
+                const grad = ctx.createLinearGradient(0, 17, 0, 54);
+                grad.addColorStop(0.0, "#66cbfa");
+                grad.addColorStop(1.0, "#41b2f0");
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundedRect(4, 17, 56, 37, 5, 5);
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255,255,255,0.35)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(8, 17.5);
+                ctx.lineTo(56, 17.5);
+                ctx.stroke();
             }
         }
 

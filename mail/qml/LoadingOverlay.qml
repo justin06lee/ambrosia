@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Message loading overlay, pixel-matched to macOS 26 Mail's
+// Message loading overlay, pixel-matched to macOS 27.3 Mail's
 // LoadingOverlay.nib (148×64 pt).
 Rectangle {
     id: overlay
@@ -9,7 +9,7 @@ Rectangle {
     property bool matchNib: false
     property string labelText: "Loading…"
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color spinnerInk: Theme.dark ? "#666666" : "#8e8e8e"
     readonly property color labelInk: "#929292"
 

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Save Message format accessory, pixel-matched to macOS 26 Mail's
+// Save Message format accessory, pixel-matched to macOS 27.3 Mail's
 // MessageSaver.nib (342×83 pt).
 Rectangle {
     id: accessory
@@ -16,30 +16,30 @@ Rectangle {
         "Plain Text"
     ]
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
+    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        : (Theme.dark ? "#e5e5e5" : "#303030")
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     width: 342
     height: 83
     color: ground
 
-    // Row 1: Include Attachments checkbox (20, 20, 150×16)
+    // Row 1: Include Attachments checkbox (20, 15, 155×16)
     Item {
         x: 20
-        y: 20
+        y: 15
         width: 155
         height: 16
 
@@ -90,10 +90,10 @@ Rectangle {
         }
     }
 
-    // Row 2: Format: label (20, 45.5, 48×16) + Popup (75, 41.5, 247×24, r=6)
+    // Row 2: Format: label (91, 39, 48×16) + Popup (145, 39, 177×24, r=6)
     Text {
-        x: 20
-        y: 45.5
+        x: 91
+        y: 39
         width: 48
         height: 16
         text: "Format:"
@@ -104,9 +104,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 75
-        y: 41.5
-        width: 247
+        x: 145
+        y: 39
+        width: 177
         height: 24
         radius: 6
         color: popArea.pressed ? accessory.ctrlPressed : accessory.ctrlFill
