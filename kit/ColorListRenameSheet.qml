@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Color List Rename sheet, pixel-matched to macOS 26
-// AppKit.framework NSColorPickerPageableNameListRenameSheet.nib (248×123 pt).
+// Shared macOS Color List Rename sheet, pixel-matched to macOS 27.3
+// AppKit.framework NSColorPickerPageableNameListRenameSheet.nib (248×123 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 123
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string promptText: "Rename color list:"
     property string listName: ""
@@ -18,11 +18,11 @@ Rectangle {
     signal cancelClicked()
     signal renameClicked(string newName)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 20; y: 20; width: 208; height: 15
@@ -30,6 +30,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -47,12 +48,13 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
         }
     }
 
     Rectangle {
-        x: 76; y: 83; width: 72; height: 20; radius: 5
+        x: 76; y: 83; width: 72; height: 20; radius: 6
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -60,13 +62,14 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 156; y: 83; width: 72; height: 20; radius: 5
+        x: 156; y: 83; width: 72; height: 20; radius: 6
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -74,7 +77,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.renameClicked(root.listName) }
     }
