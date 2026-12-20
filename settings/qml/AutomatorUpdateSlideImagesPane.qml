@@ -8,17 +8,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
-    property bool currentSlideOnly: true
-    property bool useImageDescriptions: true
+    property bool dk: Theme.dark
+    property bool currentSlideOnly: false
+    property bool useImageDescriptions: false
     signal currentSlideOnlyToggled(bool checked)
     signal useImageDescriptionsToggled(bool checked)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color tickCol: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color tickCol: dk ? "#e5e5e5" : "#262626"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
