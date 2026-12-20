@@ -1,5 +1,5 @@
-// macOS 26 Mail IMAP Mailbox Behaviors pane — pixel-matched to
-// Mail_PreferencesWindow_IMAPMailboxBehaviorsController-view-266x300 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail IMAP Mailbox Behaviors pane — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc IMAPMailboxBehaviorsController (273x300) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,17 +15,17 @@ Item {
     property string draftsMailbox: ""
     property string sentMailbox: ""
     property string junkMailbox: ""
-    property string eraseJunk: ""
+    property string eraseJunk: "Never"
     property string trashMailbox: ""
-    property string eraseDeleted: ""
+    property string eraseDeleted: "After one month"
     property string archiveMailbox: ""
     property var eraseOptions: ["Never", "After one day", "After one week", "After one month", "When quitting Mail"]
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color popText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent

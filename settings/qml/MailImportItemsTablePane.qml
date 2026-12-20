@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Mail — Import Assistant > Items to import table pane (323×219)
+// macOS 27.3 Golden Gate Mail — Import Assistant > Items to import table pane (323×219)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var importItems: []
     property int selectedIndex: -1
 
@@ -16,7 +17,7 @@ Rectangle {
     implicitHeight: 219
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         x: 33
@@ -41,7 +42,7 @@ Rectangle {
                 width: 3
                 height: 3
                 radius: 1.5
-                color: root.dk ? "#ffffff" : "#353535"
+                color: root.dk ? "#e5e5e5" : "#242424"
             }
 
             // Column divider 1 (global x=71 -> local 37)
@@ -58,7 +59,7 @@ Rectangle {
                 x: 43.5
                 y: 7.5
                 text: qsTr("Items to import")
-                color: root.dk ? "#ffffff" : "#353535"
+                color: root.dk ? "#e5e5e5" : "#242424"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
