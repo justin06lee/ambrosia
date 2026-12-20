@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Setup Assistant iCloud Keychain opt-in pane (iCDPKeychainOptInView-view-773x103, 773x103pt).
-// Measured against macOS 26 CoreServices iCDPKeychainOptInView in Dark and Light modes.
+// Setup Assistant iCloud Keychain opt-in pane (iCDPKeychainOptInView.nib, 773x103pt).
+// Measured against macOS 27.3 Setup Assistant iCDPKeychainOptInView in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 773
@@ -13,12 +13,12 @@ Item {
     property bool dark: Theme.dark
     property bool useICloudKeychain: true
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color radioText: dark ? "#dddddd" : "#262626"
-    readonly property color radioUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color radioChecked: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color radioText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color radioUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
