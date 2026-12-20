@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Account Signing Out Sheet — pixel-matched to Castle-view-210x95 (210x95pt)
+// macOS 27.3 Account Signing Out Sheet — pixel-matched to Castle-view-210x95 (210x95pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -13,7 +13,7 @@ Rectangle {
     height: 95
     implicitWidth: 210
     implicitHeight: 95
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Timer {
         interval: 90

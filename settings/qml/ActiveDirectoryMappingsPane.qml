@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Directory Utility — Active Directory > Mappings tab (518×204)
+// macOS 27.3 Directory Utility — Active Directory > Mappings tab (518×204)
 Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property bool gidEnabled: false
     property bool mapUid: false
     property bool mapUserGid: false
     property bool mapGroupGid: false
@@ -20,7 +21,7 @@ Rectangle {
     implicitHeight: 204
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dk ? "#242222" : "#ffffff"
 
     Text {
         x: 20
@@ -50,7 +51,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.mapUid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+            color: root.mapUid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb0Tick
@@ -106,7 +107,7 @@ Rectangle {
             radius: 6
             color: root.dk ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
             Text {
                 anchors.left: parent.left
@@ -152,7 +153,9 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.mapUserGid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+            color: root.mapUserGid
+                ? (root.dk ? "#0a84ff" : "#007aff")
+                : (root.gidEnabled ? (root.dk ? "#403f3f" : "#ebebeb") : (root.dk ? "#343232" : "#f5f5f5"))
 
             Canvas {
                 id: cb1Tick
@@ -186,7 +189,7 @@ Rectangle {
             x: 23
             y: 5
             text: qsTr("Map user GID to attribute:")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.gidEnabled ? (root.dk ? "#dfdfdf" : "#262626") : (root.dk ? "#737272" : "#9a9a9a")
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -208,7 +211,7 @@ Rectangle {
             radius: 6
             color: root.dk ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
             Text {
                 anchors.left: parent.left
@@ -254,7 +257,9 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.mapGroupGid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+            color: root.mapGroupGid
+                ? (root.dk ? "#0a84ff" : "#007aff")
+                : (root.gidEnabled ? (root.dk ? "#403f3f" : "#ebebeb") : (root.dk ? "#343232" : "#f5f5f5"))
 
             Canvas {
                 id: cb2Tick
@@ -288,7 +293,7 @@ Rectangle {
             x: 23
             y: 5
             text: qsTr("Map group GID to attribute:")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.gidEnabled ? (root.dk ? "#dfdfdf" : "#262626") : (root.dk ? "#737272" : "#9a9a9a")
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -310,7 +315,7 @@ Rectangle {
             radius: 6
             color: root.dk ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
             Text {
                 anchors.left: parent.left

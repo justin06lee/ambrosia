@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Directory Utility Active Directory Bind authentication sheet (ADSPanel, 452x218).
-// Pixel-matched against macOS 26 Directory Utility.app (Active Directory.daplug/ADSPanel.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Directory Utility.app (Active Directory.daplug/ADSPanel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 452
     implicitHeight: 218
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string username: ""
@@ -22,12 +22,12 @@ Rectangle {
     signal accepted()
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Username
     Text {
