@@ -1,4 +1,4 @@
-// ModalConfirmFooterSheet — macOS 26 ModalViewController-view-555x634
+// ModalConfirmFooterSheet — macOS 27.3 Golden Gate AMPSharing/SharingPrefsExtension ModalViewController.nib (555x634)
 // Standard modal confirmation container with bottom-right Cancel and OK buttons.
 import QtQuick
 import Ambrosia
@@ -10,24 +10,25 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     signal cancelled()
     signal accepted()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
         x: 363; y: 590; width: 80; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -37,13 +38,13 @@ Item {
 
     Rectangle {
         x: 455; y: 590; width: 80; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
         MouseArea {
             anchors.fill: parent

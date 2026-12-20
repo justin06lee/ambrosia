@@ -1,5 +1,5 @@
-// macOS 26 Accessibility Pointer Control Mouse Keys toggle row — pixel-matched to
-// AccessibilitySettingsExtension PointerControl-view-369x65 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Accessibility Pointer Control Mouse Keys toggle row — pixel-matched to
+// AccessibilitySettingsExtension PointerControl.nib (369x65) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool mouseKeysEnabled: false
 
     signal toggled(bool enabled)
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Checkbox + Enable Mouse Keys
@@ -37,7 +38,7 @@ Item {
             radius: 5
             color: root.mouseKeysEnabled
                 ? Theme.accent
-                : (root.dk ? "#343434" : "#dedede")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: mkTick
@@ -89,14 +90,14 @@ Item {
         width: 82
         height: 24
         radius: 6
-        color: optMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: optMa.pressed ? (root.dark ? "#4a4949" : "#d5d5d5") : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
-            text: "Options..."
+            text: "Options\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
