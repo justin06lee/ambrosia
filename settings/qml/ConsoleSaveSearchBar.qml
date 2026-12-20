@@ -1,5 +1,5 @@
 // ConsoleSaveSearchBar.qml — Console save search filter bar
-// Nib: Console.app/FiltersBarSaveViewController-view-446x87 (446x94)
+// Nib: macOS 27.3 Console.app/FiltersBarSaveViewController.nib (446×94 pt)
 import QtQuick
 import Ambrosia
 
@@ -16,12 +16,12 @@ Item {
     signal cancelClicked()
     signal saveClicked(string name)
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -34,7 +34,7 @@ Item {
     }
 
     Rectangle {
-        x: 124.5; y: 17; width: 302; height: 26; radius: 6
+        x: 125; y: 17; width: 302; height: 26; radius: 6
         color: root.fieldBg
         border.width: 1; border.color: root.fieldBorder
         TextInput {
@@ -50,7 +50,7 @@ Item {
     }
 
     Rectangle {
-        x: 294; y: 50; width: 66; height: 24; radius: 6
+        x: 294.5; y: 50; width: 66; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent
@@ -62,7 +62,7 @@ Item {
     }
 
     Rectangle {
-        x: 372; y: 50; width: 53.5; height: 24; radius: 6
+        x: 372.5; y: 50; width: 53.5; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent

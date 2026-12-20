@@ -1,5 +1,5 @@
 // ConsoleStartStreamingPane.qml — Console empty log stream prompt pane
-// Nib: Console.app/PreRunViewController-view-480x272 (480x272)
+// Nib: macOS 27.3 Console.app/PreRunViewController.nib (480×272 pt)
 import QtQuick
 import Ambrosia
 
@@ -14,8 +14,8 @@ Item {
 
     signal startStreaming()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color mutedInk: dark ? "#c9c9c9" : "#444444"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color mutedInk: dark ? "#dad9d9" : "#515151"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
