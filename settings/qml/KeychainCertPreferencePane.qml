@@ -1,4 +1,4 @@
-// macOS 26 Keychain Access Certificate Preference Attributes tab pane (CertificatePrefEditor-Attributes_t0i0-534x326).
+// macOS 27.3 Golden Gate Keychain Access Certificate Preference Attributes tab pane (CertificatePrefEditor-Attributes_t0i0-534x326).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 534
     implicitHeight: 326
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string itemName: ""
     property string itemWhere: ""
     property var certificates: [""]
@@ -20,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -31,7 +32,7 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -41,9 +42,9 @@ Item {
         width: 360.5
         height: 24
         radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -82,9 +83,9 @@ Item {
         width: 360.5
         height: 24
         radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -123,7 +124,7 @@ Item {
         width: 190
         height: 20
         radius: 5
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 9
@@ -178,9 +179,9 @@ Item {
         y: 105
         width: 494
         height: 174
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         Text {
             anchors.fill: parent
@@ -189,7 +190,7 @@ Item {
             text: root.certificateDetails
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
     }
@@ -201,8 +202,8 @@ Item {
         height: 20
         radius: 5
         color: root.dirty
-               ? (root.isDark ? "#363636" : "#efefef")
-               : (root.isDark ? "#2b2b2b" : "#f7f7f7")
+               ? (root.dark ? "#3b3a3a" : "#efefef")
+               : (root.dark ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
@@ -210,8 +211,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dirty
-                   ? (root.isDark ? "#e6e6e6" : "#1f1f1f")
-                   : (root.isDark ? "#6a6a6a" : "#c3c3c3")
+                   ? (root.dark ? "#e5e5e5" : "#303030")
+                   : (root.dark ? "#6d6d6d" : "#c3c3c3")
             renderType: Text.QtRendering
         }
 

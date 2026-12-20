@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Accessibility — Full Keyboard Access > Commands tab (251×234)
+// macOS 27.3 Golden Gate Accessibility — Full Keyboard Access > Commands tab (251×234)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var commands: []
     property int selectedIndex: -1
 
@@ -16,16 +17,16 @@ Rectangle {
     implicitHeight: 234
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         x: 20
         y: 20
         width: 211
         height: 150
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent
@@ -70,12 +71,12 @@ Rectangle {
         width: 124.5
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Restore Defaults")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
