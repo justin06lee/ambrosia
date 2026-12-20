@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import Ambrosia
 
-// Sample Process result content view, pixel-matched to macOS 26 Activity
+// Sample Process result content view, pixel-matched to macOS 27.3 Activity
 // Monitor's Sample.nib (750×425 pt content area).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property string displayMode: "Sample Text"
     property bool showHiddenFrames: false
@@ -19,24 +21,30 @@ Rectangle {
     signal refreshRequested()
     signal saveRequested()
 
-    readonly property color ground: Theme.dark ? "#292623" : "#ffffff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3938" : "#efefef")
-        : (Theme.dark ? "#32302e" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4846" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#41403d" : "#e9e9e9"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
         ? "#007aff"
-        : (Theme.dark ? "#4a4846" : "#dbdbdb")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#272727")
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
-    readonly property color statusInk: "#919191"
+        : (dark ? "#e5e5e5" : "#303030")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color statusInk: dark ? "#909090" : (matchNib ? "#ffffff" : "#767676")
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color wellInnerBorder: dark ? "#3a3a3a" : "#ededed"
+    readonly property color wellEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellOdd: dark ? "#2d2d2d" : "#f4f5f5"
 
-    width: 750
-    height: 425
+    implicitWidth: 750
+    implicitHeight: 425
+    width: implicitWidth
+    height: implicitHeight
     color: root.ground
 
     // Top control bar (y = 9..29, small 20pt controls).
@@ -81,7 +89,7 @@ Rectangle {
 
         Canvas {
             id: chevronCanvas
-            x: parent.width - 15
+            x: parent.width - 16.5
             y: 4
             width: 10
             height: 12
@@ -175,14 +183,14 @@ Rectangle {
         }
 
         Text {
-            x: 19
+            x: 18
             y: 0
             height: 14
             text: "Show hidden frames"
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: Font.Medium
             color: root.labelInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -283,36 +291,72 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Borderless scrollable monospace trace view (y = 56..height).
-    Flickable {
-        id: traceFlick
+    // Bordered scrollable trace / call-tree outline view (y = 56..height, 1 pt border + 19 pt alternating stripes).
+    Rectangle {
+        id: traceWell
         x: 0
         y: 56
         width: parent.width
         height: parent.height - 56
-        contentWidth: width
-        contentHeight: Math.max(height, traceEdit.implicitHeight + 16)
+        color: root.wellEven
+        border.width: 0.5
+        border.color: root.wellBorder
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: Controls.ScrollBar {
-            policy: Controls.ScrollBar.AsNeeded
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            color: "transparent"
+            border.width: 0.5
+            border.color: root.wellInnerBorder
+            z: 2
         }
 
-        TextEdit {
-            id: traceEdit
-            x: 12
-            y: 6
-            width: traceFlick.width - 24
-            readOnly: true
-            selectByMouse: true
-            wrapMode: TextEdit.WrapAnywhere
-            text: root.sampleText
-            textFormat: TextEdit.PlainText
-            font.family: Theme.monoFont
-            font.pixelSize: 11
-            color: root.labelInk
-            selectionColor: Theme.accent.highlight
-            selectedTextColor: root.labelInk
+        Column {
+            x: 1
+            y: 1
+            width: parent.width - 2
+            visible: root.sampleText === "" || root.displayMode === "Call Tree"
+            Repeater {
+                model: Math.ceil((traceWell.height - 2) / 19)
+                Rectangle {
+                    width: traceWell.width - 2
+                    height: 19
+                    color: (index % 2 === 0) ? root.wellEven : root.wellOdd
+                }
+            }
+        }
+
+        Flickable {
+            id: traceFlick
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: parent.height - 2
+            contentWidth: width
+            contentHeight: Math.max(height, traceEdit.implicitHeight + 16)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Controls.ScrollBar.vertical: Controls.ScrollBar {
+                policy: Controls.ScrollBar.AsNeeded
+            }
+
+            TextEdit {
+                id: traceEdit
+                x: 11
+                y: 5
+                width: traceFlick.width - 22
+                readOnly: true
+                selectByMouse: true
+                wrapMode: TextEdit.WrapAnywhere
+                text: root.sampleText
+                textFormat: TextEdit.PlainText
+                font.family: Theme.monoFont
+                font.pixelSize: 11
+                color: root.labelInk
+                selectionColor: Theme.accent.highlight
+                selectedTextColor: root.labelInk
+            }
         }
     }
 }
