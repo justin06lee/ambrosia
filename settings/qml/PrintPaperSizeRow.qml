@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Print Paper Size Row — pixel-matched to PMPaperSizes-view-478x30 (478x30pt)
+// macOS 27.3 Print Paper Size Row — pixel-matched to PMPaperSizes-view-478x30 (478x30pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -14,7 +14,7 @@ Rectangle {
     height: 30
     implicitWidth: 478
     implicitHeight: 30
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 12
@@ -33,8 +33,8 @@ Rectangle {
         height: 24
         radius: 6
         color: popupMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             visible: root.selectedIndex >= 0 && root.selectedIndex < root.paperSizes.length
@@ -45,7 +45,7 @@ Rectangle {
             text: visible ? root.paperSizes[root.selectedIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         Canvas {
@@ -59,7 +59,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = isDark ? "#e5e5e5" : "#262626"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

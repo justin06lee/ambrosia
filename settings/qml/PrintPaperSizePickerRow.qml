@@ -1,4 +1,4 @@
-// macOS 26 Print Panel Paper Size picker row (PMPaperSizes-view-478x30).
+// macOS 27.3 Print Panel Paper Size picker row (PMPaperSizes-view-478x30).
 import QtQuick
 import Ambrosia
 
@@ -7,14 +7,15 @@ Item {
     implicitWidth: 478
     implicitHeight: 30
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var paperSizes: []
     property int currentIndex: -1
     signal paperSizeSelected(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -24,7 +25,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -34,7 +35,7 @@ Item {
         width: 57.5
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             visible: root.currentIndex >= 0 && root.currentIndex < root.paperSizes.length
@@ -45,7 +46,7 @@ Item {
             text: (root.currentIndex >= 0 && root.currentIndex < root.paperSizes.length) ? root.paperSizes[root.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -55,12 +56,12 @@ Item {
             y: 4
             width: 14
             height: 16
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

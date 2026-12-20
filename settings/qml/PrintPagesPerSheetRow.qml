@@ -1,4 +1,4 @@
-// macOS 26 Print Dialog Pages per Sheet row — pixel-matched to PMLayout-view-478x30
+// macOS 27.3 Print Dialog Pages per Sheet row — pixel-matched to PMLayout-view-478x30
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -16,11 +16,11 @@ Item {
     property int currentIndex: 0
     readonly property string currentText: counts[currentIndex] || "1"
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupText: dark ? "#e4e4e4" : "#222222"
-    readonly property color chevColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
