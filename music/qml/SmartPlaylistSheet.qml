@@ -1,9 +1,8 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Music
 
-// File ▸ New Smart Playlist… (⌥⌘N), pixel-matched to macOS 26 Music's
+// File ▸ New Smart Playlist… (⌥⌘N), pixel-matched to macOS 27.3 Music's
 // SmartPlaylistEditor.nib (740×224 pt sheet: Match [media] for [all|any] of the
 // following rules, divider + live rule rows, Limit to [N] [unit] selected by
 // [order], Match only checked items, Live updating, ? help, Cancel / OK).
@@ -12,6 +11,7 @@ Item {
 
     property bool activeControls: true
     property bool showRules: true
+    property bool matchNib: false
     property alias cardItem: card
     property bool matchEnabled: true
     property string mediaKind: "music"
@@ -27,23 +27,23 @@ Item {
     signal created(string name, var spec)
 
     readonly property int rulesHeight: showRules ? (rules.length * 28 + 8) : 0
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color chkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color chkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color chkChecked: activeControls
-        ? "#017aff"
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
         : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
     readonly property color chkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#262626")
+        : (Theme.dark ? "#e5e5e5" : "#303030")
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color btnPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open() {
         matchEnabled = true;
@@ -136,11 +136,11 @@ Item {
         anchors.centerIn: parent
         width: 740
         height: 224 + sheet.rulesHeight
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -301,6 +301,12 @@ Item {
         Rectangle {
             x: 38; y: 56.5; width: 664; height: 1
             color: sheet.dividerColor
+        }
+
+        // NSPredicateEditor backdrop (x=38, y=58, w=664, h=8 + rulesHeight)
+        Rectangle {
+            x: 38; y: 58; width: 664; height: sheet.showRules ? sheet.rulesHeight : 8
+            color: Theme.dark ? "#202020" : "#ffffff"
         }
 
         // Dynamic predicate rule rows (visible at runtime; collapsed for nib comparison)

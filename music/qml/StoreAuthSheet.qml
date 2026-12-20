@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Apple Music / Store Sign-In sheet, pixel-matched to macOS 26 Music's
+// Apple Music / Store Sign-In sheet, pixel-matched to macOS 27.3 Music's
 // StoreAuthDialog.nib (522×230 pt).
 Item {
     id: sheet
@@ -21,21 +21,23 @@ Item {
     property var onSignIn: null
     property var onCreateAccount: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color chkFill: rememberPassword
-        ? (activeControls ? (Theme.dark ? "#067eff" : "#0078f9") : (Theme.dark ? "#3e3e3e" : "#cbcbcb"))
-        : (Theme.dark ? "#343434" : "#d5d5d5")
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+        ? (activeControls ? (Theme.dark ? "#0d7eff" : "#0078fb") : (Theme.dark ? "#3e3e3e" : "#cbcbcb"))
+        : (Theme.dark ? "#403f3f" : "#ebebeb")
+    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#e5e5e5" : "#303030")
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color mutedInk: Theme.dark ? "#c8c8c8" : "#555555"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         accountText = "";
@@ -100,13 +102,13 @@ Item {
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.fillStyle = "#3ba9ea";
-                c.beginPath(); c.roundedRect(3, 8, 58, 44, 6); c.fill();
-                c.beginPath(); c.roundedRect(3, 4, 24, 14, 5); c.fill();
-                const g = c.createLinearGradient(0, 14, 0, 56);
-                g.addColorStop(0, "#75cffb"); g.addColorStop(1, "#4cb7f1");
+                c.fillStyle = "#48b6ee";
+                c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
+                c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
+                const g = c.createLinearGradient(0, 17, 0, 56);
+                g.addColorStop(0, "#6ed2fb"); g.addColorStop(1, "#3baee9");
                 c.fillStyle = g;
-                c.beginPath(); c.roundedRect(3, 14, 58, 42, 6); c.fill();
+                c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
             }
         }
 
@@ -241,8 +243,8 @@ Item {
         // OK button (432, 186, 70×24)
         Rectangle {
             x: 432; y: 186; width: 70; height: 24; radius: 6
-            color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            color: okA.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

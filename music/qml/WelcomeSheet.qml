@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Music Welcome / What's New window content view, pixel-matched to
-// macOS 26 Music's WelcomeWindowController.nib (586×534 pt).
+// macOS 27.3 Music's WelcomeWindowController.nib (586×534 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 534
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string iconSource: ""
     property string title: "<<< DO NOT LOCALIZE >>>"
@@ -20,9 +20,9 @@ Rectangle {
 
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Image {
         x: 68; y: 48; width: 85; height: 85
