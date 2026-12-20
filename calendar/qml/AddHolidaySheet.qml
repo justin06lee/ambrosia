@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Add Holiday Calendar sheet, pixel-matched to macOS 26 Calendar's
+// Add Holiday Calendar sheet, pixel-matched to macOS 27.3 Calendar's
 // AddHoliday.nib (539×129 pt).
 Item {
     id: sheet
@@ -20,17 +20,19 @@ Item {
     property bool dropdownOpen: false
     property var onAdd: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color comboPillFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboPillFill: Theme.dark ? "#343434" : "#ededed"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         selectedRegion = regions[0];
@@ -262,12 +264,12 @@ Item {
             width: 72
             height: 24
             radius: 6
-            color: addArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: addArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: "Add"
-                color: sheet.btnInk
+                color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }

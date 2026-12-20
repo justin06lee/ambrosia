@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Calendar Account Availability weekly hours sheet, pixel-matched to macOS 26
+// Calendar Account Availability weekly hours sheet, pixel-matched to macOS 27.3
 // Calendar's PreferencesPanel.nib Availability panel (377×265 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property var dayLabels: [
         "<<do not localize>>", "<<do not localize>>", "<<do not localize>>",
@@ -24,20 +24,21 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnTick: "#ffffff"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#2d2d2d" : "#e7e7e7"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color stepDiv: Theme.dark ? "#5b5b5b" : "#cdcdcd"
+    readonly property color accentBlue: "#017aff"
 
     component TimeStepper: Rectangle {
         width: 17; height: 20; radius: 5
-        color: root.ctrlFill
-        Rectangle { x: 2; y: 9.5; width: 13; height: 1; color: root.stepDiv }
+        color: Theme.dark ? "#3b3a3a" : "#ffffff"
+        Rectangle { x: 2; y: 9.5; width: 13; height: 1; color: root.stepDiv; visible: Theme.dark }
         Canvas {
             anchors.fill: parent
             property color ink: root.ctrlInk
@@ -98,27 +99,27 @@ Rectangle {
         }
     }
 
-    // 7 time range picker rows (y = 43, 67.5, 92.5, 117.5, 142.5, 167.5, 192)
+    // 7 time range picker rows (y = 43 + index * 25)
     Repeater {
         model: 7
         Item {
-            x: 173.5; y: index === 0 ? 42.5 : (42.5 + index * 25); width: 184; height: 22
+            x: 173.5; y: 43 + index * 25; width: 184; height: 20
 
             Rectangle {
-                x: 0; y: 0; width: 56.5; height: 21.5; radius: 5
-                color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
+                x: 0; y: 0; width: 56.5; height: 20; radius: 5
+                color: root.fieldFill
                 Text { anchors.fill: parent; anchors.rightMargin: 4; text: root.startTime; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
             }
-            TimeStepper { x: 59.5; y: 0.5 }
+            TimeStepper { x: 59.5; y: 0 }
 
-            Text { x: 86; y: 0; height: 21.5; text: "to"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+            Text { x: 86; y: 0; height: 20; text: "to"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
 
             Rectangle {
-                x: 107.5; y: 0; width: 56; height: 21.5; radius: 5
-                color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
+                x: 107.5; y: 0; width: 56; height: 20; radius: 5
+                color: root.fieldFill
                 Text { anchors.fill: parent; anchors.rightMargin: 4; text: root.endTime; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
             }
-            TimeStepper { x: 166.5; y: 0.5 }
+            TimeStepper { x: 166.5; y: 0 }
         }
     }
 
@@ -132,8 +133,8 @@ Rectangle {
 
     Rectangle {
         x: 285; y: 225; width: 72; height: 20; radius: 5
-        color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        color: root.accentBlue
+        Text { anchors.centerIn: parent; text: "OK"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }

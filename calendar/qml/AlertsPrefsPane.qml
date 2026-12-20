@@ -1,16 +1,16 @@
 import QtQuick
 import Ambrosia
 
-// Calendar Settings Alerts preference pane, pixel-matched to macOS 26
-// Calendar's PreferencesPanel.nib Alerts tab (537×407 pt).
+// Calendar Settings Alerts preference pane, pixel-matched to macOS 27.3
+// Calendar's PreferencesPanel.nib Alerts tab (537×391 pt).
 Rectangle {
     id: root
 
     implicitWidth: 537
-    implicitHeight: 407
+    implicitHeight: 391
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string accountLabel: ""
     property string eventsAlert: ""
@@ -23,15 +23,15 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color cardFill: Theme.dark ? "#282828" : "#f0f0f0"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color cardCtrlFill: Theme.dark ? "#3f3f3f" : "#e1e1e1"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color cardCheckOnFill: Theme.dark ? "#4f4f4f" : "#d5d5d5"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color cardCtrlFill: Theme.dark ? "#424141" : "#e9e9e9"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color cardCheckOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnTick: "#ffffff"
 
     component CalPopup: Rectangle {
         property string label: ""
@@ -142,21 +142,21 @@ Rectangle {
 
     CalCheck { x: 36; y: 254; width: 150; checked: root.timeToLeave; label: "Time to Leave"; onToggled: root.timeToLeave = !root.timeToLeave }
     Text {
-        x: 36; y: 276; width: 466
+        x: 36; y: 275; width: 469
         text: "Calendar uses your location, locations of upcoming events, and traffic conditions to tell\nyou when you need to leave to arrive on time at your destination. You will not receive\nalerts for events with destinations that take more than three hours to reach."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        lineHeight: 1.15
+        font.weight: Font.Normal
+        lineHeight: 1.08
     }
 
-    CalCheck { x: 36; y: 341; width: 390; checked: root.showSharedMessages; label: "Show shared calendar messages in Notification Center"; onToggled: root.showSharedMessages = !root.showSharedMessages }
-    CalCheck { x: 36; y: 371; width: 350; checked: root.showInvitationMessages; label: "Show invitation messages in Notification Center"; onToggled: root.showInvitationMessages = !root.showInvitationMessages }
+    CalCheck { x: 36; y: 333; width: 390; checked: root.showSharedMessages; label: "Show shared calendar messages in Notification Center"; onToggled: root.showSharedMessages = !root.showSharedMessages }
+    CalCheck { x: 36; y: 355; width: 350; checked: root.showInvitationMessages; label: "Show invitation messages in Notification Center"; onToggled: root.showInvitationMessages = !root.showInvitationMessages }
 
-    // Help button (x=493, y=363, 24×24, r=12)
+    // Help button (x=493, y=347, 24×24, r=12)
     Rectangle {
-        x: 493; y: 363; width: 24; height: 24; radius: 12
+        x: 493; y: 347; width: 24; height: 24; radius: 12
         color: root.ctrlFill
         Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
