@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Privacy & Security ▸ FileVault Enable Users view.
-// Pixel-matched against macOS 26 FDERecovery-view-496x288 (496×288 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Privacy & Security ▸ FileVault Enable Users view.
+// Pixel-matched against macOS 27.3 FDERecovery.nib (496×288 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,17 +10,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property var users: []
     property int selectedIndex: -1
 
     signal enableUserRequested(int index)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
 
     Rectangle {
         anchors.fill: parent
@@ -30,7 +30,7 @@ Item {
     Text {
         x: 8
         y: 20
-        width: 478
+        width: 468
         wrapMode: Text.WordWrap
         text: "Each user must type in their password before they will be able to unlock the disk."
         color: root.textColor
