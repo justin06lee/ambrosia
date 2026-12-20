@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Certificate Assistant PKCS#12 Passphrase sheet, pixel-matched to macOS 26
+// Certificate Assistant PKCS#12 Passphrase sheet, pixel-matched to macOS 27.3
 // Certificate Assistant.app P12Password.nib (587×106 pt).
 Rectangle {
     id: root
@@ -10,18 +10,19 @@ Rectangle {
     implicitHeight: 106
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string passphrase: ""
 
     signal cancelClicked()
     signal okClicked(string pw)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 61; y: 20; width: 113.5; height: 16

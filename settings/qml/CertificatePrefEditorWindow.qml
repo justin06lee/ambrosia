@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Keychain Access Certificate Preference editor, pixel-matched to macOS 26
+// Keychain Access Certificate Preference editor, pixel-matched to macOS 27.3
 // Keychain Access.app CertificatePrefEditor.nib (534×326 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 326
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string itemName: ""
     property string whereText: ""
@@ -19,14 +20,14 @@ Rectangle {
 
     signal saveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#5f5f5f" : "#a3a3a3"
-    readonly property color boxBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     Text { x: 112.5; y: 23; width: 38; height: 14; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
@@ -44,10 +45,13 @@ Rectangle {
     Rectangle {
         x: 155.5; y: 76; width: 190; height: 20; radius: 5; color: root.ctrlFill
         Canvas {
+            id: prefChev
             x: parent.width - 15; y: 4.5; width: 11; height: 11
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(2.8, 4.2); ctx.lineTo(5.5, 1.5); ctx.lineTo(8.2, 4.2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(2.8, 6.8); ctx.lineTo(5.5, 9.5); ctx.lineTo(8.2, 6.8); ctx.stroke()
             }
@@ -61,7 +65,7 @@ Rectangle {
     Rectangle {
         x: 419.5; y: 287; width: 94.5; height: 20; radius: 5
         color: root.canSave ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Save Changes"; color: root.canSave ? (Theme.dark ? "#dfdfdf" : "#232323") : root.disInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; text: "Save Changes"; color: root.canSave ? root.labelInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 11 }
         MouseArea { enabled: root.canSave; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked() }
     }
 }

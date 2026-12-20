@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Security Certificate Preferences preview (CertificatePrefPreview-view-829x140, 829x140pt).
-// Measured against macOS 26 SecurityInterface CertificatePrefPreview in Dark and Light modes.
+// Measured against macOS 27.3 Keychain Access CertificatePrefPreview in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 829
@@ -17,10 +17,10 @@ Item {
     property string certificateText: ""
     property string modifiedText: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color titleColor: dark ? "#fafafa" : "#060606"
-    readonly property color labelColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color valueColor: dark ? "#e0e0e0" : "#262626"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color titleColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color valueColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
