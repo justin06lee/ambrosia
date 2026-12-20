@@ -1,4 +1,4 @@
-// macOS 26 Automator System Profile export pane — pixel-matched to
+// macOS 27.3 Golden Gate Automator System Profile export pane — pixel-matched to
 // SystemProfile main-view-328x220 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -23,16 +23,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10.5
-        y: 13.5
+        y: 13
         text: "Export Format:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -43,8 +44,8 @@ Item {
         height: 20
         radius: 5
         color: fmtMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -52,7 +53,7 @@ Item {
             text: root.exportFormats[root.formatIndex] || "Text"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -65,7 +66,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -99,11 +100,11 @@ Item {
         id: tableFrame
         x: 10
         y: 37
-        width: 190
+        width: 308
         height: 146
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3a3a3a" : "#e9e9e9"
         clip: true
 
         Item {
@@ -118,7 +119,16 @@ Item {
                 y: 6
                 width: 1
                 height: 16
-                color: root.dk ? "#424242" : "#e5e5e5"
+                color: root.dk ? "#454545" : "#e5e5e5"
+            }
+
+            Rectangle {
+                visible: !root.dk
+                x: 305
+                y: 6
+                width: 1
+                height: 16
+                color: "#e9e9e9"
             }
 
             Text {
@@ -128,7 +138,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"
+                color: root.dk ? "#e5e5e5" : "#262626"
                 renderType: Text.QtRendering
             }
         }
@@ -139,7 +149,7 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#383838" : "#e5e5e5"
+            color: root.dk ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
             x: 1
@@ -147,7 +157,7 @@ Item {
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: root.dk ? "#2e2e2e" : "#e5e5e5"
+            color: root.dk ? "#323232" : "#e9e9e9"
         }
 
         Item {
@@ -164,13 +174,13 @@ Item {
                     required property int index
                     x: 0
                     y: index === 0 ? 0 : 15.5 + (index - 1) * 16
-                    width: tableBody.width
+                    width: root.dk ? tableBody.width : 293
                     height: index === 0 ? 15.5 : 16
                     color: (root.selectedIndex === index && index < root.categories.length)
                         ? Theme.accent
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#292929" : "#f4f5f5"))
+                            : (root.dk ? "#2c2c2c" : "#f4f5f5"))
 
                     Text {
                         visible: index < root.categories.length
@@ -204,15 +214,15 @@ Item {
         height: 20
         radius: 5
         color: selMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Select All"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -230,15 +240,15 @@ Item {
         height: 20
         radius: 5
         color: desMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Deselect All"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

@@ -1,4 +1,4 @@
-// macOS 26 Automator Start Music Visuals full-screen checkbox row — pixel-matched to
+// macOS 27.3 Golden Gate Automator Start Music Visuals full-screen checkbox row — pixel-matched to
 // StartiTunesVisuals main-view-231x39 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -34,8 +34,8 @@ Item {
             height: 14
             radius: 4.5
             color: root.fullScreen
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: tick
@@ -44,7 +44,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -68,7 +68,7 @@ Item {
             text: "Full screen"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
