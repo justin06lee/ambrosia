@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Directory Account Fields Pane — pixel-matched to CreateODAccountView-view-630x288 (630x288pt)
+// macOS 27.3 Directory Account Fields Pane — pixel-matched to CreateODAccountView.nib (630×288 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -16,7 +16,7 @@ Rectangle {
     height: 288
     implicitWidth: 630
     implicitHeight: 288
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     // Top radio option
     Rectangle {
@@ -26,8 +26,8 @@ Rectangle {
         height: 16
         radius: 8
         color: root.selectedOption === 0
-            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-            : (root.dark ? "#343434" : "#dedede")
+            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Rectangle {
             visible: root.selectedOption === 0
@@ -35,7 +35,7 @@ Rectangle {
             width: 5
             height: 5
             radius: 2.5
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
         }
 
         MouseArea {
@@ -52,7 +52,7 @@ Rectangle {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {
@@ -61,9 +61,9 @@ Rectangle {
         width: 219
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -73,7 +73,7 @@ Rectangle {
             text: root.accountName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
             onTextEdited: root.accountName = text
@@ -91,11 +91,11 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
-            ctx.fillStyle = isDark ? "#9a9a9a" : "#7b7b7b"
+            ctx.fillStyle = isDark ? "#a8a8a8" : "#919191"
             ctx.beginPath()
             ctx.arc(8.5, 8.5, 8.2, 0, Math.PI * 2)
             ctx.fill()
-            ctx.strokeStyle = isDark ? "#1e1e1e" : "#f6f6f6"
+            ctx.strokeStyle = isDark ? "#242222" : "#ffffff"
             ctx.lineWidth = 1.6
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -122,7 +122,7 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {
@@ -131,9 +131,9 @@ Rectangle {
         width: 219
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -144,7 +144,7 @@ Rectangle {
             text: root.accountPassword
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
             onTextEdited: root.accountPassword = text
@@ -162,11 +162,11 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
-            ctx.fillStyle = isDark ? "#9a9a9a" : "#7b7b7b"
+            ctx.fillStyle = isDark ? "#a8a8a8" : "#919191"
             ctx.beginPath()
             ctx.arc(8.5, 8.5, 8.2, 0, Math.PI * 2)
             ctx.fill()
-            ctx.strokeStyle = isDark ? "#1e1e1e" : "#f6f6f6"
+            ctx.strokeStyle = isDark ? "#242222" : "#ffffff"
             ctx.lineWidth = 1.6
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -194,8 +194,8 @@ Rectangle {
         height: 16
         radius: 8
         color: root.selectedOption === 1
-            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-            : (root.dark ? "#343434" : "#dedede")
+            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Rectangle {
             visible: root.selectedOption === 1
@@ -203,7 +203,7 @@ Rectangle {
             width: 5
             height: 5
             radius: 2.5
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
         }
 
         MouseArea {

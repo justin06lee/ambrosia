@@ -1,17 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// Directory Utility Add Directory Domains sheet (AddNodes, 482x369).
-// Pixel-matched against macOS 26 Directory Utility.app (AddNodes.nib) in Dark and Light via pixeq.
+// Directory Utility Add Directory Domains sheet (AddNodes.nib, 482×369 pt).
+// Pixel-matched against macOS 27.3 Directory Utility.app (AddNodes.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 482
     implicitHeight: 369
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     property var domains: []
     property int selectedIndex: -1
 
@@ -19,13 +19,13 @@ Rectangle {
     signal addRequested(int index)
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeBg: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color stripeBg: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerText: dark ? "#ffffff" : "#343434"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Available Directory Domains table box (20, 20, 442x285)
     Rectangle {
@@ -51,7 +51,7 @@ Rectangle {
             y: 29
             width: 440
             height: 0.5
-            color: "#2e2e2e"
+            color: "#343434"
         }
 
         Text {
