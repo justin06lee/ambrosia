@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail IMAP Account > Advanced IMAP Settings sheet, pixel-matched to
-// macOS 26's PreferencesWindow.storyboardc/IMAPAdvancedServerSettings (470×165 pt).
+// macOS 27.3's PreferencesWindow.storyboardc/IMAPAdvancedServerSettings (470×176 pt).
 Rectangle {
     id: root
 
@@ -15,11 +15,11 @@ Rectangle {
     signal accepted()
 
     width: 470
-    height: 165
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    height: 176
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 20
@@ -34,12 +34,12 @@ Rectangle {
     Rectangle {
         x: 131.5
         y: 19
-        width: 319.5
+        width: 319
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -67,7 +67,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 123
+        x: 122.5
         y: 64
         width: 327
         height: 24
@@ -124,8 +124,8 @@ Rectangle {
             height: 16
             radius: 4
             color: root.allowInsecureAuth
-                 ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-                 : (root.dark ? "#343434" : "#dedede")
+                 ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                 : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.allowInsecureAuth
                 anchors.fill: parent
@@ -166,8 +166,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 407.5
-        y: 126.5
+        x: 407
+        y: 132
         width: 42.5
         height: 24
         radius: 6
