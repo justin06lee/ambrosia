@@ -3,7 +3,7 @@ import Ambrosia
 import Mail
 
 // Mail Rule Reply Message sheet (416x249 pt, measured offscreen from
-// macOS 26 Mail.app RulesPreferences.nib).
+// macOS 27.3 Mail.app RulesPreferences.nib).
 Item {
     id: root
 
@@ -16,12 +16,12 @@ Item {
     implicitWidth: 416
     implicitHeight: 249
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#353535" : "#d4d4d4"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color boxRim: dark ? "#414040" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
 
     Rectangle {
         anchors.fill: parent

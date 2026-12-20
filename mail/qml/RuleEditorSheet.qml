@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 import Mail
 
-// Mail Rule Editor sheet (556x218 pt, measured offscreen from macOS 26
+// Mail Rule Editor sheet (556x225 pt, measured offscreen from macOS 27.3
 // Mail.app RulesPreferences.nib).
 Item {
     id: root
@@ -18,23 +18,23 @@ Item {
     signal helpRequested()
 
     implicitWidth: 556
-    implicitHeight: 218
+    implicitHeight: 225
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color boxRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
         Text {
-            x: 19; y: 17
+            x: 19; y: 24
             text: "Description:"
             color: root.ink
             font.family: Theme.uiFont
@@ -42,9 +42,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Rule description text field (89.5, 12, 447.5x24, r=6)
+        // Rule description text field (89.5, 19, 447.5x24, r=6)
         Rectangle {
-            x: 89.5; y: 12
+            x: 89.5; y: 19
             width: 447.5; height: 24
             radius: 6
             color: root.fieldBg
@@ -67,7 +67,7 @@ Item {
         }
 
         Text {
-            x: 19; y: 48
+            x: 19; y: 55
             text: "If"
             color: root.ink
             font.family: Theme.uiFont
@@ -75,10 +75,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // any / all small popup (34.5, 45, 58x20, r=5)
+        // any / all small popup (34.5, 52, 58x20, r=5)
         Rectangle {
             id: modePop
-            x: 34.5; y: 45
+            x: 34.5; y: 52
             width: 58; height: 20
             radius: 5
             color: modeMa.pressed ? root.btnPressed : root.btnBg
@@ -120,7 +120,7 @@ Item {
         }
 
         Text {
-            x: 100.5; y: 48
+            x: 100.5; y: 55
             text: "of the following conditions are met:"
             color: root.ink
             font.family: Theme.uiFont
@@ -128,9 +128,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Conditions scroll box (32, 73, 504x30)
+        // Conditions scroll box (32, 80, 504x30)
         Rectangle {
-            x: 32; y: 73
+            x: 32; y: 80
             width: 504; height: 30
             color: root.boxBg
             border.width: 1
@@ -138,7 +138,7 @@ Item {
         }
 
         Text {
-            x: 19; y: 115
+            x: 19; y: 122
             text: "Perform the following actions:"
             color: root.ink
             font.family: Theme.uiFont
@@ -146,18 +146,18 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Actions scroll box (32, 137, 504x30)
+        // Actions scroll box (32, 144, 504x30)
         Rectangle {
-            x: 32; y: 137
+            x: 32; y: 144
             width: 504; height: 30
             color: root.boxBg
             border.width: 1
             border.color: root.boxRim
         }
 
-        // Small circular help button (20, 178, 20x20, r=10)
+        // Small circular help button (20, 185, 20x20, r=10)
         Rectangle {
-            x: 20; y: 178
+            x: 20; y: 185
             width: 20; height: 20
             radius: 10
             color: helpMa.pressed ? root.btnPressed : root.btnBg
@@ -177,9 +177,9 @@ Item {
             }
         }
 
-        // Small Cancel button (388, 178, 70x20, r=5)
+        // Small Cancel button (388, 185, 70x20, r=5)
         Rectangle {
-            x: 388; y: 178
+            x: 388; y: 185
             width: 70; height: 20
             radius: 5
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
@@ -198,9 +198,9 @@ Item {
             }
         }
 
-        // Small OK button (466, 178, 70x20, r=5)
+        // Small OK button (466, 185, 70x20, r=5)
         Rectangle {
-            x: 466; y: 178
+            x: 466; y: 185
             width: 70; height: 20
             radius: 5
             color: okMa.pressed ? root.btnPressed : root.btnBg

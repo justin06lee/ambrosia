@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Rule custom header list sheet, pixel-matched to macOS 26 Mail's
+// Mail Rule custom header list sheet, pixel-matched to macOS 27.3 Mail's
 // RulesPreferences.nib Header panel (346×231 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 231
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property var headers: []
 
@@ -21,12 +21,12 @@ Rectangle {
     readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
     readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color headerShadow: Theme.dark ? "#343434" : "#ffffff"
     readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
     readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
-    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color bodyInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     // Header table (x=20, y=20, w=306, h=157)
     Rectangle {
