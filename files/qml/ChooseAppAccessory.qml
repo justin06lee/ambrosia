@@ -1,17 +1,18 @@
 import QtQuick
 import Ambrosia
 
-// Finder Choose Application Open-panel accessory view, pixel-matched to macOS 26
-// Finder's NavChooseApp.nib (321×84 pt).
+// Finder Choose Application Open-panel accessory view, pixel-matched to macOS 27.3
+// Finder's NavChooseApp.nib (321×89 pt).
 Rectangle {
     id: root
 
     implicitWidth: 321
-    implicitHeight: 84
+    implicitHeight: 89
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string filterLabel: "Recommended Applications"
     property bool showAlwaysOpenWith: false
     property bool alwaysOpenWith: false
@@ -19,22 +20,23 @@ Rectangle {
 
     signal filterClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 23.5; y: 4; width: 49; height: 16
+        x: 19.5; y: 9; width: 50; height: 16
         text: "Enable:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 78.5; y: 4; width: 217; height: 24; radius: 6
+        x: 78.5; y: 9; width: 217; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
@@ -48,22 +50,20 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 17.5; y: 7; width: 8; height: 10
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d")
-                ctx.reset()
-                ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
-                ctx.lineCap = "round"
-                ctx.lineJoin = "round"
-                ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
-                ctx.stroke()
+                var c = getContext("2d")
+                c.clearRect(0, 0, width, height)
+                c.strokeStyle = ink
+                c.lineWidth = 1.3
+                c.lineCap = "round"
+                c.lineJoin = "round"
+                c.beginPath()
+                c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6)
+                c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4)
+                c.stroke()
             }
         }
 
@@ -72,11 +72,11 @@ Rectangle {
 
     Item {
         visible: root.showAlwaysOpenWith
-        x: 94.5; y: 36; width: 140; height: 16
+        x: 94.5; y: 41; width: 140; height: 16
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
-            color: root.alwaysOpenWith ? (Theme.dark ? "#3e3e3e" : "#d4d4d4") : (Theme.dark ? "#343434" : "#dedede")
+            color: root.alwaysOpenWith ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb")
         }
 
         Text {
@@ -93,9 +93,9 @@ Rectangle {
 
     Text {
         visible: root.noteText.length > 0
-        x: 98; y: 62; width: 200; height: 14
+        x: 98; y: 67; width: 200; height: 14
         text: root.noteText
-        color: Theme.dark ? "#9c9c9c" : "#6c6c6c"
+        color: root.dark ? "#9c9c9c" : "#6c6c6c"
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
