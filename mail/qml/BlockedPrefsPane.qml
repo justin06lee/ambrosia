@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Mail Settings > Junk Mail > Blocked pane, pixel-matched to macOS 26's
-// PreferencesWindow.storyboardc/BlockedList (529×407 pt) in Dark & Light.
+// Mail Settings > Junk Mail > Blocked pane, pixel-matched to macOS 27.3's
+// PreferencesWindow.storyboardc/BlockedList (529×411 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -14,12 +14,13 @@ Rectangle {
     signal helpClicked()
 
     width: 529
-    height: 407
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    height: 411
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color inkDisabled: dark ? "#666666" : "#a0a0a0"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     // Enable blocked mail filtering checkbox
     Item {
@@ -33,8 +34,8 @@ Rectangle {
             height: 16
             radius: 4
             color: root.filteringEnabled
-                 ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-                 : (root.dark ? "#343434" : "#dedede")
+                 ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                 : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.filteringEnabled
                 anchors.fill: parent
@@ -98,18 +99,18 @@ Rectangle {
             height: 16
             radius: 8
             color: !rr.enabledRow
-                 ? (rr.chosen ? (root.dark ? "#2e2e2e" : "#e4e4e4") : (root.dark ? "#292929" : "#e9e9e9"))
-                 : (rr.chosen ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#343434" : "#dedede"))
+                 ? (rr.chosen ? (root.dark ? "#3a3939" : "#f0f0f0") : (root.dark ? "#343232" : "#f5f5f5"))
+                 : (rr.chosen ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb"))
 
             Rectangle {
                 visible: rr.chosen
                 anchors.centerIn: parent
-                width: 6
-                height: 6
-                radius: 3
+                width: 5
+                height: 5
+                radius: 2.5
                 color: !rr.enabledRow
-                     ? (root.dark ? "#626262" : "#a9a9a9")
-                     : (root.dark ? "#e1e1e1" : "#202020")
+                     ? (root.dark ? "#737272" : "#bdbdbd")
+                     : (root.dark ? "#e5e5e5" : "#303030")
             }
         }
 
@@ -173,7 +174,7 @@ Rectangle {
 
     Rectangle {
         x: 485
-        y: 369
+        y: 371
         width: 24
         height: 24
         radius: 12
@@ -182,7 +183,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "?"
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

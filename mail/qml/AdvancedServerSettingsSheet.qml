@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Server Settings > Advanced Server Settings sheet, pixel-matched to
-// macOS 26's PreferencesWindow.storyboardc/AdvancedServerSettings (470×124 pt).
+// macOS 27.3's PreferencesWindow.storyboardc/AdvancedServerSettings (470×132 pt).
 Rectangle {
     id: root
 
@@ -14,11 +14,12 @@ Rectangle {
     signal accepted()
 
     width: 470
-    height: 124
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    height: 132
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 20
@@ -31,7 +32,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 123
+        x: 122.5
         y: 20
         width: 327
         height: 24
@@ -88,8 +89,8 @@ Rectangle {
             height: 16
             radius: 4
             color: root.allowInsecureAuth
-                 ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-                 : (root.dark ? "#343434" : "#dedede")
+                 ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                 : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.allowInsecureAuth
                 anchors.fill: parent
@@ -130,8 +131,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 407.5
-        y: 84
+        x: 407
+        y: 88
         width: 42.5
         height: 24
         radius: 6
@@ -140,7 +141,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

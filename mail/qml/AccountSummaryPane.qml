@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Account Info summary pane, pixel-matched to macOS 26 Mail's
+// Account Info summary pane, pixel-matched to macOS 27.3 Mail's
 // AccountSummary.nib (512×353 pt).
 Rectangle {
     id: pane
@@ -16,9 +16,9 @@ Rectangle {
     property string outgoingServer: "<do not localize>"
     property string outgoingSsl: "<do not localize>"
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color valueInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color valueInk: Theme.dark ? "#ffffff" : "#000000"
 
     width: 512
     height: 353

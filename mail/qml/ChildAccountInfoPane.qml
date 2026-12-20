@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail child account information toggle pane, pixel-matched to macOS 26 Mail's
+// Mail child account information toggle pane, pixel-matched to macOS 27.3 Mail's
 // PreferencesWindow.storyboardc NoEmailChildAccountInformationController (335×300 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property bool accountEnabled: false
     property bool controlEnabled: false
@@ -20,11 +20,11 @@ Rectangle {
     signal toggled(bool enabled)
 
     readonly property color checkFill: controlEnabled
-        ? (accountEnabled ? (Theme.dark ? "#067eff" : "#0078f9") : (Theme.dark ? "#343434" : "#dedede"))
-        : (accountEnabled ? (Theme.dark ? "#353535" : "#dddddd") : (Theme.dark ? "#292929" : "#e9e9e9"))
+        ? (accountEnabled ? (Theme.dark ? "#0d7eff" : "#0078fb") : (Theme.dark ? "#403f3f" : "#ebebeb"))
+        : (accountEnabled ? (Theme.dark ? "#3a3939" : "#f0f0f0") : (Theme.dark ? "#343232" : "#f5f5f5"))
     readonly property color checkInk: controlEnabled
-        ? (Theme.dark ? "#dddddd" : "#262626")
-        : (Theme.dark ? "#5c5c5c" : "#afafaf")
+        ? (Theme.dark ? "#e5e5e5" : "#303030")
+        : (Theme.dark ? "#6f6e6e" : "#9a9a9a")
 
     // Small checkbox "Enable this account" (x=107, y=20, 14×14, r=4)
     Item {
