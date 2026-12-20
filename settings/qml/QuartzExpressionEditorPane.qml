@@ -1,4 +1,4 @@
-// QuartzExpressionEditorPane.qml — macOS 26 Quartz Composer Mathematical Expression editor pane
+// QuartzExpressionEditorPane.qml — macOS 27.3 Quartz Composer Mathematical Expression editor pane
 // Nib: QuartzComposer.framework/QCExpressionUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia 1.0
@@ -9,14 +9,15 @@ Rectangle {
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property alias expressionText: exprEdit.text
     property string statusText: ""
 
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color wellFill: root.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: root.dark ? "#414040" : "#eaeaea"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         x: 20; y: 20; width: 260; height: 47
