@@ -1,13 +1,12 @@
 import QtQuick
 import Ambrosia
-import Mail
 
 // Mail Assistant wizard window frame (800x600 pt, measured offscreen from
-// macOS 26 Mail.app AssistantWindow.nib).
+// macOS 27.3 Mail.app AssistantWindow.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string backLabel: "Go Back"
     property string cancelLabel: "Cancel"
     property string continueLabel: "Continue"
@@ -22,10 +21,10 @@ Item {
     implicitWidth: 800
     implicitHeight: 600
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
