@@ -1,4 +1,4 @@
-// CalendarItemBrowserSheet.qml — macOS 26 Automator Calendar Item Browser picker sheet
+// CalendarItemBrowserSheet.qml — macOS 27.3 Automator Calendar Item Browser picker sheet
 // Nib: Get Specified Calendar Items.action/iCalBrowser-win-408x226 (408x226)
 import QtQuick
 import Ambrosia 1.0
@@ -9,21 +9,22 @@ Rectangle {
     implicitHeight: 226
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property var itemsModel: []
     property int selectedIndex: -1
     signal cancelClicked()
     signal addClicked(int index)
 
-    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellAlt: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color colSep: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
 
     Rectangle {
         x: 20; y: 20; width: 368; height: 143
@@ -42,7 +43,7 @@ Rectangle {
         }
 
         Rectangle { x: 1; y: 28; width: 366; height: 1; color: root.hdrSep }
-        Rectangle { visible: Theme.dark; x: 1; y: 29; width: 366; height: 0.5; color: "#2e2e2e" }
+        Rectangle { visible: root.dark; x: 1; y: 29; width: 366; height: 0.5; color: "#343434" }
 
         Item {
             x: 1; y: 29; width: 366; height: 113
@@ -51,9 +52,9 @@ Rectangle {
                 model: 7
                 Rectangle {
                     x: 0
-                    y: (index === 0 && Theme.dark) ? 0.5 : index * 19
+                    y: (index === 0 && root.dark) ? 0.5 : index * 19
                     width: 366
-                    height: (index === 0 && Theme.dark) ? 18.5 : 19
+                    height: (index === 0 && root.dark) ? 18.5 : 19
                     color: (index % 2 === 1) ? root.wellAlt : root.wellFill
                 }
             }

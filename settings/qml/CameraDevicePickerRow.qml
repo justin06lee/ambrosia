@@ -1,14 +1,15 @@
-// macOS 26 Camera Picker inline row (CameraPicker-view-229x24).
+// macOS 27.3 Camera Picker inline row (CameraPicker-view-229x24).
 import QtQuick
 import Ambrosia
 
 Rectangle {
     id: root
     implicitWidth: 229
-    implicitHeight: 27
+    implicitHeight: 24
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    clip: true
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string labelText: "Camera"
@@ -18,26 +19,26 @@ Rectangle {
 
     Text {
         x: 0
-        y: 5
+        y: 4
         text: root.labelText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
-    // Popup pill: x=55..112.5 (w=57.5), y=0..24 (h=24), r=6
+    // Popup pill: x=55..112.5 (w=57.5), y=-1.5..22.5 (h=24), r=6
     Rectangle {
         x: 55
-        y: 0
+        y: -1.5
         width: 57.5
         height: 24
         radius: 6
         color: !root.pickerEnabled
-            ? (root.dark ? "#262626" : "#ececec")
+            ? (root.dark ? "#302f2f" : "#f7f7f7")
             : (pickMa.pressed
-                ? (root.dark ? "#424242" : "#d0d0d0")
-                : (root.dark ? "#303030" : "#e3e3e3"))
+                ? (root.dark ? "#4a4949" : "#dcdcdc")
+                : (root.dark ? "#3b3a3a" : "#efefef"))
 
         Text {
             visible: root.selectedCamera.length > 0
@@ -49,8 +50,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.pickerEnabled
-                ? (root.dark ? "#dfdfdf" : "#232323")
-                : (root.dark ? "#5c5c5c" : "#afafaf")
+                ? (root.dark ? "#e5e5e5" : "#262626")
+                : (root.dark ? "#6f6f6f" : "#a6a6a6")
             renderType: Text.QtRendering
         }
 
@@ -64,8 +65,8 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.reset()
                 ctx.strokeStyle = root.pickerEnabled
-                    ? (root.dark ? "#dfdfdf" : "#232323")
-                    : (root.dark ? "#5c5c5c" : "#afafaf")
+                    ? (root.dark ? "#e5e5e5" : "#262626")
+                    : (root.dark ? "#6f6f6f" : "#a6a6a6")
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
