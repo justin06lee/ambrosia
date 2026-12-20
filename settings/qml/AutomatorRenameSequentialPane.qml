@@ -1,10 +1,14 @@
+// macOS 27.3 Golden Gate Automator Rename Finder Items Make Sequential tab pane — pixel-matched to
+// RenameFinderItems main.nib Make Sequential tab (460x85) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 460
-    implicitHeight: 76
+    implicitHeight: 85
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
     property bool dk: Theme.dark
@@ -12,37 +16,41 @@ Item {
     property string newName: ""
     property string placement: "after name"
     property var placementOptions: ["after name", "before name"]
-    property string startNumber: ""
+    property string startNumber: "1"
     property string separator: "dash"
     property var separatorOptions: ["dash", "period", "space", "underscore", "nothing"]
     property bool padNumbers: false
-    property string digitCount: ""
+    property string digitCount: "2"
 
     onDkChanged: {
         placeChev.requestPaint()
         sepChev.requestPaint()
+        padCheck.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
-    // Row 0 (top-clipped in NSTabView pane, matching macOS 26 Automator Rename Finder Items)
+    // Row 0
     Text {
-        x: 2
-        y: -4
+        x: 0
+        y: 6
+        width: 79.5
+        horizontalAlignment: Text.AlignRight
         text: "Add number to"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     // Radio 1: existing item name
     Item {
         x: 88
-        y: -3
+        y: 6
         width: 118
         height: 14
 
@@ -51,16 +59,16 @@ Item {
             height: 14
             radius: 7
             color: root.targetMode === 0
-                   ? (root.dk ? "#484848" : "#e2e2e2")
-                   : (root.dk ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 visible: root.targetMode === 0
                 anchors.centerIn: parent
-                width: 6
-                height: 6
-                radius: 3
-                color: root.dk ? "#e7e7e7" : "#2c2c2c"
+                width: 5
+                height: 5
+                radius: 2.5
+                color: root.dk ? "#e5e5e5" : "#262626"
             }
         }
 
@@ -70,7 +78,7 @@ Item {
             text: "existing item name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -84,7 +92,7 @@ Item {
     // Radio 2: new name
     Item {
         x: 211.5
-        y: -3
+        y: 6
         width: 76
         height: 14
 
@@ -93,16 +101,16 @@ Item {
             height: 14
             radius: 7
             color: root.targetMode === 1
-                   ? (root.dk ? "#484848" : "#e2e2e2")
-                   : (root.dk ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 visible: root.targetMode === 1
                 anchors.centerIn: parent
-                width: 6
-                height: 6
-                radius: 3
-                color: root.dk ? "#e7e7e7" : "#2c2c2c"
+                width: 5
+                height: 5
+                radius: 2.5
+                color: root.dk ? "#e5e5e5" : "#262626"
             }
         }
 
@@ -112,7 +120,7 @@ Item {
             text: "new name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -123,16 +131,26 @@ Item {
         }
     }
 
-    // New name text field (top-clipped)
+    // New name text field
     Rectangle {
         x: 296
-        y: -8
+        y: 1
         width: 135.5
         height: 24
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+
+        Text {
+            anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+            verticalAlignment: Text.AlignVCenter
+            visible: root.newName.length === 0
+            text: "item name"
+            font.family: Theme.uiFont; font.pixelSize: 11
+            color: root.dk ? "#adadad" : "#8a8a8a"
+            renderType: Text.QtRendering
+        }
 
         TextInput {
             anchors.fill: parent
@@ -143,7 +161,7 @@ Item {
             onTextChanged: root.newName = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#e5e5e5" : "#262626"
             clip: true
             renderType: Text.QtRendering
         }
@@ -151,23 +169,26 @@ Item {
 
     // Row 1
     Text {
-        x: 8
-        y: 27
+        x: 0
+        y: 36
+        width: 79.5
+        horizontalAlignment: Text.AlignRight
         text: "Place number"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     // Placement popup
     Rectangle {
         x: 88
-        y: 24
+        y: 33
         width: 105.5
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -175,7 +196,7 @@ Item {
             text: root.placement
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -188,7 +209,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#222222"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -216,24 +237,27 @@ Item {
     }
 
     Text {
-        x: 243
-        y: 27
+        x: 230
+        y: 36
+        width: 99.5
+        horizontalAlignment: Text.AlignRight
         text: "Start numbers at"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 334.5
-        y: 22
+        y: 31
         width: 97
         height: 24
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -244,7 +268,7 @@ Item {
             onTextChanged: root.startNumber = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#e5e5e5" : "#262626"
             clip: true
             renderType: Text.QtRendering
         }
@@ -252,22 +276,25 @@ Item {
 
     // Row 2
     Text {
-        x: 12
-        y: 57
+        x: 0
+        y: 66
+        width: 79.5
+        horizontalAlignment: Text.AlignRight
         text: "separated by"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 88
-        y: 54
+        y: 63
         width: 105.5
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -275,7 +302,7 @@ Item {
             text: root.separator
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -288,7 +315,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#222222"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -318,7 +345,7 @@ Item {
     // Checkbox: Make all numbers
     Item {
         x: 225.5
-        y: 57
+        y: 66
         width: 112
         height: 14
 
@@ -327,8 +354,8 @@ Item {
             height: 14
             radius: 4
             color: root.padNumbers
-                   ? (root.dk ? "#484848" : "#e2e2e2")
-                   : (root.dk ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: padCheck
@@ -337,7 +364,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -356,7 +383,7 @@ Item {
             text: "Make all numbers"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -372,36 +399,38 @@ Item {
 
     Rectangle {
         x: 339.5
-        y: 52
+        y: 61
         width: 32
         height: 24
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
-            anchors.leftMargin: 5
+            anchors.leftMargin: 6
             anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
             text: root.digitCount
+            enabled: root.padNumbers
             onTextChanged: root.digitCount = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.padNumbers ? (root.dk ? "#e5e5e5" : "#262626") : (root.dk ? "#706f6f" : "#9e9e9e")
             clip: true
             renderType: Text.QtRendering
         }
     }
 
     Text {
-        x: 376
-        y: 57
+        x: 375.5
+        y: 66
         text: "digits long"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 }
