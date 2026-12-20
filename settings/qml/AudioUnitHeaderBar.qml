@@ -1,4 +1,4 @@
-// macOS 26 AudioUnit Generic View header cell (AUGenericViewHeaderCell-view-414x28).
+// macOS 27 AudioUnit Generic View header cell (AUGenericViewHeaderCell-view-414x28).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string manufacturer: "Manufacturer"
