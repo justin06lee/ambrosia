@@ -1,21 +1,23 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Preview
 
-// Tools ▸ Adjust Color… (⌥⌘C), pixel-matched to macOS 26 Preview's
-// PVAdjustColor.nib (328×521 pt content area under a 28 pt utility title bar):
-// RGB histogram + levels bar, Auto Levels, Exposure, Contrast, Highlights,
-// Shadows, Saturation, Temperature, Tint + white-balance eyedropper, Sepia,
-// Sharpness, and Reset All.
+// Tools ▸ Adjust Color… (⌥⌘C), pixel-matched to live macOS 27.3 Preview's
+// PVAdjustColor.nib neutral-gray HUD panel (328×540 pt = 24 pt dark HUD title
+// bar + 516 pt body, identical in Dark & Light, true sRGB): RGB histogram +
+// 3 levels handles, Auto Levels, Exposure, Contrast, Highlights, Shadows,
+// Saturation, Temperature, Tint + white-balance eyedropper, Sepia, Sharpness,
+// and Reset All.
 Item {
     id: sheet
 
     required property var window
     property bool activeControls: true
     property bool showHistogram: true
+    property bool cardShadow: true
+    property string panelTitle: "Adjust Color"
 
-    // Live adjustment parameters matching macOS 26 PVAdjustColor slider ranges
+    // Live adjustment parameters matching macOS 27.3 PVAdjustColor slider ranges
     property real exposure: 0.0        // -2.0 .. 2.0 (default 0.0)
     property real contrast: 0.0        // -1.0 .. 1.0 (default 0.0)
     property real highlights: -1.0     // -1.0 .. -0.3 (default -1.0)
@@ -42,17 +44,22 @@ Item {
         || Math.abs(levelMid - 0.5) > 0.001
         || Math.abs(levelHigh - 1.0) > 0.001
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#424242" : "#eaeaea"
-    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
-    readonly property color trackFill: activeControls ? "#017aff" : (Theme.dark ? "#5d5d5d" : "#d0d0d0")
-    readonly property color trackBg: Theme.dark ? "#3d3d3d" : "#ebebeb"
-    readonly property color tickColor: Theme.dark ? "#5c5c5c" : "#d0d0d0"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+    // macOS 27.3 Preview Adjust Color uses an always-neutral HUD palette in both
+    // Dark and Light appearances (true sRGB sampled from live 27.3 captures).
+    readonly property color titleBg: "#2f2c2c"
+    readonly property color titleInk: "#9f9d9d"
+    readonly property color titleRule: "#969594"
+    readonly property color ground: "#8d8c8b"
+    readonly property color sepColor: "#9c9b9a"
+    readonly property color btnFace: "#a3a2a1"
+    readonly property color btnPressed: "#b2b1b0"
+    readonly property color btnDisabled: "#999897"
+    readonly property color trackFill: "#dbdad9"
+    readonly property color trackBg: "#acabaa"
+    readonly property color tickColor: "#b8b7b6"
+    readonly property color ink: "#f7f7f6"
+    readonly property color bodyInk: "#f6f6f5"
+    readonly property color disabledInk: "#cecdcc"
 
     function open() {
         visible = true;
@@ -130,21 +137,19 @@ Item {
             model: 3
             delegate: Rectangle {
                 required property int index
-                x: 4.5 + index * (cs.width - 10.5) / 2
+                x: 4 + index * 75
                 y: 14
-                width: 1.5; height: 1.5; radius: 0.75
+                width: 2; height: 2; radius: 1
                 color: sheet.tickColor
             }
         }
 
-        // macOS 26 vertical capsule thumb
+        // macOS 27.3 vertical capsule thumb
         Rectangle {
             x: Math.round(cs.thumbX * 2) / 2
             y: 0
             width: cs.thumbW; height: cs.thumbH; radius: cs.thumbW / 2
             color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#d8d8d8"
         }
 
         MouseArea {
@@ -160,14 +165,12 @@ Item {
 
     component AdjIcon: Canvas {
         property string kind: ""
-        property bool dark: Theme.dark
         width: 17; height: 17
-        onDarkChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
-            const fg = dark ? "#f0f0f0" : "#1c1c1c";
-            const rim = dark ? "#e0e0e0" : "#222222";
+            const fg = "#f2f2f2";
+            const rim = "#ffffff";
             const cx = width / 2, cy = height / 2;
 
             if (kind === "expLow" || kind === "expHigh") {
@@ -182,7 +185,7 @@ Item {
                     ctx.stroke();
                 }
             } else if (kind === "conLow") {
-                ctx.fillStyle = dark ? "#141414" : "#141414";
+                ctx.fillStyle = "#141414";
                 ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.stroke();
             } else if (kind === "conHigh") {
@@ -203,11 +206,11 @@ Item {
                 ctx.fillStyle = "#ffffff";
                 ctx.beginPath(); ctx.arc(cx, cy, 1.5, 0, Math.PI * 2); ctx.fill();
             } else if (kind === "shHigh") {
-                ctx.fillStyle = "#141414";
-                ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.stroke();
                 ctx.fillStyle = "#ffffff";
-                ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.4; ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 0.8;
+                ctx.beginPath(); ctx.arc(cx, cy, 5.6, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "satLow" || kind === "satHigh") {
                 const cols = kind === "satLow" ? ["#8c7676", "#768c76", "#76768c"] : ["#ff261b", "#26d930", "#2260ff"];
                 for (let i = 0; i < 3; i++) {
@@ -259,20 +262,19 @@ Item {
 
     Rectangle {
         id: card
-        anchors.right: parent.right
-        anchors.rightMargin: 20
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: sheet.cardShadow ? parent.right : undefined
+        anchors.rightMargin: sheet.cardShadow ? 20 : 0
+        anchors.verticalCenter: sheet.cardShadow ? parent.verticalCenter : undefined
         width: 328
-        height: 28 + 521
-        radius: 12
+        height: 24 + 516
+        radius: 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        clip: true
+        layer.enabled: sheet.cardShadow
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: 0.42
             shadowBlur: 1
             shadowVerticalOffset: 8
             blurMax: 36
@@ -283,72 +285,87 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // 28 pt utility title bar
+        // 24 pt dark HUD utility title bar
         Item {
             id: titleBar
             width: parent.width
-            height: 28
+            height: 24
 
             Rectangle {
-                x: 10
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.fill: parent
+                color: sheet.titleBg
+            }
+
+            // HUD circular close button (x=8, y=6, 12×12) with × glyph
+            Rectangle {
+                x: 8
+                y: 6
                 width: 12; height: 12; radius: 6
-                color: "#ff5f57"
-                MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
+                color: closeMa.pressed ? "#c0bebe" : "#9c9a9a"
+                Canvas {
+                    anchors.fill: parent
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.strokeStyle = sheet.titleBg;
+                        ctx.lineWidth = 1.5;
+                        ctx.lineCap = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(3.6, 3.6); ctx.lineTo(8.4, 8.4);
+                        ctx.moveTo(8.4, 3.6); ctx.lineTo(3.6, 8.4);
+                        ctx.stroke();
+                    }
+                }
+                MouseArea { id: closeMa; anchors.fill: parent; onClicked: sheet.dismiss() }
             }
 
             Text {
                 anchors.centerIn: parent
-                text: "Adjust Color"
+                text: sheet.panelTitle
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                font.weight: 600
-                color: sheet.ink
+                font.weight: Font.Medium
+                color: sheet.titleInk
                 renderType: Text.NativeRendering
             }
 
             Rectangle {
-                x: 0; y: 27; width: parent.width; height: 1
-                color: sheet.sepColor
+                x: 0; y: 23.5; width: parent.width; height: 0.5
+                color: sheet.titleRule
             }
         }
 
-        // Body — exact PVAdjustColor.nib coordinates (328 × 521 pt)
+        // Body — exact macOS 27.3 PVAdjustColor.nib coordinates (328 × 516 pt)
         Item {
             id: body
-            x: 0; y: 28
+            x: 0; y: 24
             width: 328
-            height: 521
+            height: 516
 
-            // Histogram & Levels track (x=30.5, y=15, 267×101 + levels handles at y=106..141)
+            // Histogram & 3 house-shaped Levels handles (x=30, y=9.5, 268×102)
             Item {
                 visible: sheet.showHistogram
-                x: 30.5; y: 15; width: 267; height: 124
+                x: 30; y: 9.5; width: 268; height: 120
 
                 Rectangle {
-                    width: 267; height: 101; radius: 4
-                    color: Theme.dark ? "#161616" : "#f4f4f4"
-                    border.width: 1
-                    border.color: Theme.dark ? "#343434" : "#dcdcdc"
+                    width: 268; height: 102
+                    color: "#ffffff"
 
                     Canvas {
                         anchors.fill: parent
-                        anchors.margins: 1
                         property real exp: sheet.exposure
                         property real con: sheet.contrast
-                        property bool dark: Theme.dark
                         onExpChanged: requestPaint()
                         onConChanged: requestPaint()
-                        onDarkChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.clearRect(0, 0, width, height);
                             const shift = exp * 22;
                             const spread = 1 + con * 0.35;
                             const channels = [
-                                { color: "rgba(235, 78, 61, 0.38)", mu: 0.42, s: 0.17 },
-                                { color: "rgba(52, 199, 89, 0.36)", mu: 0.50, s: 0.19 },
-                                { color: "rgba(50, 145, 255, 0.38)", mu: 0.58, s: 0.16 }
+                                { color: "rgba(182, 54, 48, 0.82)", mu: 0.45, s: 0.14 },
+                                { color: "rgba(56, 152, 62, 0.80)", mu: 0.58, s: 0.15 },
+                                { color: "rgba(58, 72, 168, 0.85)", mu: 0.51, s: 0.13 }
                             ];
                             for (const ch of channels) {
                                 ctx.fillStyle = ch.color;
@@ -356,7 +373,7 @@ Item {
                                 ctx.moveTo(0, height);
                                 for (let x = 0; x <= width; x += 2) {
                                     const u = ((x - shift) / width - ch.mu) / (ch.s * spread);
-                                    const h = Math.exp(-0.5 * u * u) * (height * 0.78);
+                                    const h = Math.exp(-0.5 * u * u) * (height * 0.62);
                                     ctx.lineTo(x, height - h);
                                 }
                                 ctx.lineTo(width, height);
@@ -367,23 +384,45 @@ Item {
                     }
                 }
 
-                // Levels gradient bar + black/mid/white point handles
-                Rectangle {
-                    y: 106; width: 267; height: 8; radius: 2
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: "#000000" }
-                        GradientStop { position: 0.5; color: "#808080" }
-                        GradientStop { position: 1.0; color: "#ffffff" }
+                // 3 macOS 27.3 house-shaped Levels handles directly below histogram
+                Repeater {
+                    model: [
+                        { ratio: sheet.levelLow, fill: "#8c8b8a" },
+                        { ratio: sheet.levelMid, fill: "#a8a7a6" },
+                        { ratio: sheet.levelHigh, fill: "#dcdbd9" }
+                    ]
+                    delegate: Canvas {
+                        required property var modelData
+                        x: Math.round(modelData.ratio * 268) - 6
+                        y: 101
+                        width: 12; height: 14
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            // Triangular roof
+                            ctx.fillStyle = "#ffffff";
+                            ctx.beginPath();
+                            ctx.moveTo(6, 0.5);
+                            ctx.lineTo(11.5, 6);
+                            ctx.lineTo(0.5, 6);
+                            ctx.closePath();
+                            ctx.fill();
+                            // Hollow rectangle body
+                            ctx.fillStyle = modelData.fill;
+                            ctx.strokeStyle = "#ffffff";
+                            ctx.lineWidth = 1.2;
+                            ctx.beginPath();
+                            ctx.rect(1, 6.2, 10, 6.8);
+                            ctx.fill();
+                            ctx.stroke();
+                        }
                     }
-                    border.width: 0.5
-                    border.color: Theme.dark ? "#444444" : "#c8c8c8"
                 }
             }
 
-            // "Auto Levels" button (x=99, y=156, w=130, h=24, radius=6)
+            // "Auto Levels" button (x=99, y=151, w=130, h=24, radius=7)
             Rectangle {
-                x: 99; y: 156; width: 130; height: 24; radius: 6
+                x: 99; y: 151; width: 130; height: 24; radius: 7
                 color: autoMa.pressed ? sheet.btnPressed : sheet.btnFace
                 Text {
                     anchors.centerIn: parent
@@ -401,70 +440,65 @@ Item {
                 }
             }
 
-            HSep { y: 194.5 }
+            HSep { y: 189.5 }
 
             // === Section 1: Exposure, Contrast, Highlights, Shadows ===
-            Text { x: 16; y: 211; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 210.5; kind: "expLow" }
-            ColorSlider { x: 129; y: 209; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
-            AdjIcon { x: 295; y: 210.5; kind: "expHigh" }
+            Text { x: 12.5; y: 206; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 204.5; kind: "expLow" }
+            ColorSlider { x: 129; y: 204; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
+            AdjIcon { x: 294.75; y: 204.5; kind: "expHigh" }
 
-            Text { x: 16; y: 232; width: 82; horizontalAlignment: Text.AlignRight; text: "Contrast:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 231.5; kind: "conLow" }
-            ColorSlider { x: 129; y: 230; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
-            AdjIcon { x: 295; y: 231.5; kind: "conHigh" }
+            Text { x: 12.5; y: 227; width: 82; horizontalAlignment: Text.AlignRight; text: "Contrast:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 225.5; kind: "conLow" }
+            ColorSlider { x: 129; y: 225; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
+            AdjIcon { x: 294.75; y: 225.5; kind: "conHigh" }
 
-            Text { x: 16; y: 253; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 252.5; kind: "hiLow" }
-            ColorSlider { x: 129; y: 251; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
-            AdjIcon { x: 295; y: 252.5; kind: "hiHigh" }
+            Text { x: 12.5; y: 248; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 246.5; kind: "hiLow" }
+            ColorSlider { x: 129; y: 246; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
+            AdjIcon { x: 294.75; y: 246.5; kind: "hiHigh" }
 
-            Text { x: 16; y: 274; width: 82; horizontalAlignment: Text.AlignRight; text: "Shadows:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 273.5; kind: "shLow" }
-            ColorSlider { x: 129; y: 272; minVal: 0.0; maxVal: 1.0; value: sheet.shadows; onMoved: (v) => sheet.shadows = v }
-            AdjIcon { x: 295; y: 273.5; kind: "shHigh" }
+            Text { x: 12.5; y: 269; width: 82; horizontalAlignment: Text.AlignRight; text: "Shadows:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 267.5; kind: "shLow" }
+            ColorSlider { x: 129; y: 267; minVal: 0.0; maxVal: 1.0; value: sheet.shadows; onMoved: (v) => sheet.shadows = v }
+            AdjIcon { x: 294.75; y: 267.5; kind: "shHigh" }
 
-            HSep { y: 304.5 }
+            HSep { y: 299.5 }
 
             // === Section 2: Saturation, Temperature, Tint (+ Eyedropper), Sepia ===
-            Text { x: 16; y: 323; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 322.5; kind: "satLow" }
-            ColorSlider { x: 129; y: 321; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
-            AdjIcon { x: 295; y: 322.5; kind: "satHigh" }
+            Text { x: 12.5; y: 318; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 316.5; kind: "satLow" }
+            ColorSlider { x: 129; y: 316; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
+            AdjIcon { x: 294.75; y: 316.5; kind: "satHigh" }
 
-            Text { x: 16; y: 344; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 343.5; kind: "tempLow" }
-            ColorSlider { x: 129; y: 342; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
-            AdjIcon { x: 295; y: 343.5; kind: "tempHigh" }
+            Text { x: 12.5; y: 339; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 337.5; kind: "tempLow" }
+            ColorSlider { x: 129; y: 337; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
+            AdjIcon { x: 294.75; y: 337.5; kind: "tempHigh" }
 
-            // White balance eyedropper button (x=16, y=360, w=48, h=24, radius=6)
+            // White balance eyedropper button (x=16, y=355, w=48, h=24, radius=7)
             Rectangle {
-                x: 16; y: 360; width: 48; height: 24; radius: 6
+                x: 16; y: 355; width: 48; height: 24; radius: 7
                 color: eyeMa.pressed ? sheet.btnPressed : sheet.btnFace
                 Canvas {
                     anchors.centerIn: parent
                     width: 22; height: 22
-                    property bool dark: Theme.dark
-                    onDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.clearRect(0, 0, width, height);
                         ctx.save();
                         ctx.translate(11, 11);
                         ctx.rotate(-Math.PI / 4);
-                        // Pipette rubber bulb (right side after -45° rotation = top-right)
-                        ctx.fillStyle = dark ? "#7a7a7a" : "#686868";
+                        ctx.fillStyle = "#565656";
                         ctx.beginPath();
                         ctx.roundedRect(3.2, -2.8, 6.2, 5.6, 2.8, 2.8);
                         ctx.fill();
-                        // Collar flange
-                        ctx.fillStyle = dark ? "#9a9a9a" : "#787878";
+                        ctx.fillStyle = "#6e6e6e";
                         ctx.beginPath();
                         ctx.roundedRect(1.2, -3.8, 2.2, 7.6, 1.0, 1.0);
                         ctx.fill();
-                        // Glass barrel tapering to tip
-                        ctx.fillStyle = dark ? "#c8c8c8" : "#d8d8d8";
-                        ctx.strokeStyle = dark ? "#e8e8e8" : "#585858";
+                        ctx.fillStyle = "#efefef";
+                        ctx.strokeStyle = "#ffffff";
                         ctx.lineWidth = 1.1;
                         ctx.beginPath();
                         ctx.moveTo(1.2, -2.0);
@@ -485,29 +519,29 @@ Item {
                 }
             }
 
-            Text { x: 64; y: 365; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 364.5; kind: "tintLow" }
-            ColorSlider { x: 129; y: 363; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
-            AdjIcon { x: 295; y: 364.5; kind: "tintHigh" }
+            Text { x: 60.5; y: 360; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 358.5; kind: "tintLow" }
+            ColorSlider { x: 129; y: 358; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
+            AdjIcon { x: 294.75; y: 358.5; kind: "tintHigh" }
 
-            Text { x: 16; y: 386; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 385.5; kind: "sepLow" }
-            ColorSlider { x: 129; y: 384; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
-            AdjIcon { x: 295; y: 385.5; kind: "sepHigh" }
+            Text { x: 12.5; y: 381; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 379.5; kind: "sepLow" }
+            ColorSlider { x: 129; y: 379; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
+            AdjIcon { x: 294.75; y: 379.5; kind: "sepHigh" }
 
-            HSep { y: 416.5 }
+            HSep { y: 411.5 }
 
             // === Section 3: Sharpness ===
-            Text { x: 16; y: 435; width: 82; horizontalAlignment: Text.AlignRight; text: "Sharpness:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 106; y: 434.5; kind: "shpLow" }
-            ColorSlider { x: 129; y: 433; minVal: -1.0; maxVal: 1.0; value: sheet.sharpness; onMoved: (v) => sheet.sharpness = v }
-            AdjIcon { x: 295; y: 434.5; kind: "shpHigh" }
+            Text { x: 12.5; y: 430; width: 82; horizontalAlignment: Text.AlignRight; text: "Sharpness:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            AdjIcon { x: 105.75; y: 428.5; kind: "shpLow" }
+            ColorSlider { x: 129; y: 428; minVal: -1.0; maxVal: 1.0; value: sheet.sharpness; onMoved: (v) => sheet.sharpness = v }
+            AdjIcon { x: 294.75; y: 428.5; kind: "shpHigh" }
 
-            HSep { y: 465.5 }
+            HSep { y: 460.5 }
 
-            // "Reset All" button (x=99, y=482, w=130, h=24, radius=6)
+            // "Reset All" button (x=99, y=477, w=130, h=24, radius=7)
             Rectangle {
-                x: 99; y: 482; width: 130; height: 24; radius: 6
+                x: 99; y: 477; width: 130; height: 24; radius: 7
                 color: !sheet.modified ? sheet.btnDisabled
                     : resetMa.pressed ? sheet.btnPressed : sheet.btnFace
                 Text {
