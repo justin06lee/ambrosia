@@ -1,5 +1,5 @@
-// macOS 26 AirPort Network & Base Station Name form — pixel-matched to
-// NetworkAndDeviceNameNSViewController-view-636x65 in Dark & Light modes at 2x Retina.
+// macOS 27.3 AirPort Network & Base Station Name form — pixel-matched to
+// AirPort Utility.app/NetworkAndDeviceNameNSViewController.nib (636x65) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,10 +15,10 @@ Item {
     property string networkName: ""
     property string baseStationName: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent

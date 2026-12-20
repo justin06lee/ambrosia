@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Back to My Mac Sign In sheet (AUBTMMUserInfoViewController-view-494x194, 494x199pt).
-// Measured against macOS 26 AirPort Utility AUBTMMUserInfoViewController in Dark and Light modes.
+// Back to My Mac Sign In sheet (AirPort Utility.app/AUBTMMUserInfoViewController.nib, 494x199pt).
+// Measured against macOS 27.3 AirPort Utility AUBTMMUserInfoViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 494
@@ -18,16 +18,16 @@ Item {
     signal signInRequested(string appleId, string password)
 
     readonly property bool canSignIn: appleId.length > 0 && password.length > 0
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color btnDisabledFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisabledText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#484747" : "#e2e2e2"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnDisabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisabledText: dark ? "#6f6f6f" : "#a6a6a6"
 
     Rectangle {
         anchors.fill: parent
@@ -47,9 +47,9 @@ Item {
     }
 
     Rectangle {
-        x: 20
+        x: 12
         y: 43.5
-        width: 454
+        width: 470
         height: 1
         color: root.sepColor
     }
