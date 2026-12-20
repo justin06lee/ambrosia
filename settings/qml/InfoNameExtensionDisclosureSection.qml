@@ -1,5 +1,5 @@
-// macOS 26 Finder Get Info Name & Extension disclosure section — pixel-matched to
-// InfoWindowNameView-view-265x76 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Finder Get Info Name & Extension disclosure section — pixel-matched to
+// InfoWindowNameView.nib (265x80) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -14,11 +14,18 @@ Item {
     property bool dark: Theme.dark
     property bool expanded: false
     property string titleText: "Name & Extension:"
+    property string fileName: ""
+    property bool hideExtension: false
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color titleColor: dark ? "#ffffff" : "#000000"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color titleColor: dark ? "#e5e5e5" : "#2c2c2c"
     readonly property color chevColor: dark ? "#808080" : "#bfbfbf"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -71,6 +78,77 @@ Item {
         font.pixelSize: 11
         color: root.titleColor
         verticalAlignment: Text.AlignVCenter
+    }
+
+    Rectangle {
+        x: 11
+        y: 23
+        width: 243
+        height: 26
+        radius: 6
+        color: root.fieldFill
+        border.width: 1
+        border.color: root.fieldBorder
+
+        TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            anchors.rightMargin: 6
+            verticalAlignment: TextInput.AlignVCenter
+            text: root.fileName
+            onTextEdited: root.fileName = text
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.titleColor
+            clip: true
+        }
+    }
+
+    Item {
+        x: 16
+        y: 57
+        width: 120
+        height: 14
+
+        Rectangle {
+            x: 0; y: 0; width: 14; height: 14; radius: 4
+            color: root.hideExtension ? root.chkOn : root.chkOff
+            Canvas {
+                id: hideChk
+                anchors.fill: parent
+                visible: root.hideExtension
+                property color ink: root.chkGlyph
+                onInkChanged: requestPaint()
+                onVisibleChanged: if (visible) requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = ink
+                    ctx.lineWidth = 1.6
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.4, 7.2); ctx.lineTo(5.9, 9.9); ctx.lineTo(10.6, 4.1)
+                    ctx.stroke()
+                }
+            }
+        }
+
+        Text {
+            x: 19
+            y: 0
+            height: 14
+            verticalAlignment: Text.AlignVCenter
+            text: "Hide extension"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.titleColor
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.hideExtension = !root.hideExtension
+        }
     }
 
     // Bottom horizontal separator

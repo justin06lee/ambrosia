@@ -1,5 +1,5 @@
 // IncompatibleSoftwarePane.qml — Setup Assistant incompatible software list and support note pane
-// Nib: Setup Assistant.app/IncompatibleSoftwareController-view-726x388 (726x388)
+// Nib: Setup Assistant.app/IncompatibleSoftwareController.nib (726x388)
 import QtQuick
 import Ambrosia
 
@@ -13,10 +13,10 @@ Item {
     property bool dark: Theme.dark
     property var items: []
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
