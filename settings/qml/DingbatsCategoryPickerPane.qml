@@ -1,5 +1,5 @@
-// DingbatsCategoryPickerPane.qml — macOS 26 Character Viewer Dingbats category selector pane
-// Nib: CharacterPicker / DingbatsCategoryView-view-286x216 (286x216)
+// DingbatsCategoryPickerPane.qml — macOS 27.3 Character Viewer Dingbats category selector pane
+// Nib: CharacterPalette.app/DingbatsCategoryView.nib (286×216 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,12 +10,13 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     property var categories: ["No Value"]
     property int currentIndex: 0
     signal categoryChanged(int index)
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     onIsDarkChanged: chevronCanvas.requestPaint()
 
@@ -27,8 +28,8 @@ Rectangle {
         height: 16
         radius: 4
         color: popupArea.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d5d5d5")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.isDark ? "#4c4b4b" : "#dcdcdc")
+               : (root.isDark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 8.5
@@ -38,7 +39,7 @@ Rectangle {
             text: (root.currentIndex >= 0 && root.currentIndex < root.categories.length)
                   ? root.categories[root.currentIndex]
                   : "No Value"
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: Font.Medium
@@ -53,7 +54,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
