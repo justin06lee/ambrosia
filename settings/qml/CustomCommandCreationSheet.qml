@@ -1,4 +1,4 @@
-// macOS 26 Voice Control Custom Command Creation sheet (CommandCreationPanel-win-323x326).
+// macOS 27.3 Voice Control Custom Command Creation sheet (CommandCreationPanel.nib 323×326 pt).
 import QtQuick
 import Ambrosia
 
@@ -8,9 +8,9 @@ Rectangle {
     implicitHeight: 326
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     signal cancelled()
     signal saved()
 
@@ -22,15 +22,15 @@ Rectangle {
         height: 24
         radius: 6
         color: btnMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

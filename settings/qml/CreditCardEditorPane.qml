@@ -1,5 +1,5 @@
-// macOS 26 Safari Credit Card Data Editor form (SafariSharedUI / Safari).
-// Pixel-matched against macOS 26 CreditCardDataEditor-view-466x393 (466×393 pt) in Dark & Light.
+// macOS 27.3 Safari Credit Card Data Editor form (Safari.framework).
+// Pixel-matched against macOS 27.3 CreditCardDataEditor.nib (466×393 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,12 +16,12 @@ Item {
     property string expiration: ""
     property string securityCode: ""
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
 
     Rectangle {
         anchors.fill: parent
