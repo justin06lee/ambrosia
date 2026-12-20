@@ -2,30 +2,31 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Attachment Rename sheet, pixel-matched to macOS 26 Notes'
+// Attachment Rename sheet, pixel-matched to macOS 27.3 Notes'
 // ICMAttachmentRenameWindowController.nib (418×130 pt).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property string attachmentName: ""
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color primaryFill: (activeControls && !matchNib) ? "#017aff" : ctrlFill
+    readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(currentName, cb) {
         attachmentName = currentName || "";
@@ -68,11 +69,11 @@ Item {
         anchors.centerIn: parent
         width: 418
         height: 130
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

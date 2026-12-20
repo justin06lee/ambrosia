@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes Archive preview browser pane, pixel-matched to macOS 26 Notes'
+// Notes Archive preview browser pane, pixel-matched to macOS 27.3 Notes'
 // ICArchiveNotesPreviewViewController.nib (512×420 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 420
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string headerTitle: "Do not localize"
     property string headerSubtitle: "Do not localize"
@@ -22,13 +22,15 @@ Rectangle {
     signal nextClicked()
 
     readonly property color primaryInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color secondaryInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
-    readonly property color arrowInk: Theme.dark ? "#636363" : "#c2c2c2"
-    readonly property color spinnerInk: Theme.dark ? "#545454" : "#b8b8b8"
+    readonly property color secondaryInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnPillFill: Theme.dark ? "#323131" : "#f5f5f5"
+    readonly property color arrowInk: Theme.dark ? "#adadad" : "#8d8d8d"
+    readonly property color spinnerInk: Theme.dark ? "#767575" : "#a7a7a7"
 
-    // Previous arrow button (x=8, y=9, 21×21)
-    Item {
-        x: 8; y: 9; width: 21; height: 21
+    // Previous arrow pill button (x=8, y=10.5, 18.5×18.5)
+    Rectangle {
+        x: 8; y: 10.5; width: 18.5; height: 18.5; radius: 9.25
+        color: root.btnPillFill
         Canvas {
             anchors.fill: parent
             property color ink: root.arrowInk
@@ -41,8 +43,8 @@ Rectangle {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(13.0, 10.5); ctx.lineTo(5.0, 10.5)
-                ctx.moveTo(8.3, 7.2); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.3, 13.8)
+                ctx.moveTo(12.5, 9.25); ctx.lineTo(5.8, 9.25)
+                ctx.moveTo(8.8, 6.25); ctx.lineTo(5.8, 9.25); ctx.lineTo(8.8, 12.25)
                 ctx.stroke()
             }
         }
@@ -74,9 +76,10 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Next arrow button (x=width-29, y=9, 21×21)
-    Item {
-        x: root.width - 29; y: 9; width: 21; height: 21
+    // Next arrow pill button (x=width-26.5, y=10.5, 18.5×18.5)
+    Rectangle {
+        x: root.width - 26.5; y: 10.5; width: 18.5; height: 18.5; radius: 9.25
+        color: root.btnPillFill
         Canvas {
             anchors.fill: parent
             property color ink: root.arrowInk
@@ -89,8 +92,8 @@ Rectangle {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(8.0, 10.5); ctx.lineTo(16.0, 10.5)
-                ctx.moveTo(12.7, 7.2); ctx.lineTo(16.0, 10.5); ctx.lineTo(12.7, 13.8)
+                ctx.moveTo(6.0, 9.25); ctx.lineTo(12.7, 9.25)
+                ctx.moveTo(9.7, 6.25); ctx.lineTo(12.7, 9.25); ctx.lineTo(9.7, 12.25)
                 ctx.stroke()
             }
         }
@@ -129,25 +132,23 @@ Rectangle {
         }
     }
 
-    // Centered status title + subtitle
-    Text {
-        x: 40; y: 208; width: root.width - 80; height: 22
-        text: root.statusTitle
-        color: root.primaryInk
-        font.family: Theme.uiFont
-        font.pixelSize: 17
-        font.weight: Font.DemiBold
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-    }
-
-    Text {
-        x: 40; y: 234; width: root.width - 80; height: 18
-        text: root.statusSubtitle
-        color: root.secondaryInk
-        font.family: Theme.uiFont
-        font.pixelSize: 13
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
+    // Centered status title + flush-left subtitle
+    Column {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 208
+        spacing: 4
+        Text {
+            text: root.statusTitle
+            color: root.primaryInk
+            font.family: Theme.uiFont
+            font.pixelSize: 17
+            font.weight: Font.DemiBold
+        }
+        Text {
+            text: root.statusSubtitle
+            color: root.secondaryInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+        }
     }
 }

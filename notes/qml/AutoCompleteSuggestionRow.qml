@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes inline #tag / @mention autocomplete suggestion row, pixel-matched to
-// macOS 26 Notes' ICAutoCompleteSuggestionsTableCellView.nib (452×74 pt).
+// macOS 27.3 Notes' ICAutoCompleteSuggestionsTableCellView.nib (452×74 pt).
 Rectangle {
     id: root
 
@@ -10,12 +10,12 @@ Rectangle {
     implicitHeight: 74
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string primaryText: "Do not localize"
     property string secondaryText: "Do not localize"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 0; y: 29; width: 200; height: 16

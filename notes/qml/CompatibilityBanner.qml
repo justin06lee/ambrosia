@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Note editor compatibility banner, pixel-matched to macOS 26 Notes'
+// Note editor compatibility banner, pixel-matched to macOS 27.3 Notes'
 // ICMNoteEditorCompatibilityBannerView.nib (639×15 pt).
 Rectangle {
     id: banner
@@ -10,8 +10,8 @@ Rectangle {
     property string message: "This note is not supported on some of your devices. Learn more..."
     signal learnMoreClicked()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color textInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color textInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     width: 639
     height: 15
