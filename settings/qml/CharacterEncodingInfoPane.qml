@@ -1,4 +1,4 @@
-// macOS 26 Character Viewer Unicode / UTF-8 inspector rows — pixel-matched to
+// macOS 27.3 Character Viewer Unicode / UTF-8 inspector rows — pixel-matched to
 // CVWindowView-view-204x42 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +29,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#d1d1d1" : "#3e3e3e"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -40,7 +40,7 @@ Item {
         text: root.unicodeCodePoint
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#dfdfdf" : "#232323"
+        color: root.dk ? "#e5e5e5" : "#262626"
         elide: Text.ElideRight
         renderType: Text.QtRendering
     }
@@ -54,7 +54,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#d1d1d1" : "#3e3e3e"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -65,7 +65,7 @@ Item {
         text: root.utf8Bytes
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#dfdfdf" : "#232323"
+        color: root.dk ? "#e5e5e5" : "#262626"
         elide: Text.ElideRight
         renderType: Text.QtRendering
     }
