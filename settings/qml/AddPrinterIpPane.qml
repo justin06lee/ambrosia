@@ -2,19 +2,23 @@ import QtQuick
 import Ambrosia
 
 // Add Printer IP Address pane (IP, 486x350).
-// Pixel-matched against macOS 26 AddPrinter.app IP.plugin (IP.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate AddPrinter.app IP.plugin (IP.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 486
     implicitHeight: 350
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string address: ""
     property int protocolIndex: 0
     property string queue: ""
+    property string printerName: ""
+    property string printerLocation: ""
+    property string driverName: ""
+    property bool inspectorEnabled: false
 
     readonly property var protocols: [
         "AirPrint",
@@ -23,19 +27,21 @@ Rectangle {
         "HP Jetdirect - Socket"
     ]
 
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color popupFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color popupText: dark ? "#dfdfdf" : "#232323"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color disPopupFill: dark ? "#393737" : "#f1f1f1"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disPopupText: dark ? "#7d7c7c" : "#a8a8a8"
 
-    // Rounded NSBox card (24, 24, 438x298, radius 10)
+    // Rounded NSBox card (24, 24, 438x174, radius 10)
     Rectangle {
         x: 24
         y: 24
         width: 438
-        height: 298
+        height: 174
         radius: 10
         color: root.cardFill
 
@@ -182,6 +188,98 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.labelText
+        }
+    }
+
+    // PrinterInspector NSBox card (24, 206, 438x124, radius 10)
+    Rectangle {
+        x: 24
+        y: 206
+        width: 438
+        height: 124
+        radius: 10
+        color: root.cardFill
+
+        Text {
+            x: 16; y: 17; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Name:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+        }
+        Rectangle {
+            x: 81; y: 12; width: 342; height: 26; radius: 6
+            color: root.fieldFill
+            border.width: 1; border.color: root.fieldBorder
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                enabled: root.inspectorEnabled
+                text: root.printerName
+                onTextEdited: root.printerName = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.labelText; clip: true
+            }
+        }
+
+        Text {
+            x: 16; y: 49; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Location:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+        }
+        Rectangle {
+            x: 81; y: 44; width: 342; height: 26; radius: 6
+            color: root.fieldFill
+            border.width: 1; border.color: root.fieldBorder
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                enabled: root.inspectorEnabled
+                text: root.printerLocation
+                onTextEdited: root.printerLocation = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.labelText; clip: true
+            }
+        }
+
+        Text {
+            x: 16; y: 79; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Use:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+        }
+        Rectangle {
+            x: 83; y: 76; width: 338; height: 24; radius: 6
+            color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
+
+            Text {
+                x: 10; anchors.verticalCenter: parent.verticalCenter
+                text: root.driverName
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.inspectorEnabled ? root.popupText : root.disPopupText
+            }
+            Canvas {
+                id: useChevIp
+                x: 319; y: 5; width: 14; height: 14
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.inspectorEnabled ? root.popupText : root.disPopupText
+                    ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2)
+                    ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { useChevIp.requestPaint() }
+                    function onInspectorEnabledChanged() { useChevIp.requestPaint() }
+                }
+            }
         }
     }
 }

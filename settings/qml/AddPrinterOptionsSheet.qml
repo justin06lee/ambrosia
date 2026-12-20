@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Add Printer Installable Options confirmation sheet (QueueCreation, 466x365).
-// Pixel-matched against macOS 26 AddPrinter.app (QueueCreation.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate AddPrinter.app (QueueCreation.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 466
     implicitHeight: 365
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string printerName: ""
@@ -19,12 +19,12 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disBtnText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disBtnText: dark ? "#6f6e6e" : "#9a9a9a"
 
     Text {
         x: 90
