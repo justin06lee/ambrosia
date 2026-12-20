@@ -1,4 +1,4 @@
-// macOS 26 Audio MIDI Setup Audio preferences tab pane (MainMenu-Audio_t0i1-455x140).
+// macOS 27 Audio MIDI Setup Audio preferences tab pane (MainMenu-Audio_t0i1-455x140).
 import QtQuick
 import Ambrosia
 
@@ -16,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -43,8 +43,8 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.fillStyle = dk ? "#8c8c8c" : "#808080"
-            ctx.strokeStyle = dk ? "#8c8c8c" : "#808080"
+            ctx.fillStyle = dk ? "#a7a7a7" : "#919191"
+            ctx.strokeStyle = dk ? "#a7a7a7" : "#919191"
             ctx.beginPath()
             ctx.moveTo(3, 7); ctx.lineTo(6, 7); ctx.lineTo(10, 3.8); ctx.lineTo(10, 14.2); ctx.lineTo(6, 11); ctx.lineTo(3, 11)
             ctx.closePath(); ctx.fill()
@@ -69,7 +69,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.isDark ? "#3d3d3d" : "#ebebeb"
+            color: root.isDark ? "#403f3f" : "#ebebeb"
 
             Rectangle {
                 x: 0
@@ -77,7 +77,7 @@ Item {
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.testToneVolume + 10))
                 height: 6
                 radius: 3
-                color: root.isDark ? "#5d5d5d" : "#d0d0d0"
+                color: root.isDark ? "#0d7eff" : "#0078fb"
             }
         }
 
@@ -90,7 +90,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.isDark ? "#5c5c5c" : "#d0d0d0"
+                color: root.isDark ? "#605f5f" : "#d0d0d0"
             }
         }
 
@@ -130,8 +130,8 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.fillStyle = dk ? "#8c8c8c" : "#808080"
-            ctx.strokeStyle = dk ? "#8c8c8c" : "#808080"
+            ctx.fillStyle = dk ? "#a7a7a7" : "#919191"
+            ctx.strokeStyle = dk ? "#a7a7a7" : "#919191"
             ctx.beginPath()
             ctx.moveTo(2, 7); ctx.lineTo(5, 7); ctx.lineTo(9, 3.8); ctx.lineTo(9, 14.2); ctx.lineTo(5, 11); ctx.lineTo(2, 11)
             ctx.closePath(); ctx.fill()
@@ -151,8 +151,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.allowSeparateLayouts
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.isDark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: sepTick

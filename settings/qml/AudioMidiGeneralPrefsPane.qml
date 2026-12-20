@@ -1,4 +1,4 @@
-// macOS 26 Audio MIDI Setup General preferences tab pane (MainMenu-General_t0i0-455x142).
+// macOS 27 Audio MIDI Setup General preferences tab pane (MainMenu-General_t0i0-455x142).
 import QtQuick
 import Ambrosia
 
@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -45,8 +45,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: ro.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.isDark ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 visible: ro.checked
@@ -106,8 +106,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: sc.active
-                   ? (sc.checked ? (root.isDark ? "#484848" : "#e2e2e2") : (root.isDark ? "#3d3d3d" : "#ebebeb"))
-                   : (sc.checked ? (root.isDark ? "#353535" : "#f0f0f0") : (root.isDark ? "#2f2f2f" : "#f5f5f5"))
+                   ? (sc.checked ? (root.isDark ? "#4c4b4b" : "#e2e2e2") : (root.isDark ? "#403f3f" : "#ebebeb"))
+                   : (sc.checked ? (root.isDark ? "#3a3939" : "#f0f0f0") : (root.isDark ? "#343232" : "#f5f5f5"))
 
             Canvas {
                 id: tickC
@@ -122,7 +122,7 @@ Item {
                     ctx.reset()
                     ctx.strokeStyle = act
                         ? (dk ? "#efefef" : "#222222")
-                        : (dk ? "#888888" : "#b4b4b4")
+                        : (dk ? "#888888" : "#c0c0c0")
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
