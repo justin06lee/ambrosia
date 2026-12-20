@@ -1,17 +1,18 @@
 import QtQuick
 import Ambrosia
 
-// Finder search scope bar, pixel-matched to macOS 26 Finder's
-// SearchScopeSlice.nib (334.5×32 pt).
+// Finder search scope bar, pixel-matched to macOS 27.3 Finder's
+// SearchScopeSlice.nib (476×32 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 334.5
+    implicitWidth: 476
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string scopeLabel: "Generic Scope Radio Button"
     property bool scopeSelected: false
     property string saveLabel: "Save"
@@ -20,12 +21,12 @@ Rectangle {
     signal saveClicked()
     signal addCriterionClicked()
 
-    readonly property color headingInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color headingInk: dark ? "#d9d8d8" : "#383838"
     readonly property color scopeInk: scopeSelected
-        ? (Theme.dark ? "#fafafa" : "#060606")
-        : (Theme.dark ? "#9a9a9a" : "#7b7b7b")
-    readonly property color pillFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color pillInk: Theme.dark ? "#dfdfdf" : "#232323"
+        ? (dark ? "#e5e5e5" : "#262626")
+        : (dark ? "#9c9c9c" : "#767676")
+    readonly property color pillFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color pillInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 10.5; y: 8.5; height: 15

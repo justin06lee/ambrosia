@@ -1,26 +1,27 @@
 import QtQuick
 import Ambrosia
 
-// Finder inline search-query slice, pixel-matched to macOS 26 Finder's
-// SearchForSlice.nib (95×32 pt).
+// Finder inline search-query slice, pixel-matched to macOS 27.3 Finder's
+// SearchForSlice.nib (272×32 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 95
+    implicitWidth: 272
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string label: "Search for:"
     property alias text: input.text
 
     signal accepted(string query)
 
-    readonly property color headingInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color inputInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color headingInk: dark ? "#d9d8d8" : "#383838"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color inputInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 10.5; y: 8; height: 15
@@ -33,9 +34,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 78; y: 4
-        width: Math.max(14, root.width - 81)
-        height: 24; radius: 6
+        x: 84; y: 4
+        width: Math.max(14, root.width - 93)
+        height: 24; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
