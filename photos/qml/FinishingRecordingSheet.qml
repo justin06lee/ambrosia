@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Screen / Media Finishing Recording sheet, pixel-matched to macOS 26
+// Screen / Media Finishing Recording sheet, pixel-matched to macOS 27.3
 // QuickTime Player.app FinishingRecordingPanel.nib (350×75 pt).
 Rectangle {
     id: root
@@ -10,14 +10,14 @@ Rectangle {
     implicitHeight: 75
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property real progress: 0.0
     property string statusText: "Finishing Recording…"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: Theme.dark ? "#454444" : "#e5e5e5"
 
     Text {
         x: 18; y: 11; width: 160; height: 16

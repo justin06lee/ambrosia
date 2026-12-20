@@ -1,14 +1,16 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Photos
 
-// Export Slideshow progress sheet, pixel-matched to macOS 26 Photos'
+// Export Slideshow progress sheet, pixel-matched to macOS 27.3 Photos'
 // IPXSlideshowExportViewController.nib (454×98 pt modal sheet).
 Item {
     id: sheet
 
+    implicitWidth: 454
+    implicitHeight: 98
     property var window: null
+    property bool matchNib: false
     property bool activeControls: true
     property alias cardItem: card
 
@@ -19,16 +21,14 @@ Item {
     property var onCancelled: null
     property var onFinished: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#f0f0f0"
-    readonly property color trackRim: Theme.dark ? "#383838" : "#dfdfdf"
-    readonly property color barFill: activeControls ? "#017aff" : "#aaaaaa"
-    readonly property color titleInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
+    readonly property color barFill: progress > 0 && activeControls ? "#017aff" : "#aaaaaa"
+    readonly property color titleInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function start(thumbSrc, title, onDone, onAbort) {
         previewSource = thumbSrc || "";
@@ -75,10 +75,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onWheel: (wheel) => wheel.accepted = true
     }
@@ -88,11 +90,11 @@ Item {
         anchors.centerIn: parent
         width: 454
         height: 98
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

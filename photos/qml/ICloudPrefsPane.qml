@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Settings iCloud preference pane, pixel-matched to macOS 26
+// Photos Settings iCloud preference pane, pixel-matched to macOS 27.3
 // Photos' IPXiCloudPreferences.nib (474×186 pt).
 Rectangle {
     id: root
@@ -10,15 +10,15 @@ Rectangle {
     implicitHeight: 186
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property bool iCloudEnabled: true
     property bool optimizeStorage: true
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnTick: "#ffffff"
 
     // iCloud Photos checkbox
     Item {
