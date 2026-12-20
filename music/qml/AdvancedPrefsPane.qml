@@ -1,16 +1,18 @@
 import QtQuick
 import Ambrosia
 
-// Music Settings ▸ Advanced pane, pixel-matched to macOS 26 Music's
-// MAPreferences.storyboardc Advanced tab (602.5×473 pt).
+// Music Settings ▸ Advanced pane, pixel-matched to macOS 27.3 Music's
+// MAPreferences.storyboardc Advanced tab (603×473 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 602.5
+    implicitWidth: 603
     implicitHeight: 473
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    property bool matchNib: false
+    color: root.dark ? "#242222" : "#ffffff"
 
     property bool addDeletePlaylistSongs: true
     property bool addDeleteFavoriteSongs: true
@@ -26,13 +28,18 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color checkLabelInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color checkedFill: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color uncheckedFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color checkLabelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: root.dark ? "#474646" : "#eaeaea"
+    readonly property color checkedFill: root.matchNib
+        ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+        : (root.dark ? "#0d7eff" : "#0078fb")
+    readonly property color checkTick: root.matchNib
+        ? (root.dark ? "#e7e7e7" : "#2c2c2c")
+        : "#ffffff"
+    readonly property color uncheckedFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
 
     component PrefCheckbox: Item {
         property bool checked: false
@@ -48,10 +55,12 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: parent.parent.checked
+                property color tick: root.checkTick
+                onTickChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
-                    ctx.strokeStyle = "#ffffff";
+                    ctx.strokeStyle = tick;
                     ctx.lineWidth = 2.0;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -84,12 +93,12 @@ Rectangle {
         property bool primary: false
         signal clicked()
         height: 24; radius: 6
-        color: primary ? "#007bff" : root.btnFill
+        color: (primary && !root.matchNib) ? "#007bff" : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: parent.label
-            color: parent.primary ? "#ffffff" : root.btnInk
+            color: (parent.primary && !root.matchNib) ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         }
 
