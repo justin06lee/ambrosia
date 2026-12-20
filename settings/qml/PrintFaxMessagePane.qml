@@ -2,21 +2,21 @@ import QtQuick
 import Ambrosia
 
 // Print Dialog Fax Cover Page Message pane (PMFaxInfo, 478x104).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (PMFaxInfo.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (PMFaxInfo.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 478
     implicitHeight: 104
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string messageText: ""
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 10

@@ -1,4 +1,4 @@
-// macOS 26 Print Fax Recipients row — pixel-matched to
+// macOS 27.3 Print Fax Recipients row — pixel-matched to
 // PrintingPrivate PMFaxInfo-view-478x48 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,16 +11,17 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string recipientsText: ""
 
     signal contactsClicked()
 
-    onDkChanged: contactCanvas.requestPaint()
+    onDarkChanged: contactCanvas.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         text: "Recipients"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -40,9 +41,9 @@ Item {
         width: 437
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -53,7 +54,7 @@ Item {
             onTextChanged: root.recipientsText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
             clip: true
         }
@@ -72,7 +73,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                var fg = root.dk ? "#9a9a9a" : "#7b7b7b"
+                var fg = root.dark ? "#a8a8a8" : "#7b7b7b"
                 ctx.strokeStyle = fg
                 ctx.fillStyle = fg
                 ctx.lineWidth = 1.15
