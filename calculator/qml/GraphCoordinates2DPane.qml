@@ -1,24 +1,25 @@
 import QtQuick
 import Ambrosia
 
-// Grapher 2D Cursor Coordinates readout pane, pixel-matched to macOS 26
+// Grapher 2D Cursor Coordinates readout pane, pixel-matched to macOS 27.3
 // Grapher Info.nib (184×145 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 184
     implicitHeight: 145
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string cartX: "-12345.67890e123"
     property string cartY: "-12345.67890e123"
     property string polarR: "-12345.67890e123"
     property string polarTheta: "-12345.67890e123"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     // Cartesian section
     Text { x: 8; y: 4; height: 14; text: "Cartesian:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
