@@ -16,6 +16,7 @@ Rectangle {
     property real to: 1000
     property int decimals: 1
     property int align: TextInput.AlignLeft
+    property bool forceFocus: false
     property Item next: null
     readonly property alias input: input
 
@@ -44,16 +45,16 @@ Rectangle {
     radius: 6
     color: Theme.dark ? "#191919" : "#ffffff"
     border.width: 1
-    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#363333" : "#eeeeee")
+    border.color: (input.activeFocus || forceFocus) ? (Theme.dark ? "#2f72a1" : "#8daef2") : (Theme.dark ? "#373433" : "#eeeeee")
 
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
         anchors.fill: parent
         anchors.margins: -3
         radius: parent.radius + 3
-        visible: input.activeFocus
+        visible: input.activeFocus || field.forceFocus
         color: "transparent"
-        border.width: 3
+        border.width: 2
         border.color: Theme.dark ? "#286d9c" : "#97b7fb"
     }
     MouseArea {

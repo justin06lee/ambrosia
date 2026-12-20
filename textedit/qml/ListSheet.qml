@@ -16,11 +16,15 @@ Sheet {
 
     cardWidth: 228
     cardHeight: 161
+    cardRadius: 16
+    cardColor: Theme.dark ? "#2b2827" : "#ffffff"
+    cardBorder: Theme.dark
     property var then: null
     property string marker: ""
     property int start: 1
     property bool prepend: false
     property int level: 0
+    property bool showPrefixFocus: false
     readonly property bool counted: ["decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"].includes(marker)
     readonly property var rows: [
         { text: "None", value: "" }, {},
@@ -62,9 +66,10 @@ Sheet {
     SheetField {
         id: prefix
         x: 20
-        y: 34
+        y: 33
         width: 36
         align: TextInput.AlignRight
+        forceFocus: sheet.showPrefixFocus
         next: suffix
     }
     PopUp {
@@ -74,7 +79,7 @@ Sheet {
         height: 20
         radius: 5.5
         alignLeft: true
-        face: Theme.dark ? "#3f3935" : "#efefef"
+        face: Theme.dark ? "#3e3b3a" : "#efefef"
         text: (sheet.rows.find(row => row.value === sheet.marker) ?? { text: sheet.others[sheet.marker] ?? "•" }).text
         items: sheet.rows
         current: sheet.marker
@@ -92,7 +97,7 @@ Sheet {
     SheetField {
         id: suffix
         x: 172
-        y: 34
+        y: 33
         width: 36
         next: prefix
     }
@@ -124,7 +129,7 @@ Sheet {
         width: 14
         height: 14
         radius: 4
-        color: sheet.prepend ? "#007aff" : (Theme.dark ? "#45403b" : "#e9e9e9")
+        color: sheet.prepend ? "#007aff" : (Theme.dark ? "#434141" : "#e9e9e9")
         Glyph {
             anchors.centerIn: parent
             visible: sheet.prepend
@@ -144,7 +149,7 @@ Sheet {
         y: 125
         width: 90
         small: true
-        face: Theme.dark ? "#3f3935" : "#efefef"
+        face: Theme.dark ? "#3e3b3a" : "#efefef"
         text: "Cancel"
         onClicked: sheet.answer(false)
     }
