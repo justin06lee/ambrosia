@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Calendar "Go to date" sheet (⇧⌘T), pixel-matched to macOS 26's
+// Calendar "Go to date" sheet (⇧⌘T), pixel-matched to macOS 27.3's
 // GoToDay.nib (288×126 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -16,10 +16,12 @@ Rectangle {
 
     width: 288
     height: 126
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color accentBlue: "#017aff"
 
     // Hand-drawn 64x64 folder/calendar badge (24, 15)
     Canvas {
@@ -70,7 +72,7 @@ Rectangle {
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#292929" : "#e3e3e3"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -93,14 +95,15 @@ Rectangle {
         width: 20
         height: 24
         radius: 6
-        color: root.btnFill
+        color: root.dark ? "#3b3a3a" : "#ffffff"
 
         Rectangle {
+            visible: root.dark
             x: 3
             y: 11.5
             width: parent.width - 6
             height: 1
-            color: root.dark ? "#505050" : "#c3c3c3"
+            color: "#505050"
         }
 
         Canvas {
@@ -150,7 +153,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
@@ -168,12 +171,12 @@ Rectangle {
         width: 72
         height: 24
         radius: 6
-        color: root.btnFill
+        color: root.accentBlue
 
         Text {
             anchors.centerIn: parent
             text: "Show"
-            color: root.inkPrimary
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
