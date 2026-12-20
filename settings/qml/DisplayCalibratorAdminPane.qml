@@ -8,15 +8,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property bool allowOtherUsers: false
     signal allowOtherUsersToggled(bool allowed)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTick: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dk ? "#e3e3e3" : "#343434"
+    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTick: dk ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -26,12 +28,12 @@ Item {
     Text {
         x: 20
         y: 21
-        width: 380
+        width: 392
         text: "Normally, this assistant creates a calibrated display profile that is used\nonly when you are using this computer."
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         renderType: Text.QtRendering
@@ -40,12 +42,12 @@ Item {
     Text {
         x: 20
         y: 63
-        width: 384
+        width: 396
         text: "As an administrator of this computer, you may choose to have the\nprofile be useable as the default profile for other users of this computer."
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         renderType: Text.QtRendering
@@ -70,10 +72,12 @@ Item {
                 id: tickCanvas
                 anchors.fill: parent
                 visible: root.allowOtherUsers
+                property color tickColor: root.cbTick
+                onTickColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.cbTick
+                    ctx.strokeStyle = tickColor
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -92,7 +96,7 @@ Item {
             height: 16
             verticalAlignment: Text.AlignVCenter
             text: "Allow other users to use this calibration"
-            color: root.ink
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
@@ -119,7 +123,7 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
