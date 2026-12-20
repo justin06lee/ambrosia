@@ -1,4 +1,4 @@
-// NetworkNewConfigSheet.qml — macOS 26 Network new configuration naming sheet
+// NetworkNewConfigSheet.qml — macOS 27.3 Network new configuration naming sheet
 // Nib: Network.appex/ANPConfigurationNamingSheets-win-431x129 (431x133)
 import QtQuick
 import Ambrosia 1.0
@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 133
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property alias configurationName: nameInput.text
     signal cancelClicked()
     signal createClicked(string name)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 20; y: 20; width: 390; height: 16

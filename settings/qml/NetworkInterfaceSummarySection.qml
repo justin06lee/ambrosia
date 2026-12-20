@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // AVB Network Interface summary disclosure section (AACInterfaceInfoViewController-view-701x94, 701x94pt).
-// Measured against macOS 26 AVB Audio Configuration AACInterfaceInfoViewController in Dark and Light modes.
+// Measured against macOS 27.3 AVB Audio Configuration AACInterfaceInfoViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 701
@@ -12,15 +12,15 @@ Item {
 
     property bool dark: Theme.dark
     property bool expanded: true
-    property string interfaceName: ""
-    property string bsdName: ""
-    property string interfaceType: ""
-    property string macAddress: ""
+    property string interfaceName: "placeholder"
+    property string bsdName: "placeholder"
+    property string interfaceType: "placeholder"
+    property string macAddress: "placeholder"
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color valueColor: dark ? "#fafafa" : "#060606"
-    readonly property color chevColor: dark ? "#7d7d7d" : "#969696"
+    readonly property color valueColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color chevColor: dark ? "#8c8b8b" : "#969696"
 
     Rectangle {
         anchors.fill: parent
