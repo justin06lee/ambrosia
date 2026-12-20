@@ -54,7 +54,7 @@ Rectangle {
         radius: parent.radius + 3
         visible: input.activeFocus || field.forceFocus
         color: "transparent"
-        border.width: 2
+        border.width: 3
         border.color: Theme.dark ? "#286d9c" : "#97b7fb"
     }
     MouseArea {

@@ -17,6 +17,7 @@ Sheet {
     property var taken: []
     property bool font: false
     property bool ruler: false
+    property alias forceFocus: name.forceFocus
     readonly property bool can: name.text.trim() !== "" && !taken.includes(name.text.trim())
 
     function ask(taken, then) {
@@ -45,12 +46,14 @@ Sheet {
         x: 20
         y: 42
         width: 211
+        height: 22
     }
     PrefCheck {
         x: 20
         y: 72
         box: 14
         size: 11
+        offFill: Theme.dark ? "#424141" : "#e9e9e9"
         text: "Include the font as part of the style"
         checked: sheet.font
         onToggled: sheet.font = !sheet.font
@@ -60,6 +63,7 @@ Sheet {
         y: 92
         box: 14
         size: 11
+        offFill: Theme.dark ? "#424141" : "#e9e9e9"
         text: "Include the ruler as part of the style"
         checked: sheet.ruler
         onToggled: sheet.ruler = !sheet.ruler

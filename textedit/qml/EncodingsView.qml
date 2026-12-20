@@ -1,0 +1,254 @@
+import QtQuick
+import Ambrosia
+import TextEditor
+
+// Customize Encodings List view, pixel-matched to macOS 27.3 Golden Gate
+// TextEdit's SelectEncodingsPanel.nib (336×211 pt: 24 pt PanelBar + 187 pt body).
+Rectangle {
+    id: view
+
+    property var hostWindow: null
+    readonly property bool dark: Theme.dark
+    property bool activeControls: true
+    property var encodingsList: defaultEncodings()
+
+    readonly property color ground: dark ? "#232222" : "#ffffff"
+    readonly property color boxRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color btnFace: dark ? "#373737" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
+    readonly property color cbOff: dark ? "#3e3d3d" : "#e9e9e9"
+    readonly property color cbOnBg: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#484848" : "#e2e2e2")
+    readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e7e7e7" : "#2c2c2c")
+    readonly property color ink: dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color scrollTrack: dark ? "#303030" : "#f5f5f5"
+    readonly property color scrollThumb: dark ? "#a9a9a9" : "#858585"
+
+    function defaultEncodings() {
+        return [
+            { name: "Unicode (UTF-16)", value: "utf-16", enabled: true },
+            { name: "Unicode (UTF-7)", value: "utf-7", enabled: false },
+            { name: "Unicode (UTF-8)", value: "utf-8", enabled: true },
+            { name: "Unicode (UTF-32)", value: "utf-32", enabled: false },
+            { name: "Unicode (UTF-16BE)", value: "utf-16be", enabled: false },
+            { name: "Unicode (UTF-16LE)", value: "utf-16le", enabled: false },
+            { name: "Unicode (UTF-32BE)", value: "utf-32be", enabled: false },
+            { name: "Unicode (UTF-32LE)", value: "utf-32le", enabled: false },
+            { name: "Western (ASCII)", value: "ascii", enabled: false },
+            { name: "Western (Mac OS Roman)", value: "macroman", enabled: true },
+            { name: "Western (ISO Latin 1)", value: "latin1", enabled: true },
+            { name: "Western (ISO Latin 3)", value: "latin3", enabled: false },
+            { name: "Western (ISO Latin 9)", value: "latin9", enabled: false },
+            { name: "Western (Windows Latin 1)", value: "windows-1252", enabled: true },
+            { name: "Western (NextStep)", value: "nextstep", enabled: false },
+            { name: "Traditional Chinese (Mac OS)", value: "mac-chinesetrad", enabled: false },
+            { name: "Traditional Chinese (Big 5)", value: "big5", enabled: false },
+            { name: "Traditional Chinese (EUC)", value: "euc-tw", enabled: false },
+            { name: "Traditional Chinese (Windows, DOS)", value: "cp950", enabled: false },
+            { name: "Simplified Chinese (Mac OS)", value: "mac-chinesesimp", enabled: false },
+            { name: "Simplified Chinese (GB 18030)", value: "gb18030", enabled: false },
+            { name: "Simplified Chinese (GB 2312)", value: "gb2312", enabled: false },
+            { name: "Simplified Chinese (Windows, DOS)", value: "cp936", enabled: false },
+            { name: "Japanese (Mac OS)", value: "mac-japanese", enabled: false },
+            { name: "Japanese (ISO 2022-JP)", value: "iso-2022-jp", enabled: false },
+            { name: "Japanese (Shift JIS)", value: "shift-jis", enabled: false },
+            { name: "Japanese (EUC)", value: "euc-jp", enabled: false },
+            { name: "Japanese (Windows, DOS)", value: "cp932", enabled: false },
+            { name: "Korean (Mac OS)", value: "mac-korean", enabled: false },
+            { name: "Korean (EUC)", value: "euc-kr", enabled: false },
+            { name: "Korean (Windows, DOS)", value: "cp949", enabled: false },
+            { name: "Central European (Mac OS)", value: "mac-centraleurroman", enabled: false },
+            { name: "Central European (ISO Latin 2)", value: "latin2", enabled: false },
+            { name: "Central European (Windows Latin 2)", value: "windows-1250", enabled: false },
+            { name: "Cyrillic (Mac OS)", value: "mac-cyrillic", enabled: false },
+            { name: "Cyrillic (ISO 8859-5)", value: "iso-8859-5", enabled: false },
+            { name: "Cyrillic (KOI8-R)", value: "koi8-r", enabled: false },
+            { name: "Cyrillic (Windows)", value: "windows-1251", enabled: false },
+            { name: "Greek (ISO 8859-7)", value: "iso-8859-7", enabled: false },
+            { name: "Greek (Windows)", value: "windows-1253", enabled: false },
+            { name: "Turkish (ISO Latin 5)", value: "iso-8859-9", enabled: false },
+            { name: "Turkish (Windows Latin 5)", value: "windows-1254", enabled: false },
+            { name: "Hebrew (ISO 8859-8)", value: "iso-8859-8", enabled: false },
+            { name: "Hebrew (Windows)", value: "windows-1255", enabled: false },
+            { name: "Arabic (ISO 8859-6)", value: "iso-8859-6", enabled: false },
+            { name: "Arabic (Windows)", value: "windows-1256", enabled: false },
+            { name: "Thai (ISO 8859-11)", value: "iso-8859-11", enabled: false },
+            { name: "Vietnamese (Windows)", value: "windows-1258", enabled: false }
+        ];
+    }
+
+    function setAll(state) {
+        encodingsList = encodingsList.map(e => ({ name: e.name, value: e.value, enabled: state }));
+    }
+
+    function toggleAt(idx) {
+        const next = encodingsList.slice();
+        next[idx] = { name: next[idx].name, value: next[idx].value, enabled: !next[idx].enabled };
+        encodingsList = next;
+    }
+
+    implicitWidth: 336
+    implicitHeight: 211
+    width: implicitWidth
+    height: implicitHeight
+    radius: 14
+    color: view.ground
+    clip: true
+
+    // 24 pt utility title bar
+    PanelBar {
+        id: titleBar
+        panel: view.hostWindow
+        title: "Customize Encodings List"
+        dark: view.dark
+        zoomable: true
+        forceActive: view.activeControls
+        band: view.dark ? "#2d2c2b" : "#ffffff"
+        line: view.dark ? "#373636" : "#e8e8e8"
+    }
+
+    // Body: exact SelectEncodingsPanel.nib coordinates (336 × 187 pt)
+    Item {
+        id: body
+        x: 0; y: 24
+        width: 336
+        height: 187
+
+        Text {
+            x: 9; y: 8; width: 320
+            text: "Select the encodings you want to appear in text encoding menus."
+            font.family: Theme.uiFont
+            font.pixelSize: 10
+            font.weight: 400
+            font.letterSpacing: -0.25
+            color: view.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Scrollable bordered list (x=6, y=22, w=324, h=122)
+        Rectangle {
+            x: 6; y: 22; width: 324; height: 122
+            color: view.ground
+            border.width: 1
+            border.color: view.boxRim
+
+            ListView {
+                id: listView
+                anchors.fill: parent
+                anchors.margins: 1
+                anchors.rightMargin: 13
+                clip: true
+                model: view.encodingsList
+                delegate: Item {
+                    required property var modelData
+                    required property int index
+                    width: ListView.view.width
+                    height: 20
+
+                    Rectangle {
+                        id: cb
+                        x: 1; y: 2; width: 14; height: 14; radius: 3.5
+                        color: modelData.enabled ? view.cbOnBg : view.cbOff
+                        Canvas {
+                            visible: modelData.enabled
+                            anchors.fill: parent
+                            property color stroke: view.cbOnInk
+                            onStrokeChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.strokeStyle = stroke;
+                                ctx.lineWidth = 1.65;
+                                ctx.lineCap = "round";
+                                ctx.lineJoin = "round";
+                                ctx.beginPath();
+                                ctx.moveTo(3.4, 7.5);
+                                ctx.lineTo(5.9, 10.4);
+                                ctx.lineTo(10.5, 3.8);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    Text {
+                        x: 19
+                        anchors.verticalCenter: cb.verticalCenter
+                        text: modelData.name
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        color: view.bodyInk
+                        renderType: Text.NativeRendering
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: view.toggleAt(index)
+                    }
+                }
+            }
+
+            // macOS 27.3 narrow right scrollbar track + thumb inside the list box
+            Rectangle {
+                x: parent.width - 11
+                y: 3
+                width: 6.5
+                height: parent.height - 6
+                radius: 3.25
+                color: view.scrollTrack
+
+                Rectangle {
+                    width: parent.width
+                    radius: 3.25
+                    color: view.scrollThumb
+                    height: Math.max(16, Math.round(parent.height * Math.min(1, listView.visibleArea.heightRatio)))
+                    y: Math.round(parent.height * Math.max(0, Math.min(1 - listView.visibleArea.heightRatio, listView.visibleArea.yPosition)))
+                }
+            }
+        }
+
+        // Select all (x=6, y=152, w=68, h=20, radius=5)
+        Rectangle {
+            x: 6; y: 152; width: 68; height: 20; radius: 5
+            color: selAllMa.pressed ? view.btnPressed : view.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Select all"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                color: view.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: selAllMa; anchors.fill: parent; onClicked: view.setAll(true) }
+        }
+
+        // Clear all (x=82, y=152, w=63, h=20, radius=5)
+        Rectangle {
+            x: 82; y: 152; width: 63; height: 20; radius: 5
+            color: clrAllMa.pressed ? view.btnPressed : view.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Clear all"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                color: view.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: clrAllMa; anchors.fill: parent; onClicked: view.setAll(false) }
+        }
+
+        // Revert to default (x=222.5, y=152, w=107.5, h=20, radius=5)
+        Rectangle {
+            x: 222.5; y: 152; width: 107.5; height: 20; radius: 5
+            color: revMa.pressed ? view.btnPressed : view.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Revert to default"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                color: view.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: revMa; anchors.fill: parent; onClicked: view.encodingsList = view.defaultEncodings() }
+        }
+    }
+}

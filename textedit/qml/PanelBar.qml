@@ -12,7 +12,7 @@ import TextEditor
 Rectangle {
     id: bar
 
-    required property Window panel
+    required property var panel
     required property string title
     property bool dark: Theme.dark
     property bool zoomable: false
@@ -22,7 +22,7 @@ Rectangle {
     readonly property real lightSize: standard ? Look.lightSize : 10
     // A grab can ask for the key window's look.
     property bool forceActive: false
-    readonly property bool key: panel.active || forceActive
+    readonly property bool key: (panel && panel.active) || forceActive
     // The bar sits a little lighter than the panel's own ground in Dark (standard 32 pt = #312e2d/#393837).
     property color band: dark ? (standard ? "#312e2d" : "#2c2b2a") : "#ffffff"
     property color line: dark ? (standard ? "#393837" : "#363634") : "#e8e8e8"
