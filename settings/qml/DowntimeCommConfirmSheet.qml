@@ -1,4 +1,4 @@
-// DowntimeCommConfirmSheet — macOS 26 ScreenTimeSettingsUI_STDowntimeCommunicationViewController_NSViewController-Egt-oH-91J-view-450x397
+// DowntimeCommConfirmSheet — macOS 27.3 ScreenTimeSettingsUI_STDowntimeCommunicationViewController_NSViewController-Egt-oH-91J-view-450x397
 // Screen Time downtime communication sheet container with Cancel and Done actions.
 import QtQuick
 import Ambrosia
@@ -6,28 +6,30 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 450
-    implicitHeight: 401
+    implicitHeight: 397
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     signal cancelled()
     signal accepted()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
-        x: 254; y: 357; width: 82; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        x: 254; y: 353; width: 82; height: 24; radius: 7
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
+            renderType: Text.QtRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -36,14 +38,15 @@ Item {
     }
 
     Rectangle {
-        x: 348; y: 357; width: 82; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        x: 348; y: 353; width: 82; height: 24; radius: 7
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
+            renderType: Text.QtRendering
         }
         MouseArea {
             anchors.fill: parent
