@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Apple Account 2FA Didn't Get a Code sheet (AKNoCodeReceived, 440x136).
-// Pixel-matched against macOS 26 AuthKitUI.framework (AKNoCodeReceived.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate AuthKitUI.framework (AKNoCodeReceived.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 440
     implicitHeight: 136
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
 
@@ -17,9 +17,10 @@ Rectangle {
     signal cancelClicked()
     signal sendAnotherCodeClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color accentFill: "#017aff"
 
     Text {
         x: 20; y: 20; width: 400
@@ -49,8 +50,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 279; y: 92; width: 141; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Send another Code"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
+        x: 279; y: 92; width: 141; height: 24; radius: 6; color: root.accentFill
+        Text { anchors.centerIn: parent; text: "Send another Code"; font.family: Theme.uiFont; font.pixelSize: 13; color: "#ffffff" }
         MouseArea { anchors.fill: parent; onClicked: root.sendAnotherCodeClicked() }
     }
 }

@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Archive Utility Encrypt/Extract Password sheet (PasswordForEncryptOrExtract-win-525x132, 525x132).
-// Pixel-matched against macOS 26 Archive Utility.app (PasswordForEncryptOrExtract.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate Archive Utility.app (PasswordForEncryptOrExtract.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 525
     implicitHeight: 132
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string password: ""
@@ -18,15 +18,15 @@ Rectangle {
     signal canceled()
     signal encryptRequested()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text { x: 50; y: 24; text: "Password:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
 

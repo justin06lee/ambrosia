@@ -1,5 +1,5 @@
-// AppletProgressSheet.qml — macOS 26 Script Applet progress bar sheet
-// Nib: AppleScriptKit.framework/AppletProgress-win-404x100 (404x106)
+// AppletProgressSheet.qml — macOS 27.3 Golden Gate Script Applet progress bar sheet
+// Nib: AppleScript.framework/AppletProgress.nib (404x106)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 106
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property real progress: 0.0
     signal stopClicked()
 
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: "#aaaaaa"
 
     // Progress bar track (x: 20..315.5, y: 70, h: 8, 0.5pt rim)
