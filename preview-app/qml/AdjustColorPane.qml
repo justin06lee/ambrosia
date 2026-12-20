@@ -2,15 +2,16 @@ import QtQuick
 import Ambrosia
 
 // Preview Adjust Color panel (Exposure, Contrast, Saturation, Temperature, Tint, Sepia, Sharpness),
-// pixel-matched to macOS 26 ImageKit.framework IKImageAdjustView.nib (318×346 pt).
+// pixel-matched to macOS 27.3 ImageKit.framework IKImageAdjustView.nib (318×346 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 318
     implicitHeight: 346
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property real exposure: 0.5
     property real contrast: 0.5
@@ -22,12 +23,12 @@ Rectangle {
 
     signal resetAllClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color trackFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackActive: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: dark ? "#616060" : "#d0d0d0"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
 
     component SliderRow: Item {
         id: row
@@ -51,7 +52,7 @@ Rectangle {
         Canvas {
             x: 98; y: 0.5; width: 17; height: 17
             property string kind: row.iconKind
-            property bool dark: Theme.dark
+            property bool dark: root.dark
             onDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
@@ -121,8 +122,8 @@ Rectangle {
                 y: (18 - sl.th) / 2
                 width: sl.tw; height: sl.th; radius: Math.min(sl.tw, sl.th) / 2
                 color: "#ffffff"
-                border.width: Theme.dark ? 0 : 0.5
-                border.color: "#cccccc"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
             }
 
             MouseArea {
@@ -139,7 +140,7 @@ Rectangle {
         Canvas {
             x: 285; y: 0.5; width: 17; height: 17
             property string kind: row.iconKind
-            property bool dark: Theme.dark
+            property bool dark: root.dark
             onDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
@@ -147,7 +148,7 @@ Rectangle {
                 if (kind === "exposure") {
                     ctx.fillStyle = fg
                     ctx.beginPath(); ctx.arc(8.5, 8.5, 4.2, 0, Math.PI * 2); ctx.fill()
-                    ctx.fillStyle = dark ? "#1e1e1e" : "#f6f6f6"
+                    ctx.fillStyle = dark ? "#242222" : "#ffffff"
                     ctx.beginPath(); ctx.arc(8.5, 8.5, 1.5, 0, Math.PI * 2); ctx.fill()
                 } else if (kind === "contrast") {
                     ctx.fillStyle = "#111111"; ctx.beginPath(); ctx.arc(8.5, 8.5, 5, 0, Math.PI * 2); ctx.fill()
@@ -200,7 +201,7 @@ Rectangle {
     Rectangle { x: 16; y: 245; width: 286; height: 1; color: root.dividerColor }
 
     Rectangle {
-        x: 94; y: 261.5; width: 130; height: 24; radius: 6
+        x: 94; y: 261.5; width: 130; height: 24; radius: 7
         color: root.ctrlFill
         Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea {

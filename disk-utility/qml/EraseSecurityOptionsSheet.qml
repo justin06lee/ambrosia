@@ -113,7 +113,7 @@ Item {
             color: sheet.labelInk
         }
 
-        // 4-stop macOS 26 Tahoe pill-knob slider (29.5, 80, 361.5×16 pt).
+        // 4-stop macOS 27.3 pill-knob slider (29.5, 80, 361.5×16 pt).
         Item {
             id: sliderBox
             x: 29.5

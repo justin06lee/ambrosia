@@ -2,19 +2,20 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility RAID Assistant empty disk-list placeholder ("Click (+) to add disks"),
-// pixel-matched to macOS 26 Disk Utility's SUSelectDisksPaneController.nib (446×211 pt).
+// pixel-matched to macOS 27.3 Disk Utility's SUSelectDisksPaneController.nib (446×211 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 446
     implicitHeight: 211
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string message: "Click (+) to add disks"
 
-    readonly property color messageInk: Theme.dark ? "#ffffff" : "#aaaaaa"
+    readonly property color messageInk: dark ? "#ffffff" : "#aaaaaa"
 
     Text {
         anchors.centerIn: parent
