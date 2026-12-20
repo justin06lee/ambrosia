@@ -1,5 +1,5 @@
-// macOS 26 Device Music AutoFill placard bar — pixel-matched to
-// DeviceAutofillPlacardViewController-view-538x41 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Device Music AutoFill placard bar — pixel-matched to
+// DeviceAutofillPlacardViewController.nib (538×44 pt) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -18,10 +18,10 @@ Item {
     signal settingsClicked()
     signal autoFillClicked(string playlist)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

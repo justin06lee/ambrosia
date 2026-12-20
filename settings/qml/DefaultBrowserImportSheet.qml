@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Safari Default Browser Import sheet (SetDefaultBrowserSheet-view-692x431, 692x431pt).
-// Measured against macOS 26 Safari SetDefaultBrowserSheet in Dark and Light modes.
+// Safari Default Browser Import sheet (SetDefaultBrowserSheet.nib, 692×431 pt).
+// Measured against macOS 27.3 Safari SetDefaultBrowserSheet in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 692
@@ -15,11 +15,11 @@ Item {
     signal dismissed()
     signal importSettingsRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
