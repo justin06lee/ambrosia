@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Export Mailbox file-dialog accessory, pixel-matched to macOS 26 Mail's
-// ExportAccessoryView.nib (268×38 pt).
+// Export Mailbox file-dialog accessory, pixel-matched to macOS 27.3 Mail's
+// ExportAccessoryView.nib (268×40 pt).
 Rectangle {
     id: accessory
 
@@ -10,24 +10,24 @@ Rectangle {
     property bool matchNib: false
     property bool exportSubfolders: false
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color labelInk: Theme.dark ? "#dfdfdf" : "#212121"
+        : (Theme.dark ? "#e5e5e5" : "#303030")
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     width: 268
-    height: 38
+    height: 40
     color: ground
 
     Item {
         x: 20
-        y: 11
+        y: 12
         width: 228
         height: 16
 
