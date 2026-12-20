@@ -1,5 +1,5 @@
-// macOS 26 Bluetooth Device Pairing selector sheet (IOBluetoothUI).
-// Pixel-matched against macOS 26 DevicePairingSelector-win-525x282 (525×282 pt) in Dark & Light.
+// macOS 27.3 Bluetooth Device Pairing selector sheet (CoreBluetoothUI.framework).
+// Pixel-matched against macOS 27.3 DevicePairingSelector.nib (525×282 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,12 +15,12 @@ Item {
     signal doneRequested()
     signal pairRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color disabledBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disabledTextColor: dark ? "#5c5c5c" : "#afafaf"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disabledBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledTextColor: dark ? "#6f6f6f" : "#a6a6a6"
 
     Rectangle {
         anchors.fill: parent
