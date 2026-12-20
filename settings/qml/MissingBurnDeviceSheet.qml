@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Optical Disc Burn missing device prompt (devicePrompt-win-403x137, 403x138pt).
-// Measured against macOS 26 Burn A Disc devicePrompt in Dark and Light modes.
+// Optical Disc Burn missing device prompt (devicePrompt.nib, 403x138pt).
+// Measured against macOS 27.3 Golden Gate Burn A Disc devicePrompt in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 403
@@ -16,11 +16,11 @@ Item {
     signal cancelRequested()
     signal okRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#d6d6d6"
+    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent

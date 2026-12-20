@@ -1,4 +1,4 @@
-// macOS 26 Migration Assistant Pairing Code tab pane (Select Source View-Pairing_t0i5-563x187).
+// macOS 27.3 Golden Gate Migration Assistant Pairing Code tab pane (Select Source View.nib Pairing tab, 563x187).
 import QtQuick
 import Ambrosia
 
@@ -7,12 +7,13 @@ Item {
     implicitWidth: 563
     implicitHeight: 187
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string pairingCode: "123456"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -22,7 +23,7 @@ Item {
         text: "Make sure the code below is displayed on your other computer and then click Continue."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -33,7 +34,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 30
         font.weight: Font.Light
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 }
