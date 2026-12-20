@@ -1,5 +1,5 @@
-// OpenDirectoryAddServerSheet.qml — macOS 26 OpenDirectory / Active Directory Add Server sheet
-// Nib: DirectoryEditorView.framework/ODCAddServerSheet-win-438x474 (438x474)
+// OpenDirectoryAddServerSheet.qml — macOS 27.3 OpenDirectory / Active Directory Add Server sheet
+// Nib: OpenDirectoryConfigUI.framework/ODCAddServerSheet-win-438x474 (438x474)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,8 +9,9 @@ Rectangle {
     implicitHeight: 474
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string serverName: ""
     property string clientComputerId: ""
     property string userName: ""
@@ -22,12 +23,14 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: dark ? "#343434" : "#ededed"
+
+    onDarkChanged: odComboChev.requestPaint()
 
     // Server combo box row
     Text {
@@ -76,6 +79,15 @@ Rectangle {
             }
             MouseArea { anchors.fill: parent; onClicked: root.serverDropdownClicked() }
         }
+    }
+
+    // Helper description under Server combo
+    Text {
+        x: 20; y: 54; width: 398
+        text: "You can enter the address of an Open Directory Server or Active Directory Domain."
+        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
+        color: root.labelInk
+        wrapMode: Text.WordWrap
     }
 
     // Section 1: Client Computer ID / User Name / Password
