@@ -2,42 +2,49 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Erase Disk / Volume sheet, pixel-matched to macOS 26 Disk Utility's
-// SUEraseSheetController.nib (485×256 pt).
+// Erase Disk / Volume sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility
+// (485×226 pt volume mode, 485×256 pt whole-disk mode with Scheme + Security Options).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool showIcon: true
+    property string diskKind: "image"
     property alias cardItem: card
 
     property string diskName: "Disk"
-    property string headingText: "Erase \"" + diskName + "\"?"
-    property string bodyText: "Erasing “%@” will delete all data stored on it, and cannot be undone. Provide a name and format, and click Erase to proceed."
+    property string headingText: "Erase “" + diskName + "”?"
+    property string bodyText: "Data on “" + diskName + "” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action."
     property string volumeName: ""
     property string selectedFormat: ""
     property var formatOptions: ["APFS", "APFS (Encrypted)", "ext4", "exFAT", "MS-DOS (FAT32)"]
     property string selectedScheme: ""
     property var schemeOptions: ["GUID Partition Map", "Master Boot Record"]
     property bool showScheme: true
+    property bool showFocusRing: false
     property int securityLevel: 0
     property var onErase: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#2b2827" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+        ? (Theme.dark ? "#3e3b3a" : "#efefef")
+        : (Theme.dark ? "#343231" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
+    readonly property color focusRing: Theme.dark ? "#286d9c" : "#97b7fb"
+    readonly property color focusInnerRim: Theme.dark ? "#2f72a1" : "#8daef2"
+    readonly property color selectionFill: Theme.dark ? "#3f638b" : "#b3d7ff"
+    readonly property color selectionInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color headingInk: Theme.dark ? "#e2e2e1" : "#2c2c2c"
+    readonly property color labelInk: Theme.dark ? "#e2e2e1" : "#2c2c2c"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
 
     function open(name, wholeDisk, formats, initialFmt, cb) {
         diskName = name || "Disk";
         headingText = "Erase “" + diskName + "”?";
-        bodyText = "Erasing “" + diskName + "” will delete all data stored on it, and cannot be undone. Provide a name and format, and click Erase to proceed.";
+        bodyText = "Data on “" + diskName + "” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.";
         volumeName = name || "Untitled";
         showScheme = !!wholeDisk;
         if (formats && formats.length > 0)
@@ -86,11 +93,11 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 485
-        height: 256
+        height: sheet.showScheme ? 256 : 226
         radius: 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.width: Theme.dark ? 1 : 0
+        border.color: "#454241"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -101,7 +108,14 @@ Item {
             shadowScale: 1
         }
 
-        // Heading ("Erase \"Disk\"?", 92, 20, 375×16 pt, 13pt Bold).
+        DiskIcon {
+            visible: sheet.showIcon
+            x: 20
+            y: 20
+            kind: sheet.diskKind
+        }
+
+        // Heading ("Erase “Disk”?", 92, 20, 375×16 pt, 13pt Bold).
         Text {
             x: 92
             y: 20
@@ -117,7 +131,7 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Warning paragraph (92, 44, 375×28 pt, 11pt Regular).
+        // Warning paragraph (92, 44, 375 pt, 11pt Regular).
         Text {
             x: 92
             y: 44
@@ -128,17 +142,16 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: -0.15
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
         }
 
-        // Name: row (y = 104).
+        // Name: row (y = 106).
         Text {
             x: 78
-            y: 108
-            width: 59
+            y: 110
+            width: 58
             height: 16
             text: "Name:"
             textFormat: Text.PlainText
@@ -150,40 +163,57 @@ Item {
             color: sheet.labelInk
         }
 
-        Rectangle {
-            x: 144
-            y: 103
-            width: 258
-            height: 26
-            radius: 7
-            color: sheet.fieldFill
-            border.width: 1
-            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+        Item {
+            x: 145
+            y: 106
+            width: 256
+            height: 24
 
-            TextInput {
-                id: nameInput
+            // macOS 27.3 2 pt outer focus ring around 1 pt inner focus rim
+            Rectangle {
+                visible: nameInput.activeFocus || sheet.showFocusRing
                 anchors.fill: parent
-                anchors.leftMargin: 7
-                anchors.rightMargin: 7
-                verticalAlignment: TextInput.AlignVCenter
-                text: sheet.volumeName
-                onTextEdited: sheet.volumeName = text
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
-                clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                anchors.margins: -3
+                radius: 9
+                color: "transparent"
+                border.width: 2
+                border.color: sheet.focusRing
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -1
+                radius: 7
+                color: sheet.fieldFill
+                border.width: 1
+                border.color: (nameInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
+
+                TextInput {
+                    id: nameInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: sheet.volumeName
+                    onTextEdited: sheet.volumeName = text
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.labelInk
+                    selectionColor: sheet.selectionFill
+                    selectedTextColor: sheet.selectionInk
+                    cursorVisible: activeFocus && selectedText.length === 0
+                    clip: true
+                    Keys.onReturnPressed: sheet.submit()
+                    Keys.onEscapePressed: sheet.dismiss()
+                }
             }
         }
 
-        // Format: row (y = 136).
+        // Format: row (y = 138).
         Text {
             x: 78
-            y: 140
-            width: 59
+            y: 142
+            width: 58
             height: 16
             text: "Format:"
             textFormat: Text.PlainText
@@ -197,16 +227,16 @@ Item {
 
         Rectangle {
             x: 145
-            y: 136
+            y: 138
             width: 256
             height: 24
             radius: 6
             color: fmtArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 12
+                x: 13
                 y: 0
-                width: parent.width - 32
+                width: parent.width - 33
                 height: parent.height
                 text: sheet.selectedFormat
                 textFormat: Text.PlainText
@@ -248,12 +278,12 @@ Item {
             }
         }
 
-        // Scheme: row (y = 168).
+        // Scheme: row (y = 170).
         Text {
             visible: sheet.showScheme
             x: 78
-            y: 172
-            width: 59
+            y: 174
+            width: 58
             height: 16
             text: "Scheme:"
             textFormat: Text.PlainText
@@ -268,16 +298,16 @@ Item {
         Rectangle {
             visible: sheet.showScheme
             x: 145
-            y: 168
+            y: 170
             width: 256
             height: 24
             radius: 6
             color: schArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 12
+                x: 13
                 y: 0
-                width: parent.width - 32
+                width: parent.width - 33
                 height: parent.height
                 text: sheet.selectedScheme
                 textFormat: Text.PlainText
@@ -319,8 +349,9 @@ Item {
             }
         }
 
-        // Security Options... button (20, 212, 136.5×24 pt, radius 6).
+        // Security Options... button (whole-disk mode only: 20, 212, 136.5×24 pt, radius 6).
         Rectangle {
+            visible: sheet.showScheme
             x: 20
             y: 212
             width: 136.5
@@ -345,10 +376,10 @@ Item {
             }
         }
 
-        // Cancel button (313, 212, 70×24 pt, radius 6).
+        // Cancel button (313, 182/212, 70×24 pt, radius 6).
         Rectangle {
             x: 313
-            y: 212
+            y: sheet.showScheme ? 212 : 182
             width: 70
             height: 24
             radius: 6
@@ -371,10 +402,10 @@ Item {
             }
         }
 
-        // Erase button (395, 212, 70×24 pt, radius 6).
+        // Erase button (395, 182/212, 70×24 pt, radius 6).
         Rectangle {
             x: 395
-            y: 212
+            y: sheet.showScheme ? 212 : 182
             width: 70
             height: 24
             radius: 6

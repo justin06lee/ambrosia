@@ -2,19 +2,21 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Add APFS Volume modal sheet, pixel-matched to macOS 26 Disk Utility's
-// SUAddAPFSVolumeSheetController.nib (421×216 pt).
+// Add APFS Volume modal sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility
+// (421×224 pt).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
-    property bool showIcon: false
+    property bool showIcon: true
+    property string diskKind: "external"
+    property bool showFocusRing: false
     property alias cardItem: card
 
     property string headingText: "Add APFS volume to container?"
-    property string bodyText: "APFS volumes share storage space within their container. Provide a name and format, and click Add to proceed."
-    property string volumeName: ""
+    property string bodyText: "APFS volumes share storage space within their container."
+    property string volumeName: "Untitled"
     property string selectedFormat: ""
     property var formatOptions: ["APFS", "APFS (Encrypted)", "APFS (Case-sensitive)", "APFS (Case-sensitive, Encrypted)"]
     property string reserveSize: ""
@@ -23,22 +25,26 @@ Item {
     property string quotaUnit: "MB"
     property var onConfirm: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#2b2827" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+        ? (Theme.dark ? "#3e3b3a" : "#efefef")
+        : (Theme.dark ? "#343231" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
+    readonly property color focusRing: Theme.dark ? "#286d9c" : "#97b7fb"
+    readonly property color focusInnerRim: Theme.dark ? "#2f72a1" : "#8daef2"
+    readonly property color selectionFill: Theme.dark ? "#3f638b" : "#b3d7ff"
+    readonly property color selectionInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#e2e2e1" : "#2c2c2c"
+    readonly property color labelInk: Theme.dark ? "#e2e2e1" : "#2c2c2c"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
 
     function open(containerName, cb) {
         headingText = containerName ? ("Add APFS volume to " + containerName + "?") : "Add APFS volume to container?";
-        volumeName = "";
+        volumeName = "Untitled";
         selectedFormat = formatOptions[0];
         reserveSize = "";
         reserveUnit = "MB";
@@ -47,6 +53,7 @@ Item {
         onConfirm = cb || null;
         visible = true;
         nameInput.forceActiveFocus();
+        nameInput.selectAll();
     }
 
     function dismiss() {
@@ -86,11 +93,11 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 421
-        height: 216
+        height: 224
         radius: 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.width: Theme.dark ? 1 : 0
+        border.color: "#454241"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -101,10 +108,17 @@ Item {
             shadowScale: 1
         }
 
-        // Heading ("Add APFS volume to container?", 92, 21, 207×16 pt, 13pt Bold).
+        DiskIcon {
+            visible: sheet.showIcon
+            x: 20
+            y: 20
+            kind: sheet.diskKind
+        }
+
+        // Heading ("Add APFS volume to container?", 92, 20, 309×16 pt, 13pt Bold).
         Text {
             x: 92
-            y: 21
+            y: 20
             width: 309
             height: 16
             text: sheet.headingText
@@ -116,11 +130,11 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Explanatory text (92, 45, 204×42 pt, 11pt Regular).
+        // Explanatory text (92, 44, 309 pt, 11pt Regular).
         Text {
             x: 92
-            y: 45
-            width: 204
+            y: 44
+            width: 309
             text: sheet.bodyText
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
@@ -132,11 +146,11 @@ Item {
             color: sheet.labelInk
         }
 
-        // Name: label (60.5, 104, 43.5×16 pt, right-aligned).
+        // Name: label (42, 108, 59×16 pt, right-aligned).
         Text {
-            x: 52
-            y: 104
-            width: 50
+            x: 42
+            y: 108
+            width: 59
             height: 16
             text: "Name:"
             textFormat: Text.PlainText
@@ -148,41 +162,57 @@ Item {
             color: sheet.labelInk
         }
 
-        // Name text field (110, 100, 256×24 pt; AppKit draws 1pt rim 1pt outside -> 109, 99, 258×26, r=7).
-        Rectangle {
-            x: 109
-            y: 99
-            width: 258
-            height: 26
-            radius: 7
-            color: sheet.fieldFill
-            border.width: 1
-            border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
+        // Name text field (110, 104, 256×24 pt, 3pt outer focus ring).
+        Item {
+            x: 110
+            y: 104
+            width: 256
+            height: 24
 
-            TextInput {
-                id: nameInput
+            Rectangle {
+                visible: nameInput.activeFocus || sheet.showFocusRing
                 anchors.fill: parent
-                anchors.leftMargin: 6
-                anchors.rightMargin: 6
-                verticalAlignment: TextInput.AlignVCenter
-                text: sheet.volumeName
-                onTextEdited: sheet.volumeName = text
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
-                clip: true
-                Keys.onReturnPressed: sheet.submit()
-                Keys.onEscapePressed: sheet.dismiss()
+                anchors.margins: -3
+                radius: 9
+                color: "transparent"
+                border.width: 2
+                border.color: sheet.focusRing
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -1
+                radius: 7
+                color: sheet.fieldFill
+                border.width: 1
+                border.color: (nameInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
+
+                TextInput {
+                    id: nameInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: sheet.volumeName
+                    onTextEdited: sheet.volumeName = text
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.labelInk
+                    selectionColor: sheet.selectionFill
+                    selectedTextColor: sheet.selectionInk
+                    cursorVisible: activeFocus && selectedText.length === 0
+                    clip: true
+                    Keys.onReturnPressed: sheet.submit()
+                    Keys.onEscapePressed: sheet.dismiss()
+                }
             }
         }
 
-        // Format: label (53, 136, 51×16 pt, right-aligned).
+        // Format: label (42, 140, 59×16 pt, right-aligned).
         Text {
-            x: 52
-            y: 136
-            width: 50
+            x: 42
+            y: 140
+            width: 59
             height: 16
             text: "Format:"
             textFormat: Text.PlainText
@@ -194,20 +224,20 @@ Item {
             color: sheet.labelInk
         }
 
-        // Format popup button (110, 132, 256×24 pt, radius 6).
+        // Format popup button (110, 136, 256×24 pt, radius 6).
         Rectangle {
             id: formatPopup
             x: 110
-            y: 132
+            y: 136
             width: 256
             height: 24
             radius: 6
             color: formatArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 10
+                x: 13
                 y: 0
-                width: parent.width - 30
+                width: parent.width - 33
                 height: parent.height
                 text: sheet.selectedFormat
                 textFormat: Text.PlainText
@@ -254,10 +284,10 @@ Item {
             }
         }
 
-        // Size Options… button (13, 179, 111×24 pt, radius 6).
+        // Size Options... button (20, 180, 111×24 pt, radius 6).
         Rectangle {
-            x: 13
-            y: 179
+            x: 20
+            y: 180
             width: 111
             height: 24
             radius: 6
@@ -265,7 +295,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Size Options…"
+                text: "Size Options..."
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -285,11 +315,11 @@ Item {
             }
         }
 
-        // Cancel button (242, 179, 66×24 pt, radius 6).
+        // Cancel button (249, 180, 70×24 pt, radius 6).
         Rectangle {
-            x: 242
-            y: 179
-            width: 66
+            x: 249
+            y: 180
+            width: 70
             height: 24
             radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
@@ -311,10 +341,10 @@ Item {
             }
         }
 
-        // Add primary button (324, 179, 70×24 pt, radius 6).
+        // Add primary button (331, 180, 70×24 pt, radius 6).
         Rectangle {
-            x: 324
-            y: 179
+            x: 331
+            y: 180
             width: 70
             height: 24
             radius: 6
