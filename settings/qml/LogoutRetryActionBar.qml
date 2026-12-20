@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Logout Retry Action Bar — pixel-matched to LogoutInterrupt-view-643x30 (643x30pt)
+// macOS 27.3 Golden Gate Logout Retry Action Bar — pixel-matched to LogoutInterrupt-view-643x30 (643x30pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 30
     implicitWidth: 643
     implicitHeight: 30
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         x: 0
@@ -21,15 +21,16 @@ Rectangle {
         height: 24
         radius: 6
         color: cancelArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
+            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -46,15 +47,16 @@ Rectangle {
         height: 24
         radius: 6
         color: retryArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Try Again"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
+            renderType: Text.QtRendering
         }
 
         MouseArea {
