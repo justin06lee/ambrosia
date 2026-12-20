@@ -1,21 +1,21 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Substitutions panel, pixel-matched to macOS 26
-// AppKit.framework NSSpellChecker.nib Substitutions window (358.5×126 pt).
+// Shared macOS Substitutions panel, pixel-matched to macOS 27.3 Golden Gate
+// AppKit.framework NSSpellChecker.nib Substitutions window (359×126 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 358.5
+    implicitWidth: 359
     implicitHeight: 126
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#232222" : "#ffffff"
 
-    property bool smartDashes: false
+    property bool smartDashes: true
     property bool smartLinks: false
-    property bool textReplacement: false
-    property bool smartQuotes: false
+    property bool textReplacement: true
+    property bool smartQuotes: true
     property string doubleQuoteStyle: "\u201cabc\u201d"
     property string singleQuoteStyle: "\u2018abc\u2019"
 
@@ -23,12 +23,12 @@ Rectangle {
     signal replaceAllClicked()
     signal replaceInSelectionClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color ctrlFill: Theme.dark ? "#373737" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color checkOffFill: Theme.dark ? "#3e3d3d" : "#e9e9e9"
+    readonly property color checkOnFill: Theme.dark ? "#484848" : "#e0e0e0"
+    readonly property color checkOnTick: Theme.dark ? "#e8e8e8" : "#1c1c1c"
 
     component SubCheck: Item {
         property bool checked: false
@@ -52,14 +52,14 @@ Rectangle {
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
                     ctx.beginPath()
-                    ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.2)
+                    ctx.moveTo(3.4, 7.5); ctx.lineTo(5.9, 10.4); ctx.lineTo(10.5, 3.8)
                     ctx.stroke()
                 }
             }
         }
 
         Text {
-            x: 19; y: 0; height: 14
+            x: 18; y: -0.5; height: 14
             text: parent.label
             color: root.labelInk
             font.family: Theme.uiFont
@@ -116,7 +116,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Font.Normal
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
@@ -129,7 +129,7 @@ Rectangle {
     QuotePopup { x: 175.5; y: 42; width: 80; label: root.doubleQuoteStyle }
     QuotePopup { x: 263.5; y: 42; width: 75; label: root.singleQuoteStyle }
 
-    SubBtn { x: 20; width: 97.5; label: "Text Settings…"; onClicked: root.textSettingsClicked() }
+    SubBtn { x: 20; width: 97.5; label: "Text Settings..."; onClicked: root.textSettingsClicked() }
     SubBtn { x: 125.5; width: 78.5; label: "Replace All"; onClicked: root.replaceAllClicked() }
     SubBtn { x: 212; width: 126.5; label: "Replace in Selection"; onClicked: root.replaceInSelectionClicked() }
 }

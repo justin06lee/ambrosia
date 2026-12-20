@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Spelling and Grammar panel (⌘:), pixel-matched to macOS 26
-// AppKit.framework NSSpellChecker.nib (431×265 pt).
+// Shared macOS Spelling and Grammar panel (⌘:), pixel-matched to macOS 27.3
+// Golden Gate AppKit.framework NSSpellChecker.nib (431×265 pt).
 Rectangle {
     id: root
 
@@ -10,13 +10,13 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242323" : "#ffffff"
 
     property string word: ""
     property string grammarDetail: ""
     property var guesses: []
     property int selectedGuess: -1
-    property string language: "Automatic"
+    property string language: "Automatic by Language"
     property bool checkGrammar: false
 
     signal changeClicked()
@@ -26,31 +26,39 @@ Rectangle {
     signal defineClicked()
     signal guessClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color ctrlFill: Theme.dark ? "#383737" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color disabledFill: Theme.dark ? "#2e2d2d" : "#f6f6f6"
+    readonly property color disabledInk: Theme.dark ? "#767676" : "#b3b3b3"
+    readonly property color fieldFill: Theme.dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#313030" : "#eeeeee"
+    readonly property color boxFill: Theme.dark ? "#242323" : "#ffffff"
+    readonly property color boxBorder: Theme.dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color checkOffFill: Theme.dark ? "#3f3e3e" : "#e9e9e9"
+    readonly property color checkOnFill: Theme.dark ? "#484848" : "#e0e0e0"
+    readonly property color checkOnTick: Theme.dark ? "#e8e8e8" : "#1c1c1c"
 
     component SpellBtn: Rectangle {
         property string label: ""
+        property bool active: true
         signal clicked()
         x: 309.5; width: 101.5; height: 20; radius: 5
-        color: root.ctrlFill
+        color: active ? root.ctrlFill : root.disabledFill
         Text {
             anchors.centerIn: parent
             text: parent.label
-            color: root.ctrlInk
+            color: parent.active ? root.ctrlInk : root.disabledInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+        MouseArea {
+            anchors.fill: parent
+            enabled: parent.active
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: parent.clicked()
+        }
     }
 
     // Misspelled word text field
@@ -71,11 +79,11 @@ Rectangle {
         }
     }
 
-    // Grammar detail scroll box
+    // Grammar detail scroll box (macOS 27.3 hides border when empty)
     Rectangle {
         x: 20; y: 42; width: 275.5; height: 60
-        color: root.boxFill
-        border.width: 1
+        color: root.grammarDetail !== "" ? root.boxFill : "transparent"
+        border.width: root.grammarDetail !== "" ? 1 : 0
         border.color: root.boxBorder
 
         Text {
@@ -150,12 +158,12 @@ Rectangle {
     }
 
     // Right button column
-    SpellBtn { y: 13; label: "Change"; onClicked: root.changeClicked() }
-    SpellBtn { y: 43; label: "Find Next"; onClicked: root.findNextClicked() }
-    SpellBtn { y: 111; label: "Ignore"; onClicked: root.ignoreClicked() }
-    SpellBtn { y: 141; label: "Learn"; onClicked: root.learnClicked() }
-    SpellBtn { y: 171; label: "Define"; onClicked: root.defineClicked() }
-    SpellBtn { y: 201; label: "Guess"; onClicked: root.guessClicked() }
+    SpellBtn { y: 13; label: "Change"; active: true; onClicked: root.changeClicked() }
+    SpellBtn { y: 43; label: "Find Next"; active: true; onClicked: root.findNextClicked() }
+    SpellBtn { y: 111; label: "Ignore"; active: root.word !== ""; onClicked: root.ignoreClicked() }
+    SpellBtn { y: 141; label: "Learn"; active: root.word !== ""; onClicked: root.learnClicked() }
+    SpellBtn { y: 171; label: "Define"; active: root.word !== ""; onClicked: root.defineClicked() }
+    SpellBtn { y: 201; label: "Guess"; active: root.word !== ""; onClicked: root.guessClicked() }
 
     // Check grammar small checkbox
     Item {
