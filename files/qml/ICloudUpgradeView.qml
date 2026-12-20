@@ -2,15 +2,15 @@ import QtQuick
 import Ambrosia
 
 // Finder iCloud Drive upgrade / onboarding empty view (492x350 pt, measured
-// offscreen from macOS 26 Finder.app ICloudUpgradeView.nib).
+// offscreen from macOS 27.3 Finder.app ICloudUpgradeView.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headingText: "iCloud Drive"
     property string bodyText: "Turn on iCloud\u00a0Drive to store your files in iCloud and access them anytime on all your devices."
-    property string learnMoreLabel: "Learn More…"
-    property string actionLabel: "Open Apple Account Settings…"
+    property string learnMoreLabel: "Learn More..."
+    property string actionLabel: "Open Apple Account Settings..."
 
     signal learnMoreRequested()
     signal openSettingsRequested()
@@ -18,46 +18,47 @@ Item {
     implicitWidth: 492
     implicitHeight: 350
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color linkBlue: dark ? "#0091ff" : "#007aff"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color linkBlue: dark ? "#419cff" : "#0168da"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4b4b" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
-        // Subtle icon placeholder slot (matches nib NSImageView fill)
+        // Original Ambrosia cloud-sync emblem (centered 124×118 at y=44)
         Canvas {
-            x: 180; y: 54
-            width: 132; height: 132
-            property color fillCol: root.dark ? "#1d1d1d" : "transparent"
-            property color dashCol: root.dark ? "#1a1a1a" : "#e3e3e3"
-            onFillColChanged: requestPaint()
-            onDashColChanged: requestPaint()
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 44
+            width: 124; height: 118
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                if (root.dark) {
-                    c.fillStyle = fillCol;
-                    c.beginPath();
-                    c.roundedRect(2, 2, width - 4, height - 4, 18, 18);
-                    c.fill();
-                }
-                c.strokeStyle = dashCol;
-                c.lineWidth = 2;
-                c.setLineDash([12, 8]);
+                var g = c.createLinearGradient(0, 16, 0, 102);
+                g.addColorStop(0, "#68caf8");
+                g.addColorStop(1, "#3296dc");
+                c.fillStyle = g;
                 c.beginPath();
-                c.roundedRect(2, 2, width - 4, height - 4, 18, 18);
-                c.stroke();
+                c.moveTo(32, 92);
+                c.bezierCurveTo(14, 92, 6, 78, 10, 62);
+                c.bezierCurveTo(13, 50, 24, 44, 34, 44);
+                c.bezierCurveTo(38, 22, 62, 12, 82, 24);
+                c.bezierCurveTo(94, 31, 98, 42, 98, 48);
+                c.bezierCurveTo(112, 50, 120, 62, 118, 74);
+                c.bezierCurveTo(116, 86, 106, 92, 92, 92);
+                c.closePath();
+                c.fill();
             }
         }
 
-        // Heading "iCloud Drive" (28pt, centered)
+        // Heading "iCloud Drive" (28pt, centered, y=175)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 192
+            y: 175
             text: root.headingText
             color: root.ink
             font.family: Theme.uiFont
@@ -65,9 +66,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Subtitle (15pt, centered, 2 lines)
+        // Subtitle (15pt, centered, 2 lines, y=214)
         Text {
-            x: 21; y: 229
+            x: 21; y: 214
             width: 450
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -78,10 +79,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Learn More… blue link (15pt, centered)
+        // Learn More... blue link (15pt, centered, y=250)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 267
+            y: 250
             text: root.learnMoreLabel
             color: root.linkBlue
             font.family: Theme.uiFont
@@ -94,11 +95,11 @@ Item {
             }
         }
 
-        // Open Apple Account Settings… button (141, 306, 210x24, r=6)
+        // Open Apple Account Settings... button (139.5, 289, 213x24, r=7)
         Rectangle {
-            x: 141; y: 306
-            width: 210; height: 24
-            radius: 6
+            x: 139.5; y: 289
+            width: 213; height: 24
+            radius: 7
             color: openMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Finder Loading indicator pill, pixel-matched to macOS 26
+// Finder Loading indicator pill, pixel-matched to macOS 27.3
 // Finder's LoadingView.nib (103×36 pt).
 Rectangle {
     id: root
@@ -10,14 +10,15 @@ Rectangle {
     implicitHeight: 36
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#282828" : "#f0f0f0"
+    color: dark ? "#282828" : "#f0f0f0"
 
-    property string message: "Loading…"
+    property bool dark: Theme.dark
+    property string message: "Loading..."
 
     Canvas {
         x: 10; y: 10; width: 16; height: 16
-        property bool dark: Theme.dark
-        onDarkChanged: requestPaint()
+        property bool darkMode: root.dark
+        onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
@@ -27,7 +28,7 @@ Rectangle {
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI) / 4 - Math.PI / 2
                 var alpha = 0.16 + 0.44 * ((8 - i) / 8)
-                ctx.strokeStyle = dark
+                ctx.strokeStyle = darkMode
                     ? "rgba(255,255,255," + alpha.toFixed(2) + ")"
                     : "rgba(0,0,0," + alpha.toFixed(2) + ")"
                 ctx.beginPath()
@@ -41,7 +42,7 @@ Rectangle {
     Text {
         x: 34; y: 9; width: 65; height: 16
         text: root.message
-        color: Theme.dark ? "#8b8b8b" : "#6c6c6c"
+        color: root.dark ? "#8b8b8b" : "#6c6c6c"
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter

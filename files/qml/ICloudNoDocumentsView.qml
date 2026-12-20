@@ -1,57 +1,78 @@
 import QtQuick
 import Ambrosia
 
-// iCloud Drive empty-folder view, pixel-matched to macOS 26 Finder's
+// iCloud Drive empty-folder view, pixel-matched to macOS 27.3 Finder's
 // ICloudNoDocumentsView.nib (431×297 pt).
 Rectangle {
     id: view
 
+    property bool dark: Theme.dark
     property bool matchNib: false
     property string appTitle: "^0"
     signal learnMoreClicked()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color linkInk: Theme.dark ? "#3b9eff" : "#0068da"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color cloudStroke: dark ? "#686767" : "#c8c8c8"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color linkInk: dark ? "#419cff" : "#0168da"
 
     width: 431
     height: 297
     color: ground
 
-    // Folder icon (centered, 96×96 at y=62.5)
+    // Original centered cloud outline + blue folder emblem (184×130 at y=19)
     Canvas {
-        x: Math.round((parent.width - 96) / 2) - 12
-        y: 62.5
-        width: 96
-        height: 96
-        property bool dark: Theme.dark
-        onDarkChanged: requestPaint()
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 19
+        width: 184
+        height: 130
+        property color strokeCol: view.cloudStroke
+        property color bgCol: view.ground
+        onStrokeColChanged: requestPaint()
+        onBgColChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
             c.clearRect(0, 0, width, height);
-            // Back tab
+            // Cloud outline behind folder
+            c.strokeStyle = strokeCol;
+            c.lineWidth = 4.5;
+            c.lineJoin = "round";
+            c.beginPath();
+            c.moveTo(46, 113);
+            c.bezierCurveTo(18, 113, 6, 92, 12, 70);
+            c.bezierCurveTo(16, 54, 30, 45, 42, 46);
+            c.bezierCurveTo(44, 28, 60, 18, 76, 26);
+            c.bezierCurveTo(86, 6, 122, 2, 138, 22);
+            c.bezierCurveTo(148, 34, 148, 46, 147, 50);
+            c.bezierCurveTo(166, 51, 178, 66, 176, 84);
+            c.bezierCurveTo(174, 102, 160, 113, 140, 113);
+            c.closePath();
+            c.stroke();
+            // Mask behind folder so cloud line cleanly stops at folder edges
+            c.fillStyle = bgCol;
+            c.fillRect(46, 54, 92, 72);
+            // Blue folder
             c.fillStyle = "#48b6ee";
             c.beginPath();
-            c.roundedRect(6, 14, 34, 16, 4);
+            c.roundedRect(48, 56, 34, 16, 4, 4);
             c.fill();
             c.beginPath();
-            c.roundedRect(6, 20, 84, 58, 6);
+            c.roundedRect(48, 62, 88, 62, 6, 6);
             c.fill();
-            // Front body gradient
-            const g = c.createLinearGradient(0, 26, 0, 82);
+            const g = c.createLinearGradient(0, 68, 0, 124);
             g.addColorStop(0, "#68caf8");
             g.addColorStop(1, "#3baae6");
             c.fillStyle = g;
             c.beginPath();
-            c.roundedRect(6, 26, 84, 56, 6);
+            c.roundedRect(48, 68, 88, 56, 6, 6);
             c.fill();
         }
     }
 
-    // 28pt heading "iCloud for ..." (y=164.5, h=33)
+    // 28pt heading "iCloud for ..." (centered, y=164.5, h=33)
     Text {
-        x: 9
+        anchors.horizontalCenter: parent.horizontalCenter
         y: 164.5
         width: 389
         height: 33
@@ -63,9 +84,9 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // 15pt body text (y=204.5, w=389, h=38)
+    // 15pt body text (centered, y=204.5, w=389)
     Text {
-        x: 9
+        anchors.horizontalCenter: parent.horizontalCenter
         y: 204.5
         width: 389
         text: "You can move your existing documents to iCloud by dragging them here from the Finder or other apps."
@@ -78,11 +99,11 @@ Rectangle {
         wrapMode: Text.WordWrap
     }
 
-    // 13pt blue link "Learn More About iCloud" (y=259.5, h=16)
+    // 13pt blue link "Learn More About iCloud" (centered, y=259.5, h=16)
     Text {
-        x: 126
+        anchors.horizontalCenter: parent.horizontalCenter
         y: 259.5
-        width: 155
+        width: 170
         height: 16
         text: "Learn More About iCloud"
         color: view.linkInk

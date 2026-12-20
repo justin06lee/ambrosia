@@ -1,17 +1,18 @@
 import QtQuick
 import Ambrosia
 
-// Grouped Icon View section header, pixel-matched to macOS 26 Finder's
-// IconCollectionGroupHeaderView.nib (196×32 pt).
+// Grouped Icon View section header, pixel-matched to macOS 27.3 Finder's
+// IconCollectionGroupHeaderView.nib (480×32 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 196
+    implicitWidth: 480
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string title: "Group Title"
     property bool expanded: true
     property bool showToggle: true
@@ -19,7 +20,7 @@ Rectangle {
 
     signal toggleClicked()
 
-    readonly property color ink: Theme.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color ink: dark ? "#d9d8d8" : "#383838"
 
     // 12×11 pt mini Finder blue folder glyph (x=19, y=10.5)
     Canvas {
@@ -70,7 +71,7 @@ Rectangle {
 
     Text {
         id: toggleLabel
-        x: Math.max(121.5, titleLabel.x + titleLabel.implicitWidth + 10)
+        x: Math.max(titleLabel.x + titleLabel.implicitWidth + 10, root.width - 74.5)
         y: 8
         height: 16
         visible: root.showToggle
