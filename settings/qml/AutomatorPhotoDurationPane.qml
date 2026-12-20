@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Play Narrated Slideshow duration pane — pixel-matched to
+// Play Narrated Slideshow main.nib (302x47) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -8,19 +10,19 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
-    property int durationSeconds: 999
+    property bool dk: Theme.dark
+    property int durationSeconds: 5
     property int minDuration: 0
     property int maxDuration: 999
     signal durationEdited(int seconds)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color stepTop: dk ? "#303030" : "#e3e3e3"
-    readonly property color stepBot: dk ? "#262626" : "#ececec"
-    readonly property color stepDiv: dk ? "#464646" : "#cccccc"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepTop: dk ? "#3b3a3a" : "#efefef"
+    readonly property color stepBot: dk ? "#302f2f" : "#f7f7f7"
+    readonly property color stepDiv: dk ? "#525151" : "#dddddd"
     readonly property color stepChev: dk ? "#b6b6b6" : "#626262"
 
     Rectangle { anchors.fill: parent; color: root.bg }
@@ -28,7 +30,7 @@ Item {
     Text {
         x: 10; y: 13
         text: "Duration for photos without descriptions:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
@@ -76,7 +78,7 @@ Item {
                 ctx.fillStyle = root.stepBot; ctx.fill()
                 ctx.restore()
                 // Divider
-                ctx.fillStyle = root.stepDiv; ctx.fillRect(3, 9.5, w - 6, 1)
+                ctx.fillStyle = root.stepDiv; ctx.fillRect(3, 10.0, w - 6, 1)
                 // Chevrons
                 ctx.strokeStyle = root.stepChev; ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(5.6, 6.4); ctx.lineTo(8.5, 3.6); ctx.lineTo(11.4, 6.4); ctx.stroke()

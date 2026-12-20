@@ -1,29 +1,30 @@
 import QtQuick
 import Ambrosia
 
-// Automator Open Document Type accessory (AMDocumentOpenAccessoryView-view-283x61, 283x64).
-// Pixel-matched against macOS 26 Automator.app (AMDocumentOpenAccessoryView.nib) in Dark and Light via pixeq.
+// Automator Open Document Type accessory (AMDocumentOpenAccessoryView.nib, 283x64).
+// Pixel-matched against macOS 27.3 Golden Gate Automator.app in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 283
     implicitHeight: 64
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string selectedType: ""
     property var documentTypes: [""]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popText: dark ? "#e5e5e5" : "#303030"
+    readonly property color chevInk: dark ? "#d8d8d8" : "#303030"
 
     Text {
         x: 90; y: 24; width: 35.5
         horizontalAlignment: Text.AlignRight
         text: "Type:"
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         color: root.labelText
     }
 
@@ -45,7 +46,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.popText.toString();
+                ctx.strokeStyle = root.chevInk.toString();
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
                 ctx.beginPath(); ctx.moveTo(3, 5.2); ctx.lineTo(6, 2.2); ctx.lineTo(9, 5.2); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(3, 8.8); ctx.lineTo(6, 11.8); ctx.lineTo(9, 8.8); ctx.stroke();
