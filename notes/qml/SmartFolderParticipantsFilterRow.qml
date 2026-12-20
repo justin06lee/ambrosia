@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes Smart Folder Shared/Participants filter row (owner pop-up + match pop-up +
-// participants token field), pixel-matched to macOS 26 Notes'
+// participants token field), pixel-matched to macOS 27.3 Notes'
 // SmartFolderParticipantsFilterView.nib (478×74 pt).
 Rectangle {
     id: root
@@ -11,7 +11,7 @@ Rectangle {
     implicitHeight: 74
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
     clip: true
 
     property string ownerLabel: "Me"
@@ -22,11 +22,11 @@ Rectangle {
     signal matchClicked()
     signal accepted(string people)
 
-    readonly property color popFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color inputInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color inputInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     component PartPopup: Rectangle {
         property string label: ""

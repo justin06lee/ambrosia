@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Notes "Welcome to Notes" startup sheet (475x600 pt, measured offscreen
-// from macOS 26 Notes.app ICMStartupViewController.nib).
+// from macOS 27.3 Notes.app ICMStartupViewController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string secondaryLabel: "Do not localize"
     property string primaryLabel: "Do not localize"
 
@@ -16,13 +16,17 @@ Item {
     implicitWidth: 475
     implicitHeight: 600
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: dark ? "#ffffff" : "#000000"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color subHeadingInk: dark ? "#8e8e93" : "#767676"
     readonly property color bodyInk: dark ? "#9a9a9a" : "#666666"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color btnBg: "#e4af09"
+    readonly property color btnPressed: "#c99907"
+    readonly property color btnInk: dark ? "#000000" : "#ffffff"
+    readonly property color greenInk: dark ? "#30d158" : "#34c759"
+    readonly property color secBlueInk: dark ? "#165f9f" : "#97c4ff"
+    readonly property color priBlueInk: dark ? "#0091ff" : "#0088ff"
+    readonly property color goldInk: dark ? "#ffd601" : "#ffcc01"
 
     Rectangle {
         anchors.fill: parent
@@ -50,14 +54,15 @@ Item {
         // Row 1: Add Almost Anything (green 2x2 collage icon)
         Canvas {
             x: 68; y: 224; width: 60; height: 60
+            property bool dk: root.dark; onDkChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d"); c.clearRect(0, 0, width, height);
-                c.fillStyle = "#30d158"; c.strokeStyle = "#30d158";
+                c.fillStyle = root.greenInk; c.strokeStyle = root.greenInk;
                 // Camera
                 c.beginPath(); c.roundedRect(1, 9, 22, 16, 3, 3); c.fill();
                 c.beginPath(); c.roundedRect(7, 6, 10, 4, 2, 2); c.fill();
                 c.fillStyle = root.ground; c.beginPath(); c.arc(12, 17, 4.2, 0, Math.PI * 2); c.fill();
-                c.fillStyle = "#30d158"; c.beginPath(); c.arc(12, 17, 2.2, 0, Math.PI * 2); c.fill();
+                c.fillStyle = root.greenInk; c.beginPath(); c.arc(12, 17, 2.2, 0, Math.PI * 2); c.fill();
                 // Squiggle
                 c.lineWidth = 2.4; c.lineCap = "round";
                 c.beginPath(); c.moveTo(28, 12); c.bezierCurveTo(36, 4, 34, 26, 42, 22); c.bezierCurveTo(48, 18, 42, 6, 49, 10); c.stroke();
@@ -76,14 +81,15 @@ Item {
         // Row 2: Note to Self, or with Anyone (blue people icon)
         Canvas {
             x: 68; y: 313; width: 60; height: 66
+            property bool dk: root.dark; onDkChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d"); c.clearRect(0, 0, width, height);
                 // Secondary person left
-                c.fillStyle = "#185a8f";
+                c.fillStyle = root.secBlueInk;
                 c.beginPath(); c.arc(17, 25, 7, 0, Math.PI * 2); c.fill();
                 c.beginPath(); c.arc(17, 46, 13, Math.PI, 0); c.closePath(); c.fill();
                 // Primary person right
-                c.fillStyle = "#0088ff";
+                c.fillStyle = root.priBlueInk;
                 c.beginPath(); c.arc(38, 22, 8.5, 0, Math.PI * 2); c.fill();
                 c.beginPath(); c.arc(38, 48, 16, Math.PI, 0); c.closePath(); c.fill();
             }
@@ -94,9 +100,10 @@ Item {
         // Row 3: Organize Your Thoughts (gold check circle)
         Canvas {
             x: 68; y: 405; width: 60; height: 66
+            property bool dk: root.dark; onDkChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d"); c.clearRect(0, 0, width, height);
-                c.fillStyle = "#ffd60a";
+                c.fillStyle = root.goldInk;
                 c.beginPath(); c.arc(30, 33, 26, 0, Math.PI * 2); c.fill();
                 c.strokeStyle = root.ground;
                 c.lineWidth = 3.4; c.lineCap = "round"; c.lineJoin = "round";
@@ -110,13 +117,13 @@ Item {
         Rectangle {
             x: 218; y: 556; width: 113.5; height: 24; radius: 6
             color: secMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.secondaryLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: root.secondaryLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: secMa; anchors.fill: parent; onClicked: root.secondaryClicked() }
         }
         Rectangle {
             x: 341.5; y: 556; width: 113.5; height: 24; radius: 6
             color: priMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.primaryLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: root.primaryLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: priMa; anchors.fill: parent; onClicked: root.primaryClicked() }
         }
     }

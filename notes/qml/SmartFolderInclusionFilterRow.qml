@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes Smart Folder Inclusion filter row (Include / Exclude), pixel-matched to
-// macOS 26 Notes' SmartFolderInclusionFilterView.nib (684×20 pt).
+// macOS 27.3 Notes' SmartFolderInclusionFilterView.nib (684×20 pt).
 Rectangle {
     id: root
 
@@ -10,15 +10,15 @@ Rectangle {
     implicitHeight: 20
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
     clip: true
 
     property string selectedOption: "Include"
 
     signal optionClicked()
 
-    readonly property color popFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 0; y: 0; width: 95; height: 24; radius: 6
