@@ -9,23 +9,24 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property bool approved: false
+    property bool approved: true
     property bool rejected: false
     property bool skipped: false
     signal filterChanged(bool approved, bool rejected, bool skipped)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 10
         text: "Return:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
@@ -42,15 +43,42 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: ic.checked
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
+
+            Canvas {
+                id: icTick
+                anchors.fill: parent
+                visible: ic.checked
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.lineWidth = 1.65
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.5, 7.2)
+                    ctx.lineTo(6.0, 9.8)
+                    ctx.lineTo(10.6, 4.2)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDkChanged() { icTick.requestPaint() }
+                }
+                Connections {
+                    target: ic
+                    function onCheckedChanged() { icTick.requestPaint() }
+                }
+            }
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: ic.label
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
