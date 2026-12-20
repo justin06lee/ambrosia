@@ -3,7 +3,7 @@ import QtQuick.Window
 import Ambrosia
 import ActivityMonitor
 
-// Dedicated "Sample of <Process>" window, pixel-matched to macOS 26 Activity
+// Dedicated "Sample of <Process>" window, pixel-matched to macOS 27.3 Activity
 // Monitor's Sample.nib (750×425 pt content + 32 pt titlebar + 350×116 pt wait sheet).
 Window {
     id: win
@@ -58,9 +58,9 @@ Window {
         id: frame
         anchors.fill: parent
         radius: win.corner
-        color: Theme.dark ? "#292623" : "#ffffff"
+        color: Theme.dark ? "#242222" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#42403d" : "#d8d8d8"
+        border.color: Theme.dark ? "#3e3e3e" : "#d8d8d8"
         clip: true
 
         // 32pt macOS 27.3 titlebar with TrafficLights and centered window title.
