@@ -1,4 +1,4 @@
-// QuartzOpenClConverterPane.qml — Quartz Composer OpenCL Copy Type inspector pane
+// QuartzOpenClConverterPane.qml — Quartz Composer OpenCL Copy Type inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCOpenCLConverterUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -11,18 +11,18 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property int copyTypeIndex: 0
+    property int copyTypeIndex: 1
 
     readonly property var copyTypes: [
         "Buffer To Image", "Image To Buffer", "Buffer To 3D Image", "Image 3D To Buffer"
     ]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cardPopupBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
