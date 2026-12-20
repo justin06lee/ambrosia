@@ -1,4 +1,4 @@
-// macOS 26 Print Dialog Scaling row — pixel-matched to PMScaling-view-478x30
+// macOS 27.3 Print Dialog Scaling row — pixel-matched to PMScaling-view-478x30
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -16,15 +16,15 @@ Item {
     property int minScale: 1
     property int maxScale: 10000
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color stepEnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepDisFill: dark ? "#262626" : "#ececec"
-    readonly property color stepRule: dark ? "#505050" : "#c3c3c3"
-    readonly property color chevEnColor: dark ? "#a2a2a2" : "#727272"
-    readonly property color chevDisColor: dark ? "#9d9d9d" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepEnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color stepRule: dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color chevEnColor: dark ? "#b4b4b4" : "#6b6b6b"
+    readonly property color chevDisColor: dark ? "#8e8d8d" : "#a0a0a0"
 
     Rectangle {
         anchors.fill: parent
