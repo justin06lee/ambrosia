@@ -8,21 +8,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var modes: ["Pan & Tilt", "Trackball", "Free Rotation"]
     property int modeIndex: 0
     property bool inertialRotation: false
     signal modeSelected(int index)
     signal inertialToggled(bool enabled)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dk ? "#252525" : "#eeeeee"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color popBg: dk ? "#363636" : "#dcdcdc"
-    readonly property color cbOff: dk ? "#3a3a3a" : "#d7d7d7"
-    readonly property color cbOn: dk ? "#444444" : "#cdcdcd"
-    readonly property color cbTick: dk ? "#e1e1e1" : "#202020"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color ink: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color popBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color cbOff: dark ? "#484747" : "#e5e5e5"
+    readonly property color cbOn: dark ? "#525151" : "#dddddd"
+    readonly property color cbTick: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

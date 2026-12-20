@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Grapher Number Format inspector pane (NumberFormat-win-302x486, 302x486).
-// Pixel-matched against macOS 26 Grapher.app (NumberFormat.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Grapher.app (NumberFormat.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 302
     implicitHeight: 486
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int decimals: 10
@@ -24,18 +24,19 @@ Rectangle {
     readonly property var notationOptions: ["Scientific", "Engineering"]
     readonly property var useOptions: ["Never", "From:", "Always"]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color popFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color chkOffFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color chkOnFill: dark ? "#434343" : "#cdcdcd"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color stepFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color stepDiv: dark ? "#565656" : "#bcbcbc"
+    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color ctrlText: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color popText: dark ? "#e6e6e6" : "#2f2f2f"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color popFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
+    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color stepFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color stepDiv: dark ? "#636262" : "#cfcfcf"
+    readonly property color stepChev: dark ? "#b2b2b2" : "#858585"
 
     component SmallCheck: Item {
         id: sc
@@ -118,7 +119,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.popText.toString();
+                ctx.strokeStyle = root.stepChev.toString();
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
                 ctx.beginPath(); ctx.moveTo(6.2, 8.2); ctx.lineTo(9.75, 4.7); ctx.lineTo(13.3, 8.2); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(6.2, 15.8); ctx.lineTo(9.75, 19.3); ctx.lineTo(13.3, 15.8); ctx.stroke();
