@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Device Test Mode Pane — pixel-matched to DeviceModeTestViewController-view-480x272 (480x272pt)
+// macOS 27.3 Device Test Mode Pane — pixel-matched to DeviceModeTestViewController.nib (480×272 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
     property string heading: "Test Mode View"
-    property var tests: ["Choose Test...", "Hardware Diagnostics", "Sync Verification", "Storage Benchmark"]
+    property var tests: ["Choose Test…", "Hardware Diagnostics", "Sync Verification", "Storage Benchmark"]
     property int currentIndex: 0
     signal testChanged(int index, string name)
 
@@ -14,7 +14,7 @@ Rectangle {
     height: 272
     implicitWidth: 480
     implicitHeight: 272
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 132.5
@@ -23,7 +23,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 24
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {
@@ -34,16 +34,16 @@ Rectangle {
         height: 24
         radius: 6
         color: popupArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 11.5
             anchors.verticalCenter: parent.verticalCenter
-            text: root.tests[root.currentIndex] || "Choose Test..."
+            text: root.tests[root.currentIndex] || "Choose Test…"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         Canvas {
@@ -57,7 +57,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
