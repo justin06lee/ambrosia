@@ -4,11 +4,12 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 506
-    implicitHeight: 26
+    implicitHeight: 30
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property var actions: ["Set Color", "Move Message", "Copy Message", "Mark as Read", "Mark as Flagged", "Delete Message"]
     property int actionIndex: 0
     property var targets: ["of background", "of text"]
@@ -21,16 +22,16 @@ Item {
     signal removeRowRequested()
     signal addRowRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
-    // Set Color popup (10, 3, 88.5x20, r=5)
+    // Set Color popup (10, 5, 88.5x20, r=5)
     Rectangle {
-        x: 10; y: 3; width: 88.5; height: 20; radius: 5; color: root.btnBg
+        x: 10; y: 5; width: 88.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.actions[root.actionIndex]
@@ -52,9 +53,9 @@ Item {
         }
     }
 
-    // of background popup (106.5, 1, 115.5x20, r=5)
+    // of background popup (106.5, 5, 115.5x20, r=5)
     Rectangle {
-        x: 106.5; y: 1; width: 115.5; height: 20; radius: 5; color: root.btnBg
+        x: 106.5; y: 5; width: 115.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.targets[root.targetIndex]
@@ -76,9 +77,9 @@ Item {
         }
     }
 
-    // Gray popup (230, 3, 78.5x20, r=5)
+    // Gray popup (230, 5, 78.5x20, r=5)
     Rectangle {
-        x: 230; y: 3; width: 78.5; height: 20; radius: 5; color: root.btnBg
+        x: 230; y: 5; width: 78.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.colors[root.colorIndex]
@@ -100,9 +101,9 @@ Item {
         }
     }
 
-    // Round minus (451, 5, 16x16)
+    // Round minus (451, 7, 16x16)
     Rectangle {
-        x: 451; y: 5; width: 16; height: 16; radius: 8; color: root.btnBg
+        x: 451; y: 7; width: 16; height: 16; radius: 8; color: root.btnBg
         Canvas {
             id: minusC; anchors.fill: parent
             onPaint: {
@@ -114,9 +115,9 @@ Item {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeRowRequested() }
     }
 
-    // Round plus (479, 5, 16x16)
+    // Round plus (479, 7, 16x16)
     Rectangle {
-        x: 479; y: 5; width: 16; height: 16; radius: 8; color: root.btnBg
+        x: 479; y: 7; width: 16; height: 16; radius: 8; color: root.btnBg
         Canvas {
             id: plusC; anchors.fill: parent
             onPaint: {
@@ -128,7 +129,7 @@ Item {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addRowRequested() }
     }
 
-    onDkChanged: {
+    onDarkChanged: {
         actChev.requestPaint()
         tgtChev.requestPaint()
         colChev.requestPaint()

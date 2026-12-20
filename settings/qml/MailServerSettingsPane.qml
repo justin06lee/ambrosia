@@ -1,12 +1,12 @@
 // MailServerSettingsPane.qml — Mail incoming/outgoing IMAP/POP/SMTP server settings pane
-// Reference: macOS 26 Mail_PreferencesWindow_IMAPPOPServerSettingsController-view-371x509 (opaque 368x509)
+// Reference: macOS 27.3 Golden Gate Mail.app PreferencesWindow.storyboardc IMAPPOPServerSettingsController (369x509)
 import QtQuick
 import QtQuick.Controls
 import Ambrosia 1.0
 
 Item {
     id: root
-    implicitWidth: 368
+    implicitWidth: 369
     implicitHeight: 509
     width: implicitWidth
     height: implicitHeight
@@ -17,7 +17,7 @@ Item {
     property string incomingHostName: ""
     property bool incomingAutoManage: true
     property string incomingPort: ""
-    property bool incomingUseTLS: false
+    property bool incomingUseTLS: true
     property string incomingAuth: ""
     property string extraButtonText: ""
 
@@ -27,24 +27,25 @@ Item {
     property string outgoingHostName: ""
     property bool outgoingAutoManage: true
     property string outgoingPort: ""
-    property bool outgoingUseTLS: false
+    property bool outgoingUseTLS: true
     property string outgoingAuth: ""
 
     signal extraButtonClicked()
+    signal saveClicked()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color checkTextColor: dark ? "#dddddd" : "#262626"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color checkTextColor: dark ? "#e5e5e5" : "#242424"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color uncheckedBoxColor: dark ? "#343434" : "#dedede"
-    readonly property color checkedBoxColor: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkMarkColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color popupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupTextColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color uncheckedBoxColor: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkedBoxColor: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkMarkColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupTextColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent
@@ -191,8 +192,9 @@ Item {
         }
     }
 
-    // Section 1: Incoming Mail Server
+    // Section 1: Incoming Mail Server (shown when protocolName is set)
     Text {
+        visible: root.protocolName.length > 0
         x: 20
         y: 21
         text: "Incoming Mail Server (" + root.protocolName + ")"
@@ -336,7 +338,6 @@ Item {
     }
     FieldBox {
         x: 107; y: 298; width: 242.5
-        placeholder: "optional"
         text: root.outgoingUserName
         onTextChanged: root.outgoingUserName = text
     }
@@ -351,7 +352,6 @@ Item {
     FieldBox {
         x: 107; y: 328; width: 242.5
         isPassword: true
-        placeholder: "optional"
         text: root.outgoingPassword
         onTextChanged: root.outgoingPassword = text
     }
@@ -405,5 +405,25 @@ Item {
     PopUpBox {
         x: 108; y: 441; width: 240.5
         currentText: root.outgoingAuth
+    }
+
+    // Save button (303, 469, 45.5x20, r: 5)
+    Rectangle {
+        x: 303; y: 469; width: 45.5; height: 20
+        radius: 5
+        color: root.popupBg
+
+        Text {
+            anchors.centerIn: parent
+            text: "Save"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.popupTextColor
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.saveClicked()
+        }
     }
 }
