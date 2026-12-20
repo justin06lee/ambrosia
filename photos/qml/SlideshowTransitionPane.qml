@@ -2,30 +2,32 @@ import QtQuick
 import Ambrosia
 
 // Photos Slideshow Transition inspector pane (195x178 pt, measured offscreen
-// from macOS 26 Photos.app IPXSlideshowSettingsAdvancedViewController.nib).
+// from macOS 27.3 Photos.app IPXSlideshowSettingsAdvancedViewController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property bool transitionEnabled: true
     property string transitionName: "Item 1"
-    property real speedValue: 0.15
+    property real speedValue: 0.14
     property int directionIndex: 1 // 0=U, 1=D, 2=L, 3=R
-    property bool activeControls: false
+    property bool activeControls: true
 
     implicitWidth: 195
     implicitHeight: 178
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color segSelBg: dark ? "#4a4a4a" : "#bfbfbf"
-    readonly property color segDiv: dark ? "#585858" : "#bdbdbd"
-    readonly property color trackBg: dark ? "#343434" : "#d5d5d5"
-    readonly property color tickBg: dark ? "#5c5c5c" : "#b5b5b5"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color segSelBg: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color segSelInk: activeControls ? "#ffffff" : ink
+    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
+    readonly property color trackBg: dark ? "#403f3f" : "#ffffff"
+    readonly property color trackFill: "#0d7eff"
+    readonly property color tickBg: dark ? "#605f5f" : "#ffffff"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
 
     Rectangle {
         anchors.fill: parent
@@ -49,9 +51,9 @@ Item {
 
         Text { x: 17.5; y: 17.5; width: 61.5; horizontalAlignment: Text.AlignRight; text: "Transition:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
 
-        // Transition popup (84, 14.5, 86x24, r=6)
+        // Transition popup (84, 14.5, 108x24, r=6)
         Rectangle {
-            x: 84; y: 14.5; width: 86; height: 24; radius: 6; color: root.btnBg
+            x: 84; y: 14.5; width: 108; height: 24; radius: 6; color: root.btnBg
             Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
@@ -69,33 +71,35 @@ Item {
 
         Text { x: 37; y: 51.5; width: 42; horizontalAlignment: Text.AlignRight; text: "Speed:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
 
-        // Tick slider (84, 57, 86x3, r=1.5)
+        // Tick slider (84, 57, 108x3.5, r=1.75)
         Item {
-            x: 84; y: 49; width: 86; height: 20
+            x: 84; y: 49; width: 108; height: 20
             Rectangle {
-                x: 0; y: 8; width: 86; height: 3.5; radius: 1.75
+                x: 0; y: 8; width: 108; height: 4; radius: 2
                 color: root.trackBg
+                Rectangle {
+                    x: 0; y: 0; width: Math.round(root.speedValue * 98) + 4; height: 4; radius: 2
+                    color: root.activeControls ? root.trackFill : root.trackBg
+                }
             }
             Repeater {
                 model: 5
                 delegate: Rectangle {
                     required property int index
-                    x: 4 + index * 19; y: 14.5
+                    x: 4 + index * 24.5; y: 14.5
                     width: 2; height: 2; radius: 1
                     color: root.tickBg
                 }
             }
             Rectangle {
-                x: Math.round(root.speedValue * 76) - 1; y: 1
+                x: Math.round(root.speedValue * 98) - 2; y: 1
                 width: 10; height: 17.5; radius: 5
                 color: "#ffffff"
-                border.width: root.dark ? 0 : 0.5
-                border.color: "#c4c4c4"
             }
         }
 
         Text { x: 84; y: 68.5; text: "Fast"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10; renderType: Text.NativeRendering }
-        Text { x: 139; y: 68.5; text: "Slow"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10; renderType: Text.NativeRendering }
+        Text { x: 161; y: 68.5; text: "Slow"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10; renderType: Text.NativeRendering }
 
         Text { x: 22; y: 87.5; width: 57; horizontalAlignment: Text.AlignRight; text: "Direction:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
 
@@ -115,7 +119,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: ["U", "D", "L", "R"][index]
-                            color: root.ink
+                            color: index === root.directionIndex ? root.segSelInk : root.ink
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             renderType: Text.NativeRendering

@@ -2,24 +2,25 @@ import QtQuick
 import Ambrosia
 
 // Photos Slideshow Duration inspector pane (195x159 pt, measured offscreen
-// from macOS 26 Photos.app IPXSlideshowSettingsAdvancedViewController.nib).
+// from macOS 27.3 Photos.app IPXSlideshowSettingsAdvancedViewController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property bool fitToMusic: true
     property real customDuration: 0.5
-    property bool activeControls: false
+    property bool activeControls: true
 
     implicitWidth: 195
     implicitHeight: 159
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color trackBg: dark ? "#343434" : "#d5d5d5"
-    readonly property color ctrlOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color ctrlOff: dark ? "#343434" : "#d5d5d5"
-    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color trackBg: dark ? "#403f3f" : "#ffffff"
+    readonly property color trackFill: "#0d7eff"
+    readonly property color ctrlOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color ctrlOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
 
     Rectangle {
         anchors.fill: parent
@@ -79,20 +80,31 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: root.fitToMusic = false }
         }
 
-        // Custom slider
+        // Custom slider (macOS 27.3 layout: x=80.5..188, w=107.5, blue left fill + pill thumb)
         Rectangle {
-            x: -38.5; y: 131; width: 107.5; height: 4; radius: 2
+            x: 80.5; y: 131; width: 107.5; height: 4; radius: 2
             color: root.trackBg
+            Rectangle {
+                x: 0; y: 0; width: Math.round(root.customDuration * 89.5) + 9; height: 4; radius: 2
+                color: root.activeControls ? root.trackFill : root.trackBg
+            }
         }
         Rectangle {
-            x: 6.5; y: 126; width: 18; height: 14; radius: 7
+            x: Math.round(80.5 + root.customDuration * 89.5); y: 126; width: 18; height: 14; radius: 7
             color: "#ffffff"
-            border.width: root.dark ? 0 : 0.5
-            border.color: "#c4c4c4"
         }
 
         Text {
-            x: 46; y: 141
+            x: 80.5; y: 141
+            text: "Fast"
+            color: root.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 10
+            renderType: Text.NativeRendering
+        }
+
+        Text {
+            x: 165; y: 141
             text: "Slow"
             color: root.ink
             font.family: Theme.uiFont

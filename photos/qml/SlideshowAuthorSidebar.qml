@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Photos Slideshow Basic Author inspector sidebar (Themes / Music + Play Slideshow),
-// pixel-matched to macOS 26 Photos' IPXSlideshowBasicAuthorViewController.nib (239×433 pt).
+// pixel-matched to macOS 27.3 Photos' IPXSlideshowBasicAuthorViewController.nib (239×433 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 433
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property int activeTab: 0 // 0 = Themes, 1 = Music
     property string playLabel: "Play Slideshow"
@@ -18,12 +18,12 @@ Rectangle {
 
     signal playClicked()
 
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color sepBotTop: Theme.dark ? "#424242" : "#d8d8d8"
+    readonly property color sepColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color sepBotTop: Theme.dark ? "#494949" : "#dcdcdc"
     readonly property color bodyBg: Theme.dark ? "#282828" : "#f0f0f0"
-    readonly property color segTrack: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color segActive: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color segInactiveInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color segTrack: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color segActive: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color segInactiveInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=6)
     Rectangle {
@@ -82,7 +82,7 @@ Rectangle {
     // Primary blue "Play Slideshow" button (x=22, y=400, w=195, h=24, r=6)
     Rectangle {
         x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 6
-        color: "#007bff"
+        color: "#017aff"
 
         Text {
             anchors.centerIn: parent
