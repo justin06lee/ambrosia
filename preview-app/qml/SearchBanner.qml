@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Search results banner, pixel-matched to macOS 26 Preview's
+// Search results banner, pixel-matched to macOS 27.3 Preview's
 // PVSearchBanner.nib (761×28 pt).
 Rectangle {
     id: banner
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     // 0 = Search Rank, 1 = Page Order
@@ -15,15 +16,13 @@ Rectangle {
     signal nextMatch()
     signal doneClicked()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color scopeOnFill: Theme.dark ? "#3a3a3a" : "#cecece"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color sortInk: Theme.dark ? "#acacac" : "#6a6a6a"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
-    readonly property color segDiv: Theme.dark ? "#646464" : "#a5a5a5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color scopeOnFill: dark ? "#474646" : "#e5e5e5"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color sortInk: dark ? "#acacac" : "#6a6a6a"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
 
     width: 761
     height: 28
@@ -113,13 +112,13 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Prev/Next segmented control (width - 109.5, y=1, 38×24, r=6)
+    // Prev/Next segmented control (width - 109.5, y=1, 38×24, r=7)
     Rectangle {
         x: banner.width - 109.5
         y: 1
         width: 38
         height: 24
-        radius: 6
+        radius: 7
         color: banner.ctrlFill
 
         // Center divider
@@ -142,12 +141,12 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 12
                 height: 12
-                property bool dark: Theme.dark
-                onDarkChanged: requestPaint()
+                property color ink: banner.btnInk
+                onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = banner.btnInk;
+                    c.strokeStyle = ink;
                     c.lineWidth = 1.45;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -176,12 +175,12 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 12
                 height: 12
-                property bool dark: Theme.dark
-                onDarkChanged: requestPaint()
+                property color ink: banner.btnInk
+                onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = banner.btnInk;
+                    c.strokeStyle = ink;
                     c.lineWidth = 1.45;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -200,13 +199,13 @@ Rectangle {
         }
     }
 
-    // Done button (width - 63.5, y=1, 55.5×24, r=6)
+    // Done button (width - 63.5, y=1, 55.5×24, r=7)
     Rectangle {
         x: banner.width - 63.5
         y: 1
         width: 55.5
         height: 24
-        radius: 6
+        radius: 7
         color: doneArea.pressed ? banner.ctrlPressed : banner.ctrlFill
 
         Text {

@@ -1,26 +1,25 @@
 import QtQuick
 import Ambrosia
 
-// PDF Form Filling Coaching Banner, pixel-matched to macOS 26 Preview's
+// PDF Form Filling Coaching Banner, pixel-matched to macOS 27.3 Preview's
 // PVFormFillingCoachingBanner.nib (width × 31 pt).
 Rectangle {
     id: banner
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     signal autoFillRequested()
     signal dismissed()
 
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
-    readonly property color closeInk: Theme.dark ? "#949494" : "#7a7a7a"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color closeInk: dark ? "#989797" : "#8c8c8c"
 
     width: 1024
     height: 31
-    color: Theme.dark ? "#1e1e1e" : "#ececec"
+    color: dark ? "#242222" : "#ffffff"
 
     // Leading coaching prompt (NSTextField x=8 + 2pt = 10, y=8.5, h=14)
     Text {

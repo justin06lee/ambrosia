@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Preview Print Panel accessory pane (470x164 pt, measured offscreen from
-// macOS 26 Preview.app PVPrintPanel.nib).
+// macOS 27.3 Preview.app PVPrintPanel.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property bool autoRotate: false
     property bool scaleToFit: false
     property string scalePercent: ""
@@ -17,18 +17,18 @@ Item {
     implicitWidth: 470
     implicitHeight: 164
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color disInk: dark ? "#626262" : "#a3a3a3"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color ctrlOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color ctrlOff: dark ? "#343434" : "#d5d5d5"
-    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
-    readonly property color disOn: dark ? "#2e2e2e" : "#dcdcdc"
-    readonly property color disOff: dark ? "#292929" : "#e1e1e1"
-    readonly property color disDot: dark ? "#626262" : "#a3a3a3"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color ctrlOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color disOn: dark ? "#393737" : "#f1f1f1"
+    readonly property color disOff: dark ? "#323131" : "#f5f5f5"
+    readonly property color disDot: dark ? "#767575" : "#b8b8b8"
 
     component RadioRow: Item {
         id: rb
@@ -97,9 +97,9 @@ Item {
             onClicked: root.scaleToFit = false
         }
 
-        // Scale percent field (223, 51, 71x26, r=6)
+        // Scale percent field (223, 47, 71x26, r=7)
         Rectangle {
-            x: 223; y: 51; width: 71; height: 26; radius: 6
+            x: 223; y: 47; width: 71; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
@@ -118,16 +118,16 @@ Item {
             onClicked: root.scaleToFit = true
         }
 
-        // Sub-radios under Scale to Fit (224, 81 & 99)
+        // Sub-radios under Scale to Fit (224, 77 & 95)
         RadioRow {
-            x: 224; y: 81
+            x: 224; y: 77
             checked: !root.fillEntirePaper
             rowEnabled: root.scaleToFit
             label: "Print Entire Image"
             onClicked: root.fillEntirePaper = false
         }
         RadioRow {
-            x: 224; y: 99
+            x: 224; y: 95
             checked: root.fillEntirePaper
             rowEnabled: root.scaleToFit
             label: "Fill Entire Paper"
@@ -145,7 +145,7 @@ Item {
         }
 
         Rectangle {
-            x: 224; y: 122; width: 124; height: 24; radius: 6
+            x: 224; y: 122; width: 124; height: 24; radius: 7
             color: root.btnBg
             Text {
                 x: 10; anchors.verticalCenter: parent.verticalCenter

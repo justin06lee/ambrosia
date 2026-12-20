@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Search dialog sheet, pixel-matched to macOS 26 Preview's
+// Search dialog sheet, pixel-matched to macOS 27.3 Preview's
 // PVSearchPanel.nib (249×87 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -15,16 +16,14 @@ Item {
     property string query: ""
     property var onSearch: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color placeholderInk: Theme.dark ? "#9a9a9a" : "#6a6a6a"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color placeholderInk: dark ? "#8e8d8d" : "#787878"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(initial, cb) {
         query = initial || "";
@@ -47,12 +46,15 @@ Item {
             cb(q);
     }
 
+    implicitWidth: 249
+    implicitHeight: 87
     visible: false
     z: 96
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
             onClicked: {}
