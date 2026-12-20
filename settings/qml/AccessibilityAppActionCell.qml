@@ -1,4 +1,4 @@
-// macOS 26 Accessibility App Action table cell — pixel-matched to
+// macOS 27.3 Accessibility App Action table cell — pixel-matched to
 // ACPEActionTableCellViews-view-224x103 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -27,7 +27,7 @@ Item {
         text: "App:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -38,7 +38,7 @@ Item {
         text: root.appName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#ffffff" : "#000000"
         elide: Text.ElideRight
         renderType: Text.QtRendering
     }
@@ -51,8 +51,8 @@ Item {
         height: 24
         radius: 6
         color: chooseMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#454444" : "#dcdcdc")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent

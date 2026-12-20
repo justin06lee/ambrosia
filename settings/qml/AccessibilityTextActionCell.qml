@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Text Action table cell — pixel-matched to
+// macOS 27.3 Accessibility Text Action table cell — pixel-matched to
 // ACPEActionTableCellViews-view-233x116 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -32,7 +32,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -43,9 +43,9 @@ Item {
         width: 195
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             id: textInput
@@ -81,8 +81,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.stickyKey
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cbTick

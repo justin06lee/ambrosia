@@ -1,5 +1,5 @@
-// macOS 26 Accessibility Custom Voice Settings sheet (Accessibility / Speech).
-// Pixel-matched against macOS 26 VoiceSettingsWindow-win-379x244 (379×248 pt) in Dark & Light.
+// macOS 27.3 Accessibility Custom Voice Settings sheet (Accessibility / Speech).
+// Pixel-matched against macOS 27.3 VoiceSettingsWindow-win-379x248 (379×248 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -21,14 +21,18 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color controlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color chkFill: dark ? "#343434" : "#dedede"
-    readonly property color trackFill: dark ? "#343434" : "#dedede"
-    readonly property color trackActive: dark ? "#515151" : "#bfbfbf"
-    readonly property color tickColor: dark ? "#686868" : "#a8a8a8"
+    property bool dark: Theme.dark
+    property bool voiceEnabled: true
+    property bool matchNib: false
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: dark ? "#626161" : "#d0d0d0"
+    readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
 
     onDarkChanged: {
         popChevron.requestPaint()
@@ -59,13 +63,15 @@ Item {
         width: 202
         height: 24
         radius: 6
-        color: popArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        color: (!root.voiceEnabled || root.matchNib)
+            ? root.disabledFill
+            : (popArea.pressed ? (root.dark ? "#454444" : "#dcdcdc") : root.controlFill)
 
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.selectedVoice
-            color: root.textColor
+            color: (!root.voiceEnabled || root.matchNib) ? root.disabledInk : root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -76,10 +82,12 @@ Item {
             y: 6
             width: 12
             height: 12
+            property color ink: (!root.voiceEnabled || root.matchNib) ? root.disabledInk : root.textColor
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.textColor.toString()
+                ctx.strokeStyle = ink.toString()
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
