@@ -2,15 +2,15 @@ import QtQuick
 import Ambrosia
 
 // Photos Inspector Burst info summary block (4 metadata lines + favorite toggle),
-// pixel-matched to macOS 26 Photos' IPXBurstInfoSummaryContainerView.nib (270×69 pt).
+// pixel-matched to macOS 27.3 Photos' IPXBurstInfoSummaryContainerView.nib (270×65 pt).
 Rectangle {
     id: root
 
     implicitWidth: 270
-    implicitHeight: 69
+    implicitHeight: 65
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string line1: "-"
     property string line2: "-"
@@ -21,7 +21,7 @@ Rectangle {
 
     signal favoriteToggled()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color favInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
@@ -35,7 +35,7 @@ Rectangle {
     }
 
     Text {
-        x: 12; y: 19; width: 252; height: 16
+        x: 12; y: 15; width: 252; height: 16
         text: root.line2
         color: root.labelInk
         font.family: Theme.uiFont
@@ -45,7 +45,7 @@ Rectangle {
     }
 
     Text {
-        x: 12; y: 33; width: 252; height: 16
+        x: 12; y: 29; width: 252; height: 16
         text: root.line3
         color: root.labelInk
         font.family: Theme.uiFont
@@ -55,7 +55,7 @@ Rectangle {
     }
 
     Text {
-        x: 12; y: 47; width: 252; height: 16
+        x: 12; y: 43; width: 252; height: 16
         text: root.line4
         color: root.labelInk
         font.family: Theme.uiFont
@@ -65,7 +65,7 @@ Rectangle {
     }
 
     Item {
-        x: 243; y: 2; width: 16; height: 16
+        x: 243; y: 0; width: 16; height: 16
 
         Text {
             anchors.centerIn: parent

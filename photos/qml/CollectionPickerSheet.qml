@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Photos "Add X Photos to Item" collection picker sheet, pixel-matched to
-// macOS 26's IPXCollectionPicker.nib (418×169 pt) in Dark & Light.
+// macOS 27.3's IPXCollectionPicker.nib (418×169 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -19,12 +19,13 @@ Rectangle {
 
     width: 418
     height: 169
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 25
