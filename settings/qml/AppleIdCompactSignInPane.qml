@@ -1,5 +1,5 @@
-// macOS 26 Compact inline Apple ID sign-in pane (AuthKitUI).
-// Pixel-matched against macOS 26 AKShortInlineSignInViewController-view-337x265 (337×265 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Compact inline Apple ID sign-in pane (AuthKitUI).
+// Pixel-matched against macOS 27.3 AKShortInlineSignInViewController-view-337x265 (337×265 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,14 +17,15 @@ Item {
     signal createAccountRequested()
     signal forgotPasswordRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color linkColor: dark ? "#d1d1d1" : "#3d3d3d"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderColor: dark ? "#9a9a9a" : "#929292"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color accentFill: "#017aff"
+    readonly property color linkColor: "#017aff"
 
     Rectangle {
         anchors.fill: parent
@@ -106,12 +107,12 @@ Item {
         width: 80
         height: 24
         radius: 6
-        color: nextArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: nextArea.pressed ? "#0062cc" : root.accentFill
 
         Text {
             anchors.centerIn: parent
             text: "Next"
-            color: root.textColor
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
