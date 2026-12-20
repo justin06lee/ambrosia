@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Grapher 3D Axis Frame Limits min/max matrix pane (FrameLimits, 385x94).
-// Pixel-matched against macOS 26 Grapher.app (FrameLimits.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Grapher.app (FrameLimits.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 385
     implicitHeight: 94
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string xMin: ""
@@ -19,9 +19,9 @@ Rectangle {
     property string zMin: ""
     property string zMax: ""
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#171717" : "#fefefe"
-    readonly property color fieldBorder: dark ? "#292929" : "#e3e3e3"
+    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#323131" : "#efefef"
 
     Rectangle {
         x: 57; y: 4; width: 158; height: 24; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder

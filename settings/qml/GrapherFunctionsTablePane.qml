@@ -1,4 +1,4 @@
-// macOS 26 Grapher Definition Info Functions table tab pane (DefinitionInfo-Functions_t0i1-362x208).
+// macOS 27.3 Grapher Definition Info Functions table tab pane (DefinitionInfo-Functions_t0i1-362x208).
 import QtQuick
 import Ambrosia
 
@@ -6,22 +6,25 @@ Item {
     id: root
     implicitWidth: 362
     implicitHeight: 208
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var functionsList: []
     property int selectedIndex: -1
     signal functionSelected(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
         x: 11; y: 6; width: 340; height: 192
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
@@ -30,29 +33,29 @@ Item {
                 x: 19.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Name"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e7e7e7" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 149; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 149; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#454545" : "#e5e5e5" }
 
             Text {
                 x: 155.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Description"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e7e7e7" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.isDark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
 
         Rectangle {
-            visible: root.isDark
+            visible: root.dark
             x: 1; y: 29; width: parent.width - 2; height: 0.5
-            color: "#343434"
+            color: "#323232"
         }
 
         ListView {
