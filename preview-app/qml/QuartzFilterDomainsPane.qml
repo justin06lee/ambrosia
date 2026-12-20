@@ -1,25 +1,26 @@
 import QtQuick
 import Ambrosia
 
-// Quartz Filter Domains pane, pixel-matched to macOS 26
+// Quartz Filter Domains pane, pixel-matched to macOS 27.3
 // QuartzFilters.framework ComponentDomains.nib (520×72 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 520
     implicitHeight: 72
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool applicationsDomain: true
     property bool pdfWorkflowsDomain: true
     property bool printingDomain: true
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e5e5e5" : "#262626"
 
     Repeater {
         model: [
@@ -34,9 +35,11 @@ Rectangle {
                 color: modelData.checked ? root.chkOn : root.chkOff
                 Canvas {
                     visible: modelData.checked; anchors.fill: parent
+                    property color ink: root.chkGlyph
+                    onInkChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d"); ctx.reset()
-                        ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                        ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                     }
                 }
