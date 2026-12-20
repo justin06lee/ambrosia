@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Migration Assistant Fast User Switching logout pane, pixel-matched to macOS 26
+// Migration Assistant Fast User Switching logout pane, pixel-matched to macOS 27.3 Golden Gate
 // Migration Assistant.app FUS Logout Pane.nib (242×186 pt).
 Rectangle {
     id: root
@@ -10,13 +10,14 @@ Rectangle {
     implicitHeight: 186
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    property string statusText: "Waiting for users to log out…"
+    property bool dark: Theme.dark
+    property string statusText: "Waiting for users to log out..."
 
-    readonly property color boxBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
 
     // Active users list box (0,5 242×135)
     Rectangle {
@@ -26,16 +27,22 @@ Rectangle {
 
     // 8-spoke progress spinner (0,150 16×16)
     Canvas {
+        id: fusSpinner
         x: 0; y: 150; width: 16; height: 16
+        Connections { target: root; function onDarkChanged() { fusSpinner.requestPaint() } }
         onPaint: {
             var ctx = getContext("2d"); ctx.reset()
-            ctx.translate(8, 8); ctx.lineWidth = 1.6; ctx.lineCap = "round"
+            var darkPalette = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
+            var lightPalette = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var pal = root.dark ? darkPalette : lightPalette
+            ctx.lineWidth = 1.8; ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
-                ctx.save(); ctx.rotate(i * Math.PI / 4)
-                var a = 0.25 + 0.55 * (i / 7.0)
-                ctx.strokeStyle = Theme.dark ? ("rgba(220,220,220," + a + ")") : ("rgba(60,60,60," + a + ")")
-                ctx.beginPath(); ctx.moveTo(0, -3.5); ctx.lineTo(0, -6.8); ctx.stroke()
-                ctx.restore()
+                var a = -Math.PI / 2 + i * Math.PI / 4
+                ctx.strokeStyle = pal[i]
+                ctx.beginPath()
+                ctx.moveTo(8.0 + 4.4 * Math.cos(a), 8.0 + 4.4 * Math.sin(a))
+                ctx.lineTo(8.0 + 7.1 * Math.cos(a), 8.0 + 7.1 * Math.sin(a))
+                ctx.stroke()
             }
         }
     }
