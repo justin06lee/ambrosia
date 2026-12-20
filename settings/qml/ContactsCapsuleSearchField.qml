@@ -1,12 +1,12 @@
-// Contacts Picker Capsule Search Field (macOS 26 CNContactPicker-view-352x22)
-// 352x24 pt full-capsule search field with magnifying glass icon and editable input.
+// Contacts Picker Capsule Search Field (macOS 27.3 CNContactPicker.nib, 352×22 pt)
+// 352x22 pt full-capsule search field with magnifying glass icon and editable input.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 352
-    implicitHeight: 24
+    implicitHeight: 22
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -17,11 +17,11 @@ Item {
 
     signal searchSubmitted(string query)
 
-    readonly property color outerBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color borderColor: dark ? "#333333" : "#d1d1d1"
-    readonly property color iconColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color outerBg: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color borderColor: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color iconColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
 
     onDarkChanged: lensCanvas.requestPaint()
 
@@ -30,18 +30,18 @@ Item {
         color: root.outerBg
     }
 
-    // Capsule body (clipped 1pt top/bottom to match macOS 26 NSSearchField clip)
+    // Capsule body (clipped 1pt top/bottom to match macOS 27.3 NSSearchField clip)
     Rectangle {
-        x: 0; y: -1; width: 352; height: 26; radius: 13
+        x: 0; y: -1; width: 352; height: 24; radius: 12
         color: root.fieldBg
         border.width: 1
         border.color: root.borderColor
     }
 
-    // Magnifying glass glyph (x=7.5..20, y=6..18.5)
+    // Magnifying glass glyph (x=7.5..20, y=5..17.5)
     Canvas {
         id: lensCanvas
-        x: 6; y: 4; width: 16; height: 16
+        x: 6; y: 3; width: 16; height: 16
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()

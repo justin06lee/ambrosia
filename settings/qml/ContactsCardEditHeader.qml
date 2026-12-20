@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Contacts Card Edit Header — pixel-matched to ABCardWindow-win-337x203 (337x203pt)
+// macOS 27.3 Contacts Card Edit Header — pixel-matched to ABCardWindow.nib (337×203 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -23,15 +23,15 @@ Rectangle {
         height: 24
         radius: 6
         color: editMa.pressed
-            ? (root.dark ? "#444444" : "#d8d8d8")
-            : (root.dark ? "#303030" : "#ebebeb")
+            ? (root.dark ? "#424242" : "#dfdfdf")
+            : (root.dark ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e4e4e4" : "#303030"
         }
 
         MouseArea {
