@@ -9,19 +9,19 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property string slideText: ""
+    property string slideText: "1"
     property bool lastSlide: false
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color stepDivider: dk ? "#505050" : "#c3c3c3"
-    readonly property color stepArrow: dk ? "#a2a2a2" : "#727272"
-    readonly property color cbOffFill: dk ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTickInk: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color stepDivider: dk ? "#5b5b5b" : "#d5d5d5"
+    readonly property color stepArrow: dk ? "#b6b6b6" : "#6c6c6c"
+    readonly property color cbOffFill: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTickInk: dk ? "#e5e5e5" : "#262626"
 
     onDkChanged: {
         stepCanvas.requestPaint()
@@ -35,19 +35,20 @@ Item {
 
     Text {
         x: 10.5
-        y: 15.5
+        y: 14.5
         text: "Number:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 62.5
-        y: 9
+        y: 8
         width: 44
-        height: 24
+        height: 25
         radius: 6
         color: root.fieldFill
         border.width: 1
@@ -56,7 +57,8 @@ Item {
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 5
-            anchors.rightMargin: 5
+            anchors.rightMargin: 6
+            horizontalAlignment: TextInput.AlignRight
             verticalAlignment: TextInput.AlignVCenter
             text: root.slideText
             font.family: Theme.uiFont
@@ -72,7 +74,7 @@ Item {
     // Two-tone vertical stepper (20x24, r: 6)
     Rectangle {
         x: 113.5
-        y: 9
+        y: 8.5
         width: 20
         height: 24
         radius: 6
@@ -128,7 +130,7 @@ Item {
 
     Rectangle {
         x: 141.5
-        y: 15
+        y: 14
         width: 14
         height: 14
         radius: 4.5
@@ -163,7 +165,7 @@ Item {
 
     Text {
         x: 160
-        y: 15.5
+        y: 14.5
         text: "Last slide"
         font.family: Theme.uiFont
         font.pixelSize: 11

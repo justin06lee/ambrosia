@@ -16,10 +16,10 @@ Item {
     property string methodNames: ""
     property string parameters: ""
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
@@ -42,6 +42,7 @@ Item {
             text: rowItem.labelText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.DemiBold
             color: root.labelInk
             renderType: Text.QtRendering
         }
@@ -105,7 +106,7 @@ Item {
     SoapFieldRow {
         y: 130
         labelText: "Parameters:"
-        labelOffsetY: 1.0
+        labelOffsetY: -1.0
         value: root.parameters
         onValueEdited: function(v) { root.parameters = v }
     }
