@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Resend Invitations sheet, pixel-matched to macOS 26 Calendar's
+// Resend Invitations sheet, pixel-matched to macOS 27.3 Calendar's
 // ResendInvitations.nib (480×226 pt).
 Item {
     id: sheet
@@ -16,17 +16,21 @@ Item {
     property var onResend: null
     property var onSharingSettings: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerTick: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerLineSub: Theme.dark ? "#343434" : "#ffffff"
+    readonly property color headerTick: Theme.dark ? "#414141" : "#e5e5e5"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color defaultFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color defaultPressed: activeControls ? "#0066d6" : ctrlPressed
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(people, cb, onShare) {
         invitees = (people || []).map(p => ({ name: p.name || String(p), checked: true }));
@@ -77,7 +81,7 @@ Item {
         width: 480
         height: 226
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -127,13 +131,21 @@ Item {
                 color: sheet.headerTick
             }
 
-            // Header bottom hairline (92 - 65 = 27, h=1.5)
+            // Header bottom hairline (92 - 65 = 27)
             Rectangle {
                 x: 0
                 y: 27
                 width: parent.width
-                height: 1.5
+                height: 1
                 color: sheet.headerLine
+            }
+            Rectangle {
+                visible: Theme.dark
+                x: 0
+                y: 28
+                width: parent.width
+                height: 0.5
+                color: sheet.headerLineSub
             }
 
             ListView {
@@ -155,7 +167,7 @@ Item {
                         width: 16
                         height: 16
                         radius: 4
-                        color: modelData.checked ? (Theme.dark ? "#067eff" : "#0078f9") : (Theme.dark ? "#343434" : "#d5d5d5")
+                        color: modelData.checked ? (Theme.dark ? "#0d7eff" : "#0078fb") : (Theme.dark ? "#403f3f" : "#ebebeb")
                     }
 
                     Text {
@@ -242,14 +254,15 @@ Item {
             width: 84
             height: 24
             radius: 6
-            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                color: sheet.btnInk
+                color: sheet.defaultInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? 500 : 400
             }
 
             MouseArea {
