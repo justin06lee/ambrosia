@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Finder Preview Options row ("Show Quick Actions"), pixel-matched to
-// macOS 26 Finder's PreviewOptionsWindow.nib (200×41 pt).
+// macOS 27.3 Finder's PreviewOptionsWindow.nib (200×41 pt).
 Rectangle {
     id: root
 
@@ -10,17 +10,22 @@ Rectangle {
     implicitHeight: 41
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: true
     property bool showQuickActions: true
     property string label: "Show Quick Actions"
 
     signal toggled(bool checked)
 
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color checkedFill: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color uncheckedFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color checkedFill: activeControls
+        ? (dark ? "#067eff" : "#0078f9")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color uncheckedFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     // Horizontal NSBox separator (y=3.5, 1 pt)
     Rectangle {
@@ -28,22 +33,24 @@ Rectangle {
         color: root.sepColor
     }
 
-    // Regular checkbox (x=0, y=25, 16×16, r=5)
+    // Regular checkbox (x=0, y=25, 16×16, r=4.5)
     Item {
         x: 0; y: 25; width: root.width; height: 16
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 5
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.showQuickActions ? root.checkedFill : root.uncheckedFill
 
             Canvas {
                 anchors.fill: parent
                 visible: root.showQuickActions
+                property color ink: root.checkTick
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 2.0;
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.8;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
