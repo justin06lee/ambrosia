@@ -1,4 +1,4 @@
-// CreateBrowserProfileSheet — Safari Create Profile sheet (macOS 26 CreateProfilePreferencesViewController-view-432x236).
+// CreateBrowserProfileSheet — Safari Create Profile sheet (macOS 27.3 CreateProfilePreferencesViewController.nib 432×236).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 236
     width: 432
     height: 236
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string profileName: ""
     property int favoritesMode: -1 // 0 = new folder, 1 = existing folder
@@ -18,17 +19,17 @@ Rectangle {
     signal cancelled()
     signal createProfile(string name, int favoritesMode, int folderIndex)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color radioLabelInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color radioFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color radioFillChecked: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color controlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color controlInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color disabledFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disabledInk: Theme.dark ? "#5c5c5c" : "#afafaf"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color radioLabelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color radioFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioFillChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDotInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     // Outer NSBox border
     Rectangle {
@@ -36,7 +37,7 @@ Rectangle {
         radius: 4
         color: "transparent"
         border.width: 1
-        border.color: Theme.dark ? "#9a9a9a" : "#7b7b7b"
+        border.color: root.dark ? "#a8a8a8" : "#929292"
     }
 
     // Name:
@@ -227,7 +228,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")

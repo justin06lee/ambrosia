@@ -1,4 +1,4 @@
-// DateFormatterInspectorPane — Date & Time formatter inspector pane (macOS 26 QCDateFormatterUI-view-300x432).
+// DateFormatterInspectorPane — Date & Time formatter inspector pane (macOS 27.3 QCDateFormatterUI.nib 300×432).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 432
     width: 300
     height: 432
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool customTimeZone: false
     property int timeZoneIndex: 0
@@ -18,17 +19,17 @@ Rectangle {
     property var timeZones: ["Item", "UTC", "America/New_York", "America/Los_Angeles", "Europe/London", "Asia/Tokyo"]
     property var formatStyles: ["Custom", "Short", "Medium", "Long", "Full"]
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color checkLabelInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color boxUnchecked: Theme.dark ? "#343434" : "#dedede"
-    readonly property color boxChecked: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color popupFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popupInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color dividerInk: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color cardFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#393939" : "#cacaca"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color boxUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
 
     // Custom Time Zone checkbox (sz=1)
     Item {
@@ -49,7 +50,7 @@ Rectangle {
                 id: tzCheck
                 anchors.fill: parent
                 visible: root.customTimeZone
-                property bool darkMode: Theme.dark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
@@ -108,7 +109,7 @@ Rectangle {
             y: 5
             width: 8
             height: 10
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -175,7 +176,7 @@ Rectangle {
             y: 5
             width: 8
             height: 10
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -233,7 +234,7 @@ Rectangle {
             y: 5
             width: 8
             height: 10
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")

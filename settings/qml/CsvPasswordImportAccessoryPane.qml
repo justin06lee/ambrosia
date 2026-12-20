@@ -1,5 +1,5 @@
-// CsvPasswordImportAccessoryPane.qml — macOS 26 Safari CSV Passwords Not Imported disclosure pane
-// Nib: Safari.framework/CSVCredentialImportAlertAccessoryViewController-view-480x248 (480x248)
+// CsvPasswordImportAccessoryPane.qml — macOS 27.3 Safari CSV Passwords Not Imported disclosure pane
+// Nib: Safari.framework/CSVCredentialImportAlertAccessoryViewController.nib (480×248 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,13 +9,14 @@ Rectangle {
     implicitHeight: 248
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool expanded: false
     property string heading: "Passwords Not Imported"
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color chevInk: Theme.dark ? "#9b9b9b" : "#6e6e6e"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color chevInk: dark ? "#a5a5a5" : "#767676"
 
     Item {
         x: 0; y: 0; width: 200; height: 18
@@ -39,11 +40,8 @@ Rectangle {
                 ctx.stroke()
             }
             Connections {
-                target: Theme
-                function onDarkChanged() { discChev.requestPaint() }
-            }
-            Connections {
                 target: root
+                function onDarkChanged() { discChev.requestPaint() }
                 function onExpandedChanged() { discChev.requestPaint() }
             }
         }
@@ -67,6 +65,6 @@ Rectangle {
     // Table scroll area below disclosure row (y=24..248)
     Rectangle {
         x: 0; y: 24; width: root.width; height: root.height - 24
-        color: Theme.dark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 }
