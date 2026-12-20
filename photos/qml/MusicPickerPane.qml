@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Photos Slideshow Music Library picker pane, pixel-matched to macOS 26's
-// IPXMusicPickerViewController.nib (239×350 pt) in Dark & Light.
+// Photos Slideshow Music Library picker pane, pixel-matched to macOS 27.3's
+// IPXMusicPickerViewController.nib (239×376 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -17,15 +17,17 @@ Rectangle {
     signal previewToggled()
     signal trackChosen(int index)
 
-    width: 239
-    height: 350
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    implicitWidth: 239
+    implicitHeight: 376
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkPlaceholder: dark ? "#9a9a9a" : "#787878"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         x: 23

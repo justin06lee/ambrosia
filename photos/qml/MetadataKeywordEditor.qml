@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Photos Inspector "Add a Keyword" inline token editor, pixel-matched to
-// macOS 26 Photos' IPXMetadataKeywordTokensController.nib (280×32 pt).
+// macOS 27.3 Photos' IPXMetadataKeywordTokensController.nib (280×32 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property alias text: input.text
     property string placeholder: "Add a Keyword"
@@ -18,7 +18,7 @@ Rectangle {
     signal keywordAdded(string keyword)
 
     readonly property color placeholderInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color inputInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color inputInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 11; y: 8; width: root.width - 23; height: 15
