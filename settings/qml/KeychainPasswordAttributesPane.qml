@@ -1,4 +1,4 @@
-// macOS 26 Keychain Access Password Editor Attributes tab pane (PasswordEditor-Attributes_t0i0-488x277).
+// macOS 27.3 Golden Gate Keychain Access Password Editor Attributes tab pane (PasswordEditor-Attributes_t0i0-488x277).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 488
     implicitHeight: 277
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string itemName: ""
     property string itemKind: ""
     property string accountName: ""
@@ -16,11 +17,12 @@ Item {
     property bool showPassword: false
     property string passwordText: ""
     property bool dirty: false
+    signal passwordAssistantClicked()
     signal saveChangesClicked()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component FieldRow: Item {
@@ -36,15 +38,15 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
         Rectangle {
             x: 155; y: 0; width: 317; height: 24; radius: 6
-            color: root.isDark ? "#171717" : "#ffffff"
+            color: root.dark ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+            border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
             TextInput {
                 anchors.fill: parent
@@ -53,7 +55,7 @@ Item {
                 text: parent.parent.value
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e5e5e5" : "#242424"
                 renderType: Text.QtRendering
                 onTextEdited: parent.parent.edited(text)
             }
@@ -72,15 +74,15 @@ Item {
         text: "Comments:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 156; y: 140; width: 315; height: 57
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         TextEdit {
             anchors.fill: parent
@@ -89,7 +91,7 @@ Item {
             text: root.comments
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
             onTextChanged: if (text !== root.comments) { root.comments = text; root.dirty = true }
         }
@@ -102,19 +104,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: root.showPassword
-                ? (root.isDark ? "#484848" : "#e2e2e2")
-                : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: pwChk
                 anchors.fill: parent
                 visible: root.showPassword
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#efefef" : "#222222"
+                    ctx.strokeStyle = root.dark ? "#efefef" : "#222222"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -131,7 +133,7 @@ Item {
             text: "Show password:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -144,9 +146,9 @@ Item {
 
     Rectangle {
         x: 155; y: 204; width: 286; height: 24; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -156,18 +158,37 @@ Item {
             text: root.passwordText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
             onTextEdited: { root.passwordText = text; root.dirty = true }
         }
+    }
+
+    // Password Assistant key icon button (SFPasswordAssistantButton, x: 454, y: 207)
+    Canvas {
+        id: pwAttrKey
+        x: 453; y: 207; width: 14; height: 18
+        onPaint: {
+            var ctx = getContext("2d"); ctx.reset()
+            ctx.strokeStyle = root.dark ? "#c8c8c8" : "#555555"
+            ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
+            ctx.beginPath(); ctx.arc(6.8, 5.2, 3.6, 0, Math.PI * 2); ctx.stroke()
+            ctx.beginPath()
+            ctx.moveTo(6.8, 8.8); ctx.lineTo(6.8, 16.2)
+            ctx.moveTo(6.8, 12.6); ctx.lineTo(9.4, 12.6)
+            ctx.moveTo(6.8, 15.2); ctx.lineTo(9.0, 15.2)
+            ctx.stroke()
+        }
+        Connections { target: root; function onDarkChanged() { pwAttrKey.requestPaint() } }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.passwordAssistantClicked() }
     }
 
     // Save Changes button (disabled when !dirty)
     Rectangle {
         x: 376.5; y: 238; width: 94.5; height: 20; radius: 5
         color: root.dirty
-            ? (root.isDark ? "#363636" : "#efefef")
-            : (root.isDark ? "#2b2b2b" : "#f7f7f7")
+            ? (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
@@ -176,8 +197,8 @@ Item {
             font.pixelSize: 11
             font.weight: Font.Medium
             color: root.dirty
-                ? (root.isDark ? "#e3e3e3" : "#262626")
-                : (root.isDark ? "#6a6a6a" : "#c3c3c3")
+                ? (root.dark ? "#e5e5e5" : "#242424")
+                : (root.dark ? "#6d6d6d" : "#c3c3c3")
             renderType: Text.QtRendering
         }
 
