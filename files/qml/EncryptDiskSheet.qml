@@ -2,13 +2,15 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Encrypt Disk password sheet, pixel-matched to macOS 26 Finder's
+// Encrypt Disk password sheet, pixel-matched to macOS 27.3 Finder's
 // EncryptionPasswordSheet.nib (552×304 pt).
 Item {
     id: sheet
 
     property var finder: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property url iconSource: "qrc:/qt/qml/Files/art/folder.svg"
     property alias cardItem: card
 
@@ -19,20 +21,21 @@ Item {
     property string errorText: ""
     property var onEncrypt: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color placeholderInk: Theme.dark ? "#6d6d6d" : "#9c9c9c"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
-    readonly property color errorInk: Theme.dark ? "#ff6961" : "#d70015"
+    readonly property bool canSubmit: password !== "" && password === verifyPassword && passwordHint.trim() !== ""
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderInk: dark ? "#7a7979" : "#a8a8a8"
+    readonly property color primaryFill: canSubmit ? (activeControls ? "#007aff" : ctrlFill) : disFill
+    readonly property color primaryInk: canSubmit ? (activeControls ? "#ffffff" : btnInk) : disInk
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color errorInk: dark ? "#ff6961" : "#d70015"
 
     function open(name, cb) {
         diskName = name || "Volume";
@@ -73,7 +76,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -87,15 +91,15 @@ Item {
         anchors.centerIn: parent
         width: 552
         height: 304
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -183,11 +187,37 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#017aff"
+                selectionColor: "#007aff"
                 selectedTextColor: "#ffffff"
                 clip: true
                 Keys.onReturnPressed: verifyInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Password Assistant key button (459, 141, 18×18)
+        Item {
+            x: 459
+            y: 141
+            width: 18
+            height: 18
+            Canvas {
+                id: keyGlyph
+                anchors.fill: parent
+                onPaint: {
+                    var c = getContext("2d"); c.reset()
+                    c.strokeStyle = sheet.dark ? "#b8b8b8" : "#5e5e5e"
+                    c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round"
+                    c.beginPath(); c.arc(9, 5.2, 3.6, 0, Math.PI * 2); c.stroke()
+                    c.beginPath(); c.moveTo(9, 8.8); c.lineTo(9, 16.2); c.stroke()
+                    c.beginPath(); c.moveTo(9, 12.2); c.lineTo(11.4, 12.2); c.moveTo(9, 14.8); c.lineTo(11.0, 14.8); c.stroke()
+                }
+                Connections { target: sheet; function onDarkChanged() { keyGlyph.requestPaint() } }
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: sheet.errorText = "Use a strong passphrase you can remember."
             }
         }
 
@@ -337,13 +367,13 @@ Item {
             }
         }
 
-        // Cancel button (353, 260, 66×24 pt, radius 6).
+        // Cancel button (353, 260, 66×24 pt, radius 7).
         Rectangle {
             x: 353
             y: 260
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -363,14 +393,14 @@ Item {
             }
         }
 
-        // Encrypt Disk primary button (431, 260, 101×24 pt, radius 6).
+        // Encrypt Disk primary button (431, 260, 101×24 pt, radius 7).
         Rectangle {
             x: 431
             y: 260
             width: 101
             height: 24
-            radius: 6
-            color: encArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            radius: 7
+            color: encArea.pressed && sheet.canSubmit ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
@@ -385,6 +415,7 @@ Item {
             MouseArea {
                 id: encArea
                 anchors.fill: parent
+                enabled: sheet.canSubmit
                 onClicked: sheet.submit()
             }
         }
