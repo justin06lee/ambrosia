@@ -8,22 +8,23 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int symbolLevel: 1
     property int fractionLevel: 3
     property int exponentLevel: 3
     property int limitLevel: 1
     property bool variablesInItalic: false
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dk ? "#252525" : "#eeeeee"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color trackLeft: dk ? "#555555" : "#b9b9b9"
-    readonly property color trackRight: dk ? "#3a3a3a" : "#d7d7d7"
-    readonly property color tickCol: dk ? "#555555" : "#b8b8b8"
-    readonly property color cbOff: dk ? "#3a3a3a" : "#d7d7d7"
-    readonly property color cbOn: dk ? "#444444" : "#cdcdcd"
-    readonly property color cbTick: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color ink: dark ? "#e5e5e5" : "#222222"
+    readonly property color trackLeft: dark ? "#666666" : "#cbcbcb"
+    readonly property color trackRight: dark ? "#484747" : "#e5e5e5"
+    readonly property color tickCol: dark ? "#6d6c6c" : "#c5c5c5"
+    readonly property color cbOff: dark ? "#484747" : "#e5e5e5"
+    readonly property color cbOn: dark ? "#525151" : "#dddddd"
+    readonly property color cbTick: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -42,7 +43,7 @@ Item {
         color: root.cardBg
     }
 
-    // Card 2: Relative Sizes (489, 22, 215x120)
+    // Card 2: Relative Sizes (489, 22, 229x120)
     Text {
         x: 500; y: 10
         text: "Relative Sizes"
@@ -50,7 +51,7 @@ Item {
         renderType: Text.QtRendering
     }
     Rectangle {
-        x: 489; y: 22; width: 214.5; height: 120; radius: 10
+        x: 489; y: 22; width: 229; height: 120; radius: 10
         color: root.cardBg
 
         Repeater {
@@ -65,39 +66,39 @@ Item {
                 id: rowItem
                 x: 0
                 y: 4 + index * 31
-                width: 215
+                width: 229
                 height: 22
 
                 readonly property int lvl: root[modelData.prop]
-                readonly property real knobX: 71 + 4 + lvl * 24 - 5
+                readonly property real knobX: 85 + 4 + lvl * 24 - 5
 
                 Text {
-                    x: 4
+                    x: 18
                     y: 4
                     width: 60
                     horizontalAlignment: Text.AlignRight
                     text: modelData.label
                     color: root.ink
                     font.family: Theme.uiFont
-                    font.pixelSize: 11
+                    font.pixelSize: 10
                     renderType: Text.QtRendering
                 }
 
-                // Track (card x=71 -> pane x=560, w=129, h=4, y=7.5 -> pane y=33.5)
+                // Track (card x=85 -> pane x=574, w=130, h=4, y=7.5 -> pane y=33.5)
                 Rectangle {
-                    x: 71; y: 7.5; width: 129; height: 4; radius: 2
+                    x: 85; y: 7.5; width: 130; height: 4; radius: 2
                     color: root.trackRight
                 }
                 Rectangle {
-                    x: 71; y: 7.5; width: Math.max(4, (rowItem.knobX - 71) + 5); height: 4; radius: 2
+                    x: 85; y: 7.5; width: Math.max(4, (rowItem.knobX - 85) + 5); height: 4; radius: 2
                     color: root.trackLeft
                 }
 
-                // 6 ticks at card x = 75, 99, 123, 147, 171, 195 (pane x = 564..684)
+                // 6 ticks at card x = 89, 113, 137, 161, 185, 209
                 Repeater {
                     model: 6
                     Rectangle {
-                        x: 74 + index * 24
+                        x: 88 + index * 24
                         y: 15
                         width: 2
                         height: 2
@@ -114,10 +115,12 @@ Item {
                     height: 18
                     radius: 5
                     color: "#ffffff"
+                    border.width: root.dark ? 0 : 0.5
+                    border.color: "#d4d4d4"
                 }
 
                 MouseArea {
-                    x: 71; y: 0; width: 129; height: 22
+                    x: 85; y: 0; width: 130; height: 22
                     cursorShape: Qt.PointingHandCursor
                     function setFromX(mx) {
                         var idx = Math.max(0, Math.min(5, Math.round((mx - 4) / 24.0)))
@@ -130,7 +133,7 @@ Item {
         }
     }
 
-    // Card 3: Miscellaneous (20, 164, 684x56)
+    // Card 3: Miscellaneous (20, 164, 698x56)
     Text {
         x: 31; y: 152
         text: "Miscellaneous"
@@ -138,7 +141,7 @@ Item {
         renderType: Text.QtRendering
     }
     Rectangle {
-        x: 20; y: 164; width: 683.5; height: 56; radius: 10
+        x: 20; y: 164; width: 698; height: 56; radius: 10
         color: root.cardBg
 
         Item {
@@ -168,5 +171,5 @@ Item {
         }
     }
 
-    onDkChanged: italicTick.requestPaint()
+    onDarkChanged: italicTick.requestPaint()
 }
