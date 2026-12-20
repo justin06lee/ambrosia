@@ -1,5 +1,5 @@
-// macOS 26 Rapport Device Pairing authentication code sheet — pixel-matched to
-// RapportUI_RPPairingUI_macOS_RPPairingViewController-view-440x168 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Rapport Device Pairing authentication code sheet — pixel-matched to
+// RapportUI RPPairingViewController.nib (440×172 pt) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -17,13 +17,13 @@ Item {
     signal cancelled()
     signal verified(string code)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color btnDisFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle {
         anchors.fill: parent

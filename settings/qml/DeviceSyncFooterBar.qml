@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Device Sync Footer Bar — pixel-matched to DeviceFooterViewController-view-792x60 (792x60pt)
+// macOS 27.3 Device Sync Footer Bar — pixel-matched to DeviceFooterViewController.nib (792×60 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -14,7 +14,7 @@ Rectangle {
     height: 60
     implicitWidth: 792
     implicitHeight: 60
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         id: cancelBtn
@@ -24,15 +24,15 @@ Rectangle {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: root.cancelText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
@@ -51,15 +51,15 @@ Rectangle {
         height: 24
         radius: 6
         color: okMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: root.okText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {

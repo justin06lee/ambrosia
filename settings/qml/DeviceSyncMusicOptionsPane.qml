@@ -1,4 +1,4 @@
-// macOS 26 Finder Device Sync music & accessibility options pane (DeviceOptionsShuffleViewController-view-720x371).
+// macOS 27.3 Finder Device Sync music & accessibility options pane (DeviceOptionsShuffleViewController.nib 720×371 pt).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 720
     implicitHeight: 371
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     property bool manuallyManage: true
     property bool syncOnlyChecked: true
     property bool convertHigherBitrate: true
@@ -26,7 +27,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     component OptionCheck: Item {
@@ -42,7 +43,9 @@ Item {
             width: 16
             height: 16
             radius: 4
-            color: root.isDark ? "#3e3e3e" : "#d4d4d4"
+            color: parent.checked
+                ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
+                : (root.isDark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chkCanvas
@@ -53,7 +56,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#ffffff" : "#1d1d1d"
+                    ctx.strokeStyle = root.isDark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -72,7 +75,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e3e3e3" : "#343434"
             renderType: Text.QtRendering
         }
 
@@ -86,18 +89,18 @@ Item {
     Text {
         x: 0
         y: 0
-        width: 126
+        width: 144
         text: "Options:"
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 0
         checked: root.manuallyManage
         label: "Manually manage music"
@@ -105,7 +108,7 @@ Item {
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 24
         checked: root.syncOnlyChecked
         label: "Sync only checked songs"
@@ -113,7 +116,7 @@ Item {
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 48
         checked: root.convertHigherBitrate
         label: "Convert higher bit rate songs to"
@@ -121,12 +124,12 @@ Item {
     }
 
     Rectangle {
-        x: 152.5
+        x: 170
         y: 68
         width: 134.5
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 12
@@ -136,7 +139,7 @@ Item {
             text: root.bitrates[root.bitrateIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -151,7 +154,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -174,7 +177,7 @@ Item {
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 100
         checked: root.enableSoundCheck
         label: "Enable Sound Check"
@@ -182,7 +185,7 @@ Item {
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 124
         checked: root.enableDiskUse
         label: "Enable disk use"
@@ -190,7 +193,7 @@ Item {
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 148
         checked: root.enableVoiceOver
         label: "Enable VoiceOver"
@@ -198,22 +201,22 @@ Item {
     }
 
     Text {
-        x: 157
-        y: 174
+        x: 174
+        y: 172
         text: "Language:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
-        x: 228
+        x: 245.5
         y: 172
         width: 57.5
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             visible: root.languageIndex >= 0 && root.languageIndex < root.languages.length
@@ -224,7 +227,7 @@ Item {
             text: visible ? root.languages[root.languageIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -239,7 +242,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -265,50 +268,50 @@ Item {
     }
 
     Text {
-        x: 157
-        y: 204.5
-        width: 470
+        x: 174
+        y: 204
+        width: 479
         text: "Select the language for your status messages and playlists. VoiceOver will automatically\nselect the spoken language for your songs and artists."
         font.family: Theme.uiFont
         font.pixelSize: 11
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     OptionCheck {
-        x: 136.5
+        x: 154
         y: 240
         checked: root.limitVolume
         label: "Limit maximum volume"
         onToggled: root.limitVolume = !root.limitVolume
     }
 
-    // Volume limit slider (track 256x5.5, white capsule knob 20x16)
+    // Volume limit slider (track 256x6, white capsule knob 20x16)
     Item {
         id: volSlider
-        x: 152.5
+        x: 170
         y: 262
         width: 256
         height: 16
 
         Rectangle {
             x: 0
-            y: 5.5
+            y: 5.0
             width: parent.width
-            height: 4.5
-            radius: 2.25
-            color: root.isDark ? "#343434" : "#dedede"
+            height: 6.0
+            radius: 3.0
+            color: root.isDark ? "#403f3f" : "#ebebeb"
         }
 
         Rectangle {
             x: 0
-            y: 5.5
-            width: Math.max(4.5, root.maxVolume * (parent.width - 20) + 10)
-            height: 4.5
-            radius: 2.25
-            color: root.isDark ? "#515151" : "#bfbfbf"
+            y: 5.0
+            width: Math.max(6.0, root.maxVolume * (parent.width - 20) + 10)
+            height: 6.0
+            radius: 3.0
+            color: root.isDark ? "#626161" : "#d0d0d0"
         }
 
         Rectangle {
@@ -333,7 +336,7 @@ Item {
     }
 
     OptionCheck {
-        x: 152.5
+        x: 170
         y: 280
         checked: root.preventVolumeChanges
         label: "Prevent changes to volume limit"
@@ -341,19 +344,19 @@ Item {
     }
 
     Rectangle {
-        x: 136.5
+        x: 154
         y: 311
         width: 172.5
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
-            text: "Configure Accessibility..."
+            text: "Configure Accessibility…"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -365,19 +368,19 @@ Item {
     }
 
     Rectangle {
-        x: 136.5
+        x: 154
         y: 345
         width: 172.5
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Reset Warnings"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
