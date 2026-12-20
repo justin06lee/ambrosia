@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Accessibility — Head Pointer Camera Options > Facial Expressions tab (500×118)
+// macOS 27.3 Accessibility — Head Pointer Camera Options > Facial Expressions tab (500×118)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var expressionRows: []
     property int selectedIndex: -1
 
@@ -15,13 +16,13 @@ Rectangle {
     implicitHeight: 118
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
         y: 20.5
         text: qsTr("Configure an amount of expressiveness needed to perform each action:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -33,9 +34,9 @@ Rectangle {
         y: 44
         width: 460
         height: 54
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent

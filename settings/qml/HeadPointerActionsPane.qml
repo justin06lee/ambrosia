@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Head Pointer Actions tab pane (UAPHeadMouseViewController-Actions_t0i1-475x208).
+// macOS 27.3 Accessibility Head Pointer Actions tab pane (UAPHeadMouseViewController-Actions_t0i1-475x208).
 import QtQuick
 import Ambrosia
 
@@ -6,8 +6,11 @@ Item {
     id: root
     implicitWidth: 475
     implicitHeight: 208
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool pauseResumeEnabled: true
     property string pauseResumeBinding: "Unassigned"
     property bool recalibrateEnabled: true
@@ -20,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component ActionBlock: Item {
@@ -37,19 +40,19 @@ Item {
         Rectangle {
             x: 0; y: 4; width: 16; height: 16; radius: 4
             color: ab.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: hpTick
                 anchors.fill: parent
                 visible: ab.checked
-                property bool dk: root.isDark
+                property bool dk: root.dark
                 onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -72,7 +75,7 @@ Item {
             text: ab.title
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             renderType: Text.QtRendering
 
             MouseArea {
@@ -88,7 +91,7 @@ Item {
             text: ab.bindingLabel
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             renderType: Text.QtRendering
         }
 
@@ -98,14 +101,14 @@ Item {
             width: 75
             height: 24
             radius: 6
-            color: root.isDark ? "#363636" : "#efefef"
+            color: root.dark ? "#3b3a3a" : "#efefef"
 
             Text {
                 anchors.centerIn: parent
                 text: "Assign..."
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+                color: root.dark ? "#e5e5e5" : "#303030"
                 renderType: Text.QtRendering
             }
 

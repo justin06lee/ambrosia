@@ -1,4 +1,4 @@
-// macOS 26 Korean Input Method Hangul/Hanja dictionary manager — pixel-matched to
+// macOS 27.3 Korean Input Method Hangul/Hanja dictionary manager — pixel-matched to
 // DictionaryMain-win-419x278 (KoreanIM.app) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var entries: []
     property int selectedIndex: -1
     property string searchQuery: ""
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Main bordered zebra table
@@ -32,9 +33,9 @@ Item {
         y: 20
         width: 379
         height: 198
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
         clip: true
 
         // Column header bar
@@ -53,7 +54,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"
+                color: root.dark ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
 
@@ -62,7 +63,7 @@ Item {
                 y: 6
                 width: 1
                 height: 16
-                color: root.dk ? "#424242" : "#e5e5e5"
+                color: root.dark ? "#454545" : "#e5e5e5"
             }
 
             Text {
@@ -72,7 +73,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"
+                color: root.dark ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
         }
@@ -84,7 +85,7 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#383838" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
             x: 1
@@ -92,7 +93,7 @@ Item {
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: root.dk ? "#2e2e2e" : "#e5e5e5"
+            color: root.dark ? "#323232" : "#e9e9e9"
         }
 
         // Zebra body
@@ -115,8 +116,8 @@ Item {
                     color: (root.selectedIndex === index && index < root.entries.length)
                         ? Theme.accent
                         : ((index % 2 === 0)
-                            ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#292929" : "#f4f5f5"))
+                            ? (root.dark ? "#1e1e1e" : "#ffffff")
+                            : (root.dark ? "#2c2c2c" : "#f4f5f5"))
 
                     Row {
                         visible: index < root.entries.length
@@ -167,15 +168,15 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#464545" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -195,15 +196,15 @@ Item {
         height: 24
         radius: 6
         color: removeMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#464545" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Remove"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -222,9 +223,9 @@ Item {
         width: 155
         height: 26
         radius: 13
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Canvas {
             id: searchIcon
@@ -235,7 +236,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#9e9e9e" : "#767676"
+                ctx.strokeStyle = root.dark ? "#adadad" : "#878787"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -248,7 +249,7 @@ Item {
             }
             Connections {
                 target: root
-                function onDkChanged() { searchIcon.requestPaint() }
+                function onDarkChanged() { searchIcon.requestPaint() }
             }
         }
 
@@ -259,7 +260,7 @@ Item {
             text: "Search"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#9e9e9e" : "#757575"
+            color: root.dark ? "#adadad" : "#878787"
             renderType: Text.QtRendering
         }
 
