@@ -1,5 +1,5 @@
-// macOS 26 Mail Rule Header Criterion row — pixel-matched to
-// Mail RuleCriterionView-view-445x28-2 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail Rule Header Criterion row — pixel-matched to
+// Mail.app RuleCriterionView.nib (445x28) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -11,22 +11,23 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
-    property string headerField: "Edit header list..."
+    property bool dark: Theme.dark
+    property alias dk: root.dark
+    property string headerField: "Edit header list\u2026"
     property string operatorText: "is equal to"
     property string matchValue: ""
 
     signal headerClicked()
     signal operatorClicked()
 
-    onDkChanged: {
+    onDarkChanged: {
         chev1.requestPaint()
         chev2.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Header field popup (x=10, y=4, w=145.5, h=20)
@@ -37,8 +38,8 @@ Item {
         height: 20
         radius: 5
         color: hdrMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 8
@@ -46,7 +47,7 @@ Item {
             text: root.headerField
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -59,7 +60,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dedede" : "#222222"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -85,8 +86,8 @@ Item {
         height: 20
         radius: 5
         color: opMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 8
@@ -94,7 +95,7 @@ Item {
             text: root.operatorText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -107,7 +108,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dedede" : "#222222"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -132,9 +133,9 @@ Item {
         width: 142
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -145,7 +146,7 @@ Item {
             onTextChanged: root.matchValue = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
             clip: true
         }
