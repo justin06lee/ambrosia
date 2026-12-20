@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Dictionary.app scope filter bar (ScopeBarView, 503x26).
-// Pixel-matched against macOS 26 Dictionary.app (ScopeBarView.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Dictionary.app (ScopeBarView.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 503
     implicitHeight: 26
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool allSelected: true
@@ -17,10 +17,10 @@ Rectangle {
     signal allClicked()
     signal overflowClicked()
 
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color pillFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color pillText: dark ? "#e1e1e1" : "#212121"
-    readonly property color chevColor: dark ? "#dddddd" : "#252525"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color pillFill: dark ? "#474646" : "#e5e5e5"
+    readonly property color pillText: dark ? "#fbfbfb" : "#050505"
+    readonly property color chevColor: dark ? "#e5e5e5" : "#303030"
 
     // Top 0.5pt hairline from NSBox separator at y=-0.5, h=1.0
     Rectangle {

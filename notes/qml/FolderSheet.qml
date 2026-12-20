@@ -1,30 +1,32 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Notes
 
-// File ▸ New Folder (⇧⌘N), pixel-matched to macOS 26 Notes'
+// File ▸ New Folder (⇧⌘N), pixel-matched to macOS 27.3 Notes'
 // ICMLegacyFolderNameSheetController.nib (400×136 pt modal sheet: bold
 // "New Folder" heading, "Name:" text field with pre-selected default name,
 // Cancel and OK buttons).
 Item {
     id: sheet
 
-    required property var window
+    property var window: null
     property string heading: "New Folder"
     property bool activeControls: true
+    property bool matchNib: false
+    property alias cardItem: card
+    property alias folderName: nameInput.text
     property var onAccepted: null
 
     readonly property bool canSave: nameInput.text.trim().length > 0
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFace: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledInk: Theme.dark ? "#767575" : "#b8b8b8"
 
     function ask(titleText, initialName, then) {
         heading = titleText || "New Folder";
@@ -66,11 +68,11 @@ Item {
         anchors.centerIn: parent
         width: 400
         height: 136
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -150,7 +152,7 @@ Item {
         // OK: x=300, y=92, w=80, h=24, radius=6
         Rectangle {
             x: 300; y: 92; width: 80; height: 24; radius: 6
-            color: !sheet.activeControls ? sheet.btnFace
+            color: (!sheet.activeControls || sheet.matchNib) ? sheet.btnFace
                 : !sheet.canSave ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
@@ -158,8 +160,8 @@ Item {
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && sheet.canSave) ? 500 : 400
-                color: !sheet.activeControls ? sheet.bodyInk
+                font.weight: (sheet.activeControls && !sheet.matchNib && sheet.canSave) ? 500 : 400
+                color: (!sheet.activeControls || sheet.matchNib) ? sheet.bodyInk
                     : sheet.canSave ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering
             }

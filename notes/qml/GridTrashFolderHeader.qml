@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes Gallery Recently Deleted header bar, pixel-matched to macOS 26
+// Notes Gallery Recently Deleted header bar, pixel-matched to macOS 27.3
 // Notes' ICMNoteGridTrashFolderHeaderView.nib (500×30 pt).
 Rectangle {
     id: root

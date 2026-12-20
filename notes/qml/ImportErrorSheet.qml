@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Import Notes Error Log sheet, pixel-matched to macOS 26 Notes'
-// ICMImportNotesErrorLogViewController.nib (526×178 pt collapsed, expands with log).
+// Import Notes Error Log sheet, pixel-matched to macOS 27.3 Notes'
+// ICMImportNotesErrorLogViewController.nib (526×176 pt collapsed, expands with log).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property string headingText: "Some files weren't imported."
@@ -16,18 +17,19 @@ Item {
     property string logText: ""
     property bool detailsOpen: false
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color primaryFill: (activeControls && !matchNib) ? "#017aff" : ctrlFill
+    readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color chevronInk: Theme.dark ? "#808080" : "#bfbfbf"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: Theme.dark ? "#414040" : "#eaeaea"
 
     function open(msg, log) {
         if (msg) bodyText = msg;
@@ -57,12 +59,12 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 526
-        height: sheet.detailsOpen ? 278 : 178
-        radius: 16
+        height: sheet.detailsOpen ? 276 : 176
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -197,13 +199,13 @@ Item {
             }
         }
 
-        // Error log text box (106, 104, 400×20 collapsed, 400×120 expanded).
+        // Error log text box (106, 102, 400×20 collapsed, 400×120 expanded).
         Rectangle {
             x: 106
-            y: 104
+            y: 102
             width: 400
             height: sheet.detailsOpen ? 120 : 20
-            color: sheet.ground
+            color: sheet.boxFill
             border.width: 1
             border.color: sheet.boxBorder
             clip: true
