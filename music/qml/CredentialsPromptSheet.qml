@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Music username + password credentials prompt sheet, pixel-matched to
-// macOS 26's PromptForPasswordUserNamePassword.nib (473×212 pt) in Dark & Light.
+// macOS 27.3's PromptForPasswordUserNamePassword.nib (473×212 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -18,14 +18,17 @@ Rectangle {
     signal cancelled()
     signal accepted(string name, string password)
 
-    width: 473
-    height: 212
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    implicitWidth: 473
+    implicitHeight: 212
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Canvas {
         x: 17
@@ -124,15 +127,15 @@ Rectangle {
         height: 16
         radius: 4
         color: root.rememberChecked
-             ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-             : (root.dark ? "#343434" : "#dedede")
+             ? (root.dark ? "#0d7eff" : "#0078fb")
+             : (root.dark ? "#403f3f" : "#ebebeb")
         Canvas {
             visible: root.rememberChecked
             anchors.fill: parent
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                c.strokeStyle = "#ffffff";
                 c.lineWidth = 1.9;
                 c.lineCap = "round";
                 c.lineJoin = "round";
@@ -141,10 +144,6 @@ Rectangle {
                 c.lineTo(6.8, 11.4);
                 c.lineTo(12.2, 4.8);
                 c.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
         MouseArea { anchors.fill: parent; onClicked: root.rememberChecked = !root.rememberChecked }
@@ -187,7 +186,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 301
+        x: 292.5
         y: 168
         width: 66
         height: 24
@@ -196,7 +195,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
@@ -210,13 +209,14 @@ Rectangle {
         width: 74
         height: 24
         radius: 6
-        color: root.ctrlFill
+        color: "#017aff"
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.inkPrimary
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.accepted(root.userName, root.password) }

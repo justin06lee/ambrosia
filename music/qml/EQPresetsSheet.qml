@@ -3,15 +3,19 @@ import QtQuick.Effects
 import Ambrosia
 import Music
 
-// Window ▸ Equalizer Presets… (⌥⌘E), pixel-matched to macOS 26 Music's
+// Window ▸ Equalizer Presets… (⌥⌘E), pixel-matched to macOS 27.3 Music's
 // EQPresets.nib (354×284 pt sheet: 215×250 bordered preset table +
 // Rename…, Delete, and Done buttons).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property bool showItems: true
     property alias cardItem: card
+    implicitWidth: 354
+    implicitHeight: 284
     property var presets: [
         "Acoustic", "Bass Booster", "Bass Reducer", "Classical",
         "Dance", "Deep", "Electronic", "Flat", "Hip Hop", "Jazz",
@@ -23,15 +27,16 @@ Item {
     property int editingIndex: -1
 
     readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < presets.length
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
 
     function open() {
         editingIndex = -1;
@@ -79,10 +84,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -93,15 +100,15 @@ Item {
         anchors.centerIn: parent
         width: 354
         height: 284
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -115,7 +122,7 @@ Item {
         // Bordered preset list box (x=20, y=14, w=215, h=250, 1 pt border)
         Rectangle {
             x: 20; y: 14; width: 215; height: 250
-            color: sheet.ground
+            color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
             clip: true
@@ -192,7 +199,7 @@ Item {
         // Rename… button (x=254, y=14, w=83.5, h=24, r=6.5)
         Rectangle {
             x: 254; y: 14; width: 83.5; height: 24; radius: 6.5
-            color: !sheet.activeControls ? sheet.btnFace
+            color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : renMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
@@ -201,7 +208,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
-                color: !sheet.activeControls ? sheet.ink
+                color: (sheet.matchNib || !sheet.activeControls) ? sheet.ink
                     : sheet.hasSelection ? sheet.ink : sheet.disabledInk
                 renderType: Text.NativeRendering
             }
@@ -216,7 +223,7 @@ Item {
         // Delete button (x=254, y=50, w=83.5, h=24, r=6.5)
         Rectangle {
             x: 254; y: 50; width: 83.5; height: 24; radius: 6.5
-            color: !sheet.activeControls ? sheet.btnFace
+            color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : delMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
@@ -225,7 +232,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
-                color: !sheet.activeControls ? sheet.ink
+                color: (sheet.matchNib || !sheet.activeControls) ? sheet.ink
                     : sheet.hasSelection ? sheet.ink : sheet.disabledInk
                 renderType: Text.NativeRendering
             }
@@ -240,15 +247,15 @@ Item {
         // Done button (x=254, y=240, w=83.5, h=24, r=6.5)
         Rectangle {
             x: 254; y: 240; width: 83.5; height: 24; radius: 6.5
-            color: !sheet.activeControls ? sheet.btnFace
+            color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : doneMa.pressed ? "#0066d6" : "#017aff"
             Text {
                 anchors.centerIn: parent
                 text: "Done"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.activeControls ? 500 : 400
-                color: sheet.activeControls ? "#ffffff" : sheet.ink
+                font.weight: (!sheet.matchNib && sheet.activeControls) ? 500 : 400
+                color: (!sheet.matchNib && sheet.activeControls) ? "#ffffff" : sheet.ink
                 renderType: Text.NativeRendering
             }
             MouseArea {
