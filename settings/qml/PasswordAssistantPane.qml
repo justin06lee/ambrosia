@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// System Password Assistant pane, pixel-matched to macOS 26
+// System Password Assistant pane, pixel-matched to macOS 27.3 Golden Gate
 // SecurityInterface.framework SFPasswordAsstView.nib (348×227 pt).
 Rectangle {
     id: root
@@ -10,25 +10,32 @@ Rectangle {
     implicitHeight: 227
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
+
+    onDarkChanged: {
+        popChev.requestPaint()
+        comboChev.requestPaint()
+        entropyBar.requestPaint()
+    }
 
     property string passwordType: "Manual"
     property string suggestion: ""
     property int passwordLength: 12
     property var tips: ["Small System Font Text", "Small System Font Text", "Small System Font Text"]
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color comboGlyph: Theme.dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color trackEmpty: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackFill: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color tickInk: Theme.dark ? "#565656" : "#b6b6b6"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color tipsBg: Theme.dark ? "#565656" : "#ffffff"
-    readonly property color tipsBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: root.dark ? "#343434" : "#ededed"
+    readonly property color comboGlyph: root.dark ? "#e2e2e2" : "#1f1f1f"
+    readonly property color trackEmpty: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: root.dark ? "#626161" : "#d0d0d0"
+    readonly property color tickInk: root.dark ? "#605f5f" : "#d0d0d0"
+    readonly property color sepColor: root.dark ? "#474646" : "#eaeaea"
+    readonly property color tipsBg: root.dark ? "#636363" : "#ffffff"
+    readonly property color tipsBorder: root.dark ? "#3e3e3e" : "#eaeaea"
 
     // Type row
     Text {
@@ -41,10 +48,11 @@ Rectangle {
         x: 80.5; y: 12; width: 255.5; height: 20; radius: 5; color: root.ctrlFill
         Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.passwordType; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
         Canvas {
+            id: popChev
             x: parent.width - 17; y: 4; width: 12; height: 12
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6, 2.0); ctx.lineTo(8.5, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3.5, 7.5); ctx.lineTo(6, 10.0); ctx.lineTo(8.5, 7.5); ctx.stroke()
             }
@@ -70,6 +78,7 @@ Rectangle {
         Rectangle {
             x: parent.width - 23; y: 3; width: 19; height: 16; radius: 4; color: root.comboBtnFill
             Canvas {
+                id: comboChev
                 anchors.centerIn: parent; width: 12; height: 12
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
@@ -100,7 +109,7 @@ Rectangle {
         }
         Rectangle {
             x: 39; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5; border.color: "#d4d4d4"
+            border.width: root.dark ? 0 : 0.5; border.color: "#e2e2e2"
         }
     }
     Text {
@@ -110,12 +119,79 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
-    // Quality row
+    // Quality row + SFEntropyBarView (81, 98.5, 254×21)
     Text {
         x: 10; y: 102; width: 64.5; height: 14
         text: "Quality:"; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+    }
+    Canvas {
+        id: entropyBar
+        x: 81; y: 98.5; width: 254; height: 21
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var w = width, h = height, r = 3.5
+
+            function rrect(x0, y0, rw, rh, rad) {
+                ctx.beginPath()
+                ctx.moveTo(x0 + rad, y0)
+                ctx.lineTo(x0 + rw - rad, y0)
+                ctx.arcTo(x0 + rw, y0, x0 + rw, y0 + rad, rad)
+                ctx.lineTo(x0 + rw, y0 + rh - rad)
+                ctx.arcTo(x0 + rw, y0 + rh, x0 + rw - rad, y0 + rh, rad)
+                ctx.lineTo(x0 + rad, y0 + rh)
+                ctx.arcTo(x0, y0 + rh, x0, y0 + rh - rad, rad)
+                ctx.lineTo(x0, y0 + rad)
+                ctx.arcTo(x0, y0, x0 + rad, y0, rad)
+                ctx.closePath()
+            }
+
+            // Outer bevel frame
+            ctx.save()
+            rrect(0.5, 0.5, w - 1, h - 1, r)
+            ctx.clip()
+
+            // Top glossy half (y: 1.5..10.5) — slight diagonal tilt matching SFEntropyBarView
+            var gTop = ctx.createLinearGradient(0, 1.5, w, 19.5)
+            gTop.addColorStop(0.0, "#eb837f")
+            gTop.addColorStop(0.25, "#fb9f8f")
+            gTop.addColorStop(0.50, "#ffd29a")
+            gTop.addColorStop(0.72, "#fffb9f")
+            gTop.addColorStop(0.84, "#d3fc97")
+            gTop.addColorStop(0.92, "#92fb93")
+            gTop.addColorStop(1.0, "#88fb8f")
+            ctx.fillStyle = gTop
+            ctx.fillRect(0, 1.5, w, 9.0)
+
+            // Bottom saturated half (y: 10.5..19.5) — slight diagonal tilt matching SFEntropyBarView
+            var gBot = ctx.createLinearGradient(0, 1.5, w, 19.5)
+            gBot.addColorStop(0.0, "#e2280b")
+            gBot.addColorStop(0.25, "#fc6238")
+            gBot.addColorStop(0.50, "#ffcb4d")
+            gBot.addColorStop(0.68, "#fefc53")
+            gBot.addColorStop(0.80, "#9afa42")
+            gBot.addColorStop(0.89, "#02f934")
+            gBot.addColorStop(1.0, "#00f731")
+            ctx.fillStyle = gBot
+            ctx.fillRect(0, 10.5, w, 9.0)
+
+            // Top bevel highlight + bottom black shadow inside clip
+            ctx.fillStyle = "#5d5d5d"
+            ctx.fillRect(0, 0.5, w, 0.5)
+            ctx.fillStyle = "#797979"
+            ctx.fillRect(0, 1.0, w, 0.5)
+            ctx.fillStyle = "#000000"
+            ctx.fillRect(0, h - 1.5, w, 1.5)
+            ctx.restore()
+
+            // Side + outer dark rim
+            rrect(0.5, 0.5, w - 1, h - 1, r)
+            ctx.strokeStyle = root.dark ? "#1a1818" : "#5d5d5d"
+            ctx.lineWidth = 1
+            ctx.stroke()
+        }
     }
 
     // Separator (0,127.5 348×1)
@@ -133,7 +209,7 @@ Rectangle {
         color: root.tipsBg; border.width: 1; border.color: root.tipsBorder
         clip: true
         Column {
-            x: 3; y: 2; spacing: 6
+            x: 3; y: 2; spacing: 7
             Repeater {
                 model: root.tips
                 Text { text: modelData; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; height: 14; verticalAlignment: Text.AlignVCenter }

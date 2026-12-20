@@ -7,20 +7,21 @@ Item {
     implicitHeight: 108
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string actionMode: ""
     property var modeOptions: ["", "Show Toolbar", "Hide Toolbar", "Toggle Toolbar"]
     property string toolbarName: ""
     property var toolbarOptions: ["", "Navigation", "Media", "Typing Suggestions"]
 
-    onDkChanged: {
+    onDarkChanged: {
         topChev.requestPaint()
         botChev.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -29,7 +30,7 @@ Item {
         width: 159
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -37,7 +38,7 @@ Item {
             text: root.actionMode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
@@ -50,7 +51,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#1e1e1e"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#1e1e1e"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -83,7 +84,7 @@ Item {
         text: "Toolbar:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -93,7 +94,7 @@ Item {
         width: 159
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -101,7 +102,7 @@ Item {
             text: root.toolbarName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
@@ -114,7 +115,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#1e1e1e"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#1e1e1e"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
