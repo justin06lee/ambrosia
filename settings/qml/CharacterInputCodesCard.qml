@@ -1,4 +1,4 @@
-// CharacterInputCodesCard.qml — macOS 26 Character Viewer Chinese input codes readout card
+// CharacterInputCodesCard.qml — macOS 27.3 Character Viewer Chinese input codes readout card
 // Nib: CharacterPalette.app/CVWindowView-view-204x68 (204x68)
 import QtQuick
 import Ambrosia 1.0
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 68
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string pinyin: ""
     property string chaizi: ""
     property string wubiXing: ""
     property string wubiHua: ""
 
-    readonly property color keyInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color valInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color keyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color valInk: dark ? "#e5e5e5" : "#262626"
 
     Repeater {
         model: [

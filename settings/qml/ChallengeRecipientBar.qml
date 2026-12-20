@@ -1,4 +1,4 @@
-// ChallengeRecipientBar.qml — macOS 26 Game Center challenge recipient input row
+// ChallengeRecipientBar.qml — macOS 27.3 Game Center challenge recipient input row
 // Nib: GameCenterUI.framework/GKComposeRecipientView-view-386x20 (386x20)
 import QtQuick
 import Ambrosia 1.0
@@ -16,7 +16,7 @@ Rectangle {
     property alias text: recipientInput.text
     signal addRecipientClicked()
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     onIsDarkChanged: addCanvas.requestPaint()
 
@@ -24,7 +24,7 @@ Rectangle {
         x: 0
         y: 1.5
         text: root.recipientLabel
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -35,7 +35,7 @@ Rectangle {
         y: 1.5
         visible: recipientInput.text.length === 0
         text: root.placeholderText
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.isDark ? "#adadad" : "#8a8a8a"
         font.family: Theme.uiFont
         font.pixelSize: 13
     }
@@ -46,7 +46,7 @@ Rectangle {
         y: 1.5
         width: 334
         height: 17
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         selectByMouse: true
@@ -62,7 +62,7 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = root.isDark ? "#dddddd" : "#262626"
+            ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#262626"
             ctx.lineWidth = 1.25
             ctx.lineCap = "round"
             ctx.beginPath()
