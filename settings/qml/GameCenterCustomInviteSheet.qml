@@ -1,5 +1,5 @@
-// GameCenterCustomInviteSheet.qml — macOS 26 Game Center custom invite message sheet
-// Nib: GameCenterUI.framework/GKMultiplayerCustomInviteMessageViewController_OSX-view-480x300 (480x300)
+// GameCenterCustomInviteSheet.qml — macOS 27.3 Game Center custom invite message sheet
+// Nib: GameCenterUI.framework/GKMultiplayerCustomInviteMessageViewController_OSX.nib (480×300)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,14 +9,15 @@ Rectangle {
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string inviteMessage: ""
     signal doneClicked(string message)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         x: 412; y: 10; width: 56; height: 24; radius: 6
