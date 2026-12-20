@@ -11,23 +11,23 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property bool disableColorCorrection: true
+    property bool disableColorCorrection: false
     property bool fillBackground: false
     property bool extractAllImages: false
     signal importRequested()
     signal reloadRequested()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color recessedBg: dark ? "#303030" : "#e2e2e2"
-    readonly property color recessedText: dark ? "#cccccc" : "#2e2e2e"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color recessedBg: dark ? "#3d3b3b" : "#eeeeee"
+    readonly property color recessedText: dark ? "#e5e5e5" : "#262626"
     readonly property color accentBlue: dark ? "#1884ff" : "#0572f4"
-    readonly property color wellBorder: dark ? "#151515" : "#8a8a8a"
-    readonly property color cardCbOffBg: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color cardCbOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkInk: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
+    readonly property color wellBorder: dark ? "#181818" : "#a0a0a0"
+    readonly property color cardCbOffBg: dark ? "#484747" : "#e5e5e5"
+    readonly property color cardCbOnBg: dark ? "#545353" : "#dcdcdc"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     component CardCheck: Item {
         id: chk
@@ -93,10 +93,10 @@ Item {
 
         // Import From File... recessed button
         Rectangle {
-            x: root.dark ? 22 : 23
-            y: root.dark ? 16 : 17
-            width: root.dark ? 190 : 188
-            height: root.dark ? 14 : 12
+            x: 22
+            y: 16
+            width: 190
+            height: 14
             radius: 4
             color: root.recessedBg
             Text {
@@ -115,10 +115,10 @@ Item {
 
         // Reload recessed icon button
         Rectangle {
-            x: root.dark ? 224 : 225
-            y: root.dark ? 15 : 16
-            width: root.dark ? 16 : 14
-            height: root.dark ? 14 : 12
+            x: 224
+            y: 15
+            width: 16
+            height: 14
             radius: 4
             color: root.recessedBg
             Canvas {
