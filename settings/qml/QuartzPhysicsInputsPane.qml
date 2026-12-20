@@ -1,5 +1,5 @@
-// QuartzPhysicsInputsPane.qml — macOS 26 Quartz Physics Effect Inputs inspector pane
-// Nib: Quartz.framework/QCPhysicsEffectUI-view-300x400 (300x400)
+// QuartzPhysicsInputsPane.qml — macOS 27.3 Quartz Physics Effect Inputs inspector pane
+// Nib: QuartzComposer.framework/QCPhysicsEffectUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,18 +9,21 @@ Rectangle {
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: root.dark ? "#242222" : "#ffffff"
 
-    property int inputCount: 0
-    property string inputText: ""
+    property bool dark: Theme.dark
+    property int inputCount: 1
+    property string inputText: "1"
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color stepLine: Theme.dark ? "#474747" : "#cccccc"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: root.dark ? "#b0b0b0" : "#898989"
+    readonly property color boxFill: root.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepBotFill: root.dark ? "#302f2f" : "#f7f7f7"
+    readonly property color stepDivTop: root.dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color stepDivBot: root.dark ? "#525151" : "#dddddd"
 
     Text {
         x: 19; y: 22; width: 124; height: 17
@@ -49,42 +52,42 @@ Rectangle {
         }
     }
 
-    Rectangle {
+    Item {
         id: stepper
-        x: 184; y: 20; width: 17; height: 20; radius: 5
-        color: root.stepFill
-        clip: true
-
-        Rectangle {
-            x: 0; y: 10; width: 17; height: 10; radius: 5
-            color: Theme.dark ? "#262626" : "#ececec"
-            Rectangle {
-                x: 0; y: 0; width: 17; height: 5
-                color: parent.color
-            }
-        }
+        x: 184; y: 20; width: 17; height: 20
 
         Canvas {
             id: stepChev
             anchors.fill: parent
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                var w = width, h = height, r = 5
                 ctx.reset()
-                ctx.lineWidth = 1.4
+                ctx.save()
+                ctx.beginPath()
+                ctx.moveTo(r, 0); ctx.lineTo(w - r, 0); ctx.arcTo(w, 0, w, r, r)
+                ctx.lineTo(w, h - r); ctx.arcTo(w, h, w - r, h, r)
+                ctx.lineTo(r, h); ctx.arcTo(0, h, 0, h - r, r)
+                ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r)
+                ctx.closePath(); ctx.clip()
+                ctx.fillStyle = root.stepFill; ctx.fillRect(0, 0, w, 10)
+                ctx.fillStyle = root.stepBotFill; ctx.fillRect(0, 10, w, 10)
+                ctx.fillStyle = root.stepDivTop; ctx.fillRect(3.5, 9.5, 10, 0.5)
+                ctx.fillStyle = root.stepDivBot; ctx.fillRect(3.5, 10.0, 10, 0.5)
+                ctx.restore()
+                ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.strokeStyle = root.ctrlInk
                 ctx.beginPath()
-                ctx.moveTo(5.5, 6.8); ctx.lineTo(8.5, 3.8); ctx.lineTo(11.5, 6.8)
+                ctx.moveTo(5.6, 7.0); ctx.lineTo(8.5, 4.3); ctx.lineTo(11.4, 7.0)
                 ctx.stroke()
-                ctx.strokeStyle = Theme.dark ? "#808080" : "#8e8e8e"
+                ctx.strokeStyle = root.dark ? "#808080" : "#b8b8b8"
                 ctx.beginPath()
-                ctx.moveTo(5.5, 13.2); ctx.lineTo(8.5, 16.2); ctx.lineTo(11.5, 13.2)
+                ctx.moveTo(5.6, 13.0); ctx.lineTo(8.5, 15.7); ctx.lineTo(11.4, 13.0)
                 ctx.stroke()
-            }
-            Connections {
-                target: Theme
-                function onDarkChanged() { stepChev.requestPaint() }
             }
         }
 
@@ -92,14 +95,14 @@ Rectangle {
             anchors.fill: parent
             onClicked: function(m) {
                 if (m.y < height / 2) root.inputCount += 1
-                else if (root.inputCount > 0) root.inputCount -= 1
+                else if (root.inputCount > 1) root.inputCount -= 1
                 root.inputText = String(root.inputCount)
             }
         }
     }
 
     Rectangle {
-        x: 17; y: 53; width: 266; height: 56; radius: 12
+        x: 17; y: 53; width: 266; height: 56; radius: 10
         color: root.boxFill
 
         Text {

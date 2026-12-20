@@ -1,4 +1,4 @@
-// QuartzOscBroadcasterPane.qml — Quartz Composer OSC Sender inspector pane
+// QuartzOscBroadcasterPane.qml — Quartz Composer OSC Sender inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCOSCBroadcasterUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -23,23 +23,23 @@ Item {
 
     readonly property var argTypes: ["String", "Boolean", "Index", "Float", "Floats"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cardSep: dark ? "#404040" : "#d6d6d6"
-    readonly property color cardPopupBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
+    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color tblBorder: dark ? "#3a3a3a" : "#e9e9e9"
     readonly property color tblHdrBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tblHdrBottom: dark ? "#383838" : "#e5e5e5"
-    readonly property color tblHdrSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color tblHdrBottom: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color tblHdrSep: dark ? "#454545" : "#e5e5e5"
     readonly property color tblRowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tblRowOdd: dark ? "#292929" : "#f4f5f5"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color dimNoteText: "#515151"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
-    readonly property color signInk: dark ? "#fbfbfb" : "#0b0b0b"
+    readonly property color tblRowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color dimNoteText: "#505050"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color signInk: dark ? "#e5e5e5" : "#262626"
 
     component OctetField: Rectangle {
         id: fld
@@ -227,7 +227,7 @@ Item {
                 Rectangle {
                     visible: root.dark
                     x: 0; y: 28; width: 230; height: 0.5
-                    color: "#2e2e2e"
+                    color: "#323232"
                 }
             }
         }
@@ -246,41 +246,26 @@ Item {
                     const ctx = getContext("2d")
                     const w = width, h = height
                     ctx.clearRect(0, 0, w, h)
-                    if (root.dark) {
-                        ctx.fillStyle = "#5c5c5c"
-                        ctx.fillRect(0, 0, w, h)
-                        const bands = [
-                            [1.0, 4.0, "#454545"],
-                            [5.0, 1.0, "#444444"],
-                            [6.0, 2.0, "#434343"],
-                            [8.0, 1.5, "#424242"],
-                            [9.5, 0.5, "#414141"],
-                            [10.0, 5.0, "#404040"]
-                        ]
-                        for (let i = 0; i < bands.length; i++) {
-                            ctx.fillStyle = bands[i][2]
-                            ctx.fillRect(1, bands[i][0], 16, bands[i][1])
-                            ctx.fillRect(18, bands[i][0], 16, bands[i][1])
-                        }
-                        ctx.fillStyle = "#858585"
-                        ctx.fillRect(17, 1, 1, h - 2)
-                    } else {
-                        ctx.fillStyle = "#b4b4b4"
-                        ctx.fillRect(0, 0, w, h)
-                        const bands = [
-                            [1.0, 2.0, "#fafafa"],
-                            [3.0, 3.5, "#f9f9f9"],
-                            [6.5, 2.0, "#f8f8f8"],
-                            [8.5, 1.5, "#f7f7f7"],
-                            [10.0, 3.0, "#f6f6f6"],
-                            [13.0, 2.0, "#f5f5f5"]
-                        ]
-                        for (let i = 0; i < bands.length; i++) {
-                            ctx.fillStyle = bands[i][2]
-                            ctx.fillRect(1, bands[i][0], 16, bands[i][1])
-                            ctx.fillRect(18, bands[i][0], 16, bands[i][1])
-                        }
+                    const rows = root.dark ? [
+                        "#6d6c6c","#6d6c6c","#555454","#555454","#555454","#555454","#545454","#545454",
+                        "#545454","#545454","#525252","#525252","#525151","#525151","#525151","#525151",
+                        "#515050","#515050","#515050","#504f4f","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e",
+                        "#4f4e4e","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#6d6c6c","#6d6c6c"
+                    ] : [
+                        "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
+                        "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8","#f8f8f8","#f8f8f8","#f8f8f8",
+                        "#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f6f6f6","#f6f6f6","#f6f6f6",
+                        "#f6f6f6","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#b4b4b4","#b4b4b4"
+                    ]
+                    for (let i = 0; i < rows.length; i++) {
+                        ctx.fillStyle = rows[i]
+                        ctx.fillRect(0, i * 0.5, w, 0.5)
                     }
+                    ctx.fillStyle = root.dark ? "#6d6c6c" : "#b4b4b4"
+                    ctx.fillRect(0, 0, 1, h)
+                    ctx.fillRect(w - 1, 0, 1, h)
+                    ctx.fillStyle = root.dark ? "#959494" : "#b4b4b4"
+                    ctx.fillRect(17, 0, 1, h)
                 }
             }
             // - on left
