@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ General ▸ Device Management ▸ About Device Management pane.
-// Pixel-matched against macOS 26 ADxE_RequestUsername_LearnMore-view-480x229 (480×229 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ General ▸ Device Management ▸ About Device Management pane.
+// Pixel-matched against macOS 27.3 ADxE_RequestUsername_LearnMore.nib (480×229 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,9 +10,9 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
