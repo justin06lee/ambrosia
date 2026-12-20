@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Rule Criterion action bar, pixel-matched to macOS 26
+// Mail Rule Criterion action bar, pixel-matched to macOS 27.3
 // Mail's RuleCriterionView.nib (526×28 pt).
 Rectangle {
     id: root
@@ -10,13 +10,13 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     signal removeClicked()
     signal addClicked()
 
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#e2e2e2" : "#222222"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 470; y: 6; width: 16; height: 16; radius: 8
