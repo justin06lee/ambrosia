@@ -8,20 +8,21 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var paperSizes: ["", "US Letter", "US Legal", "A4", "A5", "B5"]
     property int paperSizeIndex: 0
     signal paperSizeSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 28; y: 8
+        x: 28; y: 7
         text: "Destination Paper Size"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
         renderType: Text.QtRendering
@@ -51,5 +52,5 @@ Item {
         }
     }
 
-    onDkChanged: sizeChev.requestPaint()
+    onDarkChanged: sizeChev.requestPaint()
 }
