@@ -2,25 +2,25 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// PDF print-password warning sheet, pixel-matched to macOS 26 Preview's
+// PDF print-password warning sheet, pixel-matched to macOS 27.3 Preview's
 // PVPDFPasswordWarningSheetPrinting.nib (420×169 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -31,7 +31,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -45,15 +46,15 @@ Item {
         anchors.centerIn: parent
         width: 420
         height: 169
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -91,13 +92,13 @@ Item {
             color: sheet.labelInk
         }
 
-        // OK primary button (316, 126, 84×24 pt, radius 6).
+        // OK primary button (316, 126, 84×24 pt, radius 7).
         Rectangle {
             x: 316
             y: 126
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {

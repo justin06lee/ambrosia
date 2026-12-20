@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// PDF Encryption & Permissions editor, pixel-matched to macOS 26
+// PDF Encryption & Permissions editor, pixel-matched to macOS 27.3
 // PDFKit.framework PDFEncryptionOptionsEditor.nib (339×471 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 471
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool requireOpenPassword: false
     property string openPassword: ""
     property string openVerify: ""
@@ -28,17 +29,17 @@ Rectangle {
     signal cancelClicked()
     signal applyClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color cbOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbMark: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#5f5f5f" : "#a3a3a3"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color cbOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbMark: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
 
     // Require Password To Open Document (20,4 299×16)
     Item {
@@ -60,8 +61,8 @@ Rectangle {
         Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
     }
 
-    // Separator 1 (20,106.5 299×1)
-    Rectangle { x: 20; y: 106.5; width: 299; height: 1; color: root.sepColor }
+    // Separator 1 (12,106.5 315×1)
+    Rectangle { x: 12; y: 106.5; width: 315; height: 1; color: root.sepColor }
 
     // Permissions section
     Text { x: 18; y: 120; width: 120; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
@@ -86,8 +87,8 @@ Rectangle {
         }
     }
 
-    // Separator 2 (20,299.5 299×1)
-    Rectangle { x: 20; y: 299.5; width: 299; height: 1; color: root.sepColor }
+    // Separator 2 (12,299.5 315×1)
+    Rectangle { x: 12; y: 299.5; width: 315; height: 1; color: root.sepColor }
 
     // Owner Password section
     Text { x: 18; y: 313; width: 140; height: 16; text: "Owner Password"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
@@ -104,17 +105,17 @@ Rectangle {
 
     // Bottom buttons: Reset (111.5,427 58.5×24), Cancel (182,427 66×24), Apply (260,427 59×24)
     Rectangle {
-        x: 111.5; y: 427; width: 58.5; height: 24; radius: 6; color: root.btnFill
+        x: 111.5; y: 427; width: 58.5; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Reset"; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.resetClicked() }
     }
     Rectangle {
-        x: 182; y: 427; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 182; y: 427; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 260; y: 427; width: 59; height: 24; radius: 6
+        x: 260; y: 427; width: 59; height: 24; radius: 7
         color: root.canApply ? root.btnFill : root.disFill
         Text { anchors.centerIn: parent; text: "Apply"; color: root.canApply ? root.bodyInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { enabled: root.canApply; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.applyClicked() }

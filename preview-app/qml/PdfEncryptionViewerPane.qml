@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// PDF Encryption & Permissions viewer (Inspector tab), pixel-matched to macOS 26
+// PDF Encryption & Permissions viewer (Inspector tab), pixel-matched to macOS 27.3
 // PDFKit.framework PDFEncryptionOptionsViewer.nib (324×414 pt).
 Rectangle {
     id: root
@@ -10,22 +10,23 @@ Rectangle {
     implicitHeight: 414
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string encryptedSummary: "Yes. Unlocked with the user password."
     property bool canEdit: false
 
     signal editClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#5f5f5f" : "#a3a3a3"
-    readonly property color checkBlue: Theme.dark ? "#0091ff" : "#0088ff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color checkBlue: dark ? "#0091ff" : "#0088ff"
 
     // Encrypted status header
     Text { x: 18; y: 20; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-    Text { x: 101; y: 20; width: 205; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; wrapMode: Text.WordWrap }
+    Text { x: 101; y: 20; width: 176; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; wrapMode: Text.WordWrap }
 
     // Separator 1 (20,66.5 284×1)
     Rectangle { x: 20; y: 66.5; width: 284; height: 1; color: root.sepColor }
@@ -33,9 +34,9 @@ Rectangle {
     // Permissions + Edit button
     Text { x: 18; y: 87; width: 83.5; height: 20; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
     Rectangle {
-        x: 107.5; y: 83; width: 47.5; height: 24; radius: 6
-        color: root.canEdit ? (Theme.dark ? "#303030" : "#e3e3e3") : root.disFill
-        Text { anchors.centerIn: parent; text: "Edit"; color: root.canEdit ? (Theme.dark ? "#dfdfdf" : "#232323") : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
+        color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
+        Text { anchors.centerIn: parent; text: "Edit"; color: root.canEdit ? root.labelInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
 

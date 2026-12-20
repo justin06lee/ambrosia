@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Locked PDF Password Overlay view, pixel-matched to macOS 26
+// Locked PDF Password Overlay view, pixel-matched to macOS 27.3
 // PDFKit.framework NewPasswordView.nib (406×576 pt).
 Rectangle {
     id: root
@@ -10,23 +10,26 @@ Rectangle {
     implicitHeight: 576
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string password: ""
 
     signal unlockSubmitted(string pw)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color phInk: Theme.dark ? "#8b8b8b" : "#787878"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color phInk: dark ? "#8e8d8d" : "#787878"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     // Minimal lock glyph (196.5,164.5 13×15)
     Canvas {
         x: 196.5; y: 164.5; width: 13; height: 15
+        property color ink: root.phInk
+        onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d"); ctx.reset()
-            ctx.strokeStyle = root.phInk; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.lineJoin = "round"
+            ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.lineJoin = "round"
             ctx.beginPath(); ctx.arc(6.5, 5.2, 3.0, Math.PI, 0); ctx.lineTo(9.5, 7); ctx.moveTo(3.5, 5.2); ctx.lineTo(3.5, 7); ctx.stroke()
             ctx.beginPath(); ctx.roundedRect(2.2, 7.0, 8.6, 6.4, 1.5, 1.5); ctx.stroke()
         }
