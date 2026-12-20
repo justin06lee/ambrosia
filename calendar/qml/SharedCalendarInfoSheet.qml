@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Shared CalDAV Calendar Get Info sheet (525x252 pt, measured offscreen
-// from macOS 26 Calendar.app CalDAVSharedToMeCalendarInspector.nib).
+// from macOS 27.3 Calendar.app CalDAVSharedToMeCalendarInspector.nib).
 Item {
     id: root
 
@@ -13,7 +13,7 @@ Item {
     property string calendarDescription: ""
     property bool ignoreAlerts: true
     property bool affectsAvailability: true
-    property bool activeControls: false
+    property bool activeControls: true
 
     signal accountInfoRequested()
     signal accepted(string name, string description, bool ignoreAlerts, bool affectsAvailability)
@@ -22,15 +22,18 @@ Item {
     implicitWidth: 525
     implicitHeight: 252
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: dark ? "#ffffff" : "#000000"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color defaultBg: activeControls ? "#017aff" : btnBg
+    readonly property color defaultPressed: activeControls ? "#0066d6" : btnPressed
+    readonly property color defaultInk: activeControls ? "#ffffff" : ink
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
 
     component CheckBoxRow: Item {
@@ -172,8 +175,8 @@ Item {
         }
         Rectangle {
             x: 433; y: 208; width: 72; height: 24; radius: 6
-            color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            color: okMa.pressed ? root.defaultPressed : root.defaultBg
+            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? 500 : 400; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.calendarName, root.calendarDescription, root.ignoreAlerts, root.affectsAvailability) }
         }
     }

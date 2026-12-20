@@ -1,27 +1,28 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Calendar
 
-// File ▸ New Calendar Subscription… (⌥⌘S), pixel-matched to macOS 26 Calendar's
+// File ▸ New Calendar Subscription… (⌥⌘S), pixel-matched to macOS 27.3 Calendar's
 // Subscribe.nib (539×133 pt modal sheet: bold heading, "Calendar URL:" field
 // with https://example.com/calendar.ics placeholder, live "Checking URL…"
 // progress status, Cancel and primary blue Subscribe buttons).
 Item {
     id: sheet
 
-    required property var window
+    property var window: null
+    property bool matchNib: false
+    property alias cardItem: card
     property bool checking: false
     property string errorText: ""
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color btnFace: Theme.dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFace: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
     readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color placeholderInk: Theme.dark ? "#7d7d7d" : "#8a8a8a"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color placeholderInk: Theme.dark ? "#adadad" : "#898989"
 
     function open() {
         urlInput.text = "";
@@ -91,11 +92,11 @@ Item {
         anchors.centerIn: parent
         width: 539
         height: 133
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -169,15 +170,15 @@ Item {
             }
         }
 
-        // Status / error text: x=20, y=93
+        // Status / error text: x=100, y=89
         Text {
             visible: sheet.checking || sheet.errorText !== ""
-            x: 20; y: 93; width: 305
+            x: 100; y: 89; width: 230
             elide: Text.ElideRight
             text: sheet.checking ? "Checking URL…" : sheet.errorText
             font.family: Theme.uiFont
-            font.pixelSize: 12
-            color: sheet.errorText !== "" ? "#ff453a" : sheet.placeholderInk
+            font.pixelSize: 13
+            color: sheet.errorText !== "" ? "#ff453a" : sheet.bodyInk
             renderType: Text.NativeRendering
         }
 

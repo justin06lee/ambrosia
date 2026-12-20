@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Scheduled Reminders Calendar Get Info sheet, pixel-matched to macOS 26 Calendar's
+// Scheduled Reminders Calendar Get Info sheet, pixel-matched to macOS 27.3 Calendar's
 // RemindersCalendarInspector.nib (525×145 pt).
 Item {
     id: sheet
@@ -15,14 +15,17 @@ Item {
     property string headingText: "<<do not localize>>"
     signal openRemindersRequested()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color defaultFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color defaultPressed: activeControls ? "#0066d6" : ctrlPressed
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(title) {
         headingText = title || "Scheduled Reminders";
@@ -61,7 +64,7 @@ Item {
         width: 525
         height: 145
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -79,17 +82,17 @@ Item {
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath();
-                c.roundedRect(3, 8, 22, 11, 3);
+                c.roundedRect(3, 8, 22, 11, 3, 3);
                 c.fill();
                 c.beginPath();
-                c.roundedRect(3, 12, 58, 42, 4);
+                c.roundedRect(3, 12, 58, 42, 4, 4);
                 c.fill();
                 const g = c.createLinearGradient(0, 16, 0, 56);
                 g.addColorStop(0, "#68caf8");
                 g.addColorStop(1, "#3baae6");
                 c.fillStyle = g;
                 c.beginPath();
-                c.roundedRect(3, 17, 58, 39, 4);
+                c.roundedRect(3, 17, 58, 39, 4, 4);
                 c.fill();
             }
         }
@@ -156,14 +159,15 @@ Item {
             width: 72
             height: 24
             radius: 6
-            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                color: sheet.btnInk
+                color: sheet.defaultInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? 500 : 400
             }
 
             MouseArea {
