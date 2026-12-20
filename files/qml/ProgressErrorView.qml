@@ -2,16 +2,17 @@ import QtQuick
 import Ambrosia
 
 // Inline file-operation conflict/error banner inside ProgressWindow, pixel-matched
-// to macOS 26 Finder's ProgressErrorView.nib (384×75 pt).
+// to macOS 27.3 Finder's ProgressErrorView.nib (399×79 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 384
-    implicitHeight: 75
+    implicitWidth: 399
+    implicitHeight: 79
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string message: ""
     property string iconSource: ""
     property bool applyToAll: false
@@ -23,12 +24,12 @@ Rectangle {
     signal buttonClicked(int index)
 
     readonly property color checkFill: applyToAll
-        ? (Theme.dark ? "#3e3e3e" : "#d4d4d4")
-        : (Theme.dark ? "#343434" : "#dedede")
-    readonly property color checkInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+        ? (dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#403f3f" : "#ebebeb")
+    readonly property color checkInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     Image {
         x: 18; y: 8; width: 32; height: 32
@@ -39,7 +40,7 @@ Rectangle {
     }
 
     Text {
-        x: 60; y: 8; width: 314; height: 30
+        x: 60; y: 8; width: 325; height: 30
         visible: root.message.length > 0
         text: root.message
         color: root.labelInk
@@ -48,9 +49,9 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Small checkbox "Apply to All" (x=12, y=52, 14×14, r=4)
+    // Small checkbox "Apply to All" (x=12, y=56, 14×14, r=4)
     Item {
-        x: 12; y: 52; width: 82; height: 14
+        x: 12; y: 56; width: 88; height: 14
         visible: root.showApplyToAll
 
         Rectangle {
@@ -60,10 +61,12 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: root.applyToAll
+                property color ink: root.checkInk
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
-                    ctx.strokeStyle = root.checkInk;
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.6;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -91,16 +94,16 @@ Rectangle {
         }
     }
 
-    // Three small action buttons (x=98, 192, 286; y=43; 86×20; r=5)
+    // Three small action buttons (x=113, 207, 301; y=47; 86×20; r=5)
     Repeater {
         model: [
-            { x: 98,  label: root.button1Label, idx: 0 },
-            { x: 192, label: root.button2Label, idx: 1 },
-            { x: 286, label: root.button3Label, idx: 2 }
+            { x: 113, label: root.button1Label, idx: 0 },
+            { x: 207, label: root.button2Label, idx: 1 },
+            { x: 301, label: root.button3Label, idx: 2 }
         ]
         delegate: Rectangle {
             required property var modelData
-            x: modelData.x; y: 43; width: 86; height: 20; radius: 5
+            x: modelData.x; y: 47; width: 86; height: 20; radius: 5
             color: root.btnFill
 
             Text {
