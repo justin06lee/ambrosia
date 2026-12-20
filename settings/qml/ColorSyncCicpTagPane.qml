@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // ColorSync Utility CICP Video Color Tag inspector pane (cicpTag, 400x174).
-// Pixel-matched against macOS 26 ColorSync Utility.app (cicpTag.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate ColorSync Utility.app (cicpTag.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 400
     implicitHeight: 174
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string primariesCode: ""
@@ -21,7 +21,7 @@ Rectangle {
     property string fullRangeCode: ""
     property string fullRangeName: ""
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     Text { x: 166.5; y: 20; width: 101; text: "Color Primaries:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
     Text { x: 267.5; y: 20; text: root.primariesCode; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }

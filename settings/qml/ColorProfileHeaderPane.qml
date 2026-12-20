@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// ICC Color Profile Header inspector pane, pixel-matched to macOS 26
+// ICC Color Profile Header inspector pane, pixel-matched to macOS 27.3 Golden Gate
 // ColorSync Utility Header.nib (523×279 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 523
     implicitHeight: 279
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var values: ({
         size: "", cmm: "", version: "", profileClass: "",
@@ -19,7 +20,7 @@ Rectangle {
         intent: "", illuminant: "%@, %@, %@", creator: "", md5: ""
     })
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     readonly property var rows: [
         { k: "size",         label: "Size:" },
