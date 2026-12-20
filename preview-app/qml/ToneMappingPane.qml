@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// HDR Tone Mapping panel, pixel-matched to macOS 26
+// HDR Tone Mapping panel, pixel-matched to macOS 27.3
 // ColorSync Utility ToneMapping.nib (375×186 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 375
     implicitHeight: 186
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property real kneeHigh: 0.0
     property real kneeLow: 0.56
@@ -19,14 +20,14 @@ Rectangle {
 
     signal resetClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color trackEmpty: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackFill: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color tickColor: Theme.dark ? "#5a5a5a" : "#c0c0c0"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: dark ? "#616060" : "#d0d0d0"
+    readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     component ToneRow: Item {
         property string label: ""
@@ -67,6 +68,7 @@ Rectangle {
             Rectangle {
                 x: sld.thumbX; y: 1; width: 19; height: 14; radius: 7
                 color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
             }
             MouseArea {
                 anchors.fill: parent
@@ -77,7 +79,7 @@ Rectangle {
 
         // Numeric field (290, -5, 66×26 outer border around 291, -4, 64×24)
         Rectangle {
-            x: 290; y: parent.fieldYOffset - 1; width: 66; height: 26; radius: 6
+            x: 290; y: parent.fieldYOffset - 1; width: 66; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
@@ -94,7 +96,7 @@ Rectangle {
     ToneRow { y: 120; label: "Exposure:"; labelSize: 13; value: root.exposure; onValueChanged: root.exposure = value }
 
     Rectangle {
-        x: 136; y: 142; width: 103.5; height: 24; radius: 6; color: root.ctrlFill
+        x: 136; y: 142; width: 103.5; height: 24; radius: 7; color: root.ctrlFill
         Text { anchors.centerIn: parent; text: "Reset Sliders"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

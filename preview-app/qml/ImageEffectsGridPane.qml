@@ -1,20 +1,21 @@
 import QtQuick
 import Ambrosia
 
-// ImageKit 3×3 Effects Filter Grid panel, pixel-matched to macOS 26
+// ImageKit 3×3 Effects Filter Grid panel, pixel-matched to macOS 27.3
 // ImageKit.framework IKImageEffectsView.nib (320×346 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 320
     implicitHeight: 346
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var labels: ["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9"]
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     Repeater {
         model: root.labels
