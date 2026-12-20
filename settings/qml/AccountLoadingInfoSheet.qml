@@ -1,4 +1,4 @@
-// macOS 26 Apple Account Info loading sheet (AppleIDInfoSheet-win-500x251).
+// macOS 27.3 Apple Account Info loading sheet (AppleIDInfoSheet-win-500x251).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 251
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool spinning: false
@@ -67,15 +67,15 @@ Rectangle {
         height: 24
         radius: 6
         color: okMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#454444" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

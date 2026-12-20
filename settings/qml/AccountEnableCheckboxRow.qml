@@ -1,5 +1,5 @@
-// AccountEnableCheckboxRow — macOS 26 ACUIAccountInfoViewController-view-419x26
-// Internet Accounts enable toggle row with macOS 26 rounded checkbox.
+// AccountEnableCheckboxRow — macOS 27.3 ACUIAccountInfoViewController-view-419x26
+// Internet Accounts enable toggle row with macOS 27.3 rounded checkbox.
 import QtQuick
 import Ambrosia
 
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -29,8 +29,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.checked
-                ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                : (root.isDark ? "#343434" : "#dedede")
+                ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
+                : (root.isDark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cbGlyph
