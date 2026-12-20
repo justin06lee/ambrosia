@@ -1,24 +1,25 @@
-// InspectorSearchSheet.qml — macOS 26 Grapher/Resource Library Inspector search window
-// Nib: ScreenReaderCore.framework/GRLInspector-win-508x622 (508x626)
+// InspectorSearchSheet.qml — macOS 27.3 Golden Gate Grapher/Resource Library Inspector search window
+// Nib: Shortcut.framework/GRLInspector.nib (508x622)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
     implicitWidth: 508
-    implicitHeight: 626
+    implicitHeight: 622
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string searchQuery: "Search for"
     signal searchCleared()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color glyphInk: Theme.dark ? "#8e8e93" : "#86868b"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color glyphInk: dark ? "#a8a8a8" : "#808080"
 
     // Top search pill (x: 19, y: 6, 470x26, radius 13)
     Rectangle {
@@ -40,7 +41,7 @@ Rectangle {
                 ctx.moveTo(8.8, 8.8); ctx.lineTo(12.2, 12.2)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { inspLens.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { inspLens.requestPaint() } }
         }
 
         TextInput {
@@ -55,8 +56,8 @@ Rectangle {
 
         // Clear (x) circle button
         Rectangle {
-            x: parent.width - 20; y: 6; width: 14; height: 14; radius: 7
-            color: Theme.dark ? "#989898" : "#767676"
+            x: parent.width - 19.5; y: 6; width: 13; height: 13; radius: 6.5
+            color: root.glyphInk
             visible: root.searchQuery !== ""
 
             Canvas {
@@ -66,13 +67,13 @@ Rectangle {
                     var ctx = getContext("2d")
                     ctx.reset()
                     ctx.strokeStyle = root.fieldFill
-                    ctx.lineWidth = 1.5; ctx.lineCap = "round"
+                    ctx.lineWidth = 1.4; ctx.lineCap = "round"
                     ctx.beginPath()
-                    ctx.moveTo(4.5, 4.5); ctx.lineTo(9.5, 9.5)
-                    ctx.moveTo(9.5, 4.5); ctx.lineTo(4.5, 9.5)
+                    ctx.moveTo(4.2, 4.2); ctx.lineTo(8.8, 8.8)
+                    ctx.moveTo(8.8, 4.2); ctx.lineTo(4.2, 8.8)
                     ctx.stroke()
                 }
-                Connections { target: Theme; function onDarkChanged() { inspClearX.requestPaint() } }
+                Connections { target: root; function onDarkChanged() { inspClearX.requestPaint() } }
             }
             MouseArea {
                 anchors.fill: parent
@@ -81,33 +82,33 @@ Rectangle {
         }
     }
 
-    // Center white inspector table well (y: 39..574)
+    // Center white inspector table well (y: 39..570, height 531, 1 pt border all 4 sides)
     Rectangle {
-        x: 0; y: 39; width: 508; height: 535
+        x: 0; y: 39; width: 508; height: 531
         color: "#ffffff"
-
-        Rectangle { x: 0; y: 0; width: 508; height: 1; color: root.wellBorder }
-        Rectangle { x: 0; y: 534; width: 508; height: 1; color: root.wellBorder }
+        border.width: 1
+        border.color: root.wellBorder
 
         // Light-mode visible table header ("GRL Key")
         Item {
-            visible: !Theme.dark
-            x: 0; y: 1; width: 508; height: 27
+            visible: !root.dark
+            x: 1; y: 1; width: 506; height: 28
             Text {
-                x: 20; y: 0; height: 27
+                x: 19; y: 0; height: 27
                 text: "GRL Key"
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
-                color: "#1d1d1d"
+                color: "#242424"
                 verticalAlignment: Text.AlignVCenter
             }
-            Rectangle { x: 500; y: 6; width: 1; height: 15; color: "#cccccc" }
-            Rectangle { x: 0; y: 27; width: 508; height: 1; color: "#e5e5e5" }
+            Rectangle { x: 499.5; y: 5; width: 1; height: 16; color: "#e5e5e5" }
+            Rectangle { x: 0; y: 27; width: 506; height: 1; color: "#e5e5e5" }
+            Rectangle { x: 0; y: 28; width: 506; height: 0.5; color: "#e9e9e9" }
         }
     }
 
-    // Bottom status/filter input bar (y: 583..607, borderless)
+    // Bottom status/filter input bar (y: 579..603, borderless)
     Rectangle {
-        x: 0; y: 583; width: 508; height: 24; radius: 6
+        x: 0; y: 579; width: 508; height: 24; radius: 6
         color: root.fieldFill
     }
 }

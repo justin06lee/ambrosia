@@ -1,4 +1,4 @@
-// macOS 26 Installer Log Window table pane — pixel-matched to
+// macOS 27.3 Golden Gate Installer Log Window table pane — pixel-matched to
 // IASUtilities LogWindow-win-630x167 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,13 +11,14 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var entries: []
     property int selectedIndex: -1
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Item {
@@ -35,7 +36,7 @@ Item {
                 y: 5
                 width: 1
                 height: 16
-                color: root.dk ? "#424242" : "#e5e5e5"
+                color: root.dark ? "#454545" : "#e5e5e5"
             }
         }
 
@@ -46,7 +47,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
-            color: root.dk ? "#ffffff" : "#272727"
+            color: root.dark ? "#e5e5e5" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -57,7 +58,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
-            color: root.dk ? "#ffffff" : "#272727"
+            color: root.dark ? "#e5e5e5" : "#272727"
             renderType: Text.QtRendering
         }
     }
@@ -68,7 +69,7 @@ Item {
         width: parent.width
         height: 1
         z: 2
-        color: root.dk ? "#383838" : "#e5e5e5"
+        color: root.dark ? "#3d3d3d" : "#e5e5e5"
     }
     Rectangle {
         x: 0
@@ -76,7 +77,7 @@ Item {
         width: parent.width
         height: 0.5
         z: 2
-        color: root.dk ? "#2e2e2e" : "#e5e5e5"
+        color: root.dark ? "#323232" : "#e9e9e9"
     }
 
     ListView {

@@ -1,25 +1,25 @@
 import QtQuick
 import Ambrosia
 
-// Installer.app ReadMe / License document footer bar (Print... / Save..., 230x35).
-// Pixel-matched against macOS 26 Installer.app (License.nib / ReadMe.nib) in Dark and Light via pixeq.
+// Installer.app ReadMe / License document footer bar (Print… / Save…, 230x35).
+// Pixel-matched against macOS 27.3 Golden Gate Installer.app (License.nib / ReadMe.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 230
     implicitHeight: 35
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string printText: "Print..."
-    property string saveText: "Save..."
+    property string printText: "Print\u2026"
+    property string saveText: "Save\u2026"
 
     signal printClicked()
     signal saveClicked()
 
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Print... button (5, 6, 88x24)
     Rectangle {
