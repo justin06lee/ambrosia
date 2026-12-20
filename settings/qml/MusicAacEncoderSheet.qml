@@ -1,4 +1,4 @@
-// macOS 26 Music AAC Encoder configuration dialog (AACEncoderConfig-win-452x275).
+// macOS 27.3 Golden Gate Music AAC Encoder configuration dialog (AACEncoderConfig.nib, 452x275).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 452
     implicitHeight: 275
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var bitRates: ["128 kbps", "160 kbps", "192 kbps", "256 kbps", "320 kbps"]
     property int bitRateIndex: 0
     property var sampleRates: ["Auto", "44.100 kHz", "48.000 kHz"]
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component PopupRow: Item {
@@ -46,7 +47,7 @@ Item {
 
         Rectangle {
             x: 175; y: 0; width: 121; height: 24; radius: 6
-            color: root.isDark ? "#303030" : "#e3e3e3"
+            color: root.dark ? "#3b3a3a" : "#efefef"
 
             Text {
                 x: 12; width: parent.width - 30
@@ -95,19 +96,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: parent.checked
-                ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                : (root.isDark ? "#343434" : "#dedede")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chk
                 anchors.fill: parent
                 visible: parent.parent.checked
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#ebebeb" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -146,7 +147,7 @@ Item {
     // Default Settings
     Rectangle {
         x: 20; y: 238; width: 121.5; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -172,7 +173,7 @@ Item {
     // Cancel
     Rectangle {
         x: 292; y: 238; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -194,7 +195,7 @@ Item {
     // OK
     Rectangle {
         x: 366; y: 238; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent

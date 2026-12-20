@@ -1,5 +1,5 @@
-// macOS 26 Accessibility Mouse Keys Options sheet — pixel-matched to
-// AccessibilitySettingsExtension PointerControl-win-416x223 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Accessibility Mouse Keys Options sheet — pixel-matched to
+// AccessibilitySettingsExtension PointerControl.nib (416x223) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool optionFiveTimes: true
     property bool ignoreBuiltInTrackpad: true
     property real initialDelay: 0.5
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Checkbox 1: Press the Option key five times to toggle Mouse Keys
@@ -39,8 +40,8 @@ Item {
             height: 16
             radius: 5
             color: root.optionFiveTimes
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chk1Canvas
@@ -49,7 +50,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -61,7 +62,7 @@ Item {
                 }
                 Connections {
                     target: root
-                    function onDkChanged() { chk1Canvas.requestPaint() }
+                    function onDarkChanged() { chk1Canvas.requestPaint() }
                     function onOptionFiveTimesChanged() { chk1Canvas.requestPaint() }
                 }
             }
@@ -97,8 +98,8 @@ Item {
             height: 16
             radius: 5
             color: root.ignoreBuiltInTrackpad
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chk2Canvas
@@ -107,7 +108,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -119,7 +120,7 @@ Item {
                 }
                 Connections {
                     target: root
-                    function onDkChanged() { chk2Canvas.requestPaint() }
+                    function onDarkChanged() { chk2Canvas.requestPaint() }
                     function onIgnoreBuiltInTrackpadChanged() { chk2Canvas.requestPaint() }
                 }
             }
@@ -165,7 +166,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dk ? "#343434" : "#dedede"
+            color: root.dark ? "#403f3f" : "#ebebeb"
         }
 
         Rectangle {
@@ -174,7 +175,7 @@ Item {
             width: Math.round(root.initialDelay * (parent.width - 19)) + 9.5
             height: 6
             radius: 3
-            color: root.dk ? "#515151" : "#bfbfbf"
+            color: root.dark ? "#626161" : "#d0d0d0"
         }
 
         Repeater {
@@ -186,7 +187,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#4f4f4f" : "#bebebe"
+                color: root.dark ? "#666666" : "#c9c9c9"
             }
         }
 
@@ -256,7 +257,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dk ? "#343434" : "#dedede"
+            color: root.dark ? "#403f3f" : "#ebebeb"
         }
 
         Rectangle {
@@ -265,7 +266,7 @@ Item {
             width: Math.round(root.maximumSpeed * (parent.width - 19)) + 9.5
             height: 6
             radius: 3
-            color: root.dk ? "#515151" : "#bfbfbf"
+            color: root.dark ? "#626161" : "#d0d0d0"
         }
 
         Repeater {
@@ -277,7 +278,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#4f4f4f" : "#bebebe"
+                color: root.dark ? "#666666" : "#c9c9c9"
             }
         }
 
@@ -330,7 +331,7 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: cancelMa.pressed ? (root.dark ? "#4a4949" : "#d5d5d5") : (root.dark ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
@@ -352,7 +353,7 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: okMa.pressed ? (root.dark ? "#4a4949" : "#d5d5d5") : (root.dark ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "OK"

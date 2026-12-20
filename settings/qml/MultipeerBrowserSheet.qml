@@ -1,5 +1,5 @@
-// MultipeerBrowserSheet — macOS 26 MCBrowserViewController-view-478x369
-// Multipeer Connectivity nearby peer browser with white list box, Searching... spinner, Cancel, and Done.
+// MultipeerBrowserSheet — macOS 27.3 Golden Gate MultipeerConnectivity MCBrowserViewController.nib (478x369)
+// Multipeer Connectivity nearby peer browser with header label, white list box, Searching... spinner, Cancel, and Done.
 import QtQuick
 import Ambrosia
 
@@ -10,23 +10,34 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
+    property string headerText: "Label"
     property string statusText: "Searching..."
     signal cancelled()
     signal accepted()
 
-    onIsDarkChanged: mcSpin.requestPaint()
+    onDarkChanged: mcSpin.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
+    }
+
+    Text {
+        x: 20; y: 20
+        text: root.headerText
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
 
     Rectangle {
         x: 20; y: 45; width: 438; height: 260
         color: "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
     }
 
     // 16x16 8-spoke progress spinner
@@ -36,17 +47,17 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var cols = root.isDark
-                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+            var cols = root.dark
+                ? ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
+                : ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
             ctx.lineCap = "round"
-            ctx.lineWidth = 1.6
+            ctx.lineWidth = 1.8
             for (var i = 0; i < 8; i++) {
                 var ang = -Math.PI / 2 + i * (Math.PI / 4)
                 ctx.strokeStyle = cols[i]
                 ctx.beginPath()
-                ctx.moveTo(8 + Math.cos(ang) * 3.5, 8 + Math.sin(ang) * 3.5)
-                ctx.lineTo(8 + Math.cos(ang) * 6.8, 8 + Math.sin(ang) * 6.8)
+                ctx.moveTo(8 + Math.cos(ang) * 4.4, 8 + Math.sin(ang) * 4.4)
+                ctx.lineTo(8 + Math.cos(ang) * 7.1, 8 + Math.sin(ang) * 7.1)
                 ctx.stroke()
             }
         }
@@ -58,18 +69,18 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
 
     Rectangle {
         x: 304; y: 325; width: 71; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -79,13 +90,13 @@ Item {
 
     Rectangle {
         x: 387; y: 325; width: 71; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
