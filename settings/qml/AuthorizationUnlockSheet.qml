@@ -1,4 +1,4 @@
-// macOS 26 System Authorization Unlock sheet (AuthorizationSheetView-view-480x272).
+// macOS 27 System Authorization Unlock sheet (AuthorizationSheetView-view-480x272).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 272
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     default property alias content: promptSlot.data
@@ -32,15 +32,15 @@ Rectangle {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -60,16 +60,14 @@ Rectangle {
         width: 66.5
         height: 24
         radius: 6
-        color: unlockMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+        color: unlockMa.pressed ? "#0064d6" : "#017aff"
 
         Text {
             anchors.centerIn: parent
             text: "Unlock"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: "#ffffff"
             renderType: Text.QtRendering
         }
 

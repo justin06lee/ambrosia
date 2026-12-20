@@ -1,5 +1,5 @@
 // AudioVirtualEntityDisclosureRow.qml — Collapsible Virtual Entity audio interface toggle row
-// Reference: macOS 26 AACInterfaceVirtualEntityViewController-view-701x34
+// Reference: macOS 27 AACInterfaceVirtualEntityViewController-view-701x34
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,13 +15,13 @@ Item {
     property string sectionTitle: "Virtual Entity"
     property string checkboxLabel: "Built-in virtual audio entity"
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color chevronColor: dark ? "#8e8e8e" : "#a0a0a0"
     readonly property color headingColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color checkboxUncheckedBg: dark ? "#343434" : "#dedede"
-    readonly property color checkboxCheckedBg: "#0a84ff"
-    readonly property color labelColor: dark ? "#dddddd" : "#262626"
+    readonly property color checkboxUncheckedBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkboxCheckedBg: dark ? "#0d7eff" : "#0078fb"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
 
     onDarkChanged: {
         chevronCanvas.requestPaint()
