@@ -1,4 +1,4 @@
-// macOS 26 Assistant summary card navigation header bar (SiriUICardHeaderViewController-view-344x28).
+// macOS 27.3 Golden Gate Assistant summary card navigation header bar (SiriUICardHeaderViewController-view-344x28).
 import QtQuick
 import Ambrosia
 
@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Canvas {

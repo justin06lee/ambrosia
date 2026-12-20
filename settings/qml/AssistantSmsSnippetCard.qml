@@ -1,4 +1,4 @@
-// macOS 26 Assistant Messages snippet card (MSUISMSViewController-view-300x91).
+// macOS 27.3 Golden Gate Assistant Messages snippet card (MSUISMSViewController-view-300x91).
 import QtQuick
 import Ambrosia
 
@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,7 +23,7 @@ Item {
         text: root.recipientsText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -34,7 +34,7 @@ Item {
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 12
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
