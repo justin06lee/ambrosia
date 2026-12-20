@@ -1,4 +1,4 @@
-// macOS 26 ColorSync Utility profile metadata tag pane (MetaTag-view-487x155).
+// macOS 27.3 Golden Gate ColorSync Utility profile metadata tag pane (MetaTag-view-487x155).
 import QtQuick
 import Ambrosia
 
@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,7 +23,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -42,7 +42,7 @@ Item {
             text: root.metadataText
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e5e5e5" : "#262626"
         }
     }
 }
