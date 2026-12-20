@@ -1,4 +1,4 @@
-// macOS 26 AirPods Double-Tap option selector row (AudioOptionsViewDoubleTap-view-207x24).
+// macOS 27.3 Golden Gate AirPods Double-Tap option selector row (AudioOptionsViewDoubleTap-view-207x24).
 import QtQuick
 import Ambrosia
 
@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -26,7 +26,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -36,7 +36,7 @@ Item {
         width: 113
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 12
@@ -46,7 +46,7 @@ Item {
             text: (root.currentIndex >= 0 && root.currentIndex < root.options.length) ? root.options[root.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -61,7 +61,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

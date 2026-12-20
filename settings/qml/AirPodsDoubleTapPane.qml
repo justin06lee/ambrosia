@@ -1,22 +1,23 @@
-// AirPodsDoubleTapPane — Bluetooth headphones double-tap action selectors (macOS 26 AudioOptionsViewDoubleTapExtended-view-259x50).
+// AirPodsDoubleTapPane — Bluetooth headphones double-tap action selectors (macOS 27.3 Golden Gate AudioOptionsViewDoubleTapExtended-view-259x58).
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 259
     implicitHeight: 58
     width: 259
     height: 58
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property int leftActionIndex: 0
     property int rightActionIndex: 0
     property var actions: ["Siri", "Play/Pause", "Next Track", "Previous Track", "Off"]
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color popupFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popupInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupInk: dark ? "#e5e5e5" : "#303030"
 
     // Left Double-Tap:
     Text {
@@ -55,7 +56,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -114,7 +115,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
