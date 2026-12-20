@@ -1,5 +1,5 @@
-// EraseAdminAuthPane.qml — Erase Assistant administrator credentials pane
-// Nib: DeauthorizationKit.framework/AdminAuthorizationView-view-394x62 (394x68)
+// EraseAdminAuthPane.qml — macOS 27.3 Erase Assistant administrator credentials pane
+// Nib: DeauthorizationKit.framework/AdminAuthorizationView-view-394x68 (394x68)
 import QtQuick
 import Ambrosia
 
@@ -14,9 +14,9 @@ Item {
     property string adminName: ""
     property string adminPassword: ""
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color labelText: dark ? "#fafafa" : "#060606"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }

@@ -1,4 +1,4 @@
-// EraseTimeMachineBackupSheet.qml — Erase Assistant latest Time Machine backup confirmation sheet
+// EraseTimeMachineBackupSheet.qml — macOS 27.3 Erase Assistant latest Time Machine backup confirmation sheet
 // Nib: DeauthorizationKit.framework/DKTimeMachineBackupWindowController-win-480x104 (480x104)
 import QtQuick
 import Ambrosia
@@ -14,10 +14,10 @@ Item {
 
     signal continueClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
