@@ -1,4 +1,4 @@
-// macOS 26 AVB Audio Configuration header & name section — pixel-matched to
+// macOS 27.3 Golden Gate AVB Audio Configuration header & name section — pixel-matched to
 // AACManagementConfigurationInfoViewController-view-793x41 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -6,7 +6,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 793
-    implicitHeight: 42
+    implicitHeight: 41
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -16,11 +16,11 @@ Item {
     property string configurationName: ""
     property bool loading: true
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color inputText: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color inputText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color chevColor: dark ? "#808080" : "#9c9c9c"
 
     Rectangle {
@@ -91,13 +91,13 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Configuration Name input (outer 1pt border, bottom clipped at y=42)
+    // Configuration Name input (outer 1pt border, y=18..42 clipped at y=41)
     Rectangle {
         x: 266
-        y: 19
+        y: 18
         width: 502
         height: 24
-        radius: 7
+        radius: 6
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder

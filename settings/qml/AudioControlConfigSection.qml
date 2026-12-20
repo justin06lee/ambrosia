@@ -1,23 +1,24 @@
-// AudioControlConfigSection — AVB Audio Control inspector section (macOS 26 AACManagementControlInfoViewController-view-793x61).
+// AudioControlConfigSection — AVB Audio Control inspector section (macOS 27.3 Golden Gate AACManagementControlInfoViewController-view-793x61).
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
     implicitWidth: 793
-    implicitHeight: 62
+    implicitHeight: 61
     width: 793
-    height: 62
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    height: 61
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool expanded: false
     property string controlName: ""
     property string controlType: ""
 
-    readonly property color disabledLabelInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color chevronInk: Theme.dark ? "#7d7d7d" : "#969696"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color disabledLabelInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color chevronInk: dark ? "#7d7d7d" : "#969696"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Canvas {
         id: disclosureArrow
@@ -25,7 +26,7 @@ Rectangle {
         y: 0
         width: 13
         height: 13
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         property bool isOpen: root.expanded
         onDarkModeChanged: requestPaint()
         onIsOpenChanged: requestPaint()
@@ -78,10 +79,10 @@ Rectangle {
 
     Rectangle {
         x: 266
-        y: 19
+        y: 18
         width: 502
         height: 24
-        radius: 5
+        radius: 6
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -106,7 +107,7 @@ Rectangle {
         y: 19
         width: 16
         height: 16
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
