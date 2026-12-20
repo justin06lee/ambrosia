@@ -1,5 +1,5 @@
-// ApfsVolumeWorkspacePane.qml — macOS 26 Disk Utility APFS volume workspace header and capacity pane
-// Nib: StorageUI / SUAPFSVolumeWorkspaceViewController-view-632x513 (632x513)
+// ApfsVolumeWorkspacePane.qml — macOS 27.3 Golden Gate Disk Utility APFS volume workspace header and capacity pane
+// Nib: Disk Utility.app / SUAPFSVolumeWorkspaceViewController-view-632x513 (632x513)
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,7 +17,7 @@ Rectangle {
     property string sharingInfo: "Sharing Info"
     property real usedFraction: 0.0
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     Text {
         x: 114
@@ -56,7 +56,7 @@ Rectangle {
         radius: 4
         color: "transparent"
         border.width: 1
-        border.color: root.isDark ? "#9a9a9a" : "#7b7b7b"
+        border.color: root.isDark ? "#a8a8a8" : "#929292"
 
         Rectangle {
             visible: root.usedFraction > 0
@@ -85,6 +85,6 @@ Rectangle {
         y: 111.5
         width: 568
         height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.isDark ? "#474646" : "#eaeaea"
     }
 }
