@@ -1,4 +1,4 @@
-// KerberosPasswordPolicyPopover.qml — macOS 26 Kerberos SSO interactive password policy popover
+// KerberosPasswordPolicyPopover.qml — macOS 27.3 Golden Gate Kerberos SSO interactive password policy popover
 // Nib: AppSSOKerberos.framework/KerberosPasswordPolicyPopoverInteractive-view-182x76 (182x76)
 import QtQuick
 import Ambrosia 1.0
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 76
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool meetsAll: false
     property bool meetsMinLength: false
     property int minLength: 8
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
     readonly property color neutralDot: "#e1e1e1"
-    readonly property color metDot: Theme.dark ? "#30d158" : "#28cd41"
+    readonly property color metDot: dark ? "#30d158" : "#28cd41"
 
     Rectangle {
         x: 22.5; y: 23.5; width: 9; height: 9; radius: 4.5
