@@ -11,21 +11,22 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property bool integrateScrolling: false
-    property bool exposeMultitouch: false
-    property bool integrateRotation: false
-    property bool integrateMagnification: false
+    property bool integrateScrolling: true
+    property bool exposeMultitouch: true
+    property bool integrateRotation: true
+    property bool integrateMagnification: true
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color cardCbOffBg: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color cardCbDisBg: dark ? "#303030" : "#e2e2e2"
-    readonly property color checkInk: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color disLabelText: dark ? "#5b5b5b" : "#b0b0b0"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cardCbOffBg: dark ? "#484747" : "#e5e5e5"
+    readonly property color cardCbOnBg: dark ? "#525151" : "#dddddd"
+    readonly property color cardCbDisBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color disLabelText: dark ? "#6b6a6a" : "#b0b0b0"
 
     component CheckRow: Item {
         id: chk
@@ -39,7 +40,7 @@ Item {
         Rectangle {
             x: 0; y: 1; width: 14; height: 14; radius: 4
             color: !chk.active ? root.cardCbDisBg
-                 : (chk.checked ? root.cbOnBg : (chk.onCard ? root.cardCbOffBg : root.cbOffBg))
+                 : (chk.checked ? (chk.onCard ? root.cardCbOnBg : root.cbOnBg) : (chk.onCard ? root.cardCbOffBg : root.cbOffBg))
             Canvas {
                 id: tickCanvas
                 anchors.fill: parent

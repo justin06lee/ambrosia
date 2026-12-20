@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer MIDI Clock Sources Inspector pane (QCMidiClockUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework ExtraPatches (QCMidiClockUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework ExtraPatches (QCMidiClockUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool allSources: false
@@ -17,14 +17,14 @@ Rectangle {
 
     signal selectSourcesClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color popFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
-    readonly property color chkOffFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color chkOnFill: dark ? "#434343" : "#cdcdcd"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color popFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color popText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
+    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     Text { x: 26; y: 6; text: "Midi Sources"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
     Rectangle { x: 17; y: 18; width: 266; height: 62; radius: 10; color: root.cardFill }
