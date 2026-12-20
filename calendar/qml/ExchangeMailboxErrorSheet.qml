@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Calendar Exchange mailbox lookup email prompt sheet, pixel-matched to
-// macOS 26's GetExchangeMailboxErrorPanel.nib (464×144 pt) in Dark & Light.
+// macOS 27.3's GetExchangeMailboxErrorPanel.nib (464×144 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -16,10 +16,12 @@ Rectangle {
 
     width: 464
     height: 144
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color accentBlue: "#017aff"
 
     Canvas {
         x: 20
@@ -81,9 +83,9 @@ Rectangle {
         width: 248
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -111,7 +113,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
@@ -129,12 +131,12 @@ Rectangle {
         width: 72
         height: 24
         radius: 6
-        color: root.ctrlFill
+        color: root.accentBlue
 
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.inkPrimary
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
