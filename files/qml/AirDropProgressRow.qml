@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Finder AirDrop / Transfer progress row, pixel-matched to macOS 26
+// Finder AirDrop / Transfer progress row, pixel-matched to macOS 27.3
 // Finder.app AirDropProgressView.nib (356×65 pt).
 Rectangle {
     id: root
@@ -10,20 +10,21 @@ Rectangle {
     implicitHeight: 65
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string titleText: "Copying \"something\" to \"some place\""
-    property string detailText: "64.0 MB of 1.33 GB - Estimating time remaining…"
+    property string detailText: "64.0 MB of 1.33 GB - Estimating time remaining..."
     property real progress: 0.0
 
     signal cancelClicked()
 
-    readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color detailInk: Theme.dark ? "#b2b2b2" : "#555555"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
-    readonly property color stopBg: Theme.dark ? "#565656" : "#b8b8b8"
-    readonly property color stopCross: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color titleInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color detailInk: dark ? "#cccccc" : "#404040"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color stopBg: dark ? "#676666" : "#cbcbcb"
+    readonly property color stopCross: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 62; y: 8; width: 265; height: 14

@@ -1,20 +1,21 @@
 import QtQuick
 import Ambrosia
 
-// AirDrop discoverability popover, pixel-matched to macOS 26 Finder's
+// AirDrop discoverability popover, pixel-matched to macOS 27.3 Finder's
 // AirDropDiscoverableModePopoverView.nib (117×66 pt).
 Rectangle {
     id: popover
 
+    property bool dark: Theme.dark
     property bool matchNib: false
     // 0 = No One, 1 = Contacts Only, 2 = Everyone
     property int mode: 2
     signal modePicked(int nextMode)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color checkInk: Theme.dark ? "#8b8b8b" : "#767676"
-    readonly property color labelInk: Theme.dark ? "#dfdfdf" : "#212121"
-    readonly property color hoverBg: Theme.dark ? "#2a2a2a" : "#e0e0e0"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color checkInk: dark ? "#989797" : "#8c8c8c"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color hoverBg: dark ? "#3b3a3a" : "#efefef"
 
     width: 117
     height: 66
@@ -45,13 +46,13 @@ Rectangle {
                 width: 14
                 height: 13
                 visible: popover.matchNib || popover.mode === index
-                property bool dark: Theme.dark
-                onDarkChanged: requestPaint()
+                property color ink: popover.checkInk
+                onInkChanged: requestPaint()
                 onVisibleChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = popover.checkInk;
+                    c.strokeStyle = ink;
                     c.lineWidth = 1.4;
                     c.lineCap = "round";
                     c.lineJoin = "round";
