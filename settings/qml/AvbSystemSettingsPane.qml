@@ -1,5 +1,5 @@
-// macOS 26 AVB System Settings pane — pixel-matched to
-// AVB Configuration_Main_AVBSystemSettings-view-504x148 (504x152) in Dark & Light at 2x Retina.
+// macOS 27.3 AVB System Settings pane — pixel-matched to
+// AVB Configuration.app/Main.storyboardc/AVBSystemSettings (504x152) in Dark & Light at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -17,14 +17,14 @@ Item {
 
     signal removeAllSavedConnections()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color headingColor: dark ? "#fafafa" : "#060606"
-    readonly property color labelColor: dark ? "#e1e1e1" : "#212121"
-    readonly property color boxOff: dark ? "#343434" : "#dedede"
-    readonly property color boxOn: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#e4e4e4" : "#222222"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color headingColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
