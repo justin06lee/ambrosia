@@ -1,4 +1,4 @@
-// macOS 26 Automator Filter Items pane — pixel-matched to
+// macOS 27 Automator Filter Items pane — pixel-matched to
 // FilterItems main-view-595x85 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -27,12 +27,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 20
-        y: 34.5
+        y: 12.5
         text: root.filterLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -44,13 +44,13 @@ Item {
     Rectangle {
         id: filterPop
         x: 56.5
-        y: 31
+        y: 9
         width: 160
         height: 20
         radius: 5
         color: filterMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#484747" : "#dfdfdf")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 8
@@ -95,7 +95,7 @@ Item {
 
     Text {
         x: 10
-        y: 58.5
+        y: 35.5
         text: root.whoseLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -103,26 +103,24 @@ Item {
         renderType: Text.QtRendering
     }
 
-    // Whose popup pill (disabled by default)
+    // Whose criteria container NSBox (56.5, 35, 528.5x40, r=10)
     Rectangle {
         x: 56.5
-        y: 57
-        width: 171
-        height: 18
-        radius: 9
-        color: root.whoseEnabled
-            ? (whoseMa.pressed ? (root.dk ? "#3c3c3c" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3"))
-            : (root.dk ? "#252525" : "#eeeeee")
+        y: 35
+        width: 528.5
+        height: 40
+        radius: 10
+        color: root.dk ? "#2d2c2c" : "#f9f9f9"
 
         Text {
-            x: 9
+            x: 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.selectedWhose
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.whoseEnabled
                 ? (root.dk ? "#fafafa" : "#060606")
-                : (root.dk ? "#606060" : "#a8a8a8")
+                : (root.dk ? "#6f6e6e" : "#a8a8a8")
             renderType: Text.QtRendering
         }
 
