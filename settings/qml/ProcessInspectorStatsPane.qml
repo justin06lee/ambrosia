@@ -1,4 +1,4 @@
-// macOS 26 Activity Monitor Process Inspector Statistics tab pane (ProcessInspector-Statistics_t0i1-513x164).
+// macOS 27.3 Activity Monitor Process Inspector Statistics tab pane (ProcessInspector-Statistics_t0i1-513x164).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 513
     implicitHeight: 164
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string threadsCount: ""
     property string portsCount: ""
     property string cpuTime: ""
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component StatRow: Item {
@@ -38,7 +39,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -49,7 +50,7 @@ Item {
             text: parent.value
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
     }

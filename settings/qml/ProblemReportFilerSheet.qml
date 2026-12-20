@@ -1,4 +1,4 @@
-// ProblemReportFilerSheet — Diagnostic problem report filing sheet (macOS 26 RadarFilerSheet-win-509x240).
+// ProblemReportFilerSheet — Diagnostic problem report filing sheet (macOS 27.3 RadarFilerSheet-win-509x240).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 240
     width: 509
     height: 240
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string emailAddress: ""
     property string comments: ""
@@ -16,13 +17,13 @@ Rectangle {
     signal cancelled()
     signal submitReport(string email, string comments)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color textAreaFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color textAreaBorder: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color buttonFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color textAreaFill: root.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color textAreaBorder: root.dark ? "#414040" : "#eaeaea"
+    readonly property color buttonFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonInk: root.dark ? "#e5e5e5" : "#262626"
     readonly property int remainingChars: Math.max(0, 20 - root.comments.length)
 
     Text {
