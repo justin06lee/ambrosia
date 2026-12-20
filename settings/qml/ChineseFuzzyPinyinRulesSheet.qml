@@ -1,4 +1,4 @@
-// macOS 26 Simplified Chinese Fuzzy Pinyin equivalence rules sheet — pixel-matched to
+// macOS 27.3 Golden Gate Simplified Chinese Fuzzy Pinyin equivalence rules sheet — pixel-matched to
 // SCIMPinyinPreferencesModule-win-406x299 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // 3-column bordered zebra table with column gridlines
@@ -32,7 +32,7 @@ Item {
         height: 230
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         // Column header bar
@@ -67,14 +67,14 @@ Item {
                     height: 27
                     Rectangle {
                         anchors.fill: parent
-                        color: root.dk ? "#222222" : "#fbfbfb"
+                        color: root.dk ? "#252525" : "#eaeaea"
                     }
                     Rectangle {
                         x: 0
                         y: 6.5
                         width: 1
                         height: 15.5
-                        color: root.dk ? "#464646" : "#e1e1e1"
+                        color: root.dk ? "#474747" : "#d0d0d0"
                     }
                 }
             }
@@ -113,7 +113,7 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#383838" : "#e5e5e5"
+            color: root.dk ? "#393939" : "#e5e5e5"
         }
         Rectangle {
             x: 1
@@ -121,7 +121,7 @@ Item {
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: root.dk ? "#2e2e2e" : "#e5e5e5"
+            color: root.dk ? "#343434" : "#ffffff"
         }
 
         // Zebra body (row0 height 23.5pt, rows 1..7 height 24pt, row8 height 8pt)
@@ -146,7 +146,7 @@ Item {
                         ? Theme.accent
                         : (evenRow
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#292929" : "#f4f5f5"))
+                            : (root.dk ? "#2d2d2d" : "#f4f5f5"))
 
                     // Per-row vertical column gridlines matching exact composited sRGB
                     Repeater {
@@ -158,8 +158,8 @@ Item {
                             width: 1
                             height: parent.height
                             color: evenRow
-                                ? (root.dk ? "#393939" : "#e5e5e5")
-                                : (root.dk ? "#434343" : "#dbdcdc")
+                                ? (root.dk ? "#424242" : "#eaeaea")
+                                : (root.dk ? "#4e4e4e" : "#dfe0e0")
                         }
                     }
 
@@ -234,15 +234,15 @@ Item {
         height: 24
         radius: 6
         color: okMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#464545" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 

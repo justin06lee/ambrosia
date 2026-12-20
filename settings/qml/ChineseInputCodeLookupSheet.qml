@@ -1,4 +1,4 @@
-// ChineseInputCodeLookupSheet.qml — macOS 26 Chinese Traditional Input Code Lookup sheet
+// ChineseInputCodeLookupSheet.qml — macOS 27.3 Golden Gate Chinese Traditional Input Code Lookup sheet
 // Nib: CIMFindInputCodeTool.app/TraditionalWindow-win-494x298 (494x298)
 import QtQuick
 import Ambrosia 1.0
@@ -9,24 +9,25 @@ Rectangle {
     implicitHeight: 298
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property alias queryText: queryInput.text
     property string structuralMode: "Pinyin"
     property var rowsModel: []
     signal structuralModeClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellAlt: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color colSep: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
 
     // Query input field (20, 20, 454x24 -> bezel 19, 19, 456x26)
     Rectangle {
@@ -81,7 +82,7 @@ Rectangle {
 
         // Header bottom border
         Rectangle { x: 1; y: 28; width: 452; height: 1; color: root.hdrSep }
-        Rectangle { x: 1; y: 29; width: 452; height: 0.5; color: Theme.dark ? "#2e2e2e" : "#e5e5e5" }
+        Rectangle { x: 1; y: 29; width: 452; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
 
         // Alternating 19pt row stripes starting at y=29.5 (window y=75.5)
         Item {
@@ -132,7 +133,7 @@ Rectangle {
                 ctx.moveTo(3.0, 9.8); ctx.lineTo(6.0, 12.8); ctx.lineTo(9.0, 9.8)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { structChev.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { structChev.requestPaint() } }
         }
         MouseArea { anchors.fill: parent; onClicked: root.structuralModeClicked() }
     }
