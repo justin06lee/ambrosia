@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Shared note invitation pane, pixel-matched to macOS 26 Notes'
+// Shared note invitation pane, pixel-matched to macOS 27.3 Notes'
 // ICMInvitationViewController.nib (300×300 pt).
 Rectangle {
     id: view
@@ -15,13 +15,13 @@ Rectangle {
 
     readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
+        ? "#017aff"
         : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#d6d6d6"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color detailInk: Theme.dark ? "#e0e0e0" : "#3a3a3a"
+    readonly property color ctrlPressed: activeControls ? "#0066d6" : (Theme.dark ? "#464544" : "#d6d6d6")
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color detailInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color iconInk: Theme.dark ? "#6a6a6a" : "#8c8c8c"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color btnInk: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
 
     width: 300
     height: 300
@@ -103,6 +103,7 @@ Rectangle {
             color: view.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: view.activeControls ? 500 : 400
         }
 
         MouseArea {

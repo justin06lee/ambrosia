@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Learn More About Smart Folders sheet, pixel-matched to macOS 26 Notes'
+// Learn More About Smart Folders sheet, pixel-matched to macOS 27.3 Notes'
 // LearnMoreSmartFoldersWindow.nib (580×704 pt).
 Item {
     id: sheet
@@ -13,8 +13,8 @@ Item {
     signal openLearnMoreTags()
 
     readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e0e0e0" : "#3a3a3a"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color linkBlue: Theme.dark ? "#0a84ff" : "#007aff"
 
     function open() { visible = true; }
@@ -45,7 +45,7 @@ Item {
         width: 580
         height: 704
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(16, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(16, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
