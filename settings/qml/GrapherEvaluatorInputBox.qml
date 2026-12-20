@@ -4,15 +4,18 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 300
-    implicitHeight: 187
+    implicitHeight: 190
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string value0: ""
     property string value1: ""
     property string value2: ""
 
-    onDkChanged: {
+    onDarkChanged: {
         step0.requestPaint()
         step1.requestPaint()
         step2.requestPaint()
@@ -20,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Group box card
@@ -28,9 +31,9 @@ Item {
         x: 20
         y: 24
         width: 260
-        height: 143
+        height: 146
         radius: 11
-        color: root.dk ? "#252525" : "#eeeeee"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
     }
 
     Text {
@@ -39,7 +42,7 @@ Item {
         text: "Input"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         renderType: Text.QtRendering
     }
 
@@ -50,7 +53,7 @@ Item {
         text: "="
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         renderType: Text.QtRendering
     }
 
@@ -60,9 +63,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#393939" : "#cacaca"
+        border.color: root.dark ? "#474646" : "#dbdbdb"
 
         TextInput {
             anchors.fill: parent
@@ -73,7 +76,7 @@ Item {
             onTextChanged: root.value0 = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             clip: true
             renderType: Text.QtRendering
         }
@@ -99,11 +102,11 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dk ? "#363636" : "#dcdcdc"
+                ctx.fillStyle = root.dark ? "#424141" : "#e9e9e9"
                 ctx.fillRect(0, 0, width, height)
-                ctx.fillStyle = root.dk ? "#565656" : "#bcbcbc"
+                ctx.fillStyle = root.dark ? "#636262" : "#cfcfcf"
                 ctx.fillRect(0, 11.5, width, 1)
-                ctx.strokeStyle = root.dk ? "#b8b8b8" : "#646464"
+                ctx.strokeStyle = root.dark ? "#b2b2b2" : "#858585"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(6, 7.8); ctx.lineTo(10, 4.0); ctx.lineTo(14, 7.8); ctx.stroke()
@@ -129,7 +132,7 @@ Item {
         text: "="
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         renderType: Text.QtRendering
     }
 
@@ -139,9 +142,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#393939" : "#cacaca"
+        border.color: root.dark ? "#474646" : "#dbdbdb"
 
         TextInput {
             anchors.fill: parent
@@ -152,7 +155,7 @@ Item {
             onTextChanged: root.value1 = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             clip: true
             renderType: Text.QtRendering
         }
@@ -178,11 +181,11 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dk ? "#363636" : "#dcdcdc"
+                ctx.fillStyle = root.dark ? "#424141" : "#e9e9e9"
                 ctx.fillRect(0, 0, width, height)
-                ctx.fillStyle = root.dk ? "#565656" : "#bcbcbc"
+                ctx.fillStyle = root.dark ? "#636262" : "#cfcfcf"
                 ctx.fillRect(0, 11.5, width, 1)
-                ctx.strokeStyle = root.dk ? "#b8b8b8" : "#646464"
+                ctx.strokeStyle = root.dark ? "#b2b2b2" : "#858585"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(6, 7.8); ctx.lineTo(10, 4.0); ctx.lineTo(14, 7.8); ctx.stroke()
@@ -204,23 +207,23 @@ Item {
     // Row 2
     Text {
         x: 120
-        y: 127
+        y: 128.5
         text: "="
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 133.5
-        y: 122.5
+        y: 124
         width: 107.5
         height: 26
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#393939" : "#cacaca"
+        border.color: root.dark ? "#474646" : "#dbdbdb"
 
         TextInput {
             anchors.fill: parent
@@ -231,7 +234,7 @@ Item {
             onTextChanged: root.value2 = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             clip: true
             renderType: Text.QtRendering
         }
@@ -239,7 +242,7 @@ Item {
 
     Item {
         x: 246
-        y: 123.5
+        y: 125
         width: 20
         height: 24
 
@@ -257,11 +260,11 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dk ? "#363636" : "#dcdcdc"
+                ctx.fillStyle = root.dark ? "#424141" : "#e9e9e9"
                 ctx.fillRect(0, 0, width, height)
-                ctx.fillStyle = root.dk ? "#565656" : "#bcbcbc"
+                ctx.fillStyle = root.dark ? "#636262" : "#cfcfcf"
                 ctx.fillRect(0, 11.5, width, 1)
-                ctx.strokeStyle = root.dk ? "#b8b8b8" : "#646464"
+                ctx.strokeStyle = root.dark ? "#b2b2b2" : "#858585"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(6, 7.8); ctx.lineTo(10, 4.0); ctx.lineTo(14, 7.8); ctx.stroke()
