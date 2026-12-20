@@ -1,4 +1,4 @@
-// macOS 26 AppKit Local Save Panel accessory & footer bar (NSLocalSavePanel-view-856x367).
+// macOS 27.3 Golden Gate AppKit Local Save Panel accessory & footer bar (NSLocalSavePanel-view-856x367).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 856
     implicitHeight: 367
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var formats: ["", "Rich Text Document (RTF)", "Plain Text", "PDF"]
     property int formatIndex: 0
     property bool keepChangesInOriginal: true
@@ -20,27 +21,27 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 0.5
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Text {
-        x: 225; y: 15.5; width: 70
+        x: 229; y: 17; width: 66
         horizontalAlignment: Text.AlignRight
         text: "File Format:"
         font.family: Theme.uiFont
-        font.pixelSize: 12
-        color: root.isDark ? "#dfdfdf" : "#232323"
+        font.pixelSize: 11
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 303; y: 11; width: 250; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11; width: parent.width - 28
@@ -49,19 +50,19 @@ Item {
             text: root.formats[root.formatIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
         Canvas {
             id: fmtChev
             x: parent.width - 19; y: 4; width: 13; height: 16
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#d8d8d8" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -82,7 +83,7 @@ Item {
     // Footer divider
     Rectangle {
         x: 0; y: 289.5; width: parent.width; height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     // Keep changes checkbox
@@ -92,19 +93,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.keepChangesInOriginal
-                   ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                   : (root.isDark ? "#343434" : "#dedede")
+                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: keepChk
                 anchors.fill: parent
                 visible: root.keepChangesInOriginal
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -120,7 +121,7 @@ Item {
             text: "Keep changes in original document"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -137,14 +138,14 @@ Item {
         y: 333
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
         MouseArea {

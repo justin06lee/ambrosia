@@ -15,11 +15,11 @@ Item {
     signal changePasswordClicked()
     signal continueClicked()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color buttonBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonText: dark ? "#dfdfdf" : "#232323"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
