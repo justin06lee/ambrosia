@@ -1,4 +1,4 @@
-// macOS 26 Automator Save Note As pane — pixel-matched to
+// macOS 27.3 Golden Gate Automator Save Note As pane — pixel-matched to
 // NewiPodNote main-view-363x65 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -12,7 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
-    property string noteName: ""
+    property string noteName: "note"
     property bool useCurrentDate: false
 
     signal noteNameEdited(string value)
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +29,8 @@ Item {
         text: "Save as:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -39,9 +40,9 @@ Item {
         width: 292
         height: 23
         radius: 5
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -52,7 +53,7 @@ Item {
             enabled: !root.useCurrentDate
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e5e5e5" : "#262626"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: {
@@ -75,8 +76,8 @@ Item {
             height: 14
             radius: 4.5
             color: root.useCurrentDate
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cbTick
@@ -85,7 +86,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -109,7 +110,7 @@ Item {
             text: "Use current date as name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 

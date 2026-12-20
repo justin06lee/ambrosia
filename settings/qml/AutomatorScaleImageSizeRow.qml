@@ -11,14 +11,14 @@ Item {
     property bool dk: Theme.dark
     property int modeIndex: 0
     property var modeOptions: ["To Size (pixels)", "By Percentage"]
-    property string sizeText: ""
+    property string sizeText: "480"
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
 
     onDkChanged: modeChev.requestPaint()
 
@@ -29,7 +29,7 @@ Item {
 
     Rectangle {
         x: 10
-        y: 9
+        y: 10
         width: 119.5
         height: 20
         radius: 5
@@ -78,9 +78,9 @@ Item {
 
     Rectangle {
         x: 136.5
-        y: 7
+        y: 9
         width: 57
-        height: 24
+        height: 22
         radius: 6
         color: root.fieldFill
         border.width: 1
@@ -90,6 +90,7 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
+            horizontalAlignment: TextInput.AlignRight
             verticalAlignment: TextInput.AlignVCenter
             text: root.sizeText
             font.family: Theme.uiFont

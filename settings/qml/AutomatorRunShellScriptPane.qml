@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     component SmallPopup: Rectangle {
@@ -30,8 +30,8 @@ Item {
         height: 20
         radius: 5
         color: spArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#474646" : "#e2e2e2")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Connections {
             target: root
@@ -44,7 +44,7 @@ Item {
             width: parent.width - 28
             elide: Text.ElideRight
             text: sp.items[sp.currentIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -59,7 +59,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -89,9 +89,10 @@ Item {
         x: 10
         y: 12
         text: "Shell:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
@@ -106,9 +107,10 @@ Item {
         x: 211
         y: 12
         text: "Pass input:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
@@ -126,7 +128,7 @@ Item {
         height: 71
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3a3a3a" : "#e9e9e9"
 
         TextEdit {
             anchors.fill: parent
