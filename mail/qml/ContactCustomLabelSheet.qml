@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Contacts Add Custom Label sheet, pixel-matched to macOS 26
+// Contacts Add Custom Label sheet, pixel-matched to macOS 27.3
 // AddressBook.framework CustomLabelEditor.nib (282×132 pt).
 Rectangle {
     id: root
@@ -10,20 +10,20 @@ Rectangle {
     implicitHeight: 132
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string labelText: ""
 
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#6a6a6a" : "#9c9c9c"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
 
     Text {
         x: 19; y: 15; width: 150; height: 16

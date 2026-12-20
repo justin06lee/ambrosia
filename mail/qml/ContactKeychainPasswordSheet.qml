@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Contacts Keychain Password prompt sheet, pixel-matched to macOS 26
+// Contacts Keychain Password prompt sheet, pixel-matched to macOS 27.3
 // AddressBook.framework ABPasswordPanel.nib (420×227 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 227
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string descriptionText: "<Panel Description>\n<Do Not Localize>"
     property string reasonText: "<Panel Reason>\n<Do Not Localize>"
@@ -20,14 +20,43 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color chkOff: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: Theme.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+
+    Canvas {
+        x: 24; y: 16; width: 64; height: 64
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = "#56bcf7";
+            ctx.beginPath();
+            ctx.moveTo(4, 15);
+            ctx.quadraticCurveTo(4, 10, 9, 10);
+            ctx.lineTo(23, 10);
+            ctx.quadraticCurveTo(26, 10, 29, 14);
+            ctx.lineTo(55, 14);
+            ctx.quadraticCurveTo(60, 14, 60, 19);
+            ctx.lineTo(60, 52);
+            ctx.quadraticCurveTo(60, 56, 55, 56);
+            ctx.lineTo(9, 56);
+            ctx.quadraticCurveTo(4, 56, 4, 52);
+            ctx.closePath();
+            ctx.fill();
+            const g = ctx.createLinearGradient(0, 18, 0, 56);
+            g.addColorStop(0, "#6ad0ff");
+            g.addColorStop(1, "#3baae9");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.roundedRect(4, 18, 56, 38, 4.5, 4.5);
+            ctx.fill();
+        }
+    }
 
     Text {
         x: 103; y: 31; width: 294; height: 32

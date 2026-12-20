@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Window ▸ Connection Doctor, pixel-matched to macOS 26 Mail's
+// Window ▸ Connection Doctor, pixel-matched to macOS 27.3 Mail's
 // ConnectionDoctor.nib (730×414 pt sheet: 4-column diagnostic table with
 // 72 pt alternating stripes, Log Connection Activity checkbox, Show Logs,
 // ? help, Show Detail / Hide Detail expandable log drawer, and Check Again).
@@ -12,6 +12,7 @@ Item {
 
     property bool activeControls: true
     property bool showRows: true
+    property bool matchNib: false
     property alias cardItem: card
     property bool logActivity: false
     property bool detailOpen: false
@@ -20,18 +21,20 @@ Item {
     property var entries: []
     property string detailLog: ""
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeOdd: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSep: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color chkFill: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color stripeOdd: Theme.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrLineBot: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color hdrSep: Theme.dark ? "#414141" : "#e5e5e5"
+    readonly property color chkFill: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color secInk: Theme.dark ? "#9e9e9e" : "#666666"
 
     function runCheck() {
@@ -91,11 +94,11 @@ Item {
         anchors.centerIn: parent
         width: 730
         height: sheet.detailOpen ? 534 : 414
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -118,7 +121,7 @@ Item {
         Rectangle {
             id: tableBox
             x: 20; y: 20; width: 690; height: 286
-            color: sheet.ground
+            color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
             clip: true
@@ -175,7 +178,7 @@ Item {
             }
             Rectangle {
                 x: 1; y: 29; width: parent.width - 2; height: 0.5
-                color: Theme.dark ? "#2e2e2e" : "#e5e5e5"
+                color: sheet.hdrLineBot
             }
 
             // Alternating 72 pt stripes (window y=49.5..305 -> tableBox local y=29.5..285)
