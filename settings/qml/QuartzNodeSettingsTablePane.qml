@@ -1,4 +1,4 @@
-// Quartz Node Settings Table Pane (macOS 26 GFSettingsView-view-300x100)
+// Quartz Node Settings Table Pane (macOS 27.3 GFSettingsView-view-300x100)
 // 300x100 pt Setting | Value bordered alternating-row inspector table.
 import QtQuick
 import Ambrosia
@@ -13,16 +13,16 @@ Item {
     property bool dark: Theme.dark
     property var rows: []
 
-    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
+    readonly property color borderColor: dark ? "#3a3a3a" : "#e9e9e9"
     readonly property color evenBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color oddBg: dark ? "#292929" : "#f4f5f5"
-    readonly property color hdrSepColor: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrTrackColor: dark ? "#222222" : "#e5e5e5"
-    readonly property color hdrNotchCapColor: dark ? "#3e3e3e" : "#d1d1d1"
-    readonly property color hdrNotchColor: dark ? "#464646" : "#cbcbcb"
-    readonly property color colEvenColor: dark ? "#393939" : "#e5e5e5"
-    readonly property color colOddColor: dark ? "#434343" : "#dbdcdc"
-    readonly property color hdrTextColor: dark ? "#ffffff" : "#272727"
+    readonly property color oddBg: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color hdrSepColor: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrTrackColor: dark ? "#242424" : "#e9e9e9"
+    readonly property color hdrNotchCapColor: dark ? "#424242" : "#d4d4d4"
+    readonly property color hdrNotchColor: dark ? "#494949" : "#cecece"
+    readonly property color colEvenColor: dark ? "#404040" : "#e9e9e9"
+    readonly property color colOddColor: dark ? "#4b4b4b" : "#dedfdf"
+    readonly property color hdrTextColor: dark ? "#e5e5e5" : "#262626"
 
     readonly property var dividerXs: [58, 111, 124, 137, 150, 167]
 
@@ -53,7 +53,7 @@ Item {
         Rectangle {
             visible: root.dark
             x: 0; y: 28; width: parent.width; height: 0.5
-            color: "#2e2e2e"
+            color: "#323232"
         }
 
         // Alternating body row bands
@@ -116,13 +116,13 @@ Item {
                 // Junction at header separator (global y=28..29)
                 Rectangle {
                     x: 0; y: 27; width: 1; height: 1
-                    color: root.dark ? "#3c3c3c" : "#cbcbcb"
+                    color: root.dark ? "#414141" : "#cecece"
                 }
                 // Dark shadow junction (global y=29..29.5)
                 Rectangle {
                     visible: root.dark
                     x: 0; y: 28; width: 1; height: 0.5
-                    color: "#474747"
+                    color: "#4f4f4f"
                 }
                 // Body Row 0 divider
                 Rectangle {

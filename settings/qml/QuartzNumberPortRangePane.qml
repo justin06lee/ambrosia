@@ -1,4 +1,4 @@
-// macOS 26 Quartz Composer Input Splitter Number Port tab pane (QCSplitterUI-NumberPort_t0i1-248x232).
+// macOS 27.3 Quartz Composer Input Splitter Number Port tab pane (QCSplitterUI-NumberPort_t0i1-248x232).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 248
     implicitHeight: 232
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string minimalValue: ""
     property string maximalValue: ""
 
@@ -15,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -26,7 +27,7 @@ Item {
         text: "Minimal Value:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -36,9 +37,9 @@ Item {
         width: 77
         height: 21
         radius: 5
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -48,7 +49,7 @@ Item {
             text: root.minimalValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -67,7 +68,7 @@ Item {
         text: "Maximal Value:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -77,9 +78,9 @@ Item {
         width: 77
         height: 21
         radius: 5
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -89,7 +90,7 @@ Item {
             text: root.maximalValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -105,7 +106,7 @@ Item {
         y: 71.5
         width: 238
         height: 1
-        color: root.isDark ? "#424242" : "#eaeaea"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Text {
@@ -117,7 +118,7 @@ Item {
         text: "In the case of numerical types, if you do not\nwant to specify a minimal or maximal\nacceptable value, enter \"NaN\"."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 }
