@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Directory Utility — BSD Flat File & NIS > BSD local node pane (445×66)
+// macOS 27.3 Directory Utility — BSD Flat File & NIS > BSD local node pane (445×66)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property bool useLocalNode: false
 
     signal optionToggled(bool enabled)
@@ -14,7 +15,7 @@ Rectangle {
     implicitHeight: 66
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         x: 20
@@ -23,17 +24,19 @@ Rectangle {
         height: 16
         radius: 4.5
         color: root.useLocalNode
-            ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: bsdTickCanvas
             anchors.fill: parent
             visible: root.useLocalNode
+            property color ink: root.dark ? "#e7e7e7" : "#2c2c2c"
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = ink
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -58,7 +61,7 @@ Rectangle {
         x: 42.5
         y: 6
         text: qsTr("Use User and Group records in BSD local node")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dark ? "#e3e3e3" : "#343434"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -75,15 +78,15 @@ Rectangle {
     Text {
         x: 40
         y: 31
-        width: 385
+        width: 400
         wrapMode: Text.WordWrap
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        text: qsTr("Enabling use of user and group records in the BSD local node will allow the authentication search policy access to those records.")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        text: qsTr("Enabling use of user and group records in the BSD local node will allow\nthe authentication search policy access to those records.")
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 }
