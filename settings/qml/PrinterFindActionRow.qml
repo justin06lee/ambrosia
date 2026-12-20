@@ -1,4 +1,4 @@
-// macOS 26 Print Center Find Printer action row (PrinterInfo-view-480x35).
+// macOS 27.3 Print Center Find Printer action row (PrinterInfo-view-480x35).
 import QtQuick
 import Ambrosia
 
@@ -7,20 +7,21 @@ Item {
     implicitWidth: 480
     implicitHeight: 35
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     signal findPrinterClicked()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
-        x: 20
+        x: 12
         y: 0
-        width: 440
+        width: 456
         height: 0.5
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Rectangle {
@@ -29,14 +30,14 @@ Item {
         width: 94
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Find Printer"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 

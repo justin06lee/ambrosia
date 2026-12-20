@@ -1,4 +1,4 @@
-// macOS 26 Print Center Use Generic Printer Features toggle row (PrinterInfo-view-480x27).
+// macOS 27.3 Print Center Use Generic Printer Features toggle row (PrinterInfo-view-480x27).
 import QtQuick
 import Ambrosia
 
@@ -7,21 +7,22 @@ Item {
     implicitWidth: 480
     implicitHeight: 27
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool checked: false
     signal toggled(bool checked)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
-        x: 20
+        x: 12
         y: 0
-        width: 440
+        width: 456
         height: 0.5
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Text {
@@ -30,7 +31,7 @@ Item {
         text: "Use Generic Printer Features"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -41,15 +42,15 @@ Item {
         height: 16
         radius: 8
         color: root.checked
-            ? "#246ef7"
-            : (root.isDark ? "#343434" : "#dedede")
+            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Rectangle {
-            x: root.checked ? 14 : 0.5
-            y: 0.5
-            width: 22
-            height: 15
-            radius: 7.5
+            x: root.checked ? 13.5 : 1.5
+            y: 1.5
+            width: 21
+            height: 13
+            radius: 6.5
             color: "#ffffff"
         }
 
