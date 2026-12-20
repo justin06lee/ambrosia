@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Archive Utility encrypt/extract password dialog, pixel-matched to macOS 26
+// Archive Utility encrypt/extract password dialog, pixel-matched to macOS 27.3
 // Archive Utility.app PasswordForEncryptOrExtract.nib (525×132 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 132
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string password: ""
     property bool storeInKeychain: true
     property string actionLabel: "Encrypt"
@@ -19,14 +20,14 @@ Rectangle {
     signal cancelClicked()
     signal actionClicked(string password, bool storeInKeychain)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 50; y: 24; width: 64; height: 16
@@ -89,16 +90,16 @@ Rectangle {
     }
 
     Rectangle {
-        x: 356; y: 88; width: 66; height: 24; radius: 6
+        x: 356; y: 88; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 434; y: 88; width: 71; height: 24; radius: 6
+        x: 434; y: 88; width: 71; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: root.actionLabel; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: root.actionLabel; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.actionClicked(root.password, root.storeInKeychain) }
     }
 }
