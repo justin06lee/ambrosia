@@ -1,25 +1,26 @@
 import QtQuick
 import Ambrosia
 
-// Preview full-width collapsible section header bar, pixel-matched to macOS 26
+// Preview full-width collapsible section header bar, pixel-matched to macOS 27.3
 // Preview's PVFullWidthSectionHeaderView.nib (480×29 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 480
     implicitHeight: 29
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string title: ""
     property bool expanded: false
 
     signal toggled()
 
-    readonly property color ruleColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color chevronInk: Theme.dark ? "#999999" : "#6c6c6c"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color ruleColor: dark ? "#474646" : "#eaeaea"
+    readonly property color chevronInk: dark ? "#999999" : "#6c6c6c"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     Rectangle { x: 0; y: 0; width: root.width; height: 0.5; color: root.ruleColor }
     Rectangle { x: 0; y: root.height - 1.5; width: root.width; height: 1; color: root.ruleColor }
@@ -43,11 +44,12 @@ Rectangle {
     }
 
     Text {
-        x: 27; y: 7.5; width: root.width - 35; height: 14
+        x: 29.5; y: 7.5; width: root.width - 37.5; height: 14
         text: root.title
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

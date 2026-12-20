@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Preview sidebar Bookmark / Highlight annotation row, pixel-matched to
-// macOS 26's BookmarkAnnotationCellView.nib (330×45 pt) in Dark & Light.
+// macOS 27.3's BookmarkAnnotationCellView.nib (330×45 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -14,9 +14,9 @@ Rectangle {
 
     width: 330
     height: 45
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 0
