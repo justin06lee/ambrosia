@@ -1,17 +1,19 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Photos
 
-// File ▸ Choose Library…, pixel-matched to macOS 26 Photos'
+// File ▸ Choose Library…, pixel-matched to macOS 27.3 Photos'
 // IPXLibraryChooserModal.nib (452×340 pt modal sheet).
 Item {
     id: sheet
 
+    implicitWidth: 452
+    implicitHeight: 340
     property var window: null
+    property bool matchNib: false
     property bool activeControls: true
-    property bool useAppIcon: true
-    property bool showRows: true
+    property bool useAppIcon: !matchNib
+    property bool showRows: !matchNib
     property alias cardItem: card
 
     property var libraries: [
@@ -25,20 +27,20 @@ Item {
     signal requestOtherLibrary()
     signal requestCreateNew()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSep: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color stripeFill: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSub: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color hdrSep: Theme.dark ? "#414141" : "#e5e5e5"
+    readonly property color stripeFill: Theme.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color disabledFill: Theme.dark ? "#262626" : "#f5f5f5"
-    readonly property color disabledInk: Theme.dark ? "#5c5c5c" : "#b6b6b6"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color disabledFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disabledInk: Theme.dark ? "#6d6c6c" : "#aeaeae"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open() {
         selectedIndex = libraries.length > 0 ? 0 : -1;
@@ -55,10 +57,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -69,11 +73,11 @@ Item {
         anchors.centerIn: parent
         width: 452
         height: 340
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -138,7 +142,7 @@ Item {
         // Library list table (x=92, y=98, 340×144)
         Rectangle {
             x: 92; y: 98; width: 340; height: 144
-            color: sheet.ground
+            color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
 
@@ -149,7 +153,7 @@ Item {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     text: "Library Name"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                    color: Theme.dark ? "#ffffff" : "#272727"
+                    color: Theme.dark ? "#fbfbfb" : "#343434"
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 225; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -157,14 +161,14 @@ Item {
                     x: 231; anchors.verticalCenter: parent.verticalCenter
                     text: "Last Modified"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                    color: Theme.dark ? "#ffffff" : "#272727"
+                    color: Theme.dark ? "#fbfbfb" : "#343434"
                     renderType: Text.NativeRendering
                 }
             }
 
             // Header bottom hairline (y=28..29.5 relative to y=98 -> 126..127.5)
             Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: sheet.hdrLine }
-            Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: Theme.dark ? "#2e2e2e" : "#e5e5e5" }
+            Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: sheet.hdrSub }
 
             // Alternating 19 pt background stripes (rows 1, 3, 5 -> y=48, 86, 124 relative to y=98)
             Rectangle { x: 1; y: 48; width: parent.width - 2; height: 19; color: sheet.stripeFill }

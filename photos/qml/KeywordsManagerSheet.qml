@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Photos Keyword Manager sheet (501x300 pt, measured offscreen from macOS 26
+// Photos Keyword Manager sheet (501x300 pt, measured offscreen from macOS 27.3
 // Photos.app IPXKeywordsManager.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property var keywords: []
     property int selectedIndex: -1
 
@@ -19,17 +19,17 @@ Item {
     implicitWidth: 501
     implicitHeight: 300
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color zebraAlt: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color segDiv: dark ? "#585858" : "#bdbdbd"
+    readonly property color zebraAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#343434" : "#eaeaea"
+    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
+    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
 
     Rectangle {
         anchors.fill: parent

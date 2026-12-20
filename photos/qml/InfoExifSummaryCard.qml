@@ -2,15 +2,15 @@ import QtQuick
 import Ambrosia
 
 // Photos Inspector EXIF camera/lens/exposure summary card, pixel-matched to
-// macOS 26 Photos' IPXInfoSummaryContainerView.nib (260×105 pt).
+// macOS 27.3 Photos' IPXInfoSummaryContainerView.nib (260×104 pt).
 Rectangle {
     id: root
 
     implicitWidth: 260
-    implicitHeight: 105
+    implicitHeight: 104
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string cameraModel: "Canon EOS 5D Mark III"
     property string lensModel: "Canon EF 24-70mm f/2.8L"
@@ -25,12 +25,12 @@ Rectangle {
     property string aperture: "f999.9"
     property string shutter: "1/100000"
 
-    readonly property color cardFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color cardFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
 
-    // Rounded card (x=0, y=10, w=260, h=88, r=10)
+    // Rounded card (x=0, y=10, w=260, h=87, r=10)
     Rectangle {
-        x: 0; y: 10; width: root.width; height: 88; radius: 10
+        x: 0; y: 10; width: root.width; height: 87; radius: 10
         color: root.cardFill
 
         Text { x: 5; y: 7; width: 217; height: 15; text: root.cameraModel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
