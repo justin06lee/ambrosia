@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Accounts Empty List Pane — pixel-matched to ACUIAccountsTableViewController-view-236x394 (236x394pt)
+// macOS 27.3 Accounts Empty List Pane — pixel-matched to ACUIAccountsTableViewController-view-236x394 (236x394pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -13,7 +13,7 @@ Rectangle {
     implicitHeight: 394
     color: dark ? "#1e1e1e" : "#ffffff"
     border.width: 1
-    border.color: dark ? "#353535" : "#dddddd"
+    border.color: dark ? "#414040" : "#eaeaea"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter

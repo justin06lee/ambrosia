@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Account Inline Sign-In Pane — pixel-matched to AKInlineSignInViewController_OSX-view-323x227 (323x227pt)
+// macOS 27.3 Account Inline Sign-In Pane — pixel-matched to AKInlineSignInViewController_OSX-view-323x227 (323x227pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -14,7 +14,27 @@ Rectangle {
     height: 227
     implicitWidth: 323
     implicitHeight: 227
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
+
+    // Rounded stacked credential frame (20..303, 20..52, 0.5pt rim + middle hairline)
+    Rectangle {
+        x: 20
+        y: 20
+        width: 283
+        height: 32
+        radius: 4
+        color: "transparent"
+        border.width: 0.5
+        border.color: root.dark ? "#676666" : "#919191"
+
+        Rectangle {
+            x: 0.5
+            y: 15.5
+            width: parent.width - 1
+            height: 0.5
+            color: root.dark ? "#484747" : "#cbcbcb"
+        }
+    }
 
     TextInput {
         x: 28
@@ -37,15 +57,15 @@ Rectangle {
         height: 24
         radius: 6
         color: nextMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#454444" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Next"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
@@ -62,7 +82,7 @@ Rectangle {
         text: "Create new Apple ID"
         font.family: Theme.uiFont
         font.pixelSize: 12
-        color: root.dark ? "#d1d1d1" : "#3d3d3d"
+        color: "#007aff"
 
         MouseArea {
             anchors.fill: parent
@@ -77,7 +97,7 @@ Rectangle {
         text: "Forgot Apple Account or password?"
         font.family: Theme.uiFont
         font.pixelSize: 12
-        color: root.dark ? "#d1d1d1" : "#3d3d3d"
+        color: "#007aff"
 
         MouseArea {
             anchors.fill: parent

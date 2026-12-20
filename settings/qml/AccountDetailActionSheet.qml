@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Account Detail Action Sheet — pixel-matched to ACUIAccountDetailsViewController-view-339x241 (339x241pt)
+// macOS 27.3 Account Detail Action Sheet — pixel-matched to ACUIAccountDetailsViewController-view-339x241 (339x241pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 241
     implicitWidth: 339
     implicitHeight: 241
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         x: 129
@@ -21,15 +21,15 @@ Rectangle {
         height: 24
         radius: 6
         color: cancelArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#454444" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
@@ -46,15 +46,15 @@ Rectangle {
         height: 24
         radius: 6
         color: okArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#454444" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
