@@ -1,5 +1,5 @@
-// KeychainConfirmAccessSheet.qml — macOS 26 SecurityAgent Keychain Confirm Access dialog
-// Nib: SecurityAgent.bundle/ConfirmAccess-win-434x176 (434x182)
+// KeychainConfirmAccessSheet.qml — macOS 27.3 Golden Gate SecurityAgent Keychain Confirm Access dialog
+// Nib: SecurityAgent.bundle/ConfirmAccess-win-434x182 (434x182)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 182
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string heading: ""
     property string detail: ""
@@ -20,11 +21,11 @@ Rectangle {
     signal denyClicked()
     signal allowClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         visible: root.heading.length > 0

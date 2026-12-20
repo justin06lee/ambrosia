@@ -1,4 +1,4 @@
-// KeychainExportFormatRow — macOS 26 MasterView-view-545x56
+// KeychainExportFormatRow — macOS 27.3 Golden Gate MasterView-view-545x56
 // Keychain Access export accessory bar with File Format popup ("Certificate (.cer)").
 import QtQuick
 import Ambrosia
@@ -10,16 +10,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var formats: ["Certificate (.cer)", "Privacy Enhanced Mail (.pem)", "Personal Information Exchange (.p12)"]
     property int currentIndex: 0
     signal formatChanged(int index, string name)
 
-    onIsDarkChanged: expChev.requestPaint()
+    onDarkChanged: expChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -28,14 +29,14 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
 
     Rectangle {
         x: 147.5; y: 16; width: 292; height: 24; radius: 6
         color: popArea.pressed
-            ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-            : (root.isDark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -43,7 +44,7 @@ Item {
             text: root.formats[root.currentIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         Canvas {
@@ -52,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
