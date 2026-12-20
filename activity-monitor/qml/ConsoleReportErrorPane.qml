@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Console Report Unreadable / Empty state pane, pixel-matched to macOS 26
+// Console Report Unreadable / Empty state pane, pixel-matched to macOS 27.3
 // Console.app ReportViewController.nib (361×199 pt).
 Rectangle {
     id: root
@@ -10,14 +10,15 @@ Rectangle {
     implicitHeight: 199
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string message: "Unable to read the file"
 
     Text {
         anchors.centerIn: parent
         text: root.message
-        color: Theme.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont; font.pixelSize: 13
     }
 }

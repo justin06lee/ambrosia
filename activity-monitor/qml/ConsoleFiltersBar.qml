@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Console Filters Bar, pixel-matched to macOS 26
+// Console Filters Bar, pixel-matched to macOS 27.3
 // Console.app FiltersBarViewController.nib (735×23 pt).
 Rectangle {
     id: root
@@ -10,7 +10,9 @@ Rectangle {
     implicitHeight: 23
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
+
+    property bool dark: Theme.dark
 
     signal overflowClicked()
     signal saveClicked()
@@ -19,10 +21,11 @@ Rectangle {
     Item {
         x: 10; y: 1.5; width: 33; height: 20
         Canvas {
+            id: overflowIcon
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                var ink = Theme.dark ? "#9e9e9e" : "#666666"
+                var ink = root.dark ? "#a6a5a5" : "#666666"
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.25
                 ctx.beginPath()
                 ctx.arc(16.5, 10, 6.2, 0, Math.PI * 2)
@@ -34,21 +37,25 @@ Rectangle {
                     ctx.fill()
                 }
             }
+            Connections {
+                target: root
+                function onDarkChanged() { overflowIcon.requestPaint(); }
+            }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.overflowClicked() }
     }
 
-    // Inline recessed "Save" button (688,4 38×16; subtle border at y=5.5..17)
+    // Inline recessed "Save" button (687,5 40×13)
     Rectangle {
         x: 687; y: 5; width: 40; height: 13; radius: 3
         color: "transparent"
         border.width: 1
-        border.color: Theme.dark ? "#282828" : "#ebebeb"
+        border.color: root.dark ? "#343232" : "#f5f5f5"
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -1
             text: "Save"
-            color: Theme.dark ? "#d8d8d8" : "#222222"
+            color: root.dark ? "#d0d0d0" : "#444444"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked() }
