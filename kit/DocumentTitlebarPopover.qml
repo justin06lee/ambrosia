@@ -1,30 +1,45 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Document Titlebar Rename/Move/Lock popover, pixel-matched to macOS 26
-// AppKit.framework NSDocumentTitlebarPopoverView.nib (320×150 pt).
+// Shared macOS Document Titlebar Rename/Move/Lock popover, pixel-matched to
+// macOS 27.3 Golden Gate AppKit.framework NSDocumentTitlebarPopoverView.nib
+// (320×124 pt without message, 320×150 pt with message).
 Rectangle {
     id: root
 
-    implicitWidth: 320
-    implicitHeight: 150
-    width: implicitWidth
-    height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
-
     property string message: ""
     property string documentName: ""
+    property string tags: ""
     property string locationLabel: "Documents"
-    property bool locked: true
+    property bool locked: false
+    property bool canMove: true
+    property bool forceFocus: false
+    property bool nameSelected: false
+
+    readonly property real yShift: message.length > 0 ? 25 : 0
+
+    implicitWidth: 320
+    implicitHeight: 124 + yShift
+    width: implicitWidth
+    height: implicitHeight
+    radius: 16
+    color: Theme.dark ? "#3f3e3e" : "#fefefe"
+    border.width: 1
+    border.color: Theme.dark ? "#6d6b6b" : "#f0f0f0"
 
     signal locationClicked()
 
     readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: Theme.dark ? "#8b8b8b" : "#6c6c6c"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: Theme.dark ? "#9e9d9d" : "#6c6c6c"
+    readonly property color ctrlFill: Theme.dark ? "#4d4d4d" : "#f5f5f5"
+    readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color ctrlMutedInk: Theme.dark ? "#8e8e8e" : "#9d9d9d"
+    readonly property color fieldFill: Theme.dark ? "#202020" : "#ffffff"
+    readonly property color tagsFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#555454" : "#e2e2e2"
+    readonly property color focusOuter: Theme.dark ? "#4182b0" : "#92b2f6"
+    readonly property color focusInner: Theme.dark ? "#4b89b6" : "#84a5ea"
+    readonly property color selFill: Theme.dark ? "#3f638b" : "#b3d7ff"
 
     Text {
         visible: root.message.length > 0
@@ -35,43 +50,164 @@ Rectangle {
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
     }
 
-    Text { x: 18; y: 48; width: 45.5; height: 16; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    // Name row
+    Text {
+        x: 18; y: root.yShift + 22; width: 45.5; height: 16
+        text: "Name:"
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+    }
     Rectangle {
-        x: 70.5; y: 43; width: 230.5; height: 26; radius: 7
+        id: nameBox
+        readonly property bool focused: nameInput.activeFocus || root.forceFocus
+        x: 70.5; y: root.yShift + 18; width: 230.5; height: 25; radius: 7
         color: root.fieldFill
         border.width: 1
-        border.color: root.fieldBorder
+        border.color: focused ? root.focusInner : root.fieldBorder
+
+        Rectangle {
+            visible: nameBox.focused
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: 10
+            color: "transparent"
+            border.width: 3
+            border.color: root.focusOuter
+        }
+
+        // Visual selection highlight when requested by sheet/shot harness
+        Rectangle {
+            visible: root.nameSelected && root.documentName.length > 0
+            x: 6; y: 4
+            width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 4)
+            height: parent.height - 8
+            radius: 1.5
+            color: root.selFill
+        }
+        TextMetrics {
+            id: nameMetrics
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            text: root.documentName
+        }
+
         TextInput {
-            x: 8; y: 0; width: parent.width - 16; height: 26
+            id: nameInput
+            x: 8; y: 0; width: parent.width - 16; height: parent.height
             text: root.documentName
             onTextChanged: root.documentName = text
             color: root.ctrlInk
+            selectionColor: root.selFill
+            selectedTextColor: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
+            renderType: Text.NativeRendering
+            selectByMouse: true
         }
     }
 
-    Text { x: 18; y: 81; width: 45.5; height: 16; text: "Tags:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-
-    Text { x: 18; y: 114; width: 45.5; height: 16; text: "Where:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    // Tags row
+    Text {
+        x: 18; y: root.yShift + 56; width: 45.5; height: 16
+        text: "Tags:"
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+    }
     Rectangle {
-        x: 71.5; y: 110; width: 196.5; height: 24; radius: 6
-        color: root.ctrlFill
-        Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
-            text: root.locationLabel
+        x: 70.5; y: root.yShift + 52; width: 230.5; height: 24; radius: 7
+        color: root.tagsFill
+        border.width: 1
+        border.color: root.fieldBorder
+        TextInput {
+            x: 8; y: 0; width: parent.width - 16; height: parent.height
+            text: root.tags
+            onTextChanged: root.tags = text
             color: root.ctrlInk
+            selectionColor: root.selFill
+            selectedTextColor: root.ctrlInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            verticalAlignment: TextInput.AlignVCenter
+            renderType: Text.NativeRendering
+            selectByMouse: true
+        }
+    }
+
+    // Where row
+    Text {
+        x: 18; y: root.yShift + 89; width: 45.5; height: 16
+        text: "Where:"
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+    }
+    Rectangle {
+        x: 71.5; y: root.yShift + 85; width: 196.5; height: 24; radius: 6
+        color: root.ctrlFill
+
+        // Blue folder icon matching macOS 27.3 Where popup
+        Canvas {
+            x: 13; y: 5.5; width: 15; height: 12.5
+            property bool darkMode: Theme.dark
+            property bool active: root.canMove
+            onDarkModeChanged: requestPaint()
+            onActiveChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.globalAlpha = active ? 1.0 : 0.72
+                // Back tab
+                ctx.fillStyle = darkMode ? "#4c88c4" : "#78baf0"
+                ctx.beginPath()
+                ctx.moveTo(1.5, 1.5)
+                ctx.lineTo(5.6, 1.5)
+                ctx.lineTo(7.1, 3.0)
+                ctx.lineTo(13.5, 3.0)
+                ctx.quadraticCurveTo(14.5, 3.0, 14.5, 4.0)
+                ctx.lineTo(14.5, 10.8)
+                ctx.quadraticCurveTo(14.5, 11.8, 13.5, 11.8)
+                ctx.lineTo(1.5, 11.8)
+                ctx.quadraticCurveTo(0.5, 11.8, 0.5, 10.8)
+                ctx.lineTo(0.5, 2.5)
+                ctx.quadraticCurveTo(0.5, 1.5, 1.5, 1.5)
+                ctx.closePath()
+                ctx.fill()
+                // Front flap
+                ctx.fillStyle = darkMode ? "#5c9bd8" : "#9bd0f7"
+                ctx.beginPath()
+                ctx.roundedRect(0.5, 3.8, 14.0, 8.0, 1.5, 1.5)
+                ctx.fill()
+            }
+        }
+
+        Text {
+            x: 31; y: 0; width: parent.width - 49; height: 24
+            text: root.locationLabel
+            color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
         }
         Canvas {
             x: parent.width - 19; y: 4.5; width: 12; height: 15
-            property color ink: root.ctrlInk
+            property color ink: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -88,14 +224,19 @@ Rectangle {
                 ctx.stroke()
             }
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.locationClicked() }
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.canMove
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: root.locationClicked()
+        }
     }
 
     // Padlock toggle
     Canvas {
-        x: 280; y: 114; width: 16; height: 16
+        x: 282; y: root.yShift + 88; width: 16; height: 16
         property bool isLocked: root.locked
-        property color ink: root.labelInk
+        property color ink: Theme.dark ? "#838282" : "#a8a8a8"
         onIsLockedChanged: requestPaint()
         onInkChanged: requestPaint()
         onPaint: {
@@ -103,20 +244,22 @@ Rectangle {
             ctx.reset()
             ctx.strokeStyle = ink
             ctx.fillStyle = ink
-            ctx.lineWidth = 1.4
+            ctx.lineWidth = 1.25
             ctx.beginPath()
             if (isLocked) {
-                ctx.arc(8, 5.2, 3.0, Math.PI, 0, false)
-                ctx.lineTo(11, 7.5)
-                ctx.moveTo(5, 5.2)
-                ctx.lineTo(5, 7.5)
+                ctx.arc(8, 5.2, 2.7, Math.PI, 0, false)
+                ctx.lineTo(10.7, 7.8)
+                ctx.moveTo(5.3, 5.2)
+                ctx.lineTo(5.3, 7.8)
             } else {
-                ctx.arc(10.5, 5.2, 3.0, Math.PI, 0, false)
-                ctx.lineTo(13.5, 7.5)
+                ctx.arc(10.8, 4.8, 2.7, Math.PI, 0, false)
+                ctx.lineTo(13.5, 7.2)
+                ctx.moveTo(8.1, 4.8)
+                ctx.lineTo(8.1, 7.8)
             }
             ctx.stroke()
             ctx.beginPath()
-            ctx.roundedRect(3.2, 7.2, 9.6, 7.2, 1.5, 1.5)
+            ctx.roundedRect(3.2, 7.8, 8.8, 6.8, 1.5, 1.5)
             ctx.fill()
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.locked = !root.locked }
