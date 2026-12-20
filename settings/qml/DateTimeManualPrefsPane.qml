@@ -1,5 +1,5 @@
-// DateTimeManualPrefsPane.qml — macOS 26 Date & Time manual calendar & analog clock preference pane
-// Nib: DateAndTime.prefPane/TimePref-win-622x366 (622x376)
+// DateTimeManualPrefsPane.qml — macOS 27.3 Date & Time manual calendar & analog clock preference pane
+// Nib: DateAndTime.prefPane/TimePref.nib (622×376 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 376
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool automatic: false
     property string timeServer: "Apple (time.apple.com.)"
@@ -22,24 +23,24 @@ Rectangle {
     property bool pm: false
     signal openLanguageRegionClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color disInk: Theme.dark ? "#686868" : "#a3a3a3"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbDisFill: Theme.dark ? "#292929" : "#e9e9e9"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color pickerFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color pickerBorder: Theme.dark ? "#292929" : "#e3e3e3"
-    readonly property color disComboBtn: Theme.dark ? "#212121" : "#f3f3f3"
-    readonly property color stepFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color calBg: Theme.dark ? "#232323" : "#ffffff"
-    readonly property color calBorder: Theme.dark ? "#2c2c2c" : "#e5e5e5"
-    readonly property color calDiv: Theme.dark ? "#363636" : "#dedede"
-    readonly property color calHdrInk: Theme.dark ? "#7a7a7a" : "#9c9c9c"
-    readonly property color calDayInk: Theme.dark ? "#e5e5e5" : "#1d1d1d"
-    readonly property color calOutInk: Theme.dark ? "#666666" : "#a0a0a0"
-    readonly property color calSelFill: Theme.dark ? "#464646" : "#dcdcdc"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbDisFill: dark ? "#343232" : "#f5f5f5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color pickerFill: dark ? "#171717" : "#ffffff"
+    readonly property color pickerBorder: dark ? "#323131" : "#efefef"
+    readonly property color disComboBtn: dark ? "#282828" : "#f5f5f5"
+    readonly property color stepFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color calBg: dark ? "#252525" : "#ffffff"
+    readonly property color calBorder: dark ? "#302f2f" : "#fbfbfb"
+    readonly property color calDiv: dark ? "#414141" : "#ebebeb"
+    readonly property color calHdrInk: dark ? "#7a7a7a" : "#9c9c9c"
+    readonly property color calDayInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color calOutInk: dark ? "#6d6d6d" : "#a0a0a0"
+    readonly property color calSelFill: dark ? "#464646" : "#dcdcdc"
 
     // Top row: Set date and time automatically + NTP combo box (disabled state)
     Rectangle {
@@ -83,7 +84,7 @@ Rectangle {
                     ctx.moveTo(8.3, 7.2); ctx.lineTo(11.75, 10.6); ctx.lineTo(15.2, 7.2)
                     ctx.stroke()
                 }
-                Connections { target: Theme; function onDarkChanged() { ntpChev.requestPaint() } }
+                Connections { target: root; function onDarkChanged() { ntpChev.requestPaint() } }
             }
         }
     }
@@ -115,7 +116,7 @@ Rectangle {
                 ctx.moveTo(6.2, 15.2); ctx.lineTo(10.0, 18.8); ctx.lineTo(13.8, 15.2)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { dateStep.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { dateStep.requestPaint() } }
         }
     }
 
@@ -152,7 +153,7 @@ Rectangle {
                 ctx.beginPath()
                 ctx.moveTo(37, 6); ctx.lineTo(31, 2.5); ctx.lineTo(31, 9.5); ctx.closePath(); ctx.fill()
             }
-            Connections { target: Theme; function onDarkChanged() { calNav.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { calNav.requestPaint() } }
         }
 
         // Weekday headers
@@ -237,7 +238,7 @@ Rectangle {
                 ctx.moveTo(6.2, 15.2); ctx.lineTo(10.0, 18.8); ctx.lineTo(13.8, 15.2)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { timeStep.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { timeStep.requestPaint() } }
         }
     }
 

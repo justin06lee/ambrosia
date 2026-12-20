@@ -1,5 +1,5 @@
-// DeviceAccessibilityOptionsSheet.qml — macOS 26 Finder Device Configure Accessibility sheet
-// Nib: AMPDevices.framework/DeviceConfigureAccessibilityViewController-view-376x237 (376x252)
+// DeviceAccessibilityOptionsSheet.qml — macOS 27.3 Finder Device Configure Accessibility sheet
+// Nib: AMPDevices.framework/DeviceConfigureAccessibilityViewController.nib (376×252 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 252
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool useVoiceOver: false
     property bool useZoom: false
@@ -20,11 +21,13 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
 
     component AccessCheckbox: Item {
         id: accCb
@@ -45,7 +48,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.ctrlInk
+                    ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.85
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -56,7 +59,7 @@ Rectangle {
                     ctx.stroke()
                 }
                 Connections {
-                    target: Theme
+                    target: root
                     function onDarkChanged() { accChkCanvas.requestPaint() }
                 }
             }
@@ -145,7 +148,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.ctrlInk
+            color: root.btnInk
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
     }
@@ -158,7 +161,7 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.ctrlInk
+            color: root.btnInk
         }
         MouseArea { anchors.fill: parent; onClicked: root.okClicked() }
     }

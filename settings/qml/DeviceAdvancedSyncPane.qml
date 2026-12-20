@@ -1,5 +1,5 @@
-// DeviceAdvancedSyncPane.qml — macOS 26 Finder Device Advanced Replace Information pane
-// Nib: AMPDevices.framework/DeviceSettingsAdvanced-view-700x96 (700x100)
+// DeviceAdvancedSyncPane.qml — macOS 27.3 Finder Device Advanced Replace Information pane
+// Nib: AMPDevices.framework/DeviceSettingsAdvanced.nib (700×100 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,16 +9,18 @@ Rectangle {
     implicitHeight: 100
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool replaceContacts: true
     property bool replaceCalendars: true
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color subInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color subInk: dark ? "#dad9d9" : "#515151"
+    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
 
     component SyncCheckbox: Item {
         id: syncCb
@@ -39,7 +41,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.ctrlInk
+                    ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.85
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -50,7 +52,7 @@ Rectangle {
                     ctx.stroke()
                 }
                 Connections {
-                    target: Theme
+                    target: root
                     function onDarkChanged() { syncChkCanvas.requestPaint() }
                 }
             }
