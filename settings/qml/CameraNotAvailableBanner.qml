@@ -1,4 +1,4 @@
-// macOS 26 Camera not available placeholder banner (CameraNotAvailableView-view-485x271).
+// macOS 27.3 Camera not available placeholder banner (CameraNotAvailableView-view-485x271).
 import QtQuick
 import Ambrosia
 
@@ -6,13 +6,15 @@ Item {
     id: root
     implicitWidth: 485
     implicitHeight: 271
+    width: implicitWidth
+    height: implicitHeight
 
     property bool isDark: Theme.dark
     property string message: "No camera available"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -22,7 +24,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 }

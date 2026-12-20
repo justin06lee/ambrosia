@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Calendar — Accounts > Server Settings tab (341×312)
+// macOS 27.3 Calendar — Accounts > Server Settings tab (341×312)
 Rectangle {
     id: root
 
@@ -22,7 +22,7 @@ Rectangle {
     implicitHeight: 312
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dk ? "#242222" : "#ffffff"
 
     // Row 0: Server Address
     Text {
@@ -46,7 +46,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -54,7 +54,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: srvAddrInput.text.length === 0
             text: qsTr("example.apple.com")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -100,7 +100,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -108,7 +108,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: srvPathInput.text.length === 0
             text: qsTr("/calendars/user/")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -154,7 +154,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -162,7 +162,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: port1Input.text.length === 0
             text: qsTr("Auto")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -192,7 +192,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+        color: root.useSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: ssl1Tick
@@ -247,7 +247,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useKerberos ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+        color: root.useKerberos ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: kerbTick
@@ -301,7 +301,7 @@ Rectangle {
         y: 119.5
         width: 323
         height: 1
-        color: root.dk ? "#424242" : "#eaeaea"
+        color: root.dk ? "#474646" : "#eaeaea"
     }
 
     // Row 4: External Server
@@ -326,7 +326,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -334,7 +334,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: extSrvInput.text.length === 0
             text: qsTr("example.apple.com")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -380,7 +380,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -388,7 +388,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: extPathInput.text.length === 0
             text: qsTr("/calendars/user/")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -434,7 +434,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -442,7 +442,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: port2Input.text.length === 0
             text: qsTr("Auto")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -472,7 +472,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.externalUseSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#3d3d3d" : "#ebebeb")
+        color: root.externalUseSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: ssl2Tick
