@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Bluetooth ▸ AirPods ▸ Press & Hold Options pane.
-// Pixel-matched against macOS 26 AudioOptionsViewClickHold-view-363x83 (363×91 pt) in Dark & Light.
+// macOS 27.3 Golden Gate System Settings ▸ Bluetooth ▸ AirPods ▸ Press & Hold Options pane.
+// Pixel-matched against macOS 27.3 AudioOptionsViewClickHold-view-363x91 (363×91 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,12 +15,12 @@ Item {
     property string rightAction: "---------"
     property var actions: ["---------", "Noise Control", "Siri"]
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color chkCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkUncheckedFill: dark ? "#343434" : "#dedede"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkCheckedFill: dark ? "#0d7eff" : "#0078fb"
+    readonly property color chkUncheckedFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
@@ -53,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = "#ffffff"
                 ctx.lineWidth = 1.9
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -110,7 +110,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
