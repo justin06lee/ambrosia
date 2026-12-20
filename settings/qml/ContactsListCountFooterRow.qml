@@ -1,5 +1,5 @@
-// ContactsListCountFooterRow.qml — macOS 26 Contacts list bottom contact count footer row
-// Nib: ContactsUI / CNContactListCountCellView-view-269x70 (269x70)
+// ContactsListCountFooterRow.qml — macOS 27.3 Contacts list bottom contact count footer row
+// Nib: ContactsUI / CNContactListCountCellView.nib (269×70 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -13,7 +13,7 @@ Rectangle {
     property bool isDark: Theme.dark
     property string countText: "Count"
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
