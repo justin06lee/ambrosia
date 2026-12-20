@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Select Bluetooth Device sheet, pixel-matched to macOS 26
+// Select Bluetooth Device sheet, pixel-matched to macOS 27.3
 // IOBluetoothUI.framework DeviceSelector.nib (584×430 pt).
 Rectangle {
     id: root
@@ -10,18 +10,19 @@ Rectangle {
     implicitHeight: 430
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool canSelect: false
 
     signal cancelClicked()
     signal selectClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#5f5f5f" : "#a3a3a3"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6f6f6f" : "#a6a6a6"
 
     // Hand-drawn Bluetooth squircle badge (25,21 54×54)
     Rectangle {

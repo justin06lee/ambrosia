@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Bluetooth File Exchange — Start-up window preferences pane (MainMenu-win-329x116, 329×116)
+// macOS 27.3 Bluetooth File Exchange — Start-up window preferences pane (MainMenu.nib, 329×116)
 Rectangle {
     id: root
 
@@ -14,13 +14,13 @@ Rectangle {
     implicitHeight: 116
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dk ? "#242222" : "#ffffff"
 
     Text {
         x: 20
         y: 20.5
         text: qsTr("On start-up, show window for:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -49,8 +49,8 @@ Rectangle {
                 height: 16
                 radius: 8
                 color: root.startupMode === index
-                    ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                    : (root.dk ? "#343434" : "#dedede")
+                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                    : (root.dk ? "#403f3f" : "#ebebeb")
 
                 Rectangle {
                     anchors.centerIn: parent
@@ -58,7 +58,7 @@ Rectangle {
                     height: 6
                     radius: 3
                     visible: root.startupMode === index
-                    color: root.dk ? "#e1e1e1" : "#202020"
+                    color: root.dk ? "#e7e7e7" : "#2c2c2c"
                 }
             }
 
@@ -66,7 +66,7 @@ Rectangle {
                 x: 22.5
                 y: 0
                 text: modelData.label
-                color: root.dk ? "#dfdfdf" : "#262626"
+                color: root.dk ? "#e5e5e5" : "#262626"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.QtRendering

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Select Bluetooth Service sheet, pixel-matched to macOS 26
+// Select Bluetooth Service sheet, pixel-matched to macOS 27.3
 // IOBluetoothUI.framework DeviceBrowser.nib (537×333 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 333
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool canFavorite: false
     property bool canRefresh: false
@@ -24,17 +25,18 @@ Rectangle {
     signal cancelClicked()
     signal selectClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disabledFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disabledInk: Theme.dark ? "#767676" : "#9c9c9c"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSep: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSubLine: dark ? "#323232" : "#e9e9e9"
+    readonly property color headerSep: dark ? "#454545" : "#e5e5e5"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
 
     // Bluetooth squircle icon (64×64 frame at 20,20; inner glyph 52×52 at 26,26)
     Rectangle {
@@ -92,7 +94,7 @@ Rectangle {
             Rectangle { x: 199; y: 6; width: 1; height: 15; color: root.headerSep }
         }
         Rectangle { x: 1; y: 28; width: 242; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 242; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+        Rectangle { x: 1; y: 29; width: 242; height: 0.5; color: root.headerSubLine }
     }
 
     // Right table: Services (Service Name | Channel) at (273,94 244×165)
@@ -133,7 +135,7 @@ Rectangle {
             }
         }
         Rectangle { x: 1; y: 28; width: 242; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 242; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+        Rectangle { x: 1; y: 29; width: 242; height: 0.5; color: root.headerSubLine }
     }
 
     Text {
