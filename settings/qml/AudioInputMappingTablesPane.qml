@@ -1,5 +1,5 @@
 // AudioInputMappingTablesPane.qml — Stacked AVB/network audio input mapping tables
-// Reference: macOS 26 AACEntitiesSetupInputMappingViewController-view-594x466
+// Reference: macOS 27.3 Golden Gate AACEntitiesSetupInputMappingViewController-view-594x466
 import QtQuick
 import Ambrosia 1.0
 
@@ -18,14 +18,15 @@ Item {
     property int selectedSignalRow: -1
     signal mappingRowSelected(int tableIndex, int rowIndex)
 
-    readonly property bool dark: Theme.dark
-    readonly property color gapBg: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color gapBg: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerSepColor: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadowColor: "#2e2e2e"
-    readonly property color colDivColor: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerTextColor: dark ? "#fafafa" : "#060606"
+    readonly property color borderColor: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color borderInnerColor: dark ? "#3a3a3a" : "#ededed"
+    readonly property color headerSepColor: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadowColor: dark ? "#343434" : "#eaeaea"
+    readonly property color colDivColor: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerTextColor: dark ? "#e5e5e5" : "#262626"
     readonly property color rowTextColor: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color selRowBg: dark ? "#2a4a7a" : "#0a60ff"
 
@@ -48,8 +49,16 @@ Item {
         width: root.width
         height: 150
         color: root.tableBg
-        border.width: 1
+        border.width: 0.5
         border.color: root.borderColor
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            color: "transparent"
+            border.width: 0.5
+            border.color: root.borderInnerColor
+        }
 
         Rectangle {
             x: 1
@@ -60,7 +69,6 @@ Item {
         }
 
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2

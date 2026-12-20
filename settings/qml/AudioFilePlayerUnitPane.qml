@@ -1,4 +1,4 @@
-// macOS 26 CoreAudio Audio File Player Unit pane — pixel-matched to AFPUI-view-340x333
+// macOS 27.3 Golden Gate CoreAudio Audio File Player Unit pane — pixel-matched to AFPUI-view-340x333
 // (CoreAudioAUUI.bundle) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -14,7 +14,7 @@ Item {
     property bool dark: Theme.dark
     property string selectedFile: "no file selected"
     property string sampleRateText: "192000 Hz"
-    property string lengthText: "00:00:00.000"
+    property string lengthText: ""
     property string timecodeText: "00:00:00"
     property bool autoplay: true
     property bool playing: false
@@ -23,23 +23,24 @@ Item {
     signal playPauseClicked()
     signal nextClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrLineSub: dark ? "#2e2e2e" : "#e5e5e5"
-    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
-    readonly property color gridEven: dark ? "#393939" : "#e5e5e5"
-    readonly property color gridOdd: dark ? "#434343" : "#dbdcdc"
-    readonly property color pillFill: dark ? "#252525" : "#eeeeee"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color cbLabelColor: dark ? "#dddddd" : "#262626"
-    readonly property color cbFillChecked: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbFillUnchecked: dark ? "#343434" : "#dedede"
+    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color tableBorderInner: dark ? "#3a3a3a" : "#ededed"
+    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrLineSub: dark ? "#343434" : "#eaeaea"
+    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
+    readonly property color gridEven: dark ? "#424242" : "#eaeaea"
+    readonly property color gridOdd: dark ? "#4e4e4e" : "#dfe0e0"
+    readonly property color pillFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbFillChecked: dark ? "#0d7eff" : "#0078fb"
+    readonly property color cbFillUnchecked: dark ? "#403f3f" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -56,8 +57,15 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: root.tableBg
-            border.width: 1
+            border.width: 0.5
             border.color: root.tableBorder
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                color: "transparent"
+                border.width: 0.5
+                border.color: root.tableBorderInner
+            }
         }
 
         // Header label & right divider
@@ -66,7 +74,7 @@ Item {
             y: 1
             width: 300
             height: 27
-            text: "Audio Files +…"
+            text: "Audio Files +..."
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.labelColor
@@ -83,7 +91,7 @@ Item {
 
         // Header bottom hairline
         Rectangle { x: 1; y: 28; width: 318; height: 1; color: root.hdrLine }
-        Rectangle { x: 1; y: 29; width: 318; height: 0.5; visible: root.dark; color: root.hdrLineSub }
+        Rectangle { x: 1; y: 29; width: 318; height: 0.5; color: root.hdrLineSub }
 
         // Alternating 15pt rows (clipped inside 1..106)
         Item {
@@ -118,7 +126,7 @@ Item {
         color: root.pillFill
 
         Text {
-            x: 3
+            x: 145
             y: 4
             width: 64
             height: 11
@@ -132,9 +140,9 @@ Item {
         }
 
         Text {
-            x: 72
+            x: 215
             y: 4
-            width: 60
+            width: 55
             height: 11
             text: root.sampleRateText
             font.family: Theme.uiFont
@@ -144,7 +152,7 @@ Item {
         }
 
         Text {
-            x: 208.5
+            x: 268
             y: 4
             width: 38
             height: 11
@@ -158,10 +166,11 @@ Item {
         }
 
         Text {
-            x: 252.5
+            x: 309
             y: 4
             width: 64
             height: 11
+            visible: root.lengthText.length > 0
             text: root.lengthText
             font.family: Theme.uiFont
             font.pixelSize: 9
@@ -255,7 +264,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.cbLabelColor
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -301,8 +310,15 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: root.tableBg
-            border.width: 1
+            border.width: 0.5
             border.color: root.tableBorder
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                color: "transparent"
+                border.width: 0.5
+                border.color: root.tableBorderInner
+            }
         }
 
         // Column headers
@@ -323,7 +339,7 @@ Item {
 
         // Header bottom hairline
         Rectangle { x: 1; y: 28; width: 318; height: 1; color: root.hdrLine }
-        Rectangle { x: 1; y: 29; width: 318; height: 0.5; visible: root.dark; color: root.hdrLineSub }
+        Rectangle { x: 1; y: 29; width: 318; height: 0.5; color: root.hdrLineSub }
 
         // Rows & gridlines (clipped inside 1..106)
         Item {

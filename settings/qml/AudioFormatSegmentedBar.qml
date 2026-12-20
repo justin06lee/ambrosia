@@ -1,4 +1,4 @@
-// macOS 26 Audio MIDI Setup Format segmented control — pixel-matched to
+// macOS 27.3 Golden Gate Audio MIDI Setup Format segmented control — pixel-matched to
 // Audio_MIDI_Setup AudioDevicePanel-view-255x20 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -35,7 +35,7 @@ Item {
         width: 240
         height: 20
         radius: 5
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         // Vertical dividers between unselected adjacent segments
         Rectangle {
@@ -44,7 +44,7 @@ Item {
             y: 4
             width: 1
             height: 12
-            color: root.dk ? "#646464" : "#adadad"
+            color: root.dk ? "#717070" : "#c1c1c1"
         }
         Rectangle {
             visible: root.selectedIndex !== 1 && root.selectedIndex !== 2
@@ -52,7 +52,7 @@ Item {
             y: 4
             width: 1
             height: 12
-            color: root.dk ? "#646464" : "#adadad"
+            color: root.dk ? "#717070" : "#c1c1c1"
         }
         Rectangle {
             visible: root.selectedIndex !== 2 && root.selectedIndex !== 3
@@ -60,7 +60,7 @@ Item {
             y: 4
             width: 1
             height: 12
-            color: root.dk ? "#646464" : "#adadad"
+            color: root.dk ? "#717070" : "#c1c1c1"
         }
 
         // Selected segment highlight pill
@@ -70,7 +70,7 @@ Item {
             width: root.segs[root.selectedIndex].w
             height: 20
             radius: 5
-            color: root.dk ? "#4a4a4a" : "#c7c7c7"
+            color: root.dk ? "#0d7eff" : "#0078fb"
         }
 
         Repeater {
@@ -88,7 +88,7 @@ Item {
                     text: modelData.label
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    color: root.dk ? "#fafafa" : "#060606"
+                    color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#e5e5e5" : "#303030")
                     renderType: Text.QtRendering
                 }
 

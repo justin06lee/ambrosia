@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Audio Entity Setup Summary Pane — pixel-matched to AACAssistantSummaryViewController-view-500x455 (500x455pt)
+// macOS 27.3 Golden Gate Audio Entity Setup Summary Pane — pixel-matched to AACAssistantSummaryViewController-view-500x455 (500x455pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -15,7 +15,7 @@ Rectangle {
     height: 455
     implicitWidth: 500
     implicitHeight: 455
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 0
@@ -59,8 +59,16 @@ Rectangle {
         width: 500
         height: 337
         color: root.dark ? "#1e1e1e" : "#ffffff"
-        border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.width: 0.5
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            color: "transparent"
+            border.width: 0.5
+            border.color: root.dark ? "#3a3a3a" : "#ededed"
+        }
 
         ListView {
             anchors.fill: parent
