@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Focus Filter status bar, pixel-matched to macOS 26 Mail's
+// Mail Focus Filter status bar, pixel-matched to macOS 27.3 Mail's
 // FocusBarViewController.nib (525×56 pt).
 Rectangle {
     id: root
@@ -10,17 +10,17 @@ Rectangle {
     implicitHeight: 56
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string labelText: "Label"
     property string buttonLabel: "Button"
 
     signal actionClicked()
 
-    readonly property color iconFill: Theme.dark ? "#a7a7a7" : "#8d8d8d"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color iconFill: Theme.dark ? "#a8a8a8" : "#919191"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     // Focus crescent-in-circle glyph (x=13, y=21.5, 13×13)
     Canvas {

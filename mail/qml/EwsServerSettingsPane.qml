@@ -1,16 +1,16 @@
 import QtQuick
 import Ambrosia
 
-// Mail Exchange (EWS) Server Settings pane, pixel-matched to macOS 26
-// Mail's PreferencesWindow.storyboardc EWSServerSettingsController (362×300 pt).
+// Mail Exchange (EWS) Server Settings pane, pixel-matched to macOS 27.3
+// Mail's PreferencesWindow.storyboardc EWSServerSettingsController (360×300 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 359.5
+    implicitWidth: 360
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string userName: ""
     property string password: ""
@@ -21,15 +21,15 @@ Rectangle {
 
     signal advancedClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
 
     component EwsField: Rectangle {
         property string value: ""

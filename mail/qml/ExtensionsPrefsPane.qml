@@ -1,13 +1,12 @@
 import QtQuick
 import Ambrosia
-import Mail
 
-// Mail Extensions preferences pane (772x516 pt, measured offscreen from
-// macOS 26 Mail.app ExtensionsPreferences.nib).
+// Mail Extensions preferences pane (772x513 pt, measured offscreen from
+// macOS 27.3 Mail.app ExtensionsPreferences.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property var extensions: []
     property int selectedIndex: -1
     property string extensionName: "<Do Not Localize> Extension Name"
@@ -21,25 +20,25 @@ Item {
     signal helpRequested()
 
     implicitWidth: 772
-    implicitHeight: 516
+    implicitHeight: 513
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color leftRim: dark ? "#9a9a9a" : "#808080"
+    readonly property color leftRim: dark ? "#a7a7a7" : "#929292"
     readonly property color rightRim: "#f9f9fe"
-    readonly property color divider: dark ? "#393939" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color innerBtnBg: dark ? "#303030" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color divider: dark ? "#424242" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color innerBtnBg: dark ? "#363636" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
-        // Left extensions list box (20, 35, 205x374)
+        // Left extensions list box (20, 32, 205x374)
         Rectangle {
-            x: 20; y: 35
+            x: 20; y: 32
             width: 205; height: 374
             color: root.boxBg
             border.width: 1
@@ -73,9 +72,9 @@ Item {
             }
         }
 
-        // Right extension detail box (235, 35, 517x374)
+        // Right extension detail box (235, 32, 517x374)
         Rectangle {
-            x: 235; y: 35
+            x: 235; y: 32
             width: 517; height: 374
             color: root.boxBg
             border.width: 1
@@ -165,7 +164,7 @@ Item {
 
         // Message security extension label + popup
         Text {
-            x: 20; y: 443
+            x: 20; y: 440
             text: "Message security extension:"
             color: root.ink
             font.family: Theme.uiFont
@@ -174,7 +173,7 @@ Item {
         }
 
         Rectangle {
-            x: 200; y: 439
+            x: 200; y: 436
             width: 333; height: 24
             radius: 6
             color: root.btnBg
@@ -209,9 +208,9 @@ Item {
             }
         }
 
-        // More Extensions… button (581.5, 477, 134.5x24, r=6)
+        // More Extensions… button (581.5, 474, 134.5x24, r=6)
         Rectangle {
-            x: 581.5; y: 477
+            x: 581.5; y: 474
             width: 134.5; height: 24
             radius: 6
             color: moreMa.pressed ? root.btnPressed : root.btnBg
@@ -230,9 +229,9 @@ Item {
             }
         }
 
-        // Circular help button (728, 477, 24x24, r=12)
+        // Circular help button (728, 474, 24x24, r=12)
         Rectangle {
-            x: 728; y: 477
+            x: 728; y: 474
             width: 24; height: 24
             radius: 12
             color: helpMa.pressed ? root.btnPressed : root.btnBg

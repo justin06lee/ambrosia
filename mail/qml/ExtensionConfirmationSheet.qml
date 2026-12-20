@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Extension enablement confirmation sheet, pixel-matched to macOS 26
+// Mail Extension enablement confirmation sheet, pixel-matched to macOS 27.3
 // Mail's ExtensionEnablementConfirmation.nib (602×383 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 383
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string extensionName: "Name"
     property string reasonText: "Reason"
@@ -21,10 +21,10 @@ Rectangle {
     signal cancelled()
     signal enabledConfirmed()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color divCol: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20; y: 20; width: 562; height: 17
