@@ -5,17 +5,20 @@ Item {
     id: root
     implicitWidth: 322
     implicitHeight: 61
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string method: "Romberg"
     property var methods: ["Romberg", "Simpson's Rule", "Trapezoidal Rule", "Gauss-Legendre"]
 
-    onDkChanged: methodChev.requestPaint()
+    onDarkChanged: methodChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -24,7 +27,7 @@ Item {
         width: 282
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 12
@@ -32,7 +35,7 @@ Item {
             text: root.method
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -45,7 +48,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#1e1e1e"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

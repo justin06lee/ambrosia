@@ -8,13 +8,14 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string stepsText: "20"
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
@@ -22,8 +23,8 @@ Item {
     }
 
     Text {
-        x: 169.5 - implicitWidth
-        y: 7.5
+        x: 78
+        y: 7
         text: "Number of Steps:"
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -43,12 +44,12 @@ Item {
 
         TextInput {
             anchors.fill: parent
-            anchors.leftMargin: 6
+            anchors.leftMargin: 7
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.stepsText
             font.family: Theme.uiFont
-            font.pixelSize: 11
+            font.pixelSize: 12
             color: root.labelInk
             clip: true
             selectByMouse: true
