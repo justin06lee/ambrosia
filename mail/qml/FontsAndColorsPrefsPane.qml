@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Settings Fonts & Colors preference pane, pixel-matched to macOS 26
+// Mail Settings Fonts & Colors preference pane, pixel-matched to macOS 27.3
 // Mail's FontsAndColorsPreferences.nib (553×326 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 326
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string listFontName: ""
     property string messageFontName: ""
@@ -26,15 +26,15 @@ Rectangle {
     signal selectFixedFont()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#067eff" : "#0078f9"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3a3a3a" : "#d8d8d8"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color quoteFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color quoteBorder: Theme.dark ? "#3e3e3e" : "#e2e2e2"
+    readonly property color quoteBorder: Theme.dark ? "#414040" : "#eaeaea"
 
     component FontRow: Item {
         property string rowLabel: ""

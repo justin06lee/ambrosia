@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings > Accounts > IMAP/Exchange Account Information pane,
-// pixel-matched to macOS 26's EWSIMAPAccountInformationController (296×300 pt).
+// pixel-matched to macOS 27.3's EWSIMAPAccountInformationController (294×300 pt).
 Rectangle {
     id: root
 
@@ -17,13 +17,13 @@ Rectangle {
     property int currentDownloadMode: 0
     property bool useMailDrop: false
 
-    width: 296
+    width: 294
     height: 300
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color inkDisabled: dark ? "#666666" : "#a0a0a0"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     component SmallCheck: Item {
         id: sc
@@ -39,8 +39,8 @@ Rectangle {
             height: 14
             radius: 4
             color: !sc.enabledCtrl
-                 ? (root.dark ? "#292929" : "#e9e9e9")
-                 : (sc.checked ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#343434" : "#dedede"))
+                 ? (root.dark ? "#343232" : "#f5f5f5")
+                 : (sc.checked ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb"))
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
@@ -129,7 +129,7 @@ Rectangle {
     }
 
     SmallCheck {
-        x: 153; y: 20; width: 123
+        x: 153; y: 20; width: 121
         enabledCtrl: root.canToggleEnable
         checked: root.accountEnabled
         label: "Enable this account"
@@ -156,9 +156,9 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
     }
     Rectangle {
-        x: 152; y: 65; width: 125; height: 24; radius: 5
-        color: root.dark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#333333" : "#d1d1d1"
+        x: 152; y: 65; width: 123; height: 24; radius: 5
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
@@ -177,15 +177,15 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
     }
     SmallPopup {
-        x: 153; y: 96; width: 123
+        x: 153; y: 96; width: 121
         items: root.emailAddresses
         currentIndex: root.currentEmail
         onChosen: (i) => root.currentEmail = i
     }
 
     Rectangle {
-        x: 20; y: 123.5; width: 256; height: 1
-        color: root.dark ? "#393939" : "#dddddd"
+        x: 12; y: 123.5; width: 270; height: 1
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Text {
@@ -195,14 +195,14 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
     }
     SmallPopup {
-        x: 153; y: 133; width: 123
+        x: 153; y: 133; width: 121
         items: root.downloadModes
         currentIndex: root.currentDownloadMode
         onChosen: (i) => root.currentDownloadMode = i
     }
 
     SmallCheck {
-        x: 20; y: 161; width: 256
+        x: 20; y: 161; width: 254
         checked: root.useMailDrop
         label: "Send large attachments with Mail Drop"
         onToggled: root.useMailDrop = !root.useMailDrop

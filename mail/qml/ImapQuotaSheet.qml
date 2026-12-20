@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// IMAP Account Quota Limits sheet, pixel-matched to macOS 26 Mail's
+// IMAP Account Quota Limits sheet, pixel-matched to macOS 27.3 Mail's
 // IMAPQuota.nib (511×356 pt).
 Item {
     id: sheet
@@ -20,20 +20,21 @@ Item {
     property int selectedRow: -1
     property var onShowMessages: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color tableRow0: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRow1: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerTick: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color tableRow1: Theme.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerLineSub: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color headerTick: Theme.dark ? "#414141" : "#e5e5e5"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color disBtnFill: Theme.dark ? "#262626" : "#e2e2e2"
-    readonly property color disBtnInk: Theme.dark ? "#6f6f6f" : "#9c9c9c"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
+    readonly property color disBtnFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(rows, used, avail) {
         mailboxes = rows || [
@@ -83,7 +84,7 @@ Item {
         width: 511
         height: 356
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -229,6 +230,7 @@ Item {
                 y: 1
                 width: 475
                 height: 28
+                z: 2
 
                 Text {
                     x: 11
@@ -280,10 +282,17 @@ Item {
                 }
                 Rectangle {
                     x: 0
-                    y: 27.5
+                    y: 27
                     width: parent.width
                     height: 1
                     color: sheet.headerLine
+                }
+                Rectangle {
+                    x: 0
+                    y: 28
+                    width: parent.width
+                    height: 0.5
+                    color: sheet.headerLineSub
                 }
             }
 

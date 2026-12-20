@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings > Accounts > IMAP Mailbox Behaviors pane, pixel-matched to
-// macOS 26's IMAPMailboxBehaviorsController (266×300 pt) in Dark & Light.
+// macOS 27.3's IMAPMailboxBehaviorsController (273×300 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -17,19 +17,19 @@ Rectangle {
     property int eraseDeletedIndex: 0
     property int archiveIndex: 0
 
-    width: 266
+    width: 273
     height: 300
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     component SmallPopup: Rectangle {
         id: sp
         property var items: [""]
         property int currentIndex: 0
         signal chosen(int index)
-        x: 108
+        x: 114.5
         width: 138
         height: 20
         radius: 5
@@ -62,24 +62,24 @@ Rectangle {
         }
     }
 
-    Text { x: 100 - implicitWidth; y: 23; text: "Drafts Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 106.5 - implicitWidth; y: 23; text: "Drafts Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 20; items: root.mailboxChoices; currentIndex: root.draftsIndex; onChosen: (i) => root.draftsIndex = i }
 
-    Text { x: 100 - implicitWidth; y: 51; text: "Sent Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 106.5 - implicitWidth; y: 51; text: "Sent Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 48; items: root.mailboxChoices; currentIndex: root.sentIndex; onChosen: (i) => root.sentIndex = i }
 
-    Text { x: 100 - implicitWidth; y: 79; text: "Junk Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 106.5 - implicitWidth; y: 79; text: "Junk Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 76; items: root.mailboxChoices; currentIndex: root.junkIndex; onChosen: (i) => root.junkIndex = i }
 
-    Text { x: 108; y: 104; text: "Erase junk messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 114.5; y: 104; text: "Erase junk messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 126; items: root.eraseChoices; currentIndex: root.eraseJunkIndex; onChosen: (i) => root.eraseJunkIndex = i }
 
-    Text { x: 100 - implicitWidth; y: 157; text: "Trash Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 106.5 - implicitWidth; y: 157; text: "Trash Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 154; items: root.mailboxChoices; currentIndex: root.trashIndex; onChosen: (i) => root.trashIndex = i }
 
-    Text { x: 108; y: 182; text: "Erase deleted messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 114.5; y: 182; text: "Erase deleted messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 204; items: root.eraseChoices; currentIndex: root.eraseDeletedIndex; onChosen: (i) => root.eraseDeletedIndex = i }
 
-    Text { x: 100 - implicitWidth; y: 235; text: "Archive Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 106.5 - implicitWidth; y: 235; text: "Archive Mailbox:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 232; items: root.mailboxChoices; currentIndex: root.archiveIndex; onChosen: (i) => root.archiveIndex = i }
 }
