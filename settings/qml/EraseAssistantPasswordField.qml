@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Erase Assistant Password Entry row (DUIPasswordEntryViewController, 450x61).
-// Pixel-matched against macOS 26 Erase Assistant.app (DUIPasswordEntryViewController.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Erase Assistant.app (DUIPasswordEntryViewController.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 450
     implicitHeight: 61
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string password: ""
@@ -17,13 +17,13 @@ Rectangle {
     signal accepted(string password)
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 88
         y: 24
-        width: 66
+        width: 64
         horizontalAlignment: Text.AlignRight
         text: "Password:"
         font.family: Theme.uiFont

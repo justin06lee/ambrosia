@@ -1,4 +1,4 @@
-// EmojiSkinToneTipPopover — macOS 26 CPKDiversityAlertView-view-290x371
+// EmojiSkinToneTipPopover — macOS 27.3 CPKDiversityAlertView-view-290x371
 // Character Picker emoji skin tone education tip with centered OK dismissal button.
 import QtQuick
 import Ambrosia
@@ -10,17 +10,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     signal dismissed()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 107
+        y: 106.5
         width: 240
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -29,18 +30,18 @@ Item {
         font.pixelSize: 12
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#dad9d9" : "#515151"
     }
 
     Rectangle {
         x: 109; y: 238.5; width: 72; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
         }
         MouseArea {
             anchors.fill: parent
