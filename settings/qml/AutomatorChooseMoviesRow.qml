@@ -1,4 +1,4 @@
-// macOS 26 Automator Ask for Movies prompt row — pixel-matched to
+// macOS 27 Automator Ask for Movies prompt row — pixel-matched to
 // AskforMovies main-view-560x42 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -13,14 +13,14 @@ Item {
 
     property bool dk: Theme.dark
     property string promptText: ""
-    property bool allowMultiple: false
+    property bool allowMultiple: true
 
     signal promptTextEdited(string text)
     signal allowMultipleToggled(bool enabled)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -36,12 +36,12 @@ Item {
     Rectangle {
         x: 62
         y: 9
-        width: 280
+        width: 339
         height: 24
         radius: 5.5
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             visible: root.promptText.length === 0
@@ -73,7 +73,7 @@ Item {
     }
 
     Item {
-        x: 349
+        x: 408
         y: 14
         width: 145
         height: 14
@@ -85,8 +85,27 @@ Item {
             height: 14
             radius: 4.5
             color: root.allowMultiple
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#0d7eff" : "#0078fb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
+
+            Canvas {
+                id: mulTick
+                anchors.fill: parent
+                visible: root.allowMultiple
+                property bool on: root.allowMultiple
+                onOnChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = "#ffffff"
+                    ctx.lineWidth = 1.6
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.4, 7.2); ctx.lineTo(5.9, 9.7); ctx.lineTo(10.6, 4.3)
+                    ctx.stroke()
+                }
+            }
         }
 
         Text {

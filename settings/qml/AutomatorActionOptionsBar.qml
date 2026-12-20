@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Automator Action Run Options bar (AMShowWhenRun, 440x56).
-// Pixel-matched against macOS 26 Automator.framework (AMShowWhenRun.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27 Automator.framework (AMShowWhenRun.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 440
     implicitHeight: 56
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool optionsEnabled: false
@@ -17,10 +17,10 @@ Rectangle {
     property bool showWhenRun: false
     property bool showSelectedOnly: false
 
-    readonly property color checkFill: optionsEnabled ? (dark ? "#343434" : "#dedede") : (dark ? "#292929" : "#e9e9e9")
-    readonly property color checkActiveFill: optionsEnabled ? (dark ? "#3e3e3e" : "#d4d4d4") : (dark ? "#2e2e2e" : "#e4e4e4")
-    readonly property color checkGlyph: optionsEnabled ? (dark ? "#e1e1e1" : "#202020") : (dark ? "#626262" : "#a9a9a9")
-    readonly property color checkText: optionsEnabled ? (dark ? "#dfdfdf" : "#232323") : (dark ? "#565656" : "#b6b6b6")
+    readonly property color checkFill: optionsEnabled ? (dark ? "#403f3f" : "#ebebeb") : (dark ? "#343232" : "#f5f5f5")
+    readonly property color checkActiveFill: optionsEnabled ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3a3939" : "#f0f0f0")
+    readonly property color checkGlyph: optionsEnabled ? "#ffffff" : (dark ? "#706f6f" : "#c0c0c0")
+    readonly property color checkText: optionsEnabled ? (dark ? "#e5e5e5" : "#232323") : (dark ? "#6f6e6e" : "#b6b6b6")
 
     Item {
         x: 10

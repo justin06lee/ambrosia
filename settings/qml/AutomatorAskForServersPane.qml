@@ -1,4 +1,4 @@
-// macOS 26 Automator Ask for Servers action options pane — pixel-matched to
+// macOS 27 Automator Ask for Servers action options pane — pixel-matched to
 // AskforServers main-view-552x100 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Top checkbox: Allow the user to enter a URL in dialog
@@ -36,7 +36,7 @@ Item {
 
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4.5
-            color: root.allowUrlEntry ? Theme.accent : (root.dk ? "#343434" : "#dedede")
+            color: root.allowUrlEntry ? (root.dk ? "#0d7eff" : "#0078fb") : (root.dk ? "#403f3f" : "#ebebeb")
             Canvas {
                 id: topTick
                 anchors.fill: parent
@@ -108,7 +108,7 @@ Item {
 
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 4.5
-                color: root[modelData.key] ? Theme.accent : (root.dk ? "#343434" : "#dedede")
+                color: root[modelData.key] ? (root.dk ? "#0d7eff" : "#0078fb") : (root.dk ? "#403f3f" : "#ebebeb")
             }
 
             Text {
