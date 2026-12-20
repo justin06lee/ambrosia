@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Keychain Access Secure Note Preview header bar, pixel-matched to macOS 26
+// Keychain Access Secure Note Preview header bar, pixel-matched to macOS 27.3 Golden Gate
 // Keychain Access.app NotePreview.nib (829×140 pt).
 Rectangle {
     id: root
@@ -10,14 +10,15 @@ Rectangle {
     implicitHeight: 140
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string itemName: ""
     property string itemKind: ""
     property string itemModified: ""
 
-    readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color subInk: Theme.dark ? "#b4b4b4" : "#555555"
+    readonly property color titleInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color subInk: dark ? "#d5d5d5" : "#424242"
 
     Text { x: 88; y: 9; width: 723; height: 16; text: root.itemName.length > 0 ? root.itemName : "Name:"; color: root.titleInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
     Text { x: 88; y: 29; height: 14; text: "Kind:"; color: root.subInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
