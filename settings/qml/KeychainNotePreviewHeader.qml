@@ -1,4 +1,4 @@
-// macOS 26 Keychain Access secure note preview header (NotePreview-view-829x140).
+// macOS 27.3 Golden Gate Keychain Access secure note preview header (NotePreview-view-829x140).
 import QtQuick
 import Ambrosia
 
@@ -7,14 +7,15 @@ Item {
     implicitWidth: 829
     implicitHeight: 140
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string noteName: ""
     property string noteKind: ""
     property string modifiedDate: ""
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -24,7 +25,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -35,7 +36,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -46,7 +47,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d5d5d5" : "#424242"
         renderType: Text.QtRendering
     }
 
@@ -57,7 +58,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d5d5d5" : "#424242"
         renderType: Text.QtRendering
     }
 
@@ -68,7 +69,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d5d5d5" : "#424242"
         renderType: Text.QtRendering
     }
 
@@ -79,7 +80,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d5d5d5" : "#424242"
         renderType: Text.QtRendering
     }
 }

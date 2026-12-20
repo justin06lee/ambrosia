@@ -1,5 +1,5 @@
-// macOS 26 Keychain Access ▸ New Password Item sheet.
-// Pixel-matched against macOS 26 NewKeychainItem-win-426x392 (426×398 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Keychain Access ▸ New Password Item sheet.
+// Pixel-matched against macOS 27.3 NewKeychainItem-win-426x398 (426×398 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,18 +16,19 @@ Item {
     property bool showPassword: false
     property bool canAdd: itemName.length > 0 && accountName.length > 0
 
+    signal passwordAssistantRequested()
     signal canceled()
     signal added(string itemName, string accountName, string password)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color chkFill: dark ? "#343434" : "#dedede"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disText: dark ? "#5c5c5c" : "#afafaf"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle {
         anchors.fill: parent
@@ -162,6 +163,38 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 10
         font.weight: Font.Medium
+    }
+
+    // Password Assistant key icon button (SFPasswordAssistantButton)
+    Canvas {
+        id: newPwKey
+        x: 395; y: 243; width: 14; height: 18
+        onPaint: {
+            var ctx = getContext("2d"); ctx.reset()
+            ctx.strokeStyle = root.dark ? "#c8c8c8" : "#555555"
+            ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
+            ctx.beginPath(); ctx.arc(6.8, 5.2, 3.6, 0, Math.PI * 2); ctx.stroke()
+            ctx.beginPath()
+            ctx.moveTo(6.8, 8.8); ctx.lineTo(6.8, 16.2)
+            ctx.moveTo(6.8, 12.6); ctx.lineTo(9.4, 12.6)
+            ctx.moveTo(6.8, 15.2); ctx.lineTo(9.0, 15.2)
+            ctx.stroke()
+        }
+        Connections { target: root; function onDarkChanged() { newPwKey.requestPaint() } }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.passwordAssistantRequested() }
+    }
+
+    // Password strength entropy bar (SFEntropyBarView, x: 21, y: 289, 360x14)
+    Rectangle {
+        x: 21; y: 289; width: 360; height: 14; radius: 4
+        color: "#000000"
+        clip: true
+        Rectangle { x: 0; y: 0; width: parent.width; height: 7; radius: 4; color: root.dark ? "#828282" : "#ffffff" }
+        Rectangle { x: 0; y: 4; width: parent.width; height: 3; color: root.dark ? "#828282" : "#ffffff" }
+        Rectangle { x: 0; y: 7; width: parent.width; height: 6; color: root.dark ? "#1e1e1e" : "#ffffff" }
+        Rectangle { x: 0; y: 0; width: parent.width; height: 0.5; color: "#555555" }
+        Rectangle { x: 0; y: 0.5; width: parent.width; height: 0.5; color: "#717171" }
+        Rectangle { x: 0; y: 13; width: parent.width; height: 1; color: "#000000" }
     }
 
     // Small checkbox "Show Password" (x:20 y:332 14×14)
