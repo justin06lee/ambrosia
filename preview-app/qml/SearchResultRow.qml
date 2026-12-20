@@ -1,24 +1,25 @@
 import QtQuick
 import Ambrosia
 
-// Preview Sidebar Search Result item, pixel-matched to macOS 26
+// Preview Sidebar Search Result item, pixel-matched to macOS 27.3
 // Preview's SearchResultsSectionItemView.nib (372×79 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 372
     implicitHeight: 79
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string title: "Section Title or Page #"
     property string matchCount: "00 matches"
     property string snippet: "3 lines of\nresults\nin context"
 
-    readonly property color titleInk: Theme.dark ? "#7d8287" : "#7c7c7c"
-    readonly property color countInk: Theme.dark ? "#9fa3a8" : "#666666"
-    readonly property color bodyInk: Theme.dark ? "#8b8f94" : "#6b6b6b"
+    readonly property color titleInk: dark ? "#7d8287" : "#7c7c7c"
+    readonly property color countInk: dark ? "#9fa3a8" : "#666666"
+    readonly property color bodyInk: dark ? "#8b8f94" : "#6b6b6b"
 
     Text {
         x: 4; y: 6; width: root.width - 78; height: 14

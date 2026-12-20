@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Sidebar Annotations Options panel, pixel-matched to macOS 26 Preview's
+// Sidebar Annotations Options panel, pixel-matched to macOS 27.3 Preview's
 // PVSidebarAnnotationsParams.nib (280×102 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -15,15 +16,15 @@ Item {
     property bool limitLines: true
     property string lineCount: "3"
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color chkFill: limitLines
-        ? (activeControls ? (Theme.dark ? "#067eff" : "#0078f9") : (Theme.dark ? "#3e3e3e" : "#cbcbcb"))
-        : (Theme.dark ? "#343434" : "#d5d5d5")
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4c4b4b" : "#e2e2e2"))
+        : (dark ? "#403f3f" : "#ebebeb")
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open() {
         visible = true;
@@ -33,12 +34,15 @@ Item {
         visible = false;
     }
 
+    implicitWidth: 280
+    implicitHeight: 102
     visible: false
     z: 96
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
     }
 
@@ -134,7 +138,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 5
                 anchors.rightMargin: 5
-                text: sheet.lineCount
+                text: sheet.matchNib ? "" : sheet.lineCount
                 onTextChanged: sheet.lineCount = text
                 color: sheet.labelInk
                 font.family: Theme.uiFont
