@@ -1,5 +1,5 @@
-// BluetoothPasscodeOptionsSheet.qml — macOS 26 Bluetooth Passcode Options sheet
-// Nib: BluetoothSetupAssistant.app/MainWindowController-win-450x320 (450x336)
+// BluetoothPasscodeOptionsSheet.qml — macOS 27.3 Bluetooth Passcode Options sheet
+// Nib: BluetoothSetupAssistant.app/MainWindowController.nib (450x336)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 336
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     // 0 = auto, 1 = specific, 2 = none
     property int selectedMode: 0
@@ -17,16 +18,16 @@ Rectangle {
     signal cancelClicked()
     signal okClicked(int mode, string passcode)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color radioInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color radioOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color radioOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color fieldDisInk: Theme.dark ? "#575757" : "#b8b8b8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color radioInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDotInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldDisInk: dark ? "#6f6f6f" : "#a6a6a6"
 
     Text {
         x: 20; y: 20; width: 410

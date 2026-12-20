@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Bluetooth Passkey Entry sheet, pixel-matched to macOS 26
+// Bluetooth Passkey Entry sheet, pixel-matched to macOS 27.3
 // IOBluetoothUI.framework PasskeyPanel.nib (442×215 pt).
 Rectangle {
     id: root
@@ -10,31 +10,32 @@ Rectangle {
     implicitHeight: 215
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string passkey: ""
 
     signal cancelClicked()
     signal continueClicked(string key)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 18; y: 20; width: 406; height: 64
         text: "The remote device requires a passkey in order to establish a secure connection. Please provide the passkey below and click Continue to complete the connection. Otherwise, click Cancel to reject the connection."
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         wrapMode: Text.WordWrap
     }
 
     Text {
         x: 116.5; y: 96; width: 57.5; height: 16
         text: "Passkey:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
