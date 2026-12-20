@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool setName: false
     property string trackName: ""
     property bool setArtist: false
@@ -33,14 +34,14 @@ Item {
     property var compilationOptions: ["No", "Yes"]
     property int compilationIndex: 0
 
-    onDkChanged: {
+    onDarkChanged: {
         genreChv.requestPaint()
         compChv.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CheckBoxSmall: Rectangle {
@@ -51,8 +52,8 @@ Item {
         height: 14
         radius: 4
         color: cb.checked
-               ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-               : (root.dk ? "#343434" : "#dedede")
+               ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+               : (root.dark ? "#403f3f" : "#ebebeb")
         MouseArea {
             anchors.fill: parent
             onClicked: {
@@ -68,9 +69,9 @@ Item {
         signal edited(string v)
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -93,40 +94,40 @@ Item {
     // Row 0: Name
     Text { x: 4; width: 73; y: 14; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     CheckBoxSmall { x: 86.5; y: 14; checked: root.setName; onToggled: function(v) { root.setName = v } }
-    FieldBox { x: 102.5; y: 9; width: 446; value: root.trackName; onEdited: function(v) { root.trackName = v } }
+    FieldBox { x: 102.5; y: 9; width: 454.5; value: root.trackName; onEdited: function(v) { root.trackName = v } }
 
     // Row 1: Artist
     Text { x: 4; width: 73; y: 44; horizontalAlignment: Text.AlignRight; text: "Artist:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     CheckBoxSmall { x: 86.5; y: 44; checked: root.setArtist; onToggled: function(v) { root.setArtist = v } }
-    FieldBox { x: 102.5; y: 39; width: 446; value: root.artist; onEdited: function(v) { root.artist = v } }
+    FieldBox { x: 102.5; y: 39; width: 454.5; value: root.artist; onEdited: function(v) { root.artist = v } }
 
     // Row 2: Album Artist
     Text { x: 4; width: 73; y: 74; horizontalAlignment: Text.AlignRight; text: "Album Artist:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     CheckBoxSmall { x: 86.5; y: 74; checked: root.setAlbumArtist; onToggled: function(v) { root.setAlbumArtist = v } }
-    FieldBox { x: 102.5; y: 69; width: 446; value: root.albumArtist; onEdited: function(v) { root.albumArtist = v } }
+    FieldBox { x: 102.5; y: 69; width: 454.5; value: root.albumArtist; onEdited: function(v) { root.albumArtist = v } }
 
     // Row 3: Album + Year
     Text { x: 4; width: 73; y: 104; horizontalAlignment: Text.AlignRight; text: "Album:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     CheckBoxSmall { x: 86.5; y: 104; checked: root.setAlbum; onToggled: function(v) { root.setAlbum = v } }
-    FieldBox { x: 102.5; y: 99; width: 321.5; value: root.album; onEdited: function(v) { root.album = v } }
+    FieldBox { x: 102.5; y: 99; width: 330; value: root.album; onEdited: function(v) { root.album = v } }
 
-    Text { x: 428; width: 32.5; y: 104; horizontalAlignment: Text.AlignRight; text: "Year:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
-    CheckBoxSmall { x: 469.5; y: 104; checked: root.setYear; onToggled: function(v) { root.setYear = v } }
-    FieldBox { x: 486.5; y: 99; width: 62; value: root.year; onEdited: function(v) { root.year = v } }
+    Text { x: 436.5; width: 32.5; y: 104; horizontalAlignment: Text.AlignRight; text: "Year:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    CheckBoxSmall { x: 478; y: 104; checked: root.setYear; onToggled: function(v) { root.setYear = v } }
+    FieldBox { x: 495; y: 99; width: 62; value: root.year; onEdited: function(v) { root.year = v } }
 
     // Row 4: Grouping + BPM
     Text { x: 4; width: 73; y: 134; horizontalAlignment: Text.AlignRight; text: "Grouping:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     CheckBoxSmall { x: 86.5; y: 134; checked: root.setGrouping; onToggled: function(v) { root.setGrouping = v } }
-    FieldBox { x: 102.5; y: 129; width: 321.5; value: root.grouping; onEdited: function(v) { root.grouping = v } }
+    FieldBox { x: 102.5; y: 129; width: 330; value: root.grouping; onEdited: function(v) { root.grouping = v } }
 
-    Text { x: 428; width: 32.5; y: 134; horizontalAlignment: Text.AlignRight; text: "BPM:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
-    CheckBoxSmall { x: 469.5; y: 134; checked: root.setBpm; onToggled: function(v) { root.setBpm = v } }
-    FieldBox { x: 486.5; y: 129; width: 62; value: root.bpm; onEdited: function(v) { root.bpm = v } }
+    Text { x: 436.5; width: 32.5; y: 134; horizontalAlignment: Text.AlignRight; text: "BPM:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    CheckBoxSmall { x: 478; y: 134; checked: root.setBpm; onToggled: function(v) { root.setBpm = v } }
+    FieldBox { x: 495; y: 129; width: 62; value: root.bpm; onEdited: function(v) { root.bpm = v } }
 
     // Row 5: Composer
     Text { x: 4; width: 73; y: 164; horizontalAlignment: Text.AlignRight; text: "Composer:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     CheckBoxSmall { x: 86.5; y: 164; checked: root.setComposer; onToggled: function(v) { root.setComposer = v } }
-    FieldBox { x: 102.5; y: 159; width: 446; value: root.composer; onEdited: function(v) { root.composer = v } }
+    FieldBox { x: 102.5; y: 159; width: 454.5; value: root.composer; onEdited: function(v) { root.composer = v } }
 
     // Row 6: Comments (multi-line)
     Text { x: 4; width: 73; y: 194; horizontalAlignment: Text.AlignRight; text: "Comments:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
@@ -134,12 +135,12 @@ Item {
     Rectangle {
         x: 102.5
         y: 189
-        width: 446
+        width: 454.5
         height: 52
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextEdit {
             anchors.fill: parent
@@ -164,9 +165,9 @@ Item {
         width: 237
         height: 22
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -188,7 +189,7 @@ Item {
             width: 19.5
             height: 14
             radius: 4
-            color: root.dk ? "#2b2b2b" : "#e8e8e8"
+            color: root.dark ? "#323232" : "#ececec"
 
             Canvas {
                 id: genreChv
@@ -217,12 +218,12 @@ Item {
     Rectangle {
         x: 487.5
         y: 248
-        width: 60
+        width: 68.5
         height: 20
         radius: 5
         color: compArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4a4949" : "#d6d6d6")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
