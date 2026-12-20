@@ -1,4 +1,4 @@
-// QuartzImageDimensionsPane.qml — macOS 26 Quartz Image Dimensions & Options inspector pane
+// QuartzImageDimensionsPane.qml — macOS 27.3 Quartz Image Dimensions & Options inspector pane
 // Nib: Quartz.framework/QCPlasmaImageUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia 1.0
@@ -9,19 +9,20 @@ Rectangle {
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string widthValue: "0"
     property string heightValue: "0"
-    property bool disableColorCorrection: true
+    property bool disableColorCorrection: false
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#393939" : "#cacaca"
-    readonly property color cbOnFill: Theme.dark ? "#434343" : "#cdcdcd"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color boxFill: root.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#474646" : "#dbdbdb"
+    readonly property color cbOnFill: root.dark ? "#545353" : "#dcdcdc"
+    readonly property color cbOffFill: root.dark ? "#484747" : "#e5e5e5"
 
     // Image Dimensions section
     Text {
@@ -35,7 +36,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 17; y: 18; width: 266; height: 62; radius: 12
+        x: 17; y: 18; width: 266; height: 62; radius: 10
         color: root.boxFill
 
         Rectangle {
@@ -107,11 +108,11 @@ Rectangle {
     }
 
     Rectangle {
-        x: 17; y: 106; width: 266; height: 41; radius: 12
+        x: 17; y: 106; width: 266; height: 41; radius: 10
         color: root.boxFill
 
         Rectangle {
-            x: 30 - 17; y: 117 - 106; width: 14; height: 14; radius: 3.5
+            x: 30 - 17; y: 117 - 106; width: 14; height: 14; radius: 4
             color: root.disableColorCorrection ? root.cbOnFill : root.cbOffFill
 
             Canvas {
@@ -121,7 +122,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.ctrlInk
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -132,7 +133,7 @@ Rectangle {
                     ctx.stroke()
                 }
                 Connections {
-                    target: Theme
+                    target: root
                     function onDarkChanged() { chkCanvas.requestPaint() }
                 }
             }
