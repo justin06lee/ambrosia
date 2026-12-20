@@ -1,5 +1,5 @@
-// macOS 26 Automator Media Browser Add sheet — pixel-matched to
-// GetSpecifiediPhotoItems MediaBrowserPanel-win-458x343 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Automator Media Browser Add sheet — pixel-matched to
+// GetSpecifiediPhotoItems MediaBrowserPanel.nib (458x343) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -37,15 +37,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -63,15 +63,15 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

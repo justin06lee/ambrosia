@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Show Location in Maps pane — pixel-matched to
+// Show Location in Maps main.nib (165x38) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -8,22 +10,23 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
     property var mapTypes: ["map", "satellite", "hybrid", "transit"]
     property int mapTypeIndex: 0
     signal mapTypeSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color chevCol: dk ? "#d8d8d8" : "#303030"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
         x: 10; y: 12
         text: "Map type:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering
     }
 
     // Map type popup (70.5, 9, 81x20, r=5)
@@ -32,7 +35,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.mapTypes[root.mapTypeIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
         }
         Canvas {
             id: typeChev; x: 62.5; y: 2; width: 14; height: 16

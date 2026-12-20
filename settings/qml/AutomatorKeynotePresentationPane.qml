@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Export Media Items to Keynote pane — pixel-matched to
+// Export Media Items to Keynote main.nib (395x97) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -8,7 +10,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
     property bool createNewPresentation: true
     property var documentSizes: ["default", "1024 x 768", "1280 x 720", "1920 x 1080"]
     property int documentSizeIndex: 0
@@ -21,19 +23,20 @@ Item {
     signal documentSizeSelected(int index)
     signal startModeSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color tickCol: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color chevCol: dk ? "#d8d8d8" : "#303030"
+    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color tickCol: dk ? "#e5e5e5" : "#262626"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     // Row 1: Create new presentation + Document size: [default]
     Rectangle {
-        x: 10; y: 11; width: 14; height: 14; radius: 4
+        x: 10; y: 13; width: 14; height: 14; radius: 4
         color: root.createNewPresentation ? root.cbOn : root.cbOff
         Canvas {
             id: cb1; anchors.fill: parent
@@ -45,24 +48,24 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 11; text: "Create new presentation"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 29; y: 13; text: "Create new presentation"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     MouseArea {
-        x: 10; y: 9; width: 150; height: 18; cursorShape: Qt.PointingHandCursor
+        x: 10; y: 11; width: 150; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.createNewPresentation = !root.createNewPresentation; cb1.requestPaint(); root.optionToggled() }
     }
 
-    Text { x: 165; y: 11; text: "Document size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 165; y: 13; text: "Document size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
 
-    // Document size popup (254.5, 9, 86x20, r=5)
+    // Document size popup (255, 10, 85x20, r=5)
     Rectangle {
-        x: 254.5; y: 9; width: 86; height: 20; radius: 5; color: root.btnBg
+        x: 255; y: 10; width: 85; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.documentSizes[root.documentSizeIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
         }
         Canvas {
-            id: sizeChev; x: 67.5; y: 2; width: 14; height: 16
+            id: sizeChev; x: 66.5; y: 2; width: 14; height: 16
             onPaint: {
                 var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -78,7 +81,7 @@ Item {
 
     // Row 2: Scale images to fill slides
     Rectangle {
-        x: 10; y: 31.5; width: 14; height: 14; radius: 4
+        x: 10; y: 33.5; width: 14; height: 14; radius: 4
         color: root.scaleImagesToFill ? root.cbOn : root.cbOff
         Canvas {
             id: cb2; anchors.fill: parent
@@ -90,15 +93,15 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 31.5; text: "Scale images to fill slides"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 29; y: 33.5; text: "Scale images to fill slides"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     MouseArea {
-        x: 10; y: 29.5; width: 160; height: 18; cursorShape: Qt.PointingHandCursor
+        x: 10; y: 31.5; width: 160; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.scaleImagesToFill = !root.scaleImagesToFill; cb2.requestPaint(); root.optionToggled() }
     }
 
     // Row 3: Use image descriptions for slide presenter notes
     Rectangle {
-        x: 10; y: 52; width: 14; height: 14; radius: 4
+        x: 10; y: 53; width: 14; height: 14; radius: 4
         color: root.useImageDescriptions ? root.cbOn : root.cbOff
         Canvas {
             id: cb3; anchors.fill: parent
@@ -110,9 +113,9 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 52; text: "Use image descriptions for slide presenter notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 29; y: 53; text: "Use image descriptions for slide presenter notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
     MouseArea {
-        x: 10; y: 50; width: 280; height: 18; cursorShape: Qt.PointingHandCursor
+        x: 10; y: 51; width: 280; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.useImageDescriptions = !root.useImageDescriptions; cb3.requestPaint(); root.optionToggled() }
     }
 
@@ -142,7 +145,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.startModes[root.startModeIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
         }
         Canvas {
             id: modeChev; x: 175.5; y: 2; width: 14; height: 16
