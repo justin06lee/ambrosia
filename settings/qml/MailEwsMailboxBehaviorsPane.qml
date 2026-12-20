@@ -1,5 +1,5 @@
-// macOS 26 Mail Exchange (EWS) Mailbox Behaviors pane — pixel-matched to
-// Mail_PreferencesWindow_EWSMailboxBehaviorsController-view-319x300 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail Exchange (EWS) Mailbox Behaviors pane — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc EWSMailboxBehaviorsController (334x300) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,22 +12,22 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
-    property bool storeDraftsOnServer: false
-    property bool storeSentOnServer: false
-    property bool storeJunkOnServer: false
-    property bool storeDeletedOnServer: false
-    property string eraseJunk: ""
-    property string eraseDeleted: ""
+    property bool storeDraftsOnServer: true
+    property bool storeSentOnServer: true
+    property bool storeJunkOnServer: true
+    property bool storeDeletedOnServer: true
+    property string eraseJunk: "Never"
+    property string eraseDeleted: "After one month"
     property var eraseOptions: ["Never", "After one day", "After one week", "After one month", "When quitting Mail"]
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color popText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent

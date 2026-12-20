@@ -1,30 +1,34 @@
-// MailFontFamilyInspectorPopup.qml — macOS 26 Mail compose inspector bar Font Family popup button
-// Nib: Mail / MailInspectorBarItemController-view-100x22 (110x20 opaque)
+// MailFontFamilyInspectorPopup.qml — macOS 27.3 Golden Gate Mail compose inspector bar Font Family popup button
+// Nib: Mail.app / MailInspectorBarItemController.nib (100x22)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
-    implicitWidth: 110
-    implicitHeight: 20
+    implicitWidth: 100
+    implicitHeight: 22
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var families: ["Font Family", "Helvetica", "Inter", "SF Pro", "Georgia", "Menlo"]
     property int currentIndex: 0
     signal familyChanged(int index)
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    onIsDarkChanged: chevCanvas.requestPaint()
+    onDarkChanged: chevCanvas.requestPaint()
 
     Rectangle {
-        anchors.fill: parent
+        x: 0
+        y: 1
+        width: parent.width
+        height: parent.height - 2
         radius: 5
         color: btnArea.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d5d5d5")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4a4949" : "#dfdfdf")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -34,22 +38,22 @@ Rectangle {
             text: (root.currentIndex >= 0 && root.currentIndex < root.families.length)
                   ? root.families[root.currentIndex]
                   : "Font Family"
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Font.Normal
         }
 
         Canvas {
             id: chevCanvas
-            x: 94.5
+            x: 84.5
             y: 4.5
             width: 8
             height: 11
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
