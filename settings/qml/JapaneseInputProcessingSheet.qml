@@ -1,4 +1,4 @@
-// macOS 26 Japanese Input Method processing progress sheet — pixel-matched to
+// macOS 27.3 Golden Gate Japanese Input Method processing progress sheet — pixel-matched to
 // JIMPrefPane-win-337x131 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string statusText: "Now processing..."
     property real progress: 0.0
 
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -28,7 +29,7 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -39,9 +40,9 @@ Item {
         width: 297
         height: 8
         radius: 4
-        color: root.dk ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: root.dk ? "#383838" : "#d8d8d8"
+        border.color: root.dark ? "#454444" : "#e5e5e5"
         clip: true
 
         Rectangle {
@@ -50,7 +51,7 @@ Item {
             width: Math.max(4, Math.min(parent.width, Math.round(root.progress * parent.width)))
             height: parent.height
             radius: 4
-            color: "#aaaaaa"
+            color: "#a9a9a9"
         }
     }
 
@@ -61,15 +62,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

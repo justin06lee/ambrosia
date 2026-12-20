@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Interpolation Curve inspector (QCInterpolationUI-view-300x499, 300x499pt).
-// Measured against macOS 26 QuartzComposer QCInterpolationUI in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate QuartzComposer QCInterpolationUI in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 300
@@ -15,17 +15,17 @@ Item {
     property string timeValue: ""
     property string valueText: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color radioText: dark ? "#dddddd" : "#262626"
-    readonly property color subText: "#515151"
-    readonly property color radioUnchecked: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color radioChecked: dark ? "#434343" : "#cdcdcd"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
-    readonly property color boxBorder: dark ? "#111111" : "#8f8f8f"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
+    readonly property color radioText: dark ? "#e5e5e5" : "#242424"
+    readonly property color subText: dark ? "#787878" : "#767676"
+    readonly property color radioUnchecked: dark ? "#484747" : "#e5e5e5"
+    readonly property color radioChecked: dark ? "#525151" : "#dddddd"
+    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color boxBorder: dark ? "#141212" : "#a5a5a5"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
