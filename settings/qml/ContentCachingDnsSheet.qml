@@ -1,5 +1,5 @@
-// ContentCachingDnsSheet.qml — macOS 26 Content Caching DNS TXT Record configuration sheet
-// Nib: SharingPrefsExtension.appex/ContentCaching-win-450x244 (450x244)
+// ContentCachingDnsSheet.qml — macOS 27.3 Content Caching DNS TXT Record configuration sheet
+// Nib: Sharing.appex/ContentCaching.nib (450×244 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,22 +9,23 @@ Rectangle {
     implicitHeight: 244
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     // 0 = BIND, 1 = Windows
     property int dnsType: 0
     property alias txtRecord: txtEdit.text
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color radioOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color radioOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#dddddd"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDotInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#414040" : "#eaeaea"
 
     Text {
         x: 18; y: 20; width: 84; height: 16
@@ -66,8 +67,13 @@ Rectangle {
         color: root.wellFill
         border.color: root.wellBorder
         border.width: 1
+        // macOS 27.3 NSScrollView vertical scroller gutter (x=412..428.5)
+        Rectangle {
+            x: parent.width - 18; y: 1; width: 17; height: parent.height - 2
+            color: root.color
+        }
         Flickable {
-            anchors.fill: parent; anchors.margins: 4
+            anchors.fill: parent; anchors.margins: 4; anchors.rightMargin: 20
             clip: true
             contentWidth: width
             contentHeight: txtEdit.paintedHeight

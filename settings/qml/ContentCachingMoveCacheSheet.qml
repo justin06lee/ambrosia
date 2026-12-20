@@ -1,5 +1,5 @@
-// macOS 26 System Settings Content Caching Move Cache volume sheet — pixel-matched to
-// Sharing ContentCaching-win-450x204 in Dark & Light modes at 2x Retina.
+// macOS 27.3 System Settings Content Caching Move Cache volume sheet — pixel-matched to
+// Sharing.appex ContentCaching.nib (450×204 pt) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -30,7 +30,7 @@ Item {
         height: 120
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         ListView {
@@ -72,15 +72,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#dfdfdf")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -98,15 +98,15 @@ Item {
         height: 24
         radius: 6
         color: moveMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#dfdfdf")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Move"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

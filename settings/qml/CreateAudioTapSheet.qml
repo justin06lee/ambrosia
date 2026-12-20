@@ -1,5 +1,5 @@
-// macOS 26 Audio MIDI Setup Create Audio Tap sheet — pixel-matched to
-// Audio MIDI Setup_AudioTapStoryboard_AddAudioTapID-view-400x441 in Dark & Light at 2x Retina.
+// macOS 27.3 Audio MIDI Setup Create Audio Tap sheet — pixel-matched to
+// Audio MIDI Setup AudioTapStoryboard AddAudioTapID (400×441 pt) in Dark & Light at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -24,27 +24,28 @@ Item {
     signal addProcessRequested()
     signal removeProcessRequested(int index)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color labelColor: dark ? "#e1e1e1" : "#212121"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupText: dark ? "#e4e4e4" : "#222222"
-    readonly property color chevColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color chevColor: dark ? "#e5e5e5" : "#303030"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadow: "#2e2e2e"
-    readonly property color plusColor: dark ? "#e4e4e4" : "#222222"
-    readonly property color minusDisColor: dark ? "#5b5b5b" : "#b2b2b2"
-    readonly property color boxOff: dark ? "#343434" : "#dedede"
-    readonly property color boxOn: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnEnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnDisFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisText: dark ? "#686868" : "#a8a8a8"
+    readonly property color listBorder: dark ? "#424242" : "#eaeaea"
+    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#343434" : "#eaeaea"
+    readonly property color headerTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color plusColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color minusDisColor: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnEnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle {
         anchors.fill: parent
@@ -197,6 +198,14 @@ Item {
         }
 
         Rectangle {
+            x: parent.width - 2
+            y: 7
+            width: 1
+            height: 16
+            color: root.headerTick
+        }
+
+        Rectangle {
             x: 1
             y: 28
             width: parent.width - 2
@@ -204,7 +213,6 @@ Item {
             color: root.headerRule
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
