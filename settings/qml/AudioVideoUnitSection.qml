@@ -1,23 +1,24 @@
-// AudioVideoUnitSection — AVB Video Unit inspector section (macOS 26 AACManagementVideoUnitInfoViewController-view-793x61).
+// AudioVideoUnitSection — AVB Video Unit inspector section (macOS 27 AACManagementVideoUnitInfoViewController-view-793x61).
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
     implicitWidth: 793
-    implicitHeight: 62
+    implicitHeight: 61
     width: 793
-    height: 62
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    height: 61
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property bool expanded: false
     property string videoUnitName: ""
     property string clockDomain: ""
 
-    readonly property color disabledLabelInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color chevronInk: Theme.dark ? "#7d7d7d" : "#969696"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color disabledLabelInk: root.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color chevronInk: root.dark ? "#7d7d7d" : "#969696"
+    readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
 
     Canvas {
         id: disclosureArrow
@@ -25,7 +26,7 @@ Rectangle {
         y: 0
         width: 13
         height: 13
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         property bool isOpen: root.expanded
         onDarkModeChanged: requestPaint()
         onIsOpenChanged: requestPaint()
@@ -65,7 +66,7 @@ Rectangle {
 
     Text {
         x: 17
-        y: 24
+        y: 23
         width: 244
         height: 14
         text: "Video Unit Name:"
@@ -78,10 +79,10 @@ Rectangle {
 
     Rectangle {
         x: 266
-        y: 19
+        y: 18
         width: 502
         height: 24
-        radius: 5
+        radius: 6
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -94,7 +95,7 @@ Rectangle {
             onTextChanged: root.videoUnitName = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: Theme.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             verticalAlignment: TextInput.AlignVCenter
             clip: true
         }
@@ -103,10 +104,10 @@ Rectangle {
     Canvas {
         id: nameSpinner
         x: 775
-        y: 19
+        y: 18
         width: 16
         height: 16
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
@@ -130,7 +131,7 @@ Rectangle {
 
     Text {
         x: 17
-        y: 48
+        y: 47
         width: 244
         height: 14
         text: "Clock Domain:"
@@ -143,7 +144,7 @@ Rectangle {
 
     Text {
         x: 267
-        y: 48
+        y: 47
         width: 500
         height: 14
         text: root.clockDomain

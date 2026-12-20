@@ -1,4 +1,4 @@
-// AudioUnitNetReceivePane.qml — macOS 26 CoreAudio AUNetReceive network audio stream view
+// AudioUnitNetReceivePane.qml — macOS 27 CoreAudio AUNetReceive network audio stream view
 // Nib: CoreAudioAUUI.bundle/AUNetReceive-view-338x294 (338x294)
 import QtQuick
 import Ambrosia 1.0
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 294
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string statusText: ""
     property string senderText: ""
@@ -21,13 +22,14 @@ Rectangle {
     signal removeHostClicked(int index)
     signal selectHostClicked(int index)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellAlt: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color divCol: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color wellFill: root.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellAlt: root.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color wellOuterBorder: root.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color wellInnerBorder: root.dark ? "#3a3a3a" : "#ededed"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
 
     Text {
         x: 18; y: 23; width: 45; height: 14
@@ -81,8 +83,6 @@ Rectangle {
     Rectangle {
         x: 20; y: 107; width: 298; height: 135
         color: root.wellFill
-        border.color: root.wellBorder
-        border.width: 1
         clip: true
 
         Item {
@@ -96,20 +96,32 @@ Rectangle {
                 }
             }
         }
+
+        // 2-ring Retina NSScrollView bezel (outer 0.5pt + inner 0.5pt)
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 0.5; color: root.wellOuterBorder }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 0.5; color: root.wellOuterBorder }
+        Rectangle { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.wellOuterBorder }
+        Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.wellOuterBorder }
+        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: root.wellInnerBorder }
+        Rectangle { x: 0.5; y: parent.height - 1; width: parent.width - 1; height: 0.5; color: root.wellInnerBorder }
+        Rectangle { x: 0.5; y: 0.5; width: 0.5; height: parent.height - 1; color: root.wellInnerBorder }
+        Rectangle { x: parent.width - 1; y: 0.5; width: 0.5; height: parent.height - 1; color: root.wellInnerBorder }
     }
 
     // Small-square + button (21, 248, 23x22)
     Canvas {
         id: addHostCv
         x: 21; y: 248; width: 23; height: 22
+        property bool dk: root.dark
+        onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var rim = Theme.dark ? "#565656" : "#b4b4b4"
-            var ink = Theme.dark ? "#dddddd" : "#272727"
+            var rim = dk ? "#676666" : "#b4b4b4"
+            var ink = dk ? "#e5e5e5" : "#272727"
             var g = ctx.createLinearGradient(0, 1, 0, 21)
-            g.addColorStop(0, Theme.dark ? "#404040" : "#fafafa")
-            g.addColorStop(1, Theme.dark ? "#393939" : "#f5f5f5")
+            g.addColorStop(0, dk ? "#4e4d4d" : "#fafafa")
+            g.addColorStop(1, dk ? "#474646" : "#f5f5f5")
             ctx.fillStyle = g
             ctx.fillRect(1, 1, 21, 20)
             ctx.strokeStyle = rim; ctx.lineWidth = 1
@@ -120,7 +132,6 @@ Rectangle {
             ctx.moveTo(11.5, 6.0); ctx.lineTo(11.5, 16.0)
             ctx.stroke()
         }
-        Connections { target: Theme; function onDarkChanged() { addHostCv.requestPaint() } }
         MouseArea { anchors.fill: parent; onClicked: root.addHostClicked() }
     }
 
@@ -128,15 +139,19 @@ Rectangle {
     Canvas {
         id: remHostCv
         x: 52; y: 248; width: 23; height: 22
+        property bool dk: root.dark
+        property int sel: root.selectedIndex
+        onDkChanged: requestPaint()
+        onSelChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var en = root.selectedIndex >= 0
-            var rim = en ? (Theme.dark ? "#565656" : "#b4b4b4") : (Theme.dark ? "#3a3a3a" : "#d8d8d8")
-            var ink = en ? (Theme.dark ? "#dddddd" : "#272727") : (Theme.dark ? "#666666" : "#b8b8b8")
+            var en = sel >= 0
+            var rim = en ? (dk ? "#676666" : "#b4b4b4") : (dk ? "#484747" : "#dadada")
+            var ink = en ? (dk ? "#e5e5e5" : "#272727") : (dk ? "#6f6e6e" : "#b8b8b8")
             var g = ctx.createLinearGradient(0, 1, 0, 21)
-            g.addColorStop(0, en ? (Theme.dark ? "#404040" : "#fafafa") : (Theme.dark ? "#2f2f2f" : "#f8f8f8"))
-            g.addColorStop(1, en ? (Theme.dark ? "#393939" : "#f5f5f5") : (Theme.dark ? "#2c2c2c" : "#f7f7f7"))
+            g.addColorStop(0, en ? (dk ? "#4e4d4d" : "#fafafa") : (dk ? "#3a3939" : "#fcfcfc"))
+            g.addColorStop(1, en ? (dk ? "#474646" : "#f5f5f5") : (dk ? "#363535" : "#f9f9f9"))
             ctx.fillStyle = g
             ctx.fillRect(1, 1, 21, 20)
             ctx.strokeStyle = rim; ctx.lineWidth = 1
@@ -146,8 +161,6 @@ Rectangle {
             ctx.moveTo(6.5, 11.0); ctx.lineTo(16.5, 11.0)
             ctx.stroke()
         }
-        Connections { target: Theme; function onDarkChanged() { remHostCv.requestPaint() } }
-        Connections { target: root; function onSelectedIndexChanged() { remHostCv.requestPaint() } }
         MouseArea { anchors.fill: parent; enabled: root.selectedIndex >= 0; onClicked: root.removeHostClicked(root.selectedIndex) }
     }
 

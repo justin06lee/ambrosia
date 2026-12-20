@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// AVB Audio Unit configuration section (AACManagementAudioUnitInfoViewController-view-793x87, 793x90pt).
-// Measured against macOS 26 AVB Audio Configuration AACManagementAudioUnitInfoViewController in Dark and Light modes.
+// AVB Audio Unit configuration section (AACManagementAudioUnitInfoViewController-view-793x87).
+// Measured against macOS 27 AVB Audio Configuration AACManagementAudioUnitInfoViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 793
-    implicitHeight: 90
+    implicitHeight: 87
     width: implicitWidth
     height: implicitHeight
 
@@ -19,13 +19,13 @@ Item {
     property bool loadingName: true
     property bool loadingRate: true
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color disabledLabel: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupText: dark ? "#dfdfdf" : "#1d1d1d"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
     readonly property color chevColor: dark ? "#7d7d7d" : "#969696"
 
     Rectangle {
@@ -121,7 +121,7 @@ Item {
 
         Text {
             x: 19
-            y: 24
+            y: 21
             width: 242
             height: 14
             horizontalAlignment: Text.AlignRight
@@ -134,10 +134,10 @@ Item {
 
         Rectangle {
             x: 266
-            y: 19
+            y: 16
             width: 502
             height: 24
-            radius: 5
+            radius: 6
             color: root.fieldFill
             border.width: 1
             border.color: root.fieldBorder
@@ -158,13 +158,13 @@ Item {
 
         MiniSpinner {
             x: 775
-            y: 19
+            y: 16
             visible: root.loadingName
         }
 
         Text {
             x: 19
-            y: 53
+            y: 50
             width: 242
             height: 14
             horizontalAlignment: Text.AlignRight
@@ -177,7 +177,7 @@ Item {
 
         Rectangle {
             x: 267
-            y: 50
+            y: 47
             width: 500
             height: 20
             radius: 5
@@ -226,13 +226,13 @@ Item {
 
         MiniSpinner {
             x: 775
-            y: 48
+            y: 45
             visible: root.loadingRate
         }
 
         Text {
             x: 19
-            y: 76
+            y: 73
             width: 242
             height: 14
             horizontalAlignment: Text.AlignRight
@@ -245,7 +245,7 @@ Item {
 
         Text {
             x: 267
-            y: 76
+            y: 73
             width: 500
             height: 14
             verticalAlignment: Text.AlignVCenter
