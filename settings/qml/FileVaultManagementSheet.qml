@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // FileVault Disk Encryption Management sheet (Setup Assistant FDEManagement, 561x422).
-// Pixel-matched against macOS 26 Setup Assistant.app (FDEManagement.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Setup Assistant.app (FDEManagement.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 561
     implicitHeight: 422
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string promptText: ""
@@ -22,11 +22,11 @@ Rectangle {
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disBtnText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Text {
         x: 18
