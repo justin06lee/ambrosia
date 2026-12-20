@@ -1,4 +1,4 @@
-// macOS 26 Keychain Access Settings pane (KCAPreferences-win-523x99).
+// macOS 27.3 Golden Gate Keychain Access Settings pane (KCAPreferences-win-523x99).
 import QtQuick
 import Ambrosia
 
@@ -7,13 +7,14 @@ Item {
     implicitWidth: 523
     implicitHeight: 99
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool searchDirectoryServices: false
     signal resetDefaultKeychainsRequested()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -22,19 +23,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.searchDirectoryServices
-                   ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                   : (root.isDark ? "#343434" : "#dedede")
+                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: dirChk
                 anchors.fill: parent
                 visible: root.searchDirectoryServices
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -50,7 +51,7 @@ Item {
             text: "Search directory services for certificates"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -63,14 +64,14 @@ Item {
 
     Rectangle {
         x: 20; y: 56; width: 181; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
-            text: "Reset Default Keychains..."
+            text: "Reset Default Keychains\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -82,12 +83,12 @@ Item {
     }
 
     Text {
-        x: 209; y: 54; width: 312
+        x: 207; y: 53; width: 298
         text: "Create new empty \u201clogin\u201d and \u201cLocal Items\u201d keychains. You\nwill lose all items currently stored in these keychains."
         font.family: Theme.uiFont
         font.pixelSize: 10
         lineHeight: 1.15
-        color: root.isDark ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 }

@@ -1,4 +1,4 @@
-// KeychainUnlockPassphraseSheet — Unlock Keychain passphrase sheet (macOS 26 KeychainPassphraseUnlock-win-439x150).
+// KeychainUnlockPassphraseSheet — Unlock Keychain passphrase sheet (macOS 27.3 Golden Gate KeychainPassphraseUnlock-win-439x154).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 154
     width: 439
     height: 154
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string password: ""
 
@@ -16,11 +17,11 @@ Rectangle {
     signal cancelled()
     signal accepted(string pwd)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color controlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color controlInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
 
     // Password:
     Text {
@@ -34,6 +35,7 @@ Rectangle {
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -76,6 +78,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -99,6 +102,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -122,6 +126,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.QtRendering
         }
 
         MouseArea {
