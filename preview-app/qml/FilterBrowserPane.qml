@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// Core Image Filter Browser pane, pixel-matched to macOS 26
+// Core Image Filter Browser pane, pixel-matched to macOS 27.3
 // ImageKit.framework FilterBrowserIKUISizeRegular.nib (526×402 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 526
     implicitHeight: 402
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string searchText: ""
     property bool previewEnabled: true
@@ -20,18 +21,19 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color browserBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color sqBorder: Theme.dark ? "#565656" : "#b4b4b4"
-    readonly property color sqTop: Theme.dark ? "#404040" : "#fafafa"
-    readonly property color sqBot: Theme.dark ? "#393939" : "#f5f5f5"
-    readonly property color sqGlyph: Theme.dark ? "#e2e2e2" : "#262626"
-    readonly property color cbFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbMark: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color labelInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color phInk: Theme.dark ? "#8b8b8b" : "#787878"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color browserBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color sqBorder: dark ? "#676666" : "#b4b4b4"
+    readonly property color sqTop: dark ? "#4e4d4d" : "#fafafa"
+    readonly property color sqBot: dark ? "#474646" : "#f5f5f5"
+    readonly property color sqGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbMark: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color phInk: dark ? "#8e8d8d" : "#787878"
 
     // Capsule Search field (20,15 335×24) with 1pt outer bezel
     Rectangle {
@@ -43,9 +45,11 @@ Rectangle {
             // Magnifying glass
             Canvas {
                 x: 6; y: 4.5; width: 15; height: 15
+                property color ink: root.phInk
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
-                    ctx.strokeStyle = root.phInk; ctx.lineWidth = 1.4; ctx.lineCap = "round"
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.lineCap = "round"
                     ctx.beginPath(); ctx.arc(6.5, 6.5, 4.5, 0, Math.PI * 2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(9.8, 9.8); ctx.lineTo(13.2, 13.2); ctx.stroke()
                 }
@@ -93,12 +97,14 @@ Rectangle {
         x: 72; y: 365; width: 70; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
-            color: root.previewEnabled ? root.cbFill : (Theme.dark ? "#292929" : "#e9e9e9")
+            color: root.previewEnabled ? root.cbFill : root.cbOffFill
             Canvas {
                 anchors.fill: parent; visible: root.previewEnabled
+                property color ink: root.cbMark
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
-                    ctx.strokeStyle = root.cbMark; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.2, 8.2); ctx.lineTo(6.8, 11.0); ctx.lineTo(11.8, 4.8); ctx.stroke()
                 }
             }
@@ -113,12 +119,12 @@ Rectangle {
 
     // Cancel (362,361 66×24) & OK (440,361 66×24)
     Rectangle {
-        x: 362; y: 361; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 362; y: 361; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 440; y: 361; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 440; y: 361; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "OK"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
     }
