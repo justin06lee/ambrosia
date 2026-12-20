@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Calendar Print Preview sheet, pixel-matched to macOS 26
+// Calendar Print Preview sheet, pixel-matched to macOS 27.3
 // Calendar's PrintPanel.nib (797×510 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 510
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string viewLabel: "Day"
     property string paperLabel: "US Letter"
@@ -22,12 +22,13 @@ Rectangle {
     signal cancelled()
     signal continued()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color trackFill: Theme.dark ? "#343434" : "#dedede"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color trackFill: Theme.dark ? "#403f3f" : "#e8e8e8"
+    readonly property color accentBlue: "#017aff"
 
     component SmallPopup: Rectangle {
         property string label: ""
@@ -70,14 +71,15 @@ Rectangle {
 
     component SmallPush: Rectangle {
         property string label: ""
+        property bool primary: false
         signal clicked()
         height: 20; radius: 5
-        color: root.ctrlFill
+        color: primary ? root.accentBlue : root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: parent.label
-            color: root.ctrlInk
+            color: parent.primary ? "#ffffff" : root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -150,8 +152,16 @@ Rectangle {
     Rectangle {
         x: 514; y: 199; width: 263; height: 219
         color: root.listFill
-        border.width: 1
+        border.width: 0.5
         border.color: root.boxBorder
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            color: "transparent"
+            border.width: 0.5
+            border.color: Theme.dark ? "#3a3a3a" : "#ededed"
+        }
 
         ListView {
             anchors.fill: parent
@@ -172,5 +182,5 @@ Rectangle {
     }
 
     SmallPush { x: 645.5; y: 472; width: 56; label: "Cancel"; onClicked: root.cancelled() }
-    SmallPush { x: 709.5; y: 472; width: 67.5; label: "Continue"; onClicked: root.continued() }
+    SmallPush { x: 709.5; y: 472; width: 67.5; label: "Continue"; primary: true; onClicked: root.continued() }
 }

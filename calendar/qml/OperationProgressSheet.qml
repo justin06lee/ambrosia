@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Calendar operation progress sheet, pixel-matched to macOS 26 Calendar's
+// Calendar operation progress sheet, pixel-matched to macOS 27.3 Calendar's
 // OperationPanel.nib (535×158 pt).
 Item {
     id: sheet
@@ -17,15 +17,15 @@ Item {
     property real progress: 0.0
     property var onCancel: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#007aff"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(opName, status, cb) {
         operationName = opName || "Updating Calendars…";
@@ -114,9 +114,9 @@ Item {
             width: 495
             height: 8
             radius: 4
-            color: Theme.dark ? "#303030" : "#dedede"
+            color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
             border.width: 0.5
-            border.color: Theme.dark ? "#383838" : "#cecece"
+            border.color: Theme.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 x: 0
