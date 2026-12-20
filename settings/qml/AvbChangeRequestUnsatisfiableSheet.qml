@@ -1,5 +1,5 @@
-// AvbChangeRequestUnsatisfiableSheet.qml — macOS 26 AVB Unsatisfiable Change Request dialog
-// Nib: AVB Audio Configuration.app/AACChangeRequestUnsatisfiableWindowController-win-480x148 (480x148)
+// AvbChangeRequestUnsatisfiableSheet.qml — macOS 27.3 AVB Unsatisfiable Change Request dialog
+// Nib: AVB Configuration.app/AACChangeRequestUnsatisfiableWindowController.nib (480x148)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,25 +9,28 @@ Rectangle {
     implicitHeight: 148
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool ignoreUnsatisfiable: false
     signal ignoreRequestClicked()
 
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
 
     // Left icon bezel (74x74 at x: 18, y: 18)
     Canvas {
         id: avbBezel
         x: 18; y: 18; width: 74; height: 74
+        property bool dk: root.dark
+        onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var rim = Theme.dark ? "#666666" : "#ffffff"
-            var capFill = Theme.dark ? "#272727" : "#ececec"
+            var rim = dk ? "#777777" : "#ffffff"
+            var capFill = dk ? "#302f2f" : "#f7f7f7"
 
             ctx.fillStyle = capFill
             ctx.beginPath()
@@ -52,7 +55,6 @@ Rectangle {
             ctx.lineTo(68.5, 73); ctx.quadraticCurveTo(73, 73, 73, 68.5); ctx.lineTo(73, 66.5)
             ctx.stroke()
         }
-        Connections { target: Theme; function onDarkChanged() { avbBezel.requestPaint() } }
     }
 
     Rectangle {
@@ -62,6 +64,8 @@ Rectangle {
             id: ignChk
             anchors.fill: parent
             visible: root.ignoreUnsatisfiable
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
@@ -71,7 +75,6 @@ Rectangle {
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { ignChk.requestPaint() } }
         }
     }
     Text {
