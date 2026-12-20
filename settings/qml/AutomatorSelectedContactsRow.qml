@@ -1,4 +1,4 @@
-// macOS 26 Automator Get Selected Contacts Items row — pixel-matched to
+// macOS 27.3 Golden Gate Automator Get Selected Contacts Items row — pixel-matched to
 // GetSelectedContactsItems2 main-view-500x37 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -19,28 +19,29 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10.5
-        y: 9.5
+        y: 12
         text: "Get selected"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 85
-        y: 8
+        y: 9
         width: 76.5
         height: 20
         radius: 5
         color: ma.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -48,7 +49,7 @@ Item {
             text: root.targetTypes[root.currentIndex] || "people"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -61,7 +62,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

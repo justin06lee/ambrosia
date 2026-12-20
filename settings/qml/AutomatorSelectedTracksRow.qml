@@ -12,10 +12,10 @@ Item {
     property int targetIndex: 0
     property var targetOptions: ["tracks", "playlists", "sources"]
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
 
     onDkChanged: targetChev.requestPaint()
 
@@ -26,17 +26,18 @@ Item {
 
     Text {
         x: 10.5
-        y: 9.5
+        y: 12
         text: "Get selected"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 85
-        y: 8
+        y: 9
         width: 82.5
         height: 20
         radius: 5
