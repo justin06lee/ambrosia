@@ -1,16 +1,16 @@
 import QtQuick
 import Ambrosia
 
-// Mail Settings Composing preference pane, pixel-matched to macOS 26 Mail's
-// ComposingPreferences.nib (542.5×612 pt).
+// Mail Settings Composing preference pane, pixel-matched to macOS 27.3 Mail's
+// ComposingPreferences.nib (774×612 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 542.5
+    implicitWidth: 774
     implicitHeight: 612
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string messageFormat: "Rich Text"
     property string checkSpelling: "As I Type"
@@ -30,16 +30,16 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
     readonly property color subInk: Theme.dark ? "#d8d8d8" : "#2f2f2f"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color radioOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color radioOnDot: Theme.dark ? "#e0e0e0" : "#353535"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color radioOnFill: Theme.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioOnDot: Theme.dark ? "#e7e7e7" : "#2c2c2c"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3a3a3a" : "#d8d8d8"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color phInk: Theme.dark ? "#a0a0a0" : "#767676"
 
     component MailPopup: Rectangle {
@@ -302,9 +302,9 @@ Rectangle {
         onClicked: root.includeAllOriginal = false
     }
 
-    // Help button (x=499.5, y=568, 24×24, r=12)
+    // Help button (x=731, y=568, 24×24, r=12)
     Rectangle {
-        x: 499.5; y: 568; width: 24; height: 24; radius: 12
+        x: 731; y: 568; width: 24; height: 24; radius: 12
         color: root.ctrlFill
 
         Text {
