@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Preview 3D / SceneKit Inspector General Info pane, pixel-matched to
-// macOS 26's PVInspectorC3DFileInfo.nib (320×190 pt) in Dark & Light.
+// macOS 27.3's PVInspectorC3DFileInfo.nib (320×190 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -18,9 +18,9 @@ Rectangle {
 
     width: 320
     height: 190
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
 
     readonly property var topRows: [
         { label: "File name:", value: root.fileName, y: 5 },
@@ -71,7 +71,7 @@ Rectangle {
         y: 114.5
         width: 300
         height: 1
-        color: root.dark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Repeater {

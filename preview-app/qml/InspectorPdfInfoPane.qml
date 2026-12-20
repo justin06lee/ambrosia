@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Preview Inspector General PDF Info pane (320x298 pt, measured offscreen
-// from macOS 26 Preview.app PVInspectorPDFFileInfo.nib).
+// from macOS 27.3 Preview.app PVInspectorPDFFileInfo.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string fileName: "-"
     property string documentType: "-"
     property string fileSize: "-"
@@ -24,10 +24,10 @@ Item {
     implicitWidth: 320
     implicitHeight: 298
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
-    readonly property color divider: dark ? "#393939" : "#d4d4d4"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
 
     component InfoRow: Item {
         property string keyText: ""

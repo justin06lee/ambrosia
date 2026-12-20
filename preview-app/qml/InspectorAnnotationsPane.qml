@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Preview Inspector Annotations pane, pixel-matched to macOS 26
+// Preview Inspector Annotations pane, pixel-matched to macOS 27.3
 // Preview's PVInspectorAnnotations.nib (320×433 pt).
 Rectangle {
     id: root
@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 433
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var annotations: []
 
-    readonly property color borderColor: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color hdrRule: Theme.dark ? "#383838" : "#dcdcdc"
-    readonly property color colDiv: Theme.dark ? "#424242" : "#dcdcdc"
-    readonly property color hdrInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color bodyInk: Theme.dark ? "#d8d8d8" : "#222222"
+    readonly property color borderColor: dark ? "#414040" : "#eaeaea"
+    readonly property color hdrRule: dark ? "#3e3d3d" : "#e5e5e5"
+    readonly property color colDiv: dark ? "#464545" : "#e5e5e5"
+    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         x: 0; y: 0; width: root.width; height: 413
@@ -44,7 +45,6 @@ Rectangle {
         }
 
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrRule }
-        Rectangle { visible: Theme.dark; x: 1; y: 29; width: parent.width - 2; height: 0.5; color: "#2e2e2e" }
 
         ListView {
             x: 1; y: 29; width: parent.width - 2; height: parent.height - 30

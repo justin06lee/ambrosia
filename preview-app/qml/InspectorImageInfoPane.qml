@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Preview Inspector General Image Info pane (320x212 pt, measured offscreen
-// from macOS 26 Preview.app PVInspectorImageFileInfo.nib).
+// from macOS 27.3 Preview.app PVInspectorImageFileInfo.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string fileName: "-"
     property string documentType: "-"
     property string fileSize: "-"
@@ -20,10 +20,10 @@ Item {
     implicitWidth: 320
     implicitHeight: 212
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
-    readonly property color divider: dark ? "#393939" : "#d4d4d4"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
 
     component InfoRow: Item {
         property string keyText: ""
@@ -59,7 +59,7 @@ Item {
         InfoRow { y: 71; keyText: "Creation date:"; valText: root.creationDate }
         InfoRow { y: 93; keyText: "Modification date:"; valText: root.modificationDate }
 
-        Rectangle { x: 10; y: 114.5; width: 298; height: 1; color: root.divider }
+        Rectangle { x: 10; y: 114.5; width: 300; height: 1; color: root.divider }
 
         InfoRow { y: 124; keyText: "Image size:"; valText: root.imageSize }
         InfoRow { y: 146; keyText: "Image DPI:"; valText: root.imageDpi }
