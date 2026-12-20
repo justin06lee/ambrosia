@@ -13,8 +13,8 @@ Item {
     property bool dark: Theme.dark
     property string gammaLabel: "Gamma 2.000"
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
