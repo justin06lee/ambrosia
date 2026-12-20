@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Photo Picker top accessory bar, pixel-matched to macOS 26's
+// Photos Photo Picker top accessory bar, pixel-matched to macOS 27.3's
 // IPXPhotoPickerAccessoryViewController.nib (907×32 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -15,14 +15,18 @@ Rectangle {
     signal cancelled()
     signal continued()
 
-    width: 907
-    height: 32
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    implicitWidth: 907
+    implicitHeight: 32
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkMuted: dark ? "#9a9a9a" : "#6b6b6b"
-    readonly property color tabActiveFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color tabActiveFill: dark ? "#474646" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color primaryFill: "#017aff"
+    readonly property color primaryInk: "#ffffff"
 
     readonly property var tabSpec: [
         { label: "All Items", x: 8, w: 73 },
@@ -96,12 +100,12 @@ Rectangle {
         width: 78.5
         height: 24
         radius: 6
-        color: root.btnFill
+        color: root.primaryFill
 
         Text {
             anchors.centerIn: parent
             text: root.continueLabel
-            color: root.inkPrimary
+            color: root.primaryInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

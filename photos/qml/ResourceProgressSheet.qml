@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Asset Resource Progress sheet, pixel-matched to macOS 26
+// Photos Asset Resource Progress sheet, pixel-matched to macOS 27.3
 // Photos' IPXAssetResourceProgressViewController.nib (375×110 pt).
 Rectangle {
     id: root
@@ -10,18 +10,18 @@ Rectangle {
     implicitHeight: 110
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string message: ""
     property real progress: 0.0
 
     signal cancelled()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: Theme.dark ? "#454444" : "#e5e5e5"
 
     Text {
         visible: root.message.length > 0
@@ -46,7 +46,7 @@ Rectangle {
             width: Math.max(4, root.progress * parent.width)
             height: parent.height
             radius: 4
-            color: "#aaaaaa"
+            color: "#007aff"
         }
     }
 
