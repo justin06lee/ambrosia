@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Print Dialog Watermark editor pane (PMWatermark, 478x104).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (PMWatermark.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (PMWatermark.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 478
     implicitHeight: 104
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
     clip: true
 
     property bool dark: Theme.dark
@@ -20,15 +20,15 @@ Rectangle {
 
     signal fontClicked()
 
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnDisFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisText: dark ? "#636363" : "#a6a6a6"
-    readonly property color segFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color segSelFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color segDiv: dark ? "#646464" : "#adadad"
-    readonly property color iconMuted: dark ? "#676767" : "#a7a7a7"
-    readonly property color iconUnsel: dark ? "#5c5c5c" : "#b3b3b3"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisText: dark ? "#767575" : "#b8b8b8"
+    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color segSelFill: dark ? "#4b4949" : "#e3e3e3"
+    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color iconMuted: dark ? "#848383" : "#b4b4b4"
+    readonly property color iconUnsel: dark ? "#7a7979" : "#bdbdbd"
     readonly property color fieldText: dark ? "#ffffff" : "#000000"
 
     Rectangle {

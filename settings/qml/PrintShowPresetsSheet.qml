@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Print Dialog Show Presets sheet (PMShowPresetsWindow, 398x393).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (PMShowPresetsWindow.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (PMShowPresetsWindow.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 398
     implicitHeight: 393
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var presets: []
@@ -21,13 +21,13 @@ Rectangle {
     signal accepted()
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color checkOffFill: dark ? "#343434" : "#dedede"
+    readonly property color checkText: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color tableBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableAlt: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color tableAlt: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20; y: 20; width: 100
