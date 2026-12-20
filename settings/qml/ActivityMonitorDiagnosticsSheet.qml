@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Activity Monitor — Running System Diagnostics sheet (ActivityMonitor-win-449x178, 449×178)
+// macOS 27.3 Golden Gate Activity Monitor — Running System Diagnostics sheet (ActivityMonitor-win-449x178, 449×178)
 Rectangle {
     id: root
 
@@ -16,7 +16,7 @@ Rectangle {
     implicitHeight: 178
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dk ? "#242222" : "#ffffff"
 
     onDkChanged: diagProgressCanvas.requestPaint()
     onProgressChanged: diagProgressCanvas.requestPaint()
@@ -25,7 +25,7 @@ Rectangle {
         x: 20
         y: 20.5
         text: root.headingText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -39,7 +39,7 @@ Rectangle {
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         text: root.messageText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -57,11 +57,11 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
-            ctx.fillStyle = dk ? "#303030" : "#e8e8e8"
+            ctx.fillStyle = dk ? "#3b3a3a" : "#f3f3f3"
             ctx.beginPath()
             ctx.roundedRect(0.25, 0.25, width - 0.5, height - 0.5, 3.75, 3.75)
             ctx.fill()
-            ctx.strokeStyle = dk ? "#383838" : "#d8d8d8"
+            ctx.strokeStyle = dk ? "#454444" : "#e5e5e5"
             ctx.lineWidth = 0.5
             ctx.stroke()
 
@@ -81,12 +81,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
