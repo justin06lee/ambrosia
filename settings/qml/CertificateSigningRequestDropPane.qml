@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Certificate Assistant CSR Drop Zone pane (DragCSR-view-418x325, 418x325pt).
-// Measured against macOS 26 Certificate Assistant DragCSR in Dark and Light modes.
+// Measured against macOS 27.3 Certificate Assistant DragCSR in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 418
@@ -14,13 +14,13 @@ Item {
     signal learnMoreRequested()
     signal csrDropped(string path)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
     readonly property color secondaryText: "#929292"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -29,7 +29,7 @@ Item {
 
     Text {
         x: 16
-        y: 11
+        y: 7
         width: 386
         text: "Please specify a Certificate Signing Request (CSR) used to\ngenerate a certificate."
         font.family: Theme.uiFont
@@ -41,7 +41,7 @@ Item {
 
     Text {
         x: 16
-        y: 66
+        y: 62
         width: 386
         text: "The CSR is created when someone requests a certificate from a CA.\nWhen someone uses this assistant to request a certificate, the CSR is\nsent to you via email."
         font.family: Theme.uiFont
@@ -53,15 +53,15 @@ Item {
 
     Rectangle {
         x: 16
-        y: 123
+        y: 119
         width: 384
-        height: 140
+        height: 144
         radius: 10
         color: root.cardFill
 
         Text {
             x: 18
-            y: 41
+            y: 45
             width: 348
             height: 16
             horizontalAlignment: Text.AlignHCenter
@@ -75,7 +75,7 @@ Item {
 
         Text {
             x: 18
-            y: 82
+            y: 86
             width: 348
             height: 14
             horizontalAlignment: Text.AlignHCenter
