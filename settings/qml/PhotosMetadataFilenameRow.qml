@@ -1,4 +1,4 @@
-// PhotosMetadataFilenameRow.qml — macOS 26 Photos Inspector filename metadata editor row
+// PhotosMetadataFilenameRow.qml — macOS 27.3 Golden Gate Photos Inspector filename metadata editor row
 // Nib: Photos / IPXMetadataEditorFilenameViewController-view-280x19 (280x21)
 import QtQuick
 import Ambrosia 1.0
@@ -10,11 +10,12 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property alias filename: filenameInput.text
     signal filenameEdited(string value)
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: root.dark ? "#242222" : "#ffffff"
 
     TextInput {
         id: filenameInput
@@ -23,7 +24,7 @@ Rectangle {
         width: parent.width - 23
         height: 16
         text: "Filename"
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 12
         selectByMouse: true
