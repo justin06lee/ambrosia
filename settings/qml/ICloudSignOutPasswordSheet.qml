@@ -1,5 +1,5 @@
-// ICloudSignOutPasswordSheet.qml — macOS 26 iCloud Sign Out password entry sheet
-// Nib: iCloudAccountSignOut/DUIiCloudSignOutViewController-view-450x120 (450x120)
+// ICloudSignOutPasswordSheet.qml — macOS 27.3 iCloud Sign Out password entry sheet
+// Nib: Erase Assistant.app / DUIiCloudSignOutViewController.nib (450x120)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property alias password: pwdInput.text
     property string errorMessage: ""
     signal submitted(string password)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: -2; y: 24; width: 66; height: 16
