@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos iCloud Photos onboarding setup screen, pixel-matched to macOS 26 Photos'
+// Photos iCloud Photos onboarding setup screen, pixel-matched to macOS 27.3 Photos'
 // IPXiCloudSetupViewController.nib (1052×672 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 672
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string heading: "iCloud Photos"
     property string body: "With iCloud Photos, you can store your entire collection of photos and videos in iCloud and access them from your Mac, iPhone, or iPad, or any web browser on iCloud.com. Photos and videos you take with your iPhone or iPad automatically appear in Photos on all your devices. And all your albums, edits, and favorites are kept up to date everywhere."
@@ -23,7 +23,7 @@ Rectangle {
     signal useICloudClicked()
     signal notNowClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color linkInk: Theme.dark ? "#d1d1d1" : "#3d3d3d"
 
     // 64×64 sky-blue folder emblem centered at (494, 133)
@@ -94,7 +94,7 @@ Rectangle {
     // Primary blue "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=6)
     Rectangle {
         x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 6
-        color: "#007bff"
+        color: "#017aff"
 
         Text {
             anchors.centerIn: parent

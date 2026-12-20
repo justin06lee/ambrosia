@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Open Image Sequence options pane, pixel-matched to macOS 26
+// Open Image Sequence options pane, pixel-matched to macOS 27.3
 // QuickTime Player.app MGOpenImageSequenceOptionsView.nib (290×141 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 141
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string resolution: ""
     property string frameRate: ""
@@ -19,9 +19,11 @@ Rectangle {
     signal cancelClicked()
     signal openClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryFill: "#017aff"
+    readonly property color primaryInk: "#ffffff"
 
     Repeater {
         model: [
@@ -59,8 +61,8 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 209; y: 105; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Open"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 209; y: 105; width: 66; height: 24; radius: 6; color: root.primaryFill
+        Text { anchors.centerIn: parent; text: "Open"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked() }
     }
 }
