@@ -1,49 +1,58 @@
-// macOS 26 Finder Get Info Open With disclosure section (InfoWindowOpenWithView-view-265x109).
+// macOS 27.3 Finder Get Info Open With disclosure section (InfoWindowOpenWithView.nib, 265x113).
 import QtQuick
 import Ambrosia
 
 Rectangle {
     id: root
     implicitWidth: 265
-    implicitHeight: 99
+    implicitHeight: 113
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool expanded: false
     property string headingText: "Open with:"
+    property string selectedApp: ""
     signal toggled(bool expanded)
+    signal popupClicked()
+    signal changeAllClicked()
+
+    readonly property color textInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color chevInk: dark ? "#808080" : "#bfbfbf"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepInk: dark ? "#474646" : "#eaeaea"
 
     Item {
         id: headerRow
         x: 0
         y: 0
         width: root.width
-        height: 22
+        height: 20
 
         Canvas {
             id: chevCanvas
-            x: 10
-            y: 5
-            width: 10
-            height: 11
+            x: 7
+            y: 3
+            width: 13
+            height: 13
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#ffffff" : "#000000"
+                ctx.strokeStyle = root.chevInk
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
                 if (root.expanded) {
-                    ctx.moveTo(1.5, 3.5)
-                    ctx.lineTo(5.0, 7.2)
-                    ctx.lineTo(8.5, 3.5)
+                    ctx.moveTo(3.0, 4.5)
+                    ctx.lineTo(6.5, 8.2)
+                    ctx.lineTo(10.0, 4.5)
                 } else {
-                    ctx.moveTo(2.5, 2.0)
-                    ctx.lineTo(6.0, 5.5)
-                    ctx.lineTo(2.5, 9.0)
+                    ctx.moveTo(4.5, 3.0)
+                    ctx.lineTo(8.2, 6.5)
+                    ctx.lineTo(4.5, 10.0)
                 }
                 ctx.stroke()
             }
@@ -56,12 +65,13 @@ Rectangle {
 
         Text {
             x: 22
-            y: 3.5
+            y: 2.5
+            height: 14
+            verticalAlignment: Text.AlignVCenter
             text: root.headingText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Bold
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.textInk
             renderType: Text.QtRendering
         }
 
@@ -75,12 +85,93 @@ Rectangle {
         }
     }
 
-    // Bottom separator hairline: y=97.5, h=1
+    // Small NSPopUpButton (15, 24, 235x20)
+    Rectangle {
+        x: 15
+        y: 24
+        width: 235
+        height: 20
+        radius: 5
+        color: root.ctrlFill
+
+        Text {
+            x: 10
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.selectedApp
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.ctrlInk
+        }
+
+        Canvas {
+            id: popChev
+            x: parent.width - 15
+            anchors.verticalCenter: parent.verticalCenter
+            width: 8
+            height: 12
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                ctx.strokeStyle = ink
+                ctx.lineWidth = 1.2
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(1.8, 4.8); ctx.lineTo(4.0, 2.5); ctx.lineTo(6.2, 4.8)
+                ctx.moveTo(1.8, 7.2); ctx.lineTo(4.0, 9.5); ctx.lineTo(6.2, 7.2)
+                ctx.stroke()
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.popupClicked()
+        }
+    }
+
+    Text {
+        x: 15
+        y: 48
+        width: 235
+        wrapMode: Text.WordWrap
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
+        text: "Use this application to open all documents like this one."
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.textInk
+    }
+
+    Rectangle {
+        x: 15
+        y: 84
+        width: 85.5
+        height: 20
+        radius: 5
+        color: root.ctrlFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Change All…"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.ctrlInk
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.changeAllClicked()
+        }
+    }
+
+    // Bottom separator hairline: y=111.5, h=1
     Rectangle {
         x: 0
-        y: 97.5
+        y: 111.5
         width: root.width
         height: 1
-        color: root.dark ? "#393939" : "#dddddd"
+        color: root.sepInk
     }
 }

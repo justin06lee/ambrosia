@@ -1,4 +1,4 @@
-// InfoCommentsDisclosureSection — Get Info Spotlight comments disclosure section (macOS 26 InfoWindowCommentsView-view-265x75).
+// InfoCommentsDisclosureSection — Get Info Spotlight comments disclosure section (macOS 27.3 Finder InfoWindowCommentsView.nib, 265x75).
 import QtQuick
 import Ambrosia 1.0
 
@@ -6,16 +6,19 @@ Rectangle {
     id: root
     implicitWidth: 265
     implicitHeight: 75
-    width: 265
-    height: 75
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    width: implicitWidth
+    height: implicitHeight
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool expanded: false
     property string commentsText: ""
 
-    readonly property color chevronInk: Theme.dark ? "#808080" : "#bfbfbf"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color dividerInk: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
 
     // Disclosure chevron
     Canvas {
@@ -24,7 +27,7 @@ Rectangle {
         y: 3
         width: 13
         height: 13
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         property bool isOpen: root.expanded
         onDarkModeChanged: requestPaint()
         onIsOpenChanged: requestPaint()
@@ -61,19 +64,26 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    TextEdit {
-        visible: root.expanded
-        x: 5
-        y: 25
-        width: 255
-        height: 44
-        text: root.commentsText
-        onTextChanged: root.commentsText = text
-        font.family: Theme.uiFont
-        font.pixelSize: 11
-        color: root.labelInk
-        wrapMode: TextEdit.Wrap
-        clip: true
+    Rectangle {
+        x: 4
+        y: 24
+        width: 257
+        height: 46
+        color: root.boxFill
+        border.width: 1
+        border.color: root.boxBorder
+
+        TextEdit {
+            anchors.fill: parent
+            anchors.margins: 3
+            text: root.commentsText
+            onTextChanged: root.commentsText = text
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.labelInk
+            wrapMode: TextEdit.Wrap
+            clip: true
+        }
     }
 
     // Bottom separator hairline
