@@ -3,11 +3,12 @@ import QtQuick.Effects
 import Ambrosia
 
 // Apply Privileges to Enclosed Items progress sheet, pixel-matched to
-// macOS 26 Finder's InfoWindowApplyToWindow.nib (424×60 pt).
+// macOS 27.3 Finder's InfoWindowApplyToWindow.nib (424×60 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -15,13 +16,13 @@ Item {
     property string folderName: "^0"
     property real progress: 0.0
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#dedede"
-    readonly property color trackRim: Theme.dark ? "#383838" : "#cecece"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : "#aaaaaa"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+        ? (dark ? "#007aff" : "#007aff")
+        : (dark ? "#b2b2b2" : "#b8b8b8")
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name) {
         folderName = name || "Folder";
@@ -38,7 +39,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -64,6 +66,31 @@ Item {
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
+
+        // Hand-drawn 32×32 metallic gear badge at (11, 14)
+        Canvas {
+            x: 11; y: 14; width: 32; height: 32
+            onPaint: {
+                var c = getContext("2d"); c.reset()
+                var cx = 16, cy = 16, n = 12
+                var g = c.createLinearGradient(0, 2, 0, 30)
+                g.addColorStop(0, "#d4d4d4"); g.addColorStop(1, "#8d8d8d")
+                c.fillStyle = g
+                c.beginPath()
+                for (var i = 0; i < n * 2; i++) {
+                    var r = (i % 2 === 0) ? 14.2 : 11.4
+                    var a = (i * Math.PI) / n
+                    var px = cx + r * Math.cos(a), py = cy + r * Math.sin(a)
+                    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py)
+                }
+                c.closePath(); c.fill()
+                c.globalCompositeOperation = "destination-out"
+                c.beginPath(); c.arc(cx, cy, 6.2, 0, Math.PI * 2); c.fill()
+                c.globalCompositeOperation = "source-over"
+                c.strokeStyle = "#777777"; c.lineWidth = 0.8
+                c.beginPath(); c.arc(cx, cy, 8.6, 0, Math.PI * 2); c.stroke()
+            }
+        }
 
         // 11pt status text (NSTextField x=55 + 2pt = 57, y=6, w=348, h=14)
         Text {

@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Enter User or Group Name sheet, pixel-matched to macOS 26 Finder's
+// Enter User or Group Name sheet, pixel-matched to macOS 27.3 Finder's
 // AFPUserGroupSheet.nib (313×97 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -16,17 +17,15 @@ Item {
     property string valueText: ""
     property var onAccept: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color disBtnFill: Theme.dark ? "#262626" : "#e2e2e2"
-    readonly property color disBtnInk: Theme.dark ? "#6f6f6f" : "#9c9c9c"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(prompt, cb) {
         promptText = prompt || "Enter a user or group name:";
@@ -55,7 +54,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 

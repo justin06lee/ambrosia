@@ -2,13 +2,15 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Turn Off Encryption / Unlock Disk password sheet, pixel-matched to macOS 26
+// Turn Off Encryption / Unlock Disk password sheet, pixel-matched to macOS 27.3
 // Finder's DecryptionPasswordSheet.nib (430×157 pt).
 Item {
     id: sheet
 
     property var finder: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property url iconSource: "qrc:/qt/qml/Files/art/folder.svg"
     property alias cardItem: card
 
@@ -16,18 +18,19 @@ Item {
     property string password: ""
     property var onDecrypt: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property bool canSubmit: password !== ""
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color primaryFill: canSubmit ? (activeControls ? "#007aff" : ctrlFill) : disFill
+    readonly property color primaryInk: canSubmit ? (activeControls ? "#ffffff" : btnInk) : disInk
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, cb) {
         diskName = name || "Volume";
@@ -58,7 +61,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -72,15 +76,15 @@ Item {
         anchors.centerIn: parent
         width: 430
         height: 157
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -198,13 +202,13 @@ Item {
             }
         }
 
-        // Cancel button (189, 113, 66×24 pt, radius 6).
+        // Cancel button (189, 113, 66×24 pt, radius 7).
         Rectangle {
             x: 189
             y: 113
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -224,14 +228,14 @@ Item {
             }
         }
 
-        // Turn Off Encryption primary button (267, 113, 143×24 pt, radius 6).
+        // Turn Off Encryption primary button (267, 113, 143×24 pt, radius 7).
         Rectangle {
             x: 267
             y: 113
             width: 143
             height: 24
-            radius: 6
-            color: decArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            radius: 7
+            color: decArea.pressed && sheet.canSubmit ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
@@ -246,6 +250,7 @@ Item {
             MouseArea {
                 id: decArea
                 anchors.fill: parent
+                enabled: sheet.canSubmit
                 onClicked: sheet.submit()
             }
         }
