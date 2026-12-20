@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Open Directory Unbind from Active Directory credentials sheet (ODCUnbindFromADSheet-view-319x75, 319x75pt).
-// Measured against macOS 26 OpenDirectoryConfigUI ODCUnbindFromADSheet in Dark and Light modes.
+// Measured against macOS 27.3 OpenDirectoryConfigUI ODCUnbindFromADSheet in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 319
@@ -16,10 +16,10 @@ Item {
     property string password: ""
     property string statusText: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color statusColor: dark ? "#9e9e9e" : "#767676"
 
     Rectangle {

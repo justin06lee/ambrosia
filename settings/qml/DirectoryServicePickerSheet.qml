@@ -1,26 +1,27 @@
-// DirectoryServicePickerSheet.qml — macOS 26 Directory Services picker sheet
-// Nib: DirectoryService.framework/DSM-win-406x352 (406x352)
+// DirectoryServicePickerSheet.qml — macOS 27.3 Directory Services picker sheet
+// Nib: TWAIN.framework/DSM-win-406x352 (406x352)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 406
     implicitHeight: 352
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var items: []
     property int selectedIndex: -1
     signal cancelClicked()
     signal selectClicked(int index)
 
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color cardFill: Theme.dark ? "#252525" : "#eeeeee"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
 
     // Upper directory service list well
     Rectangle {
@@ -43,7 +44,7 @@ Rectangle {
 
     // Cancel button
     Rectangle {
-        x: 245.5; y: 308; width: 66; height: 24; radius: 6
+        x: 245.5; y: 308; width: 66; height: 24; radius: 7
         color: root.btnFill
         Text {
             anchors.centerIn: parent
@@ -51,13 +52,14 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.ctrlInk
+            renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
     }
 
     // Select button
     Rectangle {
-        x: 323.5; y: 308; width: 62.5; height: 24; radius: 6
+        x: 323.5; y: 308; width: 62.5; height: 24; radius: 7
         color: root.btnFill
         Text {
             anchors.centerIn: parent
@@ -65,6 +67,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.ctrlInk
+            renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.selectClicked(root.selectedIndex) }
     }
