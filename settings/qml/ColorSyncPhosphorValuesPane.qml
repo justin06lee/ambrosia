@@ -1,4 +1,4 @@
-// macOS 26 ColorSync Utility NDIN Phosphor Values tab pane (NdinTag-PhosphorValues_t0i0-510x340).
+// macOS 27.3 Golden Gate ColorSync Utility NDIN Phosphor Values tab pane (NdinTag-PhosphorValues_t0i0-510x340).
 import QtQuick
 import Ambrosia
 
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     component ChannelGroup: Item {
@@ -33,7 +33,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: parent.name
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -42,7 +42,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: "x:"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -50,7 +50,7 @@ Item {
             x: 454.5; y: 0; width: 45
             text: parent.xVal
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -59,7 +59,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: "y:"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -67,7 +67,7 @@ Item {
             x: 454.5; y: 22; width: 45
             text: parent.yVal
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
     }

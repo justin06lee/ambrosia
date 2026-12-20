@@ -2,26 +2,26 @@ import QtQuick
 import Ambrosia
 
 // ColorSync Utility Numbers Tag table pane (NumsTag-view-240x190, 240x190).
-// Pixel-matched against macOS 26 ColorSync Utility.app (NumsTag.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate ColorSync Utility.app (NumsTag.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 240
     implicitHeight: 190
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var values: []
     property int selectedIndex: -1
 
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrShadow: "#2e2e2e"
-    readonly property color colDiv: dark ? "#424242" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#dfdfdf" : "#262626"
-    readonly property color rowText: dark ? "#ffffff" : "#000000"
+    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrShadow: "#343434"
+    readonly property color colDiv: dark ? "#414141" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#e5e5e5" : "#262626"
+    readonly property color rowText: dark ? "#e5e5e5" : "#262626"
     readonly property color selBg: dark ? "#0a58ca" : "#0063e1"
 
     Rectangle {

@@ -25,21 +25,21 @@ Item {
     readonly property var colorModes: ["Prematch to printer profile", "Hand off to printer", "Print as color target"]
     readonly property var intents: ["Perceptual", "Relative Colorimetric", "Saturation", "Absolute Colorimetric"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbDisBg: dark ? "#292929" : "#e9e9e9"
-    readonly property color radioDisBg: dark ? "#292929" : "#eaeaea"
-    readonly property color popupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupDisBg: dark ? "#262626" : "#ececec"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disText: dark ? "#565656" : "#b6b6b6"
-    readonly property color colorPopText: dark ? "#636363" : "#a8a8a8"
-    readonly property color intentPopText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbDisBg: dark ? "#343232" : "#f5f5f5"
+    readonly property color radioDisBg: dark ? "#323131" : "#f5f5f5"
+    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupDisBg: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color disText: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color colorPopText: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color intentPopText: dark ? "#6f6f6f" : "#a6a6a6"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
