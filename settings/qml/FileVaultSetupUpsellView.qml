@@ -1,5 +1,5 @@
-// macOS 26 Setup Assistant FileVault Disk Encryption upsell pane — pixel-matched to
-// iCloudEnableFDEUpsellView-view-630x230 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Setup Assistant FileVault Disk Encryption upsell pane — pixel-matched to
+// iCloudEnableFDEUpsellView.nib (630×230) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,13 +15,13 @@ Item {
     property bool optionEnabled: false
     property bool enableFileVault: false
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color cbFill: optionEnabled
-        ? (enableFileVault ? (dark ? "#0a84ff" : "#007aff") : (dark ? "#343434" : "#dedede"))
-        : (dark ? "#292929" : "#e9e9e9")
+        ? (enableFileVault ? (dark ? "#0a84ff" : "#007aff") : (dark ? "#403f3f" : "#ebebeb"))
+        : (dark ? "#343232" : "#f5f5f5")
     readonly property color cbLabelColor: optionEnabled
-        ? (dark ? "#dddddd" : "#262626")
-        : (dark ? "#565656" : "#b6b6b6")
+        ? (dark ? "#e5e5e5" : "#222222")
+        : (dark ? "#666666" : "#c9c9c9")
 
     Rectangle {
         anchors.fill: parent

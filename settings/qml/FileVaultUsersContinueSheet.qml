@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Privacy & Security ▸ FileVault Enable Users sheet.
-// Pixel-matched against macOS 26 SecurityPref-win-494x361 (494×361 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Privacy & Security ▸ FileVault Enable Users sheet.
+// Pixel-matched against macOS 27.3 SecurityPref.nib (494×361 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,19 +10,19 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property var users: []
     property int selectedIndex: -1
 
     signal canceled()
     signal continued()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
@@ -32,13 +32,13 @@ Item {
     Text {
         x: 19
         y: 20
-        width: 454
+        width: 456
         wrapMode: Text.WordWrap
         text: "Each user must type in their password before they will be able to unlock the disk."
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Font.Normal
         lineHeight: 1.15
     }
 

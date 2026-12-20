@@ -1,4 +1,4 @@
-// macOS 26 Image Metadata Filter empty state panel (FilterImageMetadataPanel-win-597x378).
+// macOS 27.3 Image Metadata Filter empty state panel (FilterImageMetadataPanel.nib, 597×378).
 import QtQuick
 import Ambrosia
 
@@ -8,14 +8,14 @@ Rectangle {
     implicitHeight: 378
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     property string statusText: "No image selected"
 
     Text {
         x: 25
-        y: 3.5
+        y: 4
         text: root.statusText
         font.family: Theme.monoFont
         font.pixelSize: 11
