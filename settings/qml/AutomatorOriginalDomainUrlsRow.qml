@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Get Link URLs from Articles row — pixel-matched to
+// Get Link URLs from Articles main.nib (367x36) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -18,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -30,8 +32,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.checked
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: tickCanvas
@@ -40,7 +42,7 @@ Item {
                     var ctx = getContext("2d")
                     ctx.reset()
                     if (!root.checked) return
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -57,7 +59,7 @@ Item {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering

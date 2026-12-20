@@ -1,5 +1,5 @@
-// macOS 26 Automator Pause workflow row — pixel-matched to
-// Pause main-view-179x40 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Automator Pause workflow row — pixel-matched to
+// Pause main.nib (179x40) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -30,7 +30,8 @@ Item {
         text: "for"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.Bold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -39,10 +40,10 @@ Item {
         y: 8
         width: 36
         height: 24
-        radius: 5.5
-        color: root.dk ? "#161616" : "#ffffff"
+        radius: 6
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -52,7 +53,7 @@ Item {
             text: root.durationText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e5e5e5" : "#262626"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: {
@@ -69,8 +70,8 @@ Item {
         height: 20
         radius: 5
         color: ma.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -78,7 +79,7 @@ Item {
             text: root.units[root.unitIndex] || "seconds"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -91,7 +92,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
