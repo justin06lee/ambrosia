@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Apple Account ▸ iCloud Wait For Approval view.
-// Pixel-matched against macOS 26 AKiCDPWaitForApprovalView-view-630x125 (630×125 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Apple Account ▸ iCloud Wait For Approval view.
+// Pixel-matched against macOS 27.3 AuthKitUI AKiCDPWaitForApprovalView.nib (630×125 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -11,12 +11,12 @@ Item {
     height: implicitHeight
 
     property string instruction: "Go to one of your other devices signed in to iCloud to approve this Mac."
-    property string statusText: "Waiting for approval..."
+    property string statusText: "Waiting for approval…"
     property bool spinning: false
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -33,7 +33,7 @@ Item {
         font.weight: Font.Bold
     }
 
-    // 8-spoke macOS activity indicator (x:238.5 y:69 w:16 h:16)
+    // 8-spoke macOS 27.3 activity indicator (x:238.5 y:69 w:16 h:16)
     Canvas {
         id: spinnerCanvas
         x: 238.5
@@ -55,19 +55,19 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var cx = 8, cy = 8
+            var cols = root.dark
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+            var cx = 8.0, cy = 8.0
             ctx.lineCap = "round"
-            ctx.lineWidth = 1.6
+            ctx.lineWidth = 1.8
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI) / 4 - Math.PI / 2
                 var idx = (i - phase + 8) % 8
-                var alpha = 0.22 + (idx / 7.0) * 0.52
-                ctx.strokeStyle = root.dark
-                    ? "rgba(210,210,210," + alpha.toFixed(2) + ")"
-                    : "rgba(60,60,60," + alpha.toFixed(2) + ")"
+                ctx.strokeStyle = cols[idx]
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * 3.8, cy + Math.sin(a) * 3.8)
-                ctx.lineTo(cx + Math.cos(a) * 7.2, cy + Math.sin(a) * 7.2)
+                ctx.moveTo(cx + Math.cos(a) * 4.4, cy + Math.sin(a) * 4.4)
+                ctx.lineTo(cx + Math.cos(a) * 7.1, cy + Math.sin(a) * 7.1)
                 ctx.stroke()
             }
         }
@@ -75,11 +75,17 @@ Item {
             target: root
             function onDarkChanged() { spinnerCanvas.requestPaint() }
         }
+        Connections {
+            target: Theme
+            function onDarkChanged() { spinnerCanvas.requestPaint() }
+        }
     }
 
     Text {
         x: 259.5
         y: 69
+        height: 16
+        verticalAlignment: Text.AlignVCenter
         text: root.statusText
         color: root.textColor
         font.family: Theme.uiFont

@@ -8,14 +8,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     signal manageRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color titleInk: dk ? "#fafafa" : "#060606"
-    readonly property color secondaryInk: dk ? "#868686" : "#9c9c9c"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color titleInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color secondaryInk: "#939393"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -52,7 +53,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Manage..."
+            text: "Manage…"
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnInk
