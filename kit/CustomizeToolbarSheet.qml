@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Customize Toolbar sheet, pixel-matched to macOS 26
-// AppKit.framework NSToolbarConfigPanel.nib (615×350 pt).
+// Shared macOS Customize Toolbar sheet, pixel-matched to macOS 27.3 Golden Gate
+// AppKit.framework NSToolbarConfigPanel (615×350 pt default, responsive width/height).
 Rectangle {
     id: root
 
@@ -10,61 +10,76 @@ Rectangle {
     implicitHeight: 350
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    radius: 16
+    color: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    border.width: 1
+    border.color: Theme.dark ? "#4a4a4a" : "#dedede"
 
-    property string palettePrompt: "Drag your favorite items into the toolbar…"
-    property string defaultSetPrompt: "… or drag the default set into the toolbar."
-    property string displayMode: "Icon and Text"
+    property string palettePrompt: "Drag your favorite items into the toolbar..."
+    property string defaultSetPrompt: "... or drag the default set into the toolbar."
+    property string displayMode: "Icon Only"
     property bool smallSize: false
+    property bool showSmallSizeOption: false
 
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: Theme.dark ? "#f0efef" : "#1c1c1c"
+    readonly property color ctrlFill: Theme.dark ? "#3e3d3d" : "#eaeaea"
+    readonly property color ctrlPressed: Theme.dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color ctrlInk: Theme.dark ? "#ecebeb" : "#1c1c1c"
+    readonly property color boxFill: Theme.dark ? "#333333" : "#f3f3f3"
+    readonly property color boxBorder: Theme.dark ? "#3d3c3c" : "#e3e3e3"
+    readonly property color dividerColor: Theme.dark ? "#494949" : "#dfdfdf"
+    readonly property color checkOffFill: Theme.dark ? "#434242" : "#e9e9e9"
+    readonly property color checkOnFill: Theme.dark ? "#127eff" : "#0078fa"
+    readonly property color checkOnTick: "#ffffff"
 
     Text {
-        x: 28; y: 17; width: 559; height: 16
+        x: 28; y: 17; width: root.width - 56; height: 16
         text: root.palettePrompt
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: 28; y: 163; width: 559; height: 16
+        x: 28; y: root.height - 187; width: root.width - 56; height: 16
         text: root.defaultSetPrompt
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
-    // Default toolbar set well
+    // Default toolbar set well (28 pt inset, 78 pt tall, 17 pt above divider)
     Rectangle {
-        x: 28; y: 195; width: 559; height: 78; radius: 10
+        x: 28; y: root.height - 156; width: root.width - 56; height: 78; radius: 10
         color: root.boxFill
+        border.width: 1
+        border.color: root.boxBorder
     }
 
-    Rectangle { x: 28; y: 288.5; width: 559; height: 1; color: root.dividerColor }
+    // Divider (17 pt above bottom controls)
+    Rectangle {
+        x: 28; y: root.height - 61.5; width: root.width - 56; height: 1
+        color: root.dividerColor
+    }
 
     Text {
-        x: 28; y: 310; width: 37.5; height: 16
+        x: 28; y: root.height - 40; width: 37.5; height: 16
         text: "Show"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 69.5; y: 306; width: 128.5; height: 24; radius: 6
+        x: 69.5; y: root.height - 44; width: 128.5; height: 24; radius: 6
         color: root.ctrlFill
 
         Text {
@@ -74,6 +89,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -98,7 +114,8 @@ Rectangle {
     }
 
     Item {
-        x: 206; y: 310; width: 120; height: 16
+        visible: root.showSmallSizeOption
+        x: 206; y: root.height - 40; width: 120; height: 16
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
@@ -129,22 +146,25 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.smallSize = !root.smallSize }
     }
 
+    // Primary blue Done button (72×24, 28 pt from right, 20 pt from bottom)
     Rectangle {
-        x: 515; y: 306; width: 72; height: 24; radius: 6
-        color: root.ctrlFill
+        x: root.width - 100; y: root.height - 44; width: 72; height: 24; radius: 6
+        color: doneMa.pressed ? "#0064d2" : "#007aff"
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: root.ctrlInk
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
+        MouseArea { id: doneMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
     }
 }
