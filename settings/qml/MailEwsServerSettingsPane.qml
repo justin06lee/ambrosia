@@ -1,11 +1,11 @@
-// macOS 26 Mail Exchange (EWS) Server Settings pane — pixel-matched to
-// Mail_PreferencesWindow_EWSServerSettingsController-view-362x300 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail Exchange (EWS) Server Settings pane — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc EWSServerSettingsController (360x300) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 362
+    implicitWidth: 360
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
@@ -20,18 +20,19 @@ Item {
     property string outgoingAccount: ""
 
     signal advancedExchangeClicked()
+    signal saveClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#242424"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent
@@ -180,11 +181,11 @@ Item {
         }
     }
 
-    // Horizontal separator (20,189.5 319.5x1)
+    // Horizontal separator (12,189.5 335.5x1)
     Rectangle {
-        x: 20
+        x: 12
         y: 189.5
-        width: 319.5
+        width: 335.5
         height: 1
         color: root.sepColor
     }
@@ -253,6 +254,30 @@ Item {
         MouseArea {
             id: ewsOutMa
             anchors.fill: parent
+        }
+    }
+
+    // Save button (294,260 45.5x20, r: 5)
+    Rectangle {
+        x: 294
+        y: 260
+        width: 45.5
+        height: 20
+        radius: 5
+        color: saveMa.pressed ? root.ctrlPressed : root.ctrlFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Save"
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.ctrlText
+        }
+
+        MouseArea {
+            id: saveMa
+            anchors.fill: parent
+            onClicked: root.saveClicked()
         }
     }
 }
