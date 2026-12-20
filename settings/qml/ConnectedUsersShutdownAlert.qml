@@ -1,5 +1,5 @@
 // ConnectedUsersShutdownAlert.qml — Connected file-sharing user shutdown confirmation alert
-// Reference: macOS 26 ConnectedUsers-win-260x293 (opaque 260x284)
+// Reference: macOS 27.3 ConnectedUsers.nib (260×284 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,6 +10,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string titleText: "There is a user sharing this computer. If you shut down they will be disconnected."
     property string messageText: "Click Shut Down to disconnect the user and shut down the computer."
     property string primaryLabel: "Shut Down"
@@ -18,13 +19,12 @@ Item {
     signal shutDownClicked()
     signal cancelClicked()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color badgeColor: "#969899"
-    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressedBg: dark ? "#3e3e3e" : "#d3d3d3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressedBg: dark ? "#474646" : "#dfdfdf"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     onDarkChanged: powerBadge.requestPaint()
 
