@@ -1,5 +1,5 @@
-// macOS 26 AVB Entity Settings pane — pixel-matched to
-// AVB Configuration_Main_VisibleEntitySettings-view-365x210 in Dark & Light modes at 2x Retina.
+// macOS 27.3 AVB Entity Settings pane — pixel-matched to
+// AVB Configuration.app/Main.storyboardc/VisibleEntitySettings (365x210) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -18,11 +18,11 @@ Item {
     property bool ignoreControllerFlag: false
     property bool showAllInterfaces: false
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent

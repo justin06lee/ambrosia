@@ -1,5 +1,5 @@
-// AvbPtpInstanceSettingsSheet.qml — macOS 26 AVB PTP Instance settings sheet
-// Nib: AVB Audio Configuration.app/AACManagementPTPInstanceInfoWindowController-win-462x245 (462x258)
+// AvbPtpInstanceSettingsSheet.qml — macOS 27.3 AVB PTP Instance settings sheet
+// Nib: AVB Configuration.app/AACManagementPTPInstanceInfoWindowController.nib (462x258)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 258
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool instanceEnabled: false
     property bool applyInstanceEnabled: false
@@ -29,16 +30,16 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnDisFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color btnDisInk: Theme.dark ? "#5c5c5c" : "#afafaf"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisInk: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     component PtpCheck: Item {
         id: chkItem
@@ -54,6 +55,8 @@ Rectangle {
                 id: chkCv
                 anchors.fill: parent
                 visible: chkItem.checked
+                property bool dk: root.dark
+                onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
@@ -63,7 +66,6 @@ Rectangle {
                     ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                     ctx.stroke()
                 }
-                Connections { target: Theme; function onDarkChanged() { chkCv.requestPaint() } }
             }
         }
         Text {

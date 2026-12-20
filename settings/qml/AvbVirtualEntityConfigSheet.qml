@@ -1,5 +1,5 @@
-// AvbVirtualEntityConfigSheet.qml — macOS 26 AVB Audio Virtual Entity Configuration sheet
-// Nib: AVB Audio Configuration.app/AACInterfaceVirtualEntityConfigWindowController-win-522x618 (522x618)
+// AvbVirtualEntityConfigSheet.qml — macOS 27.3 AVB Audio Virtual Entity Configuration sheet
+// Nib: AVB Configuration.app/AACInterfaceVirtualEntityConfigWindowController.nib (522x618)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 618
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool configurableModel: false
     property bool fmtAm824: false
@@ -30,16 +31,16 @@ Rectangle {
     signal cancelClicked()
     signal enableClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color disBtnFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disBtnInk: Theme.dark ? "#666666" : "#a6a6a6"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color divColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disBtnInk: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     component RightCheckboxRow: Item {
         id: rcb
@@ -65,6 +66,8 @@ Rectangle {
                 id: rcbChk
                 anchors.fill: parent
                 visible: rcb.checked
+                property bool dk: root.dark
+                onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
@@ -74,7 +77,6 @@ Rectangle {
                     ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                     ctx.stroke()
                 }
-                Connections { target: Theme; function onDarkChanged() { rcbChk.requestPaint() } }
             }
         }
         MouseArea { anchors.fill: parent; onClicked: rcb.toggled() }
@@ -98,6 +100,8 @@ Rectangle {
             id: cfgModChk
             anchors.fill: parent
             visible: root.configurableModel
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
@@ -107,7 +111,6 @@ Rectangle {
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { cfgModChk.requestPaint() } }
         }
     }
     Text {
@@ -210,7 +213,7 @@ Rectangle {
     // Centered link speed warning well (#ffffff in Light, #1e1e1e in Dark)
     Rectangle {
         x: 48; y: 513; width: 454; height: 53
-        color: Theme.dark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
 
         Text {
             x: 0; y: 0; width: 454; height: 53

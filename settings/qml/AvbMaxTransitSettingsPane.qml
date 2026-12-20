@@ -1,5 +1,5 @@
-// AvbMaxTransitSettingsPane.qml — macOS 26 AVB Tune Max Transit Settings view
-// Nib: AVB Audio Configuration.app/AACTuneMaxTransitSettingsViewController-view-532x192 (532x192)
+// AvbMaxTransitSettingsPane.qml — macOS 27.3 AVB Tune Max Transit Settings view
+// Nib: AVB Configuration.app/AACTuneMaxTransitSettingsViewController.nib (532x192)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 192
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool sameSettingsForAll: false
     property var streamsModel: []
     property int selectedIndex: -1
 
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
 
     // Checkbox: "Use the same settings for all streams"
     Rectangle {
@@ -29,6 +30,8 @@ Rectangle {
             id: sameChk
             anchors.fill: parent
             visible: root.sameSettingsForAll
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
@@ -38,7 +41,6 @@ Rectangle {
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { sameChk.requestPaint() } }
         }
     }
     Text {
