@@ -8,28 +8,28 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
     property var commands: ["Start slideshow", "Stop slideshow", "Next slide", "Previous slide", "Pause slideshow", "Resume slideshow"]
     property int commandIndex: 0
     signal commandSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dk ? "#d8d8d8" : "#303030"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
         x: 10; y: 12
         text: "Command:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
-    // Command popup (75.5, 9, 136.5x20, r=5)
+    // Command popup (75.5, 9, 146.5x20, r=5)
     Rectangle {
-        x: 75.5; y: 9; width: 136.5; height: 20; radius: 5; color: root.btnBg
+        x: 75.5; y: 9; width: 146.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.commands[root.commandIndex]
@@ -37,7 +37,7 @@ Item {
             renderType: Text.QtRendering
         }
         Canvas {
-            id: cmdChev; x: 118; y: 2; width: 14; height: 16
+            id: cmdChev; x: 128; y: 2; width: 14; height: 16
             onPaint: {
                 var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"

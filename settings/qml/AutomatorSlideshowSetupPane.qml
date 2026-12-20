@@ -9,10 +9,10 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property string slideshowName: ""
+    property string slideshowName: "New Slideshow"
     property bool backgroundAudio: false
     property var durations: ["Fit To Audio", "1 second", "3 seconds", "5 seconds", "10 seconds"]
-    property int durationIndex: 0
+    property int durationIndex: 1
     property var transitions: ["None", "Dissolve", "Cube", "Page Flip", "Wipe"]
     property int transitionIndex: 0
     property bool useFirstImageAsButton: false
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,9 +29,10 @@ Item {
         y: 14
         horizontalAlignment: Text.AlignRight
         text: "Name:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 
@@ -41,9 +42,9 @@ Item {
         width: 314
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -51,7 +52,7 @@ Item {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.slideshowName
-            color: root.dk ? "#e1e1e1" : "#212121"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -69,15 +70,15 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.backgroundAudio
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "Background audio"
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -95,14 +96,18 @@ Item {
         width: 69
         height: 20
         radius: 5
-        color: chArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+        color: !root.backgroundAudio
+               ? (root.dk ? "#302f2f" : "#f7f7f7")
+               : (chArea.pressed
+                  ? (root.dk ? "#474646" : "#e2e2e2")
+                  : (root.dk ? "#3b3a3a" : "#efefef"))
 
         Text {
             anchors.centerIn: parent
             text: "Choose..."
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: !root.backgroundAudio
+                   ? (root.dk ? "#706f6f" : "#9e9e9e")
+                   : (root.dk ? "#e5e5e5" : "#262626")
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -111,6 +116,7 @@ Item {
         MouseArea {
             id: chArea
             anchors.fill: parent
+            enabled: root.backgroundAudio
             onClicked: root.chooseAudioRequested()
         }
     }
@@ -139,9 +145,10 @@ Item {
             anchors.verticalCenterOffset: pr.labelOffsetY
             horizontalAlignment: Text.AlignRight
             text: pr.label
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.DemiBold
             renderType: Text.QtRendering
         }
 
@@ -152,8 +159,8 @@ Item {
             height: 20
             radius: 5
             color: prArea.pressed
-                   ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-                   : (root.dk ? "#303030" : "#e3e3e3")
+                   ? (root.dk ? "#474646" : "#e2e2e2")
+                   : (root.dk ? "#3b3a3a" : "#efefef")
 
             Text {
                 x: 10
@@ -161,7 +168,7 @@ Item {
                 width: parent.width - 28
                 elide: Text.ElideRight
                 text: pr.items[pr.currentIndex] || ""
-                color: root.dk ? "#dfdfdf" : "#232323"
+                color: root.dk ? "#e5e5e5" : "#303030"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 renderType: Text.QtRendering
@@ -176,7 +183,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                    ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                     ctx.lineWidth = 1.3
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -229,15 +236,15 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.useFirstImageAsButton
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "Use first image of slideshow as button face"
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
