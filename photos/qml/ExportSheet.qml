@@ -1,32 +1,34 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Photos
 
-// File ▸ Export… (⇧⌘E), pixel-matched to macOS 26 Photos'
+// File ▸ Export… (⇧⌘E), pixel-matched to macOS 27.3 Photos'
 // IPXExportViewController.nib (542×739 pt modal sheet).
 Item {
     id: sheet
 
+    implicitWidth: 542
+    implicitHeight: 739
     property var window: null
+    property bool matchNib: false
     property bool activeControls: true
     property alias cardItem: card
 
-    property string photoKind: "JPEG"
+    property string photoKind: matchNib ? "" : "JPEG"
     property string jpegQuality: "Low (smallest size)"
-    property bool sixteenBit: true
-    property string colorProfile: "Most Compatible"
+    property bool sixteenBit: !matchNib
+    property string colorProfile: matchNib ? "Original" : "Most Compatible"
     property string sizeChoice: "Small"
     property string customDimension: "Width"
     property string customPixels: ""
-    property string movieQuality: "4K"
-    property bool exportXmp: true
-    property bool includeMetadata: true
-    property bool includeLocation: true
-    property string fileNameFormat: "Use File Name"
+    property string movieQuality: matchNib ? "" : "4K"
+    property bool exportXmp: !matchNib
+    property bool includeMetadata: !matchNib
+    property bool includeLocation: !matchNib
+    property string fileNameFormat: matchNib ? "Use Title" : "Use File Name"
     property string sequentialPrefix: ""
-    property string subfolderFormat: "Moment Name"
-    property bool expandedPhotos: true
+    property string subfolderFormat: matchNib ? "None" : "Moment Name"
+    property bool expandedPhotos: !matchNib
     property string openMenu: ""
 
     signal confirmed(var options)
@@ -42,34 +44,28 @@ Item {
         subfolderFormat: ["None", "Moment Name"]
     })
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#f7f7f7"
-    readonly property color innerBoxFill: Theme.dark ? "#2c2c2c" : "#efefef"
-    readonly property color outerPopFill: activeControls
-        ? (Theme.dark ? "#3b3b3b" : "#e8e8e8")
-        : (Theme.dark ? "#363636" : "#e4e4e4")
-    readonly property color innerPopFill: activeControls
-        ? (Theme.dark ? "#424242" : "#e2e2e2")
-        : (Theme.dark ? "#3c3c3c" : "#dddddd")
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color boxFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color innerBoxFill: Theme.dark ? "#363535" : "#f2f2f2"
+    readonly property color outerPopFill: Theme.dark ? "#424141" : "#e9e9e9"
+    readonly property color innerPopFill: Theme.dark ? "#494848" : "#e4e4e4"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color outerFieldRim: Theme.dark ? "#393939" : "#d2d2d2"
-    readonly property color innerFieldRim: Theme.dark ? "#3f3f3f" : "#cbcbcb"
-    readonly property color checkUnchecked: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color outerFieldRim: Theme.dark ? "#464545" : "#dbdbdb"
+    readonly property color innerFieldRim: Theme.dark ? "#4e4d4d" : "#d5d5d5"
+    readonly property color checkUnchecked: Theme.dark ? "#484747" : "#e5e5e5"
     readonly property color checkChecked: activeControls
-        ? "#017aff"
-        : (Theme.dark ? "#434343" : "#d5d5d5")
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
+        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#272727")
+        : (Theme.dark ? "#e5e5e5" : "#303030")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open() {
         photoKind = "JPEG";
@@ -94,10 +90,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -185,11 +183,11 @@ Item {
         anchors.centerIn: parent
         width: 542
         height: 739
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
