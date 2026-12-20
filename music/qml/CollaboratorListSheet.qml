@@ -1,27 +1,29 @@
 import QtQuick
 import Ambrosia
 
-// Music Playlist Collaborator List sheet, pixel-matched to macOS 26 Music's
+// Music Playlist Collaborator List sheet, pixel-matched to macOS 27.3 Music's
 // CollaboratorListSheet.nib (423×715 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 423
     implicitHeight: 715
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var collaborators: []
     property string doneLabel: "Done"
 
     signal doneClicked()
 
-    readonly property color listFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
-    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sepTop: dark ? "#424242" : "#eaeaea"
+    readonly property color sepBot: dark ? "#474646" : "#eaeaea"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: "#017aff"
+    readonly property color btnInk: "#ffffff"
 
     // Collaborator list area (y=466..665.5)
     Rectangle {
@@ -47,11 +49,9 @@ Rectangle {
         }
     }
 
-    // Bottom full-width divider (y=665.5)
-    Rectangle {
-        x: 0; y: 665.5; width: root.width; height: 1
-        color: root.divCol
-    }
+    // Bottom full-width divider (y=665.5, 1 pt seam)
+    Rectangle { x: 0; y: 665.5; width: root.width; height: 0.5; color: root.sepTop }
+    Rectangle { x: 0; y: 666.0; width: root.width; height: 0.5; color: root.sepBot }
 
     // Pill Done button (x=353, y=677, w=60, h=28, r=14)
     Rectangle {
