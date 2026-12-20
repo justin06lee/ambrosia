@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Reminders Time Zone Picker sheet, pixel-matched to macOS 26 Reminders'
+// Reminders Time Zone Picker sheet, pixel-matched to macOS 27.3 Reminders'
 // TTRMTimeZonePickerSheet.nib (692×421 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -26,17 +27,15 @@ Item {
     property bool dropdownOpen: false
     property var onAccept: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color comboPillFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(currentTz, cb) {
         if (currentTz)
@@ -60,12 +59,15 @@ Item {
         if (cb) cb(tz, city);
     }
 
+    implicitWidth: 692
+    implicitHeight: 421
     visible: false
     z: 96
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea { anchors.fill: parent; onClicked: sheet.dropdownOpen = false }
     }
 
@@ -98,12 +100,12 @@ Item {
             onPaint: {
                 const c = getContext("2d"); c.clearRect(0, 0, width, height);
                 c.fillStyle = "#3ba9ea";
-                c.beginPath(); c.roundedRect(3, 8, 58, 44, 6); c.fill();
-                c.beginPath(); c.roundedRect(3, 4, 24, 14, 5); c.fill();
+                c.beginPath(); c.roundedRect(3, 8, 58, 44, 6, 6); c.fill();
+                c.beginPath(); c.roundedRect(3, 4, 24, 14, 5, 5); c.fill();
                 const g = c.createLinearGradient(0, 14, 0, 56);
                 g.addColorStop(0, "#75cffb"); g.addColorStop(1, "#4cb7f1");
                 c.fillStyle = g;
-                c.beginPath(); c.roundedRect(3, 14, 58, 42, 6); c.fill();
+                c.beginPath(); c.roundedRect(3, 14, 58, 42, 6, 6); c.fill();
             }
         }
 
@@ -235,7 +237,7 @@ Item {
 
         // Cancel (515, 378, 72×24)
         Rectangle {
-            x: 515; y: 378; width: 72; height: 24; radius: 6
+            x: 515; y: 378; width: 72; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -243,7 +245,7 @@ Item {
 
         // OK (599, 378, 72×24)
         Rectangle {
-            x: 599; y: 378; width: 72; height: 24; radius: 6
+            x: 599; y: 378; width: 72; height: 24; radius: 7
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }

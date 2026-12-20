@@ -1,26 +1,27 @@
 import QtQuick
 import Ambrosia
 
-// TextEdit Print Panel Accessory view, pixel-matched to macOS 26 TextEdit's
+// TextEdit Print Panel Accessory view, pixel-matched to macOS 27.3 TextEdit's
 // PrintPanelAccessory.nib (406×49 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool printHeaderAndFooter: false
     property bool rewrapToFitPage: false
     property bool showRewrap: false
 
     readonly property color chkOnFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (dark ? "#067eff" : "#0078f9")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     width: 406
     height: 49
-    color: Theme.dark ? "#1e1e1e" : "#ececec"
+    color: dark ? "#242222" : "#ffffff"
 
     // "Print header and footer" (x=108.5, y=5, 16×16)
     Item {

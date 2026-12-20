@@ -2,10 +2,11 @@ import QtQuick
 import Ambrosia
 
 // TextEdit Open/Save Plain Text Encoding accessory view, pixel-matched to
-// macOS 26 TextEdit's EncodingAccessory.nib (462×60 pt).
+// macOS 27.3 TextEdit's EncodingAccessory.nib (462×60 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property string selectedEncoding: "Unicode (UTF-8)"
     property var encodings: [
@@ -15,21 +16,19 @@ Rectangle {
     property string optionLabel: "If no extension is provided, use “.txt”."
     property bool optionChecked: false
 
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (dark ? "#067eff" : "#0078f9")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     width: 462
     height: 60
-    color: Theme.dark ? "#1e1e1e" : "#ececec"
+    color: dark ? "#242222" : "#ffffff"
 
     // "Plain Text Encoding:" (x=22, y=8, w=122, h=16)
     Text {
@@ -40,9 +39,9 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Encoding popup (x=152, y=4, w=288, h=24, radius=6)
+    // Encoding popup (x=152, y=4, w=288, h=24, radius=7)
     Rectangle {
-        x: 152; y: 4; width: 288; height: 24; radius: 6
+        x: 152; y: 4; width: 288; height: 24; radius: 7
         color: popA.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
