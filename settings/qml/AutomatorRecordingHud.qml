@@ -1,4 +1,4 @@
-// macOS 26 Automator Recording mini HUD (AMMiniDisplay-view-258x56).
+// macOS 27.3 Golden Gate Automator Recording mini HUD (AMMiniDisplay.nib 258x56).
 import QtQuick
 import Ambrosia
 
@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -24,7 +24,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -87,11 +87,11 @@ Item {
             ctx.arc(cx, cy, r, 0, Math.PI * 2)
             var g = ctx.createLinearGradient(0, cy - r, 0, cy + r)
             if (root.isDark) {
-                g.addColorStop(0.0, "#383838")
-                g.addColorStop(1.0, "#242424")
+                g.addColorStop(0.0, "#393737")
+                g.addColorStop(1.0, "#252424")
             } else {
-                g.addColorStop(0.0, "#b4b4b4")
-                g.addColorStop(1.0, "#9e9e9e")
+                g.addColorStop(0.0, "#b8b8b8")
+                g.addColorStop(1.0, "#afafaf")
             }
             ctx.fillStyle = g
             ctx.fill()

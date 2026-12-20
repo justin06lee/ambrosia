@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Quit All Applications pane — pixel-matched to
+// Quit All Applications main.nib (405x190) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -9,7 +11,7 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property bool askToSave: false
+    property bool askToSave: true
     property var excludedApps: []
     property int selectedIndex: -1
     signal askToSaveToggled(bool value)
@@ -19,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Top checkbox: Ask to save changes
@@ -32,15 +34,39 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.askToSave
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
+
+            Canvas {
+                id: askTick
+                anchors.fill: parent
+                visible: root.askToSave
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.lineWidth = 1.65
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.4, 7.2)
+                    ctx.lineTo(5.9, 10.0)
+                    ctx.lineTo(10.6, 4.1)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDkChanged() { askTick.requestPaint() }
+                    function onAskToSaveChanged() { askTick.requestPaint() }
+                }
+            }
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "Ask to save changes"
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -59,44 +85,51 @@ Item {
         x: 27
         y: 31
         text: "Do not quit:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
-    // Zebra-striped table box
+    // Zebra-striped table box (95.5..395.0, w=299.5, h=121)
     Rectangle {
         id: tableBox
         x: 95.5
         y: 32
-        width: 290
+        width: 299.5
         height: 121
         color: root.dk ? "#1e1e1e" : "#ffffff"
-        border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
+
+        // Top & header-left subtle border (#242424/#fcfcfc) + body left/right/bottom 1pt (#3e3e3e/#eaeaea)
+        Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: root.dk ? "#242424" : "#fcfcfc"; z: 2 }
+        Rectangle { x: 0; y: 1; width: 1; height: 27; color: root.dk ? "#242424" : "#fcfcfc"; z: 2 }
+        Rectangle { x: 0; y: 28; width: 1; height: parent.height - 28; color: root.dk ? "#3e3e3e" : "#eaeaea"; z: 2 }
+        Rectangle { x: parent.width - 1; y: 1; width: 1; height: parent.height - 1; color: root.dk ? "#3e3e3e" : "#eaeaea"; z: 2 }
+        Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 1; color: root.dk ? "#3e3e3e" : "#eaeaea"; z: 2 }
 
         // Header bar (y: 1..28 inside tableBox)
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
 
-            // Vertical column dividers (x=121.5 -> 25, x=230 -> 133.5 inside x=1)
+            // Vertical column dividers (x=121.5 -> 25, x=230 -> 133.5, x=392.5 -> 296)
             Rectangle {
                 x: 25
                 y: 6
                 width: 1
                 height: 15
-                color: root.dk ? "#424242" : "#e5e5e5"
+                color: root.dk ? "#414141" : "#e5e5e5"
             }
 
             Text {
                 x: 31
                 y: 7
                 text: "Name"
-                color: root.dk ? "#fafafa" : "#060606"
+                color: root.dk ? "#e5e5e5" : "#262626"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: Font.Bold
                 renderType: Text.QtRendering
             }
 
@@ -105,28 +138,37 @@ Item {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dk ? "#424242" : "#e5e5e5"
+                color: root.dk ? "#414141" : "#e5e5e5"
             }
 
             Text {
                 x: 139.5
                 y: 7
                 text: "Path"
-                color: root.dk ? "#fafafa" : "#060606"
+                color: root.dk ? "#e5e5e5" : "#262626"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: Font.Bold
                 renderType: Text.QtRendering
+            }
+
+            Rectangle {
+                x: 296
+                y: 6
+                width: 1
+                height: 15
+                color: root.dk ? "#414141" : "#e5e5e5"
             }
         }
 
-        // Header bottom rule
+        // Header bottom rule (1pt #393939/#e5e5e5 + 0.5pt #343434/#eaeaea)
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dk ? "#383838" : "#e5e5e5"
+            color: root.dk ? "#393939" : "#e5e5e5"
         }
         Rectangle {
             x: 1; y: 29; width: parent.width - 2; height: 0.5
-            color: root.dk ? "#2e2e2e" : "#e5e5e5"
+            color: root.dk ? "#343434" : "#eaeaea"
         }
 
         // Zebra body rows
@@ -142,7 +184,7 @@ Item {
                     width: parent.width
                     height: index === 0 ? 17.5 : 18
                     color: (index % 2 === 1)
-                           ? (root.dk ? "#292929" : "#f4f5f5")
+                           ? (root.dk ? "#2d2d2d" : "#f4f5f5")
                            : (root.dk ? "#1e1e1e" : "#ffffff")
                 }
             }
@@ -158,13 +200,13 @@ Item {
         height: 20
         radius: 5
         color: sArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#474646" : "#e2e2e2")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: sBtn.label
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -192,7 +234,7 @@ Item {
     }
 
     SmallBtn {
-        x: 236.5
+        x: 246
         width: 149
         label: "Add current applications"
         onClicked: root.addCurrentRequested()
