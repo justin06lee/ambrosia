@@ -1,5 +1,5 @@
-// ContentCachingPrefsPane.qml — macOS 26 System Settings Content Caching pane
-// Nib: SharingPrefsExtension.appex/ContentCaching-view-526x287 (526x287)
+// ContentCachingPrefsPane.qml — macOS 27.3 System Settings Content Caching pane
+// Nib: Sharing.appex/ContentCaching.nib (526×287 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 287
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string cacheMode: "All Content"
     property bool shareInternetConnection: false
@@ -17,13 +18,19 @@ Rectangle {
     signal cacheModeClicked()
     signal optionsClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbChkInk: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbChkInk: dark ? "#e7e7e7" : "#2c2c2c"
+
+    onDarkChanged: {
+        ccSpin.requestPaint()
+        ccChev.requestPaint()
+        shChk.requestPaint()
+    }
 
     // Small 10x10 progress spinner indicator at (8, 3)
     Canvas {
@@ -32,9 +39,9 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var cols = Theme.dark
-                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+            var cols = root.dark
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
             ctx.lineWidth = 1.2; ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI / 4) - Math.PI / 2
