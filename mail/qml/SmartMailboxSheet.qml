@@ -3,14 +3,15 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Mailbox ▸ New Smart Mailbox…, pixel-matched to macOS 26 Mail's
-// NewSmartMailbox.nib (647×178 pt sheet: Smart Mailbox Name field,
+// Mailbox ▸ New Smart Mailbox…, pixel-matched to macOS 27.3 Mail's
+// NewSmartMailbox.nib (647×194 pt sheet: Smart Mailbox Name field,
 // "Contains messages that match [any|all] of the following conditions:",
 // 607×28 conditions rule box, Trash/Sent checkboxes, Cancel / OK buttons).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property bool matchNib: false
     property bool showRules: true
     property alias cardItem: card
     property string matchMode: "any"
@@ -22,19 +23,19 @@ Item {
 
     readonly property bool canConfirm: nameInput.text.trim().length > 0
     readonly property int extraRowsHeight: showRules ? Math.max(0, (rules.length - 1) * 28) : 0
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color chkFill: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color chkFill: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
 
     function open() {
         nameInput.text = "";
@@ -106,14 +107,15 @@ Item {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
+        anchors.centerIn: sheet.matchNib ? undefined : parent
+        x: 0; y: 0
         width: 647
-        height: 178 + sheet.extraRowsHeight
-        radius: 16
+        height: 194 + sheet.extraRowsHeight
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -129,9 +131,9 @@ Item {
             onPressed: sheet.matchMenuOpen = false
         }
 
-        // "Smart Mailbox Name:" label (x=20, y=8.5, 13 pt Regular)
+        // "Smart Mailbox Name:" label (x=20, y=24.5, 13 pt Regular)
         Text {
-            x: 20; y: 8.5
+            x: 20; y: 24.5
             text: "Smart Mailbox Name:"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -140,9 +142,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Smart Mailbox Name field (x=156.5, y=3, w=471.5, h=26, r=7.5)
+        // Smart Mailbox Name field (x=156.5, y=19, w=471.5, h=26, r=7.5)
         Rectangle {
-            x: 156.5; y: 3; width: 471.5; height: 26; radius: 7.5
+            x: 156.5; y: 19; width: 471.5; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -165,9 +167,9 @@ Item {
             }
         }
 
-        // "Contains messages that match" (x=20, y=44.5)
+        // "Contains messages that match" (x=20, y=60.5)
         Text {
-            x: 20; y: 44.5
+            x: 20; y: 60.5
             text: "Contains messages that match"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -176,10 +178,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // [any | all] pop-up (x=215, y=40, w=69, h=24, r=6.5)
+        // [any | all] pop-up (x=215, y=56, w=69, h=24, r=6.5)
         Rectangle {
             id: matchBtn
-            x: 215; y: 40; width: 69; height: 24; radius: 6.5
+            x: 215; y: 56; width: 69; height: 24; radius: 6.5
             color: matchMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
@@ -272,9 +274,9 @@ Item {
             }
         }
 
-        // "of the following conditions:" (x=292, y=44.5)
+        // "of the following conditions:" (x=292, y=60.5)
         Text {
-            x: 292; y: 44.5
+            x: 292; y: 60.5
             text: "of the following conditions:"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -283,10 +285,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Bordered conditions box (x=20, y=76, w=607, h=28 + extraRowsHeight)
+        // Bordered conditions box (x=20, y=92, w=607, h=28 + extraRowsHeight)
         Rectangle {
-            x: 20; y: 76; width: 607; height: 28 + sheet.extraRowsHeight
-            color: sheet.ground
+            x: 20; y: 92; width: 607; height: 28 + sheet.extraRowsHeight
+            color: Theme.dark ? "#1e1e1e" : "#ffffff"
             border.width: 1
             border.color: sheet.boxBorder
             clip: true
@@ -435,25 +437,25 @@ Item {
             }
         }
 
-        // Include messages from Trash (x=20, y=116)
+        // Include messages from Trash (x=20, y=132)
         SheetCheck {
-            x: 20; y: 116 + sheet.extraRowsHeight
+            x: 20; y: 132 + sheet.extraRowsHeight
             label: "Include messages from Trash"
             checked: sheet.includeTrash
             onToggled: sheet.includeTrash = !sheet.includeTrash
         }
 
-        // Include messages from Sent (x=20, y=138)
+        // Include messages from Sent (x=20, y=154)
         SheetCheck {
-            x: 20; y: 138 + sheet.extraRowsHeight
+            x: 20; y: 154 + sheet.extraRowsHeight
             label: "Include messages from Sent"
             checked: sheet.includeSent
             onToggled: sheet.includeSent = !sheet.includeSent
         }
 
-        // Cancel button (x=475, y=134, w=70.5, h=24, r=6.5)
+        // Cancel button (x=475, y=150, w=70, h=24, r=6.5)
         Rectangle {
-            x: 475; y: 134 + sheet.extraRowsHeight; width: 70.5; height: 24; radius: 6.5
+            x: 475; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -471,9 +473,9 @@ Item {
             }
         }
 
-        // OK button (x=557, y=134, w=70.5, h=24, r=6.5)
+        // OK button (x=557, y=150, w=70, h=24, r=6.5)
         Rectangle {
-            x: 557; y: 134 + sheet.extraRowsHeight; width: 70.5; height: 24; radius: 6.5
+            x: 557; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

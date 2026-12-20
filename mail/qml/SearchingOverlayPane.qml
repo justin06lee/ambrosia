@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Message List Searching overlay pane, pixel-matched to macOS 26
+// Mail Message List Searching overlay pane, pixel-matched to macOS 27.3
 // Mail's MessageListSectionViews.nib (400×105 pt).
 Rectangle {
     id: root
@@ -10,14 +10,14 @@ Rectangle {
     implicitHeight: 105
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string message: "Searching..."
 
     Text {
         x: 0; y: 44.5; width: root.width; height: 16
         text: root.message
-        color: Theme.dark ? "#fafafa" : "#060606"
+        color: Theme.dark ? "#ffffff" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignHCenter

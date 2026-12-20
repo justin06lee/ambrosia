@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings > Accounts > IMAP/POP Server Settings pane, pixel-matched to
-// macOS 26's IMAPPOPServerSettingsController (371×509 pt) in Dark & Light.
+// macOS 27.3's IMAPPOPServerSettingsController (371×509 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -25,13 +25,13 @@ Rectangle {
 
     width: 371
     height: 509
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkPlaceholder: dark ? "#868686" : "#9a9a9a"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     component SmallField: Rectangle {
         id: sf
@@ -71,14 +71,14 @@ Rectangle {
         height: 14
         Rectangle {
             width: 14; height: 14; radius: 4
-            color: sc.checked ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#343434" : "#dedede")
+            color: sc.checked ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                    c.strokeStyle = "#ffffff";
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(3.5, 7.5); c.lineTo(6.0, 10.0); c.lineTo(10.8, 4.2); c.stroke();
                 }
@@ -90,7 +90,7 @@ Rectangle {
     }
 
     component SmallPopup: Rectangle {
-        x: 108; width: 243; height: 20; radius: 5; color: root.ctrlFill
+        x: 108; width: 240.5; height: 20; radius: 5; color: root.ctrlFill
         Canvas {
             x: parent.width - 15; y: 4; width: 10; height: 12
             onPaint: {
@@ -111,19 +111,19 @@ Rectangle {
     Text { x: 20; y: 20; text: root.incomingTitle; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.NativeRendering }
 
     Text { x: 100 - implicitWidth; y: 46; text: "User Name:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 41; width: 245; value: root.inUser; onEdited: (v) => root.inUser = v }
+    SmallField { x: 107; y: 41; width: 242.5; value: root.inUser; onEdited: (v) => root.inUser = v }
 
     Text { x: 100 - implicitWidth; y: 76; text: "Password:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 71; width: 245; secret: true; value: root.inPass; onEdited: (v) => root.inPass = v }
+    SmallField { x: 107; y: 71; width: 242.5; secret: true; value: root.inPass; onEdited: (v) => root.inPass = v }
 
     Text { x: 100 - implicitWidth; y: 106; text: "Host Name:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 101; width: 245; value: root.inHost; onEdited: (v) => root.inHost = v }
+    SmallField { x: 107; y: 101; width: 242.5; value: root.inHost; onEdited: (v) => root.inHost = v }
 
     SmallCheck { x: 108; y: 132; width: 243; checked: root.inAutoManage; label: "Automatically manage connection settings"; onToggled: root.inAutoManage = !root.inAutoManage }
 
     Text { x: 100 - implicitWidth; y: 158; text: "Port:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 153; width: 151; value: root.inPort; onEdited: (v) => root.inPort = v }
-    SmallCheck { x: 265; y: 158; width: 86; checked: root.inTls; label: "Use TLS/SSL"; onToggled: root.inTls = !root.inTls }
+    SmallField { x: 107; y: 153; width: 148.5; value: root.inPort; onEdited: (v) => root.inPort = v }
+    SmallCheck { x: 262.5; y: 158; width: 86; checked: root.inTls; label: "Use TLS/SSL"; onToggled: root.inTls = !root.inTls }
 
     Text { x: 100 - implicitWidth; y: 187; text: "Authentication:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 184 }
@@ -139,22 +139,22 @@ Rectangle {
     Text { x: 100 - implicitWidth; y: 265; text: "Account:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 262 }
 
-    Rectangle { x: 20; y: 289.5; width: 331; height: 1; color: root.dark ? "#393939" : "#dddddd" }
+    Rectangle { x: 20; y: 289.5; width: 331; height: 1; color: root.dark ? "#474646" : "#eaeaea" }
 
     Text { x: 100 - implicitWidth; y: 303; text: "User Name:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 298; width: 245; placeholder: "optional"; value: root.outUser; onEdited: (v) => root.outUser = v }
+    SmallField { x: 107; y: 298; width: 242.5; placeholder: "optional"; value: root.outUser; onEdited: (v) => root.outUser = v }
 
     Text { x: 100 - implicitWidth; y: 333; text: "Password:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 328; width: 245; secret: true; placeholder: "optional"; value: root.outPass; onEdited: (v) => root.outPass = v }
+    SmallField { x: 107; y: 328; width: 242.5; secret: true; placeholder: "optional"; value: root.outPass; onEdited: (v) => root.outPass = v }
 
     Text { x: 100 - implicitWidth; y: 363; text: "Host Name:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 358; width: 245; value: root.outHost; onEdited: (v) => root.outHost = v }
+    SmallField { x: 107; y: 358; width: 242.5; value: root.outHost; onEdited: (v) => root.outHost = v }
 
     SmallCheck { x: 108; y: 389; width: 243; checked: root.outAutoManage; label: "Automatically manage connection settings"; onToggled: root.outAutoManage = !root.outAutoManage }
 
     Text { x: 100 - implicitWidth; y: 415; text: "Port:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 410; width: 151; value: root.outPort; onEdited: (v) => root.outPort = v }
-    SmallCheck { x: 265; y: 415; width: 86; checked: root.outTls; label: "Use TLS/SSL"; onToggled: root.outTls = !root.outTls }
+    SmallField { x: 107; y: 410; width: 148.5; value: root.outPort; onEdited: (v) => root.outPort = v }
+    SmallCheck { x: 262.5; y: 415; width: 86; checked: root.outTls; label: "Use TLS/SSL"; onToggled: root.outTls = !root.outTls }
 
     Text { x: 100 - implicitWidth; y: 444; text: "Authentication:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 441 }
