@@ -1,4 +1,4 @@
-// macOS 26 AirPlay password prompt accessory — pixel-matched to
+// macOS 27.3 Golden Gate AirPlay password prompt accessory — pixel-matched to
 // AirPlayUIAgentPasswordUI-view-244x51 (AirPlayUIAgent.app) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -15,13 +15,13 @@ Item {
     property string password: ""
     property bool rememberPassword: true
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color inputText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color inputText: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color cbLabelColor: dark ? "#dddddd" : "#262626"
-    readonly property color cbFillChecked: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbFillUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color cbTickColor: dark ? "#dddddd" : "#262626"
+    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbFillChecked: dark ? "#0d7eff" : "#0078fb"
+    readonly property color cbFillUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbTickColor: "#ffffff"
 
     Rectangle {
         anchors.fill: parent
