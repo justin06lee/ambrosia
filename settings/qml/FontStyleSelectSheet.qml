@@ -1,5 +1,5 @@
 // FontStyleSelectSheet.qml — AppKit Font Styles select matching text sheet
-// Nib: AppKit.framework/NSFontOptionsPanel-win-288x142 (288x148)
+// Nib: AppKit.framework/NSFontOptionsPanel.nib "Select Styles" (288×148)
 import QtQuick
 import Ambrosia
 
@@ -20,13 +20,13 @@ Item {
     signal cancelClicked()
     signal selectClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

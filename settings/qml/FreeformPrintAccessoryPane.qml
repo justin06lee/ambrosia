@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Freeform Print Options accessory pane (CRLMacPrintAccessoryViewController-view-545x255, 545x255pt).
-// Measured against macOS 26 Freeform CRLMacPrintAccessoryViewController in Dark and Light modes.
+// Freeform Print Options accessory pane (CRLMacPrintAccessoryViewController.nib, 545×255 pt).
+// Measured against macOS 27.3 Freeform CRLMacPrintAccessoryViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 545
@@ -17,17 +17,17 @@ Item {
     property int scaleMode: -1         // 0 = Scale %, 1 = Scale to Fit
     property string scaleText: "100%"
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color radioText: dark ? "#dddddd" : "#262626"
-    readonly property color radioFill: dark ? "#343434" : "#dedede"
-    readonly property color radioCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color switchOffTrack: dark ? "#343434" : "#dedede"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#222222"
+    readonly property color radioText: dark ? "#e5e5e5" : "#222222"
+    readonly property color radioFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color switchOffTrack: dark ? "#403f3f" : "#ebebeb"
     readonly property color switchOnTrack: Theme.accent
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
