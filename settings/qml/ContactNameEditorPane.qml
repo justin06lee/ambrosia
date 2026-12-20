@@ -1,5 +1,5 @@
-// macOS 26 Contacts Name & Company card header editor (AddressBook / Contacts).
-// Pixel-matched against macOS 26 NameView-view-570x155 (570×155 pt) in Dark & Light.
+// macOS 27.3 Contacts Name & Company card header editor (AddressBook / Contacts).
+// Pixel-matched against macOS 27.3 NameView.nib (570×155 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,15 +10,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property bool isCompany: true
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryColor: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryColor: dark ? "#dad9d9" : "#515151"
     readonly property color mutedColor: "#a7a7a7"
-    readonly property color checkFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkMark: dark ? "#e1e1e1" : "#202020"
-    readonly property color checkLabelColor: dark ? "#dddddd" : "#262626"
+    readonly property color checkFill: isCompany ? (dark ? "#4c4b4b" : "#e2e2e2") : (dark ? "#403f3f" : "#ebebeb")
+    readonly property color checkMark: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color checkLabelColor: dark ? "#e3e3e3" : "#343434"
 
     onDarkChanged: checkCanvas.requestPaint()
     onIsCompanyChanged: checkCanvas.requestPaint()
