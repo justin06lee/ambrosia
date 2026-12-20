@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property var actions: ["Run AppleScript", "Reply to Message", "Forward Message", "Delete Message"]
     property int actionIndex: 0
     property var scripts: ["No AppleScript File Selected", "Open in Scripts Folder..."]
@@ -18,10 +19,10 @@ Item {
     signal removeRowRequested()
     signal addRowRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -112,7 +113,7 @@ Item {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addRowRequested() }
     }
 
-    onDkChanged: {
+    onDarkChanged: {
         actChev.requestPaint()
         scrChev.requestPaint()
         minusC.requestPaint()
