@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Audio MIDI Setup — MIDI Device Inspector > MIDI-CI tab (491×266)
+// macOS 27.3 Golden Gate Audio MIDI Setup — MIDI Device Inspector > MIDI-CI tab (491×266)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool retrieving: true
     property string statusText: qsTr("Retrieving MIDI Capabilities...")
     property var sources: [qsTr("Source Name")]
@@ -21,9 +22,9 @@ Rectangle {
     implicitHeight: 266
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
-    onDkChanged: {
+    onDarkChanged: {
         spinnerCanvas.requestPaint()
         cancelCanvas.requestPaint()
         popupChevronCanvas.requestPaint()
@@ -43,17 +44,17 @@ Rectangle {
             var cx = 8
             var cy = 8
             var spokes = 8
+            var darkPalette = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
+            var lightPalette = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var pal = root.dark ? darkPalette : lightPalette
             ctx.lineCap = "round"
-            ctx.lineWidth = 1.6
+            ctx.lineWidth = 1.8
             for (var i = 0; i < spokes; i++) {
                 var a = (i * Math.PI * 2) / spokes - Math.PI / 2
-                var alpha = 0.2 + 0.55 * (i / (spokes - 1))
-                ctx.strokeStyle = root.dk
-                    ? ("rgba(255,255,255," + (alpha * 0.55).toFixed(2) + ")")
-                    : ("rgba(0,0,0," + (alpha * 0.45).toFixed(2) + ")")
+                ctx.strokeStyle = pal[i]
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * 3.4, cy + Math.sin(a) * 3.4)
-                ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
+                ctx.moveTo(cx + Math.cos(a) * 4.4, cy + Math.sin(a) * 4.4)
+                ctx.lineTo(cx + Math.cos(a) * 7.1, cy + Math.sin(a) * 7.1)
                 ctx.stroke()
             }
         }
@@ -88,7 +89,7 @@ Rectangle {
                 ctx.beginPath()
                 ctx.arc(6.5, 6.5, 6.2, 0, Math.PI * 2)
                 ctx.fill()
-                ctx.strokeStyle = root.dk ? "#1e1e1e" : "#ffffff"
+                ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -129,7 +130,7 @@ Rectangle {
         width: 129
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 12
@@ -196,7 +197,7 @@ Rectangle {
         width: 221.5
         height: 36
         radius: 10
-        color: root.dk ? "#282828" : "#f9f9f9"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             x: 20
@@ -227,7 +228,7 @@ Rectangle {
         width: 221.5
         height: 36
         radius: 10
-        color: root.dk ? "#282828" : "#f9f9f9"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             x: 20
@@ -258,7 +259,7 @@ Rectangle {
         width: 451
         height: 36
         radius: 10
-        color: root.dk ? "#282828" : "#f9f9f9"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             x: 20

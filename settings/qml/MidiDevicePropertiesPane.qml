@@ -1,4 +1,4 @@
-// macOS 26 Audio MIDI Setup MIDI Device Inspector Properties tab pane (MIDIDeviceInspector-Properties_t0i0-521x266).
+// macOS 27.3 Golden Gate Audio MIDI Setup MIDI Device Inspector Properties tab pane (MIDIDeviceInspector.nib 521x266).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 521
     implicitHeight: 266
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var transmitChannels: [false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false]
     property bool transmitBeatClock: false
     property bool transmitTimeCode: false
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CardCheck: Item {
@@ -36,8 +37,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: cc.checked
-                   ? (root.isDark ? "#525252" : "#dcdcdc")
-                   : (root.isDark ? "#444444" : "#e5e5e5")
+                   ? (root.dark ? "#545353" : "#dcdcdc")
+                   : (root.dark ? "#484747" : "#e5e5e5")
 
             Canvas {
                 id: ccTick
@@ -85,7 +86,7 @@ Item {
         width: 380
         height: 16
         radius: 4
-        color: root.isDark ? "#3f3f3f" : "#e9e9e9"
+        color: root.dark ? "#424141" : "#e9e9e9"
 
         Repeater {
             model: 16
@@ -130,7 +131,7 @@ Item {
                 y: 3
                 width: 1
                 height: 10
-                color: root.isDark ? "#777777" : "#bcbcbc"
+                color: root.dark ? "#767676" : "#bcbcbc"
             }
         }
     }
@@ -148,7 +149,7 @@ Item {
 
     Rectangle {
         x: 20; y: 12; width: 481; height: 70; radius: 10
-        color: root.isDark ? "#282828" : "#f9f9f9"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             x: 12; y: 13; width: 57
@@ -200,7 +201,7 @@ Item {
 
     Rectangle {
         x: 20; y: 102; width: 481; height: 73; radius: 10
-        color: root.isDark ? "#282828" : "#f9f9f9"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             x: 12; y: 12; width: 57
@@ -252,7 +253,7 @@ Item {
 
     Rectangle {
         x: 20; y: 195; width: 481; height: 59; radius: 10
-        color: root.isDark ? "#282828" : "#f9f9f9"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
 
         CardCheck {
             x: 52; y: 10; width: 110
@@ -286,9 +287,9 @@ Item {
             width: 63
             height: 24
             radius: 6
-            color: root.isDark ? "#171717" : "#ffffff"
+            color: root.dark ? "#1a1a1a" : "#ffffff"
             border.width: 1
-            border.color: root.isDark ? "#424242" : "#dbdbdb"
+            border.color: root.dark ? "#474646" : "#dbdbdb"
 
             TextInput {
                 anchors.fill: parent

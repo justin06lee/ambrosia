@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Audio MIDI Setup — MIDI Device Inspector > Ports tab (545×266)
+// macOS 27.3 Golden Gate Audio MIDI Setup — MIDI Device Inspector > Ports tab (545×255)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var ports: []
     property int selectedIndex: -1
     property int midiInCount: 0
@@ -20,28 +21,28 @@ Rectangle {
     signal midiOutEdited(int count)
 
     implicitWidth: 545
-    implicitHeight: 266
+    implicitHeight: 255
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
-    onDkChanged: {
+    onDarkChanged: {
         inStepperCanvas.requestPaint()
         outStepperCanvas.requestPaint()
         plusCanvas.requestPaint()
         minusCanvas.requestPaint()
     }
 
-    // Left Ports table (25, 31, 254×151)
+    // Left Ports table (25, 20, 254×151)
     Rectangle {
         id: tableBox
         x: 25
-        y: 31
+        y: 20
         width: 254
         height: 151
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         // Table header (height 28 inside border -> bottom line at y=28 -> global y=59)
         Item {
@@ -69,24 +70,25 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#454545" : "#e5e5e5"
             }
         }
 
-        // Header bottom rule (global y=59..60)
+        // Header bottom rule (global y=48..49)
         Rectangle {
             x: 1
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dk ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
+            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: root.dk ? "#343434" : "#eaeaea"
+            color: "#323232"
         }
 
         // Ports list body
@@ -129,21 +131,21 @@ Rectangle {
         }
     }
 
-    // Center vertical divider (x=297.5, y=31, h=151)
+    // Center vertical divider (x=297.5, y=20, h=151)
     Rectangle {
         x: 297.5
-        y: 31
+        y: 20
         width: 1
         height: 151
-        color: root.dk ? "#424242" : "#eaeaea"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     // Right column heading: "Connectors for:"
     Text {
         x: 314
-        y: 36
+        y: 25
         text: root.portName.length > 0 ? qsTr("Connectors for: %1").arg(root.portName) : qsTr("Connectors for:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -153,9 +155,9 @@ Rectangle {
     // MIDI In row
     Text {
         x: 325
-        y: 93
+        y: 82
         text: qsTr("MIDI In:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -165,13 +167,13 @@ Rectangle {
     Rectangle {
         id: inFieldBox
         x: 378
-        y: 87
+        y: 76
         width: 42
         height: 26
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -195,11 +197,11 @@ Rectangle {
         }
     }
 
-    // MIDI In Stepper (427, 88, 20×24)
+    // MIDI In Stepper (427, 77, 20×24)
     Item {
         id: inStepper
         x: 427
-        y: 88
+        y: 77
         width: 20
         height: 24
 
@@ -209,13 +211,13 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                var dk = root.dk
-                ctx.fillStyle = dk ? "#363636" : "#efefef"
+                var dk = root.dark
+                ctx.fillStyle = dk ? "#3b3a3a" : "#efefef"
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, 6, 6)
                 ctx.fill()
                 // Center hairline
-                ctx.fillStyle = dk ? "#515151" : "#dddddd"
+                ctx.fillStyle = dk ? "#5b5b5b" : "#d5d5d5"
                 ctx.fillRect(2, 11.5, width - 4, 1)
                 // Chevrons
                 ctx.strokeStyle = dk ? "#bdbdbd" : "#686868"
@@ -266,9 +268,9 @@ Rectangle {
     // MIDI Out row
     Text {
         x: 314
-        y: 125
+        y: 114
         text: qsTr("MIDI Out:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -278,13 +280,13 @@ Rectangle {
     Rectangle {
         id: outFieldBox
         x: 378
-        y: 119.5
+        y: 108.5
         width: 42
         height: 25
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -308,11 +310,11 @@ Rectangle {
         }
     }
 
-    // MIDI Out Stepper (427, 120, 20×24)
+    // MIDI Out Stepper (427, 109, 20×24)
     Item {
         id: outStepper
         x: 427
-        y: 120
+        y: 109
         width: 20
         height: 24
 
@@ -322,12 +324,12 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                var dk = root.dk
-                ctx.fillStyle = dk ? "#363636" : "#efefef"
+                var dk = root.dark
+                ctx.fillStyle = dk ? "#3b3a3a" : "#efefef"
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, 6, 6)
                 ctx.fill()
-                ctx.fillStyle = dk ? "#515151" : "#dddddd"
+                ctx.fillStyle = dk ? "#5b5b5b" : "#d5d5d5"
                 ctx.fillRect(2, 11.5, width - 4, 1)
                 ctx.strokeStyle = dk ? "#bdbdbd" : "#686868"
                 ctx.lineWidth = 1.35
@@ -375,7 +377,7 @@ Rectangle {
     // Bottom toolbar: +, -, "Add and Remove Ports"
     Item {
         x: 28
-        y: 191
+        y: 180
         width: 20
         height: 20
 
@@ -404,7 +406,7 @@ Rectangle {
 
     Item {
         x: 50
-        y: 191
+        y: 180
         width: 20
         height: 20
 
@@ -434,9 +436,9 @@ Rectangle {
 
     Text {
         x: 79
-        y: 195
+        y: 184
         text: qsTr("Add and Remove Ports")
-        color: root.dk ? "#8e8e8e" : "#a5a5a5"
+        color: root.dark ? "#8e8e8e" : "#a5a5a5"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -445,12 +447,12 @@ Rectangle {
     // Description footer (2 lines)
     Text {
         x: 25
-        y: 219
+        y: 208
         width: 515
         lineHeight: 13
         lineHeightMode: Text.FixedHeight
         text: qsTr("You can set up the MIDI device’s port structure here. First, set the number of ports on the device.\nThen indicate the number of MIDI in and out connectors for each port.")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
