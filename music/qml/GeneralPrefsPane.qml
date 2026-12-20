@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// Music Settings General preference pane, pixel-matched to macOS 26 Music's
-// MAPreferences.storyboardc General tab (882×445 pt).
+// Music Settings General preference pane, pixel-matched to macOS 27.3 Music's
+// MAPreferences.storyboardc General tab (882×420 pt).
 Rectangle {
     id: root
 
     implicitWidth: 882
-    implicitHeight: 445
+    implicitHeight: 420
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property bool syncCloudLibrary: false
     property bool automaticDownloads: false
@@ -28,14 +29,14 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
     readonly property color linkInk: "#007aff"
-    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: root.dark ? "#e7e7e7" : "#2c2c2c"
 
     component MusicCheck: Item {
         property bool checked: false

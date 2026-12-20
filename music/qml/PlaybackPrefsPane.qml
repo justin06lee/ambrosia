@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Music Settings Playback preference pane, pixel-matched to macOS 26 Music's
+// Music Settings Playback preference pane, pixel-matched to macOS 27.3 Music's
 // MAPreferences.storyboardc Playback tab (640×1000 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 1000
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property real crossfadeSeconds: 2
     property bool soundEnhancerTop: false
@@ -31,16 +32,16 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
-    readonly property color trackCol: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color activeTrackCol: Theme.dark ? "#5d5d5d" : "#c9c9c9"
-    readonly property color tickCol: Theme.dark ? "#555555" : "#c2c2c2"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: root.dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color trackCol: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color activeTrackCol: root.dark ? "#626161" : "#d0d0d0"
+    readonly property color tickCol: root.dark ? "#666666" : "#c9c9c9"
 
     component PlayCheck: Item {
         property bool checked: false
@@ -134,7 +135,7 @@ Rectangle {
     Text { x: 135; y: 346; width: 131; height: 16; text: "Crossfade Duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 286; y: 351; width: 243; height: 6; radius: 3; color: root.trackCol }
     Rectangle { x: 286; y: 351; width: 30; height: 6; radius: 3; color: root.activeTrackCol }
-    Rectangle { x: 306.5; y: 346; width: 20; height: 16; radius: 8; color: "#ffffff" }
+    Rectangle { x: 306.5; y: 346; width: 20; height: 16; radius: 8; color: "#ffffff"; border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4" }
     Repeater {
         model: 12
         Rectangle {
@@ -151,7 +152,7 @@ Rectangle {
     // Sound Enhancer top slider (track x=256.5, y=408, w=244, h=6; thumb x=258, y=403, w=20, h=16)
     PlayCheck { y: 403; width: 128; checked: root.soundEnhancerTop; label: "Sound Enhancer:"; onToggled: root.soundEnhancerTop = !root.soundEnhancerTop }
     Rectangle { x: 256.5; y: 408; width: 244; height: 6; radius: 3; color: root.trackCol }
-    Rectangle { x: 258; y: 403; width: 20; height: 16; radius: 8; color: "#ffffff" }
+    Rectangle { x: 258; y: 403; width: 20; height: 16; radius: 8; color: "#ffffff"; border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4" }
     Repeater {
         model: 5
         Rectangle {
