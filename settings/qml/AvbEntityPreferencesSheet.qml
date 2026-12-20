@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 AVB Entity Preferences Sheet — pixel-matched to AVB Configuration_Main_NSWindowController-kTC-fD-Woe-win-500x500 (cropped opaque 500x210pt)
+// macOS 27.3 AVB Entity Preferences Sheet — pixel-matched to AVB Configuration.app/Main.storyboardc/VisibleEntitySettings (500x210pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -15,7 +15,7 @@ Rectangle {
     height: 210
     implicitWidth: 500
     implicitHeight: 210
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     component AvbCheckRow: Item {
         id: row
@@ -31,8 +31,8 @@ Rectangle {
             height: 16
             radius: 4.5
             color: row.checked
-                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-                : (root.dark ? "#343434" : "#dedede")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chkCanvas
@@ -43,7 +43,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = isDark ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -62,7 +62,7 @@ Rectangle {
             text: row.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         MouseArea {
@@ -78,7 +78,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
     }
 
     AvbCheckRow {
@@ -109,7 +109,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
     }
 
     AvbCheckRow {
@@ -126,7 +126,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
     }
 
     AvbCheckRow {
