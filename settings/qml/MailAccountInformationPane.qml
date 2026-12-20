@@ -11,33 +11,33 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool accountEnabled: false
-    property bool enableControlActive: false
+    property bool accountEnabled: true
+    property bool enableControlActive: true
     property string statusText: ""
     property string descriptionText: ""
-    property string emailAddressLabel: "Edit Email Addr..."
-    property var emailAddressOptions: ["Edit Email Addr..."]
-    property string downloadAttachments: ""
+    property string emailAddressLabel: "Edit Email Addresses\u2026"
+    property var emailAddressOptions: ["Edit Email Addresses\u2026"]
+    property string downloadAttachments: "Recent"
     property var downloadOptions: ["All", "Recent", "None"]
-    property bool mailDropEnabled: false
+    property bool mailDropEnabled: true
 
     signal emailAddressSelected(string value)
     signal downloadAttachmentsSelected(string value)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color checkTextColor: dark ? "#dddddd" : "#262626"
-    readonly property color disabledTextColor: dark ? "#565656" : "#b6b6b6"
-    readonly property color disabledBoxColor: dark ? "#292929" : "#e9e9e9"
-    readonly property color uncheckedBoxColor: dark ? "#343434" : "#dedede"
-    readonly property color checkedBoxColor: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkMarkColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color popupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupTextColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color checkTextColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color disabledTextColor: dark ? "#6d6d6d" : "#b6b6b6"
+    readonly property color disabledBoxColor: dark ? "#343232" : "#f5f5f5"
+    readonly property color uncheckedBoxColor: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkedBoxColor: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkMarkColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupTextColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent
@@ -224,9 +224,9 @@ Item {
 
     // Horizontal divider
     Rectangle {
-        x: 20
+        x: 12
         y: 123.5
-        width: 254
+        width: 270
         height: 1
         color: root.sepColor
     }
