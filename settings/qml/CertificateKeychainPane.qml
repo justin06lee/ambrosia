@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Certificate Assistant Destination Keychain pane (DestKeychain, 418x325).
-// Pixel-matched against macOS 26 Certificate Assistant.app (DestKeychain.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Certificate Assistant.app (DestKeychain.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 418
     implicitHeight: 325
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var keychains: ["login", "System"]
@@ -19,11 +19,11 @@ Rectangle {
 
     signal learnMoreClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disCheckFill: dark ? "#292929" : "#e9e9e9"
-    readonly property color disCheckText: dark ? "#565656" : "#b6b6b6"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color disCheckFill: dark ? "#343232" : "#f5f5f5"
+    readonly property color disCheckText: dark ? "#6f6f6f" : "#a6a6a6"
 
     Text {
         x: 14
@@ -49,7 +49,7 @@ Rectangle {
 
     Rectangle {
         x: 98.5
-        y: 61
+        y: 59.5
         width: 166
         height: 24
         radius: 6
@@ -98,7 +98,7 @@ Rectangle {
 
     Item {
         x: 33
-        y: 103
+        y: 100
         width: 342
         height: 16
 
