@@ -1,15 +1,15 @@
 import QtQuick
 import Ambrosia
 
-// Directory Utility NIS Server Configuration sheet (NISPanel, 451x332).
-// Pixel-matched against macOS 26 Directory Utility.app (NIS.daplug/NISPanel.nib) in Dark and Light via pixeq.
+// Directory Utility NIS Server Configuration sheet (NISPanel, 451x326).
+// Pixel-matched against macOS 27.3 Directory Utility.app (NIS.daplug/NISPanel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 451
-    implicitHeight: 332
+    implicitHeight: 326
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string domainName: ""
@@ -19,39 +19,42 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelText: dark ? "#e3e3e3" : "#343434"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color scrollBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color scrollBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color scrollBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20
-        y: 20
+        y: 14
         text: "NIS Server Configuration"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     Text {
         x: 38
-        y: 52
+        y: 46
         width: 91
         horizontalAlignment: Text.AlignRight
         text: "Domain name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 134
-        y: 47
+        y: 41
         width: 298
         height: 26
         radius: 6
@@ -75,18 +78,19 @@ Rectangle {
 
     Text {
         x: 38
-        y: 80
+        y: 74
         width: 91
         horizontalAlignment: Text.AlignRight
         text: "Servers:"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 135
-        y: 80
+        y: 74
         width: 296
         height: 70
         color: root.scrollBg
@@ -108,26 +112,28 @@ Rectangle {
 
     Text {
         x: 135
-        y: 158
-        width: 296
-        text: "Add NIS server name(s) or IP address(es) for better security. You must use IP address(es) if DNS is not available on your network."
+        y: 152
+        width: 312
+        text: "Add NIS server name(s) or IP address(es) for better\nsecurity. You must use IP address(es) if DNS is not\navailable on your network."
         wrapMode: Text.WordWrap
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
-    // Checkbox: Use NIS domain for authentication (20, 216, 16x16)
+    // Checkbox: Use NIS domain for authentication (20, 210, 16x16)
     Item {
         x: 20
-        y: 216
+        y: 210
         width: 240
         height: 16
 
         Rectangle {
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.useForAuthentication ? root.checkActiveFill : root.checkFill
 
             Text {
@@ -136,7 +142,7 @@ Rectangle {
                 text: "\u2713"
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
+                color: root.dark ? "#e7e7e7" : "#2c2c2c"
             }
         }
 
@@ -146,7 +152,8 @@ Rectangle {
             text: "Use NIS domain for authentication"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.btnText
+            color: root.checkLabelText
+            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -157,22 +164,24 @@ Rectangle {
 
     Text {
         x: 40
-        y: 240
-        width: 392
-        text: "Enabling use for authentication will add the directory domain \n\"/NIS/<domain name>\" to the\u00a0authentication search policy."
+        y: 234
+        width: 400
+        text: "Enabling use for authentication will add the directory domain\n\"/NIS/<domain name>\" to the authentication search policy."
         wrapMode: Text.WordWrap
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
-    // Cancel button (287, 288, 66x24)
+    // Cancel button (287, 282, 66x24)
     Rectangle {
         x: 287
-        y: 288
+        y: 282
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -182,6 +191,7 @@ Rectangle {
             font.pixelSize: 13
             font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -190,13 +200,13 @@ Rectangle {
         }
     }
 
-    // OK button (365, 288, 66x24)
+    // OK button (365, 282, 66x24)
     Rectangle {
         x: 365
-        y: 288
+        y: 282
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -206,6 +216,7 @@ Rectangle {
             font.pixelSize: 13
             font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.QtRendering
         }
 
         MouseArea {

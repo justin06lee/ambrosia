@@ -1,4 +1,4 @@
-// macOS 26 Directory Utility Search Policy tab pane (MainWindow-Authentication_t1i1-777x485).
+// macOS 27.3 Directory Utility Search Policy tab pane (MainWindow-Authentication_t1i1-777x485).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 777
     implicitHeight: 485
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var searchPaths: ["Automatic", "Local directory", "Custom path"]
     property int searchPathIndex: 0
     property var domains: []
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -30,7 +31,7 @@ Item {
         text: "Search Path:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -39,8 +40,8 @@ Item {
         y: 9
         width: 170
         height: 24
-        radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        radius: 7
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11.5
@@ -48,7 +49,7 @@ Item {
             text: root.searchPaths[root.searchPathIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -59,12 +60,12 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            property bool dk: root.isDark
+            property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -90,9 +91,19 @@ Item {
         y: 40
         width: 737
         height: 405
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+
+        // Top header bezel (NSTableHeaderView top edge)
+        Rectangle {
+            x: 0; y: 0; width: parent.width; height: 1
+            color: root.dark ? "#242424" : "#fcfcfc"
+        }
+        Rectangle {
+            x: 0; y: 0; width: 1; height: 28
+            color: root.dark ? "#242424" : "#fcfcfc"
+        }
 
         Item {
             x: 1
@@ -107,10 +118,10 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#ffffff" : "#262626"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
         }
 
         Rectangle {
@@ -118,16 +129,15 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.isDark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
-            visible: root.isDark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#343434" : "#eaeaea"
         }
 
         Item {
@@ -146,8 +156,8 @@ Item {
                     width: parent.width
                     height: index === 0 ? 17.5 : 18
                     color: (index % 2 === 0)
-                           ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
+                           ? (root.dark ? "#1e1e1e" : "#ffffff")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
 
@@ -167,7 +177,7 @@ Item {
                         elide: Text.ElideRight
                         text: modelData
                         font.family: Theme.uiFont; font.pixelSize: 11
-                        color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
+                        color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
                         renderType: Text.QtRendering
                     }
 
@@ -187,21 +197,21 @@ Item {
         y: 453
         width: 45
         height: 20
-        property bool dk: root.isDark
+        property bool dk: root.dark
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
             var g = ctx.createLinearGradient(0, 1, 0, height - 1)
-            g.addColorStop(0, dk ? "#4b4b4b" : "#fafafa")
-            g.addColorStop(1, dk ? "#424242" : "#f5f5f5")
+            g.addColorStop(0, dk ? "#4e4d4d" : "#fafafa")
+            g.addColorStop(1, dk ? "#474646" : "#f5f5f5")
             ctx.fillStyle = g
             ctx.fillRect(1, 1, width - 2, height - 2)
-            ctx.strokeStyle = dk ? "#646464" : "#b4b4b4"
+            ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Center vertical divider at x=22..23
-            ctx.fillStyle = dk ? "#909090" : "#b4b4b4"
+            ctx.fillStyle = dk ? "#919191" : "#b4b4b4"
             ctx.fillRect(22, 1, 1, height - 2)
             // +
             ctx.strokeStyle = dk ? "#e7e7e7" : "#313131"
@@ -226,7 +236,8 @@ Item {
         text: "Drag directory domains into the order you prefer."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        font.weight: Font.DemiBold
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }

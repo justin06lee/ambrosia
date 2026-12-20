@@ -1,12 +1,12 @@
-// macOS 26 Directory Utility New Attribute sheet (DirectoryEditor).
-// Pixel-matched against macOS 26 DefaultDirEditorPlugin-win-433x128 (433×135 pt) in Dark & Light.
+// macOS 27.3 Directory Utility New Attribute sheet (DirectoryEditor).
+// Pixel-matched against macOS 27.3 DefaultDirEditorPlugin-win-433x128 (433×128 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
 Item {
     id: root
     implicitWidth: 433
-    implicitHeight: 135
+    implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
 
@@ -17,12 +17,13 @@ Item {
     signal cancelled()
     signal accepted(string attributeType, string attributeName)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color controlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     onDarkChanged: chevronCanvas.requestPaint()
 
@@ -33,23 +34,24 @@ Item {
 
     Text {
         x: 20
-        y: 22
+        y: 15
         text: "New attribute of type:"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        renderType: Text.QtRendering
     }
 
-    // Type popup button (x:159.5 y:20 w:253.5 h:20)
+    // Type popup button (x:159.5 y:13 w:253.5 h:20)
     Rectangle {
         id: typePopup
         x: 159.5
-        y: 20
+        y: 13
         width: 253.5
         height: 20
         radius: 5
-        color: popupArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        color: popupArea.pressed ? (root.dark ? "#4c4b4b" : "#dcdcdc") : root.controlFill
 
         Text {
             x: 10
@@ -58,6 +60,7 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.QtRendering
         }
 
         Canvas {
@@ -66,10 +69,12 @@ Item {
             y: 4
             width: 12
             height: 12
+            property color ink: root.textColor
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.textColor.toString()
+                ctx.strokeStyle = ink.toString()
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -94,10 +99,10 @@ Item {
         }
     }
 
-    // Attribute name field (x:158.5 y:46 w:255.5 h:26)
+    // Attribute name field (x:158.5 y:39 w:255.5 h:26)
     Rectangle {
         x: 158.5
-        y: 46
+        y: 39
         width: 255.5
         height: 26
         radius: 6
@@ -112,21 +117,21 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.attributeName
             onTextEdited: root.attributeName = text
-            color: root.textColor
+            color: root.labelColor
             font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
         }
     }
 
-    // Cancel button (x:269 y:91 w:66 h:24)
+    // Cancel button (x:269 y:84 w:66 h:24)
     Rectangle {
         x: 269
-        y: 91
+        y: 84
         width: 66
         height: 24
-        radius: 6
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        radius: 7
+        color: cancelArea.pressed ? (root.dark ? "#4c4b4b" : "#dcdcdc") : root.controlFill
 
         Text {
             anchors.centerIn: parent
@@ -134,6 +139,7 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -143,14 +149,14 @@ Item {
         }
     }
 
-    // OK button (x:347 y:91 w:66 h:24)
+    // OK button (x:347 y:84 w:66 h:24)
     Rectangle {
         x: 347
-        y: 91
+        y: 84
         width: 66
         height: 24
-        radius: 6
-        color: okArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        radius: 7
+        color: okArea.pressed ? (root.dark ? "#4c4b4b" : "#dcdcdc") : root.controlFill
 
         Text {
             anchors.centerIn: parent
@@ -158,6 +164,7 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.QtRendering
         }
 
         MouseArea {
