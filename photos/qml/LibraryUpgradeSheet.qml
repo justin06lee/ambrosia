@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Library Upgrade Confirmation view, pixel-matched to macOS 26 Photos'
+// Library Upgrade Confirmation view, pixel-matched to macOS 27.3 Photos'
 // IPXLibraryUpgradeConfirmViewController.nib (894×577 pt).
 Item {
     id: sheet
 
+    implicitWidth: 894
+    implicitHeight: 577
     property var window: null
     property bool activeControls: true
     property bool matchNib: false
@@ -19,14 +21,12 @@ Item {
     property var onAlternate: null
     property var onConfirm: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(title, detail, altText, confText, cbAlt, cbConf) {
         titleText = title || "Upgrade Library";
@@ -49,6 +49,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
@@ -96,7 +97,7 @@ Item {
         // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=6, accent blue)
         Rectangle {
             x: 453; y: 315.5; width: 120; height: 24; radius: 6
-            color: confA.pressed ? "#0064d2" : "#007bff"
+            color: confA.pressed ? "#0064d2" : "#017aff"
             Text { anchors.centerIn: parent; text: sheet.confirmLabel; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea {
                 id: confA; anchors.fill: parent
