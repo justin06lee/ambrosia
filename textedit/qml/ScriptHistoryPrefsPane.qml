@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// Script Editor History Preferences pane, pixel-matched to macOS 26
+// Script Editor History Preferences pane, pixel-matched to macOS 27.3
 // Script Editor.app SEHistoryPreferences.nib (330×141 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 330
     implicitHeight: 141
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool enableHistory: false
     property bool unlimitedEntries: false
@@ -18,10 +19,10 @@ Rectangle {
     property alias maxEntriesText: maxInput.text
     property bool logOnlyVisible: false
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlBg: Theme.dark ? "#343434" : "#dedede"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text { x: 18; y: 20; width: 75.5; height: 16; text: "Log History:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 101.5; y: 20; width: 16; height: 16; radius: 4.5; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: root.enableHistory = !root.enableHistory } }
@@ -33,7 +34,7 @@ Rectangle {
     Rectangle { x: 121.5; y: 66; width: 16; height: 16; radius: 8; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: { root.unlimitedEntries = false; root.maximumEntries = true } } }
     Text { x: 143.5; y: 66; height: 16; text: "Maximum Entries:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
     Rectangle {
-        x: 258.5; y: 61; width: 52; height: 26; radius: 6; color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
+        x: 258.5; y: 61; width: 52; height: 26; radius: 7; color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
         TextInput { id: maxInput; anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: TextInput.AlignRight; verticalAlignment: TextInput.AlignVCenter; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; clip: true }
     }
 
