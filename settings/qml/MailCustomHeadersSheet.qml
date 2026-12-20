@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property var headers: []
     property int selectedIndex: -1
     signal addRequested()
@@ -16,15 +17,14 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color boxBg: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dk ? "#353535" : "#dddddd"
-    readonly property color hdrRule: dk ? "#383838" : "#e5e5e5"
-    readonly property color hdrShadow: dk ? "#2e2e2e" : "#e5e5e5"
-    readonly property color hdrSep: dk ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color pillDiv: dk ? "#555555" : "#bdbdbd"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color pillDiv: dark ? "#717070" : "#c1c1c1"
 
     Rectangle {
         anchors.fill: parent
@@ -76,18 +76,22 @@ Item {
             color: root.hdrSep
         }
 
-        // Bottom rule + 0.5pt shadow
+        // Bottom rule (y=28, h=1) + right NSTableCornerView rule/edge (x=288..304)
         Rectangle {
-            x: 1; y: 28; width: 304; height: 1
+            x: 1; y: 28; width: 287; height: 1
             color: root.hdrRule
         }
         Rectangle {
-            x: 1; y: 29; width: 304; height: 0.5
-            color: root.hdrShadow
+            x: 288; y: 28; width: 17; height: 1
+            color: root.dark ? "#3d3d3d" : "#eaeaea"
+        }
+        Rectangle {
+            x: 304; y: 1; width: 1; height: 27
+            color: root.dark ? "#484848" : "#eaeaea"
         }
 
         ListView {
-            x: 1; y: 29.5; width: 304; height: 101.5
+            x: 1; y: 29; width: 304; height: 102
             model: root.headers
             delegate: Rectangle {
                 width: ListView.view.width
@@ -190,5 +194,5 @@ Item {
         }
     }
 
-    onDkChanged: pmCanvas.requestPaint()
+    onDarkChanged: pmCanvas.requestPaint()
 }
