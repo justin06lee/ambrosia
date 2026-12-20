@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Preview 3D Texture Export Options accessory (PVHydraExporterOptionsView-view-330x40, 330x40).
-// Pixel-matched against macOS 26 Preview.app (PVHydraExporterOptionsView.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Preview.app (PVHydraExporterOptionsView.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 330
     implicitHeight: 40
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int textureModeIndex: 0
@@ -19,9 +19,9 @@ Rectangle {
         "Compressed (Smaller File Size)"
     ]
 
-    readonly property color labelText: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popText: dark ? "#e5e5e5" : "#2c2c2c"
 
     Text {
         x: 8; y: 12
