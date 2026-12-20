@@ -1,23 +1,24 @@
 import QtQuick
 import Ambrosia
 
-// Mail Verifying Server Settings sheet, pixel-matched to macOS 26
+// Mail Verifying Server Settings sheet, pixel-matched to macOS 27.3
 // Mail's PreferencesWindow.storyboardc NSViewController-dpn-C2-0G0 (191×80 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 190.5
+    implicitWidth: 191
     implicitHeight: 80
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string statusText: "Verifying Server Settings"
 
     Text {
         x: 0; y: 20; width: root.width; height: 16
         text: root.statusText
-        color: Theme.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignHCenter
@@ -26,7 +27,7 @@ Rectangle {
 
     Canvas {
         x: 87.5; y: 44; width: 16; height: 16
-        property bool dark: Theme.dark
+        property bool dark: root.dark
         onDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")

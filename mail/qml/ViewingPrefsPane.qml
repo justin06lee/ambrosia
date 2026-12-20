@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Settings Viewing preference pane, pixel-matched to macOS 26 Mail's
+// Mail Settings Viewing preference pane, pixel-matched to macOS 27.3 Mail's
 // ViewerPreferences.nib (543×412 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 412
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string listPreview: "2 Lines"
     property string discardDestination: "Trash"
@@ -28,15 +29,15 @@ Rectangle {
     signal highlightColorClicked()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color subInk: Theme.dark ? "#d8d8d8" : "#2f2f2f"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
-    readonly property color wellOuter: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color wellInnerBorder: Theme.dark ? "#3d4eff" : "#032ce6"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color subInk: root.dark ? "#d8d8d8" : "#2f2f2f"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: root.dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color wellOuter: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color wellInnerBorder: root.dark ? "#3e4fff" : "#032ce6"
 
     component ViewPopup: Rectangle {
         property string label: ""
