@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Notes "What's New in Notes" sheet (475x600 pt, measured offscreen from
-// macOS 26 Notes.app ICMStartupWhatsNewViewController.nib).
+// macOS 27.3 Notes.app ICMStartupWhatsNewViewController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headingText: "What\u2019s New in Notes"
     property var features: [
         { title: "Do not localize", detail: "Do not localize" },
@@ -21,13 +21,13 @@ Item {
     implicitWidth: 475
     implicitHeight: 600
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: dark ? "#ffffff" : "#000000"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color subInk: dark ? "#b0b0b0" : "#4d4d4d"
-    readonly property color ringGold: "#e4af0a"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color ringGold: "#e4af09"
+    readonly property color btnBg: "#e4af09"
+    readonly property color btnPressed: "#c99907"
+    readonly property color btnInk: dark ? "#000000" : "#ffffff"
 
     Rectangle {
         anchors.fill: parent
@@ -93,7 +93,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Continue"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
