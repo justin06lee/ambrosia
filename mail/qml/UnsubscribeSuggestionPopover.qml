@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail mailing-list Unsubscribe suggestion popover, pixel-matched to macOS 26
+// Mail mailing-list Unsubscribe suggestion popover, pixel-matched to macOS 27.3
 // Mail's MFListUnsubscribeSuggestionPopoverViewController.nib (308×88 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 88
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string messageText: "This message is from a mailing list."
     property string ignoreLabel: "Ignore"
@@ -19,9 +20,9 @@ Rectangle {
     signal ignored()
     signal unsubscribed()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 12; y: 12; width: 284; height: 17
