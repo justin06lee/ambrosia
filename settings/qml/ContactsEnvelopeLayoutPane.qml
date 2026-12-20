@@ -1,4 +1,4 @@
-// macOS 26 Contacts Envelope Printing Layout tab pane (ABEnvelopePrinting-Layout_t0i0-384x275).
+// macOS 27.3 Contacts Envelope Printing Layout tab pane (ABEnvelopePrinting.nib Layout tab, 384×275 pt).
 import QtQuick
 import Ambrosia
 
@@ -29,7 +29,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     component PopupChip: Rectangle {
@@ -38,7 +38,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11
@@ -46,7 +46,7 @@ Item {
             text: pop.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -62,7 +62,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -88,7 +88,7 @@ Item {
         radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             id: inp
@@ -98,7 +98,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -113,7 +113,7 @@ Item {
         text: "Layout:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -158,7 +158,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -177,7 +177,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -206,7 +206,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -225,7 +225,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -244,7 +244,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -263,7 +263,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -292,7 +292,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -311,7 +311,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -330,7 +330,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -349,7 +349,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     MetricField {

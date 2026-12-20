@@ -1,4 +1,4 @@
-// macOS 26 Contacts list person count footer cell (PersonCountCell-view-269x26).
+// macOS 27.3 Contacts list person count footer cell (PersonCountCell.nib, 269×26 pt).
 import QtQuick
 import Ambrosia
 
@@ -12,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {

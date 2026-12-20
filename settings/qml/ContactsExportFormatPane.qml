@@ -9,7 +9,7 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property var formats: ["Spreadsheet (tabs)", "Comma Separated Values (CSV)", "vCard", "Plain Text"]
+    property var formats: ["Formatted Text", "Spreadsheet (tabs)", "Comma Separated Values (CSV)", "vCard"]
     property int formatIndex: 0
     property bool addLabels: false
     property bool combineNames: false
@@ -21,16 +21,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 13
         text: "Export Format:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -41,8 +42,8 @@ Item {
         height: 20
         radius: 5
         color: popArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#474646" : "#dfdfdf")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -50,7 +51,7 @@ Item {
             width: parent.width - 28
             elide: Text.ElideRight
             text: root.formats[root.formatIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -65,7 +66,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -98,7 +99,7 @@ Item {
         height: 179
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         Item {
@@ -113,7 +114,7 @@ Item {
                     width: parent.width
                     height: 16
                     color: (index % 2 === 1)
-                           ? (root.dk ? "#292929" : "#f4f5f5")
+                           ? (root.dk ? "#2d2d2d" : "#f4f5f5")
                            : (root.dk ? "#1e1e1e" : "#ffffff")
                 }
             }
@@ -128,7 +129,7 @@ Item {
         height: 180
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
     }
 
     component SmallBtn: Rectangle {
@@ -140,13 +141,13 @@ Item {
         height: 20
         radius: 5
         color: sbArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#474646" : "#dfdfdf")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: sb.label
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -186,15 +187,15 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: oc.checked
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dk ? "#403f3f" : "#ebebeb")
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: oc.label
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dk ? "#e3e3e3" : "#343434"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering

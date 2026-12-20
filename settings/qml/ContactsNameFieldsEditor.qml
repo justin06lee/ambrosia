@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Contacts Name Fields Editor — pixel-matched to NameViewNew-view-570x151 (570x151pt)
+// macOS 27.3 Contacts Name Fields Editor — pixel-matched to NameViewNew.nib (570×151 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,9 +12,9 @@ Rectangle {
     height: 151
     implicitWidth: 570
     implicitHeight: 151
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color mainText: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color mainText: dark ? "#dad9d9" : "#515151"
     readonly property color subText: "#a7a7a7"
 
     // Row 1: Name fields
@@ -90,8 +90,8 @@ Rectangle {
             height: 14
             radius: 4
             color: root.isCompany
-                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-                : (root.dark ? "#343434" : "#dedede")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chkCanvas
@@ -102,7 +102,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = isDark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -129,7 +129,7 @@ Rectangle {
             text: "Company"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e3e3e3" : "#343434"
         }
     }
 }
