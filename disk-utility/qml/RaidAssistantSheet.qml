@@ -38,19 +38,22 @@ Item {
     property string failureReason: ""
     property var onFinish: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242323" : "#ffffff"
+    readonly property color boxFill: Theme.dark ? "#505050" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color radioOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
+        ? (Theme.dark ? "#383737" : "#efefef")
+        : (Theme.dark ? "#2e2d2d" : "#f6f6f6")
+    readonly property color ctrlDisabled: Theme.dark ? "#2e2d2d" : "#f6f6f6"
+    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color radioOffFill: Theme.dark ? "#6e6e6e" : "#e5e5e5"
+    readonly property color accentBlue: Theme.dark ? "#127eff" : "#0078fa"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#333232" : "#e5e5e5"
     readonly property color boxBorder: Theme.dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color headingInk: Theme.dark ? "#f0efef" : "#1c1c1c"
+    readonly property color labelInk: Theme.dark ? "#f0efef" : "#1c1c1c"
+    readonly property color btnInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color disabledInk: Theme.dark ? "#767676" : "#b3b3b3"
 
     function open(capacity, cb) {
         step = 0;
@@ -112,12 +115,50 @@ Item {
         width: 606
         height: 429
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
-        radius: sheet.matchNib ? 0 : 12
+        y: Math.max(0, Math.round((parent.height - height) / 2))
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.dark ? "#3b3a3a" : "#e8e8e8"
         clip: true
+
+        // Hand-drawn stylized stacked aluminum RAID enclosures on the left (behind translucent content box)
+        Canvas {
+            visible: !sheet.matchNib
+            x: 0; y: 38; width: 215; height: 342
+            property bool dark: Theme.dark
+            onDarkChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+                // Bottom enclosure edge
+                ctx.fillStyle = dark ? "#5c5c60" : "#cbccd0";
+                ctx.beginPath();
+                ctx.roundedRect(-14, 290, 222, 46, 10, 10);
+                ctx.fill();
+                // Bottom enclosure grille vents
+                ctx.fillStyle = dark ? "#2a2a2d" : "#8c8d92";
+                for (let vx = 60; vx < 104; vx += 6) {
+                    ctx.fillRect(vx, 298, 3, 30);
+                }
+                // Upper enclosure bevel + top aluminum slab
+                ctx.fillStyle = dark ? "#4a4a4e" : "#bfc0c5";
+                ctx.beginPath();
+                ctx.roundedRect(-14, 232, 222, 52, 10, 10);
+                ctx.fill();
+                ctx.fillStyle = dark ? "#2a2a2d" : "#8c8d92";
+                for (let vx = 60; vx < 104; vx += 6) {
+                    ctx.fillRect(vx, 240, 3, 30);
+                }
+                const g = ctx.createLinearGradient(0, 0, 210, 240);
+                g.addColorStop(0, dark ? "#7a7a7a" : "#e6e7e9");
+                g.addColorStop(1, dark ? "#6f6f70" : "#f2f2f3");
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.roundedRect(-14, 2, 208, 238, 12, 12);
+                ctx.fill();
+            }
+        }
 
         // Bold step heading (NSTextField x=99 + 2pt inset = 101)
         Text {
@@ -142,7 +183,7 @@ Item {
             y: 44
             width: 485
             height: 321
-            color: sheet.matchNib ? "#ffffff" : sheet.ground
+            color: sheet.matchNib ? "#ffffff" : sheet.boxFill
             border.width: 1
             border.color: sheet.boxBorder
             clip: true
@@ -152,13 +193,13 @@ Item {
                 id: choosePane
                 width: 485
                 height: 321
-                color: sheet.ground
+                color: "transparent"
                 visible: !sheet.matchNib && sheet.step === 0
 
                 Text {
                     x: 20
                     y: 20
-                    width: 445
+                    width: 418
                     text: "Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance."
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -208,9 +249,9 @@ Item {
                             Rectangle {
                                 visible: sheet.raidType === modelData.idx
                                 anchors.centerIn: parent
-                                width: 5
-                                height: 5
-                                radius: 2.5
+                                width: 6
+                                height: 6
+                                radius: 3
                                 color: "#ffffff"
                             }
                         }
@@ -253,7 +294,7 @@ Item {
                 id: propsPane
                 width: 485
                 height: 325
-                color: sheet.ground
+                color: "transparent"
                 visible: !sheet.matchNib && sheet.step === 1
 
                 Text {
@@ -562,7 +603,7 @@ Item {
                 id: progressPane
                 width: 485
                 height: 321
-                color: sheet.ground
+                color: "transparent"
                 visible: sheet.step === 2
 
                 // Progress bar track (20, 156.5, 445×8, r=4, 0.5pt rim)
@@ -606,7 +647,7 @@ Item {
                 id: finishedPane
                 width: 485
                 height: 321
-                color: sheet.ground
+                color: "transparent"
                 visible: sheet.step === 3
 
                 // Status icon (194.5, 67, 96×96 — hidden in nib match mode)
@@ -716,13 +757,12 @@ Item {
             width: 76.5
             height: 24
             radius: 6
-            color: prevArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            opacity: (!sheet.matchNib && sheet.step === 0) ? 0.5 : 1.0
+            color: (!sheet.matchNib && sheet.step === 0) ? sheet.ctrlDisabled : (prevArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: "Previous"
-                color: sheet.btnInk
+                color: (!sheet.matchNib && sheet.step === 0) ? sheet.disabledInk : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }
@@ -741,14 +781,19 @@ Item {
             width: 76.5
             height: 24
             radius: 6
-            color: nextArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: sheet.step === 2 ? sheet.ctrlDisabled
+                : (sheet.activeControls && !sheet.matchNib) ? (nextArea.pressed ? "#0064d2" : "#007aff")
+                : (nextArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: sheet.step === 0 ? "Next" : sheet.step === 1 ? "Create" : "Done"
-                color: sheet.btnInk
+                color: sheet.step === 2 ? sheet.disabledInk
+                    : (sheet.activeControls && !sheet.matchNib) ? "#ffffff"
+                    : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: (sheet.activeControls && !sheet.matchNib && sheet.step !== 2) ? Font.Medium : Font.Normal
             }
             MouseArea {
                 id: nextArea
