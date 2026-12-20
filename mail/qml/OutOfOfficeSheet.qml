@@ -3,12 +3,13 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Mailbox ▸ Out of Office…, pixel-matched to macOS 26 Mail's
+// Mailbox ▸ Out of Office…, pixel-matched to macOS 27.3 Mail's
 // OofPanel.nib (562×449 pt sheet).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property bool matchNib: false
     property bool showEditors: true
     property bool showSpinner: false
     property alias cardItem: card
@@ -21,23 +22,19 @@ Item {
 
     readonly property var modeChoices: ["Until disabled", "While scheduled"]
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color dpFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color dpRim: Theme.dark ? "#292929" : "#ebebeb"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color dpRim: Theme.dark ? "#323131" : "#efefef"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
-    readonly property color checkChecked: activeControls
-        ? "#017aff"
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
-    readonly property color checkTick: activeControls
-        ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#272727")
+    readonly property color checkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkChecked: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkTick: "#ffffff"
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open() {
         const now = new Date();
@@ -108,14 +105,15 @@ Item {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
+        anchors.centerIn: sheet.matchNib ? undefined : parent
+        x: 0; y: 0
         width: 562
         height: 449
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -240,6 +238,11 @@ Item {
             color: sheet.dpFill
             border.width: 1
             border.color: startInput.activeFocus ? "#017aff" : sheet.dpRim
+            Rectangle {
+                visible: Theme.dark && !startInput.activeFocus
+                anchors.fill: parent; anchors.margins: 1; radius: 4.5
+                color: "transparent"; border.width: 2; border.color: "#181818"
+            }
             TextInput {
                 id: startInput
                 anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 5
@@ -268,6 +271,11 @@ Item {
             color: sheet.dpFill
             border.width: 1
             border.color: endInput.activeFocus ? "#017aff" : sheet.dpRim
+            Rectangle {
+                visible: Theme.dark && !endInput.activeFocus
+                anchors.fill: parent; anchors.margins: 1; radius: 4.5
+                color: "transparent"; border.width: 2; border.color: "#181818"
+            }
             TextInput {
                 id: endInput
                 anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 5
