@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Preview Settings General preference pane, pixel-matched to macOS 26
+// Preview Settings General preference pane, pixel-matched to macOS 27.3
 // Preview's PVPreferences.nib General tab (500×133 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 133
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property color windowBackground: "#929292"
     property bool addNameToAnnotations: true
     property string authorName: ""
@@ -19,16 +20,16 @@ Rectangle {
     signal backgroundColorClicked()
     signal resetClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color wellOuter: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color wellInnerBorder: Theme.dark ? "#b0b0b0" : "#737373"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3a3a3a" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color wellOuter: dark ? "#403f3f" : "#ebebeb"
+    readonly property color wellInnerBorder: dark ? "#b0b0b0" : "#737373"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 55; y: 25; width: 140; height: 16
@@ -59,9 +60,9 @@ Rectangle {
         }
     }
 
-    // Reset button (x=269, y=21, w=58.5, h=24, r=6)
+    // Reset button (x=269, y=21, w=58.5, h=24, r=7)
     Rectangle {
-        x: 269; y: 21; width: 58.5; height: 24; radius: 6
+        x: 269; y: 21; width: 58.5; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
@@ -70,7 +71,6 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
         }
 
         MouseArea {
@@ -143,7 +143,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 249.5; y: 88; width: 158; height: 26; radius: 6
+        x: 249.5; y: 88; width: 158; height: 26; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder

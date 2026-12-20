@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Preview Settings PDF preference pane, pixel-matched to macOS 26
+// Preview Settings PDF preference pane, pixel-matched to macOS 27.3
 // Preview's PVPreferences.nib PDF tab (500×180 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 180
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool pointEqualsPixel: true
     property bool startOnLastViewed: true
     property string defaultViewMode: "Continuous Scroll"
@@ -19,12 +20,12 @@ Rectangle {
 
     signal defaultViewClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color offFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color onFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color onInk: Theme.dark ? "#dedede" : "#3a3a3a"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color offFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color onFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color onInk: dark ? "#e5e5e5" : "#262626"
 
     component PdfRadio: Item {
         property bool selected: false
@@ -116,7 +117,7 @@ Rectangle {
     Text { x: 161.5; y: 101; width: 65; height: 16; text: "Display as"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
-        x: 231.5; y: 97; width: 154.5; height: 24; radius: 6
+        x: 231.5; y: 97; width: 154.5; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {

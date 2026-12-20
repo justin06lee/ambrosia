@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Preview Settings 3D/Rendering preference pane, pixel-matched to macOS 26
+// Preview Settings 3D/Rendering preference pane, pixel-matched to macOS 27.3
 // Preview's PVPreferences.nib Rendering tab (502×134 pt).
 Rectangle {
     id: root
@@ -10,21 +10,22 @@ Rectangle {
     implicitHeight: 134
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string renderer: "RealityKit"
     property bool renderDoubleSided: false
     property real stereoComfort: 1.0
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
-    readonly property color trackFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackActive: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color tickColor: Theme.dark ? "#585858" : "#b8b8b8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: dark ? "#616060" : "#d0d0d0"
+    readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
 
     // Default Renderer row
     Text {
@@ -38,7 +39,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 234.5; y: 20; width: 147.5; height: 24; radius: 6
+        x: 234.5; y: 20; width: 147.5; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {

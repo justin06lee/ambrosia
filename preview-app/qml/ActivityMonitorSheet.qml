@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Preview activity progress sheet, pixel-matched to macOS 26 Preview's
+// Preview activity progress sheet, pixel-matched to macOS 27.3 Preview's
 // PVActivityMonitor.nib (434×124 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -17,14 +18,12 @@ Item {
     property real progress: 0.0
     property var onCancel: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, sub, cb) {
         heading = title || "";
@@ -47,7 +46,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -99,9 +99,9 @@ Item {
             width: 305
             height: 8
             radius: 4
-            color: Theme.dark ? "#303030" : "#dedede"
+            color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             border.width: 0.5
-            border.color: Theme.dark ? "#383838" : "#cecece"
+            border.color: sheet.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 x: 0
@@ -127,13 +127,13 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Cancel button (330, 53, 84×24, r=6)
+        // Cancel button (330, 53, 84×24, r=7)
         Rectangle {
             x: 330
             y: 53
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
