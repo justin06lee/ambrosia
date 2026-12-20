@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Keychain Access Control pane, pixel-matched to macOS 26
+// Keychain Access Control pane, pixel-matched to macOS 27.3 Golden Gate
 // Keychain Access.app ACLEditor.nib (488×294 pt).
 Rectangle {
     id: root
@@ -10,33 +10,34 @@ Rectangle {
     implicitHeight: 294
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property bool allowAll: true
     property bool askPassword: false
-    property string displayLabel: ""
-    property string statusText: ""
+    property string displayLabel: "foo"
+    property string statusText: "Status text (do not localize)"
     property bool canSave: false
 
     signal addAppClicked()
     signal removeAppClicked()
     signal saveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disabledFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disabledInk: Theme.dark ? "#767676" : "#9c9c9c"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color pmFill: Theme.dark ? "#383838" : "#ebebeb"
-    readonly property color pmBorder: Theme.dark ? "#565656" : "#afafaf"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color pmFill: dark ? "#454444" : "#efefef"
+    readonly property color pmBorder: dark ? "#676666" : "#b0b0b0"
 
     // Radio 1: Allow all applications
     Item {
@@ -85,7 +86,7 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.askPassword = !root.askPassword }
     }
 
-    Text { x: 335.5; y: 20; width: 133.5; height: 30; text: root.statusText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; horizontalAlignment: Text.AlignRight; wrapMode: Text.WordWrap }
+    Text { x: 270; y: 20; width: 199; height: 16; text: root.statusText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight }
 
     Text { x: 273; y: 62; width: 72; height: 14; text: "Display label:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
@@ -105,42 +106,54 @@ Rectangle {
 
         Text { x: 11; y: 8; height: 14; text: "Name"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrLine }
-        Rectangle { visible: Theme.dark; x: 1; y: 29; width: parent.width - 2; height: 0.5; color: "#2e2e2e" }
+        Rectangle { visible: root.dark; x: 1; y: 29; width: parent.width - 2; height: 0.5; color: "#323232" }
     }
 
-    // + / - square buttons
+    // + / - square buttons (exact macOS 27.3 smallSquare stepped gradient)
     Rectangle {
         x: 20; y: 254; width: 24; height: 20
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 1.0; color: Theme.dark ? "#404040" : "#f7f7f7" }
-        }
+        color: "transparent"
         border.width: 1; border.color: root.pmBorder
         Canvas {
-            anchors.fill: parent
-            property color ink: root.ctrlInk
-            onInkChanged: requestPaint()
+            id: plusBtnCanvas
+            x: 1; y: 1; width: 22; height: 18
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset(); ctx.strokeStyle = ink; ctx.lineWidth = 1.4
-                ctx.beginPath(); ctx.moveTo(12, 5.5); ctx.lineTo(12, 14.5); ctx.moveTo(7.5, 10); ctx.lineTo(16.5, 10); ctx.stroke()
+                var ctx = getContext("2d"); ctx.reset()
+                var rows = dk
+                    ? ["#424141","#424141","#424141","#444242","#444242","#444242","#444242","#454444","#454444","#454444","#464545","#464545","#464545","#474646","#474646","#474646","#484747","#484747","#484747","#494848","#494848","#494848","#494949","#494949","#494949","#4b4949","#4b4949","#4b4949","#4c4b4b","#4c4b4b","#4c4b4b","#4d4c4c","#4d4c4c","#4d4c4c","#4d4c4c","#4e4d4d"]
+                    : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e9e9e9","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#ededed","#ededed","#efefef","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
+                for (var i = 0; i < rows.length; i++) {
+                    ctx.fillStyle = rows[i]
+                    ctx.fillRect(0, i * 0.5, width, 0.5)
+                }
+                ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.4
+                ctx.beginPath(); ctx.moveTo(11, 4.5); ctx.lineTo(11, 13.5); ctx.moveTo(6.5, 9); ctx.lineTo(15.5, 9); ctx.stroke()
             }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addAppClicked() }
     }
     Rectangle {
         x: 43; y: 254; width: 24; height: 20
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 1.0; color: Theme.dark ? "#404040" : "#f7f7f7" }
-        }
+        color: "transparent"
         border.width: 1; border.color: root.pmBorder
         Canvas {
-            anchors.fill: parent
-            property color ink: root.ctrlInk
-            onInkChanged: requestPaint()
+            id: minusBtnCanvas
+            x: 1; y: 1; width: 22; height: 18
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset(); ctx.strokeStyle = ink; ctx.lineWidth = 1.4
-                ctx.beginPath(); ctx.moveTo(7.5, 10); ctx.lineTo(16.5, 10); ctx.stroke()
+                var ctx = getContext("2d"); ctx.reset()
+                var rows = dk
+                    ? ["#424141","#424141","#424141","#444242","#444242","#444242","#444242","#454444","#454444","#454444","#464545","#464545","#464545","#474646","#474646","#474646","#484747","#484747","#484747","#494848","#494848","#494848","#494949","#494949","#494949","#4b4949","#4b4949","#4b4949","#4c4b4b","#4c4b4b","#4c4b4b","#4d4c4c","#4d4c4c","#4d4c4c","#4d4c4c","#4e4d4d"]
+                    : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e9e9e9","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#ededed","#ededed","#efefef","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
+                for (var i = 0; i < rows.length; i++) {
+                    ctx.fillStyle = rows[i]
+                    ctx.fillRect(0, i * 0.5, width, 0.5)
+                }
+                ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.4
+                ctx.beginPath(); ctx.moveTo(6.5, 9); ctx.lineTo(15.5, 9); ctx.stroke()
             }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeAppClicked() }

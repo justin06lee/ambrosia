@@ -1,5 +1,5 @@
-// macOS 26 Keychain Access ▸ Add Certificates panel.
-// Pixel-matched against macOS 26 AddCertificatePanel-win-535x283 (535×289 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Keychain Access ▸ Add Certificates panel.
+// Pixel-matched against macOS 27.3 AddCertificatePanel-win-535x289 (535×289 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,10 +17,10 @@ Item {
     signal canceled()
     signal added(string keychain)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
