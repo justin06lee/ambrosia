@@ -1,5 +1,4 @@
 import QtQuick
-import DiskUtility
 
 // A disk's picture, 64 across: a drive standing on its foot with one
 // light, gray for one inside the computer, amber with a plug's mark for
