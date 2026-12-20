@@ -1,5 +1,5 @@
-// macOS 26 Mail Blocked Senders preferences pane — pixel-matched to
-// Mail_PreferencesWindow_BlockedList-view-529x407 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail Blocked Senders preferences pane — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc BlockedList (529x411) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,27 +12,27 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
-    property bool filteringEnabled: false
+    property bool filteringEnabled: true
     property int blockedAction: 0 // 0 = leave in Inbox, 1 = move to Trash
 
     signal manageBlockedContacts()
     signal helpClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color disabledLabel: dark ? "#5c5c5c" : "#afafaf"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
-    readonly property color radioDisOnFill: dark ? "#2e2e2e" : "#e4e4e4"
-    readonly property color radioDisOffFill: dark ? "#292929" : "#e9e9e9"
-    readonly property color radioDisDot: dark ? "#626262" : "#a9a9a9"
-    readonly property color radioEnOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioEnOffFill: dark ? "#343434" : "#dedede"
-    readonly property color radioEnDot: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color disabledLabel: dark ? "#686767" : "#b5b5b5"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color radioDisOnFill: dark ? "#353434" : "#f0f0f0"
+    readonly property color radioDisOffFill: dark ? "#302f2f" : "#f5f5f5"
+    readonly property color radioDisDot: dark ? "#6c6b6b" : "#b0b0b0"
+    readonly property color radioEnOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioEnOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioEnDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent

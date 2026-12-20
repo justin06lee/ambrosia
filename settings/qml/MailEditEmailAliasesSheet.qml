@@ -1,5 +1,5 @@
-// macOS 26 Mail Edit Email Aliases sheet — pixel-matched to
-// Mail_PreferencesWindow_EditEmailAliases-view-480x273 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail Edit Email Aliases sheet — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc EditEmailAliases (480x273) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -20,17 +20,16 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#dddddd"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadow: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerText: dark ? "#fafafa" : "#272727"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color segDivider: dark ? "#646464" : "#adadad"
+    readonly property color tableBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerText: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
+    readonly property color segDivider: dark ? "#717070" : "#c1c1c1"
 
     Rectangle {
         anchors.fill: parent
@@ -50,12 +49,12 @@ Item {
         // Header titles
         Text {
             x: 11
-            y: 8
+            y: 9
             width: 170
-            height: 16
+            height: 14
             text: "Full Name"
             font.family: Theme.uiFont
-            font.pixelSize: 12
+            font.pixelSize: 11
             font.weight: Font.Medium
             color: root.headerText
             verticalAlignment: Text.AlignVCenter
@@ -72,12 +71,12 @@ Item {
 
         Text {
             x: 191
-            y: 8
+            y: 9
             width: 215
-            height: 16
+            height: 14
             text: "Email Address"
             font.family: Theme.uiFont
-            font.pixelSize: 12
+            font.pixelSize: 11
             font.weight: Font.Medium
             color: root.headerText
             verticalAlignment: Text.AlignVCenter
@@ -101,21 +100,11 @@ Item {
             color: root.headerRule
         }
 
-        // Dark mode 0.5pt shadow under header rule (y=49.0 absolute -> 29 relative)
-        Rectangle {
-            visible: root.dark
+        ListView {
             x: 1
             y: 29
             width: parent.width - 2
-            height: 0.5
-            color: root.headerShadow
-        }
-
-        ListView {
-            x: 1
-            y: 30
-            width: parent.width - 2
-            height: parent.height - 31
+            height: parent.height - 30
             clip: true
             model: root.aliases
             delegate: Rectangle {
@@ -163,15 +152,20 @@ Item {
         radius: 6
         color: root.btnFill
 
+        Rectangle {
+            x: 24
+            y: 5
+            width: 1
+            height: 14
+            color: root.segDivider
+        }
+
         Canvas {
             id: segPlusMinus
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                // Center vertical divider (x=24, y=5..19)
-                ctx.fillStyle = root.segDivider
-                ctx.fillRect(23.5, 5, 1, 14)
                 // Plus glyph centered at (12, 12)
                 ctx.fillStyle = root.btnText
                 ctx.fillRect(11.5, 7, 1, 10)

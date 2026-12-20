@@ -1,5 +1,5 @@
-// macOS 26 Mail Advanced Server Settings sheet — pixel-matched to
-// Mail_PreferencesWindow_AdvancedServerSettings-view-470x124 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail Advanced Server Settings sheet — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc AdvancedServerSettings (470x132) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -14,18 +14,18 @@ Item {
     property bool dark: Theme.dark
     property string tlsCertificate: ""
     property var certificates: ["None"]
-    property bool allowInsecureAuth: false
+    property bool allowInsecureAuth: true
 
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#242424"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
