@@ -2,14 +2,16 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Contact Sheet Captions options dialog, pixel-matched to macOS 26 Photos'
+// Contact Sheet Captions options dialog, pixel-matched to macOS 27.3 Photos'
 // IPXPrintCaptionOptions.nib (446×438 pt).
 Item {
     id: sheet
 
+    implicitWidth: 446
+    implicitHeight: 438
     property var window: null
-    property bool activeControls: true
     property bool matchNib: false
+    property bool activeControls: !matchNib
     property alias cardItem: card
 
     property string styleName: "Basic"
@@ -27,18 +29,16 @@ Item {
     property bool showFlash: true
     property var onAccept: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
     readonly property color chkOnFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
+        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#e5e5e5" : "#303030")
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         onAccept = cb || null;
@@ -55,6 +55,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
@@ -75,7 +76,7 @@ Item {
         width: 446
         height: 438
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1

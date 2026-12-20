@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Media Open URL Location sheet, pixel-matched to macOS 26
+// Media Open URL Location sheet, pixel-matched to macOS 27.3
 // QuickTime Player.app MGOpenURLPanel.nib (500×101 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 101
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string locationUrl: ""
     property bool canOpen: locationUrl.length > 0
@@ -18,15 +18,15 @@ Rectangle {
     signal cancelClicked()
     signal openClicked(string url)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color pillBg: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color pillGlyph: Theme.dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#5f5f5f" : "#a3a3a3"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color pillBg: Theme.dark ? "#343434" : "#ededed"
+    readonly property color pillGlyph: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: Theme.dark ? "#6d6c6c" : "#aeaeae"
 
     Text {
         x: 18; y: 24; width: 99.5; height: 16
