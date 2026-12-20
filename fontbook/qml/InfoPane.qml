@@ -13,6 +13,7 @@ Item {
 
     required property var window
     readonly property var family: window.infoFamily
+    readonly property bool onTypefacePage: (window.opened ?? "") !== ""
     readonly property var details: family ? Library.details(family.family) : null
     readonly property var told: family ? Book.info(family, details) : null
     // Which parts are open, by key: kept while the window is.
@@ -24,6 +25,7 @@ Item {
 
     Rectangle { anchors.fill: parent; color: Look.infoFill }
     Rectangle { width: 0.5; height: parent.height; color: Look.infoLeftRule }
+    Rectangle { width: parent.width; height: 0.5; color: Look.infoTopRule }
     // Nothing under it takes the wheel or a click meant for it.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
 
@@ -60,10 +62,11 @@ Item {
         id: part
         property string key
         property string title
+        property bool topRule: true
         readonly property bool isOpen: pane.open[key] === true
         default property alias body: content.data
         width: pane.inner
-        Rectangle { width: parent.width; height: 1; color: Look.infoRule }
+        Rectangle { visible: part.topRule; width: parent.width; height: 1; color: Look.infoRule }
         Item {
             width: parent.width
             height: 52
@@ -75,7 +78,7 @@ Item {
                 color: Look.infoHeading
             }
             Glyph {
-                x: parent.width - width - 4
+                x: parent.width - width - 5
                 anchors.verticalCenter: parent.verticalCenter
                 name: part.isOpen ? "chevronDown" : "chevronRight"
                 size: 11
@@ -146,25 +149,33 @@ Item {
         Column {
             id: column
             x: Look.infoPad
-            y: 17
+            y: pane.onTypefacePage ? 16 : 17
             width: pane.inner
 
             Label {
                 width: parent.width
+                height: pane.onTypefacePage ? 19 : implicitHeight
+                verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.Wrap
                 text: pane.family?.family ?? ""
                 font.pixelSize: 16
                 font.weight: 700
-                color: pane.window.looksActive ? Theme.color.label.primary : Look.textInactive
+                color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
             Item { width: 1; height: 3 }
             Label {
-                text: Book.stylesText(pane.family?.styles.length ?? 0)
+                height: pane.onTypefacePage ? 17.5 : implicitHeight
+                verticalAlignment: Text.AlignVCenter
+                text: pane.onTypefacePage
+                    ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
+                    : Book.stylesText(pane.family?.styles.length ?? 0)
                 font.pixelSize: 14
-                color: pane.window.looksActive ? Theme.color.label.primary : Look.textInactive
+                color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
-            Item { width: 1; height: 18 }
+            Item { visible: pane.onTypefacePage; width: 1; height: 4 }
+            Item { visible: !pane.onTypefacePage; width: 1; height: 18 }
             Text {
+                visible: !pane.onTypefacePage
                 width: parent.width
                 wrapMode: Text.WrapAnywhere
                 text: pane.family ? Book.specimen(pane.family) : ""
@@ -174,11 +185,12 @@ Item {
                 lineHeight: 1.15
                 color: pane.ink
             }
-            Item { width: 1; height: 16 }
+            Item { visible: !pane.onTypefacePage; width: 1; height: 16 }
 
             Part {
                 key: "language"
                 title: "Language Support"
+                topRule: !pane.onTypefacePage
                 Repeater {
                     model: pane.told?.language ?? []
                     Label {
