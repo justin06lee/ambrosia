@@ -18,14 +18,14 @@ Item {
     signal resetRequested(string masterPassword, string newPassword, string verifyPassword, string hint)
     signal cancelled()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color recommendedColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color buttonBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonText: dark ? "#dfdfdf" : "#232323"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color recommendedColor: dark ? "#b4b4b4" : "#555555"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
