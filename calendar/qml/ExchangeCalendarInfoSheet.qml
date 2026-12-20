@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Exchange Calendar Get Info sheet (526x312 pt, measured offscreen from
-// macOS 26 Calendar.app ExchangeCalendarInspector.nib).
+// macOS 27.3 Calendar.app ExchangeCalendarInspector.nib).
 Item {
     id: root
 
@@ -12,7 +12,7 @@ Item {
     property string calendarDescription: ""
     property bool ignoreAlerts: true
     property bool affectsAvailability: true
-    property bool activeControls: false
+    property bool activeControls: true
 
     signal accountInfoRequested()
     signal accepted(string name, string description, bool ignoreAlerts)
@@ -21,20 +21,23 @@ Item {
     implicitWidth: 526
     implicitHeight: 312
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: dark ? "#ffffff" : "#000000"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color disInk: dark ? "#626262" : "#a2a2a2"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color divider: dark ? "#393939" : "#d4d4d4"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
-    readonly property color chkDisOn: dark ? "#2e2e2e" : "#dbdbdb"
-    readonly property color chkDisGlyph: dark ? "#626262" : "#a2a2a2"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+    readonly property color chkDisOn: dark ? "#3a3939" : "#f0f0f0"
+    readonly property color chkDisGlyph: dark ? "#767575" : "#b8b8b8"
 
     Rectangle {
         anchors.fill: parent
@@ -170,19 +173,19 @@ Item {
         Rectangle {
             x: 20; y: 268; width: 120; height: 24; radius: 6
             color: acctMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Account Info…"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Account Info…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: acctMa; anchors.fill: parent; onClicked: root.accountInfoRequested() }
         }
         Rectangle {
             x: 350; y: 268; width: 72; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
         Rectangle {
             x: 434; y: 268; width: 72; height: 24; radius: 6
-            color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            color: okMa.pressed ? root.accentPressed : (root.activeControls ? root.accentBlue : root.btnBg)
+            Text { anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.calendarName, root.calendarDescription, root.ignoreAlerts) }
         }
     }

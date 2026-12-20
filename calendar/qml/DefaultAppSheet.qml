@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Default Calendar App confirmation sheet, pixel-matched to macOS 26 Calendar's
+// Default Calendar App confirmation sheet, pixel-matched to macOS 27.3 Calendar's
 // DefaultApp.nib (476×171 pt).
 Item {
     id: sheet
@@ -15,22 +15,23 @@ Item {
     property bool dontShowAgain: false
     property var onConfirm: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
     readonly property color checkOnFill: activeControls
-        ? accentBlue
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
         : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        : (Theme.dark ? "#e5e5e5" : "#303030")
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         dontShowAgain = false;
@@ -97,17 +98,17 @@ Item {
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath();
-                c.roundedRect(3, 8, 22, 11, 3);
+                c.roundedRect(3, 8, 22, 11, 3, 3);
                 c.fill();
                 c.beginPath();
-                c.roundedRect(3, 12, 58, 42, 4);
+                c.roundedRect(3, 12, 58, 42, 4, 4);
                 c.fill();
                 const g = c.createLinearGradient(0, 16, 0, 56);
                 g.addColorStop(0, "#68caf8");
                 g.addColorStop(1, "#3baae6");
                 c.fillStyle = g;
                 c.beginPath();
-                c.roundedRect(3, 17, 58, 39, 4);
+                c.roundedRect(3, 17, 58, 39, 4, 4);
                 c.fill();
             }
         }
@@ -226,12 +227,12 @@ Item {
             width: 104
             height: 24
             radius: 6
-            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: "Make Default"
-                color: sheet.btnInk
+                color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }
