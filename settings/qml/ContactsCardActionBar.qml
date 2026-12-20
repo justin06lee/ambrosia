@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Contacts Card Action Bar — pixel-matched to ABCleanWindow-view-661x438 (661x438pt)
+// macOS 27.3 Contacts Card Action Bar — pixel-matched to ABCleanWindow.nib (661×438 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -27,15 +27,15 @@ Rectangle {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dark ? "#3c3c3c" : "#dedede")
-            : (root.dark ? "#303030" : "#ebebeb")
+            ? (root.dark ? "#424242" : "#dfdfdf")
+            : (root.dark ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: pill.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e4e4e4" : "#303030"
         }
 
         MouseArea {
@@ -53,8 +53,8 @@ Rectangle {
         height: 21
         radius: 5
         color: plusMa.pressed
-            ? (root.dark ? "#3c3c3c" : "#dedede")
-            : (root.dark ? "#303030" : "#ebebeb")
+            ? (root.dark ? "#424242" : "#dfdfdf")
+            : (root.dark ? "#363636" : "#efefef")
 
         Canvas {
             id: plusIcon
@@ -64,7 +64,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.fillStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.fillStyle = isDark ? "#e4e4e4" : "#303030"
                 ctx.fillRect(14, 10, 10, 1.2)
                 ctx.fillRect(18.4, 5.5, 1.2, 10)
             }
@@ -91,8 +91,8 @@ Rectangle {
         height: 21
         radius: 5
         color: shareMa.pressed
-            ? (root.dark ? "#3c3c3c" : "#dedede")
-            : (root.dark ? "#303030" : "#ebebeb")
+            ? (root.dark ? "#424242" : "#dfdfdf")
+            : (root.dark ? "#363636" : "#efefef")
 
         Canvas {
             id: shareIcon
@@ -102,7 +102,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = isDark ? "#e4e4e4" : "#303030"
                 ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

@@ -1,5 +1,5 @@
-// ContactsCompactHeaderRow.qml — macOS 26 Contacts compact alphabetical list header cell
-// Nib: ContactsUI / CNContactListHeaderCellView-view-84x18 (84x18)
+// ContactsCompactHeaderRow.qml — macOS 27.3 Contacts compact alphabetical list header cell
+// Nib: ContactsUI / CNContactListHeaderCellView.nib (84×18 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -13,15 +13,15 @@ Rectangle {
     property bool isDark: Theme.dark
     property string title: "Header Title"
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     Text {
-        x: 3
+        x: 2
         y: 0.5
         text: root.title
         color: root.isDark ? "#ffffff" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: Font.Medium
     }
 }
