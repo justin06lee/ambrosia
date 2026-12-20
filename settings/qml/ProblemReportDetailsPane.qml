@@ -2,21 +2,21 @@ import QtQuick
 import Ambrosia
 
 // Problem Reporter crash/configuration details pane (ProblemReportWindow details view, 496x413).
-// Pixel-matched against macOS 26 Problem Reporter.app (ProblemReportWindow.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Problem Reporter.app (ProblemReportWindow.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 496
     implicitHeight: 413
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string reportText: ""
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#dddddd"
+    readonly property color boxBorder: dark ? "#414040" : "#eaeaea"
 
     Text {
         x: 0

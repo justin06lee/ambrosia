@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Printer Web Page Footer Bar — pixel-matched to PKPrinterInfo-view-480x35-2 (480x35pt)
+// macOS 27.3 Printer Web Page Footer Bar — pixel-matched to PKPrinterInfo-view-480x35-2 (480x35pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,14 +12,14 @@ Rectangle {
     height: 35
     implicitWidth: 480
     implicitHeight: 35
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
-        x: 20
+        x: 12
         y: 0
-        width: 440
+        width: 456
         height: 0.5
-        color: root.dark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Rectangle {
@@ -30,15 +30,15 @@ Rectangle {
         height: 24
         radius: 6
         color: webMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         MouseArea {

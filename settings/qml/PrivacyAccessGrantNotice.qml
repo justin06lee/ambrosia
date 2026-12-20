@@ -1,5 +1,5 @@
 // PrivacyAccessGrantNotice.qml — Privacy & Security system settings access instruction notice
-// Reference: macOS 26 SecurityWarning-view-340x32 (340x32)
+// Reference: macOS 27.3 SecurityWarning-view-340x32 (340x32)
 import QtQuick
 import Ambrosia 1.0
 
@@ -12,9 +12,9 @@ Item {
 
     property string noticeText: "Grant access to this application in Privacy & Security settings, located in System Settings."
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
 
     Rectangle {
         anchors.fill: parent
