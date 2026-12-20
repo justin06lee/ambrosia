@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Folder Actions Setup — Choose a Script to Attach sheet (MainMenu-win-332x380, 332×380)
+// macOS 27.3 Folder Actions Setup — Choose a Script to Attach sheet (MainMenu.nib, 332×380)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var scripts: []
     property int selectedIndex: -1
 
@@ -17,13 +18,13 @@ Rectangle {
     implicitHeight: 380
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
         y: 20.5
         text: qsTr("Choose a Script to Attach:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#222222"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -36,9 +37,9 @@ Rectangle {
         y: 44
         width: 292
         height: 272
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent
@@ -83,15 +84,14 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#222222"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             renderType: Text.QtRendering
         }
 
@@ -108,15 +108,14 @@ Rectangle {
         width: 63.5
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Attach")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#222222"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             renderType: Text.QtRendering
         }
 

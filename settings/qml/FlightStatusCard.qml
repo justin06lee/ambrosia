@@ -1,5 +1,5 @@
-// macOS 26 Data Detectors Flight Tracker popover card (FlightUtilities).
-// Pixel-matched against macOS 26 FUFlightInfoView-view-320x315 (320×315 pt) in Dark & Light.
+// macOS 27.3 Data Detectors Flight Tracker popover card (FlightUtilities).
+// Pixel-matched against macOS 27.3 FUFlightInfoView.nib (320×315 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,6 +10,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string airline: "Virgin America"
     property string flightCode: "VX0218"
     property string statusValue: "Delayed"
@@ -29,11 +30,10 @@ Item {
     property string durationText: "Unknown"
     property string baggageClaim: "–"
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryColor: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryColor: dark ? "#e5e5e5" : "#222222"
     readonly property color secondaryColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color dividerColor: dark ? "#393939" : "#dddddd"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
     readonly property color delayedColor: "#f1961d"
 
     Rectangle {
@@ -44,7 +44,7 @@ Item {
     // Header: Airline + Flight code / Status + Delayed
     Text {
         x: 16
-        y: 20
+        y: 21
         text: root.airline
         color: root.primaryColor
         font.family: Theme.uiFont
@@ -54,16 +54,16 @@ Item {
 
     Text {
         x: 16
-        y: 42
+        y: 41
         text: root.flightCode
         color: root.secondaryColor
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 12
     }
 
     Text {
         x: 160
-        y: 26
+        y: 25
         width: 144
         horizontalAlignment: Text.AlignRight
         text: "Status"
@@ -74,14 +74,13 @@ Item {
 
     Text {
         x: 160
-        y: 42
+        y: 41
         width: 144
         horizontalAlignment: Text.AlignRight
         text: root.statusValue
         color: root.delayedColor
         font.family: Theme.uiFont
         font.pixelSize: 12
-        font.weight: Font.Medium
     }
 
     Rectangle { x: 16; y: 68.5; width: 288; height: 1; color: root.dividerColor }
@@ -90,8 +89,8 @@ Item {
     Text { x: 16; y: 80; text: root.originCity; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
     Text { x: 160; y: 80; width: 144; horizontalAlignment: Text.AlignRight; text: root.destCity; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
 
-    Text { x: 16; y: 95; text: root.originCode; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 32; font.weight: Font.DemiBold }
-    Text { x: 160; y: 95; width: 144; horizontalAlignment: Text.AlignRight; text: root.destCode; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 32; font.weight: Font.DemiBold }
+    Text { x: 16; y: 95; text: root.originCode; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 32; font.weight: Font.Bold }
+    Text { x: 160; y: 95; width: 144; horizontalAlignment: Text.AlignRight; text: root.destCode; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 32; font.weight: Font.Bold }
 
     // Vector airplane silhouette pointing right (x:144.5 y:100.5 w:31 h:31)
     Canvas {
@@ -129,21 +128,21 @@ Item {
     }
 
     Text { x: 16; y: 133; text: root.originTerminal; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
-    Text { x: 16; y: 149; text: root.originGate; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
+    Text { x: 16; y: 148; text: root.originGate; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
 
     Text { x: 160; y: 133; width: 144; horizontalAlignment: Text.AlignRight; text: root.destTerminal; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
-    Text { x: 160; y: 149; width: 144; horizontalAlignment: Text.AlignRight; text: root.destGate; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
+    Text { x: 160; y: 148; width: 144; horizontalAlignment: Text.AlignRight; text: root.destGate; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
 
     Rectangle { x: 16; y: 175.5; width: 288; height: 1; color: root.dividerColor }
 
     // Departing / Arriving Late
     Text { x: 16; y: 187; text: "Departing"; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
     Text { x: 16; y: 204; text: root.departTime; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
-    Text { x: 16; y: 221; text: root.departNote; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 16; y: 220; text: root.departNote; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 11 }
 
     Text { x: 160; y: 187; width: 144; horizontalAlignment: Text.AlignRight; text: root.arriveTitle; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
     Text { x: 160; y: 204; width: 144; horizontalAlignment: Text.AlignRight; text: root.arriveTime; color: root.primaryColor; font.family: Theme.uiFont; font.pixelSize: 12 }
-    Text { x: 160; y: 221; width: 144; horizontalAlignment: Text.AlignRight; text: root.arriveNote; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 160; y: 220; width: 144; horizontalAlignment: Text.AlignRight; text: root.arriveNote; color: root.secondaryColor; font.family: Theme.uiFont; font.pixelSize: 11 }
 
     Rectangle { x: 16; y: 246.5; width: 288; height: 1; color: root.dividerColor }
 
