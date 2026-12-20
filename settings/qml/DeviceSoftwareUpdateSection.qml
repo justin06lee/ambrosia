@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Finder Device Software Updates section (DeviceSoftwareUpdatesViewController-view-700x259, 700x259pt).
-// Measured against macOS 26 AMPDevices DeviceSoftwareUpdatesViewController in Dark and Light modes.
+// Finder Device Software Updates section (DeviceSoftwareUpdatesViewController.nib, 700×259 pt).
+// Measured against macOS 27.3 AMPDevices DeviceSoftwareUpdatesViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 700
@@ -20,14 +20,14 @@ Item {
     signal checkForUpdatesRequested()
     signal eraseAllRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: dark ? "#383838" : "#d8d8d8"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color capColor: "#aaaaaa"
 
     Rectangle {
