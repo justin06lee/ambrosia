@@ -3,15 +3,18 @@ import QtQuick.Effects
 import Ambrosia
 import DiskUtility
 
-// Images ▸ Resize…, pixel-matched to macOS 26 Disk Utility's
-// ResizeImageController.nib (388×103 pt sheet: "New Size:" label,
-// 214×26 numeric text field, 60×24 unit pop-up, Cancel / Resize buttons).
+// Images ▸ Resize…, pixel-matched to macOS 27.3 Golden Gate Disk Utility's
+// ResizeImageController (388×108 pt sheet: "New Size:" label, 205.5×25 numeric
+// text field with 3 pt focus ring, 67.5×24 unit pop-up, Cancel / Resize buttons).
 Item {
     id: sheet
 
     required property var window
     property bool activeControls: true
+    property bool forceFocus: false
+    property bool sizeSelected: false
     property alias cardItem: card
+    property string sizeText: ""
     property string unit: "GB"
     property var units: ["KB", "MB", "GB", "TB"]
     property bool unitMenuOpen: false
@@ -21,20 +24,24 @@ Item {
         const v = parseFloat(sizeInput.text.trim());
         return !isNaN(v) && v > 0;
     }
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color ground: Theme.dark ? "#272626" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#363535" : "#eeeeee"
+    readonly property color focusOuter: Theme.dark ? "#276c9b" : "#97b7fb"
+    readonly property color focusInner: Theme.dark ? "#2e71a0" : "#8daef2"
+    readonly property color selFill: Theme.dark ? "#3f638b" : "#b3d7ff"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+        ? (Theme.dark ? "#3a3939" : "#efefef")
+        : (Theme.dark ? "#323131" : "#f6f6f6")
+    readonly property color btnPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
+    readonly property color btnDisabled: Theme.dark ? "#323131" : "#f6f6f6"
+    readonly property color ink: Theme.dark ? "#f0efef" : "#1c1c1c"
+    readonly property color bodyInk: Theme.dark ? "#e6e5e5" : "#1c1c1c"
+    readonly property color disabledInk: Theme.dark ? "#747372" : "#b3b3b3"
 
     function open(initialSize, initialUnit, cb) {
-        sizeInput.text = initialSize || "";
+        sizeText = initialSize || "";
+        sizeInput.text = sizeText;
         unit = initialUnit || "GB";
         unitMenuOpen = false;
         onAccepted = cb || null;
@@ -83,11 +90,11 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 388
-        height: 103
+        height: 108
         radius: 16
         color: sheet.ground
         border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.dark ? "#393838" : "#e8e8e8"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -104,9 +111,9 @@ Item {
             onPressed: sheet.unitMenuOpen = false
         }
 
-        // "New Size:" label (x=20, y=19, 13 pt Regular)
+        // "New Size:" label (x=20, y=24.5, 13 pt Regular)
         Text {
-            x: 20; y: 19
+            x: 20; y: 24.5
             text: "New Size:"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -115,24 +122,53 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Numeric text field (x=87, y=14, w=214, h=26, r=7.5)
+        // Numeric text field (x=87.5, y=20, w=205.5, h=25, r=7) with 3 pt macOS 27.3 focus ring
         Rectangle {
-            x: 87; y: 14; width: 214; height: 26; radius: 7.5
+            id: fieldBox
+            readonly property bool focused: sizeInput.activeFocus || sheet.forceFocus
+            x: 87.5; y: 20; width: 205.5; height: 25; radius: 7
             color: sheet.fieldFill
             border.width: 1
-            border.color: sizeInput.activeFocus ? "#017aff" : sheet.fieldRim
+            border.color: focused ? sheet.focusInner : sheet.fieldRim
+
+            Rectangle {
+                visible: fieldBox.focused
+                anchors.fill: parent
+                anchors.margins: -2.5
+                radius: 9.5
+                color: "transparent"
+                border.width: 2.5
+                border.color: sheet.focusOuter
+            }
+
+            Rectangle {
+                visible: sheet.sizeSelected && sizeInput.text.length > 0
+                x: 6; y: 4
+                width: Math.min(parent.width - 12, sizeMetrics.advanceWidth + 2)
+                height: parent.height - 8
+                color: sheet.selFill
+            }
+            TextMetrics {
+                id: sizeMetrics
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                text: sizeInput.text
+            }
 
             TextInput {
                 id: sizeInput
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                text: sheet.sizeText
+                onTextChanged: sheet.sizeText = text
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: sheet.selFill
+                selectedTextColor: sheet.ink
+                renderType: Text.NativeRendering
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -140,14 +176,14 @@ Item {
             }
         }
 
-        // Unit pop-up button (x=308, y=15, w=60, h=24, r=6.5)
+        // Unit pop-up button (x=300.5, y=20.5, w=67.5, h=24, r=6)
         Rectangle {
             id: unitBtn
-            x: 308; y: 15; width: 60; height: 24; radius: 6.5
+            x: 300.5; y: 20.5; width: 67.5; height: 24; radius: 6
             color: unitMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
-                x: 11
+                x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 text: sheet.unit
                 font.family: Theme.uiFont
@@ -193,7 +229,7 @@ Item {
         Rectangle {
             visible: sheet.unitMenuOpen
             z: 30
-            x: 308; y: 41; width: 60
+            x: 300.5; y: 46.5; width: 67.5
             height: unitCol.implicitHeight + 8
             radius: 7
             color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
@@ -208,7 +244,7 @@ Item {
                     delegate: Rectangle {
                         required property string modelData
                         width: parent.width; height: 22; radius: 4
-                        color: uMa.containsMouse ? "#017aff" : "transparent"
+                        color: uMa.containsMouse ? "#007aff" : "transparent"
                         Text {
                             x: 16; anchors.verticalCenter: parent.verticalCenter
                             text: modelData
@@ -238,9 +274,9 @@ Item {
             }
         }
 
-        // Cancel button (x=224, y=59, w=66.5, h=24, r=6.5)
+        // Cancel button (x=224, y=64.5, w=66.5, h=24, r=6)
         Rectangle {
-            x: 224; y: 59; width: 66.5; height: 24; radius: 6.5
+            x: 224; y: 64.5; width: 66.5; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -258,12 +294,12 @@ Item {
             }
         }
 
-        // Resize button (x=302, y=59, w=66.5, h=24, r=6.5)
+        // Resize button (x=302, y=64.5, w=66, h=24, r=6)
         Rectangle {
-            x: 302; y: 59; width: 66.5; height: 24; radius: 6.5
+            x: 302; y: 64.5; width: 66; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canSubmit ? sheet.btnDisabled
-                : okMa.pressed ? "#0066d6" : "#017aff"
+                : okMa.pressed ? "#0064d2" : "#007aff"
             Text {
                 anchors.centerIn: parent
                 text: "Resize"
