@@ -1,4 +1,4 @@
-// macOS 26 StandardAdditions Choose URL dialog — pixel-matched to
+// macOS 27.3 Golden Gate StandardAdditions Choose URL dialog — pixel-matched to
 // ChooseURL-win-422x261 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -31,7 +31,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -42,9 +42,9 @@ Item {
         width: 384
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -54,7 +54,7 @@ Item {
             text: root.serverAddress
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e5e5e5" : "#262626"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: root.serverAddress = text
@@ -70,7 +70,7 @@ Item {
         height: 129
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         ListView {
@@ -110,13 +110,13 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: canMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: canMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
@@ -128,13 +128,13 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: okMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
         MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.serverAddress) }

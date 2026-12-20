@@ -1,4 +1,4 @@
-// ClipboardInfoViewerPane.qml — macOS 26 GLUT Clipboard informational text viewer panel
+// ClipboardInfoViewerPane.qml — macOS 27.3 Golden Gate GLUT Clipboard informational text viewer panel
 // Nib: GLUT.framework/GLUTClipboard-win-583x227 (583x227)
 import QtQuick
 import Ambrosia 1.0
@@ -14,13 +14,13 @@ Rectangle {
     property string heading: "Informational Text"
     property alias contentText: contentEdit.text
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 3
         text: root.heading
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -33,7 +33,7 @@ Rectangle {
         height: 188
         color: root.isDark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
 
         Flickable {
             anchors.fill: parent

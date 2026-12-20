@@ -1,12 +1,12 @@
-// macOS 26 StandardAdditions Choose From List dialog — pixel-matched to
-// ChooseFromList-win-340x130 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate StandardAdditions Choose From List dialog — pixel-matched to
+// ChooseFromList-win-340x128 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 340
-    implicitHeight: 130
+    implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -31,18 +31,18 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 20
-        y: 44
+        y: 42
         width: 300
         height: 22
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         ListView {
@@ -75,17 +75,17 @@ Item {
 
     Rectangle {
         x: 176
-        y: 86
+        y: 84
         width: 66
         height: 24
         radius: 6
-        color: canMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: canMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
@@ -93,17 +93,17 @@ Item {
 
     Rectangle {
         x: 254
-        y: 86
+        y: 84
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: okMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
         MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.selectedIndex) }
