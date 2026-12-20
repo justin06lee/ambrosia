@@ -1,4 +1,4 @@
-// NetworkRequestsDebuggerPane — macOS 26 FBADebugRequestsWindowController-win-684x539
+// NetworkRequestsDebuggerPane — macOS 27.3 FBADebugRequestsWindowController-win-684x539
 // Feedback Assistant network requests inspector with Time/URL/Method table and Request/Response Header & Body panes.
 import QtQuick
 import Ambrosia
@@ -10,7 +10,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string requestHeaderText: ""
     property string responseHeaderText: ""
     property string requestBodyText: ""
@@ -19,13 +20,13 @@ Item {
     // Overall inspector background
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Top requests table surface
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 164
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Table header labels
@@ -34,31 +35,31 @@ Item {
         text: "Time"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
     Text {
         x: 130; y: 7.5
         text: "URL"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
     Text {
         x: 511; y: 7.5
         text: "Method"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
 
     // Column separators
-    Rectangle { x: 123.5; y: 6.5; width: 1; height: 15; color: root.isDark ? "#424242" : "#e5e5e5" }
-    Rectangle { x: 504; y: 6.5; width: 1; height: 15; color: root.isDark ? "#424242" : "#e5e5e5" }
-    Rectangle { x: 644.5; y: 6.5; width: 1; height: 15; color: root.isDark ? "#424242" : "#e5e5e5" }
+    Rectangle { x: 123.5; y: 6.5; width: 1; height: 15; color: root.dark ? "#414141" : "#e5e5e5" }
+    Rectangle { x: 504; y: 6.5; width: 1; height: 15; color: root.dark ? "#414141" : "#e5e5e5" }
+    Rectangle { x: 644.5; y: 6.5; width: 1; height: 15; color: root.dark ? "#414141" : "#e5e5e5" }
 
     // Header bottom rule
-    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.isDark ? "#383838" : "#e5e5e5" }
-    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.isDark ? "#2e2e2e" : "#e5e5e5" }
+    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.dark ? "#393939" : "#e5e5e5" }
+    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
 
     // Section labels
     Text {
@@ -67,7 +68,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
     Text {
         x: 350; y: 176.5
@@ -75,7 +76,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
     Text {
         x: 5; y: 319.5
@@ -83,7 +84,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
     Text {
         x: 350; y: 319.5
@@ -91,52 +92,52 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
     }
 
     // 4 inspector text surfaces
     Rectangle {
         x: 0; y: 194; width: 335; height: 113
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         TextEdit {
             anchors.fill: parent; anchors.margins: 6
             text: root.requestHeaderText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
     }
     Rectangle {
         x: 345; y: 194; width: 339; height: 113
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         TextEdit {
             anchors.fill: parent; anchors.margins: 6
             text: root.responseHeaderText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
     }
     Rectangle {
         x: 0; y: 337; width: 335; height: 202
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         TextEdit {
             anchors.fill: parent; anchors.margins: 6
             text: root.requestBodyText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
     }
     Rectangle {
         x: 345; y: 337; width: 339; height: 202
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         TextEdit {
             anchors.fill: parent; anchors.margins: 6
             text: root.responseBodyText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
     }
 }
