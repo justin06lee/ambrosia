@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // AirPort Utility Restart Base Station confirmation sheet (RestartBaseStationViewController, 508x141).
-// Pixel-matched against macOS 26 AirPort Utility.app (RestartBaseStationViewController.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate AirPort Utility.app (RestartBaseStationViewController.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 508
     implicitHeight: 141
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool suppressWarning: false
@@ -17,12 +17,13 @@ Rectangle {
     signal cancelled()
     signal continueClicked(bool suppressWarning)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color defaultBtnFill: "#017aff"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkGlyph: "#ffffff"
 
     Text {
         x: 86
@@ -75,14 +76,14 @@ Rectangle {
         width: 78.5
         height: 24
         radius: 6
-        color: root.btnFill
+        color: root.defaultBtnFill
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.btnText
+            color: "#ffffff"
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
     }
