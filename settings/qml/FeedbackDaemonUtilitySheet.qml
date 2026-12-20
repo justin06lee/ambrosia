@@ -1,4 +1,4 @@
-// FeedbackDaemonUtilitySheet.qml — macOS 26 Feedback Assistant privileged helper sheet
+// FeedbackDaemonUtilitySheet.qml — macOS 27.3 Feedback Assistant privileged helper sheet
 // Nib: Feedback Assistant.app/DebugPrivileged-win-230x92 (230x92)
 import QtQuick
 import Ambrosia 1.0
@@ -9,13 +9,14 @@ Rectangle {
     implicitHeight: 92
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     signal makeReadyClicked()
     signal pingDaemonClicked()
 
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         x: 20; y: 20; width: 190; height: 24; radius: 6

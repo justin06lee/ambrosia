@@ -1,4 +1,4 @@
-// macOS 26 Feedback Assistant settings pane (FBAPreferencesController-win-505x150).
+// macOS 27.3 Feedback Assistant settings pane (FBAPreferencesController-win-505x150).
 import QtQuick
 import Ambrosia
 
@@ -6,8 +6,11 @@ Item {
     id: root
     implicitWidth: 505
     implicitHeight: 150
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool showMostRecentAtTop: false
     signal changeLanguageClicked()
     signal resetWarningsClicked()
@@ -15,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -27,7 +30,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -38,16 +41,16 @@ Item {
         height: 24
         radius: 6
         color: langMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#484747" : "#d6d6d6")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
-            text: "Change in System Settings..."
+            text: "Change in System Settings…"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
 
@@ -86,7 +89,7 @@ Item {
             radius: 4.5
             color: root.showMostRecentAtTop
                    ? "#0a84ff"
-                   : (root.isDark ? "#343434" : "#dedede")
+                   : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cbCheck
@@ -131,11 +134,11 @@ Item {
     }
 
     Rectangle {
-        x: 20
+        x: 12
         y: 84.5
-        width: 465
+        width: 481
         height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Text {
@@ -147,7 +150,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -158,8 +161,8 @@ Item {
         height: 24
         radius: 6
         color: resetMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#484747" : "#d6d6d6")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -167,7 +170,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
 

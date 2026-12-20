@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Feedback Assistant Assign to Teammate sheet (FBAAssignParticipantController-view-559x440, 559x440pt).
-// Measured against macOS 26 Feedback Assistant FBAAssignParticipantController in Dark and Light modes.
+// Measured against macOS 27.3 Feedback Assistant FBAAssignParticipantController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 559
@@ -19,23 +19,23 @@ Item {
     signal assigned(int index)
 
     readonly property bool canAssign: selectedIndex >= 0 && selectedIndex < participants.length
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color titleColor: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color titleColor: dark ? "#dad9d9" : "#515151"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color searchFill: dark ? "#161616" : "#ffffff"
-    readonly property color searchBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color searchFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color searchBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color searchPlaceholder: dark ? "#9e9e9e" : "#767676"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerDivider: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSubDivider: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colDivider: dark ? "#424242" : "#e5e5e5"
+    readonly property color wellBorder: dark ? "#404040" : "#e9e9e9"
+    readonly property color headerDivider: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSubDivider: dark ? "#323232" : "#ffffff"
+    readonly property color colDivider: dark ? "#454545" : "#e5e5e5"
     readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color btnDisabledFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisabledText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#484747" : "#d6d6d6"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnDisabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisabledText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle {
         anchors.fill: parent
@@ -127,7 +127,7 @@ Item {
         border.width: 1
         border.color: root.wellBorder
 
-        Rectangle { x: 24; y: 7.5; width: 1; height: 15; color: root.colDivider }
+        Rectangle { x: 24; y: 7; width: 1; height: 16; color: root.colDivider }
         Text {
             x: 30
             y: 8
@@ -140,7 +140,7 @@ Item {
             color: root.headerText
         }
 
-        Rectangle { x: 383; y: 7.5; width: 1; height: 15; color: root.colDivider }
+        Rectangle { x: 383; y: 7; width: 1; height: 16; color: root.colDivider }
         Text {
             x: 389
             y: 8
@@ -153,7 +153,7 @@ Item {
             color: root.headerText
         }
 
-        Rectangle { x: 488; y: 7.5; width: 1; height: 15; color: root.colDivider }
+        Rectangle { x: 488; y: 7; width: 1; height: 16; color: root.colDivider }
 
         Rectangle { x: 1; y: 28; width: 517; height: 1; color: root.headerDivider }
         Rectangle { visible: root.dark; x: 1; y: 29; width: 517; height: 0.5; color: root.headerSubDivider }
