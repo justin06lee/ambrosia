@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Certificate Viewer sheet, pixel-matched to macOS 26
-// SecurityInterface.framework CertDisplay.nib (499×215 pt).
+// Shared macOS Certificate Viewer sheet, pixel-matched to macOS 27.3
+// SecurityInterface.framework CertDisplay.nib (499×215 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 215
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string certificateDetails: ""
 
@@ -18,10 +18,10 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
 
     Rectangle {
@@ -38,6 +38,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 12
+            renderType: Text.NativeRendering
             wrapMode: Text.WordWrap
         }
     }
@@ -51,22 +52,23 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
     Rectangle {
-        x: 307; y: 172; width: 80; height: 24; radius: 6
+        x: 307; y: 172; width: 80; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 399; y: 172; width: 80; height: 24; radius: 6
+        x: 399; y: 172; width: 80; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
     }
 }
