@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Automator Action Empty Description Pane — pixel-matched to AMDescriptionView-view-346x142 (346x142pt)
+// macOS 27 Automator Action Empty Description Pane — pixel-matched to AMDescriptionView-view-346x142 (346x142pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark

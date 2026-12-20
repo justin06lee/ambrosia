@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Automator Action Header Bar — pixel-matched to AMActionView-view-414x73 (414x72pt)
+// macOS 27 Automator Action Header Bar — pixel-matched to AMActionView-view-414x72 (414x72pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -17,7 +17,7 @@ Rectangle {
     height: 72
     implicitWidth: 414
     implicitHeight: 72
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Canvas {
         id: chevronCanvas

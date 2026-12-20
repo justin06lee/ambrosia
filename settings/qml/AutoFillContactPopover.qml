@@ -1,4 +1,4 @@
-// Safari AutoFill Contact Popover (macOS 26 SafeAutoFillChoicesPopover-view-290x212)
+// Safari AutoFill Contact Popover (macOS 27 SafeAutoFillChoicesPopover-view-290x156)
 // 290x156 pt contact AutoFill confirmation popover (cropped to opaque bounds):
 // Contact Name heading with Cancel and AutoFill action buttons.
 import QtQuick
@@ -17,10 +17,10 @@ Item {
     signal cancelClicked()
     signal autoFillClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
     readonly property color titleColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFgColor: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -60,12 +60,12 @@ Item {
     // AutoFill button (x=201, y=112, w=69, h=24, r=5)
     Rectangle {
         x: 201; y: 112; width: 69; height: 24; radius: 5
-        color: root.btnColor
+        color: "#017aff"
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
             text: "AutoFill"
-            color: root.btnFgColor
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
