@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail File ▸ Import Mailboxes assistant step pane, pixel-matched to
-// macOS 26 Mail's ImportAssistant.nib (323×219 pt).
+// macOS 27.3 Mail's ImportAssistant.nib (323×219 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 219
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string heading: "Import data from:"
     property var sources: []
@@ -20,7 +20,7 @@ Rectangle {
 
     signal sourceSelected(int index)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
 
     Text {
         x: 19; y: 15; width: root.width - 38; height: 16
