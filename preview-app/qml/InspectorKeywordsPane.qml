@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Preview Inspector Keywords pane, pixel-matched to macOS 26
+// Preview Inspector Keywords pane, pixel-matched to macOS 27.3
 // Preview's PVInspectorPDFKeywords.nib (320×322 pt).
 Rectangle {
     id: root
@@ -10,19 +10,20 @@ Rectangle {
     implicitHeight: 322
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var keywords: []
     property int selectedIndex: -1
 
     signal addClicked()
     signal removeClicked()
 
-    readonly property color emptyInk: Theme.dark ? "#c8c8c8" : "#3a3a3a"
-    readonly property color bodyInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color segDiv: Theme.dark ? "#646464" : "#adadad"
+    readonly property color emptyInk: dark ? "#c8c8c8" : "#3a3a3a"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
 
     ListView {
         x: 0; y: 0; width: root.width; height: 278
@@ -54,7 +55,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 10; y: 288; width: 45; height: 24; radius: 6
+        x: 10; y: 288; width: 45; height: 24; radius: 7
         color: root.ctrlFill
 
         // Plus glyph
