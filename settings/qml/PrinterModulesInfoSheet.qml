@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Third-Party Printer Modules Info sheet (PrintingPrivateModulesInfo, 384x401).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (PrintingPrivateModulesInfo.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (PrintingPrivateModulesInfo.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 384
     implicitHeight: 401
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var modules: []
@@ -19,9 +19,9 @@ Rectangle {
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#dddddd"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color boxBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18; y: 20; width: 348

@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Printer Sharing Settings pane (PrinterService-view-424x287, 424x287pt).
-// Measured against macOS 26 PrinterService in Dark and Light modes.
+// Measured against macOS 27.3 PrinterService in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 424
@@ -17,13 +17,13 @@ Item {
 
     signal openPrintersSettingsRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#ffffff" : "#000000"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -62,7 +62,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Open Printers & Scanners Settings…"
+            text: "Open Printers & Scanners Settings..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText

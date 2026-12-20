@@ -1,4 +1,4 @@
-// macOS 26 Printer Info General tab pane (PrinterInfo-General_t0i0-500x332).
+// macOS 27.3 Printer Info General tab pane (PrinterInfo-General_t0i0-500x332).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 500
     implicitHeight: 332
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string printerName: ""
     property string printerLocation: ""
     property string printerModel: ""
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component InfoRow: Item {
@@ -27,6 +28,7 @@ Item {
         property string value: ""
         property bool editable: false
         property bool showDivider: true
+        property bool insetDivider: false
         signal valueEdited(string next)
 
         x: 20
@@ -39,7 +41,7 @@ Item {
             text: rowItem.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
@@ -53,7 +55,7 @@ Item {
             text: rowItem.value
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -70,17 +72,17 @@ Item {
             text: rowItem.value
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#9e9e9e" : "#6b6b6b"
+            color: root.dark ? "#9e9e9e" : "#6b6b6b"
             renderType: Text.QtRendering
         }
 
         Rectangle {
             visible: rowItem.showDivider
-            x: 0
+            x: rowItem.insetDivider ? 0 : -8
             y: 32.5
-            width: parent.width
+            width: rowItem.insetDivider ? 460 : 476
             height: 1
-            color: root.isDark ? "#424242" : "#eaeaea"
+            color: root.dark ? "#474646" : "#eaeaea"
         }
     }
 
@@ -111,6 +113,7 @@ Item {
         label: "Model"
         value: root.printerModel
         editable: false
+        insetDivider: true
     }
 
     InfoRow {

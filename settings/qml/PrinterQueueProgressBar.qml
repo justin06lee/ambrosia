@@ -1,4 +1,4 @@
-// macOS 26 Printer Queue Creation Progress bar (PKQueueCreation-view-415x55).
+// macOS 27.3 Printer Queue Creation Progress bar (PKQueueCreation-view-415x55).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 55
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string statusText: "Progress"
@@ -36,7 +36,7 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var darkPal = ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
+            var darkPal = ["#747373", "#313030", "#3a3939", "#434242", "#4c4b4b", "#565555", "#605f5f", "#6a6969"]
             var lightPal = ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
             var pal = root.dark ? darkPal : lightPal
             ctx.lineWidth = 2.0
@@ -65,7 +65,7 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -82,13 +82,13 @@ Rectangle {
             var cx = 7.5
             var cy = 7.5
             ctx.fillStyle = stopMa.pressed
-                ? (root.dark ? "#b4b4b4" : "#5e5e5e")
-                : (root.dark ? "#9a9a9a" : "#7b7b7b")
+                ? (root.dark ? "#b8b8b8" : "#707070")
+                : (root.dark ? "#a8a8a8" : "#919191")
             ctx.beginPath()
             ctx.arc(cx, cy, 6.0, 0, Math.PI * 2)
             ctx.fill()
 
-            ctx.strokeStyle = root.dark ? "#1e1e1e" : "#f6f6f6"
+            ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
             ctx.lineWidth = 1.5
             ctx.lineCap = "round"
             ctx.beginPath()
