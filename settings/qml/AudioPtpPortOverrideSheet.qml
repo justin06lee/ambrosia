@@ -1,5 +1,5 @@
 // AudioPtpPortOverrideSheet.qml — PTP port behavior override configuration sheet
-// Reference: macOS 26 AACManagementPTPPortOverrideWindowController-win-461x206 (565x296)
+// Reference: macOS 27 AACManagementPTPPortOverrideWindowController-win-461x206 (565x296)
 import QtQuick
 import Ambrosia 1.0
 
@@ -22,18 +22,18 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color controlBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color controlPressedBg: dark ? "#3e3e3e" : "#d3d3d3"
-    readonly property color controlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disabledBtnBg: dark ? "#262626" : "#ececec"
-    readonly property color disabledBtnText: dark ? "#636363" : "#b5b5b5"
-    readonly property color chkBg: dark ? "#343434" : "#dedede"
-    readonly property color chkLabelColor: dark ? "#dddddd" : "#262626"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color controlBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color controlPressedBg: dark ? "#484747" : "#dfdfdf"
+    readonly property color controlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledBtnBg: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledBtnText: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color chkBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkLabelColor: dark ? "#e5e5e5" : "#262626"
     readonly property color chevronColor: dark ? "#d8d8d8" : "#282828"
 
     onDarkChanged: desiredChevron.requestPaint()

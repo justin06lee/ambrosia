@@ -1,12 +1,12 @@
-// macOS 26 Audio Network Send pane — pixel-matched to AUNetSend-view-343x205
+// macOS 27 Audio Network Send pane — pixel-matched to AUNetSend-view-343x205
 // (CoreAudioAUUI.bundle) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 353
-    implicitHeight: 216
+    implicitWidth: 343
+    implicitHeight: 205
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -34,13 +34,13 @@ Item {
 
     signal disconnectClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color boxFill: dark ? "#252525" : "#eeeeee"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color ctrlFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color ctrlText: dark ? "#e0e0e0" : "#222222"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color ctrlFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color ctrlText: dark ? "#e6e6e6" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -50,8 +50,8 @@ Item {
     // Top grouped card (Status, Data Format, Port)
     Rectangle {
         x: 12
-        y: 10
-        width: 329
+        y: -1
+        width: 328.5
         height: 94
         radius: 10
         color: root.boxFill
@@ -59,7 +59,7 @@ Item {
 
     Text {
         x: 22
-        y: 21
+        y: 10
         width: 70
         height: 14
         text: "Status:"
@@ -72,7 +72,7 @@ Item {
 
     Text {
         x: 98
-        y: 21
+        y: 10
         width: 140
         height: 14
         text: root.statusText
@@ -83,8 +83,8 @@ Item {
     }
 
     Rectangle {
-        x: 249.5
-        y: 18
+        x: 249
+        y: 7
         width: 79.5
         height: 20
         radius: 5
@@ -109,7 +109,7 @@ Item {
 
     Text {
         x: 22
-        y: 46
+        y: 35
         width: 70
         height: 14
         text: "Data Format:"
@@ -123,8 +123,8 @@ Item {
     // Data Format popup
     Rectangle {
         x: 98
-        y: 43
-        width: 230
+        y: 32
+        width: 229.5
         height: 20
         radius: 5
         color: root.ctrlFill
@@ -182,7 +182,7 @@ Item {
 
     Text {
         x: 22
-        y: 74
+        y: 63
         width: 70
         height: 14
         text: "Port:"
@@ -195,8 +195,8 @@ Item {
 
     Rectangle {
         x: 97
-        y: 69
-        width: 100
+        y: 58
+        width: 99.5
         height: 24
         radius: 7
         color: root.fieldFill
@@ -220,7 +220,7 @@ Item {
     // Options header
     Text {
         x: 19
-        y: 112
+        y: 101
         width: 49
         height: 14
         text: "Options"
@@ -234,8 +234,8 @@ Item {
     // Bottom grouped card (Bonjour name, Password)
     Rectangle {
         x: 12
-        y: 124
-        width: 329
+        y: 113
+        width: 328.5
         height: 80
         radius: 10
         color: root.boxFill
@@ -243,7 +243,7 @@ Item {
 
     Text {
         x: 30
-        y: 141
+        y: 130
         width: 91
         height: 14
         text: "Bonjour name:"
@@ -255,8 +255,8 @@ Item {
     }
 
     Rectangle {
-        x: 127
-        y: 138
+        x: 126.5
+        y: 127
         width: 202
         height: 22
         radius: 7
@@ -280,7 +280,7 @@ Item {
 
     Text {
         x: 30
-        y: 173
+        y: 162
         width: 91
         height: 14
         text: "Password:"
@@ -292,8 +292,8 @@ Item {
     }
 
     Rectangle {
-        x: 127
-        y: 166
+        x: 126.5
+        y: 155
         width: 203
         height: 24
         radius: 7
