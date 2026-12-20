@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Chinese Specialized Vocabularies Pane — pixel-matched to CIMExpertDictionariesPreferencesModule-view-400x387 (400x387pt)
+// macOS 27.3 Golden Gate Chinese Specialized Vocabularies Pane — pixel-matched to CIMExpertDictionariesPreferencesModule-view-400x387 (400x387pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 387
     implicitWidth: 400
     implicitHeight: 387
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 53
@@ -21,7 +21,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
     }
 
     Rectangle {
