@@ -1,11 +1,11 @@
 // ICloudDriveSyncPane.qml — iCloud Drive sync status and options pane
-// Nib: AOSUI.framework/AOSUICloudDriveViewController-view-480x224 (652x228)
+// Nib: AOSUI.framework/AOSUICloudDriveViewController-view-480x228 (480x228)
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 652
+    implicitWidth: 480
     implicitHeight: 228
     width: implicitWidth
     height: implicitHeight
@@ -18,12 +18,12 @@ Item {
     signal optionsClicked()
     signal doneClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color spinInk: dark ? "#5c5c5c" : "#b2b2b2"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelBold: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color spinInk: dark ? "#686767" : "#c8c8c8"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -45,7 +45,7 @@ Item {
     }
 
     Rectangle {
-        x: 545; y: 20; width: 80; height: 24; radius: 6
+        x: 373; y: 20; width: 80; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent
@@ -64,7 +64,8 @@ Item {
     }
 
     Text {
-        x: 44; y: 50; width: 512
+        x: 44; y: 50; width: 334
+        wrapMode: Text.WordWrap
         text: "Keep your files in sync with iCloud. Access and share them on all your devices and on icloud.com"
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -72,7 +73,7 @@ Item {
     }
 
     Text {
-        x: 44; y: 90
+        x: 44; y: 105
         text: "Apps Syncing to iCloud Drive"
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -80,7 +81,7 @@ Item {
         color: root.labelBold
     }
     Text {
-        x: 44; y: 118
+        x: 44; y: 132
         text: "Apps that store documents and data in iCloud."
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -88,7 +89,7 @@ Item {
     }
 
     Rectangle {
-        x: 542; y: 88; width: 83; height: 24; radius: 6
+        x: 370; y: 102; width: 83; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent
@@ -105,7 +106,7 @@ Item {
 
     Canvas {
         id: icloudSpin
-        x: 318; y: 106; width: 16; height: 16
+        x: 232; y: 106; width: 16; height: 16
         visible: root.syncing
         Connections {
             target: root
@@ -133,7 +134,7 @@ Item {
     }
 
     Rectangle {
-        x: 569; y: 184; width: 56; height: 24; radius: 6
+        x: 397; y: 184; width: 56; height: 24; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent

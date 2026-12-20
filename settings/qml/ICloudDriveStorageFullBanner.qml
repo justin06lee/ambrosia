@@ -1,5 +1,5 @@
-// macOS 26 Finder iCloud Drive storage full popover banner (CloudDocsUI / Finder).
-// Pixel-matched against macOS 26 FinderView-view-264x85 (264×85 pt) in Dark & Light.
+// macOS 27.3 Finder iCloud Drive storage full popover banner (CloudDocsUI / Finder).
+// Pixel-matched against macOS 27.3 FinderView-view-264x85 (264×85 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,9 +10,9 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
