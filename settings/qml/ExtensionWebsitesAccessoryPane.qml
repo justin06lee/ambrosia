@@ -1,4 +1,4 @@
-// ExtensionWebsitesAccessoryPane.qml — Web extension requested websites disclosure accessory pane
+// ExtensionWebsitesAccessoryPane.qml — macOS 27.3 Web extension requested websites disclosure accessory pane
 // Nib: Safari.framework/ExtensionsAlertControllerAccessoryView-view-480x248 (480x248)
 import QtQuick
 import Ambrosia
@@ -14,7 +14,7 @@ Item {
     property bool expanded: false
     property var websites: []
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color labelText: dark ? "#fafafa" : "#060606"
     readonly property color discInk: dark ? "#989898" : "#787878"
 

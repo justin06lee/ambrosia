@@ -1,4 +1,4 @@
-// macOS 26 Expansion Slot Utility PCI Express lane performance notice sheet (ESUWindow-win-360x252).
+// macOS 27.3 Expansion Slot Utility PCI Express lane performance notice sheet (ESUWindow-win-360x252).
 import QtQuick
 import Ambrosia
 
@@ -6,8 +6,11 @@ Item {
     id: root
     implicitWidth: 360
     implicitHeight: 252
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string paragraph1: "The Expansion Slot Utility has launched because the system has detected that the installed PCI Express cards have changed and at least one of the cards may not be running at maximum performance."
     property string paragraph2: "This system has configurable PCI Express lanes to allow performance tuning for different PCI Express card configurations."
     property string paragraph3: "Note: Typically graphics cards request x16 PCI Express lanes. However they may also run at near maximum speed when using x8 PCI Express lanes."
@@ -15,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,20 +28,20 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         lineHeight: 1.06
-        color: root.isDark ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#eaeaea" : "#000000"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 297.5; y: 208; width: 42.5; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
 
