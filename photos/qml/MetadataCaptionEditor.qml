@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Photos Inspector "Add a Caption" inline metadata editor, pixel-matched to
-// macOS 26 Photos' IPXMetadataEditorCaptionViewController.nib (280×35 pt).
+// macOS 27.3 Photos' IPXMetadataEditorCaptionViewController.nib (280×35 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 35
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property alias text: input.text
     property string placeholder: "Add a Caption"
@@ -18,7 +18,7 @@ Rectangle {
     signal committed(string caption)
 
     readonly property color placeholderInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color inputInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color inputInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 8; y: 7; width: root.width - 26; height: 15
