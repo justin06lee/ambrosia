@@ -8,17 +8,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
-    property string statusText: "Signing in..."
+    property bool dark: Theme.dark
+    property alias dk: root.dark
+    property string statusText: "Signing in…"
     property bool spinning: false
     property int phase: 0
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property var darkSpokes: ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-    readonly property var lightSpokes: ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property var darkSpokes: ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+    readonly property var lightSpokes: ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
 
-    onDkChanged: spinnerCanvas.requestPaint()
+    onDarkChanged: spinnerCanvas.requestPaint()
     onPhaseChanged: spinnerCanvas.requestPaint()
 
     Timer {
@@ -33,35 +34,38 @@ Item {
         color: root.bg
     }
 
-    // 32x32 8-spoke progress spinner (center 57.0, 47.75)
+    // 32x32 8-spoke progress spinner (x: 41, y: 32)
     Canvas {
         id: spinnerCanvas
-        x: 40
-        y: 31
-        width: 34
-        height: 34
+        x: 41
+        y: 32
+        width: 32
+        height: 32
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var cx = 17.0
-            var cy = 16.75
-            var colors = root.dk ? root.darkSpokes : root.lightSpokes
+            var cx = 16.0
+            var cy = 16.0
+            var colors = root.dark ? root.darkSpokes : root.lightSpokes
             ctx.lineWidth = 3.5
             ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
                 var a = -Math.PI / 2 + i * Math.PI / 4
                 ctx.strokeStyle = colors[(i - root.phase + 8) % 8]
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * 7.6, cy + Math.sin(a) * 7.6)
-                ctx.lineTo(cx + Math.cos(a) * 14.0, cy + Math.sin(a) * 14.0)
+                ctx.moveTo(cx + Math.cos(a) * 8.25, cy + Math.sin(a) * 8.25)
+                ctx.lineTo(cx + Math.cos(a) * 14.25, cy + Math.sin(a) * 14.25)
                 ctx.stroke()
             }
         }
+        Connections { target: Theme; function onDarkChanged() { spinnerCanvas.requestPaint() } }
     }
 
     Text {
         x: 81.5
-        y: 39.5
+        y: 39
+        height: 17
+        verticalAlignment: Text.AlignVCenter
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
