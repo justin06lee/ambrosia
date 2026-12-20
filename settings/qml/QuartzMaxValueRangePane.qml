@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Quartz Composer — Splitter > Maximum / Minimum Value tab (248×158)
+// macOS 27.3 Quartz Composer — Splitter > Maximum / Minimum Value tab (248×158)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string maximumValue: ""
     property string minimumValue: ""
 
@@ -16,7 +17,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     clip: true
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     // Row 0: Maximum Value
     Text {
@@ -25,7 +26,7 @@ Rectangle {
         width: 112
         horizontalAlignment: Text.AlignRight
         text: qsTr("Maximum Value:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -38,9 +39,9 @@ Rectangle {
         width: 116
         height: 21
         radius: 5
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -48,7 +49,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.maximumValue
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -66,7 +67,7 @@ Rectangle {
         width: 112
         horizontalAlignment: Text.AlignRight
         text: qsTr("Minimum Value:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -79,9 +80,9 @@ Rectangle {
         width: 116
         height: 21
         radius: 5
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -89,7 +90,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.minimumValue
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
