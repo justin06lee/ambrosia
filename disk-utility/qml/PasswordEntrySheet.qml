@@ -1,32 +1,31 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import DiskUtility
 
-// File ▸ Encrypt… / Choose Password modal sheet, pixel-matched to macOS 26
-// Disk Utility's SUPasswordEntryDialog.nib (405×235 pt).
+// File ▸ Encrypt… / Choose Password modal sheet, pixel-matched to macOS 27.3
+// Disk Utility's SUPasswordEntryDialog.nib (405×235 pt, true sRGB).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property real cardRadius: 16
     property alias cardItem: card
     property string targetName: ""
     property var onDone: null
     property string errorText: ""
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : labelInk
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#353535" : "#e0e0e0"
+    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: Theme.dark ? "#444444" : "#eaeaea"
+    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
 
     function open(name, callback) {
         targetName = name || "";
@@ -94,11 +93,11 @@ Item {
         anchors.centerIn: parent
         width: 405
         height: 235
-        radius: 16
+        radius: sheet.cardRadius
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.cardRadius > 0 ? 1 : 0
+        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -246,9 +245,9 @@ Item {
         }
         Rectangle {
             x: 120; y: 108; width: 265; height: 63
-            color: sheet.ground
+            color: sheet.boxFill
             border.width: 1
-            border.color: hintInput.activeFocus ? "#017aff" : sheet.boxBorder
+            border.color: hintInput.activeFocus ? "#007aff" : sheet.boxBorder
             Flickable {
                 anchors.fill: parent
                 anchors.margins: 4

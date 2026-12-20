@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Erase Security Options 4-stop slider sheet, pixel-matched to macOS 26 Disk
-// Utility's SUEraseSheetController.nib Security Options sheet (434×220 pt).
+// Erase Security Options 4-stop slider sheet, pixel-matched to macOS 27.3 Disk
+// Utility's SUEraseSheetController.nib Security Options sheet (434×220 pt, true sRGB).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property real cardRadius: 16
     property alias cardItem: card
 
     property int level: 0 // 0=Fastest, 1=2-pass, 2=3-pass DOE, 3=7-pass DOD
@@ -21,18 +22,16 @@ Item {
         "This option meets the US Department of Defense (DOD) 5220-22 M standard for securely erasing magnetic media. It erases the information used to access your files and write over the data 7 times."
     ]
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color trackFill: Theme.dark ? "#343434" : "#e6e6e6"
-    readonly property color tickFill: Theme.dark ? "#565656" : "#bdbdbd"
+    readonly property color trackFill: Theme.dark ? "#424242" : "#ebebeb"
+    readonly property color tickFill: Theme.dark ? "#626262" : "#c4c4c4"
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
 
     function open(initialLevel, cb) {
         level = Math.max(0, Math.min(3, initialLevel || 0));
@@ -68,11 +67,11 @@ Item {
         anchors.centerIn: parent
         width: 434
         height: 220
-        radius: 16
+        radius: sheet.cardRadius
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.cardRadius > 0 ? 1 : 0
+        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -218,13 +217,13 @@ Item {
             color: sheet.labelInk
         }
 
-        // OK primary button (344, 176, 70×24 pt, radius 6).
+        // OK primary button (344, 176, 70×24 pt, radius 7).
         Rectangle {
             x: 344
             y: 176
             width: 70
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
