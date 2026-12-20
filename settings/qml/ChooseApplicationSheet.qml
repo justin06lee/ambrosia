@@ -1,4 +1,4 @@
-// macOS 26 StandardAdditions Choose Application dialog — pixel-matched to
+// macOS 27.3 Golden Gate StandardAdditions Choose Application dialog — pixel-matched to
 // ChooseApplication-win-680x445 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -31,7 +31,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -43,7 +43,7 @@ Item {
         height: 339
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         // Table header
@@ -53,42 +53,42 @@ Item {
             width: parent.width - 2
             height: 27
 
-            Rectangle { x: 47; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
+            Rectangle { x: 47; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
             Text {
                 x: 53.5; y: 7; text: "Name"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e0e0e0" : "#252525"; renderType: Text.QtRendering
+                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
             }
 
-            Rectangle { x: 244; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
+            Rectangle { x: 244; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
             Text {
                 x: 250.5; y: 7; text: "Kind"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e0e0e0" : "#252525"; renderType: Text.QtRendering
+                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
             }
 
-            Rectangle { x: 350; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
+            Rectangle { x: 350; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
             Text {
                 x: 356.5; y: 7; text: "Version"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e0e0e0" : "#252525"; renderType: Text.QtRendering
+                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
             }
 
-            Rectangle { x: 411; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
+            Rectangle { x: 411; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
             Text {
                 x: 417.5; y: 7; text: "Path"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e0e0e0" : "#252525"; renderType: Text.QtRendering
+                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dk ? "#383838" : "#e5e5e5"
+            color: root.dk ? "#393939" : "#e5e5e5"
         }
         Rectangle {
             x: 1; y: 29; width: parent.width - 2; height: 0.5
-            color: root.dk ? "#2e2e2e" : "#e5e5e5"
+            color: root.dk ? "#343434" : "#eaeaea"
         }
 
         ListView {
@@ -144,11 +144,11 @@ Item {
     // Browse... button
     Rectangle {
         x: 20; y: 401; width: 80; height: 24; radius: 6
-        color: brMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: brMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent; text: "Browse..."
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"; renderType: Text.QtRendering
+            color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
         }
         MouseArea { id: brMa; anchors.fill: parent; onClicked: root.browseRequested() }
     }
@@ -156,24 +156,30 @@ Item {
     // Cancel button
     Rectangle {
         x: 507; y: 401; width: 70.5; height: 24; radius: 6
-        color: canMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: canMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent; text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"; renderType: Text.QtRendering
+            color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
-    // Choose button
+    // Choose button (disabled when no application is selected, matching macOS 27.3 nib default)
     Rectangle {
         x: 589.5; y: 401; width: 70.5; height: 24; radius: 6
-        color: chMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        readonly property bool canChoose: root.selectedIndex >= 0
+        color: !canChoose
+            ? (root.dk ? "#302f2f" : "#f7f7f7")
+            : (chMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef"))
         Text {
             anchors.centerIn: parent; text: "Choose"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"; renderType: Text.QtRendering
+            color: parent.canChoose
+                ? (root.dk ? "#e5e5e5" : "#262626")
+                : (root.dk ? "#6f6f6f" : "#a6a6a6")
+            renderType: Text.QtRendering
         }
-        MouseArea { id: chMa; anchors.fill: parent; onClicked: root.applicationChosen(root.selectedIndex) }
+        MouseArea { id: chMa; anchors.fill: parent; enabled: parent.canChoose; onClicked: root.applicationChosen(root.selectedIndex) }
     }
 }
