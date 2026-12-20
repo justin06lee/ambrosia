@@ -2,16 +2,17 @@ import QtQuick
 import Ambrosia
 
 // Preview Inspector PDF/Image crop & size metrics tab, pixel-matched to
-// macOS 26 Preview's PVInspectorPDFMetrics.nib (239.5×193 pt).
+// macOS 27.3 Preview's PVInspectorPDFMetrics.nib (320×193 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 239.5
+    implicitWidth: 320
     implicitHeight: 193
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string unitsLabel: "No Value"
     property string mediaBoxText: "-"
     property string cropBoxText: "-"
@@ -22,12 +23,13 @@ Rectangle {
 
     signal unitsClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3a3a3a" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color divCol: dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderInk: dark ? "#767575" : "#b8b8b8"
 
     Text { x: 10; y: 4; text: "Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Bold }
 
@@ -80,36 +82,40 @@ Rectangle {
     Text { x: 10; y: 72; text: "Crop Box:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12 }
     Text { x: 76; y: 72; width: 155; text: root.cropBoxText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; elide: Text.ElideRight }
 
-    // Horizontal divider (x=6, y=101.5, w=227.5, h=1)
-    Rectangle { x: 6; y: 101.5; width: 227.5; height: 1; color: root.divCol }
+    // Horizontal divider (x=6, y=101.5, w=width-12, h=1)
+    Rectangle { x: 6; y: 101.5; width: root.width - 12; height: 1; color: root.divCol }
 
     Text { x: 11; y: 108; text: "Selection"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Bold }
 
     Text { x: 11; y: 135; text: "Left:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12 }
     Rectangle {
-        x: 42; y: 130; width: 50; height: 24; radius: 6
+        x: 42; y: 130; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        TextInput { anchors.fill: parent; anchors.margins: 4; text: root.leftText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.leftText = text }
+        Text { visible: root.leftText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 12 }
+        TextInput { anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.leftText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.leftText = text }
     }
 
     Text { x: 11; y: 164; text: "Top:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12 }
     Rectangle {
-        x: 42; y: 159; width: 50; height: 24; radius: 6
+        x: 42; y: 159; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        TextInput { anchors.fill: parent; anchors.margins: 4; text: root.topText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.topText = text }
+        Text { visible: root.topText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 12 }
+        TextInput { anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.topText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.topText = text }
     }
 
     Text { x: 125; y: 134; text: "Width:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12 }
     Rectangle {
-        x: 170.5; y: 129; width: 50; height: 24; radius: 6
+        x: 170.5; y: 129; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        TextInput { anchors.fill: parent; anchors.margins: 4; text: root.widthText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.widthText = text }
+        Text { visible: root.widthText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 12 }
+        TextInput { anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.widthText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.widthText = text }
     }
 
     Text { x: 125; y: 164; text: "Height:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12 }
     Rectangle {
-        x: 170.5; y: 159; width: 50; height: 24; radius: 6
+        x: 170.5; y: 159; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        TextInput { anchors.fill: parent; anchors.margins: 4; text: root.heightText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.heightText = text }
+        Text { visible: root.heightText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 12 }
+        TextInput { anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.heightText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.heightText = text }
     }
 }
