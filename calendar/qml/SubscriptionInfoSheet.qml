@@ -2,16 +2,17 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Subscribed Calendar Get Info sheet, pixel-matched to macOS 26 Calendar's
-// SubscriptionCalendarInspector.nib (525×341 pt).
+// Subscribed Calendar Get Info sheet, pixel-matched to macOS 27.3 Calendar's
+// SubscriptionCalendarInspector.nib (525×328 pt).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
-    property string headingText: "Calendar Info"
+    property string headingText: "<<do not localize>>"
     property string calendarName: ""
     property string colorName: ""
     property color swatchColor: "transparent"
@@ -28,31 +29,31 @@ Item {
     property var locationOptions: ["On My Mac", "iCloud"]
     property bool removeAlerts: true
     property bool removeAttachments: false
-    property string lastUpdatedText: "Today"
+    property string lastUpdatedText: "<<do not localize>>"
     property string autoRefresh: "Every 15 minutes"
     property var refreshOptions: ["No", "Every 5 minutes", "Every 15 minutes", "Every hour", "Every day", "Every week"]
     property bool ignoreAlerts: true
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? "#017aff"
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
         : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (Theme.dark ? "#dfdfdf" : "#272727")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(info, cb) {
         headingText = (info && info.name) ? info.name : "Subscribed Calendar";
@@ -110,12 +111,12 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 525
-        height: 341
-        radius: 16
+        height: 328
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -125,10 +126,10 @@ Item {
             shadowScale: 1
         }
 
-        // Folder / calendar icon (20, 20, 64×64 pt).
+        // Folder / calendar icon (20, 7, 64×64 pt).
         Canvas {
             x: 20
-            y: 20
+            y: 7
             width: 64
             height: 64
             onPaint: {
@@ -158,10 +159,10 @@ Item {
             }
         }
 
-        // Heading (92, 20, 413×17 pt, 14pt Bold).
+        // Heading (92, 7, 413×17 pt, 14pt Bold).
         Text {
             x: 92
-            y: 20
+            y: 7
             width: 413
             height: 17
             text: sheet.headingText
@@ -174,10 +175,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Name: row (y = 47).
+        // Name: row (y = 34).
         Text {
             x: 90
-            y: 51
+            y: 38
             width: 122
             height: 16
             text: "Name:"
@@ -191,7 +192,7 @@ Item {
 
         Rectangle {
             x: 219
-            y: 46
+            y: 33
             width: 232
             height: 26
             radius: 7
@@ -216,10 +217,10 @@ Item {
             }
         }
 
-        // Color swatch popup (464, 47, 41×24 pt, radius 6).
+        // Color swatch popup (464, 34, 41×24 pt, radius 6).
         Rectangle {
             x: 464
-            y: 47
+            y: 34
             width: 41
             height: 24
             radius: 6
@@ -266,10 +267,10 @@ Item {
             }
         }
 
-        // Subscribed to: row (y = 80).
+        // Subscribed to: row (y = 67).
         Text {
             x: 90
-            y: 84
+            y: 71
             width: 122
             height: 16
             text: "Subscribed to:"
@@ -283,7 +284,7 @@ Item {
 
         Rectangle {
             x: 219
-            y: 79
+            y: 66
             width: 287
             height: 26
             radius: 7
@@ -308,10 +309,10 @@ Item {
             }
         }
 
-        // Location: row (y = 117).
+        // Location: row (y = 104).
         Text {
             x: 90
-            y: 121
+            y: 108
             width: 122
             height: 16
             text: "Location:"
@@ -325,7 +326,7 @@ Item {
 
         Rectangle {
             x: 220
-            y: 117
+            y: 104
             width: 250
             height: 24
             radius: 6
@@ -376,10 +377,10 @@ Item {
             }
         }
 
-        // Remove: Alerts & Attachments checkboxes (y = 153, y = 177).
+        // Remove: Alerts & Attachments checkboxes (y = 140, y = 164).
         Text {
             x: 90
-            y: 153
+            y: 140
             width: 122
             height: 16
             text: "Remove:"
@@ -393,7 +394,7 @@ Item {
 
         Item {
             x: 220
-            y: 153
+            y: 140
             width: 110
             height: 16
 
@@ -422,7 +423,7 @@ Item {
 
         Item {
             x: 220
-            y: 177
+            y: 164
             width: 130
             height: 16
 
@@ -449,10 +450,10 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: sheet.removeAttachments = !sheet.removeAttachments }
         }
 
-        // Last updated: row (y = 205).
+        // Last updated: row (y = 192).
         Text {
             x: 90
-            y: 205
+            y: 192
             width: 122
             height: 16
             text: "Last updated:"
@@ -465,7 +466,7 @@ Item {
         }
         Text {
             x: 220
-            y: 205
+            y: 192
             width: 285
             height: 16
             text: sheet.lastUpdatedText
@@ -477,10 +478,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Auto-refresh: row (y = 235).
+        // Auto-refresh: row (y = 222).
         Text {
             x: 90
-            y: 239
+            y: 226
             width: 122
             height: 16
             text: "Auto-refresh:"
@@ -494,7 +495,7 @@ Item {
 
         Rectangle {
             x: 220
-            y: 235
+            y: 222
             width: 250
             height: 24
             radius: 6
@@ -544,10 +545,10 @@ Item {
             }
         }
 
-        // Ignore alerts checkbox (220, 273).
+        // Ignore alerts checkbox (220, 260).
         Item {
             x: 220
-            y: 273
+            y: 260
             width: 140
             height: 16
 
@@ -574,10 +575,10 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: sheet.ignoreAlerts = !sheet.ignoreAlerts }
         }
 
-        // Cancel button (349, 297, 72×24 pt, radius 6).
+        // Cancel button (349, 284, 72×24 pt, radius 6).
         Rectangle {
             x: 349
-            y: 297
+            y: 284
             width: 72
             height: 24
             radius: 6
@@ -594,10 +595,10 @@ Item {
             MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK primary button (433, 297, 72×24 pt, radius 6).
+        // OK primary button (433, 284, 72×24 pt, radius 6).
         Rectangle {
             x: 433
-            y: 297
+            y: 284
             width: 72
             height: 24
             radius: 6
@@ -609,6 +610,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? 500 : 400
                 color: sheet.primaryInk
             }
             MouseArea { id: okArea; anchors.fill: parent; onClicked: sheet.submit() }

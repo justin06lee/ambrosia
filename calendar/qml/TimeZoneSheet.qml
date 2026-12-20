@@ -1,17 +1,17 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Calendar
 
-// View ▸ Time Zone…, pixel-matched to macOS 26 Calendar's
+// View ▸ Time Zone…, pixel-matched to macOS 27.3 Calendar's
 // TimeZonePickerSheet.nib (692×423 pt sheet: bold heading, instruction subtitle,
 // interactive 580×245 world time-zone band map, Time zone readout, Closest city
 // combo box with searchable city dropdown, progress spinner, Cancel / OK).
 Item {
     id: sheet
 
-    required property var window
+    property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property bool showMap: true
     property bool showSpinner: false
     property alias cardItem: card
@@ -46,16 +46,16 @@ Item {
 
     property var selectedCityObj: cities[17]
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color innerBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color innerBtnFill: Theme.dark ? "#343434" : "#ededed"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color btnPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(curZone, curCity) {
         const match = cities.find(c => c.city === curCity || c.zone === curZone) || cities[17];
@@ -127,11 +127,11 @@ Item {
         anchors.centerIn: parent
         width: 692
         height: 423
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

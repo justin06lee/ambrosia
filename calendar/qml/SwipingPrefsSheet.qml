@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Calendar swiping gesture threshold preferences sheet, pixel-matched to
-// macOS 26's SwipingPrefWindow.nib (262×156 pt) in Dark & Light.
+// macOS 27.3's SwipingPrefWindow.nib (262×156 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -17,12 +17,12 @@ Rectangle {
 
     width: 262
     height: 156
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: dark ? "#3b3a3a" : "#efefef"
 
     component StepperCtrl: Item {
         id: sc
@@ -45,7 +45,7 @@ Rectangle {
                 height: 12
                 radius: 6
                 visible: !sc.canStepDown
-                color: root.dark ? "#262626" : "#ececec"
+                color: root.dark ? "#2f2f2f" : "#f7f7f7"
                 Rectangle {
                     x: 0; y: 0; width: parent.width; height: 6
                     color: parent.color
@@ -57,7 +57,7 @@ Rectangle {
                 y: 11.5
                 width: parent.width - 6
                 height: 1
-                color: root.dark ? "#505050" : "#c3c3c3"
+                color: root.dark ? "#605f5f" : "#d5d5d5"
             }
         }
 
@@ -69,13 +69,13 @@ Rectangle {
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
-                ctx.strokeStyle = root.dark ? "#9f9f9f" : "#747474";
+                ctx.strokeStyle = root.dark ? "#eeeded" : "#6b6b6b";
                 ctx.beginPath();
                 ctx.moveTo(6.5, 8.5); ctx.lineTo(10, 4.5); ctx.lineTo(13.5, 8.5);
                 ctx.stroke();
                 ctx.strokeStyle = sc.canStepDown
-                    ? (root.dark ? "#9f9f9f" : "#747474")
-                    : (root.dark ? "#585858" : "#b2b2b2");
+                    ? (root.dark ? "#eeeded" : "#6b6b6b")
+                    : (root.dark ? "#6c6c6c" : "#a6a6a6");
                 ctx.beginPath();
                 ctx.moveTo(6.5, 15.5); ctx.lineTo(10, 19.5); ctx.lineTo(13.5, 15.5);
                 ctx.stroke();
