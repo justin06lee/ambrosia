@@ -3,13 +3,14 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
 import Ambrosia
 
-// Convert to APFS progress & details sheet, pixel-matched to macOS 26 Disk
-// Utility's SUConvertToAPFSSheet.nib (480×177 pt collapsed, expands with log).
+// Convert to APFS progress & details sheet, pixel-matched to macOS 27.3 Disk
+// Utility's SUConvertToAPFSSheet.nib (480×177 pt collapsed, true sRGB).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property real cardRadius: 16
     property alias cardItem: card
 
     property string diskName: "Disk"
@@ -19,19 +20,17 @@ Item {
     property bool finished: false
     property var logLines: []
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color trackFill: Theme.dark ? "#303030" : "#f0f0f0"
-    readonly property color trackRim: Theme.dark ? "#383838" : "#dfdfdf"
-    readonly property color barFill: activeControls ? "#017aff" : "#aaaaaa"
+    readonly property color trackFill: Theme.dark ? "#3e3e3e" : "#f3f3f3"
+    readonly property color trackRim: Theme.dark ? "#474747" : "#e5e5e5"
+    readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
     readonly property color chevronInk: Theme.dark ? "#808080" : "#bfbfbf"
 
     function start(name) {
@@ -86,11 +85,11 @@ Item {
         anchors.centerIn: parent
         width: 480
         height: sheet.detailsOpen ? 305 : 177
-        radius: 16
+        radius: sheet.cardRadius
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.cardRadius > 0 ? 1 : 0
+        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -235,13 +234,13 @@ Item {
             }
         }
 
-        // Cancel / Done button (394, height - 44, 66×24 pt, radius 6).
+        // Cancel / Done button (394, height - 44, 66×24 pt, radius 7).
         Rectangle {
             x: 394
             y: parent.height - 44
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: sheet.finished
                 ? (actionArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill)
                 : (actionArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)

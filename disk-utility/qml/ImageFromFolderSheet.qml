@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// New Image from Folder accessory sheet, pixel-matched to macOS 26 Disk Utility's
-// ImageDiskImageAccessory.nib (448×80 pt accessory + modal action footer).
+// New Image from Folder accessory sheet, pixel-matched to macOS 27.3 Disk Utility's
+// ImageDiskImageAccessory.nib (448×88 pt accessory + modal action footer, true sRGB).
 Item {
     id: sheet
 
@@ -29,14 +29,12 @@ Item {
     ]
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color accentBlue: "#007aff"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
 
     function open(path, cb) {
         folderPath = path || "";
@@ -94,7 +92,7 @@ Item {
 
         width: 309
         height: 20
-        radius: 5
+        radius: 6
         color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
@@ -106,6 +104,7 @@ Item {
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -150,23 +149,23 @@ Item {
     Rectangle {
         id: card
         width: 448
-        height: sheet.matchNib ? 80 : 124
+        height: sheet.matchNib ? 88 : 132
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
         clip: true
 
-        // Exact ImageDiskImageAccessory.nib view (448×80 pt)
+        // Exact macOS 27.3 ImageDiskImageAccessory.nib view (448×88 pt)
         Rectangle {
             id: accessory
             width: 448
-            height: 80
+            height: 88
             color: sheet.ground
 
-            // Row 1: Encryption (label x=18, w=97, y=23; popup x=119, y=20, 309×20)
+            // Row 1: Encryption (label x=18, w=95, y=23; popup x=119, y=20, 309×20)
             Text {
                 x: 18
                 y: 23
@@ -176,6 +175,7 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -188,23 +188,24 @@ Item {
                 onPicked: v => sheet.selectedEncryption = v
             }
 
-            // Row 2: Image Format (label x=18, w=95, y=43; popup x=119, y=44, 309×20)
+            // Row 2: Image Format (label x=18, w=95, y=51; popup x=119, y=48, 309×20)
             Text {
                 x: 18
-                y: 43
+                y: 51
                 width: 95
                 height: 14
                 text: "Image Format:"
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
 
             SmallPopUp {
                 x: 119
-                y: 44
+                y: 48
                 value: sheet.matchNib ? "Do not localize--set at runtime" : sheet.selectedImageFormat
                 options: sheet.imageFormatOptions
                 onPicked: v => sheet.selectedImageFormat = v
@@ -213,7 +214,7 @@ Item {
 
         // Modal action buttons when presented as a standalone sheet
         Item {
-            y: 80
+            y: 88
             width: 448
             height: 44
             visible: !sheet.matchNib
