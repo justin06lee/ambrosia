@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Preparing Progress Sheet — pixel-matched to KHProgressWindowController-win-424x83 (424x83pt)
+// macOS 27.3 Preparing Progress Sheet — pixel-matched to KHProgressWindowController-win-424x83 (424x83pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 83
     implicitWidth: 424
     implicitHeight: 83
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20.5
@@ -30,9 +30,9 @@ Rectangle {
         width: 362
         height: 8
         radius: 4
-        color: root.dark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: root.dark ? "#383838" : "#d8d8d8"
+        border.color: root.dark ? "#454444" : "#e5e5e5"
         clip: true
 
         Rectangle {
