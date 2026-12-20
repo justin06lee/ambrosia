@@ -1,5 +1,5 @@
 // PrintNewPresetSheet.qml — Save Current Settings as Preset sheet for Print dialog
-// Reference: macOS 26 PMNewPresetWindow-win-463x198 (opaque 463x192)
+// Reference: macOS 27.3 PMNewPresetWindow-win-463x192 (opaque 463x192)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,6 +10,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string presetName: ""
     property int availability: 0 // 0 = Only this printer, 1 = All printers
     property int presetType: 0   // 0 = Custom Preset, 1 = Print Job Preset
@@ -17,17 +18,16 @@ Item {
     signal cancelled()
     signal accepted(string name, int availability, int presetType)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color radioTextColor: dark ? "#dddddd" : "#262626"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color radioOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color radioOffBg: dark ? "#343434" : "#dedede"
-    readonly property color buttonBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#ffffff" : "#000000"
+    readonly property color radioTextColor: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color radioOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDotColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color radioOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonText: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -50,9 +50,9 @@ Item {
 
             Rectangle {
                 visible: parent.parent.checked
-                width: 5
-                height: 5
-                radius: 2.5
+                width: 6
+                height: 6
+                radius: 3
                 anchors.centerIn: parent
                 color: root.radioDotColor
             }

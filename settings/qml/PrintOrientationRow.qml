@@ -1,4 +1,4 @@
-// macOS 26 Print Dialog Orientation row — pixel-matched to PMOrientation-view-478x30
+// macOS 27.3 Print Dialog Orientation row — pixel-matched to PMOrientation-view-478x30
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -15,12 +15,12 @@ Item {
     // -1 = unselected (matches nib default), 0 = Portrait, 1 = Landscape
     property int selectedOrientation: -1
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color titleColor: dark ? "#fafafa" : "#060606"
-    readonly property color optionText: dark ? "#e1e1e1" : "#212121"
-    readonly property color radioOff: dark ? "#343434" : "#dedede"
-    readonly property color radioOn: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color dotColor: dark ? "#e1e1e1" : "#202020"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color titleColor: dark ? "#ffffff" : "#000000"
+    readonly property color optionText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color radioOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color dotColor: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
