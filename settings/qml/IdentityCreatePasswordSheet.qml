@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// System Identity Create Password sheet, pixel-matched to macOS 26
+// System Identity Create Password sheet, pixel-matched to macOS 27.3
 // Collaboration.framework CBIdentityPicker.nib (372×178 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 178
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string headingText: "DNT Choose a password for \u201c%@\u201d."
     property string passwordText: ""
@@ -20,27 +21,27 @@ Rectangle {
     signal cancelClicked()
     signal createAccountClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20; y: 20; width: 332; height: 16
         text: root.headingText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
         x: 28; y: 60; width: 64; height: 16
         text: "Password:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 99; y: 55; width: 242; height: 26; radius: 7
+        x: 99; y: 55; width: 242; height: 26; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             x: 6; y: 0; width: parent.width - 12; height: parent.height
@@ -53,11 +54,11 @@ Rectangle {
     Text {
         x: 51; y: 94; width: 41; height: 16
         text: "Verify:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 99; y: 89; width: 242; height: 26; radius: 7
+        x: 99; y: 89; width: 242; height: 26; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             x: 6; y: 0; width: parent.width - 12; height: parent.height
@@ -69,17 +70,17 @@ Rectangle {
 
     Rectangle {
         x: 20; y: 134; width: 24; height: 24; radius: 12; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
     Rectangle {
         x: 142; y: 134; width: 80; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
         x: 234; y: 134; width: 118; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Create Account"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Create Account"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.createAccountClicked() }
     }
 }

@@ -1,4 +1,4 @@
-// macOS 26 iCloud Drive Documents & Data apps tab pane (MMMobileDocumentsTable-DocumentsandData_t0i0-501x351).
+// macOS 27.3 iCloud Drive Documents & Data apps tab pane (AOSUI / MMMobileDocumentsTable.nib, 501x351).
 import QtQuick
 import Ambrosia
 
@@ -6,14 +6,17 @@ Item {
     id: root
     implicitWidth: 501
     implicitHeight: 351
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var apps: []
     signal appToggled(int index, bool enabled)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -22,7 +25,7 @@ Item {
         text: "Apps that store documents and data in iCloud will appear here:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#2c2c2c"
         renderType: Text.QtRendering
     }
 
@@ -31,9 +34,9 @@ Item {
         y: 27
         width: 485
         height: 316
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         Item {
             x: 1
@@ -51,8 +54,8 @@ Item {
                     width: parent.width
                     height: 42
                     color: (index % 2 === 0)
-                           ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
+                           ? (root.dark ? "#1e1e1e" : "#ffffff")
+                           : (root.dark ? "#2c2c2c" : "#f4f5f5")
                 }
             }
 
