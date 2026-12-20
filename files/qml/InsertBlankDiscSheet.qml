@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Finder Burn Disc "Insert a blank disc" sheet (464x122 pt, measured
-// offscreen from macOS 26 Finder.app PBFNewMediaWindow.nib).
+// Finder Burn Disc "Insert a blank disc" sheet (464x124 pt, measured
+// offscreen from macOS 27.3 Finder.app PBFNewMediaWindow.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headingText: "To begin, insert a blank disc."
     property string folderName: "^0"
     property string requiredCapacity: "^1"
@@ -14,20 +14,20 @@ Item {
     signal cancelled()
 
     implicitWidth: 464
-    implicitHeight: 122
+    implicitHeight: 124
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: dark ? "#ffffff" : "#000000"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4b4b" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
         Canvas {
-            x: 20; y: 18; width: 64; height: 64
+            x: 20; y: 20; width: 64; height: 64
             onPaint: {
                 var c = getContext("2d"); c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
@@ -37,11 +37,19 @@ Item {
                 g.addColorStop(0, "#68caf8"); g.addColorStop(1, "#3baae6");
                 c.fillStyle = g;
                 c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+                // Embossed burn emblem inside folder
+                c.strokeStyle = "rgba(20, 105, 160, 0.35)"; c.lineWidth = 1.4;
+                c.beginPath(); c.arc(32, 36.5, 11, 0, Math.PI * 2); c.stroke();
+                c.fillStyle = "rgba(20, 105, 160, 0.30)";
+                for (var i = 0; i < 3; i++) {
+                    var a0 = -Math.PI / 2 - Math.PI / 6 + i * (2 * Math.PI / 3);
+                    c.beginPath(); c.moveTo(32, 36.5); c.arc(32, 36.5, 10, a0, a0 + Math.PI / 3); c.closePath(); c.fill();
+                }
             }
         }
 
         Text {
-            x: 94; y: 18; width: 350
+            x: 94; y: 20; width: 350
             text: root.headingText
             color: root.headingInk
             font.family: Theme.uiFont
@@ -51,7 +59,7 @@ Item {
         }
 
         Text {
-            x: 94; y: 42; width: 350
+            x: 94; y: 44; width: 350
             wrapMode: Text.WordWrap
             text: "This disc will be burned with the contents of \u201c" + root.folderName + "\u201d. You need a disc with a capacity of at least " + root.requiredCapacity + "."
             color: root.ink
@@ -61,7 +69,7 @@ Item {
         }
 
         Rectangle {
-            x: 378; y: 78; width: 66; height: 24; radius: 6
+            x: 378; y: 80; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }

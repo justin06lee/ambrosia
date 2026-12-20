@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Burn Folder to Disc sheet, pixel-matched to macOS 26 Finder's
+// Burn Folder to Disc sheet, pixel-matched to macOS 27.3 Finder's
 // Burn.nib (488×261 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -22,21 +23,19 @@ Item {
     property var onBurn: null
     property var onEject: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color chkOnFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? "#007aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, cb, onEj) {
         folderName = name || "Burn Folder";
@@ -70,7 +69,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -142,7 +142,7 @@ Item {
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
-            x: 186; y: 139; width: 217; height: 24; radius: 6
+            x: 186; y: 139; width: 217; height: 24; radius: 7
             color: spdA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 x: 10; width: parent.width - 28; height: parent.height
@@ -209,7 +209,7 @@ Item {
 
         // Eject (20, 217, 54.5×24)
         Rectangle {
-            x: 20; y: 217; width: 54.5; height: 24; radius: 6
+            x: 20; y: 217; width: 54.5; height: 24; radius: 7
             color: ejA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "Eject"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea {
@@ -220,7 +220,7 @@ Item {
 
         // Cancel (337.5, 217, 66×24)
         Rectangle {
-            x: 337.5; y: 217; width: 66; height: 24; radius: 6
+            x: 337.5; y: 217; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -228,7 +228,7 @@ Item {
 
         // Burn (415.5, 217, 52.5×24)
         Rectangle {
-            x: 415.5; y: 217; width: 52.5; height: 24; radius: 6
+            x: 415.5; y: 217; width: 52.5; height: 24; radius: 7
             color: burnA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "Burn"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea { id: burnA; anchors.fill: parent; onClicked: sheet.submit() }

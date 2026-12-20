@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Finder Edit ▸ Show Clipboard window content view, pixel-matched to
-// macOS 26 Finder's ClipWindow.nib (488×333 pt).
+// macOS 27.3 Finder's ClipWindow.nib (488×333 pt).
 Rectangle {
     id: root
 
@@ -10,13 +10,14 @@ Rectangle {
     implicitHeight: 333
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string clipText: ""
     property string statusText: ""
 
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     // Clipboard preview area (0..height - 20.5)
     Flickable {

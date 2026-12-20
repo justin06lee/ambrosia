@@ -1,12 +1,13 @@
 import QtQuick
 import Ambrosia
 
-// Finder New Folder prompt sheet (321x138 pt, measured offscreen from
-// macOS 26 Finder.app NewFolderWindow.nib).
+// Finder New Folder prompt sheet (320x182 pt, measured offscreen from
+// macOS 27.3 Finder.app NewFolderWindow.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
+    property string headingText: "New Folder"
     property string parentFolderName: "^0"
     property string folderName: ""
     property string errorText: "Error Message"
@@ -14,22 +15,33 @@ Item {
     signal accepted(string name)
     signal cancelled()
 
-    implicitWidth: 321
-    implicitHeight: 138
+    implicitWidth: 320
+    implicitHeight: 182
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4b4b" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
         Text {
-            x: 20; y: 2
+            x: 20; y: 20
+            width: 280
+            text: root.headingText
+            color: root.ink
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: Font.Bold
+            renderType: Text.NativeRendering
+        }
+
+        Text {
+            x: 20; y: 46
             width: 280
             elide: Text.ElideRight
             text: "Name of new folder inside \u201c" + root.parentFolderName + "\u201d:"
@@ -39,11 +51,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Folder name text field (19, 25, 282x26, r=6)
+        // Folder name text field (19, 69, 282x26, r=7)
         Rectangle {
-            x: 19; y: 25
+            x: 19; y: 69
             width: 282; height: 26
-            radius: 6
+            radius: 7
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
@@ -65,7 +77,7 @@ Item {
         Text {
             visible: root.errorText.length > 0
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 60
+            y: 104
             text: root.errorText
             color: root.ink
             font.family: Theme.uiFont
@@ -74,14 +86,14 @@ Item {
         }
 
         Rectangle {
-            x: 161.5; y: 94; width: 66; height: 24; radius: 6
+            x: 161.5; y: 138; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
-            x: 235.5; y: 94; width: 64.5; height: 24; radius: 6
+            x: 235.5; y: 138; width: 64.5; height: 24; radius: 7
             color: createMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Create"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: createMa; anchors.fill: parent; onClicked: root.accepted(root.folderName) }
