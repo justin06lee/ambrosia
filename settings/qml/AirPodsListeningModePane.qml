@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Bluetooth ▸ AirPods / Headphones ▸ Listening Mode pane.
-// Pixel-matched against macOS 26 AudioOptionsViewListeningMode-view-291x128 (291×128 pt) in Dark & Light.
+// macOS 27.3 Golden Gate System Settings ▸ Bluetooth ▸ AirPods / Headphones ▸ Listening Mode pane.
+// Pixel-matched against macOS 27.3 AudioOptionsViewListeningMode-view-291x128 (291×128 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -12,9 +12,9 @@ Item {
 
     property int listeningMode: 0 // 0 = Normal, 1 = Noise Cancellation
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
