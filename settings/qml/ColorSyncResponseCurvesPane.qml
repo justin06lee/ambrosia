@@ -1,4 +1,4 @@
-// macOS 26 ColorSync Utility NDIN Tag Response Curves tab pane (NdinTag-ResponseCurves_t0i1-510x340).
+// macOS 27.3 Golden Gate ColorSync Utility NDIN Tag Response Curves tab pane (NdinTag-ResponseCurves_t0i1-510x340).
 import QtQuick
 import Ambrosia
 
@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -27,7 +27,7 @@ Item {
         width: 84.5
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11.5
@@ -35,7 +35,7 @@ Item {
             text: root.channels[root.channelIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -80,7 +80,7 @@ Item {
         text: "Minimum:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
@@ -90,7 +90,7 @@ Item {
         text: root.minimumValue
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -102,7 +102,7 @@ Item {
         text: "Maximum:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
@@ -112,7 +112,7 @@ Item {
         text: root.maximumValue
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -124,7 +124,7 @@ Item {
         text: "Gamma:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
@@ -134,7 +134,7 @@ Item {
         text: root.gammaValue
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 }
