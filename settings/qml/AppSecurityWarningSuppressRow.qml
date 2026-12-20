@@ -1,6 +1,7 @@
 import QtQuick
 import Ambrosia
 
+// macOS 27.3 Golden Gate universalAccessAuthWarn Security Warning suppress row (SecurityWarning.nib, 467x31).
 Item {
     id: root
     implicitWidth: 467
@@ -8,21 +9,21 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
     property bool suppressWarning: false
     signal suppressWarningToggled(bool checked)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color tickCol: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOn: dk ? "#0d7eff" : "#0078fb"
+    readonly property color tickCol: "#ffffff"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
-    // Unchecked checkbox (0, 10, 16x16, r=4.5)
+    // Unchecked checkbox (0, 8, 16x16, r=4.5)
     Rectangle {
-        x: 0; y: 10; width: 16; height: 16; radius: 4.5
+        x: 0; y: 8; width: 16; height: 16; radius: 4.5
         color: root.suppressWarning ? root.cbOn : root.cbOff
         Canvas {
             id: cbC; anchors.fill: parent
@@ -36,7 +37,7 @@ Item {
     }
 
     Text {
-        x: 22; y: 11
+        x: 22.5; y: 8
         text: "Do not show this warning again for this application."
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
         renderType: Text.QtRendering

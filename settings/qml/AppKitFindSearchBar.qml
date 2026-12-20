@@ -1,5 +1,5 @@
 // AppKitFindSearchBar.qml — Standard AppKit inline Find bar with prev/next arrows and Done button
-// Reference: macOS 26 NSSearchBar-view-668x31 (668x32)
+// Reference: macOS 27.3 Golden Gate NSSearchBar-view-668x32 (668x32)
 import QtQuick
 import Ambrosia 1.0
 
@@ -12,21 +12,27 @@ Item {
 
     property string query: ""
     property string placeholderText: "Find"
+    property bool showReplace: true
+    property bool replaceEnabled: false
 
     signal findPrevious()
     signal findNext()
     signal doneClicked()
     signal menuRequested()
+    signal replaceToggled(bool enabled)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#171717" : "#fefefe"
-    readonly property color fieldBorder: dark ? "#292929" : "#e3e3e3"
-    readonly property color mutedColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color pillBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color pillText: dark ? "#dfdfdf" : "#232323"
-    readonly property color dividerColor: dark ? "#5f5f5f" : "#b2b2b2"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#202020" : "#ffffff"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#2f2d2d" : "#efefef"
+    readonly property color mutedColor: dark ? "#9a9a9a" : "#929292"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color pillBg: dark ? "#363636" : "#f0f0f0"
+    readonly property color pillText: dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerColor: dark ? "#6e6e6e" : "#c2c2c2"
+    readonly property color cbOff: dark ? "#3d3d3d" : "#ebebeb"
+    readonly property color cbOn: dark ? "#0d7eff" : "#0078fb"
+    readonly property color replaceInk: dark ? "#e3e3e3" : "#343434"
 
     Rectangle {
         anchors.fill: parent
@@ -37,7 +43,7 @@ Item {
     Rectangle {
         x: 7
         y: 5
-        width: 558.5
+        width: root.showReplace ? 490.5 : 558.5
         height: 22
         radius: 11
         color: root.fieldBg
@@ -114,7 +120,7 @@ Item {
 
     // Segmented < | > pill
     Rectangle {
-        x: 572.5
+        x: root.showReplace ? 504.5 : 572.5
         y: 6
         width: 32
         height: 20
@@ -171,7 +177,7 @@ Item {
 
     // Done button
     Rectangle {
-        x: 612.5
+        x: root.showReplace ? 544.5 : 612.5
         y: 6
         width: 47.5
         height: 20
@@ -189,6 +195,41 @@ Item {
         MouseArea {
             anchors.fill: parent
             onClicked: root.doneClicked()
+        }
+    }
+
+    // Replace checkbox + label (x=600..659)
+    Item {
+        visible: root.showReplace
+        x: 600
+        y: 0
+        width: 64
+        height: 32
+
+        Rectangle {
+            x: 0
+            y: 9
+            width: 14
+            height: 14
+            radius: 4
+            color: root.replaceEnabled ? root.cbOn : root.cbOff
+        }
+
+        Text {
+            x: 18.5
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Replace"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.replaceInk
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                root.replaceEnabled = !root.replaceEnabled
+                root.replaceToggled(root.replaceEnabled)
+            }
         }
     }
 }

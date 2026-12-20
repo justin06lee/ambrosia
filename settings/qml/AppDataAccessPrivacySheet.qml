@@ -1,26 +1,28 @@
-// AppDataAccessPrivacySheet — Application data access permission sheet (macOS 26 UINSSystemPreferencesServiceViewController-view-586x283).
+// AppDataAccessPrivacySheet — Application data access permission sheet (macOS 27.3 Golden Gate UINSSystemPreferencesServiceViewController-view-659x283).
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 659
     implicitHeight: 283
     width: 659
     height: 283
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string headerText: "This application has requested access to your data. You can update your prefrences in System Settings."
     property string cardMessage: "Allow this application to access your data in System Settings."
 
     signal openSystemSettings()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color listFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color cardFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color cardButtonFill: Theme.dark ? "#363636" : "#dcdcdc"
-    readonly property color cardButtonInk: Theme.dark ? "#e0e0e0" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color listBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color listInnerBorder: dark ? "#3f3e3e" : "#ededed"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardButtonFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color cardButtonInk: dark ? "#e5e5e5" : "#303030"
 
     // 2-line prompt header
     Text {
@@ -43,8 +45,15 @@ Rectangle {
         width: 200
         height: 200
         color: root.listFill
-        border.width: 1
+        border.width: 0.5
         border.color: root.listBorder
+
+        Rectangle {
+            x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
+            color: "transparent"
+            border.width: 0.5
+            border.color: root.listInnerBorder
+        }
     }
 
     // Right rounded guidance card

@@ -1,4 +1,4 @@
-// AppKit Text Ruler Accessory Bar (macOS 26 NSTextRulerAccessory-view-570x30)
+// AppKit Text Ruler Accessory Bar (macOS 27.3 Golden Gate NSTextRulerAccessory-view-570x30)
 // 570x30 pt formatting accessory strip: Styles popup, 4-way alignment segments,
 // Spacing popup, Lists popup, and trailing accessory capsule.
 import QtQuick
@@ -23,10 +23,10 @@ Item {
     signal spacingMenuRequested()
     signal listMenuRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color pillColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color disabledPillColor: dark ? "#252525" : "#eeeeee"
-    readonly property color fgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color pillColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disabledPillColor: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fgColor: dark ? "#e5e5e5" : "#303030"
     readonly property color dividerColor: dark ? "#646464" : "#adadad"
 
     onDarkChanged: {
