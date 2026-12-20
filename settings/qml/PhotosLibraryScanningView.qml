@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Photos Memories Library Scanning view (IPXMemoriesBrowserViews-view-600x189, 600x189pt).
-// Measured against macOS 26 Photos IPXMemoriesBrowserViews in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate Photos IPXMemoriesBrowserViews in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 600
@@ -15,10 +15,10 @@ Item {
     property string subtitle: "It may take a while to scan your library for the first time."
     property real progress: 0.0
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: dark ? "#383838" : "#d8d8d8"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color capFill: "#aaaaaa"
 
     Rectangle {

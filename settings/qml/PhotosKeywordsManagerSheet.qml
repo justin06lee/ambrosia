@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var keywords: []
     property int selectedIndex: -1
     signal addKeywordRequested()
@@ -17,16 +18,16 @@ Item {
     signal assignShortcutRequested(int index)
     signal doneRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color tableBg: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeBg: dk ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dk ? "#353535" : "#e5e5e5"
-    readonly property color hdrRule: dk ? "#383838" : "#e5e5e5"
-    readonly property color hdrShadow: dk ? "#2e2e2e" : "#e5e5e5"
-    readonly property color colDiv: dk ? "#424242" : "#e5e5e5"
-    readonly property color segDiv: dk ? "#4e4e4e" : "#c5c5c5"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color stripeBg: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrShadow: "#343434"
+    readonly property color colDiv: dark ? "#414141" : "#e5e5e5"
+    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -48,7 +49,7 @@ Item {
                 renderType: Text.QtRendering
             }
             Rectangle {
-                x: 401; y: 6; width: 0.5; height: 15
+                x: 401; y: 6.5; width: 1; height: 15
                 color: root.colDiv
             }
             Text {
@@ -59,7 +60,7 @@ Item {
             }
         }
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrRule }
-        Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.hdrShadow }
+        Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.hdrShadow; visible: root.dark }
 
         // Zebra alternating rows (start y=29.5 inside box, 19pt rows; odd rows 1,3,5,7,9 at y=48,86,124,162,200)
         Repeater {
@@ -109,7 +110,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
                 ctx.fillStyle = root.segDiv
-                ctx.fillRect(31.5, 5, 1, 14)
+                ctx.fillRect(32.0, 5, 1, 14)
                 ctx.strokeStyle = root.ink; ctx.lineWidth = 1.3; ctx.lineCap = "round"
                 ctx.beginPath(); ctx.moveTo(11, 12); ctx.lineTo(21, 12); ctx.moveTo(16, 7); ctx.lineTo(16, 17); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(43, 12); ctx.lineTo(53, 12); ctx.stroke()
@@ -140,5 +141,5 @@ Item {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneRequested() }
     }
 
-    onDkChanged: pmC.requestPaint()
+    onDarkChanged: pmC.requestPaint()
 }

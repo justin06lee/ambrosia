@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Photos Metadata Actions Grid — pixel-matched to IPXImageInfoDebugViewController-view-265x84 (265x90pt)
+// macOS 27.3 Golden Gate Photos Metadata Actions Grid — pixel-matched to IPXImageInfoDebugViewController-view-265x84 (265x90pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -11,7 +11,7 @@ Rectangle {
     height: 90
     implicitWidth: 265
     implicitHeight: 90
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Repeater {
         model: [
@@ -29,15 +29,15 @@ Rectangle {
             height: 20
             radius: 5
             color: btnMa.pressed
-                ? (root.dark ? "#444444" : "#d0d0d0")
-                : (root.dark ? "#303030" : "#e3e3e3")
+                ? (root.dark ? "#4b4a4a" : "#d8d8d8")
+                : (root.dark ? "#3b3a3a" : "#efefef")
 
             Text {
                 anchors.centerIn: parent
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#e1e1e1" : "#202020"
+                color: root.dark ? "#ffffff" : "#000000"
             }
 
             MouseArea {
