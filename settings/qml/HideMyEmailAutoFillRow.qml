@@ -1,4 +1,4 @@
-// macOS 26 Hide My Email AutoFill suggestion cell — pixel-matched to
+// macOS 27.3 Hide My Email AutoFill suggestion cell — pixel-matched to
 // HideMyEmailCreationAutoFillCellView-view-368x48 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -17,9 +17,9 @@ Item {
 
     signal activated()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color titleColor: dark ? "#fafafa" : "#060606"
-    readonly property color subtitleColor: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color titleColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color subtitleColor: dark ? "#c8c8c8" : "#555555"
 
     Rectangle {
         anchors.fill: parent

@@ -1,12 +1,12 @@
-// macOS 26 iCloud Account General details form (AOSUI).
-// Pixel-matched against macOS 26 iCloudAccountsDetailsGeneral-view-419x121 (419×124 pt) in Dark & Light.
+// macOS 27.3 iCloud Account General details form (AOSUI).
+// Pixel-matched against macOS 27.3 iCloudAccountsDetailsGeneral-view-419x121 (419×121 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
 Item {
     id: root
     implicitWidth: 419
-    implicitHeight: 124
+    implicitHeight: 121
     width: implicitWidth
     height: implicitHeight
 
@@ -14,11 +14,11 @@ Item {
     property string lastName: ""
     property string appleAccount: "jonnyAppleseed@icloud.com"
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
@@ -64,7 +64,7 @@ Item {
     // Last Name row
     Text {
         x: 20
-        y: 60
+        y: 58
         width: 176
         horizontalAlignment: Text.AlignRight
         text: "Last Name:"
@@ -77,7 +77,7 @@ Item {
         x: 205
         y: 55
         width: 166
-        height: 26
+        height: 23
         radius: 6
         color: root.fieldFill
         border.width: 1
@@ -100,7 +100,7 @@ Item {
     // Apple Account row
     Text {
         x: 20
-        y: 89
+        y: 86
         width: 176
         horizontalAlignment: Text.AlignRight
         text: "Apple Account:"
@@ -111,7 +111,7 @@ Item {
 
     Text {
         x: 205
-        y: 89
+        y: 86
         text: root.appleAccount
         color: root.textColor
         font.family: Theme.uiFont
