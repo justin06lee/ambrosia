@@ -2,23 +2,23 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Noise Dimensions Inspector pane (QCNoiseUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework (QCNoiseUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework (QCNoiseUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string dimensions: ""
-    property var dimensionOptions: ["", "1", "2", "3"]
+    property string dimensions: "2"
+    property var dimensionOptions: ["1", "2", "3"]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
 
     Text { x: 19; y: 22; text: "Noise Dimensions:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
 
