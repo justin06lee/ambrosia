@@ -1,4 +1,4 @@
-// macOS 26 ColorSync Utility MFT Output Curves tab pane — pixel-matched to
+// macOS 27.3 Golden Gate ColorSync Utility MFT Output Curves tab pane — pixel-matched to
 // MftTag-OutCurves_t0i3-588x384 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -28,7 +28,7 @@ Item {
         text: "Graph output curves of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -39,8 +39,8 @@ Item {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#363636" : "#efefef")
+            ? (root.dk ? "#464545" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -49,7 +49,7 @@ Item {
             text: root.channels[root.currentIndex] || "channel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -63,7 +63,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
