@@ -1,4 +1,4 @@
-// ConnectedClientMacHoverCard — Wi-Fi connected client MAC detail popover card (macOS 26 AUConnectedClientInfoViewController_MAC-view-253x118).
+// ConnectedClientMacHoverCard — Wi-Fi connected client MAC detail popover card (macOS 27.3 AUConnectedClientInfoViewController_MAC, 253×118 pt).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 118
     width: 253
     height: 118
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string hardwareAddress: ""
     property string quality: ""
@@ -16,8 +17,8 @@ Rectangle {
     property string rssi: ""
     property string phyMode: ""
 
-    readonly property color keyInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color valInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color keyInk: dark ? "#dad9d9" : "#515151"
+    readonly property color valInk: dark ? "#fbfbfb" : "#050505"
 
     Repeater {
         model: [

@@ -1,4 +1,4 @@
-// ComputerTimeExpiredSheet — Parental Controls time limit override sheet (macOS 26 FamilyControls-win-475x255).
+// ComputerTimeExpiredSheet — Parental Controls time limit override sheet (macOS 27.3 FamilyControls.nib, 475×258 pt).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 258
     width: 475
     height: 258
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property int timeIndex: 0
     property var timeChoices: ["15 minutes", "30 minutes", "1 hour", "2 hours", "4 hours", "Rest of the day"]
@@ -16,9 +17,9 @@ Rectangle {
     signal cancelled()
     signal accepted(string additionalTime)
 
-    readonly property color primaryInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color controlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color controlInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
 
     // Bold title
     Text {
@@ -85,7 +86,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
