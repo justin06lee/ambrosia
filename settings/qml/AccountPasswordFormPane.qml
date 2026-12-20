@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Admin Account Password / Verify / Password Hint form (ADMAddRecordController-view-453x149, 453x155pt).
-// Measured against macOS 26 SystemAdministration ADMAddRecordController in Dark and Light modes.
+// Admin Account Password / Verify / Password Hint form (ADMAddRecordController-view-453x155, 453x155pt).
+// Measured against macOS 27.3 SystemAdministrationInterface ADMAddRecordController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 453
@@ -16,11 +16,13 @@ Item {
     property string hintText: ""
     property string errorMessage: "The password is incorrect."
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#ffffff" : "#000000"
     readonly property color errorColor: "#ff2600"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color secureFill: dark ? "#181818" : "#ffffff"
+    readonly property color secureBorder: dark ? "#323131" : "#efefef"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
 
     Rectangle {
@@ -47,9 +49,9 @@ Item {
         width: 272
         height: 26
         radius: 6
-        color: root.fieldFill
+        color: root.secureFill
         border.width: 1
-        border.color: root.fieldBorder
+        border.color: root.secureBorder
 
         Text {
             x: 7
@@ -111,9 +113,9 @@ Item {
         width: 301
         height: 26
         radius: 6
-        color: root.fieldFill
+        color: root.secureFill
         border.width: 1
-        border.color: root.fieldBorder
+        border.color: root.secureBorder
 
         Text {
             x: 7

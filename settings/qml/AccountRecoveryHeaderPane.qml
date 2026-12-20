@@ -1,4 +1,4 @@
-// AccountRecoveryHeaderPane.qml — macOS 26 Apple Account recovery contacts section header pane
+// AccountRecoveryHeaderPane.qml — macOS 27.3 Apple Account recovery contacts section header pane
 // Nib: AOSUI / AOSUIAccountContactsTopContentViewController-view-480x75 (480x75)
 import QtQuick
 import Ambrosia 1.0
@@ -14,7 +14,7 @@ Rectangle {
     property string title: "Account Recovery"
     property string detailText: "The detail text of the content view"
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
@@ -40,6 +40,6 @@ Rectangle {
         y: 73.5
         width: 440
         height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.isDark ? "#474646" : "#eaeaea"
     }
 }

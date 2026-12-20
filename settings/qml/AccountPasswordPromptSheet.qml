@@ -1,4 +1,4 @@
-// AccountPasswordPromptSheet.qml — macOS 26 AccountsUI Credential Password Prompt sheet
+// AccountPasswordPromptSheet.qml — macOS 27.3 AccountsUI Credential Password Prompt sheet
 // Nib: AccountsUI.framework/ACUICredentialPromptViewController-win-540x498 (540x498)
 import QtQuick
 import Ambrosia 1.0
@@ -9,14 +9,15 @@ Rectangle {
     implicitHeight: 498
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string accountName: ""
     signal cancelClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 20; y: 20; width: 500; height: 17

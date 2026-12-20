@@ -1,5 +1,5 @@
-// AccountProviderPickerSheet.qml — macOS 26 AccountsUI Setup Manager account provider picker sheet
-// Nib: AccountsUI.framework/ACUISetupManagerViewController-view-420x206 (420x208)
+// AccountProviderPickerSheet.qml — macOS 27.3 AccountsUI Setup Manager account provider picker sheet
+// Nib: AccountsUI.framework/ACUISetupManagerViewController-view-420x208 (420x208)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 208
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string providerKind: ""
     property string selectedProvider: ""
@@ -17,11 +18,11 @@ Rectangle {
     signal cancelClicked()
     signal continueClicked(string provider)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color disabledBtnFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disabledBtnInk: Theme.dark ? "#5c5c5c" : "#afafaf"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color disabledBtnFill: root.dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledBtnInk: root.dark ? "#6f6e6e" : "#9a9a9a"
 
     Text {
         x: 20; y: 20; width: 380; height: 17
