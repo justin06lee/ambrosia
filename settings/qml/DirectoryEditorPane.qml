@@ -1,15 +1,16 @@
-// DirectoryEditorPane.qml — macOS 26 Directory Utility Directory Editor pane
+// DirectoryEditorPane.qml — macOS 27.3 Directory Utility Directory Editor pane
 // Nib: DirectoryEditorView.framework/DirectoryEditorView-view-650x500 (650x500)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 650
     implicitHeight: 500
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string recordType: ""
     property string nodeName: ""
@@ -21,16 +22,17 @@ Rectangle {
     signal revertClicked()
     signal saveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color divColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderInk: Theme.dark ? "#8e8e93" : "#86868b"
-    readonly property color disBorder: Theme.dark ? "#292929" : "#e9e9e9"
-    readonly property color disInk: Theme.dark ? "#808080" : "#999999"
-    readonly property color segDiv: Theme.dark ? "#525252" : "#c6c6c6"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderInk: dark ? "#adadad" : "#8a8a8a"
+    readonly property color disBorder: dark ? "#343232" : "#f5f5f5"
+    readonly property color disInk: dark ? "#919191" : "#a0a0a0"
+    readonly property color segGlyphInk: dark ? "#747373" : "#bcbcbc"
+    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
 
     // Top bar
     Text {
@@ -41,6 +43,7 @@ Rectangle {
         font.weight: Font.Bold
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     // Record type popup
@@ -54,14 +57,17 @@ Rectangle {
             color: root.ctrlInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.QtRendering
         }
         Canvas {
             id: pop1Chev
             x: parent.width - 16; y: 3; width: 12; height: 14
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.ctrlInk
+                ctx.strokeStyle = ink
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -70,7 +76,6 @@ Rectangle {
                 ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.6); ctx.lineTo(8.8, 8.8)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { pop1Chev.requestPaint() } }
         }
     }
 
@@ -82,6 +87,7 @@ Rectangle {
         font.weight: Font.Bold
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     // Node popup
@@ -95,14 +101,17 @@ Rectangle {
             color: root.ctrlInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.QtRendering
         }
         Canvas {
             id: pop2Chev
             x: parent.width - 16; y: 3; width: 12; height: 14
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.ctrlInk
+                ctx.strokeStyle = ink
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -111,7 +120,6 @@ Rectangle {
                 ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.6); ctx.lineTo(8.8, 8.8)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { pop2Chev.requestPaint() } }
         }
     }
 
@@ -135,10 +143,12 @@ Rectangle {
         Canvas {
             id: dirSearchGlyph
             x: 8; y: 6; width: 14; height: 14
+            property color ink: root.placeholderInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.placeholderInk
+                ctx.strokeStyle = ink
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -146,7 +156,6 @@ Rectangle {
                 ctx.moveTo(8.8, 8.8); ctx.lineTo(12.2, 12.2)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { dirSearchGlyph.requestPaint() } }
         }
 
         Text {
@@ -156,6 +165,7 @@ Rectangle {
             color: root.placeholderInk
             verticalAlignment: Text.AlignVCenter
             visible: root.searchQuery === ""
+            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -175,30 +185,38 @@ Rectangle {
     // Left sidebar record list well (#ffffff in Light, #1e1e1e in Dark)
     Rectangle {
         x: 0; y: 80; width: 194; height: 383.5
-        color: Theme.dark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
+
+    // Vertical split divider between left sidebar and detail pane
+    Rectangle { x: 194; y: 38.5; width: 1; height: 425; color: root.divColor }
 
     // Bottom full-width hairline
     Rectangle { x: 0; y: 463.5; width: 650; height: 1; color: root.divColor }
+    Rectangle { visible: root.dark; x: 0; y: 463.5; width: 194; height: 0.5; color: "#424242" }
 
     // Bottom-left + | - segmented button
     Rectangle {
-        x: 8; y: 469; width: 48; height: 24; radius: 6
+        x: 8; y: 469; width: 48; height: 24; radius: 7
         color: root.btnFill
 
         Canvas {
             id: segGlyphs
             anchors.fill: parent
+            property color divInk: root.segDiv
+            property color glyphInk: root.segGlyphInk
+            onDivInkChanged: requestPaint()
+            onGlyphInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.segDiv
+                ctx.strokeStyle = divInk
                 ctx.lineWidth = 1.0
                 ctx.beginPath()
-                ctx.moveTo(24.0, 5.0); ctx.lineTo(24.0, 19.0)
+                ctx.moveTo(24.5, 5.0); ctx.lineTo(24.5, 19.0)
                 ctx.stroke()
 
-                ctx.strokeStyle = root.disInk
+                ctx.strokeStyle = glyphInk
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 // Plus
@@ -211,7 +229,6 @@ Rectangle {
                 ctx.moveTo(31.5, 12.0); ctx.lineTo(40.5, 12.0)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { segGlyphs.requestPaint() } }
         }
 
         MouseArea { x: 0; y: 0; width: 24; height: 24; onClicked: root.addClicked() }
@@ -230,6 +247,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dirty ? root.ctrlInk : root.disInk
+            renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; enabled: root.dirty; onClicked: root.revertClicked() }
     }
@@ -246,6 +264,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dirty ? root.ctrlInk : root.disInk
+            renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; enabled: root.dirty; onClicked: root.saveClicked() }
     }

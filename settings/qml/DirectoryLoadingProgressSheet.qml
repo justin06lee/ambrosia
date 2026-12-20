@@ -1,19 +1,20 @@
-// macOS 26 Directory Utility loading progress sheet (MainWindow-win-302x105).
+// macOS 27.3 Directory Utility loading progress sheet (MainWindow-win-302x105).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 302
-    implicitHeight: 106
+    implicitHeight: 105
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property string statusText: "Loading directory information..."
     property real progress: 0.0
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,19 +24,19 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 48
-        y: 62
+        y: 61
         width: 206
         height: 8
         radius: 4
-        color: root.isDark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: root.isDark ? "#383838" : "#d8d8d8"
+        border.color: root.dark ? "#454444" : "#e5e5e5"
 
         Rectangle {
             x: 0

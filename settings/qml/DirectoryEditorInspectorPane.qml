@@ -1,4 +1,4 @@
-// macOS 26 Directory Utility Directory Editor Inspector tab pane (DefaultDirEditorPlugin-Inspector_t0i0-498x439).
+// macOS 27.3 Directory Utility Directory Editor Inspector tab pane (DefaultDirEditorPlugin-Inspector_t0i0-498x439).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 498
     implicitHeight: 439
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var attributes: []
     property int selectedIndex: -1
     property int viewMode: -1 // 0=Text, 1=Data, 2=PList, 3=Image
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Header
@@ -30,23 +31,24 @@ Item {
             x: 29.5; anchors.verticalCenter: parent.verticalCenter
             text: "Name"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#ffffff" : "#262626"
             renderType: Text.QtRendering
         }
-        Rectangle { x: 204; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+        Rectangle { x: 204; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
 
         Text {
             x: 210.5; anchors.verticalCenter: parent.verticalCenter
             text: "Value"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#ffffff" : "#262626"
             renderType: Text.QtRendering
         }
-        Rectangle { x: 455; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+        Rectangle { x: 455; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
+        Rectangle { x: 487; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
     }
 
-    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.isDark ? "#393939" : "#e5e5e5" }
-    Rectangle { visible: root.isDark; x: 0; y: 28; width: parent.width; height: 0.5; color: "#343434" }
+    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.dark ? "#393939" : "#e5e5e5" }
+    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
 
     // 5 inset rounded zebra pills
     Repeater {
@@ -58,26 +60,30 @@ Item {
             width: 478
             height: 17
             radius: 6
-            color: root.isDark ? "#2d2d2d" : "#f4f5f5"
+            color: root.dark ? "#2d2d2d" : "#f4f5f5"
         }
     }
+
+    // Middle control strip (window ground #242222 / #ffffff)
+    Rectangle { x: 0; y: 204; width: parent.width; height: 1; color: root.dark ? "#474646" : "#eaeaea" }
+    Rectangle { x: 0; y: 205; width: parent.width; height: 37; color: root.dark ? "#242222" : "#ffffff" }
 
     // + | - segmented pill
     Rectangle {
         x: 8; y: 213; width: 44; height: 20; radius: 5
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
-        Rectangle { x: 21.5; y: 3.5; width: 1; height: 13; color: root.isDark ? "#717171" : "#c1c1c1" }
+        Rectangle { x: 22; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
 
         Canvas {
             id: pmGlyphs
             anchors.fill: parent
-            property bool dk: root.isDark
+            property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e4e4e4" : "#303030"
+                ctx.strokeStyle = dk ? "#747373" : "#bcbcbc"
                 ctx.lineWidth = 1.25; ctx.lineCap = "round"
                 // +
                 ctx.beginPath()
@@ -99,7 +105,7 @@ Item {
     Rectangle {
         id: modeSeg
         x: 72; y: 213; width: 148; height: 20; radius: 5
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         readonly property var labels: ["Text", "Data", "PList", "Image"]
         readonly property var xs: [0, 32, 64, 96, 148]
 
@@ -124,7 +130,7 @@ Item {
                     text: modeSeg.labels[index]
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    color: root.viewMode === index ? "#ffffff" : (root.isDark ? "#e6e6e6" : "#1f1f1f")
+                    color: root.viewMode === index ? "#ffffff" : (root.dark ? "#e5e5e5" : "#303030")
                     renderType: Text.QtRendering
                 }
 
@@ -139,19 +145,19 @@ Item {
             }
         }
 
-        Rectangle { x: 32; y: 3.5; width: 1; height: 13; color: root.isDark ? "#717171" : "#c1c1c1" }
-        Rectangle { x: 64; y: 3.5; width: 1; height: 13; color: root.isDark ? "#717171" : "#c1c1c1" }
-        Rectangle { x: 96; y: 3.5; width: 1; height: 13; color: root.isDark ? "#717171" : "#c1c1c1" }
+        Rectangle { x: 32; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
+        Rectangle { x: 64; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
+        Rectangle { x: 96; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
     }
 
-    Rectangle { x: 0; y: 242; width: parent.width; height: 1; color: root.isDark ? "#3e3e3e" : "#eaeaea" }
+    Rectangle { x: 0; y: 242; width: parent.width; height: 1; color: root.dark ? "#3e3e3e" : "#eaeaea" }
 
     TextEdit {
         x: 10; y: 250; width: parent.width - 20; height: parent.height - 258
         wrapMode: TextEdit.Wrap
         text: root.detailText
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
         onTextChanged: root.detailText = text
     }
