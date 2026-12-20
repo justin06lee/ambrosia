@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// APFS Volume Size Options sub-sheet, pixel-matched to macOS 26 Disk Utility's
-// SUAddAPFSVolumeSheetController.nib Size Options sheet (342×240 pt).
+// APFS Volume Size Options sub-sheet, pixel-matched to macOS 27.3 Golden Gate
+// Disk Utility (342×240 pt).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property bool showFocusRing: false
     property alias cardItem: card
 
     property string reserveSize: ""
@@ -17,19 +18,21 @@ Item {
     property var unitOptions: ["KB", "MB", "GB", "TB"]
     property var onDone: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#2c2a28" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color placeholderInk: Theme.dark ? "#6d6d6d" : "#9c9c9c"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+        ? (Theme.dark ? "#3f3d3b" : "#efefef")
+        : (Theme.dark ? "#343231" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
+    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3c3a39" : "#eeeeee"
+    readonly property color focusRing: Theme.dark ? "#296e9c" : "#97b7fb"
+    readonly property color focusInnerRim: Theme.dark ? "#3073a1" : "#8daef2"
+    readonly property color placeholderInk: Theme.dark ? "#a1a1a1" : "#8b8b8b"
+    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
+    readonly property color labelInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
 
     function open(r, ru, q, qu, cb) {
         reserveSize = r || "";
@@ -38,6 +41,7 @@ Item {
         quotaUnit = qu || "MB";
         onDone = cb || null;
         visible = true;
+        reserveInput.forceActiveFocus();
     }
 
     function accept() {
@@ -69,8 +73,8 @@ Item {
         height: 240
         radius: 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.width: Theme.dark ? 1 : 0
+        border.color: "#464342"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -107,7 +111,6 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: -0.2
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
@@ -129,45 +132,61 @@ Item {
             color: sheet.labelInk
         }
 
-        Rectangle {
-            x: 145
-            y: 119
-            width: 66
-            height: 26
-            radius: 7
-            color: sheet.fieldFill
-            border.width: 1
-            border.color: reserveInput.activeFocus ? "#017aff" : sheet.fieldRim
+        Item {
+            x: 146
+            y: 120
+            width: 64
+            height: 24
 
-            Text {
-                x: 7
-                y: 0
-                width: parent.width - 14
-                height: parent.height
-                visible: reserveInput.text === ""
-                text: "None"
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.placeholderInk
-                verticalAlignment: Text.AlignVCenter
+            Rectangle {
+                visible: reserveInput.activeFocus || sheet.showFocusRing
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 9
+                color: "transparent"
+                border.width: 2
+                border.color: sheet.focusRing
             }
 
-            TextInput {
-                id: reserveInput
+            Rectangle {
                 anchors.fill: parent
-                anchors.leftMargin: 7
-                anchors.rightMargin: 7
-                verticalAlignment: TextInput.AlignVCenter
-                text: sheet.reserveSize
-                onTextEdited: sheet.reserveSize = text
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
-                clip: true
-                Keys.onReturnPressed: sheet.accept()
+                anchors.margins: -1
+                radius: 7
+                color: sheet.fieldFill
+                border.width: 1
+                border.color: (reserveInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
+
+                Text {
+                    x: 7
+                    y: 0
+                    width: parent.width - 14
+                    height: parent.height
+                    visible: reserveInput.text === ""
+                    text: "None"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.placeholderInk
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                TextInput {
+                    id: reserveInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: sheet.reserveSize
+                    onTextEdited: sheet.reserveSize = text
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.labelInk
+                    selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                    selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                    cursorVisible: activeFocus && !sheet.showFocusRing && selectedText.length === 0
+                    clip: true
+                    Keys.onReturnPressed: sheet.accept()
+                }
             }
         }
 
@@ -239,45 +258,61 @@ Item {
             color: sheet.labelInk
         }
 
-        Rectangle {
-            x: 145
-            y: 151
-            width: 66
-            height: 26
-            radius: 7
-            color: sheet.fieldFill
-            border.width: 1
-            border.color: quotaInput.activeFocus ? "#017aff" : sheet.fieldRim
+        Item {
+            x: 146
+            y: 152
+            width: 64
+            height: 24
 
-            Text {
-                x: 7
-                y: 0
-                width: parent.width - 14
-                height: parent.height
-                visible: quotaInput.text === ""
-                text: "None"
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.placeholderInk
-                verticalAlignment: Text.AlignVCenter
+            Rectangle {
+                visible: quotaInput.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 9
+                color: "transparent"
+                border.width: 2
+                border.color: sheet.focusRing
             }
 
-            TextInput {
-                id: quotaInput
+            Rectangle {
                 anchors.fill: parent
-                anchors.leftMargin: 7
-                anchors.rightMargin: 7
-                verticalAlignment: TextInput.AlignVCenter
-                text: sheet.quotaSize
-                onTextEdited: sheet.quotaSize = text
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
-                clip: true
-                Keys.onReturnPressed: sheet.accept()
+                anchors.margins: -1
+                radius: 7
+                color: sheet.fieldFill
+                border.width: 1
+                border.color: quotaInput.activeFocus ? sheet.focusInnerRim : sheet.fieldRim
+
+                Text {
+                    x: 7
+                    y: 0
+                    width: parent.width - 14
+                    height: parent.height
+                    visible: quotaInput.text === ""
+                    text: "None"
+                    textFormat: Text.PlainText
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.placeholderInk
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                TextInput {
+                    id: quotaInput
+                    anchors.fill: parent
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: sheet.quotaSize
+                    onTextEdited: sheet.quotaSize = text
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.labelInk
+                    selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                    selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                    cursorVisible: activeFocus && selectedText.length === 0
+                    clip: true
+                    Keys.onReturnPressed: sheet.accept()
+                }
             }
         }
 
