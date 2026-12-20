@@ -1,5 +1,5 @@
-// macOS 26 Kerberos Active Directory + local Mac password sync form — pixel-matched to
-// KerberosLocalPasswordView-view-230x52 (KerberosHelper) in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Kerberos Active Directory + local Mac password sync form — pixel-matched to
+// KerberosLocalPasswordView-view-230x52 (AppSSOKerberos) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,11 +15,11 @@ Item {
     property string directoryPassword: ""
     property string localPassword: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color inputText: dark ? "#fafafa" : "#060606"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color inputText: dark ? "#e5e5e5" : "#242424"
+    readonly property color placeholderColor: dark ? "#a8a8a8" : "#808080"
 
     Rectangle {
         anchors.fill: parent
