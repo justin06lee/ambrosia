@@ -1,4 +1,4 @@
-// NetworkAggregateCreateSheet.qml — macOS 26 Network Create Link Aggregate sheet
+// NetworkAggregateCreateSheet.qml — macOS 27.3 Network Create Link Aggregate sheet
 // Nib: Network.appex/ANPActionDialogs-view-410x248 (410x252)
 import QtQuick
 import Ambrosia 1.0
@@ -9,23 +9,24 @@ Rectangle {
     implicitHeight: 252
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property alias aggregateName: aggInput.text
     property var interfacesModel: []
     signal cancelClicked()
     signal createClicked(string name)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color colSep: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color hdrInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
 
     Text {
         x: 22; y: 22; width: 109.5; height: 16
@@ -86,7 +87,7 @@ Rectangle {
         }
 
         Rectangle { x: 1; y: 28; width: 366; height: 1; color: root.hdrSep }
-        Rectangle { visible: Theme.dark; x: 1; y: 29; width: 366; height: 0.5; color: "#2e2e2e" }
+        Rectangle { visible: root.dark; x: 1; y: 29; width: 366; height: 0.5; color: "#343434" }
     }
 
     Rectangle {

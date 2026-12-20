@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Network ▸ Manage Virtual Interfaces ▸ New Bridge sheet.
-// Pixel-matched against macOS 26 ANPActionDialogs-view-410x250 (410×254 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Network ▸ Manage Virtual Interfaces ▸ New Bridge sheet.
+// Pixel-matched against macOS 27.3 ANPActionDialogs-view-410x250 (410×254 pt) in Dark & Light.
 import QtQuick
 import QtQuick.Controls
 import Ambrosia 1.0
@@ -17,16 +17,16 @@ Item {
     signal canceled()
     signal created(string name, var selectedInterfaces)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color tblFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrVLine: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrVLine: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
@@ -102,7 +102,7 @@ Item {
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#2e2e2e"
+            color: "#343434"
         }
 
         // Vertical column dividers at table-relative x = 73 (abs 92) and x = 340 (abs 359)
