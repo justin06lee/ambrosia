@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Find & Replace panel, pixel-matched to macOS 26
-// AppKit.framework NSFindPanel.nib (528×158 pt).
+// Shared macOS Find & Replace panel, pixel-matched to macOS 27.3
+// AppKit.framework NSFindPanel.nib (528×158 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 158
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
+    property bool activeControls: true
     property string findText: ""
     property string replaceText: ""
     property string statusText: ""
@@ -25,16 +26,20 @@ Rectangle {
     signal previousClicked()
     signal nextClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
     readonly property color mutedInk: Theme.dark ? "#7d7d7d" : "#7b7b7b"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
+    readonly property color checkOffFill: Theme.dark ? "#3e3d3d" : "#e9e9e9"
+    readonly property color checkOnFill: activeControls
+        ? "#007aff"
+        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#e6e6e5" : "#262626")
 
     component ComboBoxField: Rectangle {
         id: cb
@@ -111,6 +116,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -121,7 +127,7 @@ Rectangle {
         id: btn
         property string label: ""
         signal triggered()
-        height: 24; radius: 6
+        height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -129,15 +135,16 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.triggered() }
     }
 
-    Text { x: 18; y: 16; width: 72.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 16; width: 72.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField { x: 97.5; y: 9; value: root.findText; onValueChanged: root.findText = value }
 
-    Text { x: 18; y: 48; width: 72.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 48; width: 72.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField { x: 97.5; y: 41; value: root.replaceText; onValueChanged: root.replaceText = value }
 
     Text {
@@ -146,6 +153,7 @@ Rectangle {
         color: root.mutedInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -154,7 +162,7 @@ Rectangle {
     CheckRow { x: 199; y: 82; width: 100; label: "Wrap around"; checked: root.wrapAround; onCheckedChanged: root.wrapAround = checked }
 
     Rectangle {
-        x: 358; y: 78; width: 150; height: 24; radius: 6
+        x: 358; y: 78; width: 150; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
@@ -162,6 +170,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
