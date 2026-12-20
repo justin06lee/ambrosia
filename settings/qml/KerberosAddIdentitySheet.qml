@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Kerberos Ticket Viewer Add Identity sheet, pixel-matched to macOS 26
+// Kerberos Ticket Viewer Add Identity sheet, pixel-matched to macOS 27.3 Golden Gate
 // Ticket Viewer.app KTVDialogs.nib (490×251 pt).
 Rectangle {
     id: root
@@ -10,40 +10,45 @@ Rectangle {
     implicitHeight: 251
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property alias identity: idInput.text
     property alias password: pwInput.text
-    property bool rememberInKeychain: false
-    property bool canContinue: identity.length > 0 && password.length > 0
+    property bool rememberInKeychain: true
+    property string errorMessage: "Error messages"
+    property bool canContinue: true
 
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlBg: Theme.dark ? "#343434" : "#dedede"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#767676" : "#9c9c9c"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     // Key outline glyph (33.3×50 at 28,24.5)
     Canvas {
+        id: addKeyIcon
         x: 28; y: 24.5; width: 34; height: 50
         onPaint: {
             var ctx = getContext("2d"); ctx.reset()
-            ctx.strokeStyle = Theme.dark ? "#8e8e93" : "#6e6e73"
+            ctx.strokeStyle = root.dark ? "#98989d" : "#6e6e73"
             ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
             ctx.beginPath(); ctx.arc(16.5, 13.5, 11, 0, Math.PI * 2); ctx.stroke()
-            ctx.fillStyle = Theme.dark ? "#8e8e93" : "#6e6e73"
+            ctx.fillStyle = root.dark ? "#98989d" : "#6e6e73"
             ctx.beginPath(); ctx.arc(16.5, 10.5, 2.2, 0, Math.PI * 2); ctx.fill()
             ctx.beginPath()
             ctx.moveTo(13.5, 24.5); ctx.lineTo(13.5, 44.5); ctx.lineTo(16.5, 47.5); ctx.lineTo(22.5, 41.5)
             ctx.lineTo(19.5, 38.5); ctx.lineTo(22.5, 35.5); ctx.lineTo(19.5, 32.5); ctx.lineTo(19.5, 24.5)
             ctx.stroke()
         }
+        Connections { target: root; function onDarkChanged() { addKeyIcon.requestPaint() } }
     }
 
     Text {
@@ -66,13 +71,37 @@ Rectangle {
     }
 
     Rectangle {
-        x: 90; y: 151; width: 16; height: 16; radius: 4.5; color: root.ctrlBg
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.rememberInKeychain = !root.rememberInKeychain }
+        x: 90; y: 151; width: 16; height: 16; radius: 4.5
+        color: root.rememberInKeychain ? root.cbOnBg : root.ctrlBg
+        Canvas {
+            id: addChk
+            anchors.fill: parent
+            visible: root.rememberInKeychain
+            onPaint: {
+                var ctx = getContext("2d"); ctx.reset()
+                ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
+                ctx.stroke()
+            }
+            Connections { target: root; function onDarkChanged() { addChk.requestPaint() } }
+        }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.rememberInKeychain = !root.rememberInKeychain; addChk.requestPaint() } }
     }
     Text {
         x: 112; y: 151; height: 16
         text: "Remember password in my keychain"
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Text {
+        x: 90; y: 185; width: 380; height: 16
+        visible: root.errorMessage.length > 0
+        text: root.errorMessage
+        color: "#ff2600"
+        font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
 

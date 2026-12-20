@@ -1,4 +1,4 @@
-// KerberosComplexPasswordPolicyPopover.qml — macOS 26 Kerberos SSO complex password policy popover
+// KerberosComplexPasswordPolicyPopover.qml — macOS 27.3 Golden Gate Kerberos SSO complex password policy popover
 // Nib: AppSSOKerberos.framework/KerberosPasswordPolicyPopoverInteractiveComplex-view-300x269 (300x269)
 import QtQuick
 import Ambrosia 1.0
@@ -10,15 +10,16 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string passwordHistoryText: "passwordHistory"
     property string passwordAgeText: "passwordAge"
     property var statuses: [0, 0, 0, 0, 0, 0, 0, 0, 0] // 0 = neutral, 1 = met, -1 = unmet
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelColor: isDark ? "#fafafa" : "#060606"
-    readonly property color dividerColor: isDark ? "#393939" : "#dddddd"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
 
     function dotColor(idx) {
         var st = statuses && idx < statuses.length ? statuses[idx] : 0
