@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Music Select String Wide sheet (510x297 pt, measured offscreen from
-// macOS 26 Music.app SelectStringWide.nib).
+// macOS 27.3 Music.app SelectStringWide.nib).
 Item {
     id: root
 
@@ -17,12 +17,15 @@ Item {
     implicitWidth: 510
     implicitHeight: 297
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color boxRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
 
     Rectangle {
         anchors.fill: parent
@@ -44,8 +47,16 @@ Item {
             x: 20; y: 34
             width: 470; height: 189
             color: root.boxBg
-            border.width: 1
+            border.width: 0.5
             border.color: root.boxRim
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                color: "transparent"
+                border.width: 0.5
+                border.color: root.dark ? "#3a3a3a" : "#ededed"
+            }
 
             ListView {
                 anchors.fill: parent
@@ -75,14 +86,14 @@ Item {
         Rectangle {
             x: 314; y: 248; width: 84; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 406; y: 248; width: 84; height: 24; radius: 6
-            color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            color: okMa.pressed ? root.accentPressed : root.accentBlue
+            Text { anchors.centerIn: parent; text: "OK"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.selectedIndex) }
         }
     }

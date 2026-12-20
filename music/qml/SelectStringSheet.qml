@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Selection list dialog sheet, pixel-matched to macOS 26 Music's
+// Selection list dialog sheet, pixel-matched to macOS 27.3 Music's
 // SelectString.nib (354×297 pt).
 Item {
     id: sheet
@@ -17,16 +17,17 @@ Item {
     property int selectedIndex: -1
     property var onSelect: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
     readonly property color listBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color listBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(title, list, cb) {
         heading = title || "Select an item:";
@@ -105,9 +106,17 @@ Item {
             width: 314
             height: 189
             color: sheet.listBg
-            border.width: 1
+            border.width: 0.5
             border.color: sheet.listBorder
             clip: true
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                color: "transparent"
+                border.width: 0.5
+                border.color: Theme.dark ? "#3a3a3a" : "#ededed"
+            }
 
             ListView {
                 anchors.fill: parent
@@ -176,12 +185,12 @@ Item {
             width: 84
             height: 24
             radius: 6
-            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                color: sheet.btnInk
+                color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }
