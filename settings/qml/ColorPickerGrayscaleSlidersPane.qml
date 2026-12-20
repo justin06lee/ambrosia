@@ -14,11 +14,11 @@ Item {
     property real brightness: 0.5
     property string valueText: "100%"
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color labelText: dark ? "#c9c9c9" : "#444444"
-    readonly property color valText: dark ? "#fafafa" : "#060606"
+    readonly property color valText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -54,7 +54,7 @@ Item {
 
             const cell = 7.5
             const c0 = root.dark ? "#ffffff" : "#e5e5e5"
-            const c1 = root.dark ? "#333333" : "#ffffff"
+            const c1 = root.dark ? "#323232" : "#ffffff"
             const cols = Math.ceil(width / cell) + 1
             for (let row = 0; row < 3; row++) {
                 for (let col = 0; col < cols; col++) {
@@ -105,11 +105,11 @@ Item {
     // 5 grayscale preset swatches
     Repeater {
         model: [
-            { x: 1.0, fill: "#000000", bd: "#3f3f3f", bl: "#000000", pct: "0%", v: 0.0 },
-            { x: 38.0, fill: "#515151", bd: "#626262", bl: "#494949", pct: "25%", v: 0.25 },
-            { x: 74.5, fill: "#929292", bd: "#9d9d9d", bl: "#848484", pct: "50%", v: 0.5 },
-            { x: 111.5, fill: "#cbcbcb", bd: "#d0d0d0", bl: "#b7b7b7", pct: "75%", v: 0.75 },
-            { x: 148.0, fill: "#ffffff", bd: "#ffffff", bl: "#bdbdbd", pct: "100%", v: 1.0 }
+            { x: 1.0, fill: "#000000", bd: "#505050", bl: "#000000", pct: "0%", v: 0.0 },
+            { x: 38.0, fill: "#515151", bd: "#666666", bl: "#4b4b4b", pct: "25%", v: 0.25 },
+            { x: 74.5, fill: "#929292", bd: "#9e9e9e", bl: "#868686", pct: "50%", v: 0.5 },
+            { x: 111.5, fill: "#cbcbcb", bd: "#d0d0d0", bl: "#bababa", pct: "75%", v: 0.75 },
+            { x: 148.0, fill: "#ffffff", bd: "#ffffff", bl: "#c9c9c9", pct: "100%", v: 1.0 }
         ]
         delegate: Rectangle {
             required property var modelData

@@ -1,4 +1,4 @@
-// macOS 26 Color Panel controls footer with HDR Boost, Opacity, swatch grid, and actions (NSColorPanel-view-454x490).
+// macOS 27.3 Golden Gate Color Panel controls footer with HDR Boost, Opacity, swatch grid, and actions (NSColorPanel-view-454x490).
 import QtQuick
 import Ambrosia
 
@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     // HDR Boost label
@@ -40,19 +40,19 @@ Item {
 
         Rectangle {
             x: 0; y: 10; width: parent.width; height: 4; radius: 2
-            color: root.isDark ? "#343434" : "#dedede"
+            color: root.isDark ? "#403f3f" : "#ebebeb"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.round(root.hdrBoost * (parent.width - 10)) + 5
                 height: parent.height
                 radius: 2
-                color: root.isDark ? "#434343" : "#cecece"
+                color: root.isDark ? "#525151" : "#dddddd"
             }
         }
 
-        Rectangle { x: 4; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#5a5a5a" : "#b8b8b8" }
-        Rectangle { x: parent.width - 5.5; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#5a5a5a" : "#b8b8b8" }
+        Rectangle { x: 4; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#666666" : "#c9c9c9" }
+        Rectangle { x: parent.width - 5.5; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#666666" : "#c9c9c9" }
 
         Rectangle {
             x: Math.round(root.hdrBoost * (parent.width - width))
@@ -77,9 +77,9 @@ Item {
     // HDR Boost percentage box
     Rectangle {
         x: 383; y: 290; width: 52; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -134,7 +134,7 @@ Item {
                 ctx.closePath()
                 ctx.clip()
 
-                var cA = root.isDark ? "#333333" : "#e5e5e5"
+                var cA = root.isDark ? "#323232" : "#e5e5e5"
                 var cB = "#ffffff"
                 var cell = 7.5
                 var rows = Math.ceil(h / cell) + 1
@@ -193,9 +193,9 @@ Item {
     // Opacity percentage box
     Rectangle {
         x: 383; y: 336; width: 52; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -205,7 +205,7 @@ Item {
             text: root.opacityPercent
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#e1e1e1" : "#212121"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
             onTextEdited: root.opacityPercent = text
         }
@@ -214,7 +214,7 @@ Item {
     // Horizontal divider
     Rectangle {
         x: 20; y: 370.5; width: 414; height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.isDark ? "#474646" : "#eaeaea"
     }
 
     // Active color well
@@ -222,7 +222,7 @@ Item {
         x: 20; y: 383; width: 32; height: 28; radius: 6
         color: root.currentColor
         border.width: root.isDark ? 0 : 1
-        border.color: "#bdbdbd"
+        border.color: "#c9c9c9"
     }
 
     // Eyedropper button
@@ -279,7 +279,7 @@ Item {
             width: 17; height: 17; radius: 4
             color: "transparent"
             border.width: 1
-            border.color: root.selectedSwatch === index ? Theme.accent : (root.isDark ? "#565656" : "#b6b6b6")
+            border.color: root.selectedSwatch === index ? Theme.accent : (root.isDark ? "#666666" : "#c9c9c9")
 
             MouseArea {
                 anchors.fill: parent
@@ -295,7 +295,7 @@ Item {
     // Cancel & OK buttons
     Rectangle {
         x: 290; y: 446; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -303,7 +303,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -316,7 +316,7 @@ Item {
 
     Rectangle {
         x: 368; y: 446; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -324,7 +324,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
