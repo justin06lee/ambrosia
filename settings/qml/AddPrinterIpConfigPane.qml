@@ -1,4 +1,4 @@
-// macOS 26 Print Center Add IP Printer configuration pane (IP-win-486x350).
+// macOS 27.3 Golden Gate Print Center Add IP Printer configuration pane (IP-win-486x350).
 import QtQuick
 import Ambrosia
 
@@ -12,20 +12,24 @@ Item {
     property var protocols: ["AirPrint", "Internet Printing Protocol - IPP", "Line Printer Daemon - LPD", "HP Jetdirect - Socket"]
     property int protocolIndex: 0
     property string queue: ""
+    property string printerName: ""
+    property string printerLocation: ""
+    property string driverName: ""
+    property bool inspectorEnabled: false
     signal protocolSelected(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
         x: 24
         y: 24
         width: 438
-        height: 298
-        radius: 14
-        color: root.isDark ? "#252525" : "#eeeeee"
+        height: 174
+        radius: 10
+        color: root.isDark ? "#2d2c2c" : "#f9f9f9"
     }
 
     Text {
@@ -36,7 +40,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -45,10 +49,10 @@ Item {
         y: 35
         width: 345.5
         height: 26
-        radius: 6.5
+        radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#393939" : "#cacaca"
+        border.color: root.isDark ? "#474646" : "#dbdbdb"
 
         TextInput {
             anchors.fill: parent
@@ -58,7 +62,7 @@ Item {
             text: root.address
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             onTextEdited: root.address = text
         }
     }
@@ -69,7 +73,7 @@ Item {
         text: "Enter host name or IP address."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -81,7 +85,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -91,7 +95,7 @@ Item {
         width: 343.5
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#dcdcdc"
+        color: root.isDark ? "#424141" : "#e9e9e9"
 
         Text {
             x: 12
@@ -101,7 +105,7 @@ Item {
             text: root.protocols[root.protocolIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -116,7 +120,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -149,7 +153,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -158,10 +162,10 @@ Item {
         y: 118
         width: 345.5
         height: 26
-        radius: 6.5
+        radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#393939" : "#cacaca"
+        border.color: root.isDark ? "#474646" : "#dbdbdb"
 
         TextInput {
             anchors.fill: parent
@@ -171,7 +175,7 @@ Item {
             text: root.queue
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             onTextEdited: root.queue = text
         }
     }
@@ -182,7 +186,108 @@ Item {
         text: "Leave blank for default queue."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
+    }
+
+    // PrinterInspector NSBox card (24, 206, 438x124, r=10)
+    Rectangle {
+        x: 24
+        y: 206
+        width: 438
+        height: 124
+        radius: 10
+        color: root.isDark ? "#2d2c2c" : "#f9f9f9"
+
+        Text {
+            x: 16; y: 17; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Name:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.isDark ? "#e5e5e5" : "#262626"
+            renderType: Text.QtRendering
+        }
+        Rectangle {
+            x: 81; y: 12; width: 342; height: 26; radius: 6
+            color: root.isDark ? "#171717" : "#ffffff"
+            border.width: 1; border.color: root.isDark ? "#474646" : "#dbdbdb"
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                enabled: root.inspectorEnabled
+                text: root.printerName
+                onTextEdited: root.printerName = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.isDark ? "#e5e5e5" : "#262626"; clip: true
+            }
+        }
+
+        Text {
+            x: 16; y: 49; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Location:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.isDark ? "#e5e5e5" : "#262626"
+            renderType: Text.QtRendering
+        }
+        Rectangle {
+            x: 81; y: 44; width: 342; height: 26; radius: 6
+            color: root.isDark ? "#171717" : "#ffffff"
+            border.width: 1; border.color: root.isDark ? "#474646" : "#dbdbdb"
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                enabled: root.inspectorEnabled
+                text: root.printerLocation
+                onTextEdited: root.printerLocation = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.isDark ? "#e5e5e5" : "#262626"; clip: true
+            }
+        }
+
+        Text {
+            x: 16; y: 79; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Use:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.isDark ? "#e5e5e5" : "#262626"
+            renderType: Text.QtRendering
+        }
+        Rectangle {
+            x: 83; y: 76; width: 338; height: 24; radius: 6
+            color: root.inspectorEnabled
+                ? (root.isDark ? "#424141" : "#e9e9e9")
+                : (root.isDark ? "#393737" : "#f1f1f1")
+
+            Text {
+                x: 10; anchors.verticalCenter: parent.verticalCenter
+                text: root.driverName
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.inspectorEnabled
+                    ? (root.isDark ? "#e5e5e5" : "#303030")
+                    : (root.isDark ? "#7d7c7c" : "#a8a8a8")
+                renderType: Text.QtRendering
+            }
+            Canvas {
+                id: useChevCfg
+                x: 319; y: 5; width: 14; height: 14
+                property bool darkMode: root.isDark
+                property bool en: root.inspectorEnabled
+                onDarkModeChanged: requestPaint()
+                onEnChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.inspectorEnabled
+                        ? (root.isDark ? "#e5e5e5" : "#303030")
+                        : (root.isDark ? "#7d7c7c" : "#a8a8a8")
+                    ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2)
+                    ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8)
+                    ctx.stroke()
+                }
+            }
+        }
     }
 }

@@ -2,30 +2,40 @@ import QtQuick
 import Ambrosia
 
 // Add Printer Default Browser pane (Uber, 486x400).
-// Pixel-matched against macOS 26 AddPrinter.app Uber.plugin (Uber.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate AddPrinter.app Uber.plugin (Uber.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 486
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string searchQuery: ""
     property var printers: []
     property int selectedIndex: -1
+    property string printerName: ""
+    property string printerLocation: ""
+    property string driverName: ""
+    property bool inspectorEnabled: false
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderText: dark ? "#989898" : "#808080"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardFieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color disPopupFill: dark ? "#393737" : "#f1f1f1"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disPopupText: dark ? "#7d7c7c" : "#a8a8a8"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerDiv: dark ? "#414141" : "#e5e5e5"
     readonly property color rowBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
 
     // Search capsule (1pt outside 24, 20, 438x24 -> 23, 19, 440x26, radius 13)
     Rectangle {
@@ -87,12 +97,12 @@ Rectangle {
         }
     }
 
-    // Printer table (24, 52, 438x320)
+    // Printer table (24, 52, 438x196)
     Rectangle {
         x: 24
         y: 52
         width: 438
-        height: 320
+        height: 196
         color: root.rowBase
         border.width: 1
         border.color: root.tableBorder
@@ -135,19 +145,19 @@ Rectangle {
             y: 29
             width: 436
             height: 0.5
-            color: "#2e2e2e"
+            color: "#343434"
         }
 
-        // Striped 16pt rows (25, 81, 436x290)
+        // Striped 16pt rows (25, 81, 436x166)
         Item {
             x: 1
             y: 29.5
             width: 436
-            height: 289.5
+            height: 165.5
             clip: true
 
             Repeater {
-                model: 19
+                model: 11
                 Rectangle {
                     x: 0
                     y: index * 16 - 0.5
@@ -181,6 +191,98 @@ Rectangle {
                         color: index === root.selectedIndex ? "#ffffff" : root.labelText
                     }
                     MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
+                }
+            }
+        }
+    }
+
+    // PrinterInspector NSBox card (24, 256, 438x124, r=10)
+    Rectangle {
+        x: 24
+        y: 256
+        width: 438
+        height: 124
+        radius: 10
+        color: root.cardFill
+
+        Text {
+            x: 16; y: 17; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Name:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+        }
+        Rectangle {
+            x: 81; y: 12; width: 342; height: 26; radius: 6
+            color: root.fieldFill
+            border.width: 1; border.color: root.cardFieldBorder
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                enabled: root.inspectorEnabled
+                text: root.printerName
+                onTextEdited: root.printerName = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.labelText; clip: true
+            }
+        }
+
+        Text {
+            x: 16; y: 49; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Location:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+        }
+        Rectangle {
+            x: 81; y: 44; width: 342; height: 26; radius: 6
+            color: root.fieldFill
+            border.width: 1; border.color: root.cardFieldBorder
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                enabled: root.inspectorEnabled
+                text: root.printerLocation
+                onTextEdited: root.printerLocation = text
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.labelText; clip: true
+            }
+        }
+
+        Text {
+            x: 16; y: 79; width: 60
+            horizontalAlignment: Text.AlignRight
+            text: "Use:"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+        }
+        Rectangle {
+            x: 83; y: 76; width: 338; height: 24; radius: 6
+            color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
+
+            Text {
+                x: 10; anchors.verticalCenter: parent.verticalCenter
+                text: root.driverName
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.inspectorEnabled ? root.popupText : root.disPopupText
+            }
+            Canvas {
+                id: useChev
+                x: 319; y: 5; width: 14; height: 14
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.inspectorEnabled ? root.popupText : root.disPopupText
+                    ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2)
+                    ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { useChev.requestPaint() }
+                    function onInspectorEnabledChanged() { useChev.requestPaint() }
                 }
             }
         }
