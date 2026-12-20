@@ -138,6 +138,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/PropertiesPanel.qml
         qml/SelectLinePanel.qml
         qml/EncodingsPanel.qml
+        qml/EncodingsView.qml
         qml/EncodingAccessory.qml
         qml/PrintPanelAccessory.qml
         qml/ScriptGeneralPrefsPane.qml
