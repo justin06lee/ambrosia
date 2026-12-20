@@ -1,5 +1,5 @@
-// FindMySignOutPasswordSheet.qml — macOS 26 Find My Mac Sign Out password entry sheet
-// Nib: FindMyMac/DUIFindMySignOutViewController-view-450x120 (450x120)
+// FindMySignOutPasswordSheet.qml — macOS 27.3 Find My Mac Sign Out password entry sheet
+// Nib: Erase Assistant.app/DUIFindMySignOutViewController.nib (450×120)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,18 +9,19 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property alias password: pwdInput.text
     property string errorMessage: ""
     signal submitted(string password)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
-        x: -2; y: 24; width: 66; height: 16
+        x: -2; y: 24; width: 64; height: 16
         text: "Password:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk

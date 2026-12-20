@@ -1,4 +1,4 @@
-// macOS 26 First Login Optimization centered spinner pane (FirstLoginOptimizationView-view-450x250).
+// macOS 27.3 First Login Optimization centered spinner pane (FirstLoginOptimizationView.nib, 450×250).
 import QtQuick
 import Ambrosia
 
@@ -8,9 +8,9 @@ Rectangle {
     implicitHeight: 250
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     property bool running: false
     property int phase: 0
 
@@ -24,7 +24,7 @@ Rectangle {
         }
     }
 
-    // 32x32 macOS 26 8-spoke NSProgressIndicator centered at (225, 125)
+    // 32x32 macOS 27.3 8-spoke NSProgressIndicator centered at (225, 125)
     Canvas {
         id: spinCanvas
         x: 209
@@ -35,8 +35,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
             ctx.lineWidth = 3.6
             ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
