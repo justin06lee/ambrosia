@@ -1,33 +1,33 @@
-// macOS 26 Preview / AnnotationKit ▸ Signature Capture Source switcher pane.
-// Pixel-matched against macOS 26 AKSignatureCaptureView-view-381x379 (381×379 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Preview / AnnotationKit ▸ Signature Capture Source switcher pane.
+// Pixel-matched against macOS 27.3 AKSignatureCaptureView.nib (512×475 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
 Item {
     id: root
-    implicitWidth: 381
-    implicitHeight: 379
+    implicitWidth: 512
+    implicitHeight: 475
     width: implicitWidth
     height: implicitHeight
 
     property int selectedSource: 0 // 0 = Trackpad, 1 = Camera, 2 = iPad or iPhone
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color trackFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color activeFill: dark ? "#4a4a4a" : "#c7c7c7"
-    readonly property color sepColor: dark ? "#646464" : "#adadad"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color activeFill: dark ? "#5a5959" : "#d6d6d6"
+    readonly property color sepColor: dark ? "#717070" : "#c1c1c1"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
     }
 
-    // 3-way segmented source bar (x:32.5 y:10 w:316.5 h:24)
+    // 3-way segmented source bar (x:98 y:10 w:316.5 h:24)
     Rectangle {
         id: segBar
-        x: 32.5
+        x: 98
         y: 10
         width: 316.5
         height: 24
@@ -48,19 +48,19 @@ Item {
         Rectangle {
             visible: root.selectedSource === 2
             x: 105.5
-            y: 5
+            y: 5.5
             width: 1
-            height: 14
+            height: 13
             color: root.sepColor
         }
 
-        // Divider 2 (between seg 1 & 2 when seg 0 is selected -> abs x = 243.5)
+        // Divider 2 (between seg 1 & 2 when seg 0 is selected -> abs x = 309.0)
         Rectangle {
             visible: root.selectedSource === 0
             x: 211
-            y: 5
+            y: 5.5
             width: 1
-            height: 14
+            height: 13
             color: root.sepColor
         }
 

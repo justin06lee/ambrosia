@@ -1,5 +1,5 @@
-// MarkupCreateSignaturePopover.qml — macOS 26 AnnotationKit Markup Create Signature popover
-// Nib: AnnotationKit.framework/AKSignaturesView_old-view-200x126 (200x126)
+// MarkupCreateSignaturePopover.qml — macOS 27.3 Golden Gate AnnotationKit Markup Create Signature popover
+// Nib: AnnotationKit.framework/AKSignaturesView_old.nib (200x126)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,12 +9,20 @@ Rectangle {
     implicitHeight: 126
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
+
+    property bool dark: Theme.dark
 
     signal createSignatureClicked()
 
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color sepColor: dark ? "#4e4d4d" : "#e0e0e0"
+
+    Rectangle {
+        x: 0; y: 93.5; width: parent.width; height: 0.5
+        color: root.sepColor
+    }
 
     Rectangle {
         x: 37; y: 98; width: 126; height: 24; radius: 6
