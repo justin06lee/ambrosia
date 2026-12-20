@@ -1,6 +1,7 @@
 import QtQuick
 import Ambrosia
 
+// macOS 27.3 Golden Gate Finder AirDrop Legacy Mode Popover (AirDropLegacyModePopoverView.nib, 261x119).
 Item {
     id: root
     implicitWidth: 261
@@ -8,12 +9,14 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
+    property bool searchEnabled: false
     signal searchOlderMacRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: searchEnabled ? (dk ? "#3b3a3a" : "#efefef") : (dk ? "#302f2f" : "#f7f7f7")
+    readonly property color btnInk: searchEnabled ? (dk ? "#e5e5e5" : "#303030") : (dk ? "#6f6e6e" : "#9a9a9a")
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -32,11 +35,11 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Search for an Older Mac"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
-            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+            anchors.fill: parent; enabled: root.searchEnabled; cursorShape: Qt.PointingHandCursor
             onClicked: root.searchOlderMacRequested()
         }
     }
