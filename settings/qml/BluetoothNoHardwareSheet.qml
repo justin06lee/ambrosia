@@ -1,5 +1,5 @@
-// macOS 26 No Bluetooth Hardware Found validation sheet.
-// Pixel-matched against macOS 26 HardwareValidation-win-420x135-2 (420×137 pt) in Dark & Light.
+// macOS 27.3 No Bluetooth Hardware Found validation sheet.
+// Pixel-matched against macOS 27.3 IOBluetoothUI/HardwareValidation.nib (420×137 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -12,10 +12,10 @@ Item {
 
     signal quitRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
