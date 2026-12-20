@@ -1,4 +1,4 @@
-// macOS 26 ImageKit Picture Taker zoom & effects slider bar — pixel-matched to
+// macOS 27.3 Golden Gate ImageKit Picture Taker zoom & effects slider bar — pixel-matched to
 // IKPTEditorView-slider_t0i0-240x52 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,14 +11,15 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property real zoom: 0.0
 
     signal effectsRequested()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Zoom out (-)
@@ -33,7 +34,7 @@ Item {
             y: 9.5
             width: 9
             height: 1
-            color: root.dk ? "#a7a7a7" : "#919191"
+            color: root.dark ? "#a8a8a8" : "#919191"
         }
 
         MouseArea {
@@ -55,7 +56,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dk ? "#3d3d3d" : "#ebebeb"
+            color: root.dark ? "#403f3f" : "#ebebeb"
         }
 
         Rectangle {
@@ -65,7 +66,7 @@ Item {
             width: Math.round(root.zoom * (parent.width - 18)) + 9
             height: 4
             radius: 2
-            color: root.dk ? "#585858" : "#c4c4c4"
+            color: root.dark ? "#626161" : "#d0d0d0"
         }
 
         Rectangle {
@@ -75,7 +76,7 @@ Item {
             height: 14
             radius: 7
             color: "#ffffff"
-            border.width: root.dk ? 0 : 0.5
+            border.width: root.dark ? 0 : 0.5
             border.color: "#dcdcdc"
         }
 
@@ -100,14 +101,14 @@ Item {
             y: 9.5
             width: 9
             height: 1
-            color: root.dk ? "#a7a7a7" : "#919191"
+            color: root.dark ? "#a8a8a8" : "#919191"
         }
         Rectangle {
             x: 9.5
             y: 5.5
             width: 1
             height: 9
-            color: root.dk ? "#a7a7a7" : "#919191"
+            color: root.dark ? "#a8a8a8" : "#919191"
         }
 
         MouseArea {
@@ -131,7 +132,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#a7a7a7" : "#919191"
+                ctx.strokeStyle = root.dark ? "#a8a8a8" : "#919191"
                 ctx.lineWidth = 1.0
                 ctx.lineJoin = "round"
                 var cx = 7.0, cy = 7.2, rOuter = 5.8, rInner = 2.5
@@ -147,7 +148,7 @@ Item {
                 ctx.closePath()
                 ctx.stroke()
             }
-            Connections { target: root; function onDkChanged() { starIcon.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { starIcon.requestPaint() } }
         }
 
         MouseArea {
