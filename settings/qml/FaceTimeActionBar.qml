@@ -1,4 +1,4 @@
-// macOS 26 FaceTime Create/Invite action button bar — pixel-matched to
+// macOS 27.3 FaceTime Create/Invite action button bar — pixel-matched to
 // CreateButtonsViewController-view-384x42 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -16,10 +16,10 @@ Item {
     signal cancelled()
     signal facetimeClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#484747" : "#d4d4d4"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
 
     Rectangle {
         anchors.fill: parent

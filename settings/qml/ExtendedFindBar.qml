@@ -1,4 +1,4 @@
-// macOS 26 Safari Extended Find banner (ExtendedFindBanner-view-510x31).
+// macOS 27.3 Safari Extended Find banner (ExtendedFindBanner-view-510x31).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 31
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string matchCountText: "999/999+"
@@ -39,8 +39,8 @@ Rectangle {
         height: 20
         radius: 5
         color: modeMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#d0d0d0")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 11
@@ -95,9 +95,9 @@ Rectangle {
         width: 144
         height: 22
         radius: 11
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Canvas {
             id: glassCanvas
@@ -157,14 +157,14 @@ Rectangle {
         width: 38
         height: 24
         radius: 6
-        color: root.dark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Rectangle {
             x: 19
             y: 5.5
             width: 1
             height: 13
-            color: root.dark ? "#646464" : "#adadad"
+            color: root.dark ? "#717070" : "#c1c1c1"
         }
 
         MouseArea {
@@ -187,8 +187,8 @@ Rectangle {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#d0d0d0")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
