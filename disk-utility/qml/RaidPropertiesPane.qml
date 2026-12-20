@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Disk Utility RAID Assistant Properties step pane (485x321 pt, measured
-// offscreen from macOS 26 Disk Utility.app SURAIDPropertiesController.nib).
+// Disk Utility RAID Assistant Properties step pane (485x325 pt, measured
+// offscreen from macOS 27.3 Disk Utility.app SURAIDPropertiesController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string volumeName: ""
     property string formatLabel: "DNL"
     property string raidTypeLabel: "<DNL>"
@@ -16,23 +16,23 @@ Item {
     property bool activeControls: false
 
     implicitWidth: 485
-    implicitHeight: 321
+    implicitHeight: 325
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#414141" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
+    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4e4e4e" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#424242" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#2c2c2c")
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
         Text {
-            x: 20; y: 18; width: 420
+            x: 20; y: 20; width: 420
             wrapMode: Text.WordWrap
             text: "Choose a name, filesystem format, and chunk (block) size, for the RAID volume."
             color: root.ink
@@ -41,9 +41,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        Text { x: 73.5; y: 78; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 82; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
         Rectangle {
-            x: 153; y: 73; width: 258; height: 26; radius: 6
+            x: 153; y: 77; width: 258; height: 26; radius: 6
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
@@ -53,9 +53,9 @@ Item {
             }
         }
 
-        Text { x: 73.5; y: 110; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Format:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 114; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Format:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
         Rectangle {
-            x: 154; y: 106; width: 256; height: 24; radius: 6; color: root.btnBg
+            x: 154; y: 110; width: 256; height: 24; radius: 7; color: root.btnBg
             Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.formatLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
@@ -71,15 +71,15 @@ Item {
             }
         }
 
-        Text { x: 73.5; y: 138; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
-        Text { x: 154; y: 138; text: root.raidTypeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 142; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 154; y: 142; text: root.raidTypeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 162; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
-        Text { x: 154; y: 162; text: root.capacityLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 166; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 154; y: 166; text: root.capacityLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 190; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 194; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
         Rectangle {
-            x: 154; y: 186; width: 74; height: 24; radius: 6; color: root.btnBg
+            x: 154; y: 190; width: 74; height: 24; radius: 7; color: root.btnBg
             Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.chunkSizeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
@@ -97,7 +97,7 @@ Item {
 
         // Automatically rebuild checkbox
         Item {
-            x: 154; y: 218; width: 200; height: 16
+            x: 154; y: 222; width: 200; height: 16
             Rectangle {
                 width: 16; height: 16; radius: 4
                 color: root.autoRebuild ? root.chkOn : root.chkOff
@@ -116,7 +116,7 @@ Item {
         }
 
         Text {
-            x: 20; y: 261; width: 432
+            x: 20; y: 265; width: 448
             wrapMode: Text.WordWrap
             text: "For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks."
             color: root.ink
