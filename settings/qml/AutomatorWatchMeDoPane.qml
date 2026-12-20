@@ -1,4 +1,4 @@
-// macOS 26 Automator Watch Me Do playback controls — pixel-matched to
+// macOS 27.3 Golden Gate Automator Watch Me Do pane — pixel-matched to
 // Watch Me Do main-view-566x157 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -12,8 +12,10 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
-    property string applicationName: "An Application"
-    property string userActionName: "An Action"
+    property var events: []
+    property int selectedIndex: -1
+    property string applicationName: ""
+    property string userActionName: ""
     property int timeoutSeconds: 0
     property real playbackSpeed: 0.5 // 0..1 across 5 ticks (.1x .. 1x .. 10x)
 
@@ -25,85 +27,192 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
-    // Left vertical etched divider (2pt wide with 1pt top/bottom caps)
-    Item {
+    // Left Events zebra table (10, 10, 341x137)
+    Rectangle {
+        id: eventsTable
         x: 10
-        y: 43
-        width: 2
-        height: 104
-        Rectangle { x: 0; y: 0; width: 2; height: 1; color: root.dk ? "#353535" : "#e5e5e5" }
-        Rectangle { x: 0; y: 1; width: 0.5; height: 102; color: root.dk ? "#363636" : "#e4e4e4" }
-        Rectangle { x: 0.5; y: 1; width: 1; height: 102; color: root.dk ? "#2b2b2b" : "#f0f0f0" }
-        Rectangle { x: 1.5; y: 1; width: 0.5; height: 102; color: root.dk ? "#363636" : "#e4e4e4" }
-        Rectangle { x: 0; y: 103; width: 2; height: 1; color: root.dk ? "#353535" : "#e5e5e5" }
+        y: 10
+        width: 341
+        height: 137
+        color: root.dk ? "#1e1e1e" : "#ffffff"
+        border.width: 1
+        border.color: root.dk ? "#3a3a3a" : "#e9e9e9"
+        clip: true
+
+        Item {
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: 27
+            z: 2
+
+            Rectangle {
+                x: 24
+                y: 6
+                width: 1
+                height: 16
+                color: root.dk ? "#454545" : "#e5e5e5"
+            }
+
+            Rectangle {
+                visible: !root.dk
+                x: 338
+                y: 6
+                width: 1
+                height: 16
+                color: "#e5e5e5"
+            }
+
+            Text {
+                x: 30.5
+                y: 8.5
+                text: "Events"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: root.dk ? "#e5e5e5" : "#262626"
+                renderType: Text.QtRendering
+            }
+        }
+
+        Rectangle {
+            x: 1
+            y: 28
+            width: parent.width - 2
+            height: 1
+            z: 2
+            color: root.dk ? "#3d3d3d" : "#e5e5e5"
+        }
+
+        Rectangle {
+            visible: root.dk
+            x: 1
+            y: 29
+            width: parent.width - 2
+            height: 0.5
+            z: 2
+            color: "#323232"
+        }
+
+        Item {
+            id: tableBody
+            x: 1
+            y: 29.5
+            width: parent.width - 2
+            height: parent.height - 30.5
+            clip: true
+
+            Repeater {
+                model: 6
+                delegate: Rectangle {
+                    required property int index
+                    x: 0
+                    y: index === 0 ? 0 : 18.5 + (index - 1) * 19
+                    width: tableBody.width
+                    height: index === 0 ? 18.5 : 19
+                    color: (root.selectedIndex === index && index < root.events.length)
+                        ? Theme.accent
+                        : ((index % 2 === 0)
+                            ? (root.dk ? "#1e1e1e" : "#ffffff")
+                            : (root.dk ? "#2c2c2c" : "#f4f5f5"))
+
+                    Text {
+                        visible: index < root.events.length
+                        x: 30.5
+                        width: tableBody.width - 36
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: index < root.events.length ? String(root.events[index]) : ""
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#e5e5e5" : "#262626")
+                        elide: Text.ElideRight
+                        renderType: Text.QtRendering
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (index < root.events.length)
+                                root.selectedIndex = index
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // Application row
     Text {
-        x: 23.5
-        y: 43.5
+        x: 355
+        y: 11
+        width: 71
+        horizontalAlignment: Text.AlignRight
         text: "Application"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
-        x: 99.5
-        y: 43.5
+        x: 438.5
+        y: 11
         text: root.applicationName
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     // User Action row
     Text {
-        x: 23
-        y: 61.5
+        x: 355
+        y: 29
+        width: 71
+        horizontalAlignment: Text.AlignRight
         text: "User Action"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
-        x: 99.5
-        y: 61.5
+        x: 438.5
+        y: 29
         text: root.userActionName
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     // Timeout row
     Text {
-        x: 41.5
-        y: 79.5
+        x: 355
+        y: 47
+        width: 71
+        horizontalAlignment: Text.AlignRight
         text: "Timeout"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
-        x: 98.5
-        y: 74
+        x: 437.5
+        y: 41
         width: 38
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dk ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -117,16 +226,16 @@ Item {
                 if (!isNaN(n) && n >= 0) root.timeoutSeconds = n
             }
             font.family: Theme.uiFont
-            font.pixelSize: 12
-            color: root.dk ? "#fafafa" : "#060606"
+            font.pixelSize: 11
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
     }
 
     // Stepper control
     Item {
-        x: 137.5
-        y: 76
+        x: 476.5
+        y: 43
         width: 17
         height: 20
 
@@ -136,15 +245,15 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.fillStyle = root.dk ? "#303030" : "#e3e3e3"
+                ctx.fillStyle = root.dk ? "#302f2f" : "#f7f7f7"
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, 17, 20, 5, 5)
                 ctx.fill()
                 // Center 1pt divider at y=9.5
-                ctx.fillStyle = root.dk ? "#505050" : "#c3c3c3"
+                ctx.fillStyle = root.dk ? "#525151" : "#dddddd"
                 ctx.fillRect(0, 9.5, 17, 1)
                 // Up & down chevrons
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#262626"
+                ctx.strokeStyle = root.dk ? "#adacac" : "#8e8e8e"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -170,30 +279,31 @@ Item {
     }
 
     Text {
-        x: 160.5
-        y: 79.5
+        x: 499.5
+        y: 47
         text: "seconds"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     // Playback Speed row
     Text {
-        x: 22.5
-        y: 113.5
+        x: 361.5
+        y: 81
         text: "Playback Speed:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     // Slider with 5 tick dots and vertical pill knob
     Item {
-        x: 117
-        y: 108
+        x: 456
+        y: 75
         width: 90
         height: 24
 
@@ -203,36 +313,36 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                // Unfilled full track (right half #343434 / #dedede)
-                ctx.fillStyle = root.dk ? "#343434" : "#dedede"
+                // Unfilled full track
+                ctx.fillStyle = root.dk ? "#403f3f" : "#ebebeb"
                 ctx.beginPath()
                 ctx.roundedRect(0, 10, 90, 4, 2, 2)
                 ctx.fill()
-                // Filled left half up to knob center (#515151 / #bfbfbf)
+                // Filled left half up to knob center
                 var kcx = 5 + root.playbackSpeed * 80
-                ctx.fillStyle = root.dk ? "#515151" : "#bfbfbf"
+                ctx.fillStyle = root.dk ? "#626161" : "#d0d0d0"
                 ctx.beginPath()
                 ctx.roundedRect(0, 10, kcx, 4, 2, 2)
                 ctx.fill()
-                // 5 tick dots at x = 5, 25, 45, 65, 85 (global 122, 142, 162, 182, 202), y = 18 (global 126)
-                ctx.fillStyle = root.dk ? "#565656" : "#b6b6b6"
+                // 5 tick dots
+                ctx.fillStyle = root.dk ? "#666666" : "#c9c9c9"
                 var ticks = [5, 25, 45, 65, 85]
                 for (var i = 0; i < ticks.length; i++) {
                     ctx.beginPath()
                     ctx.arc(ticks[i], 18, 1, 0, Math.PI * 2)
                     ctx.fill()
                 }
-                // Knob pill centered at x = 5 + playbackSpeed * 80 (45 at 0.5 -> global x=157..167, y=111..129)
+                // Knob pill centered at x = 5 + playbackSpeed * 80
                 var kx = 5 + root.playbackSpeed * 80 - 5
-                ctx.save()
-                ctx.shadowColor = root.dk ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.12)"
-                ctx.shadowBlur = 2
-                ctx.shadowOffsetY = 0.5
                 ctx.fillStyle = "#ffffff"
                 ctx.beginPath()
                 ctx.roundedRect(kx, 3, 10, 18, 5, 5)
                 ctx.fill()
-                ctx.restore()
+                if (!root.dk) {
+                    ctx.strokeStyle = "#d4d4d4"
+                    ctx.lineWidth = 0.5
+                    ctx.stroke()
+                }
             }
         }
 
@@ -248,30 +358,33 @@ Item {
     }
 
     Text {
-        x: 110.5
-        y: 130.5
+        x: 449.5
+        y: 97.5
         text: ".1x"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
-        x: 157
-        y: 130.5
+        x: 496
+        y: 97.5
         text: "1x"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
     Text {
-        x: 198.5
-        y: 130.5
+        x: 537.5
+        y: 97.5
         text: "10x"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 }
