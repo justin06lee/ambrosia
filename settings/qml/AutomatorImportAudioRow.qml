@@ -1,5 +1,5 @@
-// macOS 26 Automator Import Audio Files encoder row — pixel-matched to
-// ImportAudioFiles main-view-410x39 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Automator Import Audio Files encoder row — pixel-matched to
+// ImportAudioFiles main.nib (410x39) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -30,7 +30,8 @@ Item {
         text: "Using:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.Bold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -41,8 +42,8 @@ Item {
         height: 20
         radius: 5
         color: encMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#474646" : "#e2e2e2")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -51,7 +52,7 @@ Item {
             text: root.encoders[root.encoderIndex] || "AAC Encoder"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -65,7 +66,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -105,10 +106,10 @@ Item {
             y: 0
             width: 14
             height: 14
-            radius: 4.5
+            radius: 4
             color: root.deleteSourceFiles
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: delTick
@@ -117,7 +118,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -141,7 +142,7 @@ Item {
             text: "Delete source files after encoding"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 

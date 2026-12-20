@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Start Keynote Slideshow row — pixel-matched to
+// StartKeynoteSlideshow main.nib (199x42) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -9,15 +11,15 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property string slideText: ""
+    property string slideText: "1"
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color stepDivider: dk ? "#505050" : "#c3c3c3"
-    readonly property color stepArrow: dk ? "#a2a2a2" : "#727272"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color stepDivider: dk ? "#5b5b5b" : "#d5d5d5"
+    readonly property color stepArrow: dk ? "#b0b0b0" : "#6e6e6e"
 
     onDkChanged: stepCanvas.requestPaint()
 
@@ -32,6 +34,7 @@ Item {
         text: "From slide number:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         color: root.labelInk
         renderType: Text.QtRendering
     }
@@ -49,7 +52,8 @@ Item {
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 5
-            anchors.rightMargin: 5
+            anchors.rightMargin: 6
+            horizontalAlignment: TextInput.AlignRight
             verticalAlignment: TextInput.AlignVCenter
             text: root.slideText
             font.family: Theme.uiFont
