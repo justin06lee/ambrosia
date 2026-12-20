@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Shared Server banner for Open/Save panels, pixel-matched to macOS 26
-// AppKit.framework NSNavSharedServerBannerView.nib (452×26 pt).
+// Shared macOS Shared Server banner for Open/Save panels, pixel-matched to macOS 27.3
+// AppKit.framework NSNavSharedServerBannerView.nib (452×26 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 26
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string statusText: ""
     property bool actionsEnabled: false
@@ -18,13 +18,13 @@ Rectangle {
     signal shareScreenClicked()
     signal connectAsClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
     readonly property color btnFill: actionsEnabled
-        ? (Theme.dark ? "#303030" : "#e3e3e3")
-        : (Theme.dark ? "#262626" : "#ececec")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
     readonly property color btnInk: actionsEnabled
-        ? (Theme.dark ? "#e6e6e6" : "#222222")
-        : (Theme.dark ? "#767676" : "#9c9c9c")
+        ? (Theme.dark ? "#e6e6e5" : "#262626")
+        : (Theme.dark ? "#7a7979" : "#b4b4b4")
 
     Text {
         x: 10; y: 5.5; width: 226; height: 15
@@ -33,20 +33,22 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Rectangle {
-        x: 243.5; y: 3; width: 99; height: 20; radius: 5
+        x: 243.5; y: 3; width: 99; height: 20; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Share Screen…"
+            text: "Share Screen..."
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -57,15 +59,16 @@ Rectangle {
     }
 
     Rectangle {
-        x: 354.5; y: 3; width: 89.5; height: 20; radius: 5
+        x: 354.5; y: 3; width: 89.5; height: 20; radius: 6
         color: root.btnFill
         Text {
             anchors.centerIn: parent
-            text: "Connect As…"
+            text: "Connect As..."
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
