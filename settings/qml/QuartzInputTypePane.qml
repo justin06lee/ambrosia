@@ -1,4 +1,4 @@
-// QuartzInputTypePane.qml — macOS 26 Quartz Input Type selector pane
+// QuartzInputTypePane.qml — macOS 27.3 Quartz Input Type selector pane
 // Nib: Quartz.framework/QCWatcherUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia 1.0
@@ -9,14 +9,15 @@ Rectangle {
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string inputType: "Virtual"
     property var inputTypes: ["Virtual", "Boolean", "Index", "Number", "Color", "String", "Image", "Structure"]
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 17; y: 22; width: 90; height: 14
@@ -60,7 +61,7 @@ Rectangle {
                 ctx.stroke()
             }
             Connections {
-                target: Theme
+                target: root
                 function onDarkChanged() { typeChev.requestPaint() }
             }
         }

@@ -1,4 +1,4 @@
-// QuartzJavaScriptEditorPane.qml — macOS 26 Quartz JavaScript Patch Editor pane
+// QuartzJavaScriptEditorPane.qml — macOS 27.3 Quartz JavaScript Patch Editor pane
 // Nib: Quartz.framework/QCJavaScriptUI-view-400x300 (400x300)
 import QtQuick
 import Ambrosia 1.0
@@ -9,20 +9,21 @@ Rectangle {
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
-    property string inputsText: ""
-    property string outputsText: ""
+    property string inputsText: "2"
+    property string outputsText: "1"
     property string sourceCode: ""
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color stepLine: Theme.dark ? "#474747" : "#cccccc"
-    readonly property color editorFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color editorBorder: Theme.dark ? "#353535" : "#dddddd"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: root.dark ? "#b0b0b0" : "#898989"
+    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepLine: root.dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color editorFill: root.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color editorBorder: root.dark ? "#414040" : "#eaeaea"
 
     component SmallStepper: Rectangle {
         signal stepUp()
@@ -32,12 +33,8 @@ Rectangle {
         clip: true
 
         Rectangle {
-            x: 0; y: 10; width: 17; height: 10; radius: 5
-            color: Theme.dark ? "#262626" : "#ececec"
-            Rectangle {
-                x: 0; y: 0; width: 17; height: 5
-                color: parent.color
-            }
+            x: 2; y: 9.5; width: 13; height: 1
+            color: root.stepLine
         }
 
         Canvas {
@@ -53,13 +50,13 @@ Rectangle {
                 ctx.beginPath()
                 ctx.moveTo(5.5, 6.8); ctx.lineTo(8.5, 3.8); ctx.lineTo(11.5, 6.8)
                 ctx.stroke()
-                ctx.strokeStyle = Theme.dark ? "#808080" : "#8e8e8e"
+                ctx.strokeStyle = root.ctrlInk
                 ctx.beginPath()
                 ctx.moveTo(5.5, 13.2); ctx.lineTo(8.5, 16.2); ctx.lineTo(11.5, 13.2)
                 ctx.stroke()
             }
             Connections {
-                target: Theme
+                target: root
                 function onDarkChanged() { chev.requestPaint() }
             }
         }

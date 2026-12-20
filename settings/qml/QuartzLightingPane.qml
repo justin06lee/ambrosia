@@ -11,25 +11,25 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property string lightCount: ""
+    property string lightCount: "1"
     property bool twoSideLighting: false
     property bool separateSpecular: false
-    property string shadowOffset: ""
+    property string shadowOffset: "10.0"
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color winFieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color winFieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color stepTopBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepBotBg: dark ? "#262626" : "#ececec"
-    readonly property color stepDiv: dark ? "#464646" : "#cccccc"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkInk: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
-    readonly property color stepBotInk: dark ? "#b0b0b0" : "#5c5c5c"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color winFieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color winFieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepTopBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepBotBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepDiv: dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#b0b0b0" : "#898989"
+    readonly property color stepBotInk: dark ? "#b0b0b0" : "#898989"
 
     component WinCheck: Item {
         id: chk
