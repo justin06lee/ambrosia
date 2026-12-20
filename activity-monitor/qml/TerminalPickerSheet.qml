@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Terminal.app Generic Picker sheet (TTGenericPickerPanel, 360x122).
-// Pixel-matched against macOS 26 Terminal.app (TTGenericPickerPanel.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTGenericPickerPanel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 360
     implicitHeight: 122
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string promptLabel: "Choose:"
@@ -20,9 +20,9 @@ Rectangle {
     signal cancelled()
     signal accepted(int index)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20
@@ -30,6 +30,7 @@ Rectangle {
         text: root.promptLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelText
     }
 
@@ -39,7 +40,7 @@ Rectangle {
         y: 42
         width: 320
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -52,6 +53,7 @@ Rectangle {
         }
 
         Canvas {
+            id: pickerChev
             x: 301
             y: 5
             width: 14
@@ -70,7 +72,7 @@ Rectangle {
             }
             Connections {
                 target: root
-                function onDarkChanged() { parent.requestPaint(); }
+                function onDarkChanged() { pickerChev.requestPaint(); }
             }
         }
 
@@ -86,7 +88,7 @@ Rectangle {
         y: 78
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -94,7 +96,6 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.btnText
         }
         MouseArea {
@@ -109,7 +110,7 @@ Rectangle {
         y: 78
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -117,7 +118,6 @@ Rectangle {
             text: root.acceptText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.btnText
         }
         MouseArea {
