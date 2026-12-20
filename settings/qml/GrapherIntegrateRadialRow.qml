@@ -1,4 +1,4 @@
-// macOS 26 Grapher Integrate Area (Radial) row — pixel-matched to
+// macOS 27.3 Grapher Integrate Area (Radial) row — pixel-matched to
 // Grapher Integrator-view-236x61 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,16 +11,17 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string selectedMode: "Area (Radial)"
 
     signal modeClicked()
 
-    onDkChanged: chevCanvas.requestPaint()
+    onDarkChanged: chevCanvas.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         text: "Integrate:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#303030"
         renderType: Text.QtRendering
     }
 
@@ -40,8 +41,8 @@ Item {
         height: 24
         radius: 6
         color: popMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#464545" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -49,7 +50,7 @@ Item {
             text: root.selectedMode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -62,7 +63,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dedede" : "#222222"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
