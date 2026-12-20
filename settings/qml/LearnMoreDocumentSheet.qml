@@ -1,5 +1,5 @@
-// macOS 26 Learn More document scroll sheet — pixel-matched to
-// CALearnMoreSheetWindowController-win-648x270 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Learn More document scroll sheet — pixel-matched to
+// CALearnMoreSheetWindowController-win-648x273 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -16,13 +16,13 @@ Item {
 
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#dddddd"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color wellBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#474646" : "#e2e2e2"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

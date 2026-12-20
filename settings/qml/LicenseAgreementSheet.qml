@@ -1,4 +1,4 @@
-// macOS 26 Software License Agreement sheet (CKLicenseAgreementSheet-win-640x500).
+// macOS 27.3 Golden Gate Software License Agreement sheet (CKLicenseAgreementSheet-win-640x500).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 500
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string licenseText: ""
@@ -23,7 +23,7 @@ Rectangle {
         height: 420
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#dddddd"
+        border.color: root.dark ? "#414040" : "#eaeaea"
         clip: true
 
         Flickable {
@@ -40,9 +40,16 @@ Rectangle {
                 text: root.licenseText
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                color: root.dark ? "#e0e0e0" : "#1a1a1a"
+                color: root.dark ? "#e5e5e5" : "#242424"
                 renderType: Text.QtRendering
             }
+        }
+
+        // Right NSScroller gutter (17 pt inside border, transparent over window ground)
+        Rectangle {
+            visible: root.dark
+            x: 582; y: 1; width: 17; height: 418
+            color: "#242222"
         }
     }
 
@@ -54,15 +61,15 @@ Rectangle {
         height: 24
         radius: 6
         color: btnMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

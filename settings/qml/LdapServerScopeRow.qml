@@ -1,4 +1,4 @@
-// macOS 26 LDAP server search scope pop-up row — pixel-matched to
+// macOS 27.3 Golden Gate LDAP server search scope pop-up row — pixel-matched to
 // LDAPServerScopeView-view-150x26 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var scopes: ["Base", "One Level", "Subtree"]
     property int currentIndex: 0
 
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -30,8 +31,8 @@ Item {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -39,7 +40,7 @@ Item {
             text: root.scopes[root.currentIndex] || "Base"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -52,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -67,7 +68,7 @@ Item {
             }
             Connections {
                 target: root
-                function onDkChanged() { chev.requestPaint() }
+                function onDarkChanged() { chev.requestPaint() }
             }
         }
 
