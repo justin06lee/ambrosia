@@ -1,11 +1,11 @@
-// macOS 26 AirPort Utility Internet Connection status popover (AUSmallInternetViewController-view-300x151).
+// macOS 27.3 Golden Gate AirPort Utility Internet Connection status popover (AUSmallInternetViewController-view-300x150).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 312
-    implicitHeight: 151
+    implicitWidth: 300
+    implicitHeight: 150
     width: implicitWidth
     height: implicitHeight
 
@@ -18,110 +18,111 @@ Item {
     Rectangle {
         x: 0
         y: 0
-        width: 312
-        height: 151
-        color: root.dark ? "#1e1e1e" : "#f6f6f6"
+        width: 300
+        height: 150
+        color: root.dark ? "#242222" : "#ffffff"
 
         Text {
-            x: 132
+            x: 127
             y: 22
             text: "Internet"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            font.weight: Font.Medium
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
-        // Right-aligned label column ending at x=123.5
+        // Right-aligned label column ending at x=112
         Text {
-            x: 16
+            x: 4
             y: 45
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "connection"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#d1d1d1" : "#3e3e3e"
+            color: root.dark ? "#d5d5d5" : "#424242"
             renderType: Text.QtRendering
         }
         Text {
-            x: 132
+            x: 120
             y: 45
             width: 164
             elide: Text.ElideRight
             text: root.connectionValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
         Text {
-            x: 16
+            x: 4
             y: 59
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "router address"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#d1d1d1" : "#3e3e3e"
+            color: root.dark ? "#d5d5d5" : "#424242"
             renderType: Text.QtRendering
         }
         Text {
-            x: 132
+            x: 120
             y: 59
             width: 164
             elide: Text.ElideRight
             text: root.routerAddress
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
         Text {
-            x: 16
+            x: 4
             y: 81
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "DNS servers"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#d1d1d1" : "#3e3e3e"
+            color: root.dark ? "#d5d5d5" : "#424242"
             renderType: Text.QtRendering
         }
         Text {
-            x: 132
+            x: 120
             y: 81
             width: 164
             wrapMode: Text.Wrap
             text: root.dnsServers
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
         Text {
-            x: 16
+            x: 4
             y: 117
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "domain name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#d1d1d1" : "#3e3e3e"
+            color: root.dark ? "#d5d5d5" : "#424242"
             renderType: Text.QtRendering
         }
         Text {
-            x: 132
+            x: 120
             y: 117
             width: 164
             elide: Text.ElideRight
             text: root.domainName
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
     }
