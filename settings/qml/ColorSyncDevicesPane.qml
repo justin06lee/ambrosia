@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// ColorSync Devices split-pane inspector, pixel-matched to macOS 26
+// ColorSync Devices split-pane inspector, pixel-matched to macOS 27.3 Golden Gate
 // ColorSync Utility Devices.nib (583×369 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 583
     implicitHeight: 369
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string deviceId: "<<do not localize>>"
     property string deviceScope: "<<do not localize>>"
@@ -25,14 +26,14 @@ Rectangle {
     signal profileMenuClicked()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSep: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color divColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     // Left device outline table (0,0 268×369)
     Rectangle {
@@ -56,7 +57,7 @@ Rectangle {
             }
         }
         Rectangle { x: 1; y: 28; width: 266; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 266; height: 0.5; color: "#2e2e2e"; visible: Theme.dark }
+        Rectangle { x: 1; y: 29; width: 266; height: 0.5; color: "#343434"; visible: root.dark }
     }
 
     // Right inspector
@@ -88,7 +89,7 @@ Rectangle {
     // Pull-down chevron pill (387.5,229.5 24×25 -> 20×20 pill centered)
     Rectangle {
         x: 389.5; y: 231.5; width: 20; height: 20; radius: 5
-        color: Theme.dark ? "#292929" : "#e9e9e9"
+        color: root.dark ? "#343232" : "#f5f5f5"
         Canvas {
             anchors.centerIn: parent; width: 9; height: 6
             onPaint: {

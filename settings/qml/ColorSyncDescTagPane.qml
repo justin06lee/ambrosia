@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // ColorSync Utility ICC Description Tag inspector pane (DescTag, 487x155).
-// Pixel-matched against macOS 26 ColorSync Utility.app (DescTag.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate ColorSync Utility.app (DescTag.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 487
     implicitHeight: 155
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string asciiName: ""
@@ -17,9 +17,9 @@ Rectangle {
     property string macScriptName: ""
     property string macScriptCode: ""
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text { x: 60; y: 44; width: 105; horizontalAlignment: Text.AlignRight; text: "ASCII Name:"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.labelText }
     Rectangle {
