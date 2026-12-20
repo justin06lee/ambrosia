@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Spotlight-style Open Mailbox Quickly search bar, pixel-matched to
-// macOS 26 Mail's OpenQuicklyWindowController.nib (480×42 pt).
+// macOS 27.3 Mail's OpenQuicklyWindowController.nib (480×42 pt).
 Rectangle {
     id: root
 

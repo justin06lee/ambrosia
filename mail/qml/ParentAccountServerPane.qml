@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail parent account Outgoing Mail Account (SMTP) selector pane, pixel-matched to
-// macOS 26 Mail's PreferencesWindow.storyboardc ParentAccountServerSettingsController (450×279 pt).
+// macOS 27.3 Mail's PreferencesWindow.storyboardc ParentAccountServerSettingsController (450×279 pt).
 Rectangle {
     id: root
 
@@ -10,16 +10,16 @@ Rectangle {
     implicitHeight: 279
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string label: "Outgoing Mail Account:"
     property string selectedAccount: ""
 
     signal accountClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color popFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18; y: 23; width: 125; height: 14

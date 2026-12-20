@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings > Accounts > POP Account Information pane, pixel-matched to
-// macOS 26's POPAccountInformationController (338×300 pt) in Dark & Light.
+// macOS 27.3's POPAccountInformationController (338×300 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -22,11 +22,11 @@ Rectangle {
 
     width: 338
     height: 300
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color inkDisabled: dark ? "#666666" : "#a0a0a0"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     component SmallCheck: Item {
         id: sc
@@ -40,8 +40,8 @@ Rectangle {
         Rectangle {
             width: 14; height: 14; radius: 4
             color: !sc.enabledCtrl
-                 ? (root.dark ? "#292929" : "#e9e9e9")
-                 : (sc.checked ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#343434" : "#dedede"))
+                 ? (root.dark ? "#343232" : "#f5f5f5")
+                 : (sc.checked ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#403f3f" : "#ebebeb"))
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
@@ -71,7 +71,7 @@ Rectangle {
         property bool enabledCtrl: true
         signal chosen(int index)
         height: 20; radius: 5
-        color: sp.enabledCtrl ? root.ctrlFill : (root.dark ? "#262626" : "#ececec")
+        color: sp.enabledCtrl ? root.ctrlFill : (root.dark ? "#2f2f2f" : "#f7f7f7")
 
         Text {
             x: 7; width: parent.width - 23; anchors.verticalCenter: parent.verticalCenter
@@ -122,9 +122,9 @@ Rectangle {
 
     Text { x: 97.5 - implicitWidth; y: 70; text: "Description:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     Rectangle {
-        x: 104.5; y: 65; width: 214.5; height: 24; radius: 5
-        color: root.dark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#333333" : "#d1d1d1"
+        x: 104.5; y: 65; width: 212; height: 24; radius: 5
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
@@ -140,7 +140,7 @@ Rectangle {
         onChosen: (i) => root.currentEmail = i
     }
 
-    Rectangle { x: 20; y: 123.5; width: 298; height: 1; color: root.dark ? "#393939" : "#dddddd" }
+    Rectangle { x: 20; y: 123.5; width: 295.5; height: 1; color: root.dark ? "#474646" : "#eaeaea" }
 
     SmallCheck {
         x: 20; y: 133; width: 298
@@ -165,9 +165,9 @@ Rectangle {
 
     Text { x: 20; y: 187; text: "Prompt me to skip messages over"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     Rectangle {
-        x: 204.5; y: 182; width: 91.5; height: 24; radius: 5
-        color: root.dark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#333333" : "#d1d1d1"
+        x: 204.5; y: 182; width: 89; height: 24; radius: 5
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter

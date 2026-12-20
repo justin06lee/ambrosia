@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings > Accounts > POP Mailbox Behaviors pane, pixel-matched to
-// macOS 26's POPMailboxBehaviorsController (302×300 pt) in Dark & Light.
+// macOS 27.3's POPMailboxBehaviorsController (302×300 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -14,10 +14,10 @@ Rectangle {
 
     width: 302
     height: 300
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     component SmallPopup: Rectangle {
         id: sp
@@ -49,23 +49,23 @@ Rectangle {
     }
 
     Text { x: 20; y: 23; text: "Erase junk messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallPopup { x: 141.5; y: 20; width: 140.5; items: root.eraseChoices; currentIndex: root.eraseJunkIndex; onChosen: (i) => root.eraseJunkIndex = i }
+    SmallPopup { x: 141.5; y: 20; width: 155.5; items: root.eraseChoices; currentIndex: root.eraseJunkIndex; onChosen: (i) => root.eraseJunkIndex = i }
 
     Text { x: 20; y: 51; text: "Erase deleted messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallPopup { x: 159; y: 48; width: 123; items: root.eraseChoices; currentIndex: root.eraseDeletedIndex; onChosen: (i) => root.eraseDeletedIndex = i }
+    SmallPopup { x: 159; y: 48; width: 138; items: root.eraseChoices; currentIndex: root.eraseDeletedIndex; onChosen: (i) => root.eraseDeletedIndex = i }
 
     Item {
         x: 20; y: 76; width: 262; height: 14
         Rectangle {
             width: 14; height: 14; radius: 4
-            color: root.moveDeletedToTrash ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#343434" : "#dedede")
+            color: root.moveDeletedToTrash ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.moveDeletedToTrash
                 anchors.fill: parent
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                    c.strokeStyle = "#ffffff";
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(3.5, 7.5); c.lineTo(6.0, 10.0); c.lineTo(10.8, 4.2); c.stroke();
                 }
