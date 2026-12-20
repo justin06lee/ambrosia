@@ -1,42 +1,42 @@
-// macOS 26 Mail POP Account Information pane — pixel-matched to
-// Mail_PreferencesWindow_POPAccountInformationController-view-338x300 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Mail POP Account Information pane — pixel-matched to
+// Mail.app PreferencesWindow.storyboardc POPAccountInformationController (336x300) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 338
+    implicitWidth: 336
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
     clip: true
 
     property bool dark: Theme.dark
-    property bool accountEnabled: false
-    property bool enableControlActive: false
+    property bool accountEnabled: true
+    property bool enableControlActive: true
     property string descriptionText: ""
-    property string emailAddress: "Edit Email Addresses…"
-    property bool removeCopyFromServer: false
-    property string removeSchedule: ""
+    property string emailAddress: "Edit Email Addresses..."
+    property bool removeCopyFromServer: true
+    property string removeSchedule: "When moved from Inbox"
     property string skipOverKb: ""
 
     signal editEmailAddresses()
     signal removeNowClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color disabledLabel: dark ? "#5c5c5c" : "#afafaf"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbDisFill: dark ? "#292929" : "#e9e9e9"
-    readonly property color cbCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color ctrlDisFill: dark ? "#262626" : "#ececec"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color disabledLabel: dark ? "#686767" : "#b5b5b5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbDisFill: dark ? "#302f2f" : "#f5f5f5"
+    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent
@@ -59,6 +59,30 @@ Item {
             color: root.enableControlActive
                 ? (root.accountEnabled ? root.cbCheckedFill : root.cbFill)
                 : root.cbDisFill
+
+            Canvas {
+                id: popEnCheck
+                anchors.fill: parent
+                visible: root.enableControlActive && root.accountEnabled
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = root.cbCheckColor
+                    ctx.lineWidth = 1.6
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.5, 7.2)
+                    ctx.lineTo(6.0, 9.7)
+                    ctx.lineTo(10.5, 4.3)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { popEnCheck.requestPaint() }
+                    function onAccountEnabledChanged() { popEnCheck.requestPaint() }
+                }
+            }
         }
 
         Text {
@@ -204,11 +228,11 @@ Item {
         }
     }
 
-    // Horizontal separator (20,123.5 295.5x1)
+    // Horizontal separator (12,123.5 311.5x1)
     Rectangle {
-        x: 20
+        x: 12
         y: 123.5
-        width: 295.5
+        width: 311.5
         height: 1
         color: root.sepColor
     }
