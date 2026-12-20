@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes list Pinned / collapsible section header row, pixel-matched to
-// macOS 26 Notes' ICMNoteListPinnedNotesHeaderCellView.nib (185×22 pt).
+// macOS 27.3 Notes' ICMNoteListPinnedNotesHeaderCellView.nib (185×22 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 22
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string title: "Do not localize"
     property bool expanded: true
