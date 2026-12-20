@@ -1,4 +1,4 @@
-// macOS 26 Notes sample content information sheet (ICMRandomNoteWindowController-view-502x151).
+// macOS 27.3 Notes sample content information sheet (ICMRandomNoteWindowController-view-502x151).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 502
     implicitHeight: 151
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string heading: "Sample Content"
     property string bodyText: "Content is loaded from a local sample directory.\nIf you need some content, there is some located in ~notes/SampleContent\nCurrently we only support images."
     property string actionLabel: "Open Local Sample Contents Folder"
@@ -15,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +26,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 15
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -38,7 +39,7 @@ Item {
         font.pixelSize: 13
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -49,7 +50,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.isDark ? "#565656" : "#b6b6b6"
+        color: root.dark ? "#686767" : "#b8b8b8"
         renderType: Text.QtRendering
 
         MouseArea {
