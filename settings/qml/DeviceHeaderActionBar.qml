@@ -1,5 +1,5 @@
-// DeviceHeaderActionBar — macOS 26 DeviceHeaderViewController-view-890x78
-// Device management header bar with device silhouette, Manage Storage..., Sync Settings..., Sync, and bottom hairline.
+// DeviceHeaderActionBar — macOS 27.3 DeviceHeaderViewController.nib (890×78 pt)
+// Device management header bar with device silhouette, Manage Storage…, Sync Settings…, Sync, and bottom hairline.
 import QtQuick
 import Ambrosia
 
@@ -10,42 +10,43 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     signal manageStorageRequested()
     signal syncSettingsRequested()
     signal syncRequested()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     // Geometric device bezel + screen silhouette
     Rectangle {
         x: 22.5; y: 15; width: 33.5; height: 48; radius: 2
-        color: root.isDark ? "#0c0c0c" : "#626262"
+        color: root.isDark ? "#121010" : "#9f9f9f"
 
         Rectangle {
             x: 2; y: 4; width: 29.5; height: 40
-            color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+            color: root.isDark ? "#242222" : "#ffffff"
 
             Rectangle {
                 x: 1; y: 1; width: 27.5; height: 38
-                color: root.isDark ? "#181818" : "#c5c5c5"
+                color: root.isDark ? "#1d1b1b" : "#d6d6d6"
             }
         }
     }
 
-    // Manage Storage... button
+    // Manage Storage… button
     Rectangle {
         x: 548; y: 27; width: 134; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
-            text: "Manage Storage..."
+            text: "Manage Storage…"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
         }
         MouseArea {
             anchors.fill: parent
@@ -53,16 +54,16 @@ Item {
         }
     }
 
-    // Sync Settings... button
+    // Sync Settings… button
     Rectangle {
         x: 690; y: 27; width: 118; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
-            text: "Sync Settings..."
+            text: "Sync Settings…"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
         }
         MouseArea {
             anchors.fill: parent
@@ -73,13 +74,13 @@ Item {
     // Sync button
     Rectangle {
         x: 816; y: 27; width: 54; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Sync"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
         }
         MouseArea {
             anchors.fill: parent
@@ -90,6 +91,6 @@ Item {
     // Bottom divider hairline
     Rectangle {
         x: 0; y: 76.5; width: parent.width; height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.isDark ? "#474646" : "#eaeaea"
     }
 }

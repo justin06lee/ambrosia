@@ -1,5 +1,5 @@
-// macOS 26 Device File Sharing documents table — pixel-matched to
-// DeviceFileSharingViewController-view-630x96 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Device File Sharing documents table — pixel-matched to
+// DeviceFileSharingViewController.nib (630×96 pt) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -17,12 +17,12 @@ Item {
     property bool sortAscending: true
 
     readonly property color wellBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadow: "#2e2e2e"
-    readonly property color colSep: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerText: dark ? "#fafafa" : "#1d1d1d"
-    readonly property color rowText: dark ? "#e1e1e1" : "#212121"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadow: "#343434"
+    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerText: dark ? "#ffffff" : "#343434"
+    readonly property color rowText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent

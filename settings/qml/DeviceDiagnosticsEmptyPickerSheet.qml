@@ -1,4 +1,4 @@
-// DeviceDiagnosticsEmptyPickerSheet — macOS 26 FBADevicePickerViewController-view-510x400
+// DeviceDiagnosticsEmptyPickerSheet — macOS 27.3 FBADevicePickerViewController.nib (539×400 pt)
 // Add Device Diagnostics sheet showing No Devices empty state with Cancel and disabled Add.
 import QtQuick
 import Ambrosia
@@ -10,7 +10,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     property bool canAdd: false
     signal cancelled()
     signal added()
@@ -26,7 +27,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
     }
 
     Text {
@@ -35,7 +36,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
     }
 
     Text {
@@ -44,18 +45,18 @@ Item {
         text: "No Devices"
         font.family: Theme.uiFont
         font.pixelSize: 26
-        color: root.isDark ? "#d1d1d1" : "#404040"
+        color: root.isDark ? "#dad9d9" : "#515151"
     }
 
     Rectangle {
         x: 377; y: 356; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#ebebeb"
+        color: root.isDark ? "#363636" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e4e4e4" : "#303030"
         }
         MouseArea {
             anchors.fill: parent
@@ -66,16 +67,16 @@ Item {
     Rectangle {
         x: 453; y: 356; width: 66; height: 24; radius: 6
         color: root.canAdd
-            ? (root.isDark ? "#303030" : "#ebebeb")
-            : (root.isDark ? "#262626" : "#f5f5f5")
+            ? (root.isDark ? "#363636" : "#efefef")
+            : (root.isDark ? "#2b2b2b" : "#f7f7f7")
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.canAdd
-                ? (root.isDark ? "#dfdfdf" : "#232323")
-                : (root.isDark ? "#5c5c5c" : "#b6b6b6")
+                ? (root.isDark ? "#e4e4e4" : "#303030")
+                : (root.isDark ? "#6c6c6c" : "#c3c3c3")
         }
         MouseArea {
             anchors.fill: parent
