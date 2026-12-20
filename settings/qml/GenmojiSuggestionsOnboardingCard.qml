@@ -1,5 +1,5 @@
-// macOS 26 Genmoji suggestions onboarding card (CharacterPicker).
-// Pixel-matched against macOS 26 CPKSuggestedGenmojiOnboardingView-view-288x172 (288×172 pt) in Dark & Light.
+// macOS 27.3 Genmoji suggestions onboarding card (CharacterPicker).
+// Pixel-matched against macOS 27.3 CPKSuggestedGenmojiOnboardingView.nib (288×172 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,17 +10,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
+
     signal dismissed()
     signal showSuggestionsRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color iconColor: dark ? "#9a9a9a" : "#7b7b7b"
-    readonly property color closeFill: dark ? "#434343" : "#d1d1d1"
-    readonly property color closeGlyph: dark ? "#aaaaaa" : "#696969"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color iconColor: dark ? "#a8a8a8" : "#919191"
+    readonly property color closeFill: dark ? "#525151" : "#e0e0e0"
+    readonly property color closeGlyph: dark ? "#b8b8b8" : "#808080"
     readonly property color titleColor: dark ? "#e5e5e5" : "#222222"
     readonly property color subtitleColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color pillFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color pillFill: dark ? "#3b3a3a" : "#efefef"
 
     onDarkChanged: {
         peopleIcon.requestPaint()
@@ -122,19 +123,19 @@ Item {
 
     Text {
         x: 0
-        y: 87
+        y: 86
         width: root.width
         horizontalAlignment: Text.AlignHCenter
         text: "Suggest Genmoji of you?"
         color: root.titleColor
         font.family: Theme.uiFont
-        font.pixelSize: 14
+        font.pixelSize: 13
         font.weight: Font.Bold
     }
 
     Text {
         x: 0
-        y: 107
+        y: 106
         width: root.width
         horizontalAlignment: Text.AlignHCenter
         text: "Manage Genmoji suggestions in Settings."
