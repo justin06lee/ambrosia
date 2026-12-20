@@ -2,28 +2,28 @@ import QtQuick
 import Ambrosia
 
 // Directory Utility LDAPv3 Directory Administrator authentication sheet (LDAPv3Panel, 488x150).
-// Pixel-matched against macOS 26 Directory Utility.app (LDAPv3.daplug/LDAPv3Panel.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate Directory Utility.app (LDAPv3.daplug/LDAPv3Panel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 488
     implicitHeight: 150
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string administrator: ""
     property string password: ""
-    property string statusText: ""
+    property string statusText: "<programmatically generated>"
 
     signal cancelled()
     signal accepted()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18
@@ -34,6 +34,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
     Rectangle {
         x: 172
@@ -68,6 +69,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
     Rectangle {
         x: 172
@@ -104,6 +106,7 @@ Rectangle {
         font.pixelSize: 11
         color: root.labelText
         elide: Text.ElideRight
+        renderType: Text.QtRendering
     }
 
     // Cancel (324, 106, 66x24)
@@ -120,8 +123,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.QtRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -143,8 +146,8 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.QtRendering
         }
         MouseArea {
             anchors.fill: parent

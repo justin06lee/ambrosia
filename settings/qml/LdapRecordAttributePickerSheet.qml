@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int typeMode: 0 // 0 = Record Types, 1 = Attribute Types
     property bool showAll: false
     property string searchText: ""
@@ -17,17 +18,17 @@ Item {
     signal canceled()
     signal accepted(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color placeholderInk: dk ? "#8e8e8e" : "#808080"
-    readonly property color radioOff: dk ? "#343434" : "#dedede"
-    readonly property color radioOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDot: dk ? "#e1e1e1" : "#202020"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color listBg: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dk ? "#353535" : "#e5e5e5"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color placeholderInk: dark ? "#a8a8a8" : "#808080"
+    readonly property color radioOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
@@ -285,7 +286,7 @@ Item {
         }
     }
 
-    onDkChanged: {
+    onDarkChanged: {
         showAllTick.requestPaint()
         searchIcon.requestPaint()
     }
