@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // System Settings Privacy & Security -> Apple Advertising pane (AdvertisingViewController-view-382x363, 382x363pt).
-// Measured against macOS 26 AdCore AdvertisingViewController in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate AdvertisingExtension AdvertisingViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 382
@@ -16,15 +16,15 @@ Item {
     signal aboutPrivacyRequested()
     signal viewAdTargetingRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color checkChecked: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkChecked: dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkGlyph: "#ffffff"
+    readonly property color checkText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

@@ -1,6 +1,7 @@
 import QtQuick
 import Ambrosia
 
+// macOS 27.3 Golden Gate Finder AirDrop Turn On Wi-Fi pane (AirDropNotAvailableView.nib, 413x278).
 Item {
     id: root
     implicitWidth: 413
@@ -11,11 +12,11 @@ Item {
     property bool dk: Theme.dark
     signal turnOnWifiRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color emblemInk: dk ? "#565656" : "#b6b6b6"
-    readonly property color titleInk: dk ? "#fafafa" : "#060606"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color emblemInk: dk ? "#666666" : "#c9c9c9"
+    readonly property color titleInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
 
     onDkChanged: emblemCanvas.requestPaint()
 

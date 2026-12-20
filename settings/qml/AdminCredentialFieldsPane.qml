@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Admin Credential Fields Pane — pixel-matched to DKMultipleUsersWarningWindowController-view-394x62 (394x68pt)
+// macOS 27.3 Golden Gate Admin Credential Fields Pane — pixel-matched to DKMultipleUsersWarningWindowController-view-394x68 (394x68pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -13,7 +13,7 @@ Rectangle {
     height: 68
     implicitWidth: 394
     implicitHeight: 68
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 77
@@ -21,7 +21,7 @@ Rectangle {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
     }
 
     Rectangle {
@@ -30,9 +30,9 @@ Rectangle {
         width: 267
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -55,7 +55,7 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
     }
 
     Rectangle {
@@ -64,9 +64,9 @@ Rectangle {
         width: 267
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent

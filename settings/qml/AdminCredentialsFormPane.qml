@@ -1,5 +1,5 @@
 // AdminCredentialsFormPane.qml — Two-row administrator Name & Password authentication form
-// Reference: macOS 26 DKAdminAuthorizationWindowController-view-394x62 (394x68)
+// Reference: macOS 27.3 Golden Gate DKAdminAuthorizationWindowController-view-394x68 (394x68)
 import QtQuick
 import Ambrosia 1.0
 
@@ -14,11 +14,11 @@ Item {
     property string password: ""
     signal submitted(string userName, string password)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent
