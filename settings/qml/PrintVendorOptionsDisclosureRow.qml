@@ -1,4 +1,4 @@
-// macOS 26 Print Panel Printer Options disclosure row (PMVendorPrinterOptions-view-478x24).
+// macOS 27.3 Print Panel Printer Options disclosure row (PMVendorPrinterOptions-view-478x24).
 import QtQuick
 import Ambrosia
 
@@ -7,14 +7,15 @@ Item {
     implicitWidth: 478
     implicitHeight: 24
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string titleText: "Printer Options"
     property bool expanded: false
     signal toggled(bool expanded)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Canvas {
@@ -23,14 +24,14 @@ Item {
         y: 5
         width: 12
         height: 14
-        property bool darkMode: root.isDark
+        property bool darkMode: root.dark
         property bool isExpanded: root.expanded
         onDarkModeChanged: requestPaint()
         onIsExpandedChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = darkMode ? "#808080" : "#bfbfbf"
+            ctx.strokeStyle = darkMode ? "#8e8d8d" : "#b8b8b8"
             ctx.lineWidth = 1.5
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -55,7 +56,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
