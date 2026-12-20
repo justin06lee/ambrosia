@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Privacy & Security ▸ FileVault Recovery Key view.
-// Pixel-matched against macOS 26 FDERecovery-view-496x143 (496×143 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Privacy & Security ▸ FileVault Recovery Key view.
+// Pixel-matched against macOS 27.3 FDERecovery-view-496x143 (496×143 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -12,8 +12,8 @@ Item {
 
     property string recoveryKey: "WWWW-XXXX-YYYY-ZZZZ"
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#222222"
 
     Rectangle {
@@ -36,7 +36,7 @@ Item {
 
     Text {
         x: 8
-        y: 63
+        y: 62
         width: 454
         wrapMode: Text.WordWrap
         text: "Make a copy of this code and store it in a safe place. If you forget your password and lose the recovery key, all the data on your disk will be lost."
@@ -48,11 +48,11 @@ Item {
 
     Text {
         x: 28
-        y: 105
+        y: 104
         text: root.recoveryKey
         color: root.textColor
         font.family: Theme.uiFont
-        font.pixelSize: 15
+        font.pixelSize: 16
         font.weight: Font.Bold
     }
 }

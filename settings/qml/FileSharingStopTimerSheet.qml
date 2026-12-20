@@ -1,5 +1,5 @@
-// FileSharingStopTimerSheet.qml — macOS 26 File Sharing disconnect countdown sheet
-// Nib: SharingPrefsExtension.appex/AFPStopWindow-win-426x150 (426x152)
+// FileSharingStopTimerSheet.qml — macOS 27.3 File Sharing disconnect countdown sheet
+// Nib: Sharing.appex/AFPStopWindow-win-426x152 (426x152)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 152
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property alias minutes: minInput.text
     signal cancelClicked()
     signal okClicked(string minutes)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 20; y: 20; width: 386
