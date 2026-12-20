@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // AirDrop "Don't see who you're looking for?" popover, pixel-matched to
-// macOS 26 Finder's AirDropLegacyModePopoverView.nib (208×77 pt).
+// macOS 27.3 Finder's AirDropLegacyModePopoverView.nib (208×77 pt).
 Rectangle {
     id: root
 
@@ -10,21 +10,22 @@ Rectangle {
     implicitHeight: 77
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string message: "Don't see who you're looking for?"
     property string buttonTitle: "Search for an Older Mac"
     property bool buttonEnabled: false
 
     signal searchClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnFill: buttonEnabled
-        ? (Theme.dark ? "#303030" : "#e3e3e3")
-        : (Theme.dark ? "#262626" : "#ececec")
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
     readonly property color btnInk: buttonEnabled
-        ? (Theme.dark ? "#dfdfdf" : "#232323")
-        : (Theme.dark ? "#5c5c5c" : "#afafaf")
+        ? (dark ? "#e5e5e5" : "#262626")
+        : (dark ? "#767575" : "#b8b8b8")
 
     Text {
         x: 12; y: 14; width: root.width - 24; height: 14
@@ -38,7 +39,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 18.5; y: 39; width: 171; height: 24; radius: 6
+        x: 18.5; y: 39; width: 171; height: 24; radius: 7
         color: root.btnFill
 
         Text {
@@ -47,7 +48,6 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
         }
 
         MouseArea {

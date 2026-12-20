@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// AirDrop unavailable empty-state pane, pixel-matched to macOS 26 Finder's
+// AirDrop unavailable empty-state pane, pixel-matched to macOS 27.3 Finder's
 // AirDropNotAvailableView.nib (413×274 pt).
 Rectangle {
     id: view
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property string headingText: "AirDrop"
@@ -13,15 +14,13 @@ Rectangle {
     property string buttonText: ""
     signal actionClicked()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color iconInk: Theme.dark ? "#565656" : "#afafaf"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color detailInk: Theme.dark ? "#b0b0b0" : "#555555"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color iconInk: dark ? "#666666" : "#c9c9c9"
+    readonly property color headingInk: dark ? "#ffffff" : "#000000"
+    readonly property color detailInk: dark ? "#b0b0b0" : "#555555"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     width: 413
     height: 274
@@ -33,22 +32,22 @@ Rectangle {
         y: 36
         width: 128
         height: 128
-        property bool dark: Theme.dark
-        onDarkChanged: requestPaint()
+        property color ink: view.iconInk
+        onInkChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
             c.clearRect(0, 0, width, height);
             const cx = 64.5;
-            const cy = 62.5;
-            c.fillStyle = view.iconInk;
+            const cy = 57.5;
+            c.fillStyle = ink;
             c.beginPath();
-            c.arc(cx, cy, 8.2, 0, Math.PI * 2);
+            c.arc(cx, cy, 8.0, 0, Math.PI * 2);
             c.fill();
 
-            c.strokeStyle = view.iconInk;
+            c.strokeStyle = ink;
             c.lineWidth = 6.2;
             c.lineCap = "round";
-            const radii = [21.5, 36.5, 51.5];
+            const radii = [22.5, 37.5, 52.5];
             const gap = Math.PI * 0.21;
             for (let i = 0; i < radii.length; i++) {
                 c.beginPath();
@@ -58,10 +57,10 @@ Rectangle {
         }
     }
 
-    // 20pt heading "AirDrop" (y=170, h=24)
+    // 20pt heading "AirDrop" (y=164, h=24)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 170
+        y: 164
         height: 24
         text: view.headingText
         color: view.headingInk
@@ -70,10 +69,10 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Optional 13pt detail text (y=199, h=16)
+    // Optional 13pt detail text (y=194, h=16)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 199
+        y: 194
         width: Math.max(200, parent.width - 42)
         height: 16
         text: view.detailText
@@ -85,13 +84,13 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Action button (centered, y=230, min 34×24, r=6)
+    // Action button (centered, y=224, min 34×24, r=7)
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 230
+        y: 224
         width: view.buttonText === "" ? 34 : Math.max(34, btnLabel.implicitWidth + 24)
         height: 24
-        radius: 6
+        radius: 7
         color: actArea.pressed ? view.ctrlPressed : view.ctrlFill
 
         Text {

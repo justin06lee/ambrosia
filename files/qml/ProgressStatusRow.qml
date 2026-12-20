@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Finder file operation progress status row, pixel-matched to macOS 26
+// Finder file operation progress status row, pixel-matched to macOS 27.3
 // Finder's ProgressStatusView.nib (404×60 pt).
 Rectangle {
     id: root
@@ -10,16 +10,17 @@ Rectangle {
     implicitHeight: 60
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string title: ""
     property string subtitle: ""
     property real progress: 0.0
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color subInk: Theme.dark ? "#9c9c9c" : "#6c6c6c"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color subInk: dark ? "#9c9c9c" : "#6c6c6c"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     Text {
         visible: root.title.length > 0
