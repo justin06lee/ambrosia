@@ -1,4 +1,4 @@
-// macOS 26 CoreAudio Instrument Name selector bar — pixel-matched to AppleSynthAL-view-415x48
+// macOS 27.3 Golden Gate CoreAudio Instrument Name selector bar — pixel-matched to AppleSynthAL-view-415x48
 // (CoreAudioAUUI.bundle) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -16,10 +16,10 @@ Item {
     property int instrumentIndex: 0
     property var instruments: ["-"]
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color popupFill: selectorEnabled ? (dark ? "#303030" : "#e3e3e3") : (dark ? "#262626" : "#ececec")
-    readonly property color popupText: selectorEnabled ? (dark ? "#dfdfdf" : "#232323") : (dark ? "#5c5c5c" : "#afafaf")
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color popupFill: selectorEnabled ? (dark ? "#3b3a3a" : "#efefef") : (dark ? "#302f2f" : "#f7f7f7")
+    readonly property color popupText: selectorEnabled ? (dark ? "#e5e5e5" : "#303030") : (dark ? "#6f6e6e" : "#9a9a9a")
 
     Rectangle {
         anchors.fill: parent

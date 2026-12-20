@@ -1,4 +1,4 @@
-// macOS 26 Audio Unit ABX Blind Listening Test tab pane — pixel-matched to
+// macOS 27.3 Golden Gate Audio Unit ABX Blind Listening Test tab pane — pixel-matched to
 // CoreAudioAUUI AppleAACConverter-ListeningTest_t0i1-509x184 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -52,8 +52,8 @@ Item {
             height: 20
             radius: 5
             color: (root.activeMonitor === modelData.id || btnMa.pressed)
-                ? (root.dk ? "#2f2f2f" : "#f5f5f5")
-                : (root.dk ? "#2f2f2f" : "#f5f5f5")
+                ? (root.dk ? "#343232" : "#f5f5f5")
+                : (root.dk ? "#343232" : "#f5f5f5")
 
             Text {
                 anchors.centerIn: parent
@@ -91,8 +91,8 @@ Item {
             height: 16
             radius: 8
             color: root.selectedSourceGuess === 0
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#3d3d3d" : "#ebebeb")
+                ? (root.dk ? "#0d7eff" : "#0078fb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 visible: root.selectedSourceGuess === 0
@@ -134,8 +134,8 @@ Item {
             height: 16
             radius: 8
             color: root.selectedSourceGuess === 1
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#3d3d3d" : "#ebebeb")
+                ? (root.dk ? "#0d7eff" : "#0078fb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 visible: root.selectedSourceGuess === 1
@@ -177,8 +177,8 @@ Item {
             height: 16
             radius: 5
             color: root.trainingMode
-                ? Theme.accent
-                : (root.dk ? "#3d3d3d" : "#ebebeb")
+                ? (root.dk ? "#0d7eff" : "#0078fb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: trainTick
@@ -229,7 +229,7 @@ Item {
         radius: 6
         color: endMa.pressed
             ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#363636" : "#efefef")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -256,7 +256,7 @@ Item {
         radius: 12
         color: helpMa.pressed
             ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#363636" : "#efefef")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
