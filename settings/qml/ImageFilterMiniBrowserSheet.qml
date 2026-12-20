@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 ImageKit Mini Filter Browser — pixel-matched to FilterBrowserIKUISizeMini-view-497x328 (cropped opaque 497x327pt)
+// macOS 27.3 ImageKit Mini Filter Browser — pixel-matched to FilterBrowserIKUISizeMini.nib (497x327pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -16,7 +16,7 @@ Rectangle {
     height: 327
     implicitWidth: 497
     implicitHeight: 327
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     // Search capsule
     Rectangle {
@@ -26,9 +26,9 @@ Rectangle {
         width: 273
         height: 18
         radius: 9
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Canvas {
             id: glassCanvas
@@ -41,7 +41,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#9e9e9e" : "#767676"
+                ctx.strokeStyle = isDark ? "#adadad" : "#878787"
                 ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -64,7 +64,7 @@ Rectangle {
             onTextChanged: root.searchQuery = text
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#2c2c2c"
             verticalAlignment: TextInput.AlignVCenter
             clip: true
 
@@ -75,7 +75,7 @@ Rectangle {
                 visible: searchInput.text.length === 0
                 font.family: Theme.uiFont
                 font.pixelSize: 10
-                color: root.dark ? "#9e9e9e" : "#767676"
+                color: root.dark ? "#adadad" : "#878787"
             }
         }
     }
@@ -106,11 +106,11 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
                 var rows = isDark ? [
-                    [1.0, 2.0, "#404040"], [3.0, 2.5, "#3f3f3f"], [5.5, 2.0, "#3e3e3e"],
-                    [7.5, 1.5, "#3d3d3d"], [9.0, 2.0, "#3c3c3c"], [11.0, 2.0, "#3b3b3b"],
-                    [13.0, 1.5, "#3a3a3a"], [14.5, 3.5, "#393939"]
+                    [1.0, 2.0, "#4e4d4d"], [3.0, 2.5, "#4d4c4c"], [5.5, 2.0, "#4c4b4b"],
+                    [7.5, 1.5, "#4b4949"], [9.0, 2.0, "#494949"], [11.0, 2.0, "#494848"],
+                    [13.0, 1.5, "#484747"], [14.5, 3.5, "#474646"]
                 ] : [
-                    [1.0, 2.5, "#fafafa"], [3.5, 3.5, "#f9f9f9"], [7.0, 2.5, "#f8f8f8"],
+                    [1.0, 6.0, "#f9f9f9"], [7.0, 2.5, "#f8f8f8"],
                     [9.5, 3.0, "#f7f7f7"], [12.5, 3.5, "#f6f6f6"], [16.0, 2.0, "#f5f5f5"]
                 ]
                 for (var i = 0; i < rows.length; i++) {
@@ -119,19 +119,19 @@ Rectangle {
                 }
 
                 // Outer 1pt border and middle 2pt divider
-                ctx.fillStyle = isDark ? "#565656" : "#b4b4b4"
+                ctx.fillStyle = isDark ? "#676666" : "#b4b4b4"
                 ctx.fillRect(0, 0, width, 1)
                 ctx.fillRect(0, height - 1, width, 1)
                 ctx.fillRect(0, 0, 1, height)
                 ctx.fillRect(width - 1, 0, 1, height)
                 ctx.fillRect(21, 1, 2, height - 2)
 
-                // '+' glyph centered in left segment (x: 1..21 -> center 11, y: 1..18 -> center 9.5)
-                ctx.fillStyle = isDark ? "#e1e1e1" : "#262626"
+                // '+' glyph centered in left segment
+                ctx.fillStyle = isDark ? "#e5e5e5" : "#2c2c2c"
                 ctx.fillRect(7, 9, 8, 1)
                 ctx.fillRect(10.5, 5.5, 1, 8)
 
-                // '-' glyph centered in right segment (x: 23..43 -> center 33, y: 9)
+                // '-' glyph centered in right segment
                 ctx.fillStyle = isDark ? "#b9b9b9" : "#595959"
                 ctx.fillRect(29, 9, 8, 1)
             }
@@ -159,7 +159,9 @@ Rectangle {
             width: 12
             height: 12
             radius: 3
-            color: root.dark ? "#3e3e3e" : "#d4d4d4"
+            color: root.previewEnabled
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cbCheck
@@ -170,7 +172,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#dfdfdf" : "#232323"
+                    ctx.strokeStyle = isDark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.5
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -189,7 +191,7 @@ Rectangle {
             text: "Preview"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#2c2c2c"
         }
 
         MouseArea {
@@ -206,16 +208,15 @@ Rectangle {
         height: 16
         radius: 4
         color: cancelArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#454444" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            font.weight: Font.Medium
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
@@ -233,16 +234,15 @@ Rectangle {
         height: 16
         radius: 4
         color: okArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#454444" : "#e2e2e2")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            font.weight: Font.Medium
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
