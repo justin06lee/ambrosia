@@ -1,28 +1,28 @@
 import QtQuick
 import Ambrosia
 
-// Dictation Add Languages sheet (Setup Assistant MultilingualDictationAddSheet, 515x350).
-// Pixel-matched against macOS 26 Setup Assistant.app (MultilingualDictationAddSheet.nib) in Dark and Light via pixeq.
+// Dictation Add Languages sheet (Setup Assistant MultilingualDictationAddSheet.nib, 515×350 pt).
+// Pixel-matched against macOS 27.3 Setup Assistant.app (MultilingualDictationAddSheet.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 515
     implicitHeight: 350
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     property var languages: []
     property int selectedIndex: -1
 
     signal cancelled()
     signal addClicked(int selectedIndex)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18
