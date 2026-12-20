@@ -1,11 +1,11 @@
-// macOS 26 eGPU Force Disconnect apps alert sheet — pixel-matched to
+// macOS 27.3 eGPU Force Disconnect apps alert sheet — pixel-matched to
 // ForceQuitAppAlert-win-468x312 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 773
+    implicitWidth: 468
     implicitHeight: 312
     width: implicitWidth
     height: implicitHeight
@@ -16,12 +16,12 @@ Item {
 
     signal forceDisconnectClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e4e4e4" : "#222222"
     readonly property color chipStroke: dark ? "#9a9a9a" : "#7b7b7b"
 
     Rectangle {
@@ -29,11 +29,11 @@ Item {
         color: root.bgColor
     }
 
-    // Vector eGPU chip glyph (37,22 15x22)
+    // Vector eGPU chip glyph (37,25 15x15)
     Canvas {
         id: gpuChip
         x: 36
-        y: 23
+        y: 24
         width: 17
         height: 17
         onPaint: {
@@ -70,20 +70,22 @@ Item {
     Text {
         x: 87
         y: 13
-        width: 660
-        height: 40
+        width: 354
+        height: 44
         text: "The following apps are still using the eGPU.  They should be quit before the GPU can be safely disconnected."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        lineHeight: 16
+        lineHeightMode: Text.FixedHeight
         color: root.labelColor
         wrapMode: Text.WordWrap
     }
 
-    // Bordered running apps list well (20,61 733x196)
+    // Bordered running apps list well (20,61 428x196)
     Rectangle {
         x: 20
         y: 61
-        width: 733
+        width: 428
         height: 196
         color: root.listBg
         border.width: 1
@@ -112,7 +114,7 @@ Item {
 
     // Force Disconnect button
     Rectangle {
-        x: 622.5
+        x: 317.5
         y: 268
         width: 130.5
         height: 24

@@ -1,3 +1,4 @@
+// EmailAccountAdvancedSheet — macOS 27.3 EmailUIPlugin AdvancedAccountInfoSheet (318x130).
 import QtQuick
 import Ambrosia
 
@@ -5,9 +6,12 @@ Item {
     id: root
     implicitWidth: 318
     implicitHeight: 130
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string hostname: ""
     property string pathPrefix: ""
 
@@ -16,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +29,7 @@ Item {
         text: "Hostname:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -35,9 +39,9 @@ Item {
         width: 202.5
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -48,7 +52,7 @@ Item {
             onTextChanged: root.hostname = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             clip: true
             renderType: Text.QtRendering
         }
@@ -60,7 +64,7 @@ Item {
         text: "Path Prefix:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -70,9 +74,9 @@ Item {
         width: 202.5
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -83,7 +87,7 @@ Item {
             onTextChanged: root.pathPrefix = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dark ? "#ffffff" : "#000000"
             clip: true
             renderType: Text.QtRendering
         }
@@ -95,14 +99,14 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e6e6e6" : "#1f1f1f"
             renderType: Text.QtRendering
         }
 
@@ -119,14 +123,14 @@ Item {
         width: 42.5
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e6e6e6" : "#1f1f1f"
             renderType: Text.QtRendering
         }
 

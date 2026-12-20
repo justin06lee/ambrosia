@@ -1,4 +1,4 @@
-// macOS 26 Audio MIDI Setup Edit Audio Tap pane — pixel-matched to
+// macOS 27.3 Audio MIDI Setup Edit Audio Tap pane — pixel-matched to
 // Audio MIDI Setup_EditAudioTapStoryboard_EditTapID-view-389x408 in Dark & Light at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -23,21 +23,21 @@ Item {
     signal addProcessRequested()
     signal removeProcessRequested(int index)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
     readonly property color labelColor: dark ? "#e1e1e1" : "#212121"
     readonly property color waveColor: dark ? "#8e8e8e" : "#707070"
-    readonly property color boxOff: dark ? "#343434" : "#dedede"
-    readonly property color boxOn: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxOn: dark ? "#4a4949" : "#d4d4d4"
     readonly property color checkColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color popupEnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupDisFill: dark ? "#262626" : "#ececec"
+    readonly property color popupEnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupDisFill: dark ? "#302f2f" : "#f7f7f7"
     readonly property color popupEnText: dark ? "#e4e4e4" : "#222222"
     readonly property color popupDisText: dark ? "#686868" : "#a8a8a8"
     readonly property color chevEnColor: dark ? "#dfdfdf" : "#232323"
     readonly property color chevDisColor: dark ? "#5f5f5f" : "#b2b2b2"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#393939" : "#e5e5e5"
+    readonly property color listBorder: dark ? "#404040" : "#e9e9e9"
     readonly property color plusColor: dark ? "#e4e4e4" : "#222222"
     readonly property color minusDisColor: dark ? "#5b5b5b" : "#b2b2b2"
 
@@ -215,13 +215,14 @@ Item {
 
     // Audio Device row
     Text {
-        x: 28; y: root.dark ? 179 : 180; width: 84; height: 16
+        x: 28; y: 181; width: 83.5; height: 16
         text: "Audio Device:"
         font.family: Theme.uiFont; font.pixelSize: 13; color: root.textColor
+        horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 117.5; y: root.dark ? 176 : 177; width: 243.5; height: 24; radius: 6
+        x: 117.5; y: 176; width: 243.5; height: 24; radius: 6
         color: root.deviceEnabled ? root.popupEnFill : root.popupDisFill
         Text {
             x: 12; y: 4; width: parent.width - 28; height: 16
@@ -247,13 +248,14 @@ Item {
 
     // Stream row
     Text {
-        x: 64; y: root.dark ? 209 : 211; width: 50; height: 16
+        x: 28; y: 207; width: 83.5; height: 16
         text: "Stream:"
         font.family: Theme.uiFont; font.pixelSize: 13; color: root.textColor
+        horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 119.5; y: root.dark ? 207 : 208; width: 241.5; height: 24; radius: 6
+        x: 119.5; y: 207; width: 241.5; height: 24; radius: 6
         color: root.deviceEnabled ? root.popupEnFill : root.popupDisFill
         Text {
             x: 12; y: 4; width: parent.width - 28; height: 16

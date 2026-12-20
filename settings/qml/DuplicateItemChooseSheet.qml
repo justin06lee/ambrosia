@@ -1,5 +1,5 @@
-// DuplicateItemChooseSheet.qml — macOS 26 Installer locator duplicate item chooser sheet
-// Nib: Install.framework/LocatorChoosePanel-win-430x389 (430x389)
+// DuplicateItemChooseSheet.qml — macOS 27.3 Installer locator duplicate item chooser sheet
+// Nib: Install.bundle/LocatorChoosePanel-win-430x389 (430x389)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,22 +10,23 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var items: []
     property int selectedIndex: -1
     signal chosen(int index)
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
-        y: 21
+        y: 20
         width: 390
         text: "Multiple copies of the following item were found.\nSelect the one you want to update:"
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Font.Normal
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
     }
@@ -38,7 +39,7 @@ Rectangle {
         height: 266
         color: "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent
@@ -77,20 +78,20 @@ Rectangle {
         id: chooseBtn
         x: 340.5
         y: 346
-        width: 70
+        width: 70.5
         height: 24
         radius: 6
         readonly property bool canChoose: root.selectedIndex >= 0 && root.selectedIndex < root.items.length
         color: canChoose
                ? (chooseArea.pressed ? "#0062cc" : "#007aff")
-               : (root.isDark ? "#262626" : "#ececec")
+               : (root.dark ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
             text: "Choose"
             color: chooseBtn.canChoose
                    ? "#ffffff"
-                   : (root.isDark ? "#5c5c5c" : "#afafaf")
+                   : (root.dark ? "#6d6d6d" : "#c7c7c7")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
