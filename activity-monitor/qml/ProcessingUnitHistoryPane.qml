@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Activity Monitor GPU / Processing Unit History pane (⌘4), pixel-matched
-// to macOS 26's ProcessingUnitHistory.nib (300×250 pt) in Dark & Light.
+// to macOS 27.3's ProcessingUnitHistory.nib (300×250 pt) in Dark & Light.
 Rectangle {
     id: root
 

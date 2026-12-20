@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// RAID Assistant wizard sheet, pixel-matched to macOS 26 Disk Utility's
+// RAID Assistant wizard sheet, pixel-matched to macOS 27.3 Disk Utility's
 // SURAIDAssistantWindowController.nib (606×429 pt),
 // SUChooseRAIDTypeController.nib (485×321 pt),
 // SURAIDPropertiesController.nib (485×325 pt),
@@ -12,6 +12,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -38,22 +39,20 @@ Item {
     property string failureReason: ""
     property var onFinish: null
 
-    readonly property color ground: Theme.dark ? "#242323" : "#ffffff"
-    readonly property color boxFill: Theme.dark ? "#505050" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#383737" : "#efefef")
-        : (Theme.dark ? "#2e2d2d" : "#f6f6f6")
-    readonly property color ctrlDisabled: Theme.dark ? "#2e2d2d" : "#f6f6f6"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color radioOffFill: Theme.dark ? "#6e6e6e" : "#e5e5e5"
-    readonly property color accentBlue: Theme.dark ? "#127eff" : "#0078fa"
-    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333232" : "#e5e5e5"
-    readonly property color boxBorder: Theme.dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color headingInk: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color labelInk: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color btnInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color disabledInk: Theme.dark ? "#767676" : "#b3b3b3"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color boxFill: dark ? "#505050" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#eeeeee"
+    readonly property color ctrlDisabled: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color accentBlue: dark ? "#127eff" : "#0078fa"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
 
     function open(capacity, cb) {
         step = 0;
@@ -87,12 +86,15 @@ Item {
             cb(cfg);
     }
 
+    implicitWidth: 606
+    implicitHeight: 429
     visible: false
     z: 96
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -124,9 +126,8 @@ Item {
 
         // Hand-drawn stylized stacked aluminum RAID enclosures on the left (behind translucent content box)
         Canvas {
-            visible: !sheet.matchNib
             x: 0; y: 38; width: 215; height: 342
-            property bool dark: Theme.dark
+            property bool dark: sheet.dark
             onDarkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
@@ -756,7 +757,7 @@ Item {
             y: 385
             width: 76.5
             height: 24
-            radius: 6
+            radius: 7
             color: (!sheet.matchNib && sheet.step === 0) ? sheet.ctrlDisabled : (prevArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
 
             Text {
@@ -780,7 +781,7 @@ Item {
             y: 385
             width: 76.5
             height: 24
-            radius: 6
+            radius: 7
             color: sheet.step === 2 ? sheet.ctrlDisabled
                 : (sheet.activeControls && !sheet.matchNib) ? (nextArea.pressed ? "#0064d2" : "#007aff")
                 : (nextArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)

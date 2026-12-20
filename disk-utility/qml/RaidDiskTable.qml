@@ -2,26 +2,26 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility RAID Assistant member disks table (Name, Size, Type, Role),
-// pixel-matched to macOS 26 Disk Utility's SUSelectDisksPaneController.nib (446×221 pt).
+// pixel-matched to macOS 27.3 Disk Utility's SUSelectDisksPaneController.nib (446×221 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 446
     implicitHeight: 221
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     property var rows: []
     property int selectedIndex: -1
 
     signal rowSelected(int index)
 
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#272727"
-    readonly property color vdivColor: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color hdivMain: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color hdivSub: Theme.dark ? "#2e2e2e" : "#e5e5e5"
-    readonly property color rowInk: Theme.dark ? "#fafafa" : "#1d1d1d"
+    readonly property color headerInk: dark ? "#ffffff" : "#272727"
+    readonly property color vdivColor: dark ? "#414141" : "#e5e5e5"
+    readonly property color hdivMain: dark ? "#393939" : "#e5e5e5"
+    readonly property color rowInk: dark ? "#e5e5e5" : "#262626"
 
     // 28 pt column header bar
     Item {
@@ -62,9 +62,10 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Bottom hairline at y=27..28.5 (exact 1 pt + 0.5 pt banner edge)
+        Rectangle { x: 435; y: 6; width: 1; height: 16; color: root.vdivColor }
+
+        // Bottom hairline at y=27
         Rectangle { x: 0; y: 27; width: root.width; height: 1; color: root.hdivMain }
-        Rectangle { x: 0; y: 28; width: root.width; height: 0.5; color: root.hdivSub }
     }
 
     // Scrollable disk rows below header
