@@ -14,13 +14,13 @@ Item {
     property bool clearColorBuffer: false
     property bool clearDepthBuffer: false
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkInk: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     component WinCheck: Item {
         id: chk
