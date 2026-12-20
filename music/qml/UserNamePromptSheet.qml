@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Music username-only prompt sheet, pixel-matched to macOS 26's
+// Music username-only prompt sheet, pixel-matched to macOS 27.3's
 // PromptForPasswordOnlyUserName.nib (473×147 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -18,10 +18,12 @@ Rectangle {
 
     width: 473
     height: 147
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color accentBlue: "#017aff"
 
     Canvas {
         x: 17
@@ -82,9 +84,9 @@ Rectangle {
         width: 302.5
         height: 26
         radius: 6
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -111,7 +113,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "?"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
@@ -129,7 +131,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Other"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
@@ -138,7 +140,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 301
+        x: 292.5
         y: 103
         width: 66
         height: 24
@@ -147,7 +149,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
@@ -161,11 +163,11 @@ Rectangle {
         width: 74
         height: 24
         radius: 6
-        color: root.ctrlFill
+        color: root.accentBlue
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.inkPrimary
+            color: "#ffffff"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
