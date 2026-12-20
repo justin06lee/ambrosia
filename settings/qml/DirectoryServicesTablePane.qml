@@ -1,4 +1,4 @@
-// macOS 26 Directory Utility Services tab pane (MainWindow-Services_t1i0-777x485).
+// macOS 27.3 Directory Utility Services tab pane (MainWindow-Services_t1i0-777x485).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 777
     implicitHeight: 485
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var services: []
     property int selectedIndex: -1
 
@@ -16,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -24,9 +25,12 @@ Item {
         y: 20
         width: 737
         height: 426
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+
+        Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: root.dark ? "#242424" : "#fcfcfc" }
+        Rectangle { x: 0; y: 0; width: 1; height: 28; color: root.dark ? "#242424" : "#fcfcfc" }
 
         Item {
             x: 1
@@ -41,10 +45,10 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#ffffff" : "#262626"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 55; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 55; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
 
             Text {
                 x: 61
@@ -53,10 +57,10 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#ffffff" : "#262626"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 336; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 336; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
 
             Text {
                 x: 342
@@ -65,10 +69,10 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#ffffff" : "#262626"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
         }
 
         Rectangle {
@@ -76,7 +80,7 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.isDark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
@@ -84,7 +88,7 @@ Item {
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: root.isDark ? "#343434" : "#eaeaea"
+            color: root.dark ? "#343434" : "#eaeaea"
         }
 
         Item {
@@ -103,8 +107,8 @@ Item {
                     width: parent.width
                     height: index === 0 ? 19.5 : 20
                     color: (index % 2 === 0)
-                           ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
+                           ? (root.dark ? "#1e1e1e" : "#ffffff")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
 
@@ -124,7 +128,7 @@ Item {
                         elide: Text.ElideRight
                         text: modelData.service || ""
                         font.family: Theme.uiFont; font.pixelSize: 11
-                        color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
+                        color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
                         renderType: Text.QtRendering
                     }
                     Text {
@@ -132,7 +136,7 @@ Item {
                         elide: Text.ElideRight
                         text: modelData.version || ""
                         font.family: Theme.uiFont; font.pixelSize: 11
-                        color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
+                        color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
                         renderType: Text.QtRendering
                     }
                     MouseArea {
@@ -151,17 +155,17 @@ Item {
         y: 453
         width: 23
         height: 20
-        property bool dk: root.isDark
+        property bool dk: root.dark
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
             var g = ctx.createLinearGradient(0, 1, 0, height - 1)
-            g.addColorStop(0, dk ? "#4b4b4b" : "#fafafa")
-            g.addColorStop(1, dk ? "#424242" : "#f5f5f5")
+            g.addColorStop(0, dk ? "#4e4d4d" : "#fafafa")
+            g.addColorStop(1, dk ? "#474646" : "#f5f5f5")
             ctx.fillStyle = g
             ctx.fillRect(1, 1, width - 2, height - 2)
-            ctx.strokeStyle = dk ? "#646464" : "#b4b4b4"
+            ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Pencil icon

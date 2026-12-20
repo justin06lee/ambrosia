@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// Directory Utility Services configuration pane, pixel-matched to macOS 26
+// Directory Utility Services configuration pane, pixel-matched to macOS 27.3
 // Directory Utility.app MainWindow.nib (809×549 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 809
     implicitHeight: 549
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var services: []
 
@@ -18,15 +19,16 @@ Rectangle {
     signal helpClicked()
     signal applyClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSep: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color headerInk: dark ? "#ffffff" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
 
     // Services table (36,23 737×426)
     Rectangle {
@@ -35,60 +37,88 @@ Rectangle {
         border.width: 1; border.color: root.tableBorder
         clip: true
 
+        // Top/left header bezel (NSTableHeaderView)
+        Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: root.dark ? "#242424" : "#fcfcfc" }
+        Rectangle { x: 0; y: 0; width: 1; height: 28; color: root.dark ? "#242424" : "#fcfcfc" }
+
         // Alternating 20pt row stripes clipped strictly inside 1pt border
         Item {
-            x: 1; y: 29; width: 735; height: 396; clip: true
-            Column {
-                width: 735
-                Repeater {
-                    model: 20
-                    Rectangle { width: 735; height: 20; color: index % 2 === 0 ? root.rowEven : root.rowOdd }
+            x: 1; y: 29.5; width: 735; height: 395.5; clip: true
+            Repeater {
+                model: 20
+                Rectangle {
+                    required property int index
+                    x: 0
+                    y: index === 0 ? 0 : (19.5 + (index - 1) * 20)
+                    width: 735
+                    height: index === 0 ? 19.5 : 20
+                    color: index % 2 === 0 ? root.rowEven : root.rowOdd
                 }
             }
         }
 
-        // Header bar (28pt tall inside border)
+        // Header bar (27pt tall inside border)
         Rectangle {
             x: 1; y: 1; width: 735; height: 27; color: root.headerBg
-            Text { x: 10; y: 0; height: 27; text: "Enable"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-            Rectangle { x: 55; y: 6; width: 1; height: 15; color: root.headerSep }
-            Text { x: 61; y: 0; height: 27; text: "Service"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-            Rectangle { x: 336; y: 6; width: 1; height: 15; color: root.headerSep }
-            Text { x: 342; y: 0; height: 27; text: "Version"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-            Rectangle { x: 705; y: 6; width: 1; height: 15; color: root.headerSep }
+            Text { x: 10; y: 0; height: 27; text: "Enable"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+            Rectangle { x: 55; y: 6; width: 1; height: 16; color: root.headerSep }
+            Text { x: 61; y: 0; height: 27; text: "Service"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+            Rectangle { x: 336; y: 6; width: 1; height: 16; color: root.headerSep }
+            Text { x: 342; y: 0; height: 27; text: "Version"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+            Rectangle { x: 705; y: 6; width: 1; height: 16; color: root.headerSep }
         }
         Rectangle { x: 1; y: 28; width: 735; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 735; height: 0.5; color: Theme.dark ? "#2e2e2e" : "#e5e5e5" }
+        Rectangle { x: 1; y: 29; width: 735; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
     }
 
-    // Square edit pencil button (36,455 23×22)
-    Rectangle {
-        x: 36; y: 455; width: 23; height: 22
-        border.width: 1; border.color: Theme.dark ? "#565656" : "#afafaf"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Theme.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 1.0; color: Theme.dark ? "#404040" : "#f7f7f7" }
-        }
-        Canvas {
-            x: 5; y: 4; width: 14; height: 13
-            onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.dark ? "#e6e6e6" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
-                ctx.beginPath(); ctx.moveTo(2.5, 10.5); ctx.lineTo(10.5, 2.5); ctx.stroke()
-            }
+    // Square edit pencil button (36,456 23×20)
+    Canvas {
+        id: svcEditCanvas
+        x: 36; y: 456; width: 23; height: 20
+        property bool dk: root.dark
+        onDkChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var g = ctx.createLinearGradient(0, 1, 0, height - 1)
+            g.addColorStop(0, dk ? "#4e4d4d" : "#fafafa")
+            g.addColorStop(1, dk ? "#474646" : "#f5f5f5")
+            ctx.fillStyle = g
+            ctx.fillRect(1, 1, width - 2, height - 2)
+            ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
+            ctx.lineWidth = 1
+            ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
+            ctx.strokeStyle = dk ? "#e7e7e7" : "#313131"
+            ctx.lineWidth = 1.4; ctx.lineCap = "round"
+            ctx.beginPath()
+            ctx.moveTo(7.5, 14.5); ctx.lineTo(15.0, 7.0)
+            ctx.stroke()
+            ctx.fillStyle = dk ? "#e7e7e7" : "#313131"
+            ctx.beginPath()
+            ctx.moveTo(6.5, 15.5); ctx.lineTo(8.5, 14.8); ctx.lineTo(7.2, 13.5)
+            ctx.closePath(); ctx.fill()
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
 
+    Text {
+        x: 69; y: 509
+        text: "Click the lock to make changes."
+        color: root.labelInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        renderType: Text.QtRendering
+    }
+
     Rectangle {
         x: 678; y: 505; width: 24; height: 24; radius: 12; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
     Rectangle {
-        x: 714; y: 505; width: 59; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Apply"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 714; y: 505; width: 59; height: 24; radius: 7; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Apply"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.applyClicked() }
     }
 }
