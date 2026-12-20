@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Setup Assistant Connect to File Server / Time Machine sheet (ConnectOtherServer, 437x138).
-// Pixel-matched against macOS 26 Setup Assistant.app (ConnectOtherServer.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Setup Assistant.app (ConnectOtherServer.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 437
     implicitHeight: 138
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string serverAddress: ""
@@ -18,14 +18,14 @@ Rectangle {
     signal cancelled()
     signal connectClicked(string address)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderText: dark ? "#9e9e9e" : "#767676"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disBtnText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderText: dark ? "#adadad" : "#8a8a8a"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Text {
         x: 18
