@@ -1,5 +1,5 @@
-// DeviceBackupUnlockSheet.qml — macOS 26 Finder Unlock Device Backup Password sheet
-// Nib: AMPDevices.framework/DeviceEnterCurrentPasswordViewController-view-450x138 (450x140)
+// DeviceBackupUnlockSheet.qml — macOS 27.3 Finder Unlock Device Backup Password sheet
+// Nib: AMPDevices.framework/DeviceEnterCurrentPasswordViewController.nib (450×140 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 140
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string password: ""
     signal cancelClicked()
     signal okClicked(string password)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 20; y: 21; width: 320; height: 16

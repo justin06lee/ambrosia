@@ -1,4 +1,4 @@
-// macOS 26 ImageCaptureCore device browser section header (IKDeviceBrowserHeaderView-view-200x32).
+// macOS 27.3 ImageCaptureCore device browser section header (IKDeviceBrowserHeaderView.nib 200×32 pt).
 import QtQuick
 import Ambrosia
 
@@ -7,13 +7,14 @@ Item {
     implicitWidth: 200
     implicitHeight: 32
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     property string headerText: "HEADER"
     property string countText: "0"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,7 +24,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -36,7 +37,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#d1d1d1" : "#3d3d3d"
+        color: root.isDark ? "#dad9d9" : "#515151"
         renderType: Text.QtRendering
     }
 }
