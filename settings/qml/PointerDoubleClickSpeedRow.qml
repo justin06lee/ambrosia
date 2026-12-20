@@ -8,14 +8,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int speedIndex: 10 // 0..10 (11 ticks)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color trackLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color tickFill: dk ? "#565656" : "#b6b6b6"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#ffffff" : "#000000"
+    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tickFill: dark ? "#666666" : "#c9c9c9"
 
     Rectangle {
         anchors.fill: parent
@@ -79,6 +80,8 @@ Item {
             height: 15
             radius: 7.5
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#e2e2e2"
         }
 
         MouseArea {
