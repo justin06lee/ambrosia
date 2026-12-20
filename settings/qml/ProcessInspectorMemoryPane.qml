@@ -1,4 +1,4 @@
-// macOS 26 Activity Monitor Process Inspector Memory tab pane (ProcessInspector-Memory_t0i0-513x120).
+// macOS 27.3 Activity Monitor Process Inspector Memory tab pane (ProcessInspector-Memory_t0i0-513x120).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 513
     implicitHeight: 120
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string realMemorySize: ""
     property string virtualMemorySize: ""
     property string sharedMemorySize: ""
@@ -15,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component MetricRow: Item {
@@ -31,7 +32,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -42,7 +43,7 @@ Item {
             text: parent.value
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
     }

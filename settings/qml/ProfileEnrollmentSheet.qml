@@ -1,4 +1,4 @@
-// ProfileEnrollmentSheet.qml — macOS 26 Configuration Profiles enrollment confirmation sheet
+// ProfileEnrollmentSheet.qml — macOS 27.3 Configuration Profiles enrollment confirmation sheet
 // Nib: ConfigurationProfilesUI.framework/ADxE_EnrollmentSheet-win-480x146 (480x146)
 import QtQuick
 import Ambrosia 1.0
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 146
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color topFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color divColor: Theme.dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color topFill: root.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color divColor: root.dark ? "#1a1a1a" : "#e6e6e6"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
 
     // Upper enrollment content well
     Rectangle {
