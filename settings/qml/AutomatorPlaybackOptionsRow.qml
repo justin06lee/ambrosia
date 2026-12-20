@@ -1,5 +1,5 @@
-// macOS 26 Automator Play Music Playlist Repeat & Shuffle row — pixel-matched to
-// PlayiTunesPlaylist main-view-139x34 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Automator Play Music Playlist Repeat & Shuffle row — pixel-matched to
+// PlayiTunesPlaylist main.nib (139x34) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -34,10 +34,10 @@ Item {
             y: 0
             width: 14
             height: 14
-            radius: 4.5
+            radius: 4
             color: root.repeatEnabled
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: repTick
@@ -46,7 +46,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -70,7 +70,7 @@ Item {
             text: "Repeat"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -94,10 +94,10 @@ Item {
             y: 0
             width: 14
             height: 14
-            radius: 4.5
+            radius: 4
             color: root.shuffleEnabled
-                ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: shufTick
@@ -106,7 +106,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -130,7 +130,7 @@ Item {
             text: "Shuffle"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
