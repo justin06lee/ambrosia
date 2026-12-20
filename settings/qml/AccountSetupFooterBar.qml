@@ -1,4 +1,4 @@
-// macOS 26 Account Setup footer bar — pixel-matched to
+// macOS 27.3 Account Setup footer bar — pixel-matched to
 // ACUIAccountSetupViewController-view-405x69 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Cancel button
@@ -30,15 +30,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#454444" : "#dcdcdc")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -57,8 +57,8 @@ Item {
         height: 24
         radius: 6
         color: root.signInEnabled
-            ? (signInMa.pressed ? (root.dk ? "#3c3c3c" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3"))
-            : (root.dk ? "#262626" : "#ececec")
+            ? (signInMa.pressed ? (root.dk ? "#454444" : "#dcdcdc") : (root.dk ? "#3b3a3a" : "#efefef"))
+            : (root.dk ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
@@ -66,8 +66,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.signInEnabled
-                ? (root.dk ? "#fafafa" : "#060606")
-                : (root.dk ? "#5c5c5c" : "#afafaf")
+                ? (root.dk ? "#e5e5e5" : "#303030")
+                : (root.dk ? "#6f6e6e" : "#9a9a9a")
             renderType: Text.QtRendering
         }
 

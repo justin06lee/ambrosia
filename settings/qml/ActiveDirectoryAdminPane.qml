@@ -1,4 +1,4 @@
-// macOS 26 Directory Utility Active Directory Administrative tab pane — pixel-matched to
+// macOS 27.3 Directory Utility Active Directory Administrative tab pane — pixel-matched to
 // ADSPanel-Administrative_t0i2-518x204 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Row 1: Prefer this domain server checkbox + field
@@ -42,7 +42,7 @@ Item {
             radius: 5
             color: root.preferDomainServer
                 ? Theme.accent
-                : (root.dk ? "#3d3d3d" : "#ebebeb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb1Tick
@@ -92,7 +92,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             visible: root.domainServer.length === 0
@@ -146,7 +146,7 @@ Item {
             radius: 5
             color: root.allowAdminBy
                 ? Theme.accent
-                : (root.dk ? "#3d3d3d" : "#ebebeb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb2Tick
@@ -188,6 +188,15 @@ Item {
         }
     }
 
+    // Admin groups list table interior (231, 60, 267×50)
+    Rectangle {
+        x: 231
+        y: 60
+        width: 267
+        height: 50
+        color: root.dk ? "#1e1e1e" : "#ffffff"
+    }
+
     Rectangle {
         x: 241
         y: 89
@@ -216,30 +225,33 @@ Item {
         y: 118
         width: 45
         height: 20
+        property bool active: root.allowAdminBy
+        onActiveChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
             var g = ctx.createLinearGradient(0, 0, 0, height)
             if (root.dk) {
-                g.addColorStop(0.0, "#4b4b4b")
-                g.addColorStop(1.0, "#414141")
+                g.addColorStop(0.0, active ? "#4b4b4b" : "#3a3939")
+                g.addColorStop(1.0, active ? "#414141" : "#363535")
             } else {
-                g.addColorStop(0.0, "#fafafa")
-                g.addColorStop(1.0, "#f5f5f5")
+                g.addColorStop(0.0, active ? "#fafafa" : "#fcfcfc")
+                g.addColorStop(1.0, active ? "#f5f5f5" : "#f9f9f9")
             }
             ctx.fillStyle = g
             ctx.fillRect(0.5, 0.5, width - 1, height - 1)
-            ctx.strokeStyle = root.dk ? "#646464" : "#b4b4b4"
+            ctx.strokeStyle = root.dk ? (active ? "#646464" : "#484747") : (active ? "#b4b4b4" : "#dadada")
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Center vertical divider
-            ctx.fillStyle = root.dk ? "#909090" : "#b4b4b4"
+            ctx.fillStyle = root.dk ? (active ? "#909090" : "#646363") : (active ? "#b4b4b4" : "#c6c6c6")
             ctx.fillRect(22, 1, 1, height - 2)
             // Plus glyph
-            ctx.fillStyle = root.dk ? "#e7e7e7" : "#313131"
+            ctx.fillStyle = root.dk ? (active ? "#e7e7e7" : "#807f7f") : (active ? "#313131" : "#989898")
             ctx.fillRect(6.5, 9.5, 10, 1)
             ctx.fillRect(11.0, 5.0, 1, 10)
             // Minus glyph
+            ctx.fillStyle = root.dk ? (active ? "#e7e7e7" : "#5e5d5d") : (active ? "#313131" : "#c8c8c8")
             ctx.fillRect(28.5, 9.5, 10, 1)
         }
         Connections {
@@ -286,7 +298,7 @@ Item {
             radius: 5
             color: root.allowAnyForestDomain
                 ? Theme.accent
-                : (root.dk ? "#3d3d3d" : "#ebebeb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb3Tick
