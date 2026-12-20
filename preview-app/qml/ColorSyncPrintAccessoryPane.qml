@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // ColorSync Utility Print Dialog Extension accessory pane (FilterDocPDE, 386x228).
-// Pixel-matched against macOS 26 ColorSync Utility.app (FilterDocPDE.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 ColorSync Utility.app (FilterDocPDE.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 386
     implicitHeight: 228
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool autoRotate: false
@@ -27,20 +27,20 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color disRadioFill: dark ? "#292929" : "#eaeaea"
-    readonly property color disCheckFill: dark ? "#292929" : "#e9e9e9"
-    readonly property color disText: dark ? "#565656" : "#b6b6b6"
-    readonly property color disPopupFill: dark ? "#262626" : "#ececec"
-    readonly property color disPopupText: dark ? "#5c5c5c" : "#afafaf"
-    readonly property color colorPopupText: dark ? "#636363" : "#a8a8a8"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color disRadioFill: dark ? "#323131" : "#f5f5f5"
+    readonly property color disCheckFill: dark ? "#343232" : "#f5f5f5"
+    readonly property color disText: dark ? "#767575" : "#b8b8b8"
+    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disPopupText: dark ? "#767575" : "#b8b8b8"
+    readonly property color colorPopupText: dark ? "#767575" : "#b8b8b8"
 
     // Auto Rotate checkbox (15, 7, 16x16)
     Item {
@@ -121,7 +121,7 @@ Rectangle {
         y: 36
         width: 71
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldBg
         border.width: 1
         border.color: root.fieldBorder
@@ -253,9 +253,9 @@ Rectangle {
         }
     }
 
-    // Color label + popup (15, 119 / 66.5, 115, 216x24)
+    // Color label + popup (17, 119 / 66.5, 115, 216x24)
     Text {
-        x: 15
+        x: 17
         y: 119
         text: "Color:"
         font.family: Theme.uiFont
@@ -267,11 +267,11 @@ Rectangle {
         y: 115
         width: 216
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.colorModes[root.colorModeIndex]
             font.family: Theme.uiFont
@@ -309,9 +309,9 @@ Rectangle {
         }
     }
 
-    // Intent label + popup (64.5, 151 / 126.5, 147, 195x24)
+    // Intent label + popup (66.5, 151 / 126.5, 147, 195x24)
     Text {
-        x: 64.5
+        x: 66.5
         y: 151
         text: "Intent:"
         font.family: Theme.uiFont
@@ -323,11 +323,11 @@ Rectangle {
         y: 147
         width: 195
         height: 24
-        radius: 6
+        radius: 7
         color: root.intentEnabled ? root.btnFill : root.disPopupFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.intents[root.intentIndex]
             font.family: Theme.uiFont
