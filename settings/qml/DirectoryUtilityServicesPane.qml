@@ -1,4 +1,4 @@
-// macOS 26 Directory Utility Services tab pane — pixel-matched to
+// macOS 27.3 Directory Utility Services tab pane — pixel-matched to
 // MainWindow-Main_t0i0-809x549 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property var services: []
     property int selectedIndex: -1
 
@@ -21,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -34,6 +35,9 @@ Item {
         border.width: 1
         border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
+
+        Rectangle { x: 0; y: 0; width: parent.width; height: 1; z: 3; color: root.dk ? "#242424" : "#fcfcfc" }
+        Rectangle { x: 0; y: 0; width: 1; height: 28; z: 3; color: root.dk ? "#242424" : "#fcfcfc" }
 
         Item {
             x: 1
@@ -174,45 +178,53 @@ Item {
         y: 456
         width: 23
         height: 20
+        property bool dkFlag: root.dk
+        onDkFlagChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var g = ctx.createLinearGradient(0, 0, 0, height)
-            if (root.dk) {
-                g.addColorStop(0.0, "#4b4b4b")
-                g.addColorStop(1.0, "#414141")
+            var g = ctx.createLinearGradient(0, 1, 0, height - 1)
+            if (dkFlag) {
+                g.addColorStop(0.0, "#4e4d4d")
+                g.addColorStop(1.0, "#474646")
             } else {
                 g.addColorStop(0.0, "#fafafa")
                 g.addColorStop(1.0, "#f5f5f5")
             }
             ctx.fillStyle = g
-            ctx.fillRect(0.5, 0.5, width - 1, height - 1)
-            ctx.strokeStyle = root.dk ? "#646464" : "#b4b4b4"
+            ctx.fillRect(1, 1, width - 2, height - 2)
+            ctx.strokeStyle = dkFlag ? "#676666" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Pencil icon
-            ctx.strokeStyle = root.dk ? "#e0e0e0" : "#303030"
-            ctx.lineWidth = 1.35
+            ctx.strokeStyle = dkFlag ? "#e7e7e7" : "#313131"
+            ctx.lineWidth = 1.4
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
             ctx.beginPath()
-            ctx.moveTo(7.0, 14.2)
-            ctx.lineTo(15.2, 6.0)
+            ctx.moveTo(7.5, 14.5)
+            ctx.lineTo(15.0, 7.0)
             ctx.stroke()
+            ctx.fillStyle = dkFlag ? "#e7e7e7" : "#313131"
             ctx.beginPath()
-            ctx.moveTo(6.2, 15.0)
-            ctx.lineTo(7.4, 13.8)
-            ctx.stroke()
-        }
-        Connections {
-            target: root
-            function onDkChanged() { editBtnCanvas.requestPaint() }
+            ctx.moveTo(6.5, 15.5); ctx.lineTo(8.5, 14.8); ctx.lineTo(7.2, 13.5)
+            ctx.closePath(); ctx.fill()
         }
 
         MouseArea {
             anchors.fill: parent
             onClicked: root.editRequested(root.selectedIndex)
         }
+    }
+
+    Text {
+        x: 69
+        y: 509
+        text: "Click the lock to make changes."
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.QtRendering
     }
 
     // Help circle button
@@ -223,8 +235,8 @@ Item {
         height: 24
         radius: 12
         color: helpMa.pressed
-            ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#363636" : "#efefef")
+            ? (root.dk ? "#4c4b4b" : "#dcdcdc")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -232,7 +244,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -249,17 +261,17 @@ Item {
         y: 505
         width: 59
         height: 24
-        radius: 6
+        radius: 7
         color: applyMa.pressed
-            ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#363636" : "#efefef")
+            ? (root.dk ? "#4c4b4b" : "#dcdcdc")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Apply"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

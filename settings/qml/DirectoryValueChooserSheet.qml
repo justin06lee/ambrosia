@@ -1,13 +1,14 @@
-// macOS 26 Directory Utility value chooser sheet (choose-win-447x275).
+// macOS 27.3 Directory Utility value chooser sheet (choose-win-447x275).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 447
-    implicitHeight: 277
+    implicitHeight: 275
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var values: []
     signal selectAllClicked()
     signal selectNoneClicked()
@@ -15,17 +16,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
         x: 20
-        y: 32
+        y: 30
         width: 407
         height: 198
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         // Header
         Item {
@@ -38,8 +39,24 @@ Item {
                 x: 27
                 y: 6
                 width: 1
-                height: 15.5
-                color: root.isDark ? "#424242" : "#e5e5e5"
+                height: 16
+                color: root.dark ? "#414141" : "#e5e5e5"
+            }
+
+            Rectangle {
+                x: 387
+                y: 6
+                width: 1
+                height: 16
+                color: root.dark ? "#414141" : "#e5e5e5"
+            }
+
+            Rectangle {
+                x: 404
+                y: 6
+                width: 1
+                height: 16
+                color: root.dark ? "#484848" : "#e5e5e5"
             }
 
             Text {
@@ -48,8 +65,8 @@ Item {
                 text: "Value"
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                font.weight: Font.Normal
-                color: root.isDark ? "#fafafa" : "#060606"
+                font.weight: Font.Medium
+                color: root.dark ? "#ffffff" : "#262626"
                 renderType: Text.QtRendering
             }
         }
@@ -60,15 +77,23 @@ Item {
             y: 28
             width: 405
             height: 1
-            color: root.isDark ? "#383838" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
-        // Zebra body
-        Item {
+        Rectangle {
             x: 1
             y: 29
             width: 405
-            height: 168
+            height: 0.5
+            color: root.dark ? "#343434" : "#eaeaea"
+        }
+
+        // Zebra body (stops 17pt before right border for NSScrollView scroller gutter)
+        Item {
+            x: 1
+            y: 29.5
+            width: 405
+            height: 167.5
             clip: true
 
             Repeater {
@@ -76,21 +101,12 @@ Item {
                 Rectangle {
                     required property int index
                     x: 0
-                    y: index * 16
-                    width: 405
-                    height: 16
+                    y: index === 0 ? 0 : (15.5 + (index - 1) * 16)
+                    width: 388
+                    height: index === 0 ? 15.5 : 16
                     color: index % 2 === 0
-                           ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#292929" : "#f4f5f5")
-
-                    Rectangle {
-                        visible: index === 0 && root.isDark
-                        x: 0
-                        y: 0
-                        width: 405
-                        height: 0.5
-                        color: "#2e2e2e"
-                    }
+                           ? (root.dark ? "#1e1e1e" : "#ffffff")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
         }
@@ -106,13 +122,13 @@ Item {
         Rectangle {
             required property var modelData
             x: modelData.bx
-            y: 238
+            y: 236
             width: modelData.bw
             height: 20
             radius: 5
             color: bma.pressed
-                   ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-                   : (root.isDark ? "#303030" : "#e3e3e3")
+                   ? (root.dark ? "#4c4b4b" : "#dcdcdc")
+                   : (root.dark ? "#3b3a3a" : "#efefef")
 
             Text {
                 anchors.centerIn: parent
@@ -120,7 +136,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#dfdfdf" : "#232323"
+                color: root.dark ? "#e5e5e5" : "#303030"
                 renderType: Text.QtRendering
             }
 
