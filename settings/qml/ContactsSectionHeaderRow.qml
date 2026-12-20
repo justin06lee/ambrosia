@@ -1,5 +1,5 @@
-// ContactsSectionHeaderRow.qml — macOS 26 Contacts person list section header row
-// Nib: AddressBook.framework/ABCleanPersonListHeaderCellView-view-269x24 (269x24)
+// ContactsSectionHeaderRow.qml — macOS 27.3 Contacts person list section header row
+// Nib: Contacts.app/ABCleanPersonListHeaderCellView.nib (269×24 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -19,7 +19,7 @@ Rectangle {
         x: 12.5
         y: 6.5
         text: root.title
-        color: root.isDark ? "#d1d1d1" : "#404040"
+        color: root.isDark ? "#d9d9d9" : "#515151"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold

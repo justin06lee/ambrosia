@@ -1,5 +1,5 @@
 // ContactsPrintStylePane.qml — Contacts Print panel style selector accessory pane
-// Nib: Contacts.app/ABPrintPanel-view-400x350 (400x350)
+// Nib: macOS 27.3 Contacts.app/ABPrintPanel.nib (400×350 pt)
 import QtQuick
 import Ambrosia
 
@@ -15,10 +15,10 @@ Item {
 
     readonly property var styles: ["Mailing Labels", "Envelopes", "Lists"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color popupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

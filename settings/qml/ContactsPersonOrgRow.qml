@@ -1,4 +1,4 @@
-// macOS 26 Contacts person and organization list cell (PersonListCell-view-271x52).
+// macOS 27.3 Contacts person and organization list cell (PersonListCell.nib, 271×52 pt).
 import QtQuick
 import Ambrosia
 
@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,7 +23,7 @@ Item {
         text: root.personName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -34,7 +34,7 @@ Item {
         text: root.organizationName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }
