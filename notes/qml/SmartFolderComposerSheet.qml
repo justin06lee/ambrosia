@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes Smart Folder composer sheet (718x330 pt, measured offscreen from
-// macOS 26 Notes.app FolderComposerViewController.nib).
+// macOS 27.3 Notes.app FolderComposerViewController.nib).
 Item {
     id: root
 
@@ -10,7 +10,7 @@ Item {
     property string folderName: "New Smart Folder"
     property bool makeSmart: false
     property string matchMode: "all"
-    property bool activeControls: false
+    property bool activeControls: true
 
     signal accepted(string name, bool smart, string matchMode)
     signal cancelled()
@@ -18,16 +18,16 @@ Item {
     implicitWidth: 718
     implicitHeight: 330
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color headingInk: dark ? "#ffffff" : "#000000"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333333" : "#c8c8c8"
-    readonly property color divider: dark ? "#393939" : "#d4d4d4"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
 
     Rectangle {
