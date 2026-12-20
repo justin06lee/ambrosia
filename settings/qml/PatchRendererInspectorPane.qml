@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Patch Renderer inspector (QCPatchRendererUI-view-300x469, 300x469pt).
-// Measured against macOS 26 QuartzComposer QCPatchRendererUI in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate QuartzComposer QCPatchRendererUI in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 300
@@ -26,31 +26,31 @@ Item {
     signal autoconfigureFromFileRequested()
     signal autoconfigureFromProtocolRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color checkUnchecked: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color checkChecked: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color popupFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color popupText: dark ? "#e0e0e0" : "#262626"
-    readonly property color bottomPopupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color bottomPopupText: dark ? "#dfdfdf" : "#232323"
-    readonly property color inlineBtnFill: dark ? "#292929" : "#e9e9e9"
-    readonly property color inlineBtnText: dark ? "#cacaca" : "#2f2f2f"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color primaryText: dark ? "#ffffff" : "#000000"
+    readonly property color checkText: dark ? "#e6e6e6" : "#1f1f1f"
+    readonly property color checkUnchecked: dark ? "#484747" : "#e5e5e5"
+    readonly property color checkChecked: dark ? "#525151" : "#d2d2d2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color popupText: dark ? "#e6e6e6" : "#1f1f1f"
+    readonly property color bottomPopupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color bottomPopupText: dark ? "#e6e6e6" : "#1f1f1f"
+    readonly property color inlineBtnFill: dark ? "#343232" : "#f5f5f5"
+    readonly property color inlineBtnText: dark ? "#e6e6e6" : "#1f1f1f"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellStripe: dark ? "#292929" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubRule: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color wellStripe: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSubRule: dark ? "#343434" : "#ffffff"
+    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
     readonly property color hdrText: dark ? "#ffffff" : "#272727"
-    readonly property color segBorder: dark ? "#5c5c5c" : "#b4b4b4"
-    readonly property color segMidDiv: dark ? "#858585" : "#b4b4b4"
+    readonly property color segBorder: dark ? "#6d6c6c" : "#b4b4b4"
+    readonly property color segMidDiv: dark ? "#959494" : "#b4b4b4"
     readonly property color segGlyph: dark ? "#fbfbfb" : "#1a1a1a"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
 
     Rectangle {
         anchors.fill: parent
@@ -212,12 +212,14 @@ Item {
                         var ctx = getContext("2d");
                         ctx.clearRect(0, 0, width, height);
                         if (isDark) {
-                            ctx.fillStyle = "#454545"; ctx.fillRect(1, 1, width - 2, 4);
-                            ctx.fillStyle = "#444444"; ctx.fillRect(1, 5, width - 2, 1);
-                            ctx.fillStyle = "#434343"; ctx.fillRect(1, 6, width - 2, 2);
-                            ctx.fillStyle = "#424242"; ctx.fillRect(1, 8, width - 2, 1.5);
-                            ctx.fillStyle = "#414141"; ctx.fillRect(1, 9.5, width - 2, 0.5);
-                            ctx.fillStyle = "#404040"; ctx.fillRect(1, 10, width - 2, 5);
+                            ctx.fillStyle = "#555454"; ctx.fillRect(1, 1, width - 2, 2);
+                            ctx.fillStyle = "#545454"; ctx.fillRect(1, 3, width - 2, 2);
+                            ctx.fillStyle = "#525252"; ctx.fillRect(1, 5, width - 2, 1);
+                            ctx.fillStyle = "#525151"; ctx.fillRect(1, 6, width - 2, 2);
+                            ctx.fillStyle = "#515050"; ctx.fillRect(1, 8, width - 2, 1.5);
+                            ctx.fillStyle = "#504f4f"; ctx.fillRect(1, 9.5, width - 2, 0.5);
+                            ctx.fillStyle = "#4f4e4e"; ctx.fillRect(1, 10, width - 2, 2.5);
+                            ctx.fillStyle = "#4e4d4d"; ctx.fillRect(1, 12.5, width - 2, 2.5);
                         } else {
                             ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, width - 2, 2);
                             ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3, width - 2, 3.5);
@@ -227,13 +229,13 @@ Item {
                             ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 13, width - 2, 2);
                         }
                         // Outer 1pt border
-                        ctx.fillStyle = isDark ? "#5c5c5c" : "#b4b4b4";
+                        ctx.fillStyle = isDark ? "#6d6c6c" : "#b4b4b4";
                         ctx.fillRect(0, 0, width, 1);
                         ctx.fillRect(0, height - 1, width, 1);
                         ctx.fillRect(0, 0, 1, height);
                         ctx.fillRect(width - 1, 0, 1, height);
                         // Center divider at x=17 (global x=49)
-                        ctx.fillStyle = isDark ? "#858585" : "#b4b4b4";
+                        ctx.fillStyle = isDark ? "#959494" : "#b4b4b4";
                         ctx.fillRect(17, 1, 1, height - 2);
                         // + glyph centered at (9, 8)
                         ctx.fillStyle = isDark ? "#fbfbfb" : "#1a1a1a";
@@ -431,9 +433,9 @@ Item {
     // Autoconfigure From Composition File... inline recessed pill
     Rectangle {
         x: 22
-        y: root.dark ? 408 : 409
+        y: 408
         width: 256
-        height: root.dark ? 14 : 12
+        height: 14
         radius: 6
         color: root.inlineBtnFill
 

@@ -1,4 +1,4 @@
-// macOS 26 Preview PDF Go to Page sheet (PVPDFPageNumberPanel-win-184x92).
+// macOS 27.3 Golden Gate Preview PDF Go to Page sheet (PVPDFPageNumberPanel-win-184x92).
 import QtQuick
 import Ambrosia
 
@@ -7,14 +7,15 @@ Item {
     implicitWidth: 184
     implicitHeight: 92
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string pageText: ""
     signal cancelClicked()
     signal okClicked(string pageText)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +26,7 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -35,9 +36,9 @@ Item {
         width: 76.5
         height: 24
         radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -47,7 +48,7 @@ Item {
             text: root.pageText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#ffffff" : "#000000"
             onTextEdited: root.pageText = text
             onAccepted: root.okClicked(root.pageText)
         }
@@ -59,14 +60,14 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
@@ -83,14 +84,14 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 

@@ -8,15 +8,16 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int choiceIndex: 0
     signal choiceSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color radioOff: dk ? "#343434" : "#dedede"
-    readonly property color radioOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color dotCol: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color radioOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color dotCol: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 

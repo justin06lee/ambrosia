@@ -1,4 +1,4 @@
-// PdfExportProgressSheet.qml — macOS 26 PhotoPrintProduct PDF Export progress sheet
+// PdfExportProgressSheet.qml — macOS 27.3 Golden Gate PhotoPrintProduct PDF Export progress sheet
 // Nib: PhotoPrintProduct.framework/KHProjectExportWindowController-win-400x132 (400x132)
 import QtQuick
 import Ambrosia 1.0
@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 132
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string heading: "Exporting PDF..."
     property real progress: 0.0
     signal cancelClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color trackFill: root.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: root.dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: "#aaaaaa"
 
     Text {
