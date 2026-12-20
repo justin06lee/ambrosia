@@ -1,5 +1,5 @@
-// macOS 26 Keychain Access ▸ New Certificate Preference sheet.
-// Pixel-matched against macOS 26 NewCertificatePrefItem-win-426x214 (426×217 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Keychain Access ▸ New Certificate Preference sheet.
+// Pixel-matched against macOS 27.3 NewCertificatePrefItem-win-426x217 (426×217 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,14 +17,14 @@ Item {
     signal canceled()
     signal added(string location, string cert)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disText: dark ? "#5c5c5c" : "#afafaf"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle {
         anchors.fill: parent
