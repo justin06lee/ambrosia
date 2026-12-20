@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Feedback Instructions Sheet — pixel-matched to FBAFollowupInstructionsViewController-view-586x542 (586x542pt)
+// macOS 27.3 Feedback Instructions Sheet — pixel-matched to FBAFollowupInstructionsViewController-view-586x542 (586x542pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -42,7 +42,7 @@ Rectangle {
         y: 496.5
         width: 16
         height: 1
-        color: root.dark ? "#393939" : "#e5e5e5"
+        color: root.dark ? "#404040" : "#e9e9e9"
     }
 
     Rectangle {
@@ -50,7 +50,7 @@ Rectangle {
         y: 497
         width: root.width - 16
         height: 0.5
-        color: root.dark ? "#393939" : "#e5e5e5"
+        color: root.dark ? "#404040" : "#e9e9e9"
     }
 
     Rectangle {
@@ -61,7 +61,7 @@ Rectangle {
         radius: 6
         color: doneMa.pressed
             ? (root.dark ? "#444444" : "#d8d8d8")
-            : (root.dark ? "#303030" : "#ebebeb")
+            : (root.dark ? "#343434" : "#ededed")
 
         Text {
             anchors.centerIn: parent

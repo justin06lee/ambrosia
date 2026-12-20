@@ -1,4 +1,4 @@
-// FeedbackResponseHeaderRow — macOS 26 FBASubmittedResponseViewController-view-491x26
+// FeedbackResponseHeaderRow — macOS 27.3 FBASubmittedResponseViewController-view-491x26
 // Submitted feedback section header label ("RESPONSE").
 import QtQuick
 import Ambrosia
@@ -10,12 +10,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string title: "RESPONSE"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,7 +24,7 @@ Item {
         text: root.title
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        font.weight: Font.Normal
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 }

@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Feedback Assistant License Agreement sheet (FBALegalController-win-734x497, 734x497pt).
-// Measured against macOS 26 Feedback Assistant FBALegalController in Dark and Light modes.
+// Measured against macOS 27.3 Feedback Assistant FBALegalController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 734
@@ -17,13 +17,13 @@ Item {
     signal declined()
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#484747" : "#d6d6d6"
+    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
 
     Rectangle {
         anchors.fill: parent
