@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Audio MIDI Setup Multi-Output Device editor, pixel-matched to macOS 26
+// Audio MIDI Setup Multi-Output Device editor, pixel-matched to macOS 27
 // Audio MIDI Setup.app StackEditor.nib (754×220 pt).
 Rectangle {
     id: root
@@ -10,21 +10,22 @@ Rectangle {
     implicitHeight: 220
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool isDark: Theme.dark
+    color: root.isDark ? "#242222" : "#ffffff"
 
     property string primaryDevice: "None"
     property string sampleRate: "None"
 
     signal configureSpeakersClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color dimInk: Theme.dark ? "#7a7a7a" : "#8e8e8e"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color tblBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#5c5c5c"
-    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color tickCol: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color labelInk: root.isDark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: root.isDark ? "#e5e5e5" : "#303030"
+    readonly property color dimInk: root.isDark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color ctrlFill: root.isDark ? "#3b3a3a" : "#efefef"
+    readonly property color tblBg: root.isDark ? "#1e1e1e" : "#ffffff"
+    readonly property color hdrInk: root.isDark ? "#ffffff" : "#343434"
+    readonly property color hdrLine: root.isDark ? "#393939" : "#e5e5e5"
+    readonly property color tickCol: root.isDark ? "#414141" : "#e5e5e5"
 
     Text {
         x: 18; y: 20; width: 99.5; height: 16
@@ -37,9 +38,11 @@ Rectangle {
         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.primaryDevice; color: root.dimInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
+            property bool dk: root.isDark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = dk ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
             }
@@ -57,9 +60,11 @@ Rectangle {
         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.sampleRate; color: root.dimInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
+            property bool dk: root.isDark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = dk ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
             }
