@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Full-pane library update progress view, pixel-matched to macOS 26 Photos'
+// Full-pane library update progress view, pixel-matched to macOS 27.3 Photos'
 // IPXLibraryUpgradeProgressViewController.nib (970×711 pt).
 Rectangle {
     id: view
@@ -13,9 +13,9 @@ Rectangle {
     property real progress: 0.0
     property string footerText: "iCloud Photos is not turned on. You can turn on iCloud Photos in Photos Preferences."
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color accentBlue: "#007aff"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     width: 970
     height: 711
@@ -42,9 +42,9 @@ Rectangle {
         width: 260
         height: 8
         radius: 4
-        color: Theme.dark ? "#303030" : "#dedede"
+        color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: Theme.dark ? "#383838" : "#cecece"
+        border.color: Theme.dark ? "#454444" : "#e5e5e5"
 
         Rectangle {
             x: 0

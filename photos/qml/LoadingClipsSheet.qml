@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Media Loading Clips progress sheet, pixel-matched to macOS 26
+// Media Loading Clips progress sheet, pixel-matched to macOS 27.3
 // QuickTime Player.app MGClipLoadingWithCancelWindow.nib (350×91 pt).
 Rectangle {
     id: root
@@ -10,18 +10,18 @@ Rectangle {
     implicitHeight: 91
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property real progress: 0.0
     property string statusText: "Loading Clips…"
 
     signal cancelClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: Theme.dark ? "#454444" : "#e5e5e5"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 20; y: 13; width: 310; height: 8; radius: 4

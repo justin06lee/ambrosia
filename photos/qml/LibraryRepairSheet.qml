@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Library Permissions Repair progress sheet, pixel-matched to macOS 26 Photos'
+// Library Permissions Repair progress sheet, pixel-matched to macOS 27.3 Photos'
 // IPXLibraryRepairProgressController.nib (492×84 pt).
 Item {
     id: sheet
 
+    implicitWidth: 492
+    implicitHeight: 84
     property var window: null
     property bool activeControls: true
     property bool matchNib: false
@@ -15,13 +17,13 @@ Item {
     property string statusText: "Repairing library permissions…"
     property real progress: 0.0
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#dedede"
-    readonly property color trackRim: Theme.dark ? "#383838" : "#cecece"
-    readonly property color barFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
+    readonly property color barFill: progress > 0 && activeControls
+        ? "#007aff"
         : "#aaaaaa"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     function open() {
         progress = 0.0;
@@ -37,6 +39,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
@@ -57,7 +60,7 @@ Item {
         width: 492
         height: 84
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
