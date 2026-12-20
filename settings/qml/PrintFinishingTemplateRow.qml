@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Print Finishing Template Row — pixel-matched to PMFinishingOptions-view-484x34 (484x34pt)
+// macOS 27.3 Print Finishing Template Row — pixel-matched to PMFinishingOptions-view-484x34 (484x34pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -14,22 +14,22 @@ Rectangle {
     height: 34
     implicitWidth: 484
     implicitHeight: 34
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         anchors.fill: parent
-        radius: 10
-        color: root.dark ? "#242424" : "#efefef"
+        radius: 12
+        color: root.dark ? "#2c2b2b" : "#f9f9f9"
         border.width: 1
-        border.color: root.dark ? "#2a2a2a" : "#e8e8e8"
+        border.color: root.dark ? "#353434" : "#f4f4f4"
 
         Text {
-            x: 13.5
+            x: 13
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             color: root.dark ? "#ffffff" : "#000000"
         }
 
@@ -40,8 +40,8 @@ Rectangle {
             height: 24
             radius: 6
             color: popArea.pressed
-                ? (root.dark ? "#424242" : "#d0d0d0")
-                : (root.dark ? "#353535" : "#dddddd")
+                ? (root.dark ? "#4d4c4c" : "#dcdcdc")
+                : (root.dark ? "#414040" : "#eaeaea")
 
             Text {
                 x: 8
@@ -49,7 +49,7 @@ Rectangle {
                 text: root.templates[root.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e0e0e0" : "#222222"
+                color: root.dark ? "#e5e5e5" : "#2c2c2c"
             }
 
             Canvas {
@@ -63,7 +63,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#e0e0e0" : "#222222"
+                    ctx.strokeStyle = isDark ? "#e5e5e5" : "#2c2c2c"
                     ctx.lineWidth = 1.4
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
