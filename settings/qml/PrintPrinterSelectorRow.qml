@@ -1,4 +1,4 @@
-// PrintPrinterSelectorRow — macOS 26 PMPrinterSelection-view-488x30
+// PrintPrinterSelectorRow — macOS 27.3 PMPrinterSelection-view-488x30
 // Print dialog printer selection row with left label and right-aligned popup control.
 import QtQuick
 import Ambrosia
@@ -10,16 +10,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var printers: ["", "AirPrint Laser", "Office Color", "Save as PDF"]
     property int currentIndex: 0
     signal printerChanged(int index, string name)
 
-    onIsDarkChanged: prnChev.requestPaint()
+    onDarkChanged: prnChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -27,15 +28,15 @@ Item {
         text: "Printer"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        font.weight: Font.Normal
+        color: root.dark ? "#ffffff" : "#000000"
     }
 
     Rectangle {
         x: 418.5; y: 3; width: 57.5; height: 24; radius: 6
         color: popArea.pressed
-            ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-            : (root.isDark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -43,7 +44,7 @@ Item {
             text: root.printers[root.currentIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         Canvas {
@@ -52,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
