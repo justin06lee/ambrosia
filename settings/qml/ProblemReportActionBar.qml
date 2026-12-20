@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Problem Reporter action footer bar (ProblemReportWindow action strip, 496x55).
-// Pixel-matched against macOS 26 Problem Reporter.app (ProblemReportWindow.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Problem Reporter.app (ProblemReportWindow.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 496
     implicitHeight: 55
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool detailsShown: false
@@ -18,8 +18,8 @@ Rectangle {
     signal dontSendClicked()
     signal sendClicked()
 
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         x: 1

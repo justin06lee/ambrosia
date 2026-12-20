@@ -1,4 +1,4 @@
-// Safari Private Browsing Protections Banner (macOS 26 PrivateBrowsingPrivacyProtectionsBanner-view-1477x47)
+// Safari Private Browsing Protections Banner (macOS 27.3 PrivateBrowsingPrivacyProtectionsBanner-view-1477x47)
 // 1477x47 pt top-of-page privacy protections notice banner with Dismiss and Reload actions.
 import QtQuick
 import Ambrosia
@@ -16,10 +16,10 @@ Item {
     signal dismissClicked()
     signal reloadClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
+    readonly property color btnFgColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -37,9 +37,9 @@ Item {
         font.weight: Font.Medium
     }
 
-    // Dismiss button (x=1157.5, y=11.5, w=71, h=24, r=5)
+    // Dismiss button (x=1157.5, y=11.5, w=71, h=24, r=6)
     Rectangle {
-        x: 1157.5; y: 11.5; width: 71; height: 24; radius: 5
+        x: 1157.5; y: 11.5; width: 71; height: 24; radius: 6
         color: root.btnColor
         Text {
             anchors.centerIn: parent
@@ -57,9 +57,9 @@ Item {
         }
     }
 
-    // Reload with Reduced Protections button (x=1236.5, y=11.5, w=224.5, h=24, r=5)
+    // Reload with Reduced Protections button (x=1236.5, y=11.5, w=224.5, h=24, r=6)
     Rectangle {
-        x: 1236.5; y: 11.5; width: 224.5; height: 24; radius: 5
+        x: 1236.5; y: 11.5; width: 224.5; height: 24; radius: 6
         color: root.btnColor
         Text {
             anchors.centerIn: parent
