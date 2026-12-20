@@ -13,12 +13,12 @@ Item {
     signal canceled()
     signal connectRequested(string passcode)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dk ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent

@@ -1,4 +1,4 @@
-// macOS 26 Bluetooth pairing code input row (IOBluetoothUICollectionView-view-274x37).
+// macOS 27.3 Bluetooth pairing code input row (IOBluetoothUI/IOBluetoothUICollectionView.nib, 274x37).
 import QtQuick
 import Ambrosia
 
@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -22,15 +22,15 @@ Item {
         text: "Code:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 48; y: 6; width: 76; height: 26; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.isDark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -39,7 +39,7 @@ Item {
             text: root.pairingCode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e1e1e1" : "#212121"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
             onTextEdited: { root.pairingCode = text; root.codeEdited(text) }
         }
