@@ -1,5 +1,5 @@
-// ObjectListFilterBarPane — macOS 26 INTObjectListController-view-307x458
-// Object hierarchy browser pane with bottom Filter capsule, disabled Parents toggle, and Cells toggle.
+// ObjectListFilterBarPane — macOS 27.3 INTObjectListController-view-307x458
+// Object hierarchy browser pane with bottom Filter capsule, Parents toggle, and Cells toggle.
 import QtQuick
 import Ambrosia
 
@@ -10,39 +10,46 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string filterText: ""
-    property bool showParents: false
-    property bool parentsEnabled: false
-    property bool showCells: false
+    property bool showParents: true
+    property bool parentsEnabled: true
+    property bool showCells: true
     signal filterChanged(string text)
 
-    onIsDarkChanged: magIcon.requestPaint()
+    onDarkChanged: {
+        magIcon.requestPaint()
+        parentsChk.requestPaint()
+        cellsChk.requestPaint()
+    }
+    onShowParentsChanged: parentsChk.requestPaint()
+    onShowCellsChanged: cellsChk.requestPaint()
 
     // Main list background
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 426
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Divider hairline
     Rectangle {
         x: 0; y: 426; width: parent.width; height: 0.5
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     // Bottom filter toolbar
     Rectangle {
         x: 0; y: 426.5; width: parent.width; height: 31.5
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Pill Filter search field
     Rectangle {
         x: 3; y: 429; width: 191; height: 26; radius: 13
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Canvas {
             id: magIcon
@@ -50,7 +57,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#a5a5a5" : "#6c6c6c"
+                ctx.strokeStyle = root.dark ? "#a8a8a8" : "#828282"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -69,7 +76,7 @@ Item {
             text: root.filterText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             onTextEdited: {
                 root.filterText = text
                 root.filterChanged(text)
@@ -82,18 +89,30 @@ Item {
             text: "Filter"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#9e9e9e" : "#747474"
+            color: root.dark ? "#a8a8a8" : "#828282"
         }
     }
 
-    // Parents checkbox (disabled by default)
+    // Parents checkbox
     Item {
         x: 197; y: 435; width: 58; height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: root.parentsEnabled
-                ? (root.isDark ? "#343434" : "#dedede")
-                : (root.isDark ? "#292929" : "#e9e9e9")
+                ? (root.showParents ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb"))
+                : (root.dark ? "#302f2f" : "#f7f7f7")
+            Canvas {
+                id: parentsChk
+                anchors.fill: parent
+                visible: root.showParents
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.2); ctx.stroke()
+                }
+            }
         }
         Text {
             x: 18; y: 0.5
@@ -101,8 +120,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.parentsEnabled
-                ? (root.isDark ? "#dddddd" : "#262626")
-                : (root.isDark ? "#565656" : "#b6b6b6")
+                ? (root.dark ? "#e5e5e5" : "#242424")
+                : (root.dark ? "#686767" : "#b8b8b8")
         }
         MouseArea {
             anchors.fill: parent
@@ -116,14 +135,26 @@ Item {
         x: 259; y: 435; width: 45; height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
-            color: root.isDark ? "#343434" : "#dedede"
+            color: root.showCells ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb")
+            Canvas {
+                id: cellsChk
+                anchors.fill: parent
+                visible: root.showCells
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.2); ctx.stroke()
+                }
+            }
         }
         Text {
             x: 18; y: 0.5
             text: "Cells"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dddddd" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
         MouseArea {
             anchors.fill: parent

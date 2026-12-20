@@ -1,4 +1,4 @@
-// OnboardingEnableTogglePane — macOS 26 UAOnboardingImageEnableViewController-view-450x342
+// OnboardingEnableTogglePane — macOS 27.3 UAOnboardingImageEnableViewController-view-450x342
 // Centered Enable checkbox toggle for accessibility/onboarding image setup.
 import QtQuick
 import Ambrosia
@@ -10,16 +10,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool checked: true
     signal toggled(bool checked)
 
-    onIsDarkChanged: checkGlyph.requestPaint()
+    onDarkChanged: checkGlyph.requestPaint()
     onCheckedChanged: checkGlyph.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -28,8 +29,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.checked
-                ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                : (root.isDark ? "#2a2a2a" : "#e5e5e5")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: checkGlyph
@@ -38,7 +39,7 @@ Item {
                     var ctx = getContext("2d")
                     ctx.reset()
                     if (!root.checked) return
-                    ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -56,7 +57,7 @@ Item {
             text: "Enable"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
         }
 
         MouseArea {

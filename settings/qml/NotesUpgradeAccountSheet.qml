@@ -1,4 +1,4 @@
-// NotesUpgradeAccountSheet.qml — macOS 26 Notes iCloud Account Upgrade prompt sheet
+// NotesUpgradeAccountSheet.qml — macOS 27.3 Notes iCloud Account Upgrade prompt sheet
 // Nib: Notes.app/ICSEMacViewController-view-420x134 (420x138)
 import QtQuick
 import Ambrosia 1.0
@@ -9,14 +9,15 @@ Rectangle {
     implicitHeight: 138
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     signal cancelClicked()
     signal goToNotesClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 106; y: 16; width: 294; height: 16
