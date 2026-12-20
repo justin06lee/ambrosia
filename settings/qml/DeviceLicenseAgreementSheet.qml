@@ -1,5 +1,5 @@
 // DeviceLicenseAgreementSheet.qml — Software License Agreement sheet with scrollable document and acceptance checkbox
-// Reference: macOS 26 DeviceEULAViewController-view-470x475 (470x475)
+// Reference: macOS 27.3 DeviceEULAViewController.nib (470×475 pt)
 import QtQuick
 import Ambrosia 1.0
 
@@ -19,16 +19,16 @@ Item {
     signal saveRequested()
     signal continued()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color checkTextColor: dark ? "#dddddd" : "#262626"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color checkedBoxColor: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color uncheckedBoxColor: dark ? "#343434" : "#dedede"
-    readonly property color checkMarkColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color buttonBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonText: dark ? "#dfdfdf" : "#232323"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkTextColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color checkedBoxColor: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color uncheckedBoxColor: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkMarkColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -37,23 +37,23 @@ Item {
 
     Text {
         x: 40
-        y: 25
+        y: 24
         width: 390
         text: root.titleText
         font.family: Theme.uiFont
-        font.pixelSize: 22
+        font.pixelSize: 24
         color: root.textColor
     }
 
     Text {
         x: 40
-        y: 65
+        y: 64
         width: 400
         wrapMode: Text.WordWrap
-        lineHeight: 1.28
+        lineHeight: 1.24
         text: root.subtitleText
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 15
         color: root.textColor
     }
 
@@ -66,12 +66,13 @@ Item {
         color: root.sepColor
     }
 
-    // Middle rule (sits behind the white document viewport at y=365.5..366.0)
+    // Middle rule (alpha separator: white-on-white in Dark stays #ffffff at y=365.5; black-on-white in Light renders #eaeaea at y=365.5..366.0)
     Rectangle {
         x: 20
         y: 365.5
         width: 430
         height: 1
+        z: root.dark ? 0 : 2
         color: root.sepColor
     }
 
