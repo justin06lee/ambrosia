@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes gallery grid section header row, pixel-matched to macOS 26 Notes'
+// Notes gallery grid section header row, pixel-matched to macOS 27.3 Notes'
 // ICMNoteGridSectionHeaderView.nib (500×30 pt).
 Rectangle {
     id: root
@@ -10,11 +10,11 @@ Rectangle {
     implicitHeight: 30
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string title: "Do not localize"
 
-    readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 0; y: 15; width: root.width; height: 16
