@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Outgoing SMTP delivery fallback sheet, pixel-matched to macOS 26 Mail's
+// Outgoing SMTP delivery fallback sheet, pixel-matched to macOS 27.3 Mail's
 // DeliveryFallbackPanel.nib (547×260 pt modal sheet).
 Item {
     id: sheet
@@ -11,6 +11,7 @@ Item {
     property bool activeControls: true
     property bool useAppIcon: true
     property bool showRows: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property string headingText: "Cannot Send Message"
@@ -25,17 +26,18 @@ Item {
     signal openSmtpSettings()
     signal openConnectionDoctor()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: Theme.dark ? "#414040" : "#eaeaea"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(reason) {
         headingText = "Cannot Send Message";
@@ -87,11 +89,11 @@ Item {
         anchors.centerIn: parent
         width: 547
         height: 260
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -157,7 +159,7 @@ Item {
         // Outgoing servers scroll box (x=95, y=74, 290×122)
         Rectangle {
             x: 95; y: 74; width: 290; height: 122
-            color: sheet.ground
+            color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
 

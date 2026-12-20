@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Contacts.app vCard Preferences pane (ABVCardPreferencesModule, 540x181).
-// Pixel-matched against macOS 26 Contacts.app (ABVCardPreferencesModule.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Contacts.app (ABVCardPreferencesModule.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 540
     implicitHeight: 181
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool vcard21: false
@@ -23,13 +23,13 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color disPopupFill: dark ? "#262626" : "#ececec"
-    readonly property color disPopupText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disPopupText: dark ? "#6f6e6e" : "#9a9a9a"
 
     // vCard Format radios
     Text {

@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Contacts.app Save Layout Name sheet (ABLayoutName, 370x112).
-// Pixel-matched against macOS 26 Contacts.app (ABLayoutName.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Contacts.app (ABLayoutName.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 370
     implicitHeight: 112
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string layoutName: ""
@@ -18,12 +18,12 @@ Rectangle {
     signal accepted(string name)
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disBtnText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnText: dark ? "#6f6e6e" : "#9a9a9a"
 
     Text {
         x: 18.5
