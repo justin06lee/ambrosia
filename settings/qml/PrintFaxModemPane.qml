@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Print Dialog Fax Modem Options PDE (FaxModemPDE, 307x120).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (FaxModemPDE.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (FaxModemPDE.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 307
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool toneDialing: true
@@ -17,10 +17,10 @@ Rectangle {
     property bool waitForDialTone: true
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color offFill: dark ? "#343434" : "#dedede"
-    readonly property color onFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color onGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color offFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color onFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color onGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     component RadioBtn: Item {
         id: rb
