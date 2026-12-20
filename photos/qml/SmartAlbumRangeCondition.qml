@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Smart Album ComboBox Range condition row, pixel-matched to macOS 26
+// Photos Smart Album ComboBox Range condition row, pixel-matched to macOS 27.3
 // Photos' IPXSmartAlbumConditionComboBoxView.nib (421×28 pt).
 Rectangle {
     id: root
@@ -10,19 +10,19 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string operatorLabel: ""
     property string minValue: ""
     property string maxValue: ""
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color comboChevron: Theme.dark ? "#e2e2e2" : "#1f1f1f"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
+    readonly property color comboChevron: Theme.dark ? "#e8e8e8" : "#292929"
 
     component ComboField: Rectangle {
         property string value: ""

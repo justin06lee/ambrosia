@@ -1,9 +1,8 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Photos
 
-// File ▸ New Smart Album… (⌥⌘N), pixel-matched to macOS 26 Photos'
+// File ▸ New Smart Album… (⌥⌘N), pixel-matched to macOS 27.3 Photos'
 // IPXSmartAlbumEditorView.nib (634×145 pt base sheet expanding with live
 // predicate rows).
 Item {
@@ -12,6 +11,7 @@ Item {
     property var window: null
     property bool activeControls: true
     property bool showRules: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property string albumName: ""
@@ -26,19 +26,19 @@ Item {
 
     signal created(string name, string matchMode, var rules)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#f7f7f7"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color boxFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open() {
         albumName = "Untitled Smart Album";
@@ -117,11 +117,11 @@ Item {
         anchors.centerIn: parent
         width: 634
         height: sheet.sheetHeight
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

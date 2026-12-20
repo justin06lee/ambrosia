@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Smart Album Dual-Popup condition row, pixel-matched to macOS 26
+// Photos Smart Album Dual-Popup condition row, pixel-matched to macOS 27.3
 // Photos' IPXSmartAlbumConditionPopupView.nib (412×28 pt).
 Rectangle {
     id: root
@@ -10,13 +10,13 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string operatorLabel: ""
     property string valueLabel: ""
 
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     component CondPopup: Rectangle {
         property string label: ""
