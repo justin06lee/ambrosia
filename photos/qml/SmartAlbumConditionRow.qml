@@ -2,15 +2,15 @@ import QtQuick
 import Ambrosia
 
 // Photos Smart Album condition row (criterion popup + circular minus/plus
-// buttons), pixel-matched to macOS 26 Photos' IPXSmartAlbumConditionRowView.nib.
+// buttons), pixel-matched to macOS 27.3 Photos' IPXSmartAlbumConditionRowView.nib.
 Rectangle {
     id: root
 
-    implicitWidth: 196
+    implicitWidth: 650
     implicitHeight: 33
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string criterionText: ""
     property bool canRemove: true
@@ -19,8 +19,8 @@ Rectangle {
     signal removeClicked()
     signal addClicked()
 
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     // Criterion popup button (x=4, y=4.5, w=130, h=24, r=6)
     Rectangle {

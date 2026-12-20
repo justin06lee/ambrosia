@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Slideshow Settings Music sidebar pane, pixel-matched to macOS 26 Photos'
+// Photos Slideshow Settings Music sidebar pane, pixel-matched to macOS 27.3 Photos'
 // IPXSlideshowSettingsMusicViewController.nib (239×719 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 719
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property var selectedTracks: []
     property var libraryTracks: []
@@ -20,8 +20,8 @@ Rectangle {
     signal trackRemoved(int index)
     signal trackAdded(int index)
 
-    readonly property color headingInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
 
     // SELECTED MUSIC heading (x=24, y=78, h=16)
     Text {
