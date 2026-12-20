@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Audio/AVB Entity Search progress sheet (AACEntitySearchWindowController-win-480x137, 480x137pt).
-// Measured against macOS 26 AVB Audio Configuration AACEntitySearchWindowController in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate AVB Configuration AACEntitySearchWindowController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 480
@@ -19,14 +19,14 @@ Item {
     signal searchAgain()
     signal continued()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: dark ? "#383838" : "#d8d8d8"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color capFill: "#aaaaaa"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#464646" : "#e0e0e0"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Audio MIDI Setup device configuration pane, pixel-matched to macOS 26
+// Audio MIDI Setup device configuration pane, pixel-matched to macOS 27.3 Golden Gate
 // Audio MIDI Setup.app AudioDevicePanel.nib (610×412 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 412
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string clockSource: "None"
     property string lockLabel: "Label"
@@ -23,15 +24,15 @@ Rectangle {
 
     signal configureSpeakersClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color mutedInk: Theme.dark ? "#8b8b8b" : "#6c6c6c"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color segSelected: Theme.dark ? "#4a4a4a" : "#c7c7c7"
-    readonly property color disabledFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disabledInk: Theme.dark ? "#767676" : "#9c9c9c"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color mutedInk: dark ? "#8b8b8b" : "#6c6c6c"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color segSelected: dark ? "#0d7eff" : "#0078fb"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
 
     component PopUp: Rectangle {
         id: pu
@@ -51,7 +52,7 @@ Rectangle {
     }
 
     Text { x: 18; y: 24; width: 86.5; height: 16; text: "Clock Source:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    PopUp { x: 114.5; y: 20; width: 80; value: root.clockSource }
+    PopUp { x: 114.5; y: 19.5; width: 80; value: root.clockSource }
 
     Canvas {
         x: 92; y: 55; width: 13; height: 15
@@ -71,20 +72,20 @@ Rectangle {
     Rectangle {
         x: 235; y: 98; width: 140; height: 24; radius: 6; color: root.ctrlFill
         Rectangle { x: root.activeTab === 0 ? 0 : 70; y: 0; width: 70; height: 24; radius: 6; color: root.segSelected }
-        Text { x: 0; y: 0; width: 70; height: 24; text: "Input"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { x: 70; y: 0; width: 70; height: 24; text: "Output"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        Text { x: 0; y: 0; width: 70; height: 24; text: "Input"; color: root.activeTab === 0 ? "#ffffff" : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        Text { x: 70; y: 0; width: 70; height: 24; text: "Output"; color: root.activeTab === 1 ? "#ffffff" : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         MouseArea { x: 0; y: 0; width: 70; height: 24; cursorShape: Qt.PointingHandCursor; onClicked: root.activeTab = 0 }
         MouseArea { x: 70; y: 0; width: 70; height: 24; cursorShape: Qt.PointingHandCursor; onClicked: root.activeTab = 1 }
     }
 
     Text { x: 18; y: 138; width: 86.5; height: 16; text: "Stream:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    PopUp { x: 112.5; y: 134; width: 136.5; value: root.streamLabel }
+    PopUp { x: 112.5; y: 133.5; width: 136.5; value: root.streamLabel }
 
     Text { x: 18; y: 173; width: 86.5; height: 16; text: "Source:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    PopUp { x: 112.5; y: 169; width: 57.5; value: root.sourceLabel }
+    PopUp { x: 112.5; y: 168.5; width: 57.5; value: root.sourceLabel }
 
     Text { x: 18; y: 208; width: 86.5; height: 16; text: "Format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    PopUp { x: 112.5; y: 204; width: 57.5; value: root.formatLabel }
+    PopUp { x: 112.5; y: 203.5; width: 57.5; value: root.formatLabel }
     Text { x: 178; y: 208; height: 16; text: root.staticFormat; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
 
     // Channels table area
