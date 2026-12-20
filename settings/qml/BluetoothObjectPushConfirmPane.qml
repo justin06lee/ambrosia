@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Bluetooth File Exchange — Incoming Object Push confirmation pane (388×113)
+// macOS 27.3 Bluetooth File Exchange — Incoming Object Push confirmation pane (OBEXAgent/ObjectPushHandler.nib, 388×113)
 Rectangle {
     id: root
 
@@ -17,7 +17,7 @@ Rectangle {
     implicitHeight: 113
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dk ? "#242222" : "#ffffff"
 
     // Transfer info card (14, 5, 360×57, r=10)
     Rectangle {
@@ -26,7 +26,7 @@ Rectangle {
         width: 360
         height: 57
         radius: 10
-        color: root.dk ? "#282828" : "#f9f9f9"
+        color: root.dk ? "#2d2c2c" : "#f9f9f9"
 
         Text {
             anchors.fill: parent
@@ -34,7 +34,7 @@ Rectangle {
             visible: root.transferSummary.length > 0
             text: root.transferSummary
             wrapMode: Text.WordWrap
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -49,8 +49,8 @@ Rectangle {
         height: 14
         radius: 4
         color: root.acceptAll
-            ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            ? (root.dk ? "#0d7eff" : "#0078fb")
+            : (root.dk ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: acceptAllTick
@@ -84,7 +84,7 @@ Rectangle {
         x: 30
         y: 83
         text: qsTr("Accept all")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -105,12 +105,12 @@ Rectangle {
         width: 67
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Decline")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -130,12 +130,12 @@ Rectangle {
         width: 67
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Accept")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
