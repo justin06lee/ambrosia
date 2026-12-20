@@ -2,35 +2,35 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Gradient Points Inspector pane (QCGradientUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework (QCGradientUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework (QCGradientUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string pointsText: ""
+    property string pointsText: "3"
     property bool clearDepthBuffer: false
 
     signal stepUp()
     signal stepDown()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepDisFill: dark ? "#262626" : "#ececec"
-    readonly property color stepDiv: dark ? "#464646" : "#cccccc"
-    readonly property color glyphColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color glyphDisColor: dark ? "#5c5c5c" : "#afafaf"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepDisFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepDiv: dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color glyphColor: dark ? "#b0b0b0" : "#898989"
+    readonly property color glyphDisColor: dark ? "#b0b0b0" : "#898989"
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     Text { x: 19; y: 23; text: "Number of Gradient Points"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
 
