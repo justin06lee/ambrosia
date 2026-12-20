@@ -1,4 +1,4 @@
-// Preview Print Preview Action Footer (macOS 26 PVPrintPreviewView-view-400x31)
+// Preview Print Preview Action Footer (macOS 27.3 PVPrintPreviewView-view-400x31)
 // 400x31 pt right-aligned Cancel and Print footer bar.
 import QtQuick
 import Ambrosia
@@ -15,9 +15,9 @@ Item {
     signal cancelClicked()
     signal printClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color fgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fgColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -25,7 +25,7 @@ Item {
     }
 
     Rectangle {
-        x: 219; y: 3.5; width: 82; height: 24; radius: 5
+        x: 219; y: 3.5; width: 82; height: 24; radius: 6
         color: root.btnColor
 
         Text {
@@ -46,7 +46,7 @@ Item {
     }
 
     Rectangle {
-        x: 309; y: 3.5; width: 82; height: 24; radius: 5
+        x: 309; y: 3.5; width: 82; height: 24; radius: 6
         color: root.btnColor
 
         Text {
