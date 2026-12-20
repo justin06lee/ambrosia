@@ -1,4 +1,4 @@
-// macOS 26 GraphFoundation key-value settings table (GFSettingsView-view-300x100).
+// macOS 27.3 GraphFoundation key-value settings table (GFSettingsView.nib, 300×100).
 import QtQuick
 import Ambrosia
 
@@ -7,15 +7,16 @@ Item {
     implicitWidth: 300
     implicitHeight: 100
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var rows: []
     property int selectedIndex: -1
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         // Header
         Item {
@@ -48,13 +49,20 @@ Item {
 
             Repeater {
                 model: [58, 111, 124, 137, 150, 167]
-                Rectangle {
+                Item {
                     required property int modelData
                     x: modelData - 1
-                    y: 6
+                    y: 0
                     width: 1
-                    height: 16
-                    color: root.isDark ? "#464646" : "#cbcbcb"
+                    height: 27
+                    Rectangle {
+                        anchors.fill: parent
+                        color: root.dark ? "#252525" : "#eaeaea"
+                    }
+                    Rectangle {
+                        x: 0; y: 6; width: 1; height: 16
+                        color: root.dark ? "#474747" : "#d0d0d0"
+                    }
                 }
             }
         }
@@ -65,7 +73,7 @@ Item {
             y: 28
             width: 298
             height: 1
-            color: root.isDark ? "#383838" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         // Zebra body + column gridlines
@@ -88,16 +96,16 @@ Item {
                     color: (root.selectedIndex === index && index < root.rows.length)
                            ? "#0a84ff"
                            : (index % 2 === 0
-                              ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                              : (root.isDark ? "#292929" : "#f4f5f5"))
+                              ? (root.dark ? "#1e1e1e" : "#ffffff")
+                              : (root.dark ? "#2d2d2d" : "#f4f5f5"))
 
                     Rectangle {
-                        visible: index === 0 && root.isDark && root.selectedIndex !== 0
+                        visible: index === 0 && root.dark && root.selectedIndex !== 0
                         x: 0
                         y: 0
                         width: 298
                         height: 0.5
-                        color: "#2e2e2e"
+                        color: "#343434"
                     }
 
                     Repeater {
@@ -109,8 +117,8 @@ Item {
                             width: 1
                             height: 16
                             color: rowRect.index % 2 === 0
-                                   ? (root.isDark ? "#393939" : "#e5e5e5")
-                                   : (root.isDark ? "#434343" : "#dbdcdc")
+                                   ? (root.dark ? "#424242" : "#eaeaea")
+                                   : (root.dark ? "#4e4e4e" : "#dfe0e0")
                         }
                     }
 

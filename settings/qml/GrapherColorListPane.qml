@@ -1,5 +1,5 @@
-// GrapherColorListPane.qml — macOS 26 Grapher Color List editor window
-// Nib: Grapher.app/ColorList-win-420x324 (420x324)
+// GrapherColorListPane.qml — macOS 27.3 Grapher Color List editor window
+// Nib: Grapher.app/ColorList.nib (420×324)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,16 +9,17 @@ Rectangle {
     implicitHeight: 324
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string blending: "Linear"
     property var blendingModes: ["Linear", "Chromatic", "Inverse Chromatic"]
     signal reverseClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     // Color list table well
     Rectangle {
@@ -28,7 +29,7 @@ Rectangle {
         border.color: root.wellBorder
 
         Text {
-            visible: !Theme.dark
+            visible: !root.dark
             x: 11; y: 1; width: 340; height: 27
             text: "Predefined Gradients"
             font.family: Theme.uiFont
@@ -39,13 +40,13 @@ Rectangle {
         }
 
         Rectangle {
-            visible: !Theme.dark
+            visible: !root.dark
             x: 358; y: 7; width: 1; height: 16
             color: "#e5e5e5"
         }
 
         Rectangle {
-            visible: !Theme.dark
+            visible: !root.dark
             x: 1; y: 28; width: 398; height: 1
             color: "#e5e5e5"
         }
@@ -92,7 +93,7 @@ Rectangle {
                 ctx.stroke()
             }
             Connections {
-                target: Theme
+                target: root
                 function onDarkChanged() { blendChev.requestPaint() }
             }
         }
