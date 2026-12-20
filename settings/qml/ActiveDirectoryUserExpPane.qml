@@ -1,4 +1,4 @@
-// macOS 26 Directory Utility Active Directory User Experience tab pane (ADSPanel-UserExperience_t0i0-518x192).
+// macOS 27.3 Directory Utility Active Directory User Experience tab pane (ADSPanel-UserExperience_t0i0-518x192).
 import QtQuick
 import Ambrosia
 
@@ -6,12 +6,15 @@ Item {
     id: root
     implicitWidth: 518
     implicitHeight: 192
+    width: implicitWidth
+    height: implicitHeight
 
     property bool isDark: Theme.dark
+    property bool matchNib: false
     property bool createMobileAccount: false
     property bool requireConfirmation: false
     property bool forceLocalHome: false
-    property bool useUncPath: false
+    property bool useUncPath: true
     property var protocols: ["afp:", "smb:"]
     property int protocolIndex: 0
     property bool customDefaultShell: false
@@ -21,32 +24,41 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     component CheckOpt: Item {
         id: co
         property string label: ""
         property bool checked: false
+        property bool enabledOpt: true
         signal toggled(bool next)
         height: 16
 
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
-            color: co.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+            color: !co.enabledOpt
+                   ? (co.checked
+                      ? (root.isDark ? "#3a3939" : "#f0f0f0")
+                      : (root.isDark ? "#343232" : "#f5f5f5"))
+                   : (co.checked
+                      ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
+                      : (root.isDark ? "#403f3f" : "#ebebeb"))
 
             Canvas {
                 id: tickC
                 anchors.fill: parent
                 visible: co.checked
                 property bool dk: root.isDark
+                property bool en: co.enabledOpt
                 onDkChanged: requestPaint()
+                onEnChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = !en
+                        ? (dk ? "#737272" : "#bdbdbd")
+                        : (dk ? "#e7e7e7" : "#2c2c2c")
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -63,12 +75,15 @@ Item {
             text: co.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: !co.enabledOpt
+                ? (root.isDark ? "#737272" : "#9a9a9a")
+                : (root.isDark ? "#ffffff" : "#000000")
             renderType: Text.QtRendering
         }
 
         MouseArea {
             anchors.fill: parent
+            enabled: co.enabledOpt
             cursorShape: Qt.PointingHandCursor
             onClicked: co.toggled(!co.checked)
         }
@@ -88,6 +103,7 @@ Item {
         x: 40; y: 34; width: 370
         label: "Require confirmation before creating a mobile account"
         checked: root.requireConfirmation
+        enabledOpt: root.createMobileAccount
         onToggled: function(next) {
             root.requireConfirmation = next
             root.optionChanged("requireConfirmation", next)
@@ -108,6 +124,7 @@ Item {
         x: 20; y: 82; width: 450
         label: "Use UNC path from Active Directory to derive network home location"
         checked: root.useUncPath
+        enabledOpt: !root.matchNib
         onToggled: function(next) {
             root.useUncPath = next
             root.optionChanged("useUncPath", next)
@@ -120,7 +137,7 @@ Item {
         text: "Network protocol to be used:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -130,15 +147,17 @@ Item {
         width: 77.5
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.matchNib
+            ? (root.isDark ? "#302f2f" : "#f7f7f7")
+            : (root.isDark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 11.5
             anchors.verticalCenter: parent.verticalCenter
-            text: root.protocols[root.protocolIndex]
+            text: root.matchNib ? "" : root.protocols[root.protocolIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -150,11 +169,15 @@ Item {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             property bool dk: root.isDark
+            property bool nib: root.matchNib
             onDkChanged: requestPaint()
+            onNibChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = nib
+                    ? (dk ? "#6f6e6e" : "#9a9a9a")
+                    : (dk ? "#e5e5e5" : "#303030")
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -179,6 +202,7 @@ Item {
         x: 20; y: 140; width: 136
         label: "Default user shell:"
         checked: root.customDefaultShell
+        enabledOpt: !root.matchNib
         onToggled: function(next) {
             root.customDefaultShell = next
             root.optionChanged("customDefaultShell", next)
@@ -193,7 +217,7 @@ Item {
         radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
