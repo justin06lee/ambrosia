@@ -1,4 +1,4 @@
-// macOS 26 Photos Info metadata location header (IPXMetadataPlacesViewController-view-280x27-1).
+// macOS 27.3 Golden Gate Photos Info metadata location header (IPXMetadataPlacesViewController-view-280x27-1).
 import QtQuick
 import Ambrosia
 
@@ -7,23 +7,24 @@ Item {
     implicitWidth: 280
     implicitHeight: 27
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string locationText: "Unknown Location"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10.5
-        y: 5.5
+        y: 6
         width: parent.width - 21
         elide: Text.ElideRight
         text: root.locationText
         font.family: Theme.uiFont
-        font.pixelSize: 13
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        font.pixelSize: 12
+        color: root.dark ? "#d1d1d1" : "#3e3e3e"
         renderType: Text.QtRendering
     }
 }

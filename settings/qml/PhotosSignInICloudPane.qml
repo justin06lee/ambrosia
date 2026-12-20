@@ -8,12 +8,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     signal continueRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
@@ -21,22 +22,22 @@ Item {
     }
 
     Text {
-        x: 0
-        y: 21
-        width: 287
+        x: 240.5
+        y: 20
+        width: 113.5
         horizontalAlignment: Text.AlignHCenter
         text: "Sign in to iCloud"
         color: root.ink
         font.family: Theme.uiFont
-        font.pixelSize: 15
+        font.pixelSize: 14
         font.weight: Font.Normal
         renderType: Text.QtRendering
     }
 
     Text {
-        x: 0
-        y: 46
-        width: 287
+        x: 151.5
+        y: 45
+        width: 291.5
         horizontalAlignment: Text.AlignHCenter
         text: "To use iCloud Photos you must be signed in to\nyour Apple Account in System Settings."
         color: root.ink
@@ -49,7 +50,7 @@ Item {
     }
 
     Rectangle {
-        x: 104.5
+        x: 258
         y: 97
         width: 78.5
         height: 24

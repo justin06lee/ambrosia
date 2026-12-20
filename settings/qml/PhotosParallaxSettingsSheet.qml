@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Photos Parallax Settings sheet (IPXParallaxSettingsWindowController-win-452x127, 452x127pt).
-// Measured against macOS 26 Photos IPXParallaxSettingsWindowController in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate Photos IPXParallaxSettingsWindowController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 452
@@ -12,19 +12,20 @@ Item {
 
     property bool dark: Theme.dark
     property string method: "Pan"
-    property real travel: 0.0
-    property bool moveOverlays: false
+    property real travel: 0.1
+    property string travelPercent: "100%"
+    property bool moveOverlays: true
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color controlText: dark ? "#e0e0e0" : "#222222"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color trackFill: dark ? "#343434" : "#dedede"
-    readonly property color activeTrackFill: dark ? "#515151" : "#bfbfbf"
-    readonly property color checkUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color checkChecked: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#ffffff" : "#000000"
+    readonly property color controlText: dark ? "#ffffff" : "#000000"
+    readonly property color checkText: dark ? "#ffffff" : "#000000"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color activeTrackFill: dark ? "#626161" : "#d0d0d0"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -131,6 +132,8 @@ Item {
             height: 16
             radius: 8
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#e2e2e2"
         }
 
         MouseArea {
@@ -138,6 +141,18 @@ Item {
             onPressed: function(e) { root.travel = Math.max(0, Math.min(1, (e.x - 12.5) / (width - 25))) }
             onPositionChanged: function(e) { if (pressed) root.travel = Math.max(0, Math.min(1, (e.x - 12.5) / (width - 25))) }
         }
+    }
+
+    Text {
+        x: 380
+        y: 59
+        width: 33.5
+        height: 14
+        verticalAlignment: Text.AlignVCenter
+        text: root.travelPercent
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.primaryText
     }
 
     Rectangle {

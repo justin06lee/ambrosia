@@ -1,4 +1,4 @@
-// PhotosPrintTitleRow — macOS 26 IPXPrintTitleViewController-view-188x24
+// PhotosPrintTitleRow — macOS 27.3 Golden Gate IPXPrintTitleViewController-view-188x24
 // Photos print layout title/caption row ("Description").
 import QtQuick
 import Ambrosia
@@ -10,12 +10,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string label: "Description"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -24,6 +25,6 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
     }
 }
