@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Memory / Story video export options accessory, pixel-matched to macOS 26 Photos'
+// Memory / Story video export options accessory, pixel-matched to macOS 27.3 Photos'
 // IPXStoryExportOptionsViewController.nib (369×110 pt).
 Item {
     id: sheet
@@ -27,14 +27,14 @@ Item {
     ]
     property var onExport: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
     readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         selectedOrientation = orientationOptions[0];
@@ -145,7 +145,7 @@ Item {
         width: 369
         height: sheet.matchNib ? 110 : 154
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1

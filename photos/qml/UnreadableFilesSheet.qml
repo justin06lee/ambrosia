@@ -2,32 +2,34 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Unreadable Files import error sheet, pixel-matched to macOS 26 Photos'
+// Unreadable Files import error sheet, pixel-matched to macOS 27.3 Photos'
 // IPXImportErrorPanel.nib (639×485 pt).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property var items: [] // [{ filename, reason }]
     property bool showIcon: true
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
-    readonly property color bezelColor: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerDivColor: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color headerLineTop: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerLineBot: Theme.dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color bezelColor: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerDivColor: Theme.dark ? "#414141" : "#e5e5e5"
+    readonly property color headerLineTop: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerLineBot: Theme.dark ? "#343434" : "#eaeaea"
     readonly property color rowAlt: Theme.dark ? "#292929" : "#f4f5f5"
 
     function open(unreadableList) {
@@ -59,11 +61,11 @@ Item {
         anchors.centerIn: parent
         width: 639
         height: 485
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -147,7 +149,7 @@ Item {
             y: 93
             width: 512
             height: 328
-            color: sheet.ground
+            color: sheet.tableFill
             border.width: 1
             border.color: sheet.bezelColor
 
@@ -172,7 +174,7 @@ Item {
                 }
 
                 Rectangle {
-                    x: 243
+                    x: 244
                     y: 6
                     width: 1
                     height: 16
