@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Disc Erase Setup sheet, pixel-matched to macOS 26
+// Disc Erase Setup sheet, pixel-matched to macOS 27.3
 // DiscRecordingUI.framework EraseSetup.nib (472×171 pt).
 Rectangle {
     id: root
@@ -10,30 +10,71 @@ Rectangle {
     implicitHeight: 171
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property string deviceName: "No Devices Available"
     property string statusText: "Status Text - \nDo not localize"
     property int eraseMode: 0 // 0=Quickly, 1=Completely
     property bool canEject: false
+    property bool canErase: false
 
     signal ejectClicked()
     signal cancelClicked()
     signal eraseClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#6a6a6a" : "#9c9c9c"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDot: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDot: dark ? "#e5e5e5" : "#262626"
+
+    // Hand-drawn optical erase emblem (56×56 at 23.5, 19)
+    Canvas {
+        x: 23.5; y: 19; width: 56; height: 56
+        onPaint: {
+            var ctx = getContext("2d"); ctx.reset()
+            var cx = 28, cy = 28, r = 27
+            ctx.save()
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip()
+            var bg = ctx.createRadialGradient(cx, cy - 8, 4, cx, cy, r)
+            bg.addColorStop(0, "#464646"); bg.addColorStop(1, "#141414")
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 56, 56)
+            var tg = ctx.createLinearGradient(0, 2, 0, 54)
+            tg.addColorStop(0, "#3cf6d0"); tg.addColorStop(1, "#5bf0e4")
+            ctx.fillStyle = tg
+            for (var i = 0; i < 2; i++) {
+                ctx.save(); ctx.translate(cx, cy); ctx.rotate(i * Math.PI)
+                ctx.beginPath()
+                ctx.moveTo(0, 0)
+                ctx.bezierCurveTo(6, -12, 20, -14, 24, -2)
+                ctx.arc(0, 0, r, -0.1, -Math.PI * 0.72, true)
+                ctx.bezierCurveTo(-8, -8, -4, -3, 0, 0)
+                ctx.closePath(); ctx.fill()
+                ctx.restore()
+            }
+            var gloss = ctx.createLinearGradient(0, 1, 0, 24)
+            gloss.addColorStop(0, "rgba(255,255,255,0.48)"); gloss.addColorStop(1, "rgba(255,255,255,0.0)")
+            ctx.fillStyle = gloss; ctx.beginPath(); ctx.ellipse(cx - 19, 3, 38, 18, 0, 0, Math.PI * 2); ctx.fill()
+            ctx.restore()
+        }
+    }
 
     Text {
         x: 97; y: 16; width: 86.5; height: 16
         text: "Erase Disc In:"; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+    }
+
+    Text {
+        x: 198; y: 18; width: 245; height: 16
+        text: root.deviceName; color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13
+        verticalAlignment: Text.AlignVCenter
     }
 
     Text {
@@ -75,19 +116,19 @@ Rectangle {
     }
 
     Rectangle {
-        x: 99; y: 130; width: 70; height: 24; radius: 6
+        x: 99; y: 130; width: 70; height: 24; radius: 7
         color: root.canEject ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Eject"; color: root.canEject ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Eject"; color: root.canEject ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { enabled: root.canEject; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.ejectClicked() }
     }
     Rectangle {
-        x: 308; y: 127; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 308; y: 127; width: 66; height: 24; radius: 7; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 386; y: 127; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Erase"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.eraseClicked() }
+        x: 386; y: 127; width: 66; height: 24; radius: 7; color: root.canErase ? root.ctrlFill : root.disFill
+        Text { anchors.centerIn: parent; text: "Erase"; color: root.canErase ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        MouseArea { enabled: root.canErase; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.eraseClicked() }
     }
 }
