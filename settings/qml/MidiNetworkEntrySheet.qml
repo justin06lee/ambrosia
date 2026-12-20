@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Audio MIDI Setup — Network Directory Entry sheet (MIDINetworkDriverInspector-win-352x162, 352×162)
+// macOS 27.3 Golden Gate Audio MIDI Setup — Network Directory Entry sheet (MIDINetworkDriverInspector.nib, 352×162)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string entryName: ""
     property string hostAddress: ""
     property string portNumber: ""
@@ -17,7 +18,7 @@ Rectangle {
     implicitHeight: 162
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     // Row 0: Name
     Text {
@@ -39,9 +40,9 @@ Rectangle {
         width: 253
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -90,9 +91,9 @@ Rectangle {
         width: 253
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -141,9 +142,9 @@ Rectangle {
         width: 253
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -179,7 +180,7 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -204,7 +205,7 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent

@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Migration Assistant Connection Details sheet (ProgressConnectionsSheetViewController-view-535x321, 535x323pt).
-// Measured against macOS 26 Migration Assistant ProgressConnectionsSheetViewController in Dark and Light modes.
+// Migration Assistant Connection Details sheet (ProgressConnectionsSheetViewController.nib, 535x323pt).
+// Measured against macOS 27.3 Golden Gate Setup Assistant ProgressConnectionsSheetViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 535
@@ -12,16 +12,16 @@ Item {
 
     property bool dark: Theme.dark
     property var connections: []
-    property string statusFooter: ""
+    property string statusFooter: "<Recommendation>"
 
     signal done()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#d6d6d6"
+    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent

@@ -1,5 +1,5 @@
 // MidiNetworkSetupPane.qml — Audio MIDI Network Setup sessions and live routings pane
-// Nib: MIDINetworkDriver.plugin/MIDINetworkDriverInspector-win-826x447 (826x458)
+// Nib: macOS 27.3 Golden Gate Audio MIDI Setup.app/MIDINetworkDriverInspector.nib (826x458)
 import QtQuick
 import Ambrosia
 
@@ -31,22 +31,22 @@ Item {
     readonly property var whoConnectModes: ["No one", "Only computers in my Directory", "Anyone"]
     readonly property var routingDevices: ["-"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cardCtrlBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color cardDisBtnBg: dark ? "#2d2d2d" : "#e4e4e4"
-    readonly property color cardFieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color cardFieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color winPopupBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardCtrlBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color cardDisBtnBg: dark ? "#393737" : "#f1f1f1"
+    readonly property color cardFieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color cardFieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color winPopupBg: dark ? "#3b3a3a" : "#efefef"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSub: "#2e2e2e"
-    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disText: dark ? "#616161" : "#a9a9a9"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSub: "#323232"
+    readonly property color headerSep: dark ? "#454545" : "#e5e5e5"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#242424"
+    readonly property color disText: dark ? "#686767" : "#b4b4b4"
     readonly property color glyphInk: dark ? "#9d9d9d" : "#777777"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
