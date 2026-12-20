@@ -1,4 +1,4 @@
-// macOS 26 Audio Unit AAC Converter Keyboard Shortcuts sheet — pixel-matched to
+// macOS 27.3 Golden Gate Audio Unit AAC Converter Keyboard Shortcuts sheet — pixel-matched to
 // CoreAudioAUUI AppleAACConverter-win-349x271 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -26,7 +26,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Title
@@ -67,7 +67,7 @@ Item {
         y: 78
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -99,7 +99,7 @@ Item {
         y: 78
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -131,7 +131,7 @@ Item {
         y: 104
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 2
@@ -153,7 +153,7 @@ Item {
         y: 130.5
         width: 309
         height: 1
-        color: root.dk ? "#393939" : "#dddddd"
+        color: root.dk ? "#474646" : "#eaeaea"
     }
 
     // Section 2: Listening Test
@@ -183,7 +183,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -215,7 +215,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -247,7 +247,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -279,7 +279,7 @@ Item {
         y: 191
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -311,7 +311,7 @@ Item {
         y: 191
         width: 42
         height: 16
-        color: root.dk ? "#484848" : "#ffffff"
+        color: root.dk ? "#585757" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -334,7 +334,7 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: cancelMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
@@ -356,7 +356,7 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: okMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "OK"

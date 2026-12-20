@@ -1,4 +1,4 @@
-// macOS 26 Audio Unit AAC Converter Audition tab pane — pixel-matched to
+// macOS 27.3 Golden Gate Audio Unit AAC Converter Audition tab pane — pixel-matched to
 // CoreAudioAUUI AppleAACConverter-Audition_t0i0-509x115 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Monitor label + Source | Encoded segmented control
@@ -35,7 +35,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -45,7 +45,7 @@ Item {
         width: 144.5
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Rectangle {
             x: root.monitorIndex === 0 ? 0 : 67
@@ -53,7 +53,7 @@ Item {
             width: root.monitorIndex === 0 ? 67 : 77.5
             height: 24
             radius: 6
-            color: root.dk ? "#565656" : "#d6d6d6"
+            color: root.dk ? "#0d7eff" : "#0078fb"
         }
 
         Item {
@@ -66,7 +66,7 @@ Item {
                 text: "Source"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dk ? "#e8e8e8" : "#1d1d1d"
+                color: root.monitorIndex === 0 ? "#ffffff" : (root.dk ? "#e5e5e5" : "#303030")
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -88,7 +88,7 @@ Item {
                 text: "Encoded"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dk ? "#e8e8e8" : "#1d1d1d"
+                color: root.monitorIndex === 1 ? "#ffffff" : (root.dk ? "#e5e5e5" : "#303030")
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -119,9 +119,9 @@ Item {
         width: 55
         height: 16
         radius: 3
-        color: root.leftClipped ? "#ff3b30" : (root.dk ? "#3e3e3e" : "#f1f1f1")
+        color: root.leftClipped ? "#ff3b30" : (root.dk ? "#414040" : "#f1f1f1")
         border.width: 0.5
-        border.color: root.leftClipped ? "#d70015" : (root.dk ? "#363636" : "#d7d7d7")
+        border.color: root.leftClipped ? "#d70015" : (root.dk ? "#3a3939" : "#d7d7d7")
         MouseArea {
             anchors.fill: parent
             onClicked: root.leftClipped = !root.leftClipped
@@ -134,9 +134,9 @@ Item {
         width: 55
         height: 16
         radius: 3
-        color: root.rightClipped ? "#ff3b30" : (root.dk ? "#3e3e3e" : "#f1f1f1")
+        color: root.rightClipped ? "#ff3b30" : (root.dk ? "#414040" : "#f1f1f1")
         border.width: 0.5
-        border.color: root.rightClipped ? "#d70015" : (root.dk ? "#363636" : "#d7d7d7")
+        border.color: root.rightClipped ? "#d70015" : (root.dk ? "#3a3939" : "#d7d7d7")
         MouseArea {
             anchors.fill: parent
             onClicked: root.rightClipped = !root.rightClipped
@@ -149,7 +149,7 @@ Item {
         width: 50
         height: 20
         radius: 5
-        color: resetMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef")
+        color: resetMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -233,7 +233,7 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: helpMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef")
+        color: helpMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
