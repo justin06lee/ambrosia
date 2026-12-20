@@ -1,17 +1,19 @@
 import QtQuick
 import Ambrosia
 
-// Disc Burn Setup sheet, pixel-matched to macOS 26
-// DiscRecordingUI.framework BurnSetup.nib (503×340 pt).
+// Disc Burn Setup sheet, pixel-matched to macOS 27.3
+// DiscRecordingUI.framework BurnSetup.nib (500×340 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 503
+    implicitWidth: 500
     implicitHeight: 340
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property string deviceName: "No Devices Available"
     property string statusText: "Status Text - \nDo not localize"
     property string burnSpeed: "40x"
     property bool eraseBeforeBurning: true
@@ -19,21 +21,47 @@ Rectangle {
     property bool verifyBurnedData: true
     property int afterBurning: 0 // 0=Eject disc, 1=Mount on Desktop
     property bool canEject: false
+    property bool canBurn: false
 
     signal ejectClicked()
     signal cancelClicked()
     signal burnClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#6a6a6a" : "#9c9c9c"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
-    readonly property color radioDot: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color radioDot: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+
+    // Hand-drawn optical burn emblem (56×56 at 23.5, 19)
+    Canvas {
+        x: 23.5; y: 19; width: 56; height: 56
+        onPaint: {
+            var ctx = getContext("2d"); ctx.reset()
+            var cx = 28, cy = 28, r = 27
+            ctx.save()
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip()
+            var bg = ctx.createRadialGradient(cx, cy - 10, 4, cx, cy, r)
+            bg.addColorStop(0, "#464646"); bg.addColorStop(1, "#141414")
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 56, 56)
+            var wg = ctx.createLinearGradient(0, 2, 0, 54)
+            wg.addColorStop(0, "#ffd85a"); wg.addColorStop(0.55, "#fff466"); wg.addColorStop(1, "#e8d238")
+            ctx.fillStyle = wg
+            for (var i = 0; i < 3; i++) {
+                var a0 = -Math.PI / 2 - Math.PI / 6 + i * (2 * Math.PI / 3)
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a0 + Math.PI / 3); ctx.closePath(); ctx.fill()
+            }
+            var gloss = ctx.createLinearGradient(0, 1, 0, 26)
+            gloss.addColorStop(0, "rgba(255,255,255,0.52)"); gloss.addColorStop(1, "rgba(255,255,255,0.0)")
+            ctx.fillStyle = gloss; ctx.beginPath(); ctx.ellipse(cx - 20, 3, 40, 20, 0, 0, Math.PI * 2); ctx.fill()
+            ctx.restore()
+        }
+    }
 
     // Burn Disc In label (101,16 81×16 right-aligned)
     Text {
@@ -43,16 +71,25 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
-    // Disclosure button (456,15 24×24 radius 6)
+    Text {
+        x: 194; y: 18; width: 245; height: 16
+        text: root.deviceName; color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    // Disclosure button (453,15 24×24 radius 7)
     Rectangle {
-        x: 456; y: 15; width: 24; height: 24; radius: 6; color: root.ctrlFill
+        x: 453; y: 15; width: 24; height: 24; radius: 7; color: root.ctrlFill
         Canvas {
+            id: burnDisclChev
             anchors.centerIn: parent; width: 14; height: 14
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
                 ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(2.5, 4.5); ctx.lineTo(7, 9.5); ctx.lineTo(11.5, 4.5); ctx.stroke()
             }
+            Connections { target: root; function onDarkChanged() { burnDisclChev.requestPaint() } }
         }
     }
 
@@ -71,7 +108,7 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         verticalAlignment: Text.AlignVCenter
     }
-    Rectangle { x: 193; y: 101; width: 292; height: 1; color: root.sepColor }
+    Rectangle { x: 193; y: 101; width: 289; height: 1; color: root.sepColor }
 
     // Speed row
     Text {
@@ -81,16 +118,18 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 165.5; y: 118; width: 145; height: 24; radius: 6; color: root.ctrlFill
+        x: 165.5; y: 118; width: 145; height: 24; radius: 7; color: root.ctrlFill
         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.burnSpeed; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
+            id: speedChev
             x: parent.width - 18; y: 6; width: 12; height: 12
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
             }
+            Connections { target: root; function onDarkChanged() { speedChev.requestPaint() } }
         }
     }
 
@@ -139,7 +178,7 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         verticalAlignment: Text.AlignVCenter
     }
-    Rectangle { x: 193.5; y: 211; width: 291.5; height: 1; color: root.sepColor }
+    Rectangle { x: 193.5; y: 211; width: 288.5; height: 1; color: root.sepColor }
 
     // Verify burned data (115,228)
     Item {
@@ -184,24 +223,24 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.afterBurning = 1 }
     }
 
-    // Full-width bottom separator (0,282.5 503×1)
-    Rectangle { x: 0; y: 282.5; width: 503; height: 1; color: root.sepColor }
+    // Full-width bottom separator (0,282.5 500×1)
+    Rectangle { x: 0; y: 282.5; width: 500; height: 1; color: root.sepColor }
 
     // Bottom buttons: Eject (disabled), Cancel, Burn
     Rectangle {
-        x: 103; y: 304; width: 70; height: 24; radius: 6
+        x: 103; y: 304; width: 70; height: 24; radius: 7
         color: root.canEject ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Eject"; color: root.canEject ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Eject"; color: root.canEject ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { enabled: root.canEject; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.ejectClicked() }
     }
     Rectangle {
-        x: 339; y: 304; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 336; y: 304; width: 66; height: 24; radius: 7; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 417; y: 304; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Burn"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.burnClicked() }
+        x: 414; y: 304; width: 66; height: 24; radius: 7; color: root.canBurn ? root.ctrlFill : root.disFill
+        Text { anchors.centerIn: parent; text: "Burn"; color: root.canBurn ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        MouseArea { enabled: root.canBurn; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.burnClicked() }
     }
 }
