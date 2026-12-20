@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Multi-file error report sheet, pixel-matched to macOS 26 Preview's
+// Multi-file error report sheet, pixel-matched to macOS 27.3 Preview's
 // PVMultiErrorAlert.nib (480×324 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -17,16 +18,14 @@ Item {
     property var onOther: null
     property var onOk: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color mutedInk: Theme.dark ? "#a0a0a0" : "#666666"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color mutedInk: dark ? "#a0a0a0" : "#666666"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(list, otherText, cbOther, cbOk) {
         errors = list || [];
@@ -47,7 +46,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -84,16 +84,6 @@ Item {
             border.width: 1
             border.color: sheet.tableBorder
             clip: true
-
-            // AppKit NSTableView horizontal row gridline in Light mode (y=141 => 121 inside well)
-            Rectangle {
-                visible: !Theme.dark && sheet.errors.length === 0
-                x: 1
-                y: 121
-                width: parent.width - 2
-                height: 1
-                color: "#e5e5e5"
-            }
 
             ListView {
                 anchors.fill: parent
@@ -143,7 +133,7 @@ Item {
             y: 280
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: otherArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -171,7 +161,7 @@ Item {
             y: 280
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -195,7 +185,7 @@ Item {
             y: 280
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {

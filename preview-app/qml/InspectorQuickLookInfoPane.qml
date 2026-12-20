@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Preview Quick Look / Generic Inspector General Info pane, pixel-matched to
-// macOS 26's PVInspectorQuickLookFileInfo.nib (320×115 pt) in Dark & Light.
+// macOS 27.3's PVInspectorQuickLookFileInfo.nib (320×115 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -15,9 +15,9 @@ Rectangle {
 
     width: 320
     height: 115
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
 
     readonly property var rows: [
         { label: "File name:", value: root.fileName, y: 5 },
