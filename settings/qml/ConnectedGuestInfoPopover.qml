@@ -1,14 +1,14 @@
-// macOS 26 AirPort Utility Connected Guest Info popover (AUConnectedGuestInfoViewController-view-301x175).
+// macOS 27.3 AirPort Utility Connected Guest Info popover (AUConnectedGuestInfoViewController, 301×174 pt).
 import QtQuick
 import Ambrosia
 
 Rectangle {
     id: root
     implicitWidth: 301
-    implicitHeight: 175
+    implicitHeight: 174
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string titleText: "guest"
@@ -55,7 +55,7 @@ Rectangle {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#d1d1d1" : "#3e3e3e"
+                color: root.dark ? "#dad9d9" : "#515151"
                 renderType: Text.QtRendering
             }
 
@@ -66,7 +66,7 @@ Rectangle {
                 text: modelData.val
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#fafafa" : "#060606"
+                color: root.dark ? "#fbfbfb" : "#050505"
                 renderType: Text.QtRendering
             }
         }

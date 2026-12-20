@@ -1,4 +1,4 @@
-// macOS 26 Console Archive Loading bar (ArchiveViewController-view-622x32).
+// macOS 27.3 Console Archive Loading bar (ArchiveViewController, 622×32 pt).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string selectedFilter: ""
@@ -46,8 +46,8 @@ Rectangle {
         height: 20
         radius: 5
         color: filtMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#474646" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             visible: root.selectedFilter.length > 0
@@ -58,7 +58,7 @@ Rectangle {
             text: root.selectedFilter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -71,7 +71,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -105,7 +105,7 @@ Rectangle {
         text: root.loadingText
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -120,8 +120,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
             ctx.lineWidth = 2.0
             ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
