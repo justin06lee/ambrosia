@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Spelling Languages Setup sheet, pixel-matched to macOS 26
-// AppKit.framework NSSpellChecker.nib (354×408 pt).
+// Shared macOS Spelling Languages Setup sheet, pixel-matched to macOS 27.3
+// AppKit.framework NSSpellChecker.nib (354×408 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,19 +10,19 @@ Rectangle {
     implicitHeight: 408
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property var languages: []
 
     signal cancelClicked()
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color listBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color listBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color rowOdd: Theme.dark ? "#2d2d2d" : "#f4f5f5"
 
     Text {
         x: 20; y: 20; width: 314; height: 48
@@ -30,6 +30,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
 
@@ -76,11 +77,12 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
 
     Rectangle {
-        x: 190; y: 364; width: 66; height: 24; radius: 6
+        x: 190; y: 364; width: 66; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -88,13 +90,14 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 268; y: 364; width: 66; height: 24; radius: 6
+        x: 268; y: 364; width: 66; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -102,7 +105,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
     }

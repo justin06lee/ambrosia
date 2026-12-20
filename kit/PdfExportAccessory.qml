@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Export as PDF Save accessory, pixel-matched to macOS 26
-// AppKit.framework NSPDFPanelAccessoryViewController.nib (178×81 pt).
+// Shared macOS Export as PDF Save accessory, pixel-matched to macOS 27.3
+// AppKit.framework NSPDFPanelAccessoryViewController.nib (178×81 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,17 +10,17 @@ Rectangle {
     implicitHeight: 81
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string paperSize: "US Letter"
     property int orientation: 1 // 0 = Portrait, 1 = Landscape
 
     signal paperSizeClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color segSelected: Theme.dark ? "#4a4a4a" : "#c7c7c7"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color segSelected: Theme.dark ? "#5a5959" : "#d6d6d6"
 
     Text {
         x: -2; y: 15; width: 70; height: 16
@@ -28,12 +28,13 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 76; y: 11; width: 102; height: 24; radius: 6
+        x: 76; y: 11; width: 102; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             x: 11; y: 0; width: parent.width - 28; height: 24
@@ -41,6 +42,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -78,12 +80,12 @@ Rectangle {
     }
 
     Rectangle {
-        x: 76; y: 44.5; width: 64; height: 24; radius: 6
+        x: 76; y: 44.5; width: 64; height: 24; radius: 7
         color: root.ctrlFill
 
         Rectangle {
             x: root.orientation === 0 ? 0 : 32
-            y: 0; width: 32; height: 24; radius: 6
+            y: 0; width: 32; height: 24; radius: 7
             color: root.segSelected
         }
 
