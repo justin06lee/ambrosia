@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Terminal.app New Command sheet (TTRunCommand, 499x104).
-// Pixel-matched against macOS 26 Terminal.app (TTRunCommand.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTRunCommand.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 499
     implicitHeight: 104
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string commandText: ""
@@ -19,15 +19,15 @@ Rectangle {
     signal runClicked()
     signal historyMenuClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color comboPillFill: dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color comboChevron: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#323131" : "#e0e0e0"
+    readonly property color comboPillFill: dark ? "#313131" : "#ededed"
+    readonly property color comboChevron: dark ? "#e4e4e4" : "#292929"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18
@@ -37,6 +37,7 @@ Rectangle {
         text: "Command:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.DemiBold
         color: root.labelText
     }
 
@@ -75,6 +76,7 @@ Rectangle {
             color: root.comboPillFill
 
             Canvas {
+                id: runChevCanvas
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d");
@@ -91,7 +93,7 @@ Rectangle {
                 }
                 Connections {
                     target: root
-                    function onDarkChanged() { parent.requestPaint(); }
+                    function onDarkChanged() { runChevCanvas.requestPaint(); }
                 }
             }
 
@@ -121,7 +123,7 @@ Rectangle {
                 text: "\u2713"
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
+                color: root.dark ? "#e5e5e5" : "#262626"
             }
         }
         Text {
@@ -144,7 +146,7 @@ Rectangle {
         y: 60
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -152,7 +154,6 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.btnText
         }
         MouseArea {
@@ -167,7 +168,7 @@ Rectangle {
         y: 60
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -175,7 +176,6 @@ Rectangle {
             text: "Run"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.btnText
         }
         MouseArea {

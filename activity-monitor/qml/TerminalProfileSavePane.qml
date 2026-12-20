@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Terminal.app Save Profile accessory pane (TTProfileSaveAccessory, 342x192).
-// Pixel-matched against macOS 26 Terminal.app (TTProfileSaveAccessory.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTProfileSaveAccessory.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 342
     implicitHeight: 192
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool useForNewShell: false
@@ -18,16 +18,16 @@ Rectangle {
     property string commandText: ""
     property bool runInsideShell: true
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disText: dark ? "#565656" : "#b6b6b6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color disCheckActiveFill: dark ? "#2e2e2e" : "#e4e4e4"
-    readonly property color disCheckGlyph: dark ? "#626262" : "#a9a9a9"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color disText: dark ? "#686767" : "#b8b8b8"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color checkGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color disCheckActiveFill: dark ? "#3a3939" : "#f0f0f0"
+    readonly property color disCheckGlyph: dark ? "#767575" : "#b5b5b5"
 
     Text {
         x: 20
@@ -35,6 +35,7 @@ Rectangle {
         text: "Use window settings when:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.DemiBold
         color: root.labelText
     }
 
@@ -153,6 +154,7 @@ Rectangle {
         text: "Command:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.DemiBold
         color: root.labelText
     }
     Rectangle {
@@ -196,6 +198,7 @@ Rectangle {
                 : (root.runInsideShell ? root.disCheckActiveFill : (root.dark ? "#292929" : "#e9e9e9"))
 
             Canvas {
+                id: disCheckCanvas
                 visible: root.runInsideShell
                 anchors.fill: parent
                 onPaint: {
@@ -213,8 +216,8 @@ Rectangle {
                 }
                 Connections {
                     target: root
-                    function onDarkChanged() { parent.requestPaint(); }
-                    function onRunCommandChanged() { parent.requestPaint(); }
+                    function onDarkChanged() { disCheckCanvas.requestPaint(); }
+                    function onRunCommandChanged() { disCheckCanvas.requestPaint(); }
                 }
             }
         }

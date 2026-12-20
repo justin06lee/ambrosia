@@ -2,23 +2,23 @@ import QtQuick
 import Ambrosia
 
 // Terminal.app Save Window Group accessory pane (TTWorkspaceSaveAccessory, 402x130).
-// Pixel-matched against macOS 26 Terminal.app (TTWorkspaceSaveAccessory.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTWorkspaceSaveAccessory.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 402
     implicitHeight: 130
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool restoreAllCommands: false
     property bool useAtStartup: false
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     // Restore all commands (20, 20)
     Item {
@@ -39,7 +39,7 @@ Rectangle {
                 text: "\u2713"
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
+                color: root.dark ? "#e5e5e5" : "#262626"
             }
         }
         Text {
@@ -59,11 +59,15 @@ Rectangle {
     Text {
         x: 39
         y: 44
-        width: 343
+        width: 348
         text: "Window groups automatically restore Remote Connections and commands that are considered safe to run without confirmation. Enable this to restore all commands when opening this group."
         wrapMode: Text.WordWrap
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Medium
+        font.letterSpacing: -0.25
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
         color: root.labelText
     }
 
@@ -86,7 +90,7 @@ Rectangle {
                 text: "\u2713"
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
+                color: root.dark ? "#e5e5e5" : "#262626"
             }
         }
         Text {
