@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Network ▸ Manage Virtual Interfaces sheet.
-// Pixel-matched against macOS 26 ANPActionDialogs-view-410x285 (410×289 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Network ▸ Manage Virtual Interfaces sheet.
+// Pixel-matched against macOS 27.3 ANPActionDialogs-view-410x285 (410×289 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -19,14 +19,14 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color tblBorder: dark ? "#353535" : "#dddddd"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color tblBorder: dark ? "#414040" : "#eaeaea"
     readonly property color tblFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrVLine: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrVLine: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
@@ -57,7 +57,7 @@ Item {
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#2e2e2e"
+            color: "#343434"
         }
 
         // Column vertical dividers at table-relative x = 228 (abs 248) and x = 339 (abs 359)
@@ -145,17 +145,17 @@ Item {
             var d = root.dark
             // Banded vertical fill matching CoreGraphics sRGB ramp exactly
             var bands = d ? [
-                [1.0, 2.0, "#404040"],
-                [3.0, 3.0, "#3f3f3f"],
-                [6.0, 2.0, "#3e3e3e"],
-                [8.0, 2.0, "#3d3d3d"],
-                [10.0, 2.0, "#3c3c3c"],
-                [12.0, 2.5, "#3b3b3b"],
-                [14.5, 2.0, "#3a3a3a"],
-                [16.5, 3.5, "#393939"]
+                [1.0, 2.0, "#4e4d4d"],
+                [3.0, 3.0, "#4d4c4c"],
+                [6.0, 2.0, "#4c4b4b"],
+                [8.0, 2.0, "#4b4949"],
+                [10.0, 2.0, "#494949"],
+                [12.0, 2.5, "#494848"],
+                [14.5, 2.0, "#484747"],
+                [16.5, 3.5, "#474646"]
             ] : [
-                [1.0, 2.5, "#fafafa"],
-                [3.5, 4.0, "#f9f9f9"],
+                [1.0, 2.0, "#fafafa"],
+                [3.0, 4.5, "#f9f9f9"],
                 [7.5, 3.0, "#f8f8f8"],
                 [10.5, 3.5, "#f7f7f7"],
                 [14.0, 4.0, "#f6f6f6"],
@@ -166,20 +166,20 @@ Item {
                 ctx.fillRect(1, bands[i][0], width - 2, bands[i][1])
             }
             // Outer rims
-            ctx.fillStyle = d ? "#686868" : "#b4b4b4"
+            ctx.fillStyle = d ? "#787878" : "#b4b4b4"
             ctx.fillRect(0, 0, width, 1)
-            ctx.fillStyle = d ? "#565656" : "#b4b4b4"
+            ctx.fillStyle = d ? "#676666" : "#b4b4b4"
             ctx.fillRect(0, height - 1, width, 1)
             ctx.fillRect(0, 1, 1, height - 2)
             ctx.fillRect(width - 1, 1, 1, height - 2)
             // Internal vertical dividers at rel x = 25, 50, 75
-            ctx.fillStyle = d ? "#808080" : "#b4b4b4"
+            ctx.fillStyle = d ? "#919191" : "#b4b4b4"
             ctx.fillRect(25, 1, 1, height - 2)
             ctx.fillRect(50, 1, 1, height - 2)
             ctx.fillRect(75, 1, 1, height - 2)
 
             // Icons: + (rel x=8..18.5 y=5..15.5), - (rel x=33..43.5 y=9.5..11), edit pencil (rel x=58..68 y=5.5..15.5)
-            ctx.fillStyle = d ? "#e2e2e2" : "#252525"
+            ctx.fillStyle = d ? "#e5e5e5" : "#242424"
             // Plus
             ctx.fillRect(8.0, 9.5, 10.5, 1.5)
             ctx.fillRect(12.5, 5.0, 1.5, 10.5)

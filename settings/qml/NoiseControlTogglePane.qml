@@ -1,4 +1,4 @@
-// NoiseControlTogglePane — Bluetooth audio noise control toggle checkboxes (macOS 26 AudioOptionsViewNoiseControl-view-339x60).
+// NoiseControlTogglePane — Bluetooth audio noise control toggle checkboxes (macOS 27.3 AudioOptionsViewNoiseControl-view-339x60).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,17 +8,18 @@ Rectangle {
     implicitHeight: 60
     width: 339
     height: 60
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool noiseCancellation: false
     property bool transparency: false
     property bool offMode: true
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color checkLabelInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color boxUnchecked: Theme.dark ? "#343434" : "#dedede"
-    readonly property color boxChecked: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color checkLabelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color boxUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
 
     Text {
         x: 0.5
@@ -63,7 +64,7 @@ Rectangle {
                     id: chk
                     anchors.fill: parent
                     visible: rowItem.isChecked
-                    property bool darkMode: Theme.dark
+                    property bool darkMode: root.dark
                     onDarkModeChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d")

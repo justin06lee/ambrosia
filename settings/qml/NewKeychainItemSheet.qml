@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Keychain Access New Password Item sheet, pixel-matched to macOS 26
+// Keychain Access New Password Item sheet, pixel-matched to macOS 27.3
 // Keychain Access.app NewKeychainItem.nib (426×398 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 398
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string itemName: ""
     property string accountName: ""
     property string password: ""
@@ -20,17 +21,24 @@ Rectangle {
 
     signal cancelClicked()
     signal addClicked(string itemName, string accountName, string password)
+    signal passwordAssistantClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disabledFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disabledInk: Theme.dark ? "#767676" : "#9c9c9c"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#686767" : "#b8b8b8"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color keyInk: dark ? "#a8a8a8" : "#919191"
+
+    onDarkChanged: {
+        kcKeyCanvas.requestPaint()
+        entropyBar.requestPaint()
+    }
 
     Text { x: 20; y: 20; width: 386; height: 16; text: "Keychain Item Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
     Rectangle {
@@ -58,7 +66,110 @@ Rectangle {
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput { x: 8; y: 6; width: parent.width - 16; height: 33; echoMode: root.showPassword ? TextInput.Normal : TextInput.Password; text: root.password; onTextChanged: root.password = text; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
     }
+
+    // Password Assistant key button (SFPasswordAssistantButton, x: 397.5..406.0, y: 244.0..260.0)
+    Item {
+        x: 393.5
+        y: 242
+        width: 16
+        height: 20
+
+        Canvas {
+            id: kcKeyCanvas
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = root.keyInk
+                ctx.fillStyle = root.keyInk
+                ctx.lineWidth = 1.25
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.arc(8.25, 6.2, 3.55, 0.35 * Math.PI, 2.15 * Math.PI, false)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.arc(8.25, 5.1, 0.9, 0, Math.PI * 2)
+                ctx.fill()
+                ctx.beginPath()
+                ctx.moveTo(6.9, 9.6)
+                ctx.lineTo(6.9, 16.4)
+                ctx.lineTo(8.3, 17.6)
+                ctx.lineTo(9.7, 16.4)
+                ctx.lineTo(9.7, 15.2)
+                ctx.lineTo(10.8, 14.3)
+                ctx.lineTo(9.7, 13.4)
+                ctx.lineTo(9.7, 12.4)
+                ctx.lineTo(10.8, 11.5)
+                ctx.lineTo(9.7, 10.6)
+                ctx.lineTo(9.7, 9.6)
+                ctx.stroke()
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.passwordAssistantClicked()
+        }
+    }
+
     Text { x: 20; y: 271; width: 386; height: 13; text: "Enter the password to be stored in the keychain."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; verticalAlignment: Text.AlignVCenter }
+
+    // Password strength / entropy meter bar (SFEntropyBarView, x: 20.5..381.5, y: 288.5..303.5)
+    Canvas {
+        id: entropyBar
+        x: 20.5
+        y: 288.5
+        width: 361
+        height: 15
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var d = root.dark
+            function rrect(rx, ry, rw, rh, r) {
+                ctx.beginPath()
+                ctx.moveTo(rx + r, ry)
+                ctx.lineTo(rx + rw - r, ry)
+                ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r)
+                ctx.lineTo(rx + rw, ry + rh - r)
+                ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - r, ry + rh)
+                ctx.lineTo(rx + r, ry + rh)
+                ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - r)
+                ctx.lineTo(rx, ry + r)
+                ctx.quadraticCurveTo(rx, ry, rx + r, ry)
+                ctx.closePath()
+            }
+            // Outer 0.5pt fringe
+            rrect(0, 0, width, height, 4.5)
+            ctx.fillStyle = d ? "#1a1818" : "#c7c7c7"
+            ctx.fill()
+            // Top & bottom border bands inside clip
+            ctx.save()
+            rrect(0.5, 0.5, width - 1, height - 1, 4.0)
+            ctx.clip()
+            ctx.fillStyle = "#5d5d5d"
+            ctx.fillRect(0.5, 0.5, width - 1, 0.5)
+            ctx.fillStyle = "#797979"
+            ctx.fillRect(0.5, 1.0, width - 1, 0.5)
+            if (d) {
+                ctx.fillStyle = "#878787"
+                ctx.fillRect(0.5, 1.5, width - 1, 6.0)
+                ctx.fillStyle = "#1e1e1e"
+                ctx.fillRect(0.5, 7.5, width - 1, 6.0)
+            } else {
+                ctx.fillStyle = "#ffffff"
+                ctx.fillRect(0.5, 1.5, width - 1, 12.0)
+            }
+            ctx.fillStyle = "#000000"
+            ctx.fillRect(0.5, 13.5, width - 1, 1.0)
+            // Left & right crisp 1pt dark edges inside clip (not overwriting top/bottom)
+            ctx.fillStyle = d ? "#000000" : "#5d5d5d"
+            ctx.fillRect(0.5, 1.5, 1.0, height - 3.0)
+            ctx.fillRect(width - 1.5, 1.5, 1.0, height - 3.0)
+            ctx.restore()
+        }
+    }
 
     Item {
         x: 20; y: 332; width: 130; height: 14
