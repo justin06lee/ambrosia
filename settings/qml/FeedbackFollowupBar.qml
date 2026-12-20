@@ -1,4 +1,4 @@
-// FeedbackFollowupBar.qml — Feedback Assistant follow-up request reply action bar
+// FeedbackFollowupBar.qml — macOS 27.3 Feedback Assistant follow-up request reply action bar
 // Nib: Feedback Assistant.app/FBAFollowupRequestViewController-view-522x72 (522x72)
 import QtQuick
 import Ambrosia
@@ -16,9 +16,9 @@ Item {
 
     signal replyClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color replyInk: dark ? "#0763c7" : "#3d99fd"
+    readonly property color replyInk: dark ? "#0a67d1" : "#579eff"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

@@ -1,4 +1,4 @@
-// macOS 26 Feedback Assistant empty selection pane (FBANoResponseViewController-view-785x468).
+// macOS 27.3 Feedback Assistant empty selection pane (FBANoResponseViewController-view-785x468).
 import QtQuick
 import Ambrosia
 
@@ -6,27 +6,30 @@ Item {
     id: root
     implicitWidth: 785
     implicitHeight: 468
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string emptyTitle: "No Feedback Selected"
     property string actionLabel: "New Feedback"
     signal newFeedbackClicked()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 0
-        y: 192
+        y: 193
         width: root.width
         horizontalAlignment: Text.AlignHCenter
         text: root.emptyTitle
         font.family: Theme.uiFont
         font.pixelSize: 18
         font.weight: Font.Normal
-        color: root.isDark ? "#808080" : "#8b8b8b"
+        color: root.dark ? "#808080" : "#8b8b8b"
         renderType: Text.QtRendering
     }
 
@@ -37,8 +40,8 @@ Item {
         height: 24
         radius: 6
         color: btnMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#484747" : "#d6d6d6")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -46,7 +49,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
 
