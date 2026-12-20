@@ -1,5 +1,5 @@
-// macOS 26 Accessibility Script Action table cell — pixel-matched to
-// ACPEActionTableCellViews-view-200x100 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Accessibility Script Action table cell — pixel-matched to
+// ACPEActionTableCellViews-view-200x108 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -18,10 +18,10 @@ Item {
     signal scriptSelected(string script)
     signal deleteRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#ffffff" : "#000000"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
