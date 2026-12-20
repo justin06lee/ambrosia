@@ -1,18 +1,21 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Music
 
-// Settings ▸ Files ▸ Import Settings…, pixel-matched to macOS 26 Music's
+// Settings ▸ Files ▸ Import Settings…, pixel-matched to macOS 27.3 Music's
 // ImportSettings.nib (544×321 pt sheet: Import Using & Setting pop-ups,
 // Details recessed card, Audio CD error correction checkbox + caption,
 // Apple Music note, ? help button, Cancel and OK buttons).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property bool showValues: true
     property alias cardItem: card
+    implicitWidth: 544
+    implicitHeight: 321
     property string encoder: "AAC Encoder"
     property string quality: "High Quality (256 kbps)"
     property bool errorCorrection: false
@@ -43,16 +46,16 @@ Item {
         return quality + ", 44.100 kHz, Stereo, Optimized for MMX/SSE2. High-efficiency audio encoding.";
     }
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color detailFill: Theme.dark ? "#252525" : "#f7f7f7"
-    readonly property color chkFill: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color detailFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
-    readonly property color secInk: Theme.dark ? "#a5a5a5" : "#555555"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color secInk: dark ? "#a5a5a5" : "#555555"
 
     function open(curEnc, curQual, curErr) {
         encoder = curEnc || "AAC Encoder";
@@ -82,10 +85,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -96,15 +101,15 @@ Item {
         anchors.centerIn: parent
         width: 544
         height: 321
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
