@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator New iDVD Movie Sequence row — pixel-matched to
+// New iDVD Movie Sequence main.nib (247x40) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,10 +14,11 @@ Item {
     property int countIndex: 0
     property var countOptions: ["1", "2", "3", "4", "5", "6"]
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color chevInk: dk ? "#d8d8d8" : "#303030"
 
     onDkChanged: countChev.requestPaint()
 
@@ -30,6 +33,7 @@ Item {
         text: "Number of Movies per Menu:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         color: root.labelInk
         renderType: Text.QtRendering
     }
@@ -61,7 +65,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.popInk
+                ctx.strokeStyle = root.chevInk
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

@@ -1,5 +1,5 @@
-// macOS 26 Automator New Album name row — pixel-matched to
-// NewiPhotoAlbum main-view-336x39 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Automator New Album name row — pixel-matched to
+// NewiPhotoAlbum main.nib (336x39) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,13 +12,13 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
-    property string albumName: ""
+    property string albumName: "New Album"
 
     signal albumNameEdited(string name)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -27,7 +27,8 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.Bold
+        color: root.dk ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -36,10 +37,10 @@ Item {
         y: 8
         width: 276
         height: 24
-        radius: 5.5
-        color: root.dk ? "#161616" : "#ffffff"
+        radius: 6
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -49,7 +50,7 @@ Item {
             text: root.albumName
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e5e5e5" : "#262626"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: {
