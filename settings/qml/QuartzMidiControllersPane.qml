@@ -23,18 +23,18 @@ Item {
     readonly property var sourceItems: ["Select Sources..."]
     readonly property var controllerItems: ["Select Controllers..."]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cardSep: dark ? "#404040" : "#d6d6d6"
-    readonly property color cardPopupBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color cardCbOffBg: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color cardCbOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkInk: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color titleText: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color btnText: dark ? "#e3e3e3" : "#1c1c1c"
-    readonly property color btnTextOn: dark ? "#ffffff" : "#1c1c1c"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
+    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color cardCbOffBg: dark ? "#484747" : "#e5e5e5"
+    readonly property color cardCbOnBg: dark ? "#525151" : "#dddddd"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color titleText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnTextOn: dark ? "#ffffff" : "#262626"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
 
     component PullDownPopup: Item {
         id: pop
@@ -101,26 +101,30 @@ Item {
             ctx.clearRect(0, 0, w, h)
             if (root.dark) {
                 if (sqBg.active) {
-                    ctx.fillStyle = "#878787"
+                    ctx.fillStyle = "#979797"
                     ctx.fillRect(0, 0, w, h)
                     return
                 }
-                ctx.fillStyle = "#5c5c5c"
+                ctx.fillStyle = "#6d6c6c"
                 ctx.fillRect(0, 0, w, h)
                 const bands = sqBg.wideLearn ? [
-                    [1.0, 5.0, "#454545"],
-                    [6.0, 1.5, "#444444"],
-                    [7.5, 2.5, "#434343"],
-                    [10.0, 2.0, "#424242"],
-                    [12.0, 1.5, "#414141"],
-                    [13.5, 5.5, "#404040"]
+                    [1.0, 2.0, "#555454"],
+                    [3.0, 3.0, "#545454"],
+                    [6.0, 1.5, "#525252"],
+                    [7.5, 2.5, "#525151"],
+                    [10.0, 2.0, "#515050"],
+                    [12.0, 1.5, "#504f4f"],
+                    [13.5, 2.5, "#4f4e4e"],
+                    [16.0, 3.0, "#4e4d4d"]
                 ] : [
-                    [1.0, 5.0, "#454545"],
-                    [6.0, 1.5, "#444444"],
-                    [7.5, 2.0, "#434343"],
-                    [9.5, 2.0, "#424242"],
-                    [11.5, 2.0, "#414141"],
-                    [13.5, 5.5, "#404040"]
+                    [1.0, 2.0, "#555454"],
+                    [3.0, 3.0, "#545454"],
+                    [6.0, 1.5, "#525252"],
+                    [7.5, 2.0, "#525151"],
+                    [9.5, 2.0, "#515050"],
+                    [11.5, 2.0, "#504f4f"],
+                    [13.5, 2.5, "#4f4e4e"],
+                    [16.0, 3.0, "#4e4d4d"]
                 ]
                 for (let i = 0; i < bands.length; i++) {
                     ctx.fillStyle = bands[i][2]
@@ -130,24 +134,27 @@ Item {
                 ctx.fillStyle = "#b4b4b4"
                 ctx.fillRect(0, 0, w, h)
                 const bands = sqBg.active ? [
-                    [1.0, 2.5, "#d7d7d7"],
-                    [3.5, 2.0, "#d5d5d5"],
-                    [5.5, 2.0, "#d3d3d3"],
-                    [7.5, 2.0, "#d1d1d1"],
-                    [9.5, 2.0, "#cfcfcf"],
-                    [11.5, 2.5, "#cdcdcd"],
-                    [14.0, 2.5, "#cbcbcb"],
-                    [16.5, 2.5, "#c9c9c9"]
+                    [1.0, 2.5, "#d6d6d6"],
+                    [3.5, 1.5, "#d5d5d5"],
+                    [5.0, 1.0, "#d4d4d4"],
+                    [6.0, 1.5, "#d3d3d3"],
+                    [7.5, 0.5, "#d2d2d2"],
+                    [8.0, 1.0, "#d1d1d1"],
+                    [9.0, 2.0, "#d0d0d0"],
+                    [11.0, 0.5, "#cfcfcf"],
+                    [11.5, 1.0, "#cecece"],
+                    [12.5, 0.5, "#cdcdcd"],
+                    [13.0, 2.5, "#cbcbcb"],
+                    [15.5, 1.5, "#cacaca"],
+                    [17.0, 2.0, "#c9c9c9"]
                 ] : (sqBg.wideLearn ? [
-                    [1.0, 2.5, "#fafafa"],
-                    [3.5, 4.0, "#f9f9f9"],
-                    [7.5, 3.0, "#f8f8f8"],
-                    [10.5, 2.5, "#f7f7f7"],
-                    [13.0, 4.0, "#f6f6f6"],
-                    [17.0, 2.0, "#f5f5f5"]
+                    [1.0, 6.0, "#f9f9f9"],
+                    [7.0, 3.0, "#f8f8f8"],
+                    [10.0, 3.0, "#f7f7f7"],
+                    [13.0, 3.5, "#f6f6f6"],
+                    [16.5, 2.5, "#f5f5f5"]
                 ] : [
-                    [1.0, 2.5, "#fafafa"],
-                    [3.5, 4.0, "#f9f9f9"],
+                    [1.0, 6.5, "#f9f9f9"],
                     [7.5, 2.5, "#f8f8f8"],
                     [10.0, 3.0, "#f7f7f7"],
                     [13.0, 4.0, "#f6f6f6"],

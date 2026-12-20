@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer MIDI Controls Inspector pane (QCMidiControlsUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework ExtraPatches (QCMidiControlsUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework ExtraPatches (QCMidiControlsUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool allDestinations: false
@@ -21,54 +21,68 @@ Rectangle {
     signal selectDestinationsClicked()
     signal selectControllersClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color divColor: dark ? "#404040" : "#d6d6d6"
-    readonly property color popFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
-    readonly property color chkOffFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color chkOnFill: dark ? "#434343" : "#cdcdcd"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color sqBorder: dark ? "#5c5c5c" : "#b4b4b4"
-    readonly property color sqTop: dark ? "#454545" : "#f9f9f9"
-    readonly property color sqBot: dark ? "#404040" : "#f6f6f6"
-    readonly property color sqOnTop: dark ? "#878787" : "#d5d5d5"
-    readonly property color sqOnBot: dark ? "#878787" : "#cbcbcb"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color divColor: dark ? "#4e4d4d" : "#e4e4e4"
+    readonly property color popFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color popText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
+    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color sqBorder: dark ? "#6d6c6c" : "#b4b4b4"
+    readonly property color sqTop: dark ? "#555454" : "#f9f9f9"
+    readonly property color sqBot: dark ? "#4e4d4d" : "#f5f5f5"
+    readonly property color sqOnTop: dark ? "#979797" : "#d6d6d6"
+    readonly property color sqOnBot: dark ? "#979797" : "#c9c9c9"
 
     component SmallSquareBg: Canvas {
         id: sqBg
         property bool active: false
+        property bool wideLearn: false
         property bool darkMode: root.dark
         onActiveChanged: requestPaint()
+        onWideLearnChanged: requestPaint()
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
             if (active && darkMode) {
-                ctx.fillStyle = "#878787";
+                ctx.fillStyle = "#979797";
                 ctx.fillRect(0, 0, width, height);
                 return;
             }
-            var rows = darkMode ? [
-                "#5c5c5c","#5c5c5c","#454545","#454545","#454545","#454545","#454545","#454545",
-                "#454545","#454545","#454545","#454545","#444444","#444444","#444444","#434343",
-                "#434343","#434343","#434343","#424242","#424242","#424242","#424242","#414141",
-                "#414141","#414141","#414141","#404040","#404040","#404040","#404040","#404040",
-                "#404040","#404040","#404040","#404040","#404040","#404040","#5c5c5c","#5c5c5c"
-            ] : (active ? [
-                "#b4b4b4","#b4b4b4","#d7d7d7","#d6d6d6","#d6d6d6","#d6d6d6","#d6d6d6","#d5d5d5",
-                "#d5d5d5","#d5d5d5","#d4d4d4","#d4d4d4","#d3d3d3","#d3d3d3","#d3d3d3","#d2d2d2",
-                "#d1d1d1","#d1d1d1","#d0d0d0","#d0d0d0","#cfcfcf","#cfcfcf","#cecece","#cecece",
-                "#cecece","#cdcdcd","#cccccc","#cccccc","#cbcbcb","#cbcbcb","#cbcbcb","#cacaca",
-                "#cacaca","#cacaca","#c9c9c9","#c9c9c9","#c9c9c9","#c9c9c9","#b4b4b4","#b4b4b4"
+            var rows = darkMode ? (wideLearn ? [
+                "#6d6c6c","#6d6c6c","#555454","#555454","#555454","#555454","#545454","#545454",
+                "#545454","#545454","#545454","#545454","#525252","#525252","#525252","#525151",
+                "#525151","#525151","#525151","#525151","#515050","#515050","#515050","#515050",
+                "#504f4f","#504f4f","#504f4f","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e",
+                "#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#6d6c6c","#6d6c6c"
             ] : [
-                "#b4b4b4","#b4b4b4","#fafafa","#fafafa","#fafafa","#fafafa","#fafafa","#f9f9f9",
+                "#6d6c6c","#6d6c6c","#555454","#555454","#555454","#555454","#545454","#545454",
+                "#545454","#545454","#545454","#545454","#525252","#525252","#525252","#525151",
+                "#525151","#525151","#525151","#515050","#515050","#515050","#515050","#504f4f",
+                "#504f4f","#504f4f","#504f4f","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e",
+                "#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#6d6c6c","#6d6c6c"
+            ]) : (active ? [
+                "#b4b4b4","#b4b4b4","#d6d6d6","#d6d6d6","#d6d6d6","#d6d6d6","#d6d6d6","#d5d5d5",
+                "#d5d5d5","#d5d5d5","#d4d4d4","#d4d4d4","#d3d3d3","#d3d3d3","#d3d3d3","#d2d2d2",
+                "#d1d1d1","#d1d1d1","#d0d0d0","#d0d0d0","#d0d0d0","#d0d0d0","#cfcfcf","#cecece",
+                "#cecece","#cdcdcd","#cbcbcb","#cbcbcb","#cbcbcb","#cbcbcb","#cbcbcb","#cacaca",
+                "#cacaca","#cacaca","#c9c9c9","#c9c9c9","#c9c9c9","#c9c9c9","#b4b4b4","#b4b4b4"
+            ] : (wideLearn ? [
+                "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
+                "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8","#f8f8f8",
+                "#f8f8f8","#f8f8f8","#f8f8f8","#f8f8f8","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7",
+                "#f7f7f7","#f7f7f7","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6",
+                "#f6f6f6","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#b4b4b4","#b4b4b4"
+            ] : [
+                "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
                 "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8",
                 "#f8f8f8","#f8f8f8","#f8f8f8","#f8f8f8","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7",
                 "#f7f7f7","#f7f7f7","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6",
                 "#f6f6f6","#f6f6f6","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#b4b4b4","#b4b4b4"
-            ]);
+            ]));
             for (var i = 0; i < rows.length; i++) {
                 ctx.fillStyle = rows[i];
                 ctx.fillRect(0, i * 0.5, width, 0.5);
@@ -170,7 +184,7 @@ Rectangle {
 
     Item {
         x: 37; y: 242; width: 222; height: 20
-        SmallSquareBg { anchors.fill: parent; active: root.learningController }
+        SmallSquareBg { anchors.fill: parent; active: root.learningController; wideLearn: true }
         Text {
             anchors.centerIn: parent
             text: "Learn Controller To Generate"
