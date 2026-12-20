@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string label: "Format:"
     property var formats: [
         "Standard Definition (480p)",
@@ -20,18 +21,18 @@ Item {
     property bool menuOpen: false
     signal formatSelected(int index, string formatName)
 
-    onDkChanged: chevronCanvas.requestPaint()
+    onDarkChanged: chevronCanvas.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 78
         y: 24
         text: root.label
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -45,8 +46,8 @@ Item {
         height: 24
         radius: 6
         color: popupArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4b4a4a" : "#d8d8d8")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -54,7 +55,7 @@ Item {
             width: parent.width - 34
             elide: Text.ElideRight
             text: root.formats[root.currentIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -69,7 +70,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

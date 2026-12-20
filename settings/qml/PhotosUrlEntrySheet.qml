@@ -1,4 +1,4 @@
-// PhotosUrlEntrySheet.qml — macOS 26 Photos Go to URL combo box sheet
+// PhotosUrlEntrySheet.qml — macOS 27.3 Golden Gate Photos Go to URL combo box sheet
 // Nib: Photos.app/IPXURLEntryViewController-view-480x124 (480x132)
 import QtQuick
 import Ambrosia 1.0
@@ -9,18 +9,19 @@ Rectangle {
     implicitHeight: 132
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string urlText: ""
     signal cancelClicked()
     signal goClicked(string url)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: root.dark ? "#343434" : "#ededed"
 
     Text {
         x: 20; y: 20; width: 70; height: 16
@@ -71,7 +72,7 @@ Rectangle {
                     ctx.stroke()
                 }
                 Connections {
-                    target: Theme
+                    target: root
                     function onDarkChanged() { comboChev.requestPaint() }
                 }
             }

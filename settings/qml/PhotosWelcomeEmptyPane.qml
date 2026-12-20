@@ -1,4 +1,4 @@
-// macOS 26 Photos Welcome empty library pane (IPXPhotosWelcomeViewController-view-852x553).
+// macOS 27.3 Golden Gate Photos Welcome empty library pane (IPXPhotosWelcomeViewController-view-852x553).
 import QtQuick
 import Ambrosia
 
@@ -7,11 +7,12 @@ Item {
     implicitWidth: 852
     implicitHeight: 553
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -21,18 +22,18 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 36
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 236
+        y: 235
         text: "To get started with Photos, do any of the following:"
         font.family: Theme.uiFont
-        font.pixelSize: 16
+        font.pixelSize: 18
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -43,12 +44,12 @@ Item {
         y: 318
         width: 532
         height: 24
-        property bool darkMode: root.isDark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var col = root.isDark ? "#565656" : "#b6b6b6"
+            var col = root.dark ? "#565656" : "#b6b6b6"
             ctx.strokeStyle = col
             ctx.fillStyle = col
             ctx.lineWidth = 1.1
@@ -107,7 +108,7 @@ Item {
         font.pixelSize: 12
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -121,7 +122,7 @@ Item {
         font.pixelSize: 12
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -135,7 +136,7 @@ Item {
         font.pixelSize: 12
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -149,7 +150,7 @@ Item {
         font.pixelSize: 12
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 }

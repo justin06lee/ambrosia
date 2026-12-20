@@ -1,5 +1,5 @@
-// PinyinInputPrefsPane.qml — macOS 26 Pinyin Input Method Candidate Window Preferences pane
-// Nib: SCIM.app/PIMPreferencesPane-win-400x118 (400x124)
+// PinyinInputPrefsPane.qml — macOS 27.3 Golden Gate Pinyin Input Method Candidate Window Preferences pane
+// Nib: PluginIM.app/PIMPreferencesPane-win-400x118 (400x124)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,16 +9,17 @@ Rectangle {
     implicitHeight: 124
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
-    property string orientation: "Horizontal"
-    property string fontSize: ""
+    property string orientation: "Vertical"
+    property string fontSize: "14"
     signal orientationClicked()
     signal fontSizeClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 53.5; y: 20; width: 200; height: 16
@@ -58,7 +59,7 @@ Rectangle {
                 ctx.moveTo(4.0, 8.8); ctx.lineTo(7.0, 11.8); ctx.lineTo(10.0, 8.8)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { pimChev1.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { pimChev1.requestPaint() } }
         }
         MouseArea { anchors.fill: parent; onClicked: root.orientationClicked() }
     }
@@ -93,7 +94,7 @@ Rectangle {
                 ctx.moveTo(4.0, 8.8); ctx.lineTo(7.0, 11.8); ctx.lineTo(10.0, 8.8)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { pimChev2.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { pimChev2.requestPaint() } }
         }
         MouseArea { anchors.fill: parent; onClicked: root.fontSizeClicked() }
     }
