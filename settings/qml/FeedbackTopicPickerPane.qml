@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Feedback Assistant Issue Topic Picker pane (FBABugFormPickerViewController-view-887x540, 887x540pt).
-// Measured against macOS 26 Feedback Assistant FBABugFormPickerViewController in Dark and Light modes.
+// Measured against macOS 27.3 Feedback Assistant FBABugFormPickerViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 887
@@ -16,10 +16,10 @@ Item {
 
     signal topicPicked(int index)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
 
     Rectangle {
         anchors.fill: parent
