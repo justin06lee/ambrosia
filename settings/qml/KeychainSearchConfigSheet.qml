@@ -1,4 +1,4 @@
-// macOS 26 Keychain Access search configuration sheet (configKeychain-win-480x360).
+// macOS 27.3 Golden Gate Keychain Access search configuration sheet (configKeychain-win-480x360).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 480
     implicitHeight: 360
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var scopes: ["User", "System"]
     property int scopeIndex: 0
     signal helpClicked()
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -30,7 +31,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -41,7 +42,7 @@ Item {
         width: 162
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11
@@ -50,7 +51,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -60,12 +61,12 @@ Item {
             y: 4
             width: 14
             height: 16
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -93,9 +94,9 @@ Item {
         y: 58
         width: 480
         height: 238
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         // Header
         Item {
@@ -105,15 +106,24 @@ Item {
             height: 27
 
             Repeater {
-                model: [48, 103, 266]
+                model: root.dark ? [48, 103, 266] : [48, 103, 266, 461]
                 Rectangle {
                     required property int modelData
                     x: modelData - 1
                     y: 6
                     width: 1
                     height: 15.5
-                    color: root.isDark ? "#424242" : "#e5e5e5"
+                    color: root.dark ? "#414141" : "#e5e5e5"
                 }
+            }
+
+            Rectangle {
+                visible: !root.dark
+                x: 477
+                y: 6
+                width: 1
+                height: 15.5
+                color: "#eaeaea"
             }
 
             Text {
@@ -123,7 +133,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#fafafa" : "#060606"
+                color: root.dark ? "#e5e5e5" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -134,7 +144,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#fafafa" : "#060606"
+                color: root.dark ? "#e5e5e5" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -145,7 +155,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#fafafa" : "#060606"
+                color: root.dark ? "#e5e5e5" : "#242424"
                 renderType: Text.QtRendering
             }
         }
@@ -155,16 +165,16 @@ Item {
             y: 28
             width: 478
             height: 1
-            color: root.isDark ? "#383838" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
-            visible: root.isDark
+            visible: root.dark
             x: 1
             y: 29
             width: 478
             height: 0.5
-            color: "#2e2e2e"
+            color: "#343434"
         }
     }
 
@@ -176,16 +186,16 @@ Item {
         height: 24
         radius: 12
         color: helpMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#474646" : "#e2e2e2")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
-            font.pixelSize: 14
+            font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -197,38 +207,25 @@ Item {
         }
     }
 
-    // Add / Remove segmented control
+    // Add / Remove segmented smallSquare buttons (exact 36-band macOS 27.3 gradient)
     Rectangle {
         x: 51
         y: 320
         width: 47
         height: 20
-        color: root.isDark ? "#393939" : "#eeeeee"
+        color: root.dark ? "#424141" : "#e3e3e3"
         border.width: 1
-        border.color: root.isDark ? "#565656" : "#afafaf"
+        border.color: root.dark ? "#676666" : "#afafaf"
 
-        Canvas {
-            id: pmGrad
-            x: 1
-            y: 1
-            width: 45
-            height: 18
-            property bool darkMode: root.isDark
-            onDarkModeChanged: requestPaint()
-            onPaint: {
-                var ctx = getContext("2d")
-                ctx.reset()
-                var g = ctx.createLinearGradient(0, 0, 0, height)
-                if (root.isDark) {
-                    g.addColorStop(0.0, "#363636")
-                    g.addColorStop(1.0, "#3f3f3f")
-                } else {
-                    g.addColorStop(0.0, "#e3e3e3")
-                    g.addColorStop(0.5, "#eeeeee")
-                    g.addColorStop(1.0, "#f7f7f7")
-                }
-                ctx.fillStyle = g
-                ctx.fillRect(0, 0, width, height)
+        Repeater {
+            model: root.dark
+                ? ["#424141","#424141","#424141","#444242","#444242","#444242","#444242","#454444","#454444","#454444","#464545","#464545","#464545","#474646","#474646","#474646","#484747","#484747","#484747","#494848","#494848","#494848","#494949","#494949","#494949","#4b4949","#4b4949","#4b4949","#4c4b4b","#4c4b4b","#4c4b4b","#4d4c4c","#4d4c4c","#4d4c4c","#4d4c4c","#4e4d4d"]
+                : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e8e8e8","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#eeeeee","#eeeeee","#efefef","#f0f0f0","#f0f0f0","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
+            Rectangle {
+                required property int index
+                required property string modelData
+                x: 1; y: 1 + index * 0.5; width: 45; height: 0.5
+                color: modelData
             }
         }
 
@@ -238,7 +235,7 @@ Item {
             y: 1
             width: 1
             height: 18
-            color: root.isDark ? "#808080" : "#afafaf"
+            color: root.dark ? "#919191" : "#afafaf"
         }
 
         // Plus glyph
@@ -253,7 +250,7 @@ Item {
                 y: 8.5
                 width: 10
                 height: 1
-                color: root.isDark ? "#dfdfdf" : "#232323"
+                color: root.dark ? "#e5e5e5" : "#303030"
             }
 
             Rectangle {
@@ -261,7 +258,7 @@ Item {
                 y: 4
                 width: 1
                 height: 10
-                color: root.isDark ? "#dfdfdf" : "#232323"
+                color: root.dark ? "#e5e5e5" : "#303030"
             }
 
             MouseArea {
@@ -283,7 +280,7 @@ Item {
                 y: 8.5
                 width: 10
                 height: 1
-                color: root.isDark ? "#dfdfdf" : "#232323"
+                color: root.dark ? "#e5e5e5" : "#303030"
             }
 
             MouseArea {
@@ -302,8 +299,8 @@ Item {
         height: 24
         radius: 6
         color: cMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#474646" : "#e2e2e2")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -311,7 +308,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -330,8 +327,8 @@ Item {
         height: 24
         radius: 6
         color: okMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#474646" : "#e2e2e2")
+               : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -339,7 +336,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
