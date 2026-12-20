@@ -1,4 +1,4 @@
-// DualBandNetworkHoverCard — Dual-band Wi-Fi network info hover card (macOS 26 AUNetworkInfoHover_SDB-view-253x86).
+// DualBandNetworkHoverCard — Dual-band Wi-Fi network info hover card (macOS 27.3 AUNetworkInfoHover_SDB-view-253x86).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,14 +8,15 @@ Rectangle {
     implicitHeight: 86
     width: 253
     height: 86
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string securityMode: ""
     property string channel24: ""
     property string channel5: ""
 
-    readonly property color keyInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color valInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color keyInk: dark ? "#dad9d9" : "#515151"
+    readonly property color valInk: dark ? "#ffffff" : "#000000"
 
     Repeater {
         model: [
