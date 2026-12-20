@@ -8,16 +8,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool contactsOnly: true
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color cbOffFill: dk ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTickInk: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTickInk: dark ? "#e7e7e7" : "#2c2c2c"
 
-    onDkChanged: cbTick.requestPaint()
+    onDarkChanged: cbTick.requestPaint()
 
     Rectangle {
         anchors.fill: parent
