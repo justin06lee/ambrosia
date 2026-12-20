@@ -8,12 +8,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     signal viewRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
