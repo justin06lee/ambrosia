@@ -1,4 +1,4 @@
-// macOS 26 Calendar Custom Alarm popover (AlarmCustom-win-202x164).
+// macOS 27.3 Calendar Custom Alarm popover (AlarmCustom-win-202x164).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 164
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     default property alias content: bodySlot.data
@@ -32,15 +32,15 @@ Rectangle {
         height: 20
         radius: 5
         color: cancelMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -61,15 +61,15 @@ Rectangle {
         height: 20
         radius: 5
         color: okMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#dcdcdc")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 

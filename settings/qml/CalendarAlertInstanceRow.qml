@@ -1,4 +1,4 @@
-// CalendarAlertInstanceRow.qml — macOS 26 Calendar event inspector alert instance row
+// CalendarAlertInstanceRow.qml — macOS 27.3 Calendar event inspector alert instance row
 // Nib: CalendarUI / AlarmInstance-view-229x22 (229x22)
 import QtQuick
 import Ambrosia 1.0
@@ -17,7 +17,7 @@ Rectangle {
     signal optionChanged(int index)
     signal addAlertClicked()
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     onIsDarkChanged: {
         chevCanvas.requestPaint()
@@ -28,7 +28,7 @@ Rectangle {
         x: 12
         y: 4.5
         text: root.labelText
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
@@ -48,7 +48,7 @@ Rectangle {
             text: (root.currentIndex >= 0 && root.currentIndex < root.options.length)
                   ? root.options[root.currentIndex]
                   : ""
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
@@ -100,8 +100,8 @@ Rectangle {
         height: 9
         radius: 4.5
         color: plusArea.pressed
-               ? (root.isDark ? "#404040" : "#d0d0d0")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.isDark ? "#4a4949" : "#dcdcdc")
+               : (root.isDark ? "#3b3a3a" : "#efefef")
 
         Canvas {
             id: plusCanvas
@@ -109,7 +109,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.0
                 ctx.beginPath()
                 ctx.moveTo(1.0, 4.5)

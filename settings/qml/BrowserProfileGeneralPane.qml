@@ -1,4 +1,4 @@
-// BrowserProfileGeneralPane — Safari Profile general settings pane (macOS 26 GeneralProfilesPreferencesViewController-view-700x200).
+// BrowserProfileGeneralPane — Safari Profile general settings pane (macOS 27.3 GeneralProfilesPreferencesViewController-view-700x209).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 209
     width: 700
     height: 209
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string profileName: ""
     property int favoritesIndex: 0
@@ -17,11 +18,11 @@ Rectangle {
     property var favoritesChoices: ["", "Favorites", "Bookmarks Bar"]
     property var openWithChoices: ["Empty Page", "Same Page", "Homepage", "Start Page"]
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color popupFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popupInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupInk: dark ? "#e5e5e5" : "#262626"
 
     // Row 1: Name: [TextField]
     Text {
@@ -126,7 +127,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -185,7 +186,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -244,7 +245,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")

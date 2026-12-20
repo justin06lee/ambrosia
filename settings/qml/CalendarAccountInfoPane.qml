@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Calendar — Accounts > Account Information tab (341×308)
+// macOS 27.3 Calendar — Accounts > Account Information tab (341×308)
 Rectangle {
     id: root
 
@@ -25,7 +25,7 @@ Rectangle {
     implicitHeight: 308
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dk ? "#242222" : "#ffffff"
 
     onDkChanged: {
         calEnableTick.requestPaint()
@@ -44,8 +44,8 @@ Rectangle {
         height: 14
         radius: 4
         color: root.accountEnabled
-            ? (root.dk ? "#484848" : "#e2e2e2")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+            : (root.dk ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: calEnableTick
@@ -54,7 +54,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
                 ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -115,7 +115,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -169,7 +169,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -223,7 +223,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -287,7 +287,7 @@ Rectangle {
         width: 193.5
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -371,14 +371,14 @@ Rectangle {
             var cy = 8
             ctx.lineCap = "round"
             ctx.lineWidth = 1.5
+            var darkPal = ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+            var lightPal = ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+            var pal = root.dk ? darkPal : lightPal
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI * 2) / 8 - Math.PI / 2
-                var alpha = 0.2 + 0.55 * (i / 7)
-                ctx.strokeStyle = root.dk
-                    ? ("rgba(255,255,255," + (alpha * 0.5).toFixed(2) + ")")
-                    : ("rgba(0,0,0," + (alpha * 0.4).toFixed(2) + ")")
+                ctx.strokeStyle = pal[i]
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * 3.3, cy + Math.sin(a) * 3.3)
+                ctx.moveTo(cx + Math.cos(a) * 3.5, cy + Math.sin(a) * 3.5)
                 ctx.lineTo(cx + Math.cos(a) * 6.5, cy + Math.sin(a) * 6.5)
                 ctx.stroke()
             }
@@ -394,7 +394,7 @@ Rectangle {
         radius: 7
         color: root.availabilityMode === 0
             ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            : (root.dk ? "#403f3f" : "#ebebeb")
 
         Rectangle {
             anchors.centerIn: parent
@@ -441,7 +441,7 @@ Rectangle {
         radius: 7
         color: root.availabilityMode === 1
             ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            : (root.dk ? "#403f3f" : "#ebebeb")
 
         Rectangle {
             anchors.centerIn: parent
@@ -486,9 +486,17 @@ Rectangle {
         width: 57.5
         height: 22
         radius: 5
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dk ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#2d2d2d" : "#efefef"
+        border.color: root.dk ? "#323131" : "#efefef"
+
+        Rectangle {
+            visible: root.dk
+            anchors.fill: parent
+            anchors.margins: 3
+            radius: 2
+            color: "#171717"
+        }
 
         Text {
             anchors.right: parent.right
@@ -513,11 +521,11 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
-            ctx.fillStyle = dk ? "#363636" : "#efefef"
+            ctx.fillStyle = dk ? "#3b3a3a" : "#efefef"
             ctx.beginPath()
             ctx.roundedRect(0, 0, width, height, 5, 5)
             ctx.fill()
-            ctx.fillStyle = dk ? "#515151" : "#dddddd"
+            ctx.fillStyle = dk ? "#5b5b5b" : "#d5d5d5"
             ctx.fillRect(2, 9.5, width - 4, 1)
             ctx.strokeStyle = dk ? "#bdbdbd" : "#686868"
             ctx.lineWidth = 1.2
@@ -551,9 +559,17 @@ Rectangle {
         width: 57.5
         height: 22
         radius: 5
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dk ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#2d2d2d" : "#efefef"
+        border.color: root.dk ? "#323131" : "#efefef"
+
+        Rectangle {
+            visible: root.dk
+            anchors.fill: parent
+            anchors.margins: 3
+            radius: 2
+            color: "#171717"
+        }
 
         Text {
             anchors.right: parent.right
@@ -578,11 +594,11 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
-            ctx.fillStyle = dk ? "#363636" : "#efefef"
+            ctx.fillStyle = dk ? "#3b3a3a" : "#efefef"
             ctx.beginPath()
             ctx.roundedRect(0, 0, width, height, 5, 5)
             ctx.fill()
-            ctx.fillStyle = dk ? "#515151" : "#dddddd"
+            ctx.fillStyle = dk ? "#5b5b5b" : "#d5d5d5"
             ctx.fillRect(2, 9.5, width - 4, 1)
             ctx.strokeStyle = dk ? "#bdbdbd" : "#686868"
             ctx.lineWidth = 1.2
@@ -606,7 +622,7 @@ Rectangle {
         width: 72
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
