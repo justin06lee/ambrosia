@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Shared Notes Notifications onboarding sheet, pixel-matched to macOS 26 Notes'
+// Shared Notes Notifications onboarding sheet, pixel-matched to macOS 27.3 Notes'
 // ICMAllowNotificationsWindowController.nib (480×600 pt).
 Item {
     id: sheet
@@ -13,15 +13,15 @@ Item {
     property alias cardItem: card
     property var onContinue: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#d4d4d4"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: activeControls ? "#0064d2" : (Theme.dark ? "#464544" : "#cacaca")
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color sepColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: (activeControls && !matchNib)
+        ? "#017aff"
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
+    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (Theme.dark ? "#4b4a4a" : "#dcdcdc")
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (Theme.dark ? "#e5e5e5" : "#303030")
 
     function open(cb) {
         onContinue = cb || null;
@@ -58,7 +58,7 @@ Item {
         width: 480
         height: 600
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(16, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(16, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1

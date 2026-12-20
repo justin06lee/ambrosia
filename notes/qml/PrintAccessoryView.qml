@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes Print Panel accessory view (406x49 pt, measured offscreen from
-// macOS 26 Notes.app ICMPrintPanelAccessoryController.nib).
+// macOS 27.3 Notes.app ICMPrintPanelAccessoryController.nib).
 Item {
     id: root
 
@@ -10,15 +10,15 @@ Item {
     property bool printHeaderFooter: false
     property bool showRewrap: false
     property bool rewrapToFit: false
-    property bool activeControls: false
+    property bool activeControls: true
 
     implicitWidth: 406
     implicitHeight: 49
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#343434" : "#d5d5d5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
 
     component CheckRow: Item {
