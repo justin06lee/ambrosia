@@ -1,5 +1,5 @@
-// ImageDescriptionEditorSheet.qml — macOS 26 Accessibility Image Description sheet
-// Nib: AccessibilitySharedSupport.framework/AXSSImageDescriptionView_macOS-view-368x196 (368x196)
+// ImageDescriptionEditorSheet.qml — macOS 27.3 Accessibility Image Description sheet
+// Nib: AccessibilitySharedUISupport.framework/AXSSImageDescriptionView_macOS.nib (368x196)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 196
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string descriptionText: ""
     signal cancelClicked()
     signal doneClicked(string description)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 0; y: 20; width: 368; height: 17
@@ -32,7 +33,7 @@ Rectangle {
 
     Rectangle {
         x: 20; y: 56; width: 328; height: 76
-        color: Theme.dark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
 
         TextEdit {
             anchors.fill: parent

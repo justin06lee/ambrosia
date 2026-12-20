@@ -1,15 +1,15 @@
 import QtQuick
 import Ambrosia
 
-// ImageKit Image Browser Memory Monitor pane (IKImageBrowserMonitor-win-521x188, 521x188).
-// Pixel-matched against macOS 26 ImageKit.framework (IKImageBrowserMonitor.nib) in Dark and Light via pixeq.
+// ImageKit Image Browser Memory Monitor pane (IKImageBrowserMonitor.nib, 521x188).
+// Pixel-matched against macOS 27.3 ImageKit.framework (IKImageBrowserMonitor.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 521
     implicitHeight: 188
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool autoUpdate: false
@@ -18,20 +18,36 @@ Rectangle {
 
     signal updateRequested()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color cardFill: "#7f7f7f"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     Text { x: 26; y: 18; text: "RAM"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
-    Rectangle { x: 17; y: 30; width: 487; height: 69; radius: 10; color: root.cardFill }
+    Rectangle {
+        x: 17; y: 30; width: 487; height: 69; color: root.cardFill
+        Rectangle {
+            x: 15; y: 10; width: 455; height: 41
+            color: "transparent"
+            border.width: 1
+            border.color: "#000000"
+        }
+    }
 
     Text { x: 26; y: 97; text: "TEXT"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
-    Rectangle { x: 17; y: 109; width: 487; height: 69; radius: 10; color: root.cardFill }
+    Rectangle {
+        x: 17; y: 109; width: 487; height: 69; color: root.cardFill
+        Rectangle {
+            x: 17; y: 10; width: 453; height: 41
+            color: "transparent"
+            border.width: 1
+            border.color: "#000000"
+        }
+    }
 
     Rectangle {
         x: 220; y: 10; width: 80; height: 20; radius: 5; color: root.btnFill
