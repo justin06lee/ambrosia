@@ -1,5 +1,5 @@
-// ImageCropZoomPopover.qml — macOS 26 ImageKit Picture Taker Crop Zoom popover
-// Nib: Quartz.framework/IKPTCropView-view-126x164 (126x164)
+// ImageCropZoomPopover.qml — macOS 27.3 ImageKit Picture Taker Crop Zoom popover
+// Nib: ImageKit.framework/IKPTCropView.nib (126x164)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,13 +9,14 @@ Rectangle {
     implicitHeight: 164
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property real zoom: 0.0 // 0..1
 
-    readonly property color iconInk: Theme.dark ? "#9a9a9a" : "#7b7b7b"
-    readonly property color minusInk: Theme.dark ? "#919191" : "#838383"
-    readonly property color trackFill: Theme.dark ? "#343434" : "#dedede"
+    readonly property color iconInk: dark ? "#a8a8a8" : "#919191"
+    readonly property color minusInk: dark ? "#8f8f8f" : "#ababab"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color knobFill: "#ffffff"
 
     // Minus button
@@ -47,8 +48,8 @@ Rectangle {
             y: 2.0
             width: 18; height: 14; radius: 7
             color: root.knobFill
-            border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#d0d0d0"
+            border.width: root.dark ? 0 : 0.5
+            border.color: root.dark ? "transparent" : "#d4d4d4"
         }
 
         MouseArea {

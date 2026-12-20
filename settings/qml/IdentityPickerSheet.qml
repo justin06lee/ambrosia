@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// System Identity Picker sheet, pixel-matched to macOS 26
+// System Identity Picker sheet, pixel-matched to macOS 27.3
 // Collaboration.framework CBIdentityPicker.nib (357×266 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 266
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string searchText: ""
     property bool canSelect: false
@@ -19,17 +20,17 @@ Rectangle {
     signal cancelClicked()
     signal selectClicked()
 
-    readonly property color paneBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowPill: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color sepTop: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color sepBot: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderInk: Theme.dark ? "#7a7a7a" : "#8b8b8b"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#6a6a6a" : "#9c9c9c"
+    readonly property color paneBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowPill: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color sepTop: dark ? "#474646" : "#eaeaea"
+    readonly property color sepBot: dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderInk: dark ? "#adadad" : "#878787"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     // Top search pill (outer border 1pt outside 215,8 134×24 -> 214,7 136×26, radius 13)
     Rectangle {
@@ -37,10 +38,13 @@ Rectangle {
         color: root.fieldFill
         border.width: 1; border.color: root.fieldBorder
         Canvas {
+            id: searchLens
             x: 8; y: 6.5; width: 14; height: 14
+            property color ink: root.placeholderInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = root.placeholderInk; ctx.lineWidth = 1.4; ctx.lineCap = "round"
+                ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.lineCap = "round"
                 ctx.beginPath(); ctx.arc(5.5, 5.5, 4.1, 0, Math.PI * 2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(8.7, 8.7); ctx.lineTo(12.2, 12.2); ctx.stroke()
             }
@@ -52,7 +56,7 @@ Rectangle {
         }
         TextInput {
             x: 25; y: 0; width: parent.width - 34; height: parent.height
-            text: root.searchText; color: Theme.dark ? "#fafafa" : "#060606"
+            text: root.searchText; color: root.dark ? "#e5e5e5" : "#2c2c2c"
             font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.searchText = text
@@ -76,17 +80,18 @@ Rectangle {
     }
 
     // Bottom separator (0,200.5 357×1)
-    Rectangle { x: 0; y: 200.5; width: 357; height: 1; color: root.sepBot }
+    Rectangle { x: 0; y: 200.5; width: 357; height: 0.5; color: root.dark ? "#404040" : "#e9e9e9" }
+    Rectangle { x: 0; y: 201; width: 357; height: 0.5; color: root.sepBot }
 
     // Footer buttons
     Rectangle {
         x: 20; y: 222; width: 96.5; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "New Person"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "New Person"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.newPersonClicked() }
     }
     Rectangle {
         x: 165; y: 222; width: 80; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
@@ -95,7 +100,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent; text: "Select"
             color: root.canSelect ? root.ctrlInk : root.disInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 13
         }
         MouseArea { enabled: root.canSelect; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.selectClicked() }
     }

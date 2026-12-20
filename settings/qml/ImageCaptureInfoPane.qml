@@ -1,5 +1,5 @@
 // ImageCaptureInfoPane.qml — Image Capture device diagnostics log and action bar pane
-// Nib: ImageKit.framework/IKICInfoView-view-480x220 (480x220)
+// Nib: ImageKit.framework/IKICInfoView.nib (480x220)
 import QtQuick
 import Ambrosia
 
@@ -11,26 +11,56 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property string deviceTitle: ""
+    property string deviceTitle: "Label"
     property string infoLog: ""
+    property bool loading: true
+    property int phase: 0
 
     signal saveClicked()
     signal refreshClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color logBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+
+    onDarkChanged: capSpin.requestPaint()
 
     Rectangle { x: 0; y: 0; width: 480; height: 48; color: root.windowBg }
     Rectangle { x: 0; y: 48; width: 480; height: 172; color: root.logBg }
 
     Text {
-        x: 20; y: 23
+        x: 20; y: 23; height: 14
+        verticalAlignment: Text.AlignVCenter
         text: root.deviceTitle
         font.family: Theme.uiFont; font.pixelSize: 11
         color: root.labelText
+    }
+
+    Canvas {
+        id: capSpin
+        x: 322; y: 22; width: 16; height: 16
+        visible: root.loading
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var cols = root.dark
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+            var cx = 8.0, cy = 8.0
+            ctx.lineWidth = 1.8
+            ctx.lineCap = "round"
+            for (var i = 0; i < 8; i++) {
+                var a = ((i + root.phase) % 8) * Math.PI / 4 - Math.PI / 2
+                ctx.strokeStyle = cols[i]
+                ctx.beginPath()
+                ctx.moveTo(cx + Math.cos(a) * 4.4, cy + Math.sin(a) * 4.4)
+                ctx.lineTo(cx + Math.cos(a) * 7.1, cy + Math.sin(a) * 7.1)
+                ctx.stroke()
+            }
+        }
+        Connections { target: Theme; function onDarkChanged() { capSpin.requestPaint() } }
     }
 
     Rectangle {
