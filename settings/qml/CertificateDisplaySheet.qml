@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// System Certificate Viewer sheet, pixel-matched to macOS 26
+// System Certificate Viewer sheet, pixel-matched to macOS 27.3
 // SecurityInterface.framework CertDisplay.nib (499×215 pt).
 Rectangle {
     id: root
@@ -10,16 +10,17 @@ Rectangle {
     implicitHeight: 215
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     signal helpClicked()
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         x: 20; y: 19; width: 459; height: 133

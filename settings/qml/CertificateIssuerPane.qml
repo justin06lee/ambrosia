@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Certificate Assistant Choose Issuer pane (ChooseIssuer, 620x325).
-// Pixel-matched against macOS 26 Certificate Assistant.app (ChooseIssuer.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Certificate Assistant.app (ChooseIssuer.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 620
     implicitHeight: 325
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var issuers: []
@@ -18,13 +18,13 @@ Rectangle {
 
     signal learnMoreClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerDivider: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerBottom: dark ? "#383838" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerDivider: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 14
@@ -100,7 +100,7 @@ Rectangle {
             y: 29
             width: 586
             height: 0.5
-            color: "#2e2e2e"
+            color: "#343434"
         }
 
         ListView {
