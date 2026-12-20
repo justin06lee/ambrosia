@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Shared macOS Password Assistant panel, pixel-matched to macOS 26
-// SecurityInterface.framework SFPasswordAsstView.nib (348×227 pt).
+// Shared macOS Password Assistant panel, pixel-matched to macOS 27.3
+// SecurityInterface.framework SFPasswordAsstView.nib (348×227 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 227
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
+    property bool activeControls: true
     property string passwordType: "Manual"
     property string suggestion: ""
     property int passwordLength: 12
@@ -23,22 +24,24 @@ Rectangle {
         "Small System Font Text"
     ]
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color trackFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color trackActive: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color tickColor: Theme.dark ? "#5a5a5a" : "#c0c0c0"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color tipsBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color tipsFill: Theme.dark ? "#565656" : "#ffffff"
+    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
+    readonly property color trackFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: activeControls
+        ? "#007aff"
+        : (Theme.dark ? "#616060" : "#d0d0d0")
+    readonly property color tickColor: Theme.dark ? "#626161" : "#c8c8c8"
+    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color tipsBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color tipsFill: Theme.dark ? "#636363" : "#ffffff"
 
-    Text { x: 10; y: 15; width: 64.5; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 15; width: 64.5; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
-        x: 80.5; y: 12; width: 255.5; height: 20; radius: 5
+        x: 80.5; y: 12; width: 255.5; height: 20; radius: 6
         color: root.ctrlFill
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
@@ -46,6 +49,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
