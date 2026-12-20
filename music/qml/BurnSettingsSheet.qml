@@ -1,16 +1,19 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Music
 
-// File ▸ Burn Playlist to Disc…, pixel-matched to macOS 26 Music's
+// File ▸ Burn Playlist to Disc…, pixel-matched to macOS 27.3 Music's
 // BurnSettings.nib (544×330 pt modal sheet).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property bool showBurnerStatus: true
     property alias cardItem: card
+    implicitWidth: 544
+    implicitHeight: 330
 
     property string selectedSpeed: "1x"
     property int discFormat: -1 // 0=Audio CD, 1=MP3 CD, 2=Data CD or DVD
@@ -25,22 +28,22 @@ Item {
 
     signal confirmed(string speed, int format, string gap, bool soundCheck, bool cdText)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? "#017aff"
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color sepColor: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
-    readonly property color captionInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color captionInk: dark ? "#fbfbfb" : "#050505"
 
     function open() {
         selectedSpeed = "Maximum Possible";
@@ -65,10 +68,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -178,15 +183,15 @@ Item {
         anchors.centerIn: parent
         width: 544
         height: 330
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48

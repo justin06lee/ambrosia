@@ -2,15 +2,16 @@ import QtQuick
 import Ambrosia
 
 // Music playlist collaboration management & collaborator list sheet, pixel-matched
-// to macOS 26 Music's CollaborationManagementSheet.nib & CollaboratorListSheet.nib (423×715 pt).
+// to macOS 27.3 Music's CollaborationManagementSheet.nib & CollaboratorListSheet.nib (423×715 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 423
     implicitHeight: 715
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var collaborators: []
     property string doneLabel: "Done"
@@ -18,10 +19,10 @@ Rectangle {
 
     signal doneClicked()
 
-    readonly property color listBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepTop: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color sepBot: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sepTop: dark ? "#424242" : "#eaeaea"
+    readonly property color sepBot: dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     // Header area (y=20..466, h=446)
     Item {
@@ -62,7 +63,7 @@ Rectangle {
     // Primary pill "Done" button (x=353, y=677, w=60, h=28, r=14)
     Rectangle {
         x: root.width - 70; y: root.height - 38; width: 60; height: 28; radius: 14
-        color: "#007bff"
+        color: "#017aff"
 
         Text {
             anchors.centerIn: parent
