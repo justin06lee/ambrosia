@@ -1,4 +1,4 @@
-// macOS 26 Document Export Progress sheet (CRLProgressPanel-win-344x81).
+// macOS 27.3 Document Export Progress sheet (CRLProgressPanel-win-344x81).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 81
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string statusText: ""
@@ -23,7 +23,7 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -35,9 +35,9 @@ Rectangle {
         width: 205
         height: 6
         radius: 3
-        color: root.dark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: root.dark ? "#383838" : "#d8d8d8"
+        border.color: root.dark ? "#454444" : "#e5e5e5"
         clip: true
 
         Rectangle {

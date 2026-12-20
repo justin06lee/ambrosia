@@ -1,4 +1,4 @@
-// macOS 26 Display Calibrator Assistant target white point step — pixel-matched to
+// macOS 27.3 Display Calibrator Assistant target white point step — pixel-matched to
 // TargetWhitePane-view-420x333 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property int selectedIndex: 0
 
     readonly property var options: [
@@ -25,19 +26,20 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 20
         y: 21
-        width: 384
+        width: 392
         text: "Select the white point setting you want for your display.  This will adjust\nthe overall color tint of the display.  In most cases it is best to use the\ndisplay\u2019s native white point or a standard white point such as D50 or\nD65."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -58,8 +60,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedIndex === index
-                    ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                    : (root.dk ? "#343434" : "#dedede")
+                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                    : (root.dk ? "#403f3f" : "#ebebeb")
 
                 Rectangle {
                     visible: root.selectedIndex === index
@@ -67,7 +69,7 @@ Item {
                     width: 5
                     height: 5
                     radius: 2.5
-                    color: root.dk ? "#e1e1e1" : "#202020"
+                    color: root.dk ? "#e7e7e7" : "#2c2c2c"
                 }
             }
 
@@ -78,20 +80,21 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Bold
-                color: root.dk ? "#dfdfdf" : "#232323"
+                color: root.dk ? "#e3e3e3" : "#343434"
                 renderType: Text.QtRendering
             }
 
             Text {
                 x: 61
                 y: 2
-                width: 240
+                width: 260
                 text: modelData.desc
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: Font.DemiBold
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
-                color: root.dk ? "#fafafa" : "#060606"
+                color: root.dk ? "#fbfbfb" : "#050505"
                 renderType: Text.QtRendering
             }
 
@@ -113,7 +116,8 @@ Item {
         text: "After you have done this step, click the Continue button."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#fafafa" : "#060606"
+        font.weight: Font.DemiBold
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }

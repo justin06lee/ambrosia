@@ -1,4 +1,4 @@
-// macOS 26 Apple Display Power Button pane — pixel-matched to
+// macOS 27.3 Apple Display Power Button pane — pixel-matched to
 // ExtendedPowerModePanel-win-597x214 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -14,12 +14,13 @@ Item {
     property bool dark: Theme.dark
     property int selectedAction: -1 // 0 = toggle display, 1 = sleep/wake, 2 = nothing
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color radioOffFill: dark ? "#343434" : "#dedede"
-    readonly property color radioOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotColor: dark ? "#e1e1e1" : "#202020"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color radioLabelColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDotColor: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -34,8 +35,10 @@ Item {
         text: "Display Power Button"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     // Section divider rule (161,45.5 373x1)
@@ -50,13 +53,15 @@ Item {
     Text {
         x: 37
         y: 57
-        width: 210
+        width: 230
         height: 14
         text: "Pressing the display's power button:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     component PowerRadio: Item {
@@ -92,8 +97,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textColor
+            color: root.radioLabelColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
         MouseArea {
