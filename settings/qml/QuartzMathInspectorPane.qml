@@ -2,31 +2,32 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Math Operations Inspector pane (QCMathUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework (QCMathUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework (QCMathUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string operationsText: ""
+    property string operationsText: "1"
 
     signal stepUp()
     signal stepDown()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color stepFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepDisFill: dark ? "#262626" : "#ececec"
-    readonly property color stepDiv: dark ? "#464646" : "#cccccc"
-    readonly property color glyphColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color glyphDisColor: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color stepDivTop: dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color stepDivBot: dark ? "#525151" : "#dddddd"
+    readonly property color glyphColor: dark ? "#b0b0b0" : "#898989"
+    readonly property color glyphDisColor: dark ? "#adacac" : "#8e8e8e"
 
     Text {
         x: 19; y: 22
@@ -51,7 +52,8 @@ Rectangle {
         x: 184; y: 20; width: 17; height: 20; radius: 5; color: root.stepFill; clip: true
         Rectangle { x: 0; y: 10; width: 17; height: 10; radius: 5; color: root.stepDisFill }
         Rectangle { x: 0; y: 10; width: 17; height: 5; color: root.stepDisFill }
-        Rectangle { x: 2; y: 9.5; width: parent.width - 4; height: 1; color: root.stepDiv }
+        Rectangle { x: 2; y: 9.5; width: parent.width - 4; height: 0.5; color: root.stepDivTop }
+        Rectangle { x: 2; y: 10.0; width: parent.width - 4; height: 0.5; color: root.stepDivBot }
         Canvas {
             id: mathStepCv
             anchors.fill: parent
