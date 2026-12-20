@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Settings General preference pane, pixel-matched to macOS 26
+// Photos Settings General preference pane, pixel-matched to macOS 27.3
 // Photos' IPXGeneralPreferences.nib (580×657 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 657
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#252525" : "#eeeeee"
+    color: Theme.dark ? "#2d2c2c" : "#f9f9f9"
 
     property string libraryPath: "~/Pictures/Photos Library"
     property string spotlightNote: "This Library isn’t searchable in Spotlight."
@@ -32,13 +32,13 @@ Rectangle {
     signal resetMemoriesClicked()
     signal resetPeopleClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color pathInk: Theme.dark ? "#9c9c9c" : "#666666"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#dcdcdc"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color checkOffFill: Theme.dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color checkOnFill: Theme.dark ? "#434343" : "#cdcdcd"
-    readonly property color checkOnTick: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color ctrlFill: Theme.dark ? "#424141" : "#e9e9e9"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: Theme.dark ? "#484747" : "#e5e5e5"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnTick: "#ffffff"
 
     component PhCheck: Item {
         property bool checked: false
