@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Reminders shared list "People" sheet, pixel-matched to macOS 26's
+// Reminders shared list "People" sheet, pixel-matched to macOS 27.3's
 // TTRMListSharingViewController.storyboardc (450×307 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -15,13 +15,15 @@ Rectangle {
     signal done()
     signal stopSharing()
 
-    width: 450
-    height: 307
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    implicitWidth: 450
+    implicitHeight: 307
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
     readonly property color inkSecondary: dark ? "#9a9a9a" : "#6b6b6b"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -53,7 +55,7 @@ Rectangle {
         height: 193
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent

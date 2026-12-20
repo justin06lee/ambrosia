@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Reminders progress spinner sheet, pixel-matched to macOS 26 Reminders'
+// Reminders progress spinner sheet, pixel-matched to macOS 27.3 Reminders'
 // TTRMSpinnerActivityViewController.storyboardc (340×92 pt).
 Rectangle {
     id: root
@@ -10,13 +10,14 @@ Rectangle {
     implicitHeight: 92
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string messageText: "DO NOT LOCALIZE"
     property bool spinning: true
 
-    readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color spokeInk: Theme.dark ? "#969696" : "#6a6a6a"
+    readonly property color titleInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color spokeInk: root.dark ? "#969696" : "#6a6a6a"
 
     Text {
         x: 20; y: 20; width: root.width - 40; height: 17

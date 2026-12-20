@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Reminders Custom Smart List filter editor pane, pixel-matched to macOS 26's
+// Reminders Custom Smart List filter editor pane, pixel-matched to macOS 27.3's
 // TTRMListDetailFilterEditorViewController.storyboardc (450×138 pt).
 Rectangle {
     id: root
@@ -12,12 +12,14 @@ Rectangle {
 
     signal matchModeChanged(string mode)
 
-    width: 450
-    height: 138
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    implicitWidth: 450
+    implicitHeight: 138
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 0

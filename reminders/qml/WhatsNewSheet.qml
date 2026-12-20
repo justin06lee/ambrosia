@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Reminders "What's New in Reminders" splash sheet, pixel-matched to macOS 26's
+// Reminders "What's New in Reminders" splash sheet, pixel-matched to macOS 27.3's
 // TTRMWhatsNewViewController.storyboardc (768×712 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -18,13 +18,15 @@ Rectangle {
 
     signal continued()
 
-    width: 768
-    height: 712
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    implicitWidth: 768
+    implicitHeight: 712
+    width: implicitWidth
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color inkSecondary: dark ? "#c8c8c8" : "#3a3a3a"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#ffffff" : "#000000"
+    readonly property color inkSecondary: dark ? "#d8d8d8" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 0
