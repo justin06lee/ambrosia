@@ -1,5 +1,5 @@
-// macOS 26 Finder View Preview Options group (Dates / Check) — pixel-matched to
-// PreviewOptionsGroupViewController-view-224x41 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Finder View Preview Options group (Dates / Check) — pixel-matched to
+// PreviewOptionsGroupViewController-view-224x45 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,10 +15,10 @@ Item {
     property bool showDates: false
     property bool checkSubOption: false
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cbLabelColor: dark ? "#dddddd" : "#262626"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#0a84ff" : "#007aff"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
 
     Rectangle {
         anchors.fill: parent

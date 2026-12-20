@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Preview Inspector Keywords pane (PVInspectorImageKeywords-view-320x311, 320x311).
-// Pixel-matched against macOS 26 Preview.app (PVInspectorImageKeywords.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Preview.app (PVInspectorImageKeywords.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 320
     implicitHeight: 311
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var keywords: []
@@ -18,11 +18,11 @@ Rectangle {
     signal addRequested()
     signal removeRequested()
 
-    readonly property color emptyText: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color emptyText: dark ? "#e5e5e5" : "#2c2c2c"
     readonly property color rowText: dark ? "#ffffff" : "#000000"
-    readonly property color segFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color segDiv: dark ? "#5f5f5f" : "#b2b2b2"
-    readonly property color glyphColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color glyphColor: dark ? "#e5e5e5" : "#2c2c2c"
     readonly property color selBg: dark ? "#0a58ca" : "#0063e1"
 
     ListView {
