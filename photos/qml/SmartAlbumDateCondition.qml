@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Smart Album Date condition row, pixel-matched to macOS 26
+// Photos Smart Album Date condition row, pixel-matched to macOS 27.3
 // Photos' IPXSmartAlbumConditionDateView.nib (412×28 pt).
 Rectangle {
     id: root
@@ -10,18 +10,18 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string operatorLabel: ""
     property string startDate: "2/13/1982"
     property string endDate: "2/13/1982"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#292929" : "#e3e3e3"
-    readonly property color stepRule: Theme.dark ? "#4b4b4b" : "#cccccc"
+    readonly property color fieldBorder: Theme.dark ? "#323131" : "#efefef"
+    readonly property color stepRule: Theme.dark ? "#605f5f" : "#d5d5d5"
 
     component DateField: Item {
         property string value: ""
@@ -34,17 +34,17 @@ Rectangle {
             border.color: root.fieldBorder
 
             Rectangle {
-                visible: !Theme.dark
+                visible: Theme.dark
                 anchors.fill: parent
                 anchors.margins: 1
                 radius: 4
                 color: "transparent"
-                border.width: 1
-                border.color: "#fefefe"
+                border.width: 2
+                border.color: "#181818"
             }
 
             TextInput {
-                x: 8; y: 0; width: parent.width - 14; height: 22
+                x: 12; y: 0; width: parent.width - 18; height: 22
                 text: parent.parent.value
                 onTextChanged: parent.parent.value = text
                 color: root.ctrlInk
