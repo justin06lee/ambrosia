@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Draft Diagnostic / Sysdiagnose confirmation sheet, pixel-matched to
-// macOS 26 Mail's ReportBugWindowController.nib (400×164 pt).
+// macOS 27.3 Mail's ReportBugWindowController.nib (400×164 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 164
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string promptText: "If you click continue, the next sysdiagnose performed will\ncontain all content that has ever been inserted into or\nremoved from this draft. Would you like to continue?"
     property bool enableObfuscation: false
@@ -19,12 +19,12 @@ Rectangle {
     signal saveEditingDataOnly()
     signal continued()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color checkOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: Theme.dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20; y: 21; width: 360

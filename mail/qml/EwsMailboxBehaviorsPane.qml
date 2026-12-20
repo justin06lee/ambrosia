@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings > Accounts > Exchange (EWS) Mailbox Behaviors pane,
-// pixel-matched to macOS 26's EWSMailboxBehaviorsController (319×300 pt).
+// pixel-matched to macOS 27.3's EWSMailboxBehaviorsController (334×300 pt).
 Rectangle {
     id: root
 
@@ -15,22 +15,22 @@ Rectangle {
     property int eraseJunkIndex: 0
     property int eraseDeletedIndex: 0
 
-    width: 319
+    width: 334
     height: 300
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     component SmallCheck: Item {
         id: sc
         property bool checked: false
         property string label: ""
         signal toggled()
-        x: 20; width: 279; height: 14
+        x: 20; width: 294; height: 14
         Rectangle {
             width: 14; height: 14; radius: 4
-            color: sc.checked ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#343434" : "#dedede")
+            color: sc.checked ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
@@ -82,10 +82,10 @@ Rectangle {
     SmallCheck { y: 60; checked: root.storeJunk; label: "Store junk messages on the server"; onToggled: root.storeJunk = !root.storeJunk }
 
     Text { x: 37; y: 85; text: "Erase junk messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallPopup { x: 158.5; y: 82; width: 140.5; items: root.eraseChoices; currentIndex: root.eraseJunkIndex; onChosen: (i) => root.eraseJunkIndex = i }
+    SmallPopup { x: 158.5; y: 82; width: 155.5; items: root.eraseChoices; currentIndex: root.eraseJunkIndex; onChosen: (i) => root.eraseJunkIndex = i }
 
     SmallCheck { y: 110; checked: root.storeDeleted; label: "Store deleted messages on the server"; onToggled: root.storeDeleted = !root.storeDeleted }
 
     Text { x: 37; y: 135; text: "Erase deleted messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallPopup { x: 176; y: 132; width: 123; items: root.eraseChoices; currentIndex: root.eraseDeletedIndex; onChosen: (i) => root.eraseDeletedIndex = i }
+    SmallPopup { x: 176; y: 132; width: 138; items: root.eraseChoices; currentIndex: root.eraseDeletedIndex; onChosen: (i) => root.eraseDeletedIndex = i }
 }
