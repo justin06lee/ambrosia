@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Settings ▸ Junk Mail & Blocked tabbed pane, pixel-matched to macOS 26
+// Mail Settings ▸ Junk Mail & Blocked tabbed pane, pixel-matched to macOS 27.3
 // Mail's PreferencesWindow.storyboardc BlockedPreferences (500×500 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 500
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property int activeTab: 0 // 0 = Junk Mail, 1 = Blocked
     property bool enableJunkFiltering: true
@@ -27,21 +27,21 @@ Rectangle {
     signal advancedClicked()
     signal helpClicked()
 
-    readonly property color tabFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color tabBorderOuter: Theme.dark ? "#404040" : "#e4e4e4"
-    readonly property color tabBorderInner: Theme.dark ? "#313131" : "#ebebeb"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color checkInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color disInk: Theme.dark ? "#5b5b5b" : "#b0b0b0"
-    readonly property color enCheckFill: Theme.dark ? "#0e82ff" : "#0074f1"
-    readonly property color enUncheckFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color disCheckedFill: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color disUncheckFill: Theme.dark ? "#303030" : "#e2e2e2"
-    readonly property color disRadioDot: Theme.dark ? "#676767" : "#a4a4a4"
-    readonly property color disCheckMark: Theme.dark ? "#6b6b6b" : "#a4a4a4"
-    readonly property color disBtnFill: Theme.dark ? "#2d2d2d" : "#e5e5e5"
-    readonly property color enBtnFill: Theme.dark ? "#363636" : "#dcdcdc"
-    readonly property color enBtnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color tabFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color tabBorderOuter: Theme.dark ? "#4e4d4d" : "#f0f0f0"
+    readonly property color tabBorderInner: Theme.dark ? "#3d3b3b" : "#f6f6f6"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color checkInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disInk: Theme.dark ? "#6f6e6e" : "#b0b0b0"
+    readonly property color enCheckFill: Theme.dark ? "#1a82ff" : "#0075f4"
+    readonly property color enUncheckFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color disCheckedFill: Theme.dark ? "#424141" : "#eaeaea"
+    readonly property color disUncheckFill: Theme.dark ? "#3d3b3b" : "#eeeeee"
+    readonly property color disRadioDot: Theme.dark ? "#787777" : "#b8b8b8"
+    readonly property color disCheckMark: Theme.dark ? "#787777" : "#b8b8b8"
+    readonly property color disBtnFill: Theme.dark ? "#373737" : "#f1f1f1"
+    readonly property color enBtnFill: Theme.dark ? "#444242" : "#e9e9e9"
+    readonly property color enBtnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     component JunkCheckbox: Item {
         property bool checked: false

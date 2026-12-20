@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Mail Library Import status pane, pixel-matched to macOS 26's
+// Mail Library Import status pane, pixel-matched to macOS 27.3's
 // LibraryImport.nib (414×338 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -12,9 +12,9 @@ Rectangle {
 
     width: 414
     height: 338
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 0
