@@ -182,13 +182,13 @@ QtObject {
     readonly property int infoRadius: 16
     readonly property int infoWidth: 265
 
-    // The progress window: a row for each copy or move under way (macOS 26 true sRGB).
-    readonly property int progressWidth: 378
-    readonly property int progressTitleBar: 32
-    readonly property int progressRow: 74
-    readonly property int progressMargin: 20
-    readonly property int progressBar: 6
-    readonly property int progressStop: 16
+    // The progress window: unified frameless card, a row per copy/move (macOS 27.3 true sRGB, 404×88 pt for 1 job).
+    readonly property int progressWidth: 404
+    readonly property int progressTitleBar: 24
+    readonly property int progressRow: 64
+    readonly property int progressMargin: 62
+    readonly property int progressBar: 8
+    readonly property int progressStop: 11
 
     // Tags: the dots by a name (10 points, each further tag 5 to the left),
     // their fill and rim the same in light and dark; Get Info's tokens.
@@ -258,12 +258,16 @@ QtObject {
     readonly property color infoBarHairline: dark ? "#3a3837" : "#e8e8e8"
     readonly property color infoRule: dark ? "#474643" : "#e8e8e8"
     readonly property color infoPage: dark ? "#292623" : "#ffffff"
-    readonly property color progressTitleFill: dark ? "#302e2e" : "#ffffff"
-    readonly property color progressTitleRule: dark ? "#393838" : "#e8e8e8"
-    readonly property color progressGround: dark ? "#272624" : "#ffffff"
-    readonly property color progressTrack: dark ? "#3d3b3a" : "#e6e6e6"
-    readonly property color progressTrackRim: dark ? "#464443" : "#dcdcdc"
-    readonly property color progressStopFill: dark ? "#8e8d8b" : "#b2b2b2"
+    readonly property color progressTitleFill: dark ? "#272321" : "#ffffff"
+    readonly property color progressTitleRule: "transparent"
+    readonly property color progressGround: dark ? "#272321" : "#ffffff"
+    readonly property color progressBorder: dark ? "#413e3c" : "transparent"
+    readonly property color progressTitleInk: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color progressDetailInk: dark ? "#a6a4a4" : "#8b8b8b"
+    readonly property color progressTrack: dark ? "#3d3937" : "#f2f2f2"
+    readonly property color progressTrackRim: dark ? "#464240" : "#e3e3e3"
+    readonly property color progressFill: dark ? "#007afe" : "#4991fe"
+    readonly property color progressStopFill: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color searchFill: dark ? "#141414" : "#ffffff"
     readonly property color suggestFill: dark ? "#616060" : "#e6e6e5"
     readonly property color suggestRule: dark ? "#717171" : "#d1d1d0"

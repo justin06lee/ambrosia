@@ -7,7 +7,8 @@ import Ambrosia
 Row {
     id: lights
 
-    required property Window window
+    required property var window
+    property bool zoomEnabled: true
     readonly property bool active: window.looksActive
 
     spacing: Finder.lightPitch - Finder.lightSize
@@ -16,9 +17,9 @@ Row {
 
     Repeater {
         model: [
-            { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => lights.window.shut ? lights.window.shut() : lights.window.close() },
-            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
-            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph,
+            { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, disabled: false, act: () => lights.window.shut ? lights.window.shut() : lights.window.close() },
+            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, disabled: false, act: () => lights.window.showMinimized() },
+            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, disabled: !lights.zoomEnabled,
               // Full screen, as a Mac's green light; with Option, the zoom.
               act: (keys) => (keys & Qt.AltModifier) ? (lights.window.visibility === Window.Maximized ? lights.window.showNormal() : lights.window.showMaximized())
                   : lights.window.visibility === Window.FullScreen ? lights.window.showNormal() : lights.window.showFullScreen() },
@@ -30,12 +31,13 @@ Row {
             width: Finder.lightSize
             height: width
             radius: width / 2
-            readonly property bool lit: lights.active || hover.hovered
-            color: lit ? modelData.color : Finder.lightInactive
-            border.width: lit ? 0.75 : 0.5
-            border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.14)
+            readonly property bool usable: !modelData.disabled
+            readonly property bool lit: usable && (lights.active || hover.hovered)
+            color: lit ? modelData.color : (usable ? Finder.lightInactive : (Theme.dark ? "#52504d" : "#f1f2f3"))
+            border.width: 0.75
+            border.color: lit ? modelData.rim : (Theme.dark ? "#62605d" : "#d0d1d2")
 
-            // Liquid Glass lower caustic dome glow + top/bottom specular meniscus (macOS 26).
+            // Liquid Glass lower caustic dome glow + top/bottom specular meniscus (macOS 27).
             Rectangle {
                 visible: light.lit
                 anchors.fill: parent
@@ -52,7 +54,7 @@ Row {
             Shape {
                 // The tokens' glyph, filled on the light's own box (the KWin frame draws the same).
                 anchors.fill: parent
-                visible: hover.hovered
+                visible: light.usable && hover.hovered
                 scale: light.width / Theme.size.windowControls.diameter
                 transformOrigin: Item.TopLeft
                 preferredRendererType: Shape.CurveRenderer
@@ -62,7 +64,7 @@ Row {
                     PathSvg { path: light.modelData.glyph }
                 }
             }
-            TapHandler { id: tap; onTapped: light.modelData.act(tap.point.modifiers) }
+            TapHandler { id: tap; enabled: light.usable; onTapped: light.modelData.act(tap.point.modifiers) }
         }
     }
 }
