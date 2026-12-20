@@ -1,5 +1,5 @@
 // FinderGoToPathBar.qml — Finder Go to Folder path entry bar with inline completion and clear button
-// Reference: macOS 26 GotoWindow-win-460x50 (opaque 460x36)
+// Reference: macOS 27.3 GotoWindow.nib (opaque 460×36)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,18 +10,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string pathText: "Enter a Path"
     property string completionText: "Completion"
 
     signal pathSubmitted(string path)
     signal cleared()
 
-    readonly property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#282828" : "#f0f0f0"
     readonly property color textColor: dark ? "#fdfdfd" : "#121212"
-    readonly property color completionColor: dark ? "#414141" : "#bfbfbf"
-    readonly property color clearCircleColor: dark ? "#7c7c7c" : "#808080"
-    readonly property color dividerColor: dark ? "#424242" : "#d8d8d8"
+    readonly property color completionColor: dark ? "#929292" : "#949494"
+    readonly property color clearCircleColor: dark ? "#aaaaaa" : "#898989"
+    readonly property color dividerColor: dark ? "#494949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent

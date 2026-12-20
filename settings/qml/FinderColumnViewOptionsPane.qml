@@ -1,4 +1,4 @@
-// macOS 26 Finder View Options Column View tab pane (ViewOptionsWindow-Column_t0i2-308x450).
+// macOS 27.3 Finder View Options Column View tab pane (ViewOptionsWindow.nib Column tab, 308×450).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 308
     implicitHeight: 450
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var textSizes: ["", "10", "11", "12", "13", "14", "15", "16"]
     property int textSizeIndex: 0
     property bool showIcons: true
@@ -20,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         text: "Text size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#222222"
         renderType: Text.QtRendering
     }
 
@@ -39,7 +40,7 @@ Item {
         width: 64
         height: 20
         radius: 5
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 9
@@ -96,19 +97,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: sc.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: scTick
                 anchors.fill: parent
                 visible: sc.checked
-                property bool dk: root.isDark
+                property bool dk: root.dark
                 onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
