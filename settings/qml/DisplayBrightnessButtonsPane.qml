@@ -1,4 +1,4 @@
-// macOS 26 Apple Display Brightness Buttons pane — pixel-matched to
+// macOS 27.3 Apple Display Brightness Buttons pane — pixel-matched to
 // BrightnessTouchSwitchPanel-win-616x246 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -14,12 +14,13 @@ Item {
     property bool dark: Theme.dark
     property bool disableBrightnessButtons: false
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbCheckColor: dark ? "#dddddd" : "#262626"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -34,8 +35,10 @@ Item {
         text: "Brightness Buttons"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     // Section divider rule (152.5,32.5 394.5x1)
@@ -50,13 +53,15 @@ Item {
     Text {
         x: 42
         y: 46
-        width: 485
+        width: 510
         height: 14
         text: "To prevent the display's buttons from changing the brightness, select the checkbox below."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     // Disable brightness buttons checkbox (42,73 185x16)
@@ -71,17 +76,19 @@ Item {
             y: 0
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.disableBrightnessButtons ? root.cbOnFill : root.cbOffFill
 
             Canvas {
                 id: brightBtnCheck
                 anchors.fill: parent
                 visible: root.disableBrightnessButtons
+                property color ink: root.cbCheckColor
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.cbCheckColor
+                    ctx.strokeStyle = ink
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -93,7 +100,6 @@ Item {
                 }
                 Connections {
                     target: root
-                    function onDarkChanged() { brightBtnCheck.requestPaint() }
                     function onDisableBrightnessButtonsChanged() { brightBtnCheck.requestPaint() }
                 }
             }
@@ -106,8 +112,9 @@ Item {
             text: "Disable brightness buttons"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textColor
+            color: root.checkLabelColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
         MouseArea {

@@ -8,17 +8,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property real gammaValue: 2.2
     readonly property real minGamma: 1.0
     readonly property real maxGamma: 3.5
     signal gammaEdited(real gamma)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color trackLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color tickCol: dk ? "#4f4f4f" : "#bebebe"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
+    readonly property color trackLeft: dk ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dk ? "#403f3f" : "#ebebeb"
+    readonly property color tickCol: dk ? "#666666" : "#c9c9c9"
 
     readonly property real frac: Math.max(0, Math.min(1, (gammaValue - minGamma) / (maxGamma - minGamma)))
 
@@ -29,13 +30,13 @@ Item {
 
     Text {
         x: 20
-        y: 21
-        width: 380
+        y: 26
+        width: 392
         text: "This step is used to determine the gamma of the display's native\nluminance response curve."
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         renderType: Text.QtRendering
@@ -43,13 +44,13 @@ Item {
 
     Text {
         x: 20
-        y: 57
-        width: 384
+        y: 62
+        width: 396
         text: "Move the slider until the grey shape in the middle matches the\nbackground as much as possible.  It may help to squint or sit back from\nthe display."
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         renderType: Text.QtRendering
@@ -59,7 +60,7 @@ Item {
     Item {
         id: sliderArea
         x: 150
-        y: 242
+        y: 247
         width: 120
         height: 20
 
@@ -83,7 +84,7 @@ Item {
             color: root.trackLeft
         }
 
-        // 6 tick dots at x = 9, 29, 49, 69, 89, 109 (pane x = 159..259), y = 14 (pane y = 256)
+        // 6 tick dots at x = 9, 29, 49, 69, 89, 109 (pane x = 159..259), y = 14 (pane y = 261)
         Repeater {
             model: 6
             Rectangle {
@@ -122,7 +123,7 @@ Item {
 
     Text {
         x: 151
-        y: 263
+        y: 268
         text: "1.0"
         color: root.ink
         font.family: Theme.uiFont
@@ -132,7 +133,7 @@ Item {
 
     Text {
         x: 254
-        y: 263
+        y: 268
         text: "3.5"
         color: root.ink
         font.family: Theme.uiFont
@@ -142,14 +143,14 @@ Item {
 
     Text {
         x: 20
-        y: 295
+        y: 300
         width: 380
         horizontalAlignment: Text.AlignRight
         text: "After you have done this step, click the Continue button."
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: Font.DemiBold
         renderType: Text.QtRendering
     }
 }

@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property string profileName: "Calibrated Profile"
     property string nativeGamma: "0.00"
     property string targetGamma: "0.00"
@@ -23,8 +24,8 @@ Item {
     property string nativeWpK: "0000"
     property string targetWpK: "0000"
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
