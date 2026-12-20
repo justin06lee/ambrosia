@@ -1,4 +1,4 @@
-// macOS 26 Korean Input Method Hangul/Hanja dictionary entry sheet — pixel-matched to
+// macOS 27.3 Korean Input Method Hangul/Hanja dictionary entry sheet — pixel-matched to
 // DictionaryMain-win-317x129 (KoreanIM.app) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -18,12 +18,12 @@ Item {
     signal cancelled()
     signal saved(string hangul, string hanja)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

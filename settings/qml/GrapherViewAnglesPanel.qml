@@ -1,4 +1,4 @@
-// macOS 26 Grapher 3D View Angles panel (ViewAngles-win-214x246).
+// macOS 27.3 Grapher 3D View Angles panel (ViewAngles-win-214x246).
 import QtQuick
 import Ambrosia
 
@@ -6,8 +6,11 @@ Item {
     id: root
     implicitWidth: 214
     implicitHeight: 246
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var presets: []
     property int selectedIndex: -1
     property string dxText: ""
@@ -23,7 +26,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Presets list box
@@ -32,9 +35,9 @@ Item {
         y: 5
         width: 204
         height: 103
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent
@@ -69,14 +72,14 @@ Item {
         width: 62.5
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "New"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -93,14 +96,14 @@ Item {
         width: 63
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Modify"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -117,14 +120,14 @@ Item {
         width: 62.5
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Rename"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -141,7 +144,7 @@ Item {
         y: 141.5
         width: 204
         height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     // Left stacked fields (Δx, Δy, Δz)
@@ -153,8 +156,8 @@ Item {
     }
     Rectangle {
         x: 29; y: 148; width: 72.5; height: 23; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.dxText
@@ -172,8 +175,8 @@ Item {
     }
     Rectangle {
         x: 29; y: 170; width: 72.5; height: 23; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.dyText
@@ -191,8 +194,8 @@ Item {
     }
     Rectangle {
         x: 29; y: 192; width: 72.5; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.dzText
@@ -211,8 +214,8 @@ Item {
     }
     Rectangle {
         x: 132; y: 148; width: 77; height: 23; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.phiText
@@ -230,8 +233,8 @@ Item {
     }
     Rectangle {
         x: 132; y: 170; width: 77; height: 23; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.thetaText
@@ -249,8 +252,8 @@ Item {
     }
     Rectangle {
         x: 132; y: 192; width: 77; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.psiText
@@ -259,6 +262,16 @@ Item {
             onTextEdited: root.psiText = text
         }
     }
+
+    // Stacked NSTextField overlap seams (2pt overlap at y=170 and y=192)
+    Rectangle { x: 35; y: 170; width: 60.5; height: 1; color: root.dark ? "#323232" : "#dedede" }
+    Rectangle { x: 35; y: 171; width: 60.5; height: 1; color: root.dark ? "#181818" : "#fefefe" }
+    Rectangle { x: 35; y: 192; width: 60.5; height: 1; color: root.dark ? "#323232" : "#dedede" }
+    Rectangle { x: 35; y: 193; width: 60.5; height: 1; color: root.dark ? "#181818" : "#fefefe" }
+    Rectangle { x: 138; y: 170; width: 65; height: 1; color: root.dark ? "#323232" : "#dedede" }
+    Rectangle { x: 138; y: 171; width: 65; height: 1; color: root.dark ? "#181818" : "#fefefe" }
+    Rectangle { x: 138; y: 192; width: 65; height: 1; color: root.dark ? "#323232" : "#dedede" }
+    Rectangle { x: 138; y: 193; width: 65; height: 1; color: root.dark ? "#181818" : "#fefefe" }
 
     // Bottom Zoom row
     Text {
@@ -269,8 +282,8 @@ Item {
     }
     Rectangle {
         x: 100.5; y: 218; width: 55; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.isDark ? "#333333" : "#d1d1d1"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.zoomText
