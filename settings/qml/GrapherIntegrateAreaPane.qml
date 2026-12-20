@@ -8,15 +8,16 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var modes: ["Area Between Curves", "Area", "Arc Length", "Volume"]
     property int modeIndex: 0
     signal modeSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color popBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color popBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
