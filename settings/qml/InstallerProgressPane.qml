@@ -2,24 +2,24 @@ import QtQuick
 import Ambrosia
 
 // Installer.app installation progress pane (Install, 418x330).
-// Pixel-matched against macOS 26 Installer.app (Install.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate Installer.app (Install.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 418
     implicitHeight: 330
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property real progress: 0.01
     property string statusText: ""
     property string timeRemainingText: ""
 
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: dark ? "#383838" : "#d8d8d8"
-    readonly property color fillAccent: "#aaaaaa"
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color fillAccent: "#a9a9a9"
+    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
 
     Text {
         visible: root.statusText.length > 0

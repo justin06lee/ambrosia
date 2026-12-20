@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Audio MIDI Setup Inter-device Audio and MIDI info pane, pixel-matched to macOS 26
+// Audio MIDI Setup Inter-device Audio and MIDI info pane, pixel-matched to macOS 27.3 Golden Gate
 // Audio MIDI Setup.app IDAMInfoPanel.nib (412×385 pt).
 Rectangle {
     id: root
@@ -10,9 +10,10 @@ Rectangle {
     implicitHeight: 385
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
 
     Text {
         x: 18; y: 112.5; width: 376; height: 160

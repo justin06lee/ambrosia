@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Installer.app Custom Install package selection pane (PackageSelection, 418x330).
-// Pixel-matched against macOS 26 Installer.app (PackageSelection.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate Installer.app (PackageSelection.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 418
     implicitHeight: 330
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string spaceRequired: "928MB"
@@ -18,11 +18,11 @@ Rectangle {
     property var packages: []
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color summaryText: dark ? "#ffffff" : "#000000"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color headerRule: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerTick: dark ? "#454545" : "#e5e5e5"
+    readonly property color headerText: dark ? "#ffffff" : "#2c2c2c"
+    readonly property color summaryText: dark ? "#e5e5e5" : "#242424"
 
     // Top package outline table (0, 0, 418x223)
     Rectangle {
@@ -48,7 +48,7 @@ Rectangle {
             y: 29
             width: 416
             height: 0.5
-            color: "#2e2e2e"
+            color: "#323232"
         }
 
         // Column header vertical divider ticks (186.5, 301.5, 360.5)
