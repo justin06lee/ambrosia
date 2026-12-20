@@ -1,31 +1,31 @@
 import QtQuick
 import Ambrosia
 
-// Device Management Work or School Sign-In pane (ADxE_RequestUsername, 480x146).
-// Pixel-matched against macOS 26 ConfigurationProfilesUI.framework (ADxE_RequestUsername.nib) in Dark and Light via pixeq.
+// Device Management Work or School Sign-In pane (ADxE_RequestUsername.nib, 480×149 pt).
+// Pixel-matched against macOS 27.3 ConfigurationProfilesUI.framework (ADxE_RequestUsername.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 480
-    implicitHeight: 146
+    implicitHeight: 149
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     property string emailAddress: ""
 
     signal submitted(string email)
     signal learnMoreClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderText: dark ? "#9e9e9e" : "#767676"
-    readonly property color linkColor: dark ? "#419cff" : "#0068da"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderText: dark ? "#adadad" : "#8a8a8a"
+    readonly property color linkColor: dark ? "#409bff" : "#0168da"
 
     Text {
         x: 18
-        y: 17
+        y: 20
         width: 444
         text: "Sign in to a Work or School Account"
         font.family: Theme.uiFont
@@ -34,10 +34,10 @@ Rectangle {
         color: root.labelText
     }
 
-    // NSTextField bezel draws 1pt outside AppKit frame (20, 41, 440x24)
+    // NSTextField bezel draws 1pt outside AppKit frame (20, 44, 440x24)
     Rectangle {
         x: 19
-        y: 40
+        y: 43
         width: 442
         height: 26
         radius: 6
@@ -72,7 +72,7 @@ Rectangle {
 
     Text {
         x: 18
-        y: 73
+        y: 76
         width: 444
         wrapMode: Text.WordWrap
         text: "Your email address will be sent to Apple to check device management\nenrollment eligibility."
@@ -83,7 +83,7 @@ Rectangle {
 
     Text {
         x: 120.5
-        y: 111
+        y: 114
         width: 239
         horizontalAlignment: Text.AlignHCenter
         text: "Learn more about device management…"

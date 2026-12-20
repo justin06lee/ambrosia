@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Device Mode Disabled Pane — pixel-matched to DeviceModeDisabledViewController-view-480x272 (480x272pt)
+// macOS 27.3 Device Mode Disabled Pane — pixel-matched to DeviceModeDisabledViewController.nib (480×272 pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -11,15 +11,15 @@ Rectangle {
     height: 272
     implicitWidth: 480
     implicitHeight: 272
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 129
+        y: 128
         text: root.message
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 }

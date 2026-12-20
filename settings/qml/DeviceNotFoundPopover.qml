@@ -1,4 +1,4 @@
-// macOS 26 AirPort Utility Device Not Found popover (AUMIAPopupViewController-view-300x133).
+// macOS 27.3 AirPort Utility Device Not Found popover (AUMIAPopupViewController.nib 300×102 pt).
 import QtQuick
 import Ambrosia
 
@@ -8,9 +8,9 @@ Rectangle {
     implicitHeight: 102
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
-
     property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
+
     property string titleText: "Device Not Found"
     signal forgetClicked()
 
@@ -21,7 +21,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -34,17 +34,17 @@ Rectangle {
         height: 16
         radius: 4
         color: forgetMa.pressed
-            ? (root.dark ? "#2c2c2c" : "#e5e5e5")
-            : (root.dark ? "#1e1e1e" : "#f6f6f6")
+            ? (root.dark ? "#343232" : "#efefef")
+            : (root.dark ? "#242222" : "#ffffff")
         border.width: 1
-        border.color: root.dark ? "#292929" : "#e9e9e9"
+        border.color: root.dark ? "#343232" : "#f5f5f5"
 
         Text {
             anchors.centerIn: parent
             text: "Forget"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#c7c7c7" : "#323232"
+            color: root.dark ? "#e3e3e3" : "#343434"
             renderType: Text.QtRendering
         }
 

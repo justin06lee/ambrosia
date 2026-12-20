@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Finder Manage Device Backups sheet (DeviceManageBackupsViewController-view-400x280, 400x283pt).
-// Measured against macOS 26 AMPDevices DeviceManageBackupsViewController in Dark and Light modes.
+// Finder Manage Device Backups sheet (DeviceManageBackupsViewController.nib, 400×283 pt).
+// Measured against macOS 27.3 AMPDevices DeviceManageBackupsViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 400
@@ -17,14 +17,14 @@ Item {
     signal deleteBackupRequested(int index)
     signal okRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color colDiv: dark ? "#393939" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color colDiv: dark ? "#424242" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
