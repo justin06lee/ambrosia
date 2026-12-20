@@ -2,28 +2,27 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Sampling progress sheet, pixel-matched to macOS 26 Activity Monitor's
-// Sample.nib progress sheet (350×116 pt).
+// Sampling progress sheet, pixel-matched to macOS 27.3 Activity Monitor's
+// Sample.nib progress sheet (350×120 pt, true sRGB).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property real cardRadius: 16
     property alias cardItem: card
     property string message: "Please wait while the sample is taken."
     property real progress: 0
 
     signal cancelled()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#f0f0f0"
-    readonly property color trackRim: Theme.dark ? "#383838" : "#dfdfdf"
-    readonly property color barFill: activeControls ? "#017aff" : "#aaaaaa"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dcdcdc"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
+    readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
     readonly property color titleInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
 
     anchors.fill: parent
     visible: false
@@ -43,12 +42,12 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 350
-        height: 116
-        radius: 16
+        height: 120
+        radius: sheet.cardRadius
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        border.width: sheet.cardRadius > 0 ? 1 : 0
+        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -58,7 +57,7 @@ Item {
             shadowScale: 1
         }
 
-        // Heading ("Please wait while the sample is taken.", 20, 20, 310×16 pt, 13pt Bold).
+        // Heading ("Please wait while the sample is taken.", 20, 20, 310×16 pt).
         Text {
             x: 20
             y: 20
@@ -70,14 +69,15 @@ Item {
             font.pixelSize: 13
             font.weight: Font.Normal
             color: sheet.titleInk
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Capsule progress bar (20, 49, 300×8 pt).
+        // Capsule progress bar (20, 50, 310×8 pt).
         Rectangle {
             x: 20
-            y: 49
-            width: 300
+            y: 50
+            width: 310
             height: 8
             radius: 4
             color: sheet.trackFill
@@ -103,13 +103,13 @@ Item {
             }
         }
 
-        // Cancel button (263, 77, 66×24 pt, radius 6).
+        // Cancel button (266, 76, 66×24 pt, radius 7).
         Rectangle {
-            x: 263
-            y: 77
+            x: 266
+            y: 76
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -120,6 +120,7 @@ Item {
                 font.pixelSize: 13
                 font.weight: Font.Normal
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
