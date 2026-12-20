@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// macOS Low Battery indicator overlay (BatteryViewController-view-420x372, 420x372pt).
-// Measured against macOS 26 CoreServices BatteryViewController in Dark and Light modes.
+// macOS 27.3 Golden Gate Low Battery indicator overlay (BatteryViewController-view-420x372, 420x372pt).
+// Measured against macOS 27.3 CoreServices BatteryViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 420
@@ -14,8 +14,8 @@ Item {
     property string message: ""
     property real level: 0.0
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
 
     Rectangle {
         anchors.fill: parent

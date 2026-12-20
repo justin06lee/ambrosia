@@ -1,4 +1,4 @@
-// macOS 26 Look Up No Results Found popover pane — pixel-matched to
+// macOS 27.3 Golden Gate Look Up No Results Found popover pane — pixel-matched to
 // LookupViewService_LookupViewService_NoResults-view-222x136 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -16,11 +16,11 @@ Item {
     signal searchWebClicked()
     signal configureDictionariesClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color headingColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color headingColor: dark ? "#b4b4b4" : "#555555"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#474646" : "#e2e2e2"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
