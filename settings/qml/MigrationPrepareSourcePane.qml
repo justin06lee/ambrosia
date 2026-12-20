@@ -1,13 +1,14 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Migration Assistant — Select Share / Preparing source pane (286×178)
+// macOS 27.3 Golden Gate Migration Assistant — Select Share / Preparing source pane (286×178)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool preparing: true
-    property string statusText: qsTr("Preparing source...")
+    property string statusText: qsTr("Preparing source\u2026")
     property var shares: []
     property int selectedIndex: -1
 
@@ -17,9 +18,9 @@ Rectangle {
     implicitHeight: 178
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
-    onDkChanged: prepSpinnerCanvas.requestPaint()
+    onDarkChanged: prepSpinnerCanvas.requestPaint()
 
     // Full-width bordered share list box (0, 22, 286×120)
     Rectangle {
@@ -27,9 +28,9 @@ Rectangle {
         y: 22
         width: 286
         height: 120
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent
@@ -80,17 +81,17 @@ Rectangle {
             ctx.clearRect(0, 0, width, height)
             var cx = 8
             var cy = 8
+            var darkPalette = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
+            var lightPalette = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var pal = root.dark ? darkPalette : lightPalette
             ctx.lineCap = "round"
-            ctx.lineWidth = 1.6
+            ctx.lineWidth = 1.8
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI * 2) / 8 - Math.PI / 2
-                var alpha = 0.2 + 0.55 * (i / 7)
-                ctx.strokeStyle = root.dk
-                    ? ("rgba(255,255,255," + (alpha * 0.55).toFixed(2) + ")")
-                    : ("rgba(0,0,0," + (alpha * 0.45).toFixed(2) + ")")
+                ctx.strokeStyle = pal[i]
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * 3.4, cy + Math.sin(a) * 3.4)
-                ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
+                ctx.moveTo(cx + Math.cos(a) * 4.4, cy + Math.sin(a) * 4.4)
+                ctx.lineTo(cx + Math.cos(a) * 7.1, cy + Math.sin(a) * 7.1)
                 ctx.stroke()
             }
         }

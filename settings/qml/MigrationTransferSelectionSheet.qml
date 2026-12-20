@@ -1,5 +1,5 @@
-// macOS 26 Migration Assistant Select Documents & Data transfer sheet (SystemMigration).
-// Pixel-matched against macOS 26 MigrationCustomizeEditView-win-395x385 (395×385 pt) in Dark & Light.
+// macOS 27.3 Golden Gate Migration Assistant Select Documents & Data transfer sheet.
+// Pixel-matched against macOS 27.3 Setup Assistant.app/MigrationCustomizeEditView.nib (395×385 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -13,12 +13,12 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         anchors.fill: parent
