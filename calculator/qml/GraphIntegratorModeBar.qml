@@ -2,18 +2,19 @@ import QtQuick
 import Ambrosia
 
 // Grapher.app Integrator mode selector bar (Integrator, 367x64).
-// Pixel-matched against macOS 26 Grapher.app (Integrator.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Grapher.app (Integrator.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 367
     implicitHeight: 64
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int modeIndex: 0
     readonly property var modes: [
+        "Area",
         "Area (along abscissa)",
         "Area (along ordinate)",
         "Surface (along abscissa)",
@@ -21,24 +22,25 @@ Rectangle {
         "Length"
     ]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
-        x: 18
+        x: 20.5
         y: 24
         text: "Integrate:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.labelText
     }
 
-    // PopUpButton (86.5, 20, 197.5x24)
+    // PopUpButton (86.5, 20, 260.5x24)
     Rectangle {
         x: 86.5
         y: 20
-        width: 197.5
+        width: 260.5
         height: 24
         radius: 6
         color: root.btnFill
@@ -53,7 +55,7 @@ Rectangle {
         }
 
         Canvas {
-            x: 178.5
+            x: 241.5
             y: 5
             width: 14
             height: 14
