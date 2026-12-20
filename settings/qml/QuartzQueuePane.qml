@@ -1,4 +1,4 @@
-// QuartzQueuePane.qml — Quartz Composer Queue inspector pane
+// QuartzQueuePane.qml — Quartz Composer Queue inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCQueueUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -13,13 +13,13 @@ Item {
     property bool dark: Theme.dark
     property bool evaluateContinuously: false
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
