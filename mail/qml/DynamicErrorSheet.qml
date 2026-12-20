@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Mail Dynamic Error / Connection Retry sheet, pixel-matched to macOS 26 Mail's
+// Mail Dynamic Error / Connection Retry sheet, pixel-matched to macOS 27.3 Mail's
 // DynamicErrorWindow.nib (487×146 pt).
 Item {
     id: sheet
@@ -19,19 +19,19 @@ Item {
     property var onSecondary: null
     property var onPrimary: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#dedede"
-    readonly property color trackRim: Theme.dark ? "#383838" : "#cecece"
+    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
         : "#aaaaaa"
     readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(title, detail, secText, priText, onSec, onPri) {
         titleText = title || "Unable to connect to mail server";
@@ -76,7 +76,7 @@ Item {
         width: 487
         height: 146
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1

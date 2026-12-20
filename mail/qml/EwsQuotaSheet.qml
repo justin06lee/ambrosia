@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Exchange Quota Limits pane, pixel-matched to macOS 26 Mail's
+// Exchange Quota Limits pane, pixel-matched to macOS 27.3 Mail's
 // EWSQuota.nib (511×356 pt).
 Rectangle {
     id: pane
@@ -14,22 +14,23 @@ Rectangle {
     property int selectedRow: -1
     signal showMessagesRequested(int row)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color disabledBtnFill: Theme.dark ? "#262626" : "#e2e2e2"
-    readonly property color disabledBtnInk: Theme.dark ? "#6f6f6f" : "#9c9c9c"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color disabledBtnFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disabledBtnInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerBottom: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerTick: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color headerBottom: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerBottomSub: Theme.dark ? "#343434" : "#eaeaea"
+    readonly property color headerTick: Theme.dark ? "#414141" : "#e5e5e5"
     readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color rowOdd: Theme.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     width: 511
     height: 356
@@ -50,6 +51,7 @@ Rectangle {
         Rectangle {
             x: 1
             y: 1
+            z: 2
             width: parent.width - 2
             height: 28
             color: pane.headerBg
@@ -66,8 +68,7 @@ Rectangle {
                 y: 28
                 width: parent.width
                 height: 0.5
-                visible: Theme.dark
-                color: "#2e2e2e"
+                color: pane.headerBottomSub
             }
 
             // Column ticks at global x = 321, 409.5 (relative to x=18: 303, 391.5)

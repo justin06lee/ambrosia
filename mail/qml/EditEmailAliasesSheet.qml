@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Accounts > Edit Email Addresses (Aliases) sheet, pixel-matched to
-// macOS 26's PreferencesWindow.storyboardc/EditEmailAliases (480×273 pt).
+// macOS 27.3's PreferencesWindow.storyboardc/EditEmailAliases (480×273 pt).
 Rectangle {
     id: root
 
@@ -17,10 +17,10 @@ Rectangle {
 
     width: 480
     height: 273
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         x: 20
@@ -29,7 +29,7 @@ Rectangle {
         height: 189
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#dddddd"
+        border.color: root.dark ? "#414040" : "#eaeaea"
 
         // Table header
         Item {
@@ -54,7 +54,7 @@ Rectangle {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dark ? "#3e3e3e" : "#d8d8d8"
+                color: root.dark ? "#414141" : "#e5e5e5"
             }
 
             Text {
@@ -73,7 +73,7 @@ Rectangle {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dark ? "#3e3e3e" : "#d8d8d8"
+                color: root.dark ? "#414141" : "#e5e5e5"
             }
         }
 
@@ -83,7 +83,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#383838" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
+        }
+        Rectangle {
+            x: 1
+            y: 29
+            width: parent.width - 2
+            height: 0.5
+            color: root.dark ? "#343434" : "#eaeaea"
         }
 
         ListView {
