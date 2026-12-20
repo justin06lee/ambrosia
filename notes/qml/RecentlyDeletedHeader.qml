@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes Recently Deleted 30-day retention header row, pixel-matched to
-// macOS 26 Notes' ICMNoteListRecentlyDeletedHeaderCellView.nib (276×29 pt).
+// macOS 27.3 Notes' ICMNoteListRecentlyDeletedHeaderCellView.nib (276×29 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 29
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string message: "Do not localize"
 
