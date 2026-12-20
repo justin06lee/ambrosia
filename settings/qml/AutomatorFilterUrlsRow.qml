@@ -1,4 +1,4 @@
-// macOS 26 Automator Filter URLs header row — pixel-matched to
+// macOS 27 Automator Filter URLs header row — pixel-matched to
 // FilterURLs2 main-view-500x42 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -16,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {

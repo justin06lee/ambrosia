@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Automator Filter Criterion Row — pixel-matched to AMWhoseViewItem-view-627x24 (627x24pt)
+// macOS 27 Automator Filter Criterion Row — pixel-matched to AMWhoseViewItem-view-627x24 (627x24pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -17,7 +17,7 @@ Rectangle {
     height: 24
     implicitWidth: 627
     implicitHeight: 24
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
     clip: true
 
     // Property popup
@@ -28,8 +28,8 @@ Rectangle {
         height: 20
         radius: 5
         color: propArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 9
@@ -37,7 +37,7 @@ Rectangle {
             text: root.properties[root.propertyIndex] || "property"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         Canvas {
@@ -83,8 +83,8 @@ Rectangle {
         height: 20
         radius: 5
         color: qualArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 9
@@ -92,7 +92,7 @@ Rectangle {
             text: root.qualifiers[root.qualifierIndex] || "qualifier"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         Canvas {
@@ -137,9 +137,9 @@ Rectangle {
         width: 293
         height: 24
         radius: 5
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             id: valInput
@@ -175,8 +175,8 @@ Rectangle {
         height: 20
         radius: 10
         color: remArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Canvas {
             id: minusCanvas
@@ -206,8 +206,8 @@ Rectangle {
         height: 20
         radius: 10
         color: addArea.pressed
-            ? (root.dark ? "#3c3c3c" : "#d6d6d6")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#484747" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Canvas {
             id: plusCanvas
