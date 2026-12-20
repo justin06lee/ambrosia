@@ -1,5 +1,5 @@
 // AccessoryConnectionPolicyRow.qml — System Settings card row for Allow accessories to connect policy
-// Reference: macOS 26 SDTRMConfigPolicyViewController-view-560x62 (opaque 560x60)
+// Reference: macOS 27.3 SDTRMConfigPolicyViewController-view-560x62 (opaque 560x60)
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,12 +16,12 @@ Item {
 
     signal policySelected(string policy)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color popupBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color popupText: dark ? "#dfdfdf" : "#232323"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color textColor: dark ? "#ffffff" : "#000000"
+    readonly property color popupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
