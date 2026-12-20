@@ -1,4 +1,4 @@
-// macOS 26 Mail Smart Mailbox compact before-date criterion row (SmartMailboxCriterionView-view-538x18).
+// macOS 27.3 Golden Gate Mail Smart Mailbox compact before-date criterion row (SmartMailboxCriterionView.nib 538x18).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,8 @@ Item {
     implicitHeight: 18
     clip: true
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var fields: ["Date received", "Date sent", "Date last viewed"]
     property int fieldIndex: 0
     property var operators: ["is before the date", "is after the date", "is on the date"]
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component SmallPopup: Rectangle {
@@ -27,7 +28,7 @@ Item {
         signal picked(int idx)
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -37,7 +38,7 @@ Item {
             text: (parent.currentIndex >= 0 && parent.currentIndex < parent.items.length) ? parent.items[parent.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -47,12 +48,12 @@ Item {
             y: 3
             width: 12
             height: 14
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -90,19 +91,16 @@ Item {
 
     Rectangle {
         x: 279; y: -2; width: 70; height: 22; radius: 5.5
-        color: root.isDark ? "#171717" : "#fefefe"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#292929" : "#e3e3e3"
+        border.color: root.dark ? "#323131" : "#efefef"
 
         Rectangle {
-            visible: !root.isDark
+            visible: root.dark
             anchors.fill: parent
-            anchors.topMargin: 3
-            anchors.bottomMargin: 3
-            anchors.leftMargin: 2
-            anchors.rightMargin: 2
+            anchors.margins: 3
             radius: 3
-            color: "#ffffff"
+            color: "#171717"
         }
 
         TextInput {
@@ -114,7 +112,7 @@ Item {
             text: root.dateValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#272727"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
             onTextEdited: { root.dateValue = text; root.ruleChanged() }
         }
@@ -122,22 +120,22 @@ Item {
 
     Rectangle {
         x: 352; y: -1; width: 17; height: 20; radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Rectangle {
             x: 3; y: 9.5; width: parent.width - 6; height: 1
-            color: root.isDark ? "#505050" : "#c3c3c3"
+            color: root.dark ? "#5b5b5b" : "#d5d5d5"
         }
 
         Canvas {
             id: stpCanvas
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#bcbcbc" : "#727272"
+                ctx.strokeStyle = root.dark ? "#bcbcbc" : "#727272"
                 ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
