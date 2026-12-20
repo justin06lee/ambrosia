@@ -59,8 +59,12 @@ QtObject {
     readonly property int pageGap: 10
     readonly property int pagesBeside: 96
 
-    // Live active macOS 27.3 Golden Gate Preview true sRGB (Round 792).
+    // Live active macOS 27.3 Golden Gate Preview true sRGB (Rounds 792, 809).
     readonly property color toolbarFill: dark ? "#312e2d" : "#ffffff"
+    readonly property color markupFill: dark ? "#2d2c2b" : "#ffffff"
+    readonly property color markupInk: dark ? "#a3a2a1" : "#808080"
+    readonly property color markupDivider: dark ? "#4b4a49" : "#f3f3f3"
+    readonly property color markupLit: dark ? "#007aff" : "#0170f5"
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRule: dark ? "#5a5554" : "#dbdad9"
     readonly property color ground: dark ? "#292624" : "#ffffff"

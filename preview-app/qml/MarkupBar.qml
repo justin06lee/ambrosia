@@ -5,19 +5,16 @@ import Ambrosia
 import Preview
 
 // The Markup toolbar, under the window's own while View ▸ Show Markup
-// Toolbar is on: the selection, Sketch, Shapes and Text, then how what is
-// drawn looks: its line, its color, its fill and the size of words. A
-// look chosen with a mark selected changes that mark too. Its buttons are
-// a Mac's by what they do; their places and pictures are ours, drawn from
-// memory (a Mac's toolbar can't be opened from behind).
+// Toolbar is on: pixel-matched to live active macOS 27.3 Golden Gate Preview
+// (36 pt flush strip, 14 tools centered in 573 pt span, true sRGB).
 Item {
     id: bar
 
-    required property Window window
+    required property var window
     readonly property var view: window.view
     readonly property bool ready: view !== null && window.canMarkup
-    readonly property var style: view?.style ?? ({ color: "#e0312f", width: 3, fill: "", size: 18 })
-    readonly property color ink: !ready ? Look.glyphOff : window.looksActive ? Look.glyph : Look.glyphInactive
+    readonly property var style: view?.style ?? ({ color: "#4d4c4b", width: 3, fill: "", size: 18 })
+    readonly property color ink: !ready ? Look.glyphOff : window.looksActive ? Look.markupInk : Look.glyphInactive
 
     readonly property var colors: ["#e0312f", "#f5871f", "#f8d020", "#3cb44b", "#2f7df6", "#9b51e0", "#000000", "#7f7f7f", "#ffffff", "#8b5a2b", "#ff66b3", "#19b5b5"]
     readonly property var widths: [1, 2, 3, 5, 8]
@@ -27,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Look.toolbarFill
+        color: Look.markupFill
     }
     Rectangle {
         y: parent.height
@@ -39,10 +36,10 @@ Item {
     MouseArea { anchors.fill: parent; onPressed: bar.window.takeKeys() }
 
     component Divider: Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
+        y: 6
         width: 1
         height: 19
-        color: Look.dark ? "#4e4c4b" : "#f3f3f3"
+        color: Look.markupDivider
     }
 
     component Tool: Item {
@@ -74,7 +71,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: tool.glyph
             size: 17
-            color: tool.lit && bar.ready && bar.window.looksActive ? Theme.accent.bg : bar.ink
+            color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
         Item { id: inner; x: 0; width: tool.menu ? parent.width - 12 : parent.width; height: parent.height }
         Glyph {
@@ -84,7 +81,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronDown"
             size: 8
-            color: tool.lit && bar.ready && bar.window.looksActive ? Theme.accent.bg : (Look.dark ? "#9d9c9b" : "#707070")
+            color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
         MouseArea {
             id: area
@@ -199,9 +196,9 @@ Item {
         }
     }
 
-    // Exact macOS 26 14-tool Markup bar centered in the window (573 pt span -> x0 = 248.5 at 1070 pt).
+    // Exact macOS 27.3 14-tool Markup bar centered in the window (573 pt span -> x0 = 133.5 at 840 pt).
     Item {
-        x: Math.round((parent.width - width) / 2)
+        x: (parent.width - width) / 2
         anchors.verticalCenter: parent.verticalCenter
         width: 573
         height: Look.markupControl
@@ -211,7 +208,7 @@ Item {
         Tool { x: 38.5; glyph: "magicWand"; name: "Instant Alpha"; onClicked: bar.view.tool = "" }
         Tool { x: 72.5; glyph: "penNib"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
 
-        Divider { x: 112.5 }
+        Divider { x: 112 }
 
         // Group 2: Shapes, Text, Signature, Adjust Color, Adjust Size
         Tool {
@@ -229,7 +226,7 @@ Item {
         Tool { x: 244.5; glyph: "adjustColor"; name: "Adjust Color"; onClicked: bar.window.inspect() }
         Tool { x: 278.5; glyph: "adjustSize"; name: "Adjust Size"; onClicked: bar.window.adjustSize() }
 
-        Divider { x: 319.5 }
+        Divider { x: 319 }
 
         // Group 3: Shape Style, Border Color, Fill Color, Text Style, Note
         Tool {
@@ -244,27 +241,34 @@ Item {
         }
         Tool {
             id: colorTool
-            x: 380
-            width: 38
+            x: 383
+            width: 34
             menu: true
             name: "Border Color"
             lit: borderColors.visible
             onClicked: borderColors.openUnder(colorTool)
             Rectangle {
                 anchors.centerIn: parent
-                width: 14
-                height: 14
-                radius: 3.5
+                width: 15
+                height: 15
+                radius: 4
                 color: "transparent"
-                border.width: 2
+                border.width: 3
                 border.color: bar.style.color
                 opacity: bar.ready ? 1 : 0.4
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 4
+                    color: "transparent"
+                    border.width: 0.75
+                    border.color: Look.dark ? "#4b4a49" : "#9a9a9a"
+                }
             }
         }
         Tool {
             id: fillTool
-            x: 430
-            width: 38
+            x: 433
+            width: 34
             menu: true
             name: "Fill Color"
             lit: fillColors.visible
@@ -272,20 +276,21 @@ Item {
             Rectangle {
                 id: fillChip
                 anchors.centerIn: parent
-                width: 14
-                height: 14
-                radius: 3.5
-                color: bar.style.fill !== "" ? bar.style.fill : "transparent"
-                border.width: bar.style.fill !== "" ? 0.5 : 1
+                width: 15
+                height: 15
+                radius: 4
+                color: bar.style.fill !== "" ? bar.style.fill : "#ffffff"
+                border.width: bar.style.fill !== "" ? 0.75 : 1.5
                 border.color: bar.style.fill !== "" ? (Theme.dark ? "#40ffffff" : "#30000000") : bar.ink
                 opacity: bar.ready ? 1 : 0.4
                 clip: true
-                // No fill: a crisp red line across it.
+                // No fill: a crisp red slash across a white rounded tile, as macOS 27.3.
                 Rectangle {
                     visible: bar.style.fill === ""
                     anchors.centerIn: parent
-                    width: 18
-                    height: 1.5
+                    width: 11
+                    height: 1.75
+                    radius: 0.875
                     rotation: -45
                     color: Look.dark ? "#ff453a" : "#ff3b30"
                 }
@@ -293,8 +298,8 @@ Item {
         }
         Tool {
             id: sizeTool
-            x: 477
-            width: 36
+            x: 479
+            width: 34
             menu: true
             name: "Text Style"
             lit: sizesMenu.visible
