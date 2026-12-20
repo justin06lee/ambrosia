@@ -1,4 +1,4 @@
-// macOS 26 Fast User Switching logout wait pane (FUS Logout Pane-view-242x186).
+// macOS 27.3 Fast User Switching logout wait pane (FUS Logout Pane-view-242x186).
 import QtQuick
 import Ambrosia
 
@@ -6,14 +6,17 @@ Item {
     id: root
     implicitWidth: 242
     implicitHeight: 186
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var activeUsers: []
-    property string statusText: "Waiting for users to log out..."
+    property string statusText: "Waiting for users to log out…"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -21,9 +24,9 @@ Item {
         y: 5
         width: 242
         height: 135
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent
@@ -39,7 +42,7 @@ Item {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: root.isDark ? "#fafafa" : "#060606"
+                    color: root.dark ? "#fafafa" : "#060606"
                     renderType: Text.QtRendering
                 }
             }
@@ -52,7 +55,7 @@ Item {
         y: 150
         width: 16
         height: 16
-        property bool darkMode: root.isDark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
@@ -64,7 +67,7 @@ Item {
             for (var i = 0; i < 12; i++) {
                 var a = (i * 30 - 90) * Math.PI / 180.0
                 var alpha = 0.18 + (i / 11.0) * 0.62
-                ctx.strokeStyle = root.isDark
+                ctx.strokeStyle = root.dark
                     ? "rgba(180,180,180," + alpha.toFixed(2) + ")"
                     : "rgba(110,110,110," + alpha.toFixed(2) + ")"
                 ctx.beginPath()
@@ -77,12 +80,12 @@ Item {
 
     Text {
         x: 24
-        y: 149
+        y: 148
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }
