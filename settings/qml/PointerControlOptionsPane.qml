@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Accessibility — Pointer Control > Mouse & Trackpad options pane (382×300)
+// macOS 27.3 Golden Gate Accessibility — Pointer Control > Mouse & Trackpad options pane (382×300)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
 
     signal trackpadOptionsClicked()
     signal mouseOptionsClicked()
@@ -14,7 +15,7 @@ Rectangle {
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     // Trackpad Options... button (43, 256, 142×24, r=6)
     Rectangle {
@@ -23,12 +24,12 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Trackpad Options...")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
@@ -48,12 +49,12 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Mouse Options...")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium

@@ -1,4 +1,4 @@
-// macOS 26 System Settings Accessibility Pointer Camera Options sheet — pixel-matched to
+// macOS 27.3 Golden Gate System Settings Accessibility Pointer Camera Options sheet — pixel-matched to
 // AccessibilitySettingsExtension PointerControl-win-416x279 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     default property alias content: contentSlot.data
 
     signal cameraOptionsRequested()
@@ -20,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -38,15 +39,15 @@ Item {
         height: 24
         radius: 6
         color: camMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4b4a4a" : "#d8d8d8")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Camera Options..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
@@ -64,15 +65,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4b4a4a" : "#d8d8d8")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
@@ -90,15 +91,15 @@ Item {
         height: 24
         radius: 6
         color: okMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4b4a4a" : "#d8d8d8")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 
