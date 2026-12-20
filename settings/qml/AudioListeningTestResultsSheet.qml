@@ -1,4 +1,4 @@
-// macOS 26 Audio Listening Test Results sheet — pixel-matched to AppleAACConverter-win-290x209
+// macOS 27.3 Golden Gate Audio Listening Test Results sheet — pixel-matched to AppleAACConverter-win-290x209
 // (CoreAudioAUUI.bundle) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -20,14 +20,14 @@ Item {
 
     signal accepted(bool saveToFile)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color headerColor: dark ? "#808080" : "#8b8b8b"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color cbLabelColor: dark ? "#dddddd" : "#262626"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#0a84ff" : "#007aff"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbCheckedFill: dark ? "#0d7eff" : "#0078fb"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

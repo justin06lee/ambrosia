@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // AVB Audio Connection Matrix Legend card (AACMatrixLegendViewController-view-357x412, 357x412pt).
-// Measured against macOS 26 AVB Audio Configuration AACMatrixLegendViewController in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate AVB Configuration AACMatrixLegendViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 357
@@ -27,9 +27,9 @@ Item {
         "Connected and acquired"
     ]
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
