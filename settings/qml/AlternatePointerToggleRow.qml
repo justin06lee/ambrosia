@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Alternate Pointer Actions toggle row — pixel-matched to
+// macOS 27.3 Golden Gate Accessibility Alternate Pointer Actions toggle row — pixel-matched to
 // AccessibilitySettingsExtension PointerControl-view-369x79 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Checkbox + Enable alternate pointer actions
@@ -36,8 +36,8 @@ Item {
             height: 16
             radius: 5
             color: root.alternatePointerEnabled
-                ? Theme.accent
-                : (root.dk ? "#343434" : "#dedede")
+                ? (root.dk ? "#0d7eff" : "#0078fb")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: altTick
@@ -89,14 +89,14 @@ Item {
         width: 82
         height: 24
         radius: 6
-        color: optMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: optMa.pressed ? (root.dk ? "#4a4949" : "#dcdcdc") : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Options..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

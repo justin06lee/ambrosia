@@ -1,15 +1,16 @@
-// AlternatePointerSwitchesPane.qml — macOS 26 Accessibility Alternate Pointer Actions switches pane
-// Nib: AccessibilitySettingsExtension.appex/UAPAlternateMouseButtonsViewController-view-470x330 (470x334)
+// AlternatePointerSwitchesPane.qml — macOS 27.3 Golden Gate Accessibility Alternate Pointer Actions switches pane
+// Nib: AccessibilitySettingsExtension.appex/UAPAlternateMouseButtonsViewController-view-470x334 (470x334)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 470
     implicitHeight: 334
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property var switchesModel: []
     property int selectedIndex: -1
@@ -21,16 +22,16 @@ Rectangle {
     signal removeClicked(int index)
     signal moreClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbChkInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color segDiv: Theme.dark ? "#646464" : "#adadad"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#0d7eff" : "#0078fb"
+    readonly property color cbChkInk: "#ffffff"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color segDiv: dark ? "#646464" : "#adadad"
 
     component AltCheck: Item {
         id: ac
@@ -55,7 +56,7 @@ Rectangle {
                     ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                     ctx.stroke()
                 }
-                Connections { target: Theme; function onDarkChanged() { acCv.requestPaint() } }
+                Connections { target: root; function onDarkChanged() { acCv.requestPaint() } }
             }
         }
         Text {
@@ -80,7 +81,14 @@ Rectangle {
         x: 20; y: 44; width: 430; height: 150
         color: root.wellFill
         border.color: root.wellBorder
-        border.width: 1
+        border.width: 0.5
+
+        Rectangle {
+            x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
+            color: "transparent"
+            border.color: root.dark ? "#3a3a3a" : "#ededed"
+            border.width: 0.5
+        }
 
         ListView {
             anchors.fill: parent; anchors.margins: 1
@@ -139,7 +147,7 @@ Rectangle {
                     ctx.fill()
                 }
             }
-            Connections { target: Theme; function onDarkChanged() { altSegCv.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { altSegCv.requestPaint() } }
         }
         MouseArea { x: 0; y: 0; width: 23; height: 24; onClicked: root.addClicked() }
         MouseArea { x: 23; y: 0; width: 23; height: 24; onClicked: root.removeClicked(root.selectedIndex) }
