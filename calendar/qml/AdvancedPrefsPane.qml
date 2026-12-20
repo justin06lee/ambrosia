@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Calendar Settings Advanced preference pane, pixel-matched to macOS 26
+// Calendar Settings Advanced preference pane, pixel-matched to macOS 27.3
 // Calendar's PreferencesPanel.nib Advanced tab (537×330 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 330
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property bool naturalLanguage: false
     property bool timeZoneSupport: false
@@ -24,15 +24,15 @@ Rectangle {
     signal removeRecentsClicked()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color disCtrlFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disCtrlInk: Theme.dark ? "#6d6d6d" : "#a1a1a1"
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color checkOnTick: Theme.dark ? "#dedede" : "#3a3a3a"
-    readonly property color dividerColor: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color disCtrlFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color disCtrlInk: Theme.dark ? "#767575" : "#b8b8b8"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnTick: "#ffffff"
+    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
 
     component AdvCheck: Item {
         property bool checked: false
