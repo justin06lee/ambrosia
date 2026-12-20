@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Music Software License / Safety Info Report sheet (600x400 pt, measured
-// offscreen from macOS 26 Music.app Report.nib).
+// offscreen from macOS 27.3 Music.app Report.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headerLabel: "Safety Info:"
     property string headerValue: "Label"
     property string bodyText: ""
@@ -17,13 +17,16 @@ Item {
 
     implicitWidth: 600
     implicitHeight: 400
+    width: implicitWidth
+    height: implicitHeight
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color boxRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -78,21 +81,21 @@ Item {
         Rectangle {
             x: 20; y: 356; width: 53.5; height: 24; radius: 6
             color: saveMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Save"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Save"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: saveMa; anchors.fill: parent; onClicked: root.saveRequested() }
         }
 
         Rectangle {
             x: 428; y: 356; width: 70; height: 24; radius: 6
             color: decMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Decline"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Decline"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: decMa; anchors.fill: parent; onClicked: root.declined() }
         }
 
         Rectangle {
             x: 510; y: 356; width: 70; height: 24; radius: 6
-            color: agrMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Agree"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            color: agrMa.pressed ? "#0066d6" : "#017aff"
+            Text { anchors.centerIn: parent; text: "Agree"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering }
             MouseArea { id: agrMa; anchors.fill: parent; onClicked: root.agreed() }
         }
     }
