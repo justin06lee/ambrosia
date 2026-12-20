@@ -3,13 +3,14 @@ import QtQuick.Effects
 import Ambrosia
 import Mail
 
-// Window ▸ Previous Recipients, pixel-matched to macOS 26 Mail's
+// Window ▸ Previous Recipients, pixel-matched to macOS 27.3 Mail's
 // AddressHistory.nib (408×340 pt sheet: ? help circle, pill Search field,
 // 4-column Name / Email / Last Used table, Remove From List and Add to Contacts).
 Item {
     id: sheet
 
     property bool activeControls: true
+    property bool matchNib: false
     property bool showRows: true
     property alias cardItem: card
     property bool helpOpen: false
@@ -26,21 +27,21 @@ Item {
         );
     }
     readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < filtered.length
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSep: Theme.dark ? "#424242" : "#e5e5e5"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrLine: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSep: Theme.dark ? "#414141" : "#e5e5e5"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color placeholderInk: Theme.dark ? "#9a9a9a" : "#707070"
-    readonly property color disabledInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color disabledInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
 
     function open() {
         searchInput.text = "";
@@ -100,14 +101,15 @@ Item {
 
     Rectangle {
         id: card
-        anchors.centerIn: parent
+        anchors.centerIn: sheet.matchNib ? undefined : parent
+        x: 0; y: 0
         width: 408
         height: 340
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -188,6 +190,7 @@ Item {
         }
 
         // Full-width table (y=34..276)
+        Rectangle { x: 0; y: 34; width: parent.width; height: 242; color: Theme.dark ? "#1e1e1e" : "#ffffff" }
         Rectangle { x: 0; y: 34; width: parent.width; height: 1; color: sheet.boxBorder }
         Rectangle { x: parent.width - 1; y: 34; width: 1; height: 242; color: sheet.boxBorder }
         Rectangle { x: 0; y: 275; width: parent.width; height: 1; color: sheet.boxBorder }
@@ -226,9 +229,8 @@ Item {
             Rectangle { x: 397.5; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
         }
 
-        // Header bottom hairline (y=62..63.5)
+        // Header bottom hairline (y=62..63)
         Rectangle { x: 0; y: 62; width: parent.width - 1; height: 1; color: sheet.hdrLine }
-        Rectangle { x: 0; y: 63; width: parent.width - 1; height: 0.5; color: Theme.dark ? "#2e2e2e" : "#e5e5e5" }
 
         // Recipient list rows (y=63.5..275)
         ListView {

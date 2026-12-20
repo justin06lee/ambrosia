@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Printing progress sheet, pixel-matched to macOS 26 Mail's
-// PrintingProgressPanel.nib (310×86 pt).
+// Printing progress sheet, pixel-matched to macOS 27.3 Mail's
+// PrintingProgressPanel.nib (310×88 pt).
 Item {
     id: sheet
 
@@ -16,14 +16,14 @@ Item {
     property real progress: 0.0
     property var onCancel: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(text, cb) {
         statusText = text || "Generating content to print…";
@@ -66,19 +66,19 @@ Item {
     Rectangle {
         id: card
         width: 310
-        height: 86
+        height: 88
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Status label (20, 18, 270×16)
+        // Status label (20, 20, 270×16)
         Text {
             x: 20
-            y: 18
+            y: 20
             width: 270
             height: 16
             text: sheet.statusText
@@ -89,16 +89,16 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Progress bar (20, 50, 196×8, r=4, 0.5pt rim)
+        // Progress bar (20, 52, 196×8, r=4, 0.5pt rim)
         Rectangle {
             x: 20
-            y: 50
+            y: 52
             width: 196
             height: 8
             radius: 4
-            color: Theme.dark ? "#303030" : "#dedede"
+            color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
             border.width: 0.5
-            border.color: Theme.dark ? "#383838" : "#cecece"
+            border.color: Theme.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 x: 0
@@ -110,10 +110,10 @@ Item {
             }
         }
 
-        // Cancel button (224, 42, 66×24, r=6)
+        // Cancel button (224, 44, 66×24, r=6)
         Rectangle {
             x: 224
-            y: 42
+            y: 44
             width: 66
             height: 24
             radius: 6

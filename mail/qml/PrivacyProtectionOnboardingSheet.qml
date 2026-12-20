@@ -3,7 +3,7 @@ import Ambrosia
 import Mail
 
 // Mail Privacy Protection Onboarding sheet (540x547 pt, measured offscreen
-// from macOS 26 Mail.app MailTrackingProtectionOnboardingViewController.nib).
+// from macOS 27.3 Mail.app MailTrackingProtectionOnboardingViewController.nib).
 Item {
     id: root
 
@@ -20,8 +20,8 @@ Item {
     readonly property color ink: dark ? "#dfdfdf" : "#000000"
     readonly property color linkInk: dark ? "#d1d1d1" : "#454545"
     readonly property color accentBlue: dark ? "#0091ff" : "#007aff"
-    readonly property color disabledBtnBg: dark ? "#262626" : "#f5f5f5"
-    readonly property color disabledBtnInk: dark ? "#6f6f6f" : "#b6b6b6"
+    readonly property color disabledBtnBg: dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color disabledBtnInk: dark ? "#6f6e6e" : "#b6b6b6"
 
     Rectangle {
         anchors.fill: parent

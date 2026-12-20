@@ -3,7 +3,7 @@ import Ambrosia
 import Mail
 
 // Mail Remind Me / Send Later graphical date & time picker sheet
-// (367x327 pt, measured offscreen from macOS 26 Mail.app
+// (367x327 pt, measured offscreen from macOS 27.3 Mail.app
 // DatePickerViewController.nib).
 Item {
     id: root
@@ -30,20 +30,21 @@ Item {
     implicitWidth: 367
     implicitHeight: 327
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#292929" : "#d9d9d9"
-    readonly property color calBg: dark ? "#292929" : "#ffffff"
-    readonly property color calTopRim: dark ? "#3c3c3c" : "#d9d9d9"
-    readonly property color calBotRim: dark ? "#585858" : "#b4b4b4"
-    readonly property color calHeaderInk: dark ? "#dfdfdf" : "#212121"
+    readonly property color fieldRim: dark ? "#323131" : "#efefef"
+    readonly property color calBg: dark ? "#2f2f2f" : "#ffffff"
+    readonly property color calTopRim: dark ? "#464545" : "#efefef"
+    readonly property color calBotRim: dark ? "#696868" : "#cdcdcd"
+    readonly property color calHeaderInk: dark ? "#e5e5e5" : "#303030"
     readonly property color calWeekdayInk: dark ? "#9a9a9a" : "#7f7f7f"
     readonly property color calDimInk: dark ? "#767676" : "#a8a8a8"
-    readonly property color calSelFill: dark ? "#4a4a4a" : "#d4d4d4"
-    readonly property color accentBlue: dark ? "#0a84ff" : "#007aff"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
+    readonly property color calSelFill: dark ? "#464646" : "#dcdcdc"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color primaryBtnBg: "#0175e3"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
     readonly property color stepDiv: dark ? "#505050" : "#bababa"
     readonly property color stepArrow: dark ? "#a2a2a2" : "#6d6d6d"
 
@@ -184,6 +185,11 @@ Item {
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
+            Rectangle {
+                visible: root.dark
+                anchors.fill: parent; anchors.margins: 1; radius: 5
+                color: "transparent"; border.width: 2; border.color: "#181818"
+            }
             Text {
                 anchors.centerIn: parent
                 text: root.month + "/  " + root.selectedDay + "/" + root.year
@@ -207,6 +213,11 @@ Item {
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
+            Rectangle {
+                visible: root.dark
+                anchors.fill: parent; anchors.margins: 1; radius: 5
+                color: "transparent"; border.width: 2; border.color: "#181818"
+            }
             Text {
                 anchors.centerIn: parent
                 text: root.hour12 + ":" + root.pad2Zero(root.minute) + (root.isPM ? " PM" : " AM")
@@ -305,7 +316,7 @@ Item {
             Rectangle {
                 x: 3; y: 36.5
                 width: parent.width - 6; height: 1
-                color: root.dark ? "#434343" : "#e3e3e3"
+                color: root.dark ? "#494949" : "#ebebeb"
             }
 
             // 6x7 day grid
@@ -497,13 +508,14 @@ Item {
             x: 256.5; y: 283
             width: 80.5; height: 24
             radius: 6
-            color: schedMa.pressed ? root.btnPressed : root.btnBg
+            color: schedMa.pressed ? "#0060c0" : root.primaryBtnBg
             Text {
                 anchors.centerIn: parent
                 text: root.confirmLabel
-                color: root.ink
+                color: "#ffffff"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Medium
                 renderType: Text.NativeRendering
             }
             MouseArea {
