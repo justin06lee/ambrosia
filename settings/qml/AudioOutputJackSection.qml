@@ -1,4 +1,4 @@
-// AudioOutputJackSection — AVB Audio Output Jack inspector section (macOS 26 AACManagementOutputJackInfoViewController-view-793x86).
+// AudioOutputJackSection — AVB Audio Output Jack inspector section (macOS 27 AACManagementOutputJackInfoViewController-view-793x86).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,19 +8,20 @@ Rectangle {
     implicitHeight: 86
     width: 793
     height: 86
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property bool expanded: false
     property string jackName: ""
     property string jackType: ""
     property bool captive: false
 
-    readonly property color disabledLabelInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color chevronInk: Theme.dark ? "#7d7d7d" : "#969696"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color disabledBoxFill: Theme.dark ? "#292929" : "#e9e9e9"
-    readonly property color disabledTextInk: Theme.dark ? "#565656" : "#b6b6b6"
+    readonly property color disabledLabelInk: root.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color chevronInk: root.dark ? "#7d7d7d" : "#969696"
+    readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color disabledBoxFill: root.dark ? "#343232" : "#f5f5f5"
+    readonly property color disabledTextInk: root.dark ? "#6f6e6e" : "#b6b6b6"
 
     // Disclosure triangle
     Canvas {
@@ -29,7 +30,7 @@ Rectangle {
         y: 1
         width: 13
         height: 12
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         property bool isOpen: root.expanded
         onDarkModeChanged: requestPaint()
         onIsOpenChanged: requestPaint()
@@ -100,7 +101,7 @@ Rectangle {
             onTextChanged: root.jackName = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: Theme.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             verticalAlignment: TextInput.AlignVCenter
             clip: true
         }
@@ -113,7 +114,7 @@ Rectangle {
         y: 20
         width: 16
         height: 16
-        property bool darkMode: Theme.dark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")

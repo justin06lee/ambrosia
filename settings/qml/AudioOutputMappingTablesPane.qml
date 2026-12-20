@@ -1,5 +1,5 @@
 // AudioOutputMappingTablesPane.qml — Stacked AVB/network audio output mapping tables
-// Reference: macOS 26 AACEntitiesSetupOutputMappingViewController-view-594x466
+// Reference: macOS 27 AACEntitiesSetupOutputMappingViewController-view-594x466
 import QtQuick
 import Ambrosia 1.0
 
@@ -18,13 +18,14 @@ Item {
     property int selectedSignalRow: -1
     signal mappingRowSelected(int tableIndex, int rowIndex)
 
-    readonly property bool dark: Theme.dark
-    readonly property color gapBg: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color gapBg: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerSepColor: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadowColor: "#2e2e2e"
-    readonly property color colDivColor: dark ? "#424242" : "#e5e5e5"
+    readonly property color outerBorderColor: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color innerBorderColor: dark ? "#3a3a3a" : "#ededed"
+    readonly property color headerSepColor: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadowColor: "#343434"
+    readonly property color colDivColor: dark ? "#414141" : "#e5e5e5"
     readonly property color headerTextColor: dark ? "#fafafa" : "#060606"
     readonly property color rowTextColor: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color selRowBg: dark ? "#2a4a7a" : "#0a60ff"
@@ -48,8 +49,16 @@ Item {
         width: root.width
         height: 150
         color: root.tableBg
-        border.width: 1
-        border.color: root.borderColor
+
+        // 2-ring Retina NSScrollView bezel (outer 0.5pt + inner 0.5pt)
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 0.5; color: root.outerBorderColor }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 0.5; color: root.outerBorderColor }
+        Rectangle { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.outerBorderColor }
+        Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.outerBorderColor }
+        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: root.innerBorderColor }
+        Rectangle { x: 0.5; y: parent.height - 1; width: parent.width - 1; height: 0.5; color: root.innerBorderColor }
+        Rectangle { x: 0.5; y: 0.5; width: 0.5; height: parent.height - 1; color: root.innerBorderColor }
+        Rectangle { x: parent.width - 1; y: 0.5; width: 0.5; height: parent.height - 1; color: root.innerBorderColor }
 
         Rectangle {
             x: 1
