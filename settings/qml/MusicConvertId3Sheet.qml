@@ -1,4 +1,4 @@
-// macOS 26 Music Convert ID3 Tags dialog (ConvertID3-win-380x285).
+// macOS 27.3 Golden Gate Music Convert ID3 Tags dialog (ConvertID3.nib, 380x285).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 380
     implicitHeight: 285
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool setVersion: false
     property var tagVersions: ["None", "v1.0", "v1.1", "v2.2", "v2.3", "v2.4"]
     property int tagVersionIndex: 0
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CheckBoxItem: Rectangle {
@@ -26,8 +27,8 @@ Item {
         signal toggled()
         width: 16; height: 16; radius: 4
         color: checked
-            ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-            : (root.isDark ? "#343434" : "#dedede")
+            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: chkCanvas
@@ -65,8 +66,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
-                ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                : (root.isDark ? "#343434" : "#dedede")
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 visible: parent.parent.selected
@@ -122,7 +123,7 @@ Item {
 
     Rectangle {
         x: 145.5; y: 20; width: 214.5; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 12; width: parent.width - 30
@@ -205,7 +206,7 @@ Item {
     // Cancel & OK
     Rectangle {
         x: 208; y: 241; width: 70; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -226,7 +227,7 @@ Item {
 
     Rectangle {
         x: 290; y: 241; width: 70; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent

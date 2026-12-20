@@ -8,27 +8,28 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool eqOn: false
     property int presetIndex: 0
     property var presets: ["Loading...", "Flat", "Acoustic", "Bass Booster", "Classical", "Dance", "Electronic", "Jazz", "Pop", "Rock", "Vocal Booster"]
     property var bandValues: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
-    readonly property var bandXs: [21.0, 85.5, 112.0, 140.5, 172.5, 205.5, 234.5, 260.0, 286.5, 313.0, 342.0]
+    readonly property var bandXs: [21.0, 100.5, 142.0, 170.5, 202.5, 235.5, 264.5, 290.0, 316.5, 343.0, 372.0]
     readonly property var bandLabels: ["Preamp", "32", "64", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"]
     signal readCurrentSettingsRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color cbOffFill: dk ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTickInk: dk ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
-    readonly property color trackUpper: dk ? "#343434" : "#dedede"
-    readonly property color trackLower: dk ? "#515151" : "#bfbfbf"
-    readonly property color tickFill: dk ? "#565656" : "#b6b6b6"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTickInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color trackUpper: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackLower: dark ? "#626161" : "#d0d0d0"
+    readonly property color tickFill: dark ? "#666666" : "#c9c9c9"
 
-    onDkChanged: {
+    onDarkChanged: {
         presetChev.requestPaint()
         onTick.requestPaint()
     }
@@ -134,7 +135,7 @@ Item {
     }
 
     Rectangle {
-        x: 215
+        x: 245
         y: 10
         width: 144
         height: 20
@@ -239,6 +240,8 @@ Item {
                 height: 19
                 radius: 7.5
                 color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#dcdcdc"
             }
 
             MouseArea {

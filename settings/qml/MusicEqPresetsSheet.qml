@@ -1,5 +1,5 @@
-// macOS 26 Music Equalizer Presets sheet — pixel-matched to
-// EQPresets-win-358x290 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate Music Equalizer Presets sheet — pixel-matched to
+// EQPresets.nib (358x290) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var presets: []
     property int selectedIndex: -1
 
@@ -21,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Preset scroll list box
@@ -30,9 +31,9 @@ Item {
         y: 20
         width: 215.5
         height: 250
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         ListView {
             anchors.fill: parent
@@ -72,8 +73,8 @@ Item {
         height: 24
         radius: 6
         color: renameMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#d4d4d4")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -99,8 +100,8 @@ Item {
         height: 24
         radius: 6
         color: deleteMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#d4d4d4")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -126,8 +127,8 @@ Item {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dk ? "#3c3c3c" : "#d4d4d4")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4a4949" : "#d4d4d4")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent

@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
 
     property bool volumeEnabled: false
     property int volumeLevel: 0 // -100..100 in steps of 20 (11 stops)
@@ -25,24 +26,24 @@ Item {
     property int gaplessIndex: 0
     property var yesNoOptions: ["No", "Yes"]
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color cbOffFill: dk ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTickInk: dk ? "#e1e1e1" : "#202020"
-    readonly property color popDisFill: dk ? "#262626" : "#ececec"
-    readonly property color popEnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popDisInk: dk ? "#5c5c5c" : "#bebebe"
-    readonly property color popDisChev: dk ? "#5c5c5c" : "#afafaf"
-    readonly property color popEnInk: dk ? "#dfdfdf" : "#232323"
-    readonly property color trackDisLeft: dk ? "#434343" : "#cecece"
-    readonly property color trackEnLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color tickFill: dk ? "#313131" : "#e1e1e1"
-    readonly property color starOffFill: dk ? "#343434" : "#dedede"
-    readonly property color starOnFill: dk ? "#fafafa" : "#060606"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTickInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color popDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color popEnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popDisInk: dark ? "#686767" : "#b8b8b8"
+    readonly property color popDisChev: dark ? "#686767" : "#b4b4b4"
+    readonly property color popEnInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color trackDisLeft: dark ? "#525151" : "#dddddd"
+    readonly property color trackEnLeft: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tickFill: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color starOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color starOnFill: dark ? "#e5e5e5" : "#242424"
 
-    onDkChanged: {
+    onDarkChanged: {
         starsCanvas.requestPaint()
         eqChev.requestPaint()
         remChev.requestPaint()
@@ -76,7 +77,7 @@ Item {
             onVisibleChanged: if (visible) requestPaint()
             Connections {
                 target: root
-                function onDkChanged() { tickCanvas.requestPaint() }
+                function onDarkChanged() { tickCanvas.requestPaint() }
             }
             onPaint: {
                 var ctx = getContext("2d")
@@ -140,16 +141,16 @@ Item {
         onToggled: root.volumeEnabled = !root.volumeEnabled
     }
 
-    // Volume slider (track x: 189..454, y: 11, h: 4)
+    // Volume slider (track x: 195..460, y: 11, h: 4)
     Item {
         id: volSlider
-        x: 189
+        x: 195
         y: 4
         width: 265
         height: 20
 
         property real frac: (root.volumeLevel + 100) / 200.0
-        property real knobCenterX: 4.75 + frac * 255.0
+        property real knobCenterX: 5.0 + frac * 255.0
 
         Rectangle {
             x: 0
@@ -190,6 +191,8 @@ Item {
             height: 17.5
             radius: 5
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#dcdcdc"
         }
 
         MouseArea {
@@ -207,7 +210,7 @@ Item {
     }
 
     Text {
-        x: 189.5
+        x: 195.5
         y: 25.5
         text: "-100%"
         font.family: Theme.uiFont
@@ -217,7 +220,7 @@ Item {
     }
 
     Text {
-        x: 321.25 - implicitWidth / 2
+        x: 327.5 - implicitWidth / 2
         y: 25.5
         text: "None"
         font.family: Theme.uiFont
@@ -227,7 +230,7 @@ Item {
     }
 
     Text {
-        x: 453.5 - implicitWidth
+        x: 459.5 - implicitWidth
         y: 25.5
         text: "+100%"
         font.family: Theme.uiFont
@@ -255,7 +258,7 @@ Item {
     }
 
     Rectangle {
-        x: 189
+        x: 195
         y: 56
         width: 265
         height: 20
