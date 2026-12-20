@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Print Dialog ColorSync Profile Browser sheet (CSProfileBrowser, 359x276).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (CSProfileBrowser.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (CSProfileBrowser.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 359
     implicitHeight: 276
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string searchQuery: ""
@@ -20,15 +20,15 @@ Rectangle {
     signal accepted(int selectedIndex)
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color placeholderText: dark ? "#989898" : "#808080"
     readonly property color tableBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableAlt: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerBottom: dark ? "#383838" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color tableAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#2c2c2c"
 
     // NSSearchField capsule bezel draws around AppKit frame (12, 12, 335x22) -> (11, 10, 337x26)
     Rectangle {
@@ -145,12 +145,11 @@ Rectangle {
             }
 
             Rectangle {
-                visible: root.dark
                 x: 0
                 y: 0
                 width: 333
                 height: 0.5
-                color: "#2e2e2e"
+                color: root.dark ? "#343434" : "#eaeaea"
             }
 
             ListView {

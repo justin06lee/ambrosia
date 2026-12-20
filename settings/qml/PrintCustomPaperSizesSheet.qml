@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Page Setup Manage Custom Paper Sizes sheet (PMCustomPaperSizes, 698x412).
-// Pixel-matched against macOS 26 PrintingPrivate.framework (PMCustomPaperSizes.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 PrintingPrivate.framework (PMCustomPaperSizes.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 698
     implicitHeight: 412
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var paperSizes: []
@@ -32,17 +32,17 @@ Rectangle {
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
     readonly property color tableBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableAlt: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color tableAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color placeholderText: dark ? "#9e9e9e" : "#767676"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color sqBorder: dark ? "#565656" : "#afafaf"
-    readonly property color sqBorderGear: dark ? "#565656" : "#b4b4b4"
-    readonly property color sqGlyph: dark ? "#e2e2e2" : "#252525"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color sqBorder: dark ? "#676666" : "#afafaf"
+    readonly property color sqBorderGear: dark ? "#676666" : "#b4b4b4"
+    readonly property color sqGlyph: dark ? "#e7e7e7" : "#2f2f2f"
 
     component NumField: Rectangle {
         id: nf
@@ -54,16 +54,6 @@ Rectangle {
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
-
-        Text {
-            visible: nf.value.length === 0
-            x: 6
-            anchors.verticalCenter: parent.verticalCenter
-            text: "0"
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: root.placeholderText
-        }
 
         TextInput {
             anchors.fill: parent
@@ -139,10 +129,10 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 24; height: 21
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#363636" : "#e3e3e3" }
-                GradientStop { position: 0.25; color: root.dark ? "#383838" : "#eaeaea" }
-                GradientStop { position: 0.72; color: root.dark ? "#3d3d3d" : "#f3f3f3" }
-                GradientStop { position: 1.0; color: root.dark ? "#404040" : "#f7f7f7" }
+                GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e3e3e3" }
+                GradientStop { position: 0.30; color: root.dark ? "#454444" : "#eaeaea" }
+                GradientStop { position: 0.72; color: root.dark ? "#4a4949" : "#f3f3f3" }
+                GradientStop { position: 1.0; color: root.dark ? "#4e4d4d" : "#f7f7f7" }
             }
         }
         Rectangle { x: 8; y: 11; width: 10; height: 1; color: root.sqGlyph }
@@ -155,10 +145,10 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 24; height: 21
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#363636" : "#e3e3e3" }
-                GradientStop { position: 0.25; color: root.dark ? "#383838" : "#eaeaea" }
-                GradientStop { position: 0.72; color: root.dark ? "#3d3d3d" : "#f3f3f3" }
-                GradientStop { position: 1.0; color: root.dark ? "#404040" : "#f7f7f7" }
+                GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e3e3e3" }
+                GradientStop { position: 0.30; color: root.dark ? "#454444" : "#eaeaea" }
+                GradientStop { position: 0.72; color: root.dark ? "#4a4949" : "#f3f3f3" }
+                GradientStop { position: 1.0; color: root.dark ? "#4e4d4d" : "#f7f7f7" }
             }
         }
         Rectangle { x: 8; y: 11; width: 10; height: 1; color: root.sqGlyph }
@@ -170,8 +160,8 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 32; height: 21
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#404040" : "#fafafa" }
-                GradientStop { position: 1.0; color: root.dark ? "#393939" : "#f5f5f5" }
+                GradientStop { position: 0.0; color: root.dark ? "#4e4d4d" : "#fafafa" }
+                GradientStop { position: 1.0; color: root.dark ? "#474646" : "#f5f5f5" }
             }
         }
         Canvas {
@@ -251,7 +241,7 @@ Rectangle {
     NumField { x: 438.5; y: 241; value: root.marginRight; onEdited: function(v) { root.marginRight = v; } }
 
     // Bottom horizontal separator
-    Rectangle { x: 20; y: 354.5; width: 658; height: 1; color: root.sepColor }
+    Rectangle { x: 20; y: 354.5; width: 666; height: 1; color: root.sepColor }
 
     // Help ? button
     Rectangle {

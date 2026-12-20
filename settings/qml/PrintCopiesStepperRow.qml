@@ -1,4 +1,4 @@
-// macOS 26 Print Panel Copies stepper row (PMCopies-view-478x30).
+// macOS 27.3 Print Panel Copies stepper row (PMCopies-view-478x30).
 import QtQuick
 import Ambrosia
 
@@ -6,8 +6,11 @@ Item {
     id: root
     implicitWidth: 478
     implicitHeight: 30
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property int copies: 1
     property int minCopies: 1
     property int maxCopies: 9999
@@ -15,17 +18,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 12
-        y: 7.5
+        y: 7
         text: "Copies"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         renderType: Text.QtRendering
     }
 
@@ -35,9 +38,9 @@ Item {
         width: 62
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -48,7 +51,7 @@ Item {
             text: String(root.copies)
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#ffffff" : "#000000"
             onEditingFinished: {
                 var n = parseInt(text, 10)
                 if (!isNaN(n)) {
@@ -59,7 +62,7 @@ Item {
         }
     }
 
-    // macOS 26 vertical stepper (bottom half dims when at minimum)
+    // macOS 27.3 vertical stepper (bottom half dims when at minimum)
     Item {
         x: 446
         y: 3
@@ -69,7 +72,7 @@ Item {
         Canvas {
             id: stepperCanvas
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             property bool canDec: root.copies > root.minCopies
             property bool canInc: root.copies < root.maxCopies
             onDarkModeChanged: requestPaint()
@@ -82,32 +85,34 @@ Item {
                 // Top half fill
                 ctx.save()
                 ctx.beginPath()
-                ctx.rect(0, 0, width, height / 2)
+                ctx.rect(0, 0, width, 11.5)
                 ctx.clip()
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, r, r)
                 ctx.fillStyle = canInc
-                                ? (darkMode ? "#303030" : "#e3e3e3")
-                                : (darkMode ? "#262626" : "#ececec")
+                                ? (darkMode ? "#3b3a3a" : "#efefef")
+                                : (darkMode ? "#302f2f" : "#f7f7f7")
                 ctx.fill()
                 ctx.restore()
 
                 // Bottom half fill
                 ctx.save()
                 ctx.beginPath()
-                ctx.rect(0, height / 2, width, height / 2)
+                ctx.rect(0, 12.5, width, 11.5)
                 ctx.clip()
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, r, r)
                 ctx.fillStyle = canDec
-                                ? (darkMode ? "#303030" : "#e3e3e3")
-                                : (darkMode ? "#262626" : "#ececec")
+                                ? (darkMode ? "#3b3a3a" : "#efefef")
+                                : (darkMode ? "#302f2f" : "#f7f7f7")
                 ctx.fill()
                 ctx.restore()
 
                 // Middle horizontal divider
-                ctx.fillStyle = darkMode ? "#505050" : "#c3c3c3"
-                ctx.fillRect(3, 11.5, width - 6, 1)
+                ctx.fillStyle = darkMode ? "#5b5b5b" : "#d5d5d5"
+                ctx.fillRect(0, 11.5, width, 0.5)
+                ctx.fillStyle = darkMode ? "#525151" : "#dddddd"
+                ctx.fillRect(0, 12.0, width, 0.5)
 
                 // Up chevron
                 ctx.strokeStyle = canInc

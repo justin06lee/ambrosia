@@ -1,4 +1,4 @@
-// PrintColorMatchingPane.qml — macOS 26 Print Dialog Color Matching PDE
+// PrintColorMatchingPane.qml — macOS 27.3 Print Dialog Color Matching PDE
 // Nib: PrintingPrivate.framework/ColorMatchingPDE-view-348x120 (348x120)
 import QtQuick
 import Ambrosia 1.0
@@ -9,18 +9,19 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property int mode: 0 // 0 = ColorSync, 1 = Vendor Matching
     property string profile: "Automatic"
     property string profileName: "Profile Name"
     property var profiles: ["Automatic", "Other Profiles\u2026"]
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color radioOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color radioOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color labelInk: dark ? "#ffffff" : "#000000"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color radioOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOn: dark ? "#4c4b4b" : "#e2e2e2"
 
     component RadioItem: Item {
         property string label: ""
@@ -111,7 +112,7 @@ Rectangle {
                 ctx.stroke()
             }
             Connections {
-                target: Theme
+                target: root
                 function onDarkChanged() { popChev.requestPaint() }
             }
         }
