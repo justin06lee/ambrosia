@@ -5,16 +5,19 @@ Item {
     id: root
     implicitWidth: 300
     implicitHeight: 86
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool showVector: true
 
-    onDkChanged: vecCheck.requestPaint()
+    onDarkChanged: vecCheck.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Group box card
@@ -24,7 +27,7 @@ Item {
         width: 260
         height: 42
         radius: 11
-        color: root.dk ? "#252525" : "#eeeeee"
+        color: root.dark ? "#2d2c2c" : "#f9f9f9"
     }
 
     Text {
@@ -33,7 +36,7 @@ Item {
         text: "Display"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#e7e7e7" : "#2c2c2c"
         renderType: Text.QtRendering
     }
 
@@ -49,8 +52,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.showVector
-                   ? (root.dk ? "#434343" : "#cdcdcd")
-                   : (root.dk ? "#393939" : "#d6d6d6")
+                   ? (root.dark ? "#525151" : "#dddddd")
+                   : (root.dark ? "#484747" : "#e5e5e5")
 
             Canvas {
                 id: vecCheck
@@ -59,7 +62,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dk ? "#e2e2e2" : "#1f1f1f"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -78,7 +81,7 @@ Item {
             text: "Vector"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e7e7e7" : "#2c2c2c"
             renderType: Text.QtRendering
         }
 
