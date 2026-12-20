@@ -1,4 +1,4 @@
-// macOS 26 System Settings Printer Sharing user permission popup cell — pixel-matched to
+// macOS 27.3 System Settings Printer Sharing user permission popup cell — pixel-matched to
 // Sharing PrinterService-view-100x26 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var permissions: ["Can Print", "No Access"]
     property int currentIndex: 0
 
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         text: root.permissions[root.currentIndex] || "Can Print"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#ffffff" : "#000000"
         elide: Text.ElideRight
         renderType: Text.QtRendering
     }
@@ -43,7 +44,7 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = root.dk ? "#c8c8c8" : "#444444"
+            ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"
             ctx.lineWidth = 1.45
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -58,7 +59,7 @@ Item {
         }
         Connections {
             target: root
-            function onDkChanged() { chev.requestPaint() }
+            function onDarkChanged() { chev.requestPaint() }
         }
     }
 
