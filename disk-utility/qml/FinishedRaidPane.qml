@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Disk Utility RAID Assistant completion pane, pixel-matched to macOS 26's
+// Disk Utility RAID Assistant completion pane, pixel-matched to macOS 27.3's
 // SUFinishedRAIDController.nib (485×321 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -12,9 +12,9 @@ Rectangle {
 
     width: 485
     height: 321
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#272727" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18

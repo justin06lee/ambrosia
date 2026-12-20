@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility RAID Assistant creation progress pane, pixel-matched to
-// macOS 26's SUCreateRAIDProgressController.nib (485×321 pt) in Dark & Light.
+// macOS 27.3's SUCreateRAIDProgressController.nib (485×321 pt) in Dark & Light.
 Rectangle {
     id: root
 
@@ -12,7 +12,7 @@ Rectangle {
 
     width: 485
     height: 321
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#272727" : "#ffffff"
 
     Rectangle {
         x: 20
@@ -20,7 +20,9 @@ Rectangle {
         width: 445
         height: 8
         radius: 4
-        color: root.dark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3e3e3e" : "#f3f3f3"
+        border.width: 0.5
+        border.color: root.dark ? "#474747" : "#e5e5e5"
         clip: true
 
         Rectangle {
@@ -29,7 +31,7 @@ Rectangle {
             width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
             height: parent.height
             radius: 4
-            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : "#aaaaaa"
+            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : (root.dark ? "#b2b2b2" : "#b8b8b8")
         }
     }
 
@@ -39,7 +41,7 @@ Rectangle {
         y: 178.5
         width: 445
         text: root.statusText
-        color: root.dark ? "#e0e0e0" : "#222222"
+        color: root.dark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.NativeRendering

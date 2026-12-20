@@ -2,23 +2,24 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility RAID Assistant Step 1 (Choose RAID Type), pixel-matched to
-// macOS 26's SUChooseRAIDTypeController.nib (485×321 pt) in Dark & Light.
+// macOS 27.3's SUChooseRAIDTypeController.nib (485×321 pt) in Dark & Light.
 Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property int selectedType: 0   // 0 = RAID 0, 1 = RAID 1, 2 = JBOD
 
     signal typeChosen(int index)
 
     width: 485
     height: 321
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#272727" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color radioOn: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioOff: dark ? "#343434" : "#dedede"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color radioOn: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#4e4e4e" : "#e2e2e2")
+    readonly property color radioOff: dark ? "#424242" : "#ebebeb"
+    readonly property color radioDot: activeControls ? "#ffffff" : (dark ? "#e7e7e7" : "#2c2c2c")
 
     Text {
         x: 20

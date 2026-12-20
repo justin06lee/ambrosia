@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Disk Utility base operation progress sheet, pixel-matched to macOS 26's
+// Disk Utility base operation progress sheet, pixel-matched to macOS 27.3's
 // SUBaseProgressSheet.nib (475×182 pt) in Dark & Light.
 Rectangle {
     id: root
@@ -19,10 +19,10 @@ Rectangle {
 
     width: 475
     height: 182
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#272727" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#222222"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3e3e3e" : "#efefef"
 
     Text {
         x: 92
@@ -53,7 +53,9 @@ Rectangle {
         width: 363
         height: 8
         radius: 4
-        color: root.dark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#3e3e3e" : "#f3f3f3"
+        border.width: 0.5
+        border.color: root.dark ? "#474747" : "#e5e5e5"
         clip: true
 
         Rectangle {
@@ -62,7 +64,7 @@ Rectangle {
             width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
             height: parent.height
             radius: 4
-            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : "#aaaaaa"
+            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : (root.dark ? "#b2b2b2" : "#b8b8b8")
         }
     }
 
@@ -96,6 +98,7 @@ Rectangle {
         height: 16
 
         Canvas {
+            id: baseChev
             x: 0
             y: 2
             width: 13
@@ -116,7 +119,7 @@ Rectangle {
             }
             Connections {
                 target: root
-                function onDarkChanged() { parent.requestPaint(); }
+                function onDarkChanged() { baseChev.requestPaint(); }
             }
         }
 
@@ -144,7 +147,7 @@ Rectangle {
         y: 138
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {

@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility RAID Assistant "Select Disks" pane, pixel-matched to
-// macOS 26 Disk Utility's SUSelectDisksPaneController.nib (486×321 pt).
+// macOS 27.3 Disk Utility's SUSelectDisksPaneController.nib (486×321 pt).
 Rectangle {
     id: root
 
@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 321
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#272727" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string raidType: "<type>"
     property string introText: "Add the disks you would like to include in this " + raidType
         + ". Only the disks that meet the requirements for the set are displayed. You can connect external disks at this time."
     property alias boxContent: boxArea.data
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color boxBorder: Theme.dark ? "#1a1a1a" : "#e6e6e6"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
 
     Text {
         x: 20; y: 20; width: 424; height: 48
