@@ -1,4 +1,4 @@
-// macOS 26 Print Center Printer Info Utility actions tab pane (PrinterInfo-Utility_t0i3-500x336).
+// macOS 27.3 Print Center Printer Info Utility actions tab pane (PrinterInfo-Utility_t0i3-500x336).
 import QtQuick
 import Ambrosia
 
@@ -7,29 +7,30 @@ Item {
     implicitWidth: 500
     implicitHeight: 336
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     signal openUtilityClicked()
     signal printTestPageClicked()
     signal cleanPrintHeadsClicked()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component UtilityButton: Rectangle {
         property string label: ""
         signal triggered()
         x: 175; width: 150; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            font.weight: Font.Normal
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
