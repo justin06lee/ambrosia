@@ -1,15 +1,15 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Calendar
 
-// Calendar password / keychain prompt sheet, pixel-matched to macOS 26
+// Calendar password / keychain prompt sheet, pixel-matched to macOS 27.3
 // Calendar's PasswordPanel.nib (431×247 pt modal sheet).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
+    property bool matchNib: false
     property alias cardItem: card
 
     property string descriptionText: "Enter the password for your calendar account."
@@ -17,28 +17,26 @@ Item {
     property bool rememberKeychain: false
     property var onDone: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color checkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? "#017aff"
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
         : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#272727")
+        : (Theme.dark ? "#e5e5e5" : "#303030")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color reasonInk: activeControls
-        ? (Theme.dark ? "#c8c8c8" : "#272727")
-        : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color reasonInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function ask(desc, reason, cb) {
         descriptionText = desc || "Enter the password for your calendar account.";
@@ -83,11 +81,11 @@ Item {
         anchors.centerIn: parent
         width: 431
         height: 247
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

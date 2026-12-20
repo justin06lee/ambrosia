@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Calendar Delegates / Manage Account Access sheet, pixel-matched to macOS 26
+// Calendar Delegates / Manage Account Access sheet, pixel-matched to macOS 27.3
 // Calendar's PreferencesPanel.nib Manage Account Access panel (382×271 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 271
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string sheetTitle: "Manage Account Access"
     property string statusText: "<Do not localize>"
@@ -21,18 +21,19 @@ Rectangle {
     signal removeClicked()
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
     readonly property color zebraFill: Theme.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#e2e2e2"
+    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
     readonly property color headerShadow: Theme.dark ? "#343434" : "#eaeaea"
     readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
     readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
     readonly property color segDiv: Theme.dark ? "#545454" : "#cfcfcf"
     readonly property color spinInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color accentBlue: "#017aff"
 
     Text {
         x: 20; y: 20; width: 342; height: 15
@@ -135,8 +136,8 @@ Rectangle {
     // Small Done button (x=290, y=229, w=72, h=20, r=5)
     Rectangle {
         x: 290; y: 229; width: 72; height: 20; radius: 5
-        color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Done"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        color: root.accentBlue
+        Text { anchors.centerIn: parent; text: "Done"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
     }
 }
