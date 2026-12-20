@@ -1,5 +1,5 @@
-// macOS 26 VoiceOver Utility ▸ Braille ▸ Assign Commands sheet.
-// Pixel-matched against macOS 26 Braille-DisplaysTab-win-536x407 (536×407 pt) in Dark & Light.
+// macOS 27.3 VoiceOver Utility ▸ Braille ▸ Assign Commands sheet.
+// Pixel-matched against macOS 27.3 Braille-DisplaysTab-win-536x407 (536×407 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -18,17 +18,17 @@ Item {
     signal resetCommandsRequested()
     signal doneRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrVLine: dark ? "#464646" : "#cbcbcb"
-    readonly property color bodyVLine: dark ? "#434343" : "#dbdcdc"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color pillSep: dark ? "#646464" : "#adadad"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrVLine: dark ? "#474747" : "#d0d0d0"
+    readonly property color bodyVLine: dark ? "#4e4e4e" : "#dfe0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color pillSep: dark ? "#717070" : "#c1c1c1"
 
     Rectangle {
         anchors.fill: parent
@@ -118,8 +118,8 @@ Item {
                         width: 1
                         height: parent.height
                         color: index % 2 === 1
-                            ? (root.dark ? "#434343" : "#dbdcdc")
-                            : (root.dark ? "#393939" : "#e5e5e5")
+                            ? (root.dark ? "#4e4e4e" : "#dfe0e0")
+                            : (root.dark ? "#424242" : "#eaeaea")
                     }
                 }
             }
@@ -130,7 +130,7 @@ Item {
                 y: 0
                 width: parent.width
                 height: 0.5
-                color: "#2e2e2e"
+                color: "#343434"
             }
 
             ListView {
@@ -190,7 +190,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.fillStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.fillStyle = root.dark ? "#e5e5e5" : "#303030"
                 // Plus centered at x=12.25, y=11.75 (abs x=27..37.5 y=373.5..384)
                 ctx.fillRect(7.0, 11.0, 10.5, 1.5)
                 ctx.fillRect(11.5, 6.5, 1.5, 10.5)

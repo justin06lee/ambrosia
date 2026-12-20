@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Bluetooth File Exchange transfer progress sheet, pixel-matched to macOS 26
+// Bluetooth File Exchange transfer progress sheet, pixel-matched to macOS 27.3
 // Bluetooth File Exchange.app FileTransferClientWindow.nib (323×120 pt).
 Rectangle {
     id: root
@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string heading: "Sending file \"file.foo\" to \"recipient\"."
     property string transferredText: "2.6 MB of 10 MB"
@@ -19,11 +20,11 @@ Rectangle {
 
     signal stopClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     Text {
         x: 19; y: 20; width: 282; height: 14
