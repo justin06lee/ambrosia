@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes sidebar account header row (info icon, account filter pop-up, Upgrade pill),
-// pixel-matched to macOS 26 Notes' ICMAccountHeaderTableCellView.nib (780×133 pt).
+// pixel-matched to macOS 27.3 Notes' ICMAccountHeaderTableCellView.nib (780×133 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 133
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string accountFilter: "All Selected"
     property string upgradeLabel: "Upgrade"
@@ -22,8 +22,8 @@ Rectangle {
 
     readonly property color infoInk: Theme.dark ? "#6e6e6e" : "#808080"
     readonly property color blueInk: Theme.dark ? "#0059d1" : "#0064e1"
-    readonly property color pillFill: Theme.dark ? "#292929" : "#eaeaea"
-    readonly property color pillInk: Theme.dark ? "#9a9a9a" : "#707070"
+    readonly property color pillFill: Theme.dark ? "#323131" : "#f5f5f5"
+    readonly property color pillInk: Theme.dark ? "#adadad" : "#8d8d8d"
 
     // Info (i) icon circle (x=6, y=59.5, 13×13)
     Rectangle {
@@ -61,9 +61,9 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.filterClicked() }
     }
 
-    // "Upgrade" pill button (x=width-55 = 725, y=57.5, w=55, h=18, r=9)
+    // "Upgrade" pill button (x=width-54 = 726, y=57.5, w=53, h=18, r=9)
     Rectangle {
-        x: root.width - 55; y: 57.5; width: 55; height: 18; radius: 9
+        x: root.width - 54; y: 57.5; width: 53; height: 18; radius: 9
         visible: root.showUpgrade
         color: root.pillFill
         Text {
