@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // ColorSync Utility ICC Multi-Localized Unicode Tag inspector pane (MlucTag, 390x207).
-// Pixel-matched against macOS 26 ColorSync Utility.app (MlucTag.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate ColorSync Utility.app (MlucTag.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 390
     implicitHeight: 207
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var entries: []
@@ -18,13 +18,13 @@ Rectangle {
     signal addClicked()
     signal removeClicked(int index)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color tblFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
-    readonly property color sqBorder: dark ? "#565656" : "#afafaf"
-    readonly property color sqGlyph: dark ? "#dfdfdf" : "#2b2b2b"
+    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
+    readonly property color sqBorder: dark ? "#676666" : "#afafaf"
+    readonly property color sqGlyph: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         x: 20; y: 20; width: 355; height: 150
@@ -46,7 +46,7 @@ Rectangle {
                 Text { x: 156; y: 7; text: "String"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: root.labelText }
 
                 Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.hdrLine }
-                Rectangle { visible: root.dark; x: 0; y: 28; width: parent.width; height: 0.5; color: "#2e2e2e" }
+                Rectangle { visible: root.dark; x: 0; y: 28; width: parent.width; height: 0.5; color: "#343434" }
             }
 
             ListView {
@@ -71,10 +71,10 @@ Rectangle {
         x: 20; y: 178; width: 20; height: 21
         border.width: 1; border.color: root.sqBorder
         gradient: Gradient {
-            GradientStop { position: 0.0; color: root.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 0.33; color: root.dark ? "#383838" : "#eaeaea" }
-            GradientStop { position: 0.67; color: root.dark ? "#3d3d3d" : "#f3f3f3" }
-            GradientStop { position: 1.0; color: root.dark ? "#404040" : "#f7f7f7" }
+            GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e3e3e3" }
+            GradientStop { position: 0.33; color: root.dark ? "#464545" : "#ebebeb" }
+            GradientStop { position: 0.67; color: root.dark ? "#494949" : "#f3f3f3" }
+            GradientStop { position: 1.0; color: root.dark ? "#4d4c4c" : "#f7f7f7" }
         }
         Text { anchors.centerIn: parent; text: "+"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.sqGlyph }
         MouseArea { anchors.fill: parent; onClicked: root.addClicked() }
@@ -85,10 +85,10 @@ Rectangle {
         x: 40; y: 178; width: 20; height: 21
         border.width: 1; border.color: root.sqBorder
         gradient: Gradient {
-            GradientStop { position: 0.0; color: root.dark ? "#363636" : "#e3e3e3" }
-            GradientStop { position: 0.33; color: root.dark ? "#383838" : "#eaeaea" }
-            GradientStop { position: 0.67; color: root.dark ? "#3d3d3d" : "#f3f3f3" }
-            GradientStop { position: 1.0; color: root.dark ? "#404040" : "#f7f7f7" }
+            GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e3e3e3" }
+            GradientStop { position: 0.33; color: root.dark ? "#464545" : "#ebebeb" }
+            GradientStop { position: 0.67; color: root.dark ? "#494949" : "#f3f3f3" }
+            GradientStop { position: 1.0; color: root.dark ? "#4d4c4c" : "#f7f7f7" }
         }
         Text { anchors.centerIn: parent; text: "-"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.sqGlyph }
         MouseArea { anchors.fill: parent; onClicked: root.removeClicked(root.selectedIndex) }

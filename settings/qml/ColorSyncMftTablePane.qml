@@ -1,4 +1,4 @@
-// macOS 26 ColorSync Utility MFT Tag LUT Table tab pane (MftTag-Table_t0i2-588x384).
+// macOS 27.3 Golden Gate ColorSync Utility MFT Tag LUT Table tab pane (MftTag-Table_t0i2-588x384).
 import QtQuick
 import Ambrosia
 
@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +29,7 @@ Item {
         text: "Graph output values of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -39,7 +39,7 @@ Item {
         width: 95
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11.5
@@ -47,7 +47,7 @@ Item {
             text: root.outputChannels[root.outputChannelIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -112,8 +112,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedChannel === chanRow.index
-                       ? (root.isDark ? "#484848" : "#e2e2e2")
-                       : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                       ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
+                       : (root.isDark ? "#403f3f" : "#ebebeb")
 
                 Rectangle {
                     visible: root.selectedChannel === chanRow.index
@@ -121,7 +121,7 @@ Item {
                     width: 6
                     height: 6
                     radius: 3
-                    color: root.isDark ? "#efefef" : "#222222"
+                    color: root.isDark ? "#e7e7e7" : "#2c2c2c"
                 }
 
                 MouseArea {
@@ -172,8 +172,8 @@ Item {
                 height: 24
                 radius: 6
                 color: chanRow.stepEnabled
-                       ? (root.isDark ? "#363636" : "#efefef")
-                       : (root.isDark ? "#2b2b2b" : "#f7f7f7")
+                       ? (root.isDark ? "#3b3a3a" : "#efefef")
+                       : (root.isDark ? "#302f2f" : "#f7f7f7")
 
                 Rectangle {
                     x: 3.5
@@ -182,7 +182,7 @@ Item {
                     height: 1
                     color: chanRow.stepEnabled
                            ? (root.isDark ? "#5b5b5b" : "#d5d5d5")
-                           : (root.isDark ? "#515151" : "#dddddd")
+                           : (root.isDark ? "#525151" : "#dddddd")
                 }
 
                 Canvas {
