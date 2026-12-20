@@ -1,4 +1,4 @@
-// macOS 26 Photo Booth Live Video control bar — pixel-matched to
+// macOS 27.3 Golden Gate Photo Booth Live Video control bar — pixel-matched to
 // Photo Booth MainMenu-LiveVideo_t0i0-720x60 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int captureMode: 1 // 0 = 4-up, 1 = Still, 2 = Movie
 
     signal captureModeSelected(int mode)
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Left 3-segment capture mode control
@@ -29,7 +30,7 @@ Item {
         width: 92
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Rectangle {
             x: root.captureMode === 0 ? 0 : (root.captureMode === 1 ? 32 : 62)
@@ -37,7 +38,7 @@ Item {
             width: root.captureMode === 0 ? 32 : 30
             height: 24
             radius: 6
-            color: root.dk ? "#565656" : "#d6d6d6"
+            color: root.dark ? "#5a5959" : "#d6d6d6"
         }
 
         Repeater {
@@ -62,19 +63,19 @@ Item {
 
     // Right Effects button
     Rectangle {
-        x: 605.5
+        x: 605
         y: 18
-        width: 95
+        width: 96
         height: 24
         radius: 6
-        color: effMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef")
+        color: effMa.pressed ? (root.dark ? "#4b4a4a" : "#e0e0e0") : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Effects"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#ffffff" : "#000000"
             renderType: Text.QtRendering
         }
 

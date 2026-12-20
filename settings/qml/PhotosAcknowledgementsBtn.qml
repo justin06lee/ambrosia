@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Photos Acknowledgements Button — pixel-matched to IPXAboutWindow-view-158x43 (158x24pt)
+// macOS 27.3 Golden Gate Photos Acknowledgements Button — pixel-matched to IPXAboutWindow-view-158x43 (158x24pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,21 +12,21 @@ Rectangle {
     height: 24
     implicitWidth: 158
     implicitHeight: 24
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Rectangle {
         anchors.fill: parent
         radius: 6
         color: ackMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4b4a4a" : "#d8d8d8")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: root.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#ffffff" : "#000000"
         }
 
         MouseArea {

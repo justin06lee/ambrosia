@@ -8,14 +8,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property real progress: 0.0
     property string titleText: "Photo Booth needs to update your existing files"
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color barBg: dk ? "#303030" : "#e8e8e8"
-    readonly property color barBorder: dk ? "#383838" : "#d8d8d8"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color barBg: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color barBorder: dark ? "#454444" : "#e5e5e5"
 
     Rectangle {
         anchors.fill: parent
@@ -33,11 +34,11 @@ Item {
         renderType: Text.QtRendering
     }
 
-    // Progress bar (91.5, 59, 368.5x8, r=4)
+    // Progress bar (92, 59, 368x8, r=4)
     Rectangle {
-        x: 91.5
+        x: 92
         y: 59
-        width: 368.5
+        width: 368
         height: 8
         radius: 4
         color: root.barBg
