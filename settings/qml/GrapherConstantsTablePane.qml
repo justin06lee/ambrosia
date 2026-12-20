@@ -1,4 +1,4 @@
-// macOS 26 Grapher Definition Info Constants table tab pane (DefinitionInfo-Constants_t0i0-362x204).
+// macOS 27.3 Grapher Definition Info Constants table tab pane (DefinitionInfo.nib, 362×204).
 import QtQuick
 import Ambrosia
 
@@ -7,14 +7,15 @@ Item {
     implicitWidth: 362
     implicitHeight: 204
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var constantsList: []
     property int selectedIndex: -1
     signal constantSelected(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {

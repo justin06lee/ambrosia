@@ -8,17 +8,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool useShortcutsWhenTyping: false
     signal shortcutsToggled(bool enabled)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color panelBg: dk ? "#252525" : "#eeeeee"
-    readonly property color panelBorder: dk ? "#404040" : "#e4e4e4"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTick: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color panelBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color panelBorder: dark ? "#4e4d4d" : "#f0f0f0"
+    readonly property color ink: dark ? "#e5e5e5" : "#222222"
+    readonly property color cbOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTick: dark ? "#e7e7e7" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -103,5 +104,5 @@ Item {
         }
     }
 
-    onDkChanged: shortTick.requestPaint()
+    onDarkChanged: shortTick.requestPaint()
 }
