@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Reminders New List / Edit List detail sheet, pixel-matched to macOS 26
+// Reminders New List / Edit List detail sheet, pixel-matched to macOS 27.3
 // Reminders' TTRMListDetailViewController.storyboardc (483×283 pt).
 Rectangle {
     id: root
@@ -10,24 +10,26 @@ Rectangle {
     implicitHeight: 283
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: root.dark ? "#242222" : "#ffffff"
 
     property string sheetTitle: "New List"
     property string listName: ""
     property string listType: "Standard"
     property string descriptionText: "Organize using tags and other filters."
+    property color badgeColor: "#0433ff"
 
     signal listTypeClicked()
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color subInk: Theme.dark ? "#d8d8d8" : "#3a3a3a"
-    readonly property color divCol: Theme.dark ? "#424242" : "#e2e2e2"
-    readonly property color ctrlFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color ctrlInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3a3a3a" : "#d8d8d8"
+    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color subInk: root.dark ? "#d8d8d8" : "#3a3a3a"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 20; y: 20; width: 443; height: 17
@@ -62,10 +64,14 @@ Rectangle {
 
     Text { x: 23; y: 97; text: "Color:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
 
-    // Vertical divider between Color and Icon (x=280, y=96, w=1, h=40)
-    Rectangle { x: 280; y: 96; width: 1; height: 40; color: root.divCol }
+    // Vertical divider between Color and Icon (x=279, y=96, w=1, h=40)
+    Rectangle { x: 279; y: 96; width: 1; height: 40; color: root.divCol }
 
     Text { x: 320; y: 97; text: "Icon:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+
+    // Icon badge wells (x=361 & x=409, y=96, 40×40 circles)
+    Rectangle { x: 361; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
+    Rectangle { x: 409; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
 
     // Horizontal divider 1 (x=20, y=151.5, w=443, h=1)
     Rectangle { x: 20; y: 151.5; width: 443; height: 1; color: root.divCol }
