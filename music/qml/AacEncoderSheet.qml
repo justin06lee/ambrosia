@@ -2,14 +2,17 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// AAC Encoder Settings sheet, pixel-matched to macOS 26 Music's
+// AAC Encoder Settings sheet, pixel-matched to macOS 27.3 Music's
 // AACEncoderConfig.nib (452×275 pt).
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 452
+    implicitHeight: 275
 
     property string bitRate: "128 kbps"
     property var bitRateOptions: ["64 kbps", "96 kbps", "128 kbps", "160 kbps", "192 kbps", "256 kbps", "320 kbps"]
@@ -22,18 +25,20 @@ Item {
     property bool optimizeVoice: true
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
-        ? (Theme.dark ? "#067eff" : "#0078f9")
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function resetDefaults() {
         bitRate = "256 kbps";
@@ -60,7 +65,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -68,7 +74,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -80,11 +86,11 @@ Item {
         width: 452
         height: 275
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Stereo Bit Rate:
@@ -119,8 +125,8 @@ Item {
         }
         Rectangle {
             x: 366; y: 238; width: 66; height: 24; radius: 6
-            color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
             MouseArea {
                 id: okA; anchors.fill: parent
                 onClicked: {
