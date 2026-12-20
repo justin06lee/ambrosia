@@ -1,5 +1,5 @@
 // ImageFilterBrowserPane.qml — Core Image filter browser with search, preview toggle and add/remove
-// Nib: ImageKit.framework/FilterBrowserIKUISizeSmall-view-526x389 (526x390)
+// Nib: ImageKit.framework/FilterBrowserIKUISizeSmall.nib (526x390)
 import QtQuick
 import Ambrosia
 
@@ -19,17 +19,17 @@ Item {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color browserBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color searchMuted: dark ? "#8e8e8e" : "#787878"
+    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color searchMuted: dark ? "#adadad" : "#878787"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -89,22 +89,21 @@ Item {
             const ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             const darkBands = [
-                [1.0, 2.0, "#404040"],
-                [3.0, 3.0, "#3f3f3f"],
-                [6.0, 1.5, "#3e3e3e"],
-                [7.5, 2.5, "#3d3d3d"],
-                [10.0, 2.0, "#3c3c3c"],
-                [12.0, 1.5, "#3b3b3b"],
-                [13.5, 2.5, "#3a3a3a"],
-                [16.0, 3.0, "#393939"]
+                [1.0, 2.0, "#4e4d4d"],
+                [3.0, 3.0, "#4d4c4c"],
+                [6.0, 1.5, "#4c4b4b"],
+                [7.5, 2.5, "#4b4949"],
+                [10.0, 2.0, "#494949"],
+                [12.0, 1.5, "#494848"],
+                [13.5, 2.5, "#484747"],
+                [16.0, 3.0, "#474646"]
             ]
             const lightBands = [
-                [1.0, 2.5, "#fafafa"],
-                [3.5, 4.0, "#f9f9f9"],
-                [7.5, 3.0, "#f8f8f8"],
-                [10.5, 2.5, "#f7f7f7"],
-                [13.0, 4.0, "#f6f6f6"],
-                [17.0, 2.0, "#f5f5f5"]
+                [1.0, 6.0, "#f9f9f9"],
+                [7.0, 3.0, "#f8f8f8"],
+                [10.0, 3.0, "#f7f7f7"],
+                [13.0, 3.5, "#f6f6f6"],
+                [16.5, 2.5, "#f5f5f5"]
             ]
             const bands = root.dark ? darkBands : lightBands
             for (const b of bands) {
@@ -112,7 +111,7 @@ Item {
                 ctx.fillRect(1, b[0], 20, b[1])
                 ctx.fillRect(23, b[0], 20, b[1])
             }
-            ctx.fillStyle = root.dark ? "#565656" : "#b4b4b4"
+            ctx.fillStyle = root.dark ? "#676666" : "#b4b4b4"
             // Left button border (0..22)
             ctx.fillRect(0, 0, 44, 1)
             ctx.fillRect(0, 19, 44, 1)

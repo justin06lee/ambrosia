@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Quartz Composer Core Image Kernel editor (QCImageKernelUI-view-501x435, 501x435pt).
-// Measured against macOS 26 QuartzComposer QCImageKernelUI in Dark and Light modes.
+// Quartz Composer Core Image Kernel editor (QCImageKernelUI.nib, 501x435pt).
+// Measured against macOS 27.3 QuartzComposer QCImageKernelUI in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 501
@@ -19,17 +19,16 @@ Item {
     property string leftStatus: ""
     property string rightStatus: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color editorFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color bottomSepTop: dark ? "#393939" : "#e5e5e5"
-    readonly property color bottomSepBot: dark ? "#393939" : "#dddddd"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color checkUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color checkChecked: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color statusText: dark ? "#9e9e9e" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color editorFill: "#f2f2f2"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color bottomSepColor: dark ? "#f4f4f4" : "#dddddd"
+    readonly property color checkText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color primaryText: "#2c2c2c"
+    readonly property color statusText: "#767676"
 
     Rectangle {
         anchors.fill: parent
@@ -122,17 +121,19 @@ Item {
         color: root.sepColor
     }
 
-    // Left kernel source editor
+    // Left kernel source editor + status bar container
     Rectangle {
         x: 0
         y: 68
         width: 251
-        height: 346.5
+        height: 367
         color: root.editorFill
 
         TextEdit {
-            anchors.fill: parent
-            anchors.margins: 6
+            x: 6
+            y: 6
+            width: parent.width - 12
+            height: 334.5
             text: root.kernelSource
             onTextChanged: root.kernelSource = text
             font.family: Theme.monoFont
@@ -143,17 +144,19 @@ Item {
         }
     }
 
-    // Right filter source editor
+    // Right filter source editor + status bar container
     Rectangle {
         x: 252
         y: 68
         width: 249
-        height: 346.5
+        height: 367
         color: root.editorFill
 
         TextEdit {
-            anchors.fill: parent
-            anchors.margins: 6
+            x: 6
+            y: 6
+            width: parent.width - 12
+            height: 334.5
             text: root.filterSource
             onTextChanged: root.filterSource = text
             font.family: Theme.monoFont
@@ -169,29 +172,15 @@ Item {
         x: 0
         y: 414.5
         width: 251
-        height: 0.5
-        color: root.bottomSepTop
-    }
-    Rectangle {
-        x: 0
-        y: 415
-        width: 251
-        height: 0.5
-        color: root.bottomSepBot
+        height: 1
+        color: root.bottomSepColor
     }
     Rectangle {
         x: 252
         y: 414.5
         width: 249
-        height: 0.5
-        color: root.bottomSepTop
-    }
-    Rectangle {
-        x: 252
-        y: 415
-        width: 249
-        height: 0.5
-        color: root.bottomSepBot
+        height: 1
+        color: root.bottomSepColor
     }
 
     Text {
