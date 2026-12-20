@@ -2,11 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Long-running action progress sheet, pixel-matched to macOS 26 Photos'
+// Long-running action progress sheet, pixel-matched to macOS 27.3 Photos'
 // IPXActionProgressController.nib (445×68 pt).
 Item {
     id: sheet
 
+    implicitWidth: 445
+    implicitHeight: 68
     property var window: null
     property bool activeControls: true
     property bool matchNib: false
@@ -16,10 +18,10 @@ Item {
     property real progress: 0.0
     property var onCancel: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color stopFill: Theme.dark ? "#9a9a9a" : "#767676"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color stopFill: Theme.dark ? "#a8a8a8" : "#919191"
 
     function open(title, cb) {
         heading = title || "Working…";
@@ -41,6 +43,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
@@ -64,7 +67,7 @@ Item {
         width: 445
         height: 68
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -106,9 +109,9 @@ Item {
             width: 329
             height: 8
             radius: 4
-            color: Theme.dark ? "#303030" : "#dedede"
+            color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
             border.width: 0.5
-            border.color: Theme.dark ? "#383838" : "#cecece"
+            border.color: Theme.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 x: 0
@@ -116,7 +119,7 @@ Item {
                 width: Math.max(4, Math.round(329 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                color: sheet.progress > 0 && sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
             }
         }
 

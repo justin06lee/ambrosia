@@ -1,17 +1,19 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Photos
 
-// Image ▸ Adjust Date and Time…, pixel-matched to macOS 26 Photos'
+// Image ▸ Adjust Date and Time…, pixel-matched to macOS 27.3 Photos'
 // IPXAdjustAssetsDateTimeViewController.nib (611×582 pt modal sheet).
 Item {
     id: sheet
 
+    implicitWidth: 611
+    implicitHeight: 582
     property var window: null
     property bool activeControls: true
-    property bool showPreview: true
-    property bool showMap: true
+    property bool matchNib: false
+    property bool showPreview: !matchNib
+    property bool showMap: !matchNib
     property alias cardItem: card
 
     property string photoTitle: "<title>"
@@ -19,7 +21,7 @@ Item {
     property string originalDateText: "2/13/1982,    1:00:00 AM"
     property string adjustedDateText: "2/13/1982,    1:00:00 AM"
     property string deltaText: "The original photos will be adjusted by 1 minute."
-    property string timeZoneText: "UTC+09:00 — Asia/Seoul"
+    property string timeZoneText: matchNib ? "Button" : "UTC+09:00 — Asia/Seoul"
     property string closestCity: ""
     property int selectedBand: 21 // UTC+9 default
     property bool cityMenuOpen: false
@@ -46,21 +48,21 @@ Item {
 
     signal adjusted(string newDateText, string zone, string city)
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color dpFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color dpRim: Theme.dark ? "#292929" : "#ebebeb"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#d9d9d9"
-    readonly property color comboBtnFill: Theme.dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color dpRim: Theme.dark ? "#323131" : "#efefef"
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
         : (Theme.dark ? "#303030" : "#ebebeb")
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(title, sourceUrl, dateStr) {
         photoTitle = title && title.length > 0 ? title : "Selected Photo";
@@ -87,10 +89,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -101,11 +105,11 @@ Item {
         anchors.centerIn: parent
         width: 611
         height: 582
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

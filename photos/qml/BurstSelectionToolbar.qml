@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Photos Burst Selection secondary toolbar, pixel-matched to macOS 26 Photos'
+// Photos Burst Selection secondary toolbar, pixel-matched to macOS 27.3 Photos'
 // IPXBurstSecondaryToolbarViewController.nib (907×32 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property int photoCount: 0
     property string burstTitle: "Burst (" + photoCount + " Photos)"
@@ -21,9 +21,11 @@ Rectangle {
     signal cancelled()
     signal doneClicked()
 
-    readonly property color titleInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: Theme.dark ? "#363636" : "#e8e8e8"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#2f2f2f"
+    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryFill: "#017aff"
+    readonly property color primaryInk: "#ffffff"
 
     Text {
         x: 8; y: 8; width: 142; height: 17
@@ -65,15 +67,15 @@ Rectangle {
         }
     }
 
-    // Done button (x=843, y=4, w=56, h=24, r=6)
+    // Done button (x=843, y=4, w=56, h=24, r=6 — macOS 27.3 default blue)
     Rectangle {
         x: root.width - 64; y: 4; width: 56; height: 24; radius: 6
-        color: root.btnFill
+        color: root.primaryFill
 
         Text {
             anchors.centerIn: parent
             text: root.doneLabel
-            color: root.btnInk
+            color: root.primaryInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
