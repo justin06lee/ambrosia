@@ -1,5 +1,5 @@
-// macOS 26 iMessage activation Apple ID sign-in pane (AuthKitUI).
-// Pixel-matched against macOS 26 AKLegacyInlineSignInViewController-view-502x265 (502×265 pt) in Dark & Light.
+// macOS 27.3 Golden Gate iMessage activation Apple ID sign-in pane (AuthKitUI).
+// Pixel-matched against macOS 27.3 AKLegacyInlineSignInViewController.nib (502×265 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,14 +16,14 @@ Item {
     signal nextRequested(string appleId)
     signal forgotPasswordRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color linkColor: dark ? "#d1d1d1" : "#3d3d3d"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderColor: dark ? "#a8a8a8" : "#828282"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color linkColor: "#007aff"
 
     Rectangle {
         anchors.fill: parent

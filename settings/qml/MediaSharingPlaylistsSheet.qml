@@ -1,5 +1,5 @@
-// MediaSharingPlaylistsSheet.qml — macOS 26 Media Sharing Playlist Options sheet
-// Nib: SharingPrefsExtension.appex/PlaylistOptionsSheetView-view-416x312 (416x312)
+// MediaSharingPlaylistsSheet.qml — macOS 27.3 Golden Gate Media Sharing Playlist Options sheet
+// Nib: AMPSharing.framework/SharingPrefsExtension.appex/PlaylistOptionsSheetView.nib (416x312)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,8 +9,9 @@ Rectangle {
     implicitHeight: 312
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool requirePassword: true
     property alias password: pwdInput.text
     // -1 = unselected (matches nib initial state), 0 = all media, 1 = selected playlists
@@ -21,16 +22,16 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color ctrlInk: Theme.dark ? "#dddddd" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbChkInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbChkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
 
     // require password checkbox + secure text field
     Rectangle {
@@ -49,7 +50,7 @@ Rectangle {
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
                 ctx.stroke()
             }
-            Connections { target: Theme; function onDarkChanged() { reqChk.requestPaint() } }
+            Connections { target: root; function onDarkChanged() { reqChk.requestPaint() } }
         }
     }
     Text {
