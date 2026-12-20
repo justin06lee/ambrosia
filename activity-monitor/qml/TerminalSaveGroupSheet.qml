@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Terminal.app Generic Save sheet (TTGenericSavePanel, 436x116).
-// Pixel-matched against macOS 26 Terminal.app (TTGenericSavePanel.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTGenericSavePanel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 436
     implicitHeight: 116
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string saveName: ""
@@ -17,14 +17,14 @@ Rectangle {
     signal cancelled()
     signal saveClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color comboPillFill: dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color labelText: dark ? "#e6e6e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
     readonly property color comboChevron: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e6e6e5" : "#262626"
 
     Text {
         x: 20
@@ -108,7 +108,7 @@ Rectangle {
         y: 72
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -116,7 +116,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -128,7 +129,7 @@ Rectangle {
         y: 72
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -136,7 +137,8 @@ Rectangle {
             text: "Save"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.saveClicked() }

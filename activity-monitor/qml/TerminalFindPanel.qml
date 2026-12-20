@@ -2,16 +2,17 @@ import QtQuick
 import Ambrosia
 
 // Terminal.app Find panel (TTFindPanel, 483x112).
-// Pixel-matched against macOS 26 Terminal.app (TTFindPanel.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTFindPanel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 483
     implicitHeight: 112
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string queryText: ""
     property bool ignoreCase: true
     property bool wrapAround: true
@@ -21,16 +22,16 @@ Rectangle {
     signal nextClicked()
     signal historyMenuClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color comboPillFill: dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color labelText: dark ? "#e6e6e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
     readonly property color comboChevron: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color checkFill: dark ? "#3e3d3d" : "#e9e9e9"
+    readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e6e6e5" : "#262626")
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e6e6e5" : "#262626"
 
     Text {
         x: 18
@@ -209,7 +210,7 @@ Rectangle {
         y: 68
         width: 76.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -217,7 +218,8 @@ Rectangle {
             text: "Previous"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.previousClicked() }
@@ -229,7 +231,7 @@ Rectangle {
         y: 68
         width: 76.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -237,7 +239,8 @@ Rectangle {
             text: "Next"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.nextClicked() }
