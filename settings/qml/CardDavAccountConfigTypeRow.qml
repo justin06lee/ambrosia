@@ -1,4 +1,4 @@
-// macOS 26 Contacts CardDAV Account Configuration Type popup row — pixel-matched to
+// macOS 27.3 Contacts CardDAV Account Configuration Type popup row — pixel-matched to
 // CardDAVAccountConfigurationTypeView-view-252x24 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -29,8 +29,8 @@ Item {
         height: parent.height
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#4a4949" : "#dcdcdc")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 12
@@ -39,7 +39,7 @@ Item {
             text: root.configTypes[root.currentIndex] || "Automatic"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#262626"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -53,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

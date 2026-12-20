@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Captive Network Assistant Wi-Fi portal window (CNAWindowController-win-515x270, 515x270pt).
-// Measured against macOS 26 Captive Network Assistant CNAWindowController in Dark and Light modes.
+// Measured against macOS 27.3 Captive Network Assistant CNAWindowController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 515
@@ -18,11 +18,11 @@ Item {
     signal forwardRequested()
     signal cancelled()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color segDivider: dark ? "#646464" : "#adadad"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color segDivider: dark ? "#717070" : "#c1c1c1"
     readonly property color lockColor: dark ? "#9a9a9a" : "#7b7b7b"
 
     Rectangle {

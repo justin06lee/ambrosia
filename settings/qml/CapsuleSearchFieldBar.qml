@@ -1,4 +1,4 @@
-// CapsuleSearchFieldBar.qml — macOS 26 rounded capsule search field bar
+// CapsuleSearchFieldBar.qml — macOS 27.3 rounded capsule search field bar
 // Nib: SearchManager2-view-360x31 (360x31)
 import QtQuick
 import Ambrosia 1.0
@@ -15,7 +15,7 @@ Rectangle {
     property string placeholderText: "Search"
     signal accepted(string query)
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     onIsDarkChanged: magCanvas.requestPaint()
 
@@ -26,9 +26,9 @@ Rectangle {
         width: 354
         height: 26
         radius: 13
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         Canvas {
             id: magCanvas
@@ -68,7 +68,7 @@ Rectangle {
             y: 5.5
             width: pill.width - 36
             height: 17
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
             selectByMouse: true

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Certificate Assistant Intro Pane — pixel-matched to Introduction-view-418x325 (419x325pt)
+// macOS 27.3 Certificate Assistant Intro Pane — pixel-matched to Introduction-view-419x325 (419x325pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -23,7 +23,7 @@ Rectangle {
     height: 325
     implicitWidth: 419
     implicitHeight: 325
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Repeater {
         model: root.lines
@@ -34,7 +34,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
     }
 }
