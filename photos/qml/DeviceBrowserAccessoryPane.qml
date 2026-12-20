@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Camera / Scanner Device Browser import accessory pane, pixel-matched to macOS 26
+// Camera / Scanner Device Browser import accessory pane, pixel-matched to macOS 27.3
 // ImageKit.framework IKDeviceBrowserAccessory.nib (240×146 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 146
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string deviceLabel: "Label"
     property string promptText: "Connecting this %@ opens:"
@@ -18,11 +18,12 @@ Rectangle {
     property bool deleteAfterImport: true
     property bool keepOriginals: true
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color chkOff: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color chkGlyph: "#ffffff"
 
     Text {
         x: 18; y: 20; width: 204; height: 16

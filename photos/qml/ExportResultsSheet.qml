@@ -3,34 +3,36 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
 import Ambrosia
 
-// Export Results failure report sheet, pixel-matched to macOS 26 Photos'
+// Export Results failure report sheet, pixel-matched to macOS 27.3 Photos'
 // IPXExportFailureWindow.nib (680×535 pt).
 Item {
     id: sheet
 
+    implicitWidth: 680
+    implicitHeight: 535
     property var window: null
-    property bool activeControls: true
+    property bool matchNib: false
+    property bool activeControls: !matchNib
     property alias cardItem: card
 
-    property string dialogTitle: "Export Failed"
-    property string dialogMessage: "Some files could not be exported from your Photos library."
-    property string tableMessage: "The following files encountered errors during export:"
+    property string dialogTitle: matchNib ? "" : "Export Failed"
+    property string dialogMessage: matchNib ? "" : "Some files could not be exported from your Photos library."
+    property string tableMessage: matchNib ? "" : "The following files encountered errors during export:"
     property var items: [] // [{ filename, error }]
     property var onReveal: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
-    readonly property color bezelColor: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color headerDivColor: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color headerLineTop: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerLineBot: Theme.dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color bezelColor: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerDivColor: Theme.dark ? "#414141" : "#e5e5e5"
+    readonly property color headerLineTop: Theme.dark ? "#393939" : "#e5e5e5"
+    readonly property color headerLineBot: Theme.dark ? "#343434" : "#ffffff"
     readonly property color rowAlt: Theme.dark ? "#292929" : "#f4f5f5"
 
     function open(title, msg, tblMsg, failures, revealCb) {
@@ -53,10 +55,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -67,11 +71,11 @@ Item {
         anchors.centerIn: parent
         width: 680
         height: 535
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -130,7 +134,7 @@ Item {
             y: 146
             width: 640
             height: 312
-            color: sheet.ground
+            color: sheet.tableFill
             border.width: 1
             border.color: sheet.bezelColor
 

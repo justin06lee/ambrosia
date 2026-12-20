@@ -1,43 +1,43 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import Photos
 
-// Duplicate Photo import conflict sheet, pixel-matched to macOS 26 Photos'
+// Duplicate Photo import conflict sheet, pixel-matched to macOS 27.3 Photos'
 // IPXImportDuplicatePanelController.nib (382×312 pt modal sheet).
 Item {
     id: sheet
 
+    implicitWidth: 382
+    implicitHeight: 312
     property var window: null
-    property bool activeControls: true
-    property bool showThumbs: true
+    property bool matchNib: false
+    property bool activeControls: !matchNib
+    property bool showThumbs: !matchNib
     property alias cardItem: card
 
-    property string headingText: "Duplicate Photo"
-    property string importingName: "Importing File Name"
-    property string existingName: "Existing File Name"
+    property string headingText: matchNib ? "Title - Do Not Localize" : "Duplicate Photo"
+    property string importingName: matchNib ? "" : "Importing File Name"
+    property string existingName: matchNib ? "" : "Existing File Name"
     property string importingSource: ""
     property string existingSource: ""
     property bool applyToAll: false
     property var onDecide: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#343434" : "#e6e6e6"
+    readonly property color checkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? "#017aff"
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
+        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#272727")
+        : (Theme.dark ? "#e5e5e5" : "#303030")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#dddddd" : "#272727"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function ask(impName, impSrc, exName, exSrc, cb) {
         headingText = "Duplicate Photo";
@@ -64,10 +64,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        visible: !sheet.matchNib
         color: Theme.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.finish("cancel")
         onWheel: (wheel) => wheel.accepted = true
@@ -78,11 +80,11 @@ Item {
         anchors.centerIn: parent
         width: 382
         height: 312
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
+        border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
