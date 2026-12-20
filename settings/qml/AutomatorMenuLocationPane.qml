@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator New iDVD Menu pane — pixel-matched to
+// New iDVD Menu main.nib (293x74) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -10,32 +12,42 @@ Item {
 
     property bool dk: Theme.dark
     property string menuName: ""
+    property string placeholderText: "Menu name"
     property int locationIndex: 0 // 0 = At the main menu, 1 = At the current menu
     signal locationChanged(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 4; width: 41.5; y: 14
         horizontalAlignment: Text.AlignRight
         text: "Name:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 54.5; y: 9; width: 229; height: 24; radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
-        border.width: 1; border.color: root.dk ? "#333333" : "#d1d1d1"
+        color: root.dk ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        Text {
+            anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+            verticalAlignment: Text.AlignVCenter
+            visible: root.menuName.length === 0
+            text: root.placeholderText
+            color: root.dk ? "#adadad" : "#8a8a8a"
+            font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        }
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter; text: root.menuName
-            color: root.dk ? "#e1e1e1" : "#212121"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.dk ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
             clip: true
             onTextEdited: root.menuName = text
         }
@@ -45,9 +57,10 @@ Item {
         x: 4; width: 41.5; y: 40
         horizontalAlignment: Text.AlignRight
         text: "Where:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         renderType: Text.QtRendering
     }
 
@@ -59,10 +72,10 @@ Item {
         x: 53.5; width: 170; height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 7
-            color: ro.checked ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#343434" : "#dedede")
-            Rectangle { visible: ro.checked; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.dk ? "#e1e1e1" : "#202020" }
+            color: ro.checked ? (root.dk ? "#4c4b4b" : "#e2e2e2") : (root.dk ? "#403f3f" : "#ebebeb")
+            Rectangle { visible: ro.checked; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.dk ? "#e5e5e5" : "#262626" }
         }
-        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: ro.label; color: root.dk ? "#dddddd" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: ro.label; color: root.dk ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; onClicked: ro.picked() }
     }
 

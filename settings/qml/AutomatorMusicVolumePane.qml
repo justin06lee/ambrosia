@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Set iTunes Volume pane — pixel-matched to
+// Set iTunes Volume main.nib (327x87) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,12 +14,12 @@ Item {
     property real volume: 0.5 // 0..1
     signal readCurrentVolumeRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color iconInk: dk ? "#9a9a9a" : "#7b7b7b"
-    readonly property color trackLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color iconInk: dk ? "#a8a8a8" : "#919191"
+    readonly property color trackLeft: dk ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dk ? "#403f3f" : "#ebebeb"
+    readonly property color btnFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
 
     onDkChanged: {
         lowSpeaker.requestPaint()
@@ -92,6 +94,8 @@ Item {
             height: 13.5
             radius: 6.75
             color: "#ffffff"
+            border.width: root.dk ? 0 : 0.5
+            border.color: "#d4d4d4"
         }
 
         MouseArea {
