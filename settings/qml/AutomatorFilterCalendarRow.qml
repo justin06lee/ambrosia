@@ -1,4 +1,4 @@
-// macOS 26 Automator Filter Calendar Items row — pixel-matched to
+// macOS 27 Automator Filter Calendar Items row — pixel-matched to
 // FilterCalendarItems2 main-view-500x42 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -39,8 +39,8 @@ Item {
         height: 20
         radius: 5
         color: ma.pressed
-            ? (root.dk ? "#3c3c3c" : "#d5d5d5")
-            : (root.dk ? "#303030" : "#e3e3e3")
+            ? (root.dk ? "#484747" : "#dfdfdf")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 10
@@ -48,7 +48,7 @@ Item {
             text: root.targetTypes[root.currentIndex] || "reminders"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 

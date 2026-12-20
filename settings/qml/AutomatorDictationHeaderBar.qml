@@ -2,26 +2,26 @@ import QtQuick
 import Ambrosia
 
 // Automator Dictation Command Workflow header bar (AMDictationCommandWorkflowHeaderView, 469x48).
-// Pixel-matched against macOS 26 Automator.framework (AMDictationCommandWorkflowHeaderView.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27 Automator.framework (AMDictationCommandWorkflowHeaderView.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 469
     implicitHeight: 48
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string commandPhrase: ""
     property bool commandEnabled: false
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color checkText: dark ? "#dfdfdf" : "#232323"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkGlyph: "#ffffff"
+    readonly property color checkText: dark ? "#e5e5e5" : "#232323"
 
     Text {
         x: 0
