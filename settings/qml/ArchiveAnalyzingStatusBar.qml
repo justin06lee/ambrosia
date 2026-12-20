@@ -1,3 +1,4 @@
+// macOS 27.3 Golden Gate Console.app ArchiveViewController.nib Analyzing archive status bar (140x55).
 import QtQuick
 import Ambrosia
 
@@ -8,13 +9,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dk: Theme.dark
     property string statusText: "Analyzing archive"
     property bool active: true
     property int frame: 0
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
