@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Messages.app Blocked Addresses pane (CKiMessagePrivacyView, 340x339).
-// Pixel-matched against macOS 26 Messages.app (CKiMessagePrivacyView.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Messages.app (CKiMessagePrivacyView.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 340
     implicitHeight: 339
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var blockedAddresses: []
@@ -18,12 +18,12 @@ Rectangle {
     signal addClicked()
     signal removeClicked(int index)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color segFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color segDivider: dark ? "#646464" : "#adadad"
-    readonly property color segGlyph: dark ? "#dfdfdf" : "#232323"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color segDivider: dark ? "#757474" : "#c1c1c1"
+    readonly property color segGlyph: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 8
@@ -75,7 +75,7 @@ Rectangle {
         y: 306
         width: 48
         height: 24
-        radius: 6
+        radius: 7
         color: root.segFill
 
         // Plus glyph (16.5..27.5, 312.5..323.5 -> local 6.5..17.5, 6.5..17.5)

@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // FaceTime / Messages New FaceTime recipient picker pane (CreateCallViewController, 384x367).
-// Pixel-matched against macOS 26 FaceTime RemotePeoplePicker (CreateCallViewController.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 FaceTime RemotePeoplePicker (CreateCallViewController.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 384
     implicitHeight: 367
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string recipients: ""
@@ -17,9 +17,9 @@ Rectangle {
 
     signal contactPicked(string contact)
 
-    readonly property color titleText: dark ? "#ffffff" : "#000000"
-    readonly property color secondaryText: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color titleText: dark ? "#e5e5e5" : "#262626"
+    readonly property color secondaryText: dark ? "#b4b4b4" : "#5c5c5c"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     Text {
         x: 143.5
