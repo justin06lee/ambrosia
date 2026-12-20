@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Bluetooth File Exchange remote device browser pane, pixel-matched to macOS 26
+// Bluetooth File Exchange remote device browser pane, pixel-matched to macOS 27.3
 // Bluetooth File Exchange.app FileTransferClientWindow.nib (405×365 pt).
 Rectangle {
     id: root
@@ -10,19 +10,20 @@ Rectangle {
     implicitHeight: 365
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property var entries: []
     property bool busy: true
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color hdrBg: Theme.dark ? "#1a1a1a" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#252525" : "#f4f5f5"
-    readonly property color hdrLine1: Theme.dark ? "#343434" : "#cbcbcb"
-    readonly property color hdrLine2: Theme.dark ? "#2e2e2e" : "#e5e5e5"
-    readonly property color colSep: Theme.dark ? "#424242" : "#e5e5e5"
-    readonly property color botLine: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color hdrBg: dark ? "#1a1a1a" : "#e7e7e7"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#282828" : "#f4f5f5"
+    readonly property color hdrLine1: dark ? "#393939" : "#cbcbcb"
+    readonly property color hdrLine2: dark ? "#323232" : "#e9e9e9"
+    readonly property color colSep: dark ? "#414141" : "#cbcbcb"
+    readonly property color botLine: dark ? "#3a3a3a" : "#e9e9e9"
 
     // Header
     Rectangle {
@@ -55,7 +56,7 @@ Rectangle {
     Canvas {
         visible: root.busy
         x: 384; y: 344; width: 16; height: 16
-        property bool dark: Theme.dark
+        property bool dark: root.dark
         onDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
