@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Finder AirDrop concentric waves header (AirDropInfoView-view-836x147, 836x147pt).
-// Measured against macOS 26 Finder AirDropInfoView in Dark and Light modes.
+// Measured against macOS 27.3 Golden Gate Finder AirDropInfoView in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 836
@@ -14,9 +14,9 @@ Item {
     property string statusLine: ""
     property string discoverableLabel: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color waveColor: dark ? "#419cff" : "#0068da"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color waveColor: dark ? "#419cff" : "#0168da"
+    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent

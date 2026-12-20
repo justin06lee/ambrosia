@@ -1,4 +1,4 @@
-// AppleIdChangePasswordSheet — Apple ID change account password sheet (macOS 26 ChangeAccountPassword-win-487x295).
+// AppleIdChangePasswordSheet — Apple ID change account password sheet (macOS 27.3 Golden Gate ChangeAccountPassword-win-487x307).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,7 +8,8 @@ Rectangle {
     implicitHeight: 307
     width: 487
     height: 307
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property int accountIndex: 0
     property var accounts: [""]
@@ -20,12 +21,12 @@ Rectangle {
     signal cancelled()
     signal changePassword(string account, string currentPwd, string newPwd, string hint)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color controlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color controlInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color dividerInk: Theme.dark ? "#393939" : "#dddddd"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
 
     // Header 2-line prompt
     Text {
@@ -78,7 +79,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -144,9 +145,9 @@ Rectangle {
 
     // Horizontal divider
     Rectangle {
-        x: 20
+        x: 12
         y: 135.5
-        width: 447
+        width: 463
         height: 1
         color: root.dividerInk
     }

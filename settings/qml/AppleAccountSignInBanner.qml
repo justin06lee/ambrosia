@@ -1,4 +1,4 @@
-// AppleAccountSignInBanner — System Settings Apple Account sign-in banner (macOS 26 AccountProfileSignInViewController-view-659x111).
+// AppleAccountSignInBanner — System Settings Apple Account sign-in banner (macOS 27.3 Golden Gate AccountProfileSignInViewController-view-659x111).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,13 +8,14 @@ Rectangle {
     implicitHeight: 111
     width: 659
     height: 111
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     signal signInRequested()
 
-    readonly property color primaryInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color buttonFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color primaryInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color buttonFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 97
