@@ -1,4 +1,4 @@
-// Contacts Template Preferences Pane (macOS 26 ABTemplatePreferencesModule-view-524x381)
+// Contacts Template Preferences Pane (macOS 27.3 ABTemplatePreferencesModule.nib, 524×389 pt)
 // 524x389 pt Contacts Template editor pane with top-left "Add Field" pull-down
 // button and bottom-right circular Help button.
 import QtQuick
@@ -16,9 +16,9 @@ Item {
     signal addFieldRequested()
     signal helpClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color fgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fgColor: dark ? "#e5e5e5" : "#303030"
 
     onDarkChanged: chevCanvas.requestPaint()
 

@@ -1,5 +1,5 @@
-// macOS 26 System Settings Content Caching Clients tab pane — pixel-matched to
-// Sharing ContentCaching-Clients_t0i1-485x154 in Dark & Light modes at 2x Retina.
+// macOS 27.3 System Settings Content Caching Clients tab pane — pixel-matched to
+// Sharing.appex ContentCaching.nib Clients tab (485×154 pt) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -32,7 +32,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -61,7 +61,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#e0e0e0" : "#252525"
+                color: root.dk ? "#ffffff" : "#343434"
                 renderType: Text.QtRendering
             }
 
@@ -80,7 +80,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#e0e0e0" : "#252525"
+                color: root.dk ? "#ffffff" : "#343434"
                 renderType: Text.QtRendering
             }
         }
@@ -99,7 +99,7 @@ Item {
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: root.dk ? "#343434" : "#eaeaea"
+            color: root.dk ? "#343434" : "#ffffff"
         }
 
         ListView {
@@ -150,14 +150,14 @@ Item {
         width: 50
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Rectangle {
             x: 25
             y: 5
             width: 1
             height: 14
-            color: root.dk ? "#717171" : "#c1c1c1"
+            color: root.dk ? "#717070" : "#c1c1c1"
         }
 
         // Plus button
@@ -172,7 +172,7 @@ Item {
                 width: 9.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#e4e4e4" : "#303030"
+                color: root.dk ? "#e5e5e5" : "#303030"
             }
             Rectangle {
                 x: 12
@@ -180,7 +180,7 @@ Item {
                 width: 1.5
                 height: 9.5
                 radius: 0.75
-                color: root.dk ? "#e4e4e4" : "#303030"
+                color: root.dk ? "#e5e5e5" : "#303030"
             }
             MouseArea {
                 anchors.fill: parent
@@ -201,8 +201,8 @@ Item {
                 height: 1.5
                 radius: 0.75
                 color: root.selectedIndex >= 0
-                    ? (root.dk ? "#e4e4e4" : "#303030")
-                    : (root.dk ? "#717171" : "#bcbcbc")
+                    ? (root.dk ? "#e5e5e5" : "#303030")
+                    : (root.dk ? "#6d6d6d" : "#c3c3c3")
             }
             MouseArea {
                 anchors.fill: parent
@@ -220,8 +220,8 @@ Item {
         height: 24
         radius: 6
         color: root.dnsConfigEnabled
-            ? (dnsMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef"))
-            : (root.dk ? "#2b2b2b" : "#f7f7f7")
+            ? (dnsMa.pressed ? (root.dk ? "#474646" : "#dfdfdf") : (root.dk ? "#3b3a3a" : "#efefef"))
+            : (root.dk ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
@@ -229,8 +229,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dnsConfigEnabled
-                ? (root.dk ? "#dfdfdf" : "#232323")
-                : (root.dk ? "#707070" : "#b5b5b5")
+                ? (root.dk ? "#e5e5e5" : "#303030")
+                : (root.dk ? "#6d6d6d" : "#c3c3c3")
             renderType: Text.QtRendering
         }
 
