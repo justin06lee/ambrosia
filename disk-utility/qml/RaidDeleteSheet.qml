@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Delete RAID set progress sheet, pixel-matched to macOS 26 Disk Utility's
-// SURAIDDeleteSheet.nib (480×174 pt collapsed, expandable Show Details log).
+// Delete RAID set progress sheet, pixel-matched to macOS 27.3 Disk Utility's
+// SURAIDDeleteSheet.nib (480×177 pt collapsed, expandable Show Details log).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -18,16 +19,14 @@ Item {
     property string detailsText: ""
     property var onCancel: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
-    readonly property color chevronInk: Theme.dark ? "#808080" : "#bfbfbf"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4e4e4e" : "#dcdcdc"
+    readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#888888" : "#999999"
 
     function open(name, cb) {
         raidName = name || "Disk";
@@ -72,29 +71,29 @@ Item {
     Rectangle {
         id: card
         width: 480
-        height: sheet.showDetails ? 294 : 174
+        height: sheet.showDetails ? 297 : 177
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(24, Math.round((parent.height - height) / 2))
-        radius: sheet.matchNib ? 0 : 12
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#e0e0e0"
         clip: true
 
-        // 64×64 icon slot (20, 17) — empty in nib until bound at runtime
+        // 64×64 icon slot (20, 20) — empty in nib until bound at runtime
         DiskIcon {
             x: 20
-            y: 17
+            y: 20
             width: 64
             height: 64
             kind: "internal"
             visible: !sheet.matchNib
         }
 
-        // Bold title: NSTextField x=90 (+2pt inset = 92), y_top=17, h=16
+        // Bold title: NSTextField x=90 (+2pt inset = 92), y_top=20, h=16
         Text {
             x: 92
-            y: 17
+            y: 20
             width: 368
             height: 16
             text: "Deleting RAID set \"" + sheet.raidName + "\""
@@ -106,16 +105,16 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Progress bar (92, 67, 368×8, r=4, 0.5pt rim)
+        // Progress bar (92, 70, 368×8, r=4, 0.5pt rim)
         Rectangle {
             x: 92
-            y: 67
+            y: 70
             width: 368
             height: 8
             radius: 4
-            color: Theme.dark ? "#303030" : "#dedede"
+            color: sheet.dark ? "#3e3e3e" : "#f3f3f3"
             border.width: 0.5
-            border.color: Theme.dark ? "#383838" : "#cecece"
+            border.color: sheet.dark ? "#474747" : "#e5e5e5"
 
             Rectangle {
                 x: 0
@@ -123,14 +122,14 @@ Item {
                 width: Math.max(4, Math.round(368 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                color: sheet.activeControls ? sheet.accentBlue : (sheet.dark ? "#b2b2b2" : "#b8b8b8")
             }
         }
 
-        // Disclosure triangle (20, 89, 13×13) + "Show Details" (43, 88, 11pt)
+        // Disclosure triangle (20, 92, 13×13) + "Show Details" (43, 91, 11pt)
         Item {
             x: 20
-            y: 88
+            y: 91
             width: 112
             height: 15
 
@@ -140,7 +139,7 @@ Item {
                 y: 1
                 width: 13
                 height: 13
-                property bool dark: Theme.dark
+                property bool dark: sheet.dark
                 property bool openState: sheet.showDetails
                 onDarkChanged: requestPaint()
                 onOpenStateChanged: requestPaint()
@@ -213,13 +212,13 @@ Item {
             }
         }
 
-        // Cancel button (394, card.height - 44, 66×24, r=6)
+        // Cancel button (394, card.height - 44, 66×24, r=7)
         Rectangle {
             x: 394
             y: card.height - 44
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {

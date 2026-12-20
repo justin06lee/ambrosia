@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility RAID Set info table pane (568x186 pt, measured offscreen
-// from macOS 26 Disk Utility.app SURAIDInfoController.nib).
+// from macOS 27.3 Disk Utility.app SURAIDInfoController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property var members: []
     property bool canDelete: false
 
@@ -17,18 +17,18 @@ Item {
     implicitWidth: 568
     implicitHeight: 186
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color disBtnBg: dark ? "#262626" : "#e2e2e2"
-    readonly property color disBtnInk: dark ? "#6f6f6f" : "#9c9c9c"
-    readonly property color segDiv: dark ? "#585858" : "#bdbdbd"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
+    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
+    readonly property color btnPressed: dark ? "#4e4e4e" : "#dcdcdc"
+    readonly property color disBtnBg: dark ? "#313131" : "#f7f7f7"
+    readonly property color disBtnInk: dark ? "#767676" : "#b8b8b8"
+    readonly property color segDiv: dark ? "#686868" : "#c4c4c4"
 
     Rectangle {
         anchors.fill: parent
@@ -71,7 +71,6 @@ Item {
 
             // Header bottom hairline (y=52 in root => y=28 inside box)
             Rectangle { x: 1; y: 28; width: 566; height: 1; color: root.hdrSep }
-            Rectangle { visible: root.dark; x: 1; y: 29; width: 566; height: 0.5; color: root.hdrSubSep }
 
             ListView {
                 x: 1; y: 30; width: 566; height: 99; clip: true
@@ -88,9 +87,9 @@ Item {
             }
         }
 
-        // + | - segmented control (0, 162, 64x24, r=6)
+        // + | - segmented control (0, 162, 64x24, r=7)
         Rectangle {
-            x: 0; y: 162; width: 64; height: 24; radius: 6
+            x: 0; y: 162; width: 64; height: 24; radius: 7
             color: root.btnBg
 
             // Plus sign (left half)
@@ -107,13 +106,13 @@ Item {
             MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeMemberRequested() }
         }
 
-        // Delete RAID… button (461.5, 162, 106.5x24, r=6)
+        // Delete RAID... button (461.5, 162, 106.5x24, r=7)
         Rectangle {
-            x: 461.5; y: 162; width: 106.5; height: 24; radius: 6
+            x: 461.5; y: 162; width: 106.5; height: 24; radius: 7
             color: root.canDelete ? (delMa.pressed ? root.btnPressed : root.btnBg) : root.disBtnBg
             Text {
                 anchors.centerIn: parent
-                text: "Delete RAID…"
+                text: "Delete RAID..."
                 color: root.canDelete ? root.ink : root.disBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

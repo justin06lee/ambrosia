@@ -2,11 +2,11 @@ import QtQuick
 import Ambrosia
 
 // Disk Utility APFS Snapshots table pane (824x150 pt, measured offscreen
-// from macOS 26 Disk Utility.app SUAPFSSnapshotInfoController.nib).
+// from macOS 27.3 Disk Utility.app SUAPFSSnapshotInfoController.nib).
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property var snapshots: []
     property string statusText: "<DNL>"
 
@@ -17,16 +17,16 @@ Item {
     implicitWidth: 824
     implicitHeight: 150
 
-    readonly property color ground: dark ? "#1e1e1e" : "#ececec"
-    readonly property color ink: dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#303030" : "#dadada"
-    readonly property color btnPressed: dark ? "#404040" : "#c8c8c8"
-    readonly property color segDiv: dark ? "#585858" : "#bdbdbd"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
+    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
+    readonly property color btnPressed: dark ? "#4e4e4e" : "#dcdcdc"
+    readonly property color segDiv: dark ? "#686868" : "#c4c4c4"
 
     Rectangle {
         anchors.fill: parent
@@ -84,9 +84,9 @@ Item {
             }
         }
 
-        // + | - segmented control (0, 126, 64x24, r=6)
+        // + | - segmented control (0, 126, 64x24, r=7)
         Rectangle {
-            x: 0; y: 126; width: 64; height: 24; radius: 6
+            x: 0; y: 126; width: 64; height: 24; radius: 7
             color: root.btnBg
             Rectangle { x: 11; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
             Rectangle { x: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
@@ -96,9 +96,9 @@ Item {
             MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeSnapshotRequested() }
         }
 
-        // Ellipsis-circle + chevron action menu button (72, 126, 62.5x24, r=6)
+        // Ellipsis-circle + chevron action menu button (72, 126, 62.5x24, r=7)
         Rectangle {
-            x: 72; y: 126; width: 62.5; height: 24; radius: 6
+            x: 72; y: 126; width: 62.5; height: 24; radius: 7
             color: actMa.pressed ? root.btnPressed : root.btnBg
             Canvas {
                 anchors.fill: parent
