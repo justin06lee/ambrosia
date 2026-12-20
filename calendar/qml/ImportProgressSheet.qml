@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Calendar import progress sheet, pixel-matched to macOS 26 Calendar's
+// Calendar import progress sheet, pixel-matched to macOS 27.3 Calendar's
 // ImportProgress.nib (411×118 pt).
 Item {
     id: sheet
@@ -16,10 +16,10 @@ Item {
     property string detailText: ""
     property real progress: 0.0
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color accentBlue: "#007aff"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
 
     function open(title) {
         headingText = title || "Importing Calendar Data…";
@@ -78,17 +78,17 @@ Item {
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath();
-                c.roundedRect(3, 8, 22, 11, 3);
+                c.roundedRect(3, 8, 22, 11, 3, 3);
                 c.fill();
                 c.beginPath();
-                c.roundedRect(3, 12, 58, 42, 4);
+                c.roundedRect(3, 12, 58, 42, 4, 4);
                 c.fill();
                 const g = c.createLinearGradient(0, 16, 0, 56);
                 g.addColorStop(0, "#68caf8");
                 g.addColorStop(1, "#3baae6");
                 c.fillStyle = g;
                 c.beginPath();
-                c.roundedRect(3, 17, 58, 39, 4);
+                c.roundedRect(3, 17, 58, 39, 4, 4);
                 c.fill();
             }
         }
@@ -115,9 +115,9 @@ Item {
             width: 288
             height: 8
             radius: 4
-            color: Theme.dark ? "#303030" : "#dedede"
+            color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
             border.width: 0.5
-            border.color: Theme.dark ? "#383838" : "#cecece"
+            border.color: Theme.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 x: 0

@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Local Calendar Get Info sheet, pixel-matched to macOS 26 Calendar's
-// LocalCalendarInspector.nib (526×221 pt).
+// Local Calendar Get Info sheet, pixel-matched to macOS 27.3 Calendar's
+// LocalCalendarInspector.nib (526×224 pt).
 Item {
     id: sheet
 
@@ -21,24 +21,25 @@ Item {
     property var onSave: null
     signal publishRequested()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
+        ? (Theme.dark ? "#3b3a3a" : "#efefef")
+        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
+    readonly property color accentPressed: "#0066d6"
     readonly property color checkOnFill: activeControls
-        ? accentBlue
+        ? (Theme.dark ? "#0d7eff" : "#0078fb")
         : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color checkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#333333" : "#c8c8c8"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+        : (Theme.dark ? "#e5e5e5" : "#303030")
+    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
 
     function open(cal, cb) {
         headingText = (cal && cal.name) ? cal.name : "Calendar";
@@ -96,7 +97,7 @@ Item {
     Rectangle {
         id: card
         width: 526
-        height: 221
+        height: 224
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
@@ -105,10 +106,10 @@ Item {
         border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // 64×64 icon slot (20, 17)
+        // 64×64 icon slot (20, 20)
         Canvas {
             x: 20
-            y: 17
+            y: 20
             width: 64
             height: 64
             onPaint: {
@@ -116,25 +117,25 @@ Item {
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath();
-                c.roundedRect(3, 8, 22, 11, 3);
+                c.roundedRect(3, 8, 22, 11, 3, 3);
                 c.fill();
                 c.beginPath();
-                c.roundedRect(3, 12, 58, 42, 4);
+                c.roundedRect(3, 12, 58, 42, 4, 4);
                 c.fill();
                 const g = c.createLinearGradient(0, 16, 0, 56);
                 g.addColorStop(0, "#68caf8");
                 g.addColorStop(1, "#3baae6");
                 c.fillStyle = g;
                 c.beginPath();
-                c.roundedRect(3, 17, 58, 39, 4);
+                c.roundedRect(3, 17, 58, 39, 4, 4);
                 c.fill();
             }
         }
 
-        // Bold 14pt heading (99, 17, 360×17)
+        // Bold 14pt heading (99, 20, 360×17)
         Text {
             x: 99
-            y: 17
+            y: 20
             width: 360
             height: 17
             text: sheet.headingText
@@ -146,10 +147,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // "Name:" label (97, 48, 75.5×16)
+        // "Name:" label (97, 51, 75.5×16)
         Text {
             x: 97
-            y: 48
+            y: 51
             width: 75.5
             height: 16
             text: "Name:"
@@ -160,10 +161,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Name outer-rim field (178.5, 43, 277.5×26, r=7)
+        // Name outer-rim field (178.5, 46, 277.5×26, r=7)
         Rectangle {
             x: 178.5
-            y: 43
+            y: 46
             width: 277.5
             height: 26
             radius: 7
@@ -189,10 +190,10 @@ Item {
             }
         }
 
-        // Color picker popup (465, 43, 41×24, r=6)
+        // Color picker popup (465, 46, 41×24, r=6)
         Rectangle {
             x: 465
-            y: 43
+            y: 46
             width: 41
             height: 24
             radius: 6
@@ -243,10 +244,10 @@ Item {
             }
         }
 
-        // "Description:" label (97, 80, 75.5×16)
+        // "Description:" label (97, 83, 75.5×16)
         Text {
             x: 97
-            y: 80
+            y: 83
             width: 75.5
             height: 16
             text: "Description:"
@@ -257,10 +258,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Multiline Description outer-rim field (178.5, 77, 328.5×58, r=7)
+        // Multiline Description outer-rim field (178.5, 80, 328.5×58, r=7)
         Rectangle {
             x: 178.5
-            y: 77
+            y: 80
             width: 328.5
             height: 58
             radius: 7
@@ -281,10 +282,10 @@ Item {
             }
         }
 
-        // "Ignore alerts" checkbox (179.5, 142, 16×16)
+        // "Ignore alerts" checkbox (179.5, 145, 16×16)
         Item {
             x: 179.5
-            y: 142
+            y: 145
             width: 140
             height: 16
 
@@ -335,10 +336,10 @@ Item {
             }
         }
 
-        // Publish… button (20, 177, 79×24, r=6)
+        // Publish… button (20, 180, 79×24, r=6)
         Rectangle {
             x: 20
-            y: 177
+            y: 180
             width: 79
             height: 24
             radius: 6
@@ -362,10 +363,10 @@ Item {
             }
         }
 
-        // Cancel button (350, 177, 72×24, r=6)
+        // Cancel button (350, 180, 72×24, r=6)
         Rectangle {
             x: 350
-            y: 177
+            y: 180
             width: 72
             height: 24
             radius: 6
@@ -386,19 +387,19 @@ Item {
             }
         }
 
-        // OK button (434, 177, 72×24, r=6)
+        // OK button (434, 180, 72×24, r=6)
         Rectangle {
             x: 434
-            y: 177
+            y: 180
             width: 72
             height: 24
             radius: 6
-            color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                color: sheet.btnInk
+                color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }
