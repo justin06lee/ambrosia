@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Network Broadcaster Inspector pane (QCNetworkBroadcasterUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework (QCNetworkBroadcasterUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework (QCNetworkBroadcasterUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int protocolMode: 0 // 0 UDP Broadcast, 1 UDP Multicast
@@ -20,16 +20,16 @@ Rectangle {
     property string portNumber: ""
     property string maxFrequency: ""
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color noteText: "#515151"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color divColor: dark ? "#404040" : "#d6d6d6"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color radOffFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color radOnFill: dark ? "#434343" : "#cdcdcd"
-    readonly property color radDot: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color noteText: "#505050"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color divColor: dark ? "#4e4d4d" : "#e4e4e4"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color radOffFill: dark ? "#484747" : "#e5e5e5"
+    readonly property color radOnFill: dark ? "#525151" : "#dddddd"
+    readonly property color radDot: dark ? "#e7e7e7" : "#2c2c2c"
 
     component CardRadio: Item {
         id: cr
