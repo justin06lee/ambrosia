@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Bluetooth 6-Digit Pairing Passkey display, pixel-matched to macOS 26
+// Bluetooth 6-Digit Pairing Passkey display, pixel-matched to macOS 27.3
 // IOBluetoothUI.framework PasskeyDisplay.nib (239×48 pt).
 Rectangle {
     id: root
@@ -10,11 +10,12 @@ Rectangle {
     implicitHeight: 48
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string passkey: "123456"
 
-    readonly property color digitInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color digitInk: dark ? "#fbfbfb" : "#050505"
 
     Repeater {
         model: 6

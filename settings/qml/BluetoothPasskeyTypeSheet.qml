@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Bluetooth Passkey Type-on-Device confirmation sheet, pixel-matched to macOS 26
+// Bluetooth Passkey Type-on-Device confirmation sheet, pixel-matched to macOS 27.3
 // IOBluetoothUI.framework PasskeyPanel.nib (442×250 pt).
 Rectangle {
     id: root
@@ -10,16 +10,17 @@ Rectangle {
     implicitHeight: 250
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string passkey: "482916"
 
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20; y: 20; width: 402; height: 96
@@ -31,7 +32,7 @@ Rectangle {
     Text {
         x: 120; y: 128; width: 202.5; height: 43
         text: root.passkey
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 36
+        color: root.dark ? "#fbfbfb" : "#050505"; font.family: Theme.uiFont; font.pixelSize: 36
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
