@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes list cell with thumbnail image, pixel-matched to macOS 26
+// Notes list cell with thumbnail image, pixel-matched to macOS 27.3
 // Notes' ICMNoteListCellWithImageView.nib (300×56 pt).
 Rectangle {
     id: root
@@ -10,16 +10,16 @@ Rectangle {
     implicitHeight: 56
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string title: "New Note"
     property string dateText: "Today"
     property string snippet: "No additional text"
     property url thumbnailSource: ""
 
-    readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color dateInk: Theme.dark ? "#e8e8e8" : "#222222"
-    readonly property color snippetInk: Theme.dark ? "#9c9c9c" : "#6c6c6c"
+    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color dateInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color snippetInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
         x: 19; y: 12; width: 225; height: 16

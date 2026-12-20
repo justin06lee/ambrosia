@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Notes list row cell with folder badge, pixel-matched to macOS 26 Notes'
+// Notes list row cell with folder badge, pixel-matched to macOS 27.3 Notes'
 // ICMNoteListCellWithFolderView.nib (300×68 pt).
 Rectangle {
     id: root
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 68
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string noteTitle: "Do not localize"
     property string dateText: "Do not localize"

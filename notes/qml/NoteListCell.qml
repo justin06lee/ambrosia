@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Notes list row cell (bold title, date + preview snippet), pixel-matched to
-// macOS 26 Notes' ICMNoteListCellView.nib (300×56 pt).
+// macOS 27.3 Notes' ICMNoteListCellView.nib (300×56 pt).
 Rectangle {
     id: root
 
@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 56
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#242222" : "#ffffff"
 
     property string noteTitle: "Do not localize"
     property string dateText: "Do not localize"
