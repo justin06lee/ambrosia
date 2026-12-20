@@ -1,4 +1,4 @@
-// macOS 26 Mail Smart Mailbox "Message has flag" criterion row (SmartMailboxCriterionView-view-538x28-1).
+// macOS 27.3 Golden Gate Mail Smart Mailbox "Message has flag" criterion row (SmartMailboxCriterionView.nib 538x28).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 538
     implicitHeight: 28
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var fields: ["Message has flag", "Message is unread", "Message is flagged"]
     property int fieldIndex: 0
     property var flags: ["Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Gray"]
@@ -16,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component ChevCanvas: Canvas {
@@ -24,12 +25,12 @@ Item {
         y: 3
         width: 12
         height: 14
-        property bool darkMode: root.isDark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+            ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
             ctx.lineWidth = 1.25
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -42,7 +43,7 @@ Item {
 
     Rectangle {
         x: 10; y: 4; width: 131; height: 20; radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10; width: parent.width - 26
@@ -51,7 +52,7 @@ Item {
             text: root.fields[root.fieldIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -66,12 +67,12 @@ Item {
 
     Rectangle {
         x: 147; y: 4; width: 89.5; height: 20; radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Canvas {
             id: flagGlyph
             x: 10; y: 4.5; width: 10; height: 11
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -95,7 +96,7 @@ Item {
             text: root.flags[root.flagIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 

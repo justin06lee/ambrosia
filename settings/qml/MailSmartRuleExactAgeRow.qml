@@ -1,4 +1,4 @@
-// macOS 26 Mail Smart Mailbox "Date received is exactly N years ago" row (SmartMailboxCriterionView-view-538x28-8).
+// macOS 27.3 Golden Gate Mail Smart Mailbox "Date received is exactly N years ago" row (SmartMailboxCriterionView.nib 538x28).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 538
     implicitHeight: 28
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var fields: ["Date received", "Date sent", "Date last viewed"]
     property int fieldIndex: 0
     property var operators: ["is exactly", "is more than", "is less than"]
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component SmallPopup: Rectangle {
@@ -28,7 +29,7 @@ Item {
         signal picked(int idx)
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -38,7 +39,7 @@ Item {
             text: (parent.currentIndex >= 0 && parent.currentIndex < parent.items.length) ? parent.items[parent.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -48,12 +49,12 @@ Item {
             y: 3
             width: 12
             height: 14
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -91,9 +92,9 @@ Item {
 
     Rectangle {
         x: 241; y: 2; width: 38; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -103,7 +104,7 @@ Item {
             text: root.countValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#242424"
             renderType: Text.QtRendering
             onTextEdited: { root.countValue = text; root.ruleChanged() }
         }
@@ -122,7 +123,7 @@ Item {
         text: "ago"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#242424"
         renderType: Text.QtRendering
     }
 }
