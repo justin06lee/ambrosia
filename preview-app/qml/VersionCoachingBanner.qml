@@ -1,12 +1,13 @@
 import QtQuick
 import Ambrosia
 
-// Version coaching banner, pixel-matched to macOS 26 Preview's
+// Version coaching banner, pixel-matched to macOS 27.3 Preview's
 // PVLatestCoachingBanner.nib (1029×31 pt) and
 // PVOriginalVersionCoachingBanner.nib (1024×31 pt).
 Rectangle {
     id: banner
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool newerVersion: true
@@ -19,16 +20,14 @@ Rectangle {
     signal openClicked()
     signal dismissClicked()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color detailInk: Theme.dark ? "#b4b4b4" : "#5c5c5c"
-    readonly property color iconInk: Theme.dark ? "#989898" : "#6a6a6a"
-    readonly property color closeInk: Theme.dark ? "#8a8a8a" : "#6e6e6e"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color detailInk: dark ? "#b4b4b4" : "#5c5c5c"
+    readonly property color iconInk: dark ? "#9e9d9d" : "#707070"
+    readonly property color closeInk: dark ? "#989797" : "#8c8c8c"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     width: newerVersion ? 1029 : 1024
     height: 31
@@ -41,12 +40,12 @@ Rectangle {
         width: 16
         height: 16
         visible: banner.newerVersion
-        property bool dark: Theme.dark
-        onDarkChanged: requestPaint()
+        property color ink: banner.iconInk
+        onInkChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
             c.clearRect(0, 0, width, height);
-            c.strokeStyle = banner.iconInk;
+            c.strokeStyle = ink;
             c.lineWidth = 1.3;
             c.lineCap = "round";
             c.lineJoin = "round";
@@ -127,12 +126,12 @@ Rectangle {
 
         Canvas {
             anchors.fill: parent
-            property bool dark: Theme.dark
-            onDarkChanged: requestPaint()
+            property color ink: banner.closeInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = banner.closeInk;
+                c.strokeStyle = ink;
                 c.lineWidth = 1.3;
                 c.lineCap = "round";
                 c.beginPath();
