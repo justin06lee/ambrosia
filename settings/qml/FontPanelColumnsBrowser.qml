@@ -1,4 +1,4 @@
-// macOS 26 AppKit Font Panel 4-column browser (NSFontPanel-view-715x423).
+// macOS 27.3 AppKit Font Panel 4-column browser (NSFontPanel.nib, 715×423).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 715
     implicitHeight: 423
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string previewTitle: "Font Preview"
     property int fontSize: 24
     property int minSize: 9
@@ -20,13 +21,13 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Top preview title strip
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 18
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -35,7 +36,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: root.isDark ? "#dfdfdf" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
     }
@@ -126,18 +127,17 @@ Item {
 
     // Header bottom divider
     Rectangle {
-        x: 0; y: 39.5; width: parent.width; height: root.isDark ? 1 : 0.5
-        color: root.isDark ? "#393939" : "#e5e5e5"
+        x: 0; y: 39.5; width: parent.width; height: 0.5
+        color: root.dark ? "#424242" : "#eaeaea"
     }
     Rectangle {
-        visible: !root.isDark
         x: 0; y: 40.0; width: parent.width; height: 0.5
-        color: "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
     Rectangle {
-        visible: !root.isDark
+        visible: root.dark
         x: 0; y: 40.5; width: parent.width; height: 0.5
-        color: "#f6f6f6"
+        color: "#242222"
     }
 
     // Vertical column dividers
@@ -145,20 +145,29 @@ Item {
         model: [211.5, 423.5, 635.5]
         delegate: Item {
             required property real modelData
+            // Header vertical tick (y=22..36, 1pt wide)
             Rectangle {
-                visible: !root.isDark
+                x: parent.modelData
+                y: 22
+                width: 1
+                height: 14
+                radius: 0.5
+                color: root.dark ? "#424242" : "#e5e5e5"
+            }
+            Rectangle {
+                visible: root.dark
                 x: parent.modelData - 0.5
                 y: 41
                 width: 0.5
                 height: root.height - 41
-                color: "#f6f6f6"
+                color: "#242222"
             }
             Rectangle {
                 x: parent.modelData
-                y: 22
+                y: 40
                 width: 0.5
-                height: root.height - 22
-                color: root.isDark ? "#393939" : "#dddddd"
+                height: root.height - 40
+                color: root.dark ? "#474646" : "#eaeaea"
             }
         }
     }
@@ -174,7 +183,7 @@ Item {
             text: String(root.fontSize)
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
             onEditingFinished: {
                 var n = parseInt(text, 10)
@@ -185,12 +194,12 @@ Item {
 
     Rectangle {
         x: 636; y: 57; width: 79; height: 0.5
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
     Rectangle {
-        visible: !root.isDark
+        visible: root.dark
         x: 636; y: 57.5; width: 79; height: 0.5
-        color: "#f6f6f6"
+        color: "#242222"
     }
 
     // Vertical size slider
@@ -203,7 +212,7 @@ Item {
         // Upper track
         Rectangle {
             x: 8; y: 0; width: 6; height: parent.height; radius: 3
-            color: root.isDark ? "#343434" : "#e6e6e6"
+            color: root.dark ? "#3d3d3d" : "#ebebeb"
         }
         // Lower active track
         Rectangle {
@@ -212,7 +221,7 @@ Item {
             width: 6
             height: parent.height - parent.thumbCenterY
             radius: 3
-            color: root.isDark ? "#515151" : "#c5c5c5"
+            color: root.dark ? "#5d5d5d" : "#d0d0d0"
         }
         // Thumb knob
         Rectangle {

@@ -1,4 +1,4 @@
-// macOS 26 Font Panel Edit Font Sizes sheet (NSFontPanel-win-366x205).
+// macOS 27.3 Font Panel Edit Font Sizes sheet (NSFontPanel.nib, 366×205).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 366
     implicitHeight: 205
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool fixedList: false
     property bool adjustableSlider: false
     property var fontSizes: []
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -47,7 +48,7 @@ Item {
             width: 16
             height: 16
             radius: 4
-            color: root.isDark ? "#343434" : "#dedede"
+            color: root.dark ? "#403f3f" : "#ebebeb"
 
             Canvas {
                 id: chkFixed
@@ -96,7 +97,7 @@ Item {
             width: 16
             height: 16
             radius: 4
-            color: root.isDark ? "#343434" : "#dedede"
+            color: root.dark ? "#403f3f" : "#ebebeb"
 
             Canvas {
                 id: chkSlider
@@ -137,13 +138,13 @@ Item {
 
     // Center sizes list box
     Rectangle {
-        x: 212
+        x: 211.5
         y: 20
         width: 46
         height: 82
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent
@@ -188,9 +189,9 @@ Item {
         width: 48
         height: 27
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -213,19 +214,19 @@ Item {
         width: 22
         height: 20
         radius: 5
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#292929" : "#e9e9e9"
+        border.color: root.dark ? "#343232" : "#f5f5f5"
 
         Canvas {
             id: plusCanvas
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#0d87ff" : "#0070f5"
+                ctx.strokeStyle = root.dark ? "#1862b3" : "#7cabf9"
                 ctx.lineWidth = 1.4
                 ctx.beginPath()
                 ctx.moveTo(6.0, 9.5); ctx.lineTo(16.0, 9.5)
@@ -248,19 +249,19 @@ Item {
         width: 22
         height: 20
         radius: 5
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#292929" : "#e9e9e9"
+        border.color: root.dark ? "#343232" : "#f5f5f5"
 
         Canvas {
             id: minusCanvas
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#0d87ff" : "#0070f5"
+                ctx.strokeStyle = root.dark ? "#1862b3" : "#7cabf9"
                 ctx.lineWidth = 1.4
                 ctx.beginPath()
                 ctx.moveTo(6.0, 9.5); ctx.lineTo(16.0, 9.5)
@@ -275,110 +276,127 @@ Item {
         }
     }
 
-    // Right column: Max, vertical slider, Min
-    Text {
-        x: 262
-        y: 21
-        width: 34
-        text: "Max:"
-        horizontalAlignment: Text.AlignRight
-        font.family: Theme.uiFont
-        font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
-    }
-
-    Rectangle {
-        x: 300
-        y: 14
-        width: 46
-        height: 26
-        radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
-
-        TextInput {
-            anchors.fill: parent
-            verticalAlignment: TextInput.AlignVCenter
-            horizontalAlignment: TextInput.AlignHCenter
-            text: root.maxSizeText
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
-            onTextEdited: root.maxSizeText = text
-        }
-    }
-
-    // Vertical slider
+    // Right column NSBox (x: 272.5, y: 14, w: 73.5, h: 139) clips Max top & Min bottom borders
     Item {
-        id: vSlider
-        x: 315.5
-        y: 45
-        width: 16
-        height: 81
+        x: 272.5
+        y: 14
+        width: 73.5
+        height: 139
+        clip: true
 
-        Rectangle {
-            x: 5.5
-            y: 0
-            width: 4.5
-            height: parent.height
-            radius: 2.25
-            color: root.isDark ? "#343434" : "#dedede"
+        Text {
+            x: -10.5
+            y: 7
+            width: 34
+            text: "Max:"
+            horizontalAlignment: Text.AlignRight
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            color: root.dark ? "#fafafa" : "#060606"
+            renderType: Text.QtRendering
         }
 
         Rectangle {
-            x: 0
-            y: (1.0 - root.sliderValue) * (parent.height - 20) + 5
-            width: 16
-            height: 19
-            radius: 8
-            color: "#ffffff"
-            border.width: root.isDark ? 0 : 0.5
-            border.color: "#d4d4d4"
-        }
+            x: 27
+            y: -1
+            width: 47
+            height: 27
+            radius: 6.5
+            color: root.dark ? "#171717" : "#ffffff"
+            border.width: 1
+            border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onPressed: function(m) { root.sliderValue = Math.max(0, Math.min(1, 1.0 - (m.y - 10) / (vSlider.height - 20))) }
-            onPositionChanged: function(m) {
-                if (pressed) root.sliderValue = Math.max(0, Math.min(1, 1.0 - (m.y - 10) / (vSlider.height - 20)))
+            TextInput {
+                anchors.fill: parent
+                verticalAlignment: TextInput.AlignVCenter
+                horizontalAlignment: TextInput.AlignHCenter
+                text: root.maxSizeText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: root.dark ? "#fafafa" : "#060606"
+                onTextEdited: root.maxSizeText = text
             }
         }
-    }
 
-    Text {
-        x: 262
-        y: 134
-        width: 34
-        text: "Min:"
-        horizontalAlignment: Text.AlignRight
-        font.family: Theme.uiFont
-        font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
-    }
+        // Vertical slider
+        Item {
+            id: vSlider
+            x: 42.5
+            y: 31
+            width: 16
+            height: 81
 
-    Rectangle {
-        x: 300
-        y: 127
-        width: 46
-        height: 26
-        radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
-        border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+            Rectangle {
+                x: 5.0
+                y: 0
+                width: 6
+                height: parent.height
+                radius: 3
+                color: root.dark ? "#403f3f" : "#ebebeb"
+            }
 
-        TextInput {
-            anchors.fill: parent
-            verticalAlignment: TextInput.AlignVCenter
-            horizontalAlignment: TextInput.AlignHCenter
-            text: root.minSizeText
+            Rectangle {
+                x: 5.0
+                y: (1.0 - root.sliderValue) * (parent.height - 20) + 14.5
+                width: 6
+                height: Math.max(0, parent.height - y)
+                radius: 3
+                color: root.dark ? "#626161" : "#cfcfcf"
+            }
+
+            Rectangle {
+                x: 0
+                y: (1.0 - root.sliderValue) * (parent.height - 20) + 5
+                width: 16
+                height: 19
+                radius: 8
+                color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onPressed: function(m) { root.sliderValue = Math.max(0, Math.min(1, 1.0 - (m.y - 10) / (vSlider.height - 20))) }
+                onPositionChanged: function(m) {
+                    if (pressed) root.sliderValue = Math.max(0, Math.min(1, 1.0 - (m.y - 10) / (vSlider.height - 20)))
+                }
+            }
+        }
+
+        Text {
+            x: -10.5
+            y: 120
+            width: 34
+            text: "Min:"
+            horizontalAlignment: Text.AlignRight
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
-            onTextEdited: root.minSizeText = text
+            font.pixelSize: 11
+            color: root.dark ? "#fafafa" : "#060606"
+            renderType: Text.QtRendering
+        }
+
+        Rectangle {
+            x: 27
+            y: 113
+            width: 47
+            height: 27
+            radius: 6.5
+            color: root.dark ? "#171717" : "#ffffff"
+            border.width: 1
+            border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+
+            TextInput {
+                anchors.fill: parent
+                verticalAlignment: TextInput.AlignVCenter
+                horizontalAlignment: TextInput.AlignHCenter
+                text: root.minSizeText
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: root.dark ? "#fafafa" : "#060606"
+                onTextEdited: root.minSizeText = text
+            }
         }
     }
 
@@ -389,14 +407,14 @@ Item {
         width: 82
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Reset Sizes"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
 
@@ -413,14 +431,14 @@ Item {
         width: 74
         height: 20
         radius: 5
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#222222"
             renderType: Text.QtRendering
         }
 
