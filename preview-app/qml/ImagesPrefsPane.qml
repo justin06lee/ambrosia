@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Preview Settings Images preference pane, pixel-matched to macOS 26
-// Preview's PVPreferences.nib Images tab (500×128 pt).
+// Preview Settings Images preference pane, pixel-matched to live macOS 27.3
+// Preview's PVPreferences.nib Images tab (500×128 pt, true sRGB).
 Rectangle {
     id: root
 
@@ -10,15 +10,20 @@ Rectangle {
     implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: Theme.dark ? "#232221" : "#ffffff"
 
-    property bool openEachInOwnWindow: true
+    property bool openEachInOwnWindow: false
     property bool pixelEqualsPoint: true
+    property bool activeControls: true
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color radioOffFill: Theme.dark ? "#3d3d3d" : "#e3e3e3"
-    readonly property color radioOnFill: Theme.dark ? "#484848" : "#dbdbdb"
-    readonly property color radioOnDot: Theme.dark ? "#e0e0e0" : "#353535"
+    readonly property color labelInk: Theme.dark ? "#e2e1e1" : "#2b2b2b"
+    readonly property color radioOffFill: Theme.dark ? "#3e3d3b" : "#e9e9e9"
+    readonly property color radioOnFill: activeControls
+        ? (Theme.dark ? "#147eff" : "#0078fa")
+        : (Theme.dark ? "#484848" : "#dbdbdb")
+    readonly property color radioOnDot: activeControls
+        ? "#ffffff"
+        : (Theme.dark ? "#e0e0e0" : "#353535")
 
     component ImgRadio: Item {
         property bool selected: false
@@ -33,17 +38,18 @@ Rectangle {
             Rectangle {
                 visible: parent.parent.selected
                 anchors.centerIn: parent
-                width: 5; height: 5; radius: 2.5
+                width: 6; height: 6; radius: 3
                 color: root.radioOnDot
             }
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22.5; y: 0; height: 16
             text: parent.label
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -55,11 +61,12 @@ Rectangle {
     }
 
     Text {
-        x: 15; y: 20; width: 138; height: 16
+        x: 13.5; y: 20; width: 138; height: 16
         text: "When opening files:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -68,11 +75,12 @@ Rectangle {
     ImgRadio { y: 38; width: 260; selected: root.openEachInOwnWindow; label: "Open each file in its own window"; onClicked: root.openEachInOwnWindow = true }
 
     Text {
-        x: 15; y: 74; width: 138; height: 16
+        x: 13.5; y: 74; width: 138; height: 16
         text: "Define 100% scale as:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
