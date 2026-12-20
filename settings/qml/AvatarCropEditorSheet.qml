@@ -1,4 +1,4 @@
-// AvatarCropEditorSheet — macOS 26 IKPTEditorView-view-240x306
+// AvatarCropEditorSheet — macOS 27.3 Golden Gate IKPTEditorView-view-240x310
 // User picture cropper with zoom slider, effects toggle, camera capture, Cancel, and Done.
 import QtQuick
 import Ambrosia
@@ -25,7 +25,16 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
+    }
+
+    // Image crop canvas well (200x200)
+    Rectangle {
+        x: 20
+        y: 20
+        width: 200
+        height: 200
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     // Zoom out "-"
@@ -33,7 +42,7 @@ Item {
         x: 20; y: 244; width: 16; height: 20
         Rectangle {
             x: 3.5; y: 9.5; width: 9; height: 1
-            color: root.isDark ? "#919191" : "#838383"
+            color: root.isDark ? "#a0a0a0" : "#7b7b7b"
         }
         MouseArea {
             anchors.fill: parent
@@ -48,7 +57,7 @@ Item {
 
         Rectangle {
             x: 0; y: 8; width: parent.width; height: 4; radius: 2
-            color: root.isDark ? "#343434" : "#dedede"
+            color: root.isDark ? "#403f3f" : "#ebebeb"
         }
 
         // Subtle thumb halo in Light mode
@@ -59,7 +68,7 @@ Item {
             radius: 7.5
             color: "transparent"
             border.width: 0.5
-            border.color: "#dcdcdc"
+            border.color: "#d4d4d4"
         }
 
         Rectangle {
@@ -136,7 +145,7 @@ Item {
     // Camera capture button
     Rectangle {
         x: 13; y: 280; width: 37; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
 
         Canvas {
             id: camIcon
@@ -144,8 +153,8 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                var fg = root.isDark ? "#dfdfdf" : "#232323"
-                var bg = root.isDark ? "#303030" : "#e3e3e3"
+                var fg = root.isDark ? "#e5e5e5" : "#303030"
+                var bg = root.isDark ? "#3b3a3a" : "#efefef"
                 ctx.fillStyle = fg
                 // Camera body (rounded rect)
                 var rx = 0, ry = 2.2, rw = 16, rh = 10.3, r = 2.2
@@ -191,13 +200,13 @@ Item {
     // Cancel button
     Rectangle {
         x: 98; y: 280; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
         }
         MouseArea {
             anchors.fill: parent
@@ -208,13 +217,13 @@ Item {
     // Done button
     Rectangle {
         x: 171; y: 280; width: 56; height: 24; radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.isDark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e5e5e5" : "#303030"
         }
         MouseArea {
             anchors.fill: parent

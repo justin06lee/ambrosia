@@ -11,22 +11,22 @@ Item {
     property bool dk: Theme.dark
 
     property int siteSizeIndex: 0
-    property var siteSizeOptions: ["Custom", "iPhone", "iPad", "Desktop"]
-    property string customWidth: ""
-    property string customHeight: ""
+    property var siteSizeOptions: ["Large", "Custom", "iPhone", "iPad", "Desktop"]
+    property string customWidth: "0"
+    property string customHeight: "0"
     property int userAgentIndex: 0
-    property var userAgentOptions: ["iPad", "iPhone", "Safari"]
+    property var userAgentOptions: ["Safari", "iPad", "iPhone"]
     property int positionIndex: 0
-    property var positionOptions: ["At Mouse Pointer", "Center of Screen", "Top Left"]
+    property var positionOptions: ["Centered", "At Mouse Pointer", "Top Left"]
     property int outputIndex: 0
-    property var outputOptions: ["Current URL", "Original URL"]
+    property var outputOptions: ["Selected Text", "Current URL", "Original URL"]
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
 
     onDkChanged: {
         sizeChev.requestPaint()
@@ -64,17 +64,18 @@ Item {
     // Row 1: Site Size + [w] x [h] + Reverse
     Text {
         x: 70 - implicitWidth
-        y: 9
+        y: 13
         text: "Site Size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 78
-        y: 5.5
+        y: 10
         width: 156
         height: 20
         radius: 5
@@ -105,9 +106,9 @@ Item {
 
     Rectangle {
         x: 257
-        y: 4
+        y: 9
         width: 42
-        height: 24
+        height: 23
         radius: 6
         color: root.fieldFill
         border.width: 1
@@ -131,17 +132,18 @@ Item {
 
     Text {
         x: 304.5
-        y: 9.5
+        y: 14
         text: "x"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 318
-        y: 4
+        y: 8
         width: 42
         height: 24
         radius: 6
@@ -167,8 +169,8 @@ Item {
 
     Rectangle {
         x: 367
-        y: 6
-        width: 73
+        y: 10
+        width: 86
         height: 20
         radius: 5
         color: root.popFill
@@ -196,17 +198,18 @@ Item {
     // Row 2: User agent + Position
     Text {
         x: 70 - implicitWidth
-        y: 32
+        y: 35.5
         text: "User agent:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 78
-        y: 29
+        y: 32.5
         width: 156
         height: 20
         radius: 5
@@ -237,18 +240,19 @@ Item {
 
     Text {
         x: 302.5 - implicitWidth
-        y: 32
+        y: 35.5
         text: "Position:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 311.5
-        y: 29
-        width: 129.5
+        y: 32
+        width: 142.5
         height: 20
         radius: 5
         color: root.popFill
@@ -279,17 +283,18 @@ Item {
     // Row 3: Output
     Text {
         x: 70 - implicitWidth
-        y: 55.5
+        y: 57.5
         text: "Output:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.DemiBold
         color: root.labelInk
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 78
-        y: 53
+        y: 54.5
         width: 156
         height: 20
         radius: 5
