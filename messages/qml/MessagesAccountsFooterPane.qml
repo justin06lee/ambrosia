@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Messages.app Accounts Preferences container & privacy footer (CKPrefsAccounts, 600x530).
-// Pixel-matched against macOS 26 Messages.app (CKPrefsAccounts.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Messages.app (CKPrefsAccounts.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 600
     implicitHeight: 530
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     default property alias content: host.data
@@ -17,8 +17,8 @@ Rectangle {
     signal privacyClicked()
     signal helpClicked()
 
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Item {
         id: host
@@ -33,7 +33,7 @@ Rectangle {
         y: 495
         width: 278.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
