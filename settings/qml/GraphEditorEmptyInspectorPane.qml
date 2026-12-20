@@ -1,5 +1,5 @@
-// GraphEditorEmptyInspectorPane.qml — macOS 26 Graph Editor Not Applicable inspector placeholder
-// Nib: QuartzComposer.framework/GFGraphEditorInspector-win-300x532 (300x532)
+// GraphEditorEmptyInspectorPane.qml — macOS 27.3 Graph Editor Not Applicable inspector placeholder
+// Nib: QuartzComposer.framework/GFGraphEditorInspector.nib (300×532)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,7 +9,8 @@ Rectangle {
     implicitHeight: 532
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string placeholderText: "Not Applicable"
 
@@ -17,7 +18,7 @@ Rectangle {
         x: 101.5; y: 258; width: 97; height: 16
         text: root.placeholderText
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: Theme.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#222222"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
