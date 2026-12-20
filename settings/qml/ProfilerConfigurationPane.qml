@@ -1,4 +1,4 @@
-// macOS 26 Graphics Profiler Configuration pane (QCProfileConfigurationView-view-403x302).
+// macOS 27.3 Graphics Profiler Configuration pane (QCProfileConfigurationView-view-403x302).
 import QtQuick
 import Ambrosia
 
@@ -8,27 +8,27 @@ Rectangle {
     implicitHeight: 302
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var rows: []
     property var ageStatOptions: ["", "1 s", "5 s", "10 s", "30 s"]
     property int ageStatIndex: 0
-    property string virtualScreen: ""
-    property bool includePurgeable: false
+    property string virtualScreen: "0"
+    property bool includePurgeable: true
     property bool showCacheMisses: false
     property bool showPoolMisses: false
     property bool showDirtyRect: false
 
-    // Top alternating 16pt table: 403x255 with 1pt border
+    // Top alternating 16pt table: 403x256 with 1pt border
     Rectangle {
         x: 0
         y: 0
         width: 403
-        height: 255
+        height: 256
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
 
         Item {
             x: 1
@@ -46,7 +46,7 @@ Rectangle {
                     height: 16
                     color: index % 2 === 0
                         ? (root.dark ? "#1e1e1e" : "#ffffff")
-                        : (root.dark ? "#292929" : "#f4f5f5")
+                        : (root.dark ? "#2c2c2c" : "#f4f5f5")
 
                     Text {
                         visible: index < root.rows.length
@@ -75,17 +75,17 @@ Rectangle {
         renderType: Text.QtRendering
     }
 
-    // Small NSComboBox: x=163.5..215.5 (w=52), y=261..279 (h=18), r=5
+    // Small NSComboBox: x=163.5..215.5 (w=52), y=261.5..279.5 (h=18), r=5
     Rectangle {
         id: ageCombo
         x: 163.5
-        y: 261
+        y: 261.5
         width: 52
         height: 18
         radius: 5
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             x: 5
@@ -93,7 +93,7 @@ Rectangle {
             text: root.ageStatOptions[root.ageStatIndex]
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e6e6e6" : "#1d1d1d"
+            color: root.dark ? "#e5e5e5" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -104,7 +104,7 @@ Rectangle {
             width: 15.5
             height: 9
             radius: 3
-            color: root.dark ? "#2b2b2b" : "#e8e8e8"
+            color: root.dark ? "#323232" : "#ececec"
 
             Canvas {
                 id: comboChevron
@@ -112,7 +112,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e2e2e2" : "#1f1f1f"
+                    ctx.strokeStyle = root.dark ? "#e6e6e6" : "#222222"
                     ctx.lineWidth = 1.25
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -147,25 +147,26 @@ Rectangle {
         renderType: Text.QtRendering
     }
 
-    // Small NSTextField: x=294.5..316.5 (w=22), y=259..281 (h=22), r=5
+    // Small NSTextField: x=294.5..316.5 (w=22), y=260..281 (h=21), r=5
     Rectangle {
         x: 294.5
-        y: 259
+        y: 260
         width: 22
-        height: 22
+        height: 21
         radius: 5
-        color: root.dark ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
             anchors.margins: 3
             verticalAlignment: TextInput.AlignVCenter
+            horizontalAlignment: TextInput.AlignHCenter
             text: root.virtualScreen
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#e5e5e5" : "#262626"
             onTextEdited: root.virtualScreen = text
         }
     }
@@ -185,7 +186,9 @@ Rectangle {
             width: 12
             height: 12
             radius: 3
-            color: root.dark ? "#343434" : "#dedede"
+            color: parent.checked
+                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: chk
@@ -194,7 +197,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#ffffff" : "#1d1d1d"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.5
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"

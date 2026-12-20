@@ -2,26 +2,26 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Bonjour Service Type Inspector pane (QCBonjourServicesUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework (QCBonjourServicesUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework (QCBonjourServicesUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string serviceType: "_afpovertcp._tcp."
     property var presets: ["_afpovertcp._tcp.", "_http._tcp.", "_ssh._tcp.", "_ipp._tcp."]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color comboBtnFill: dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color comboChev: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
+    readonly property color comboChev: dark ? "#e6e6e6" : "#222222"
 
     Text { x: 26; y: 6; text: "Bonjour Service Type"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
     Rectangle { x: 17; y: 18; width: 266; height: 64; radius: 10; color: root.cardFill }
@@ -40,7 +40,7 @@ Rectangle {
         }
 
         Rectangle {
-            x: 203.5; y: 3; width: 20; height: 16; radius: 4
+            x: 203.5; y: 4; width: 19.5; height: 13.5; radius: 3.5
             color: root.comboBtnFill
             Canvas {
                 id: bjChev
@@ -52,7 +52,7 @@ Rectangle {
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = root.comboChev.toString();
                     ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                    ctx.beginPath(); ctx.moveTo(6.5, 6.2); ctx.lineTo(10.0, 9.8); ctx.lineTo(13.5, 6.2); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(6.2, 4.8); ctx.lineTo(9.7, 8.3); ctx.lineTo(13.2, 4.8); ctx.stroke();
                 }
             }
             MouseArea {

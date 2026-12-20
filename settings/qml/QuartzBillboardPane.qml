@@ -12,20 +12,20 @@ Item {
 
     property bool dark: Theme.dark
     property int dimensionsMode: 0
-    property bool cropToVisible: false
-    property bool nativeCoreImage: false
+    property bool cropToVisible: true
+    property bool nativeCoreImage: true
 
     readonly property var modeItems: ["Real Size", "Custom Size", "Auto Width", "Auto Height"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color winPopupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color checkInk: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color winPopupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
 
     component WinCheck: Item {
         id: chk
