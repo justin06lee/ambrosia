@@ -8,20 +8,21 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var modes: ["Automatic", "Uncompressed", "JPEG", "JPEG 2000"]
     property int modeIndex: 0
     property real quality: 0.5
     signal modeSelected(int index)
     signal qualityChangedByUser(real value)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
-    readonly property color trackLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color tickCol: dk ? "#4f4f4f" : "#bebebe"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tickCol: dark ? "#666666" : "#c9c9c9"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
