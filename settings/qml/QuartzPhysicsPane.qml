@@ -1,4 +1,4 @@
-// QuartzPhysicsPane.qml — Quartz Composer Physics simulation inputs inspector pane
+// QuartzPhysicsPane.qml — Quartz Composer Physics simulation inputs inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCPhysicsUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -11,18 +11,19 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property string inputCount: ""
+    property string inputCount: "1"
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color winFieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color winFieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color stepTopBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepBotBg: dark ? "#262626" : "#ececec"
-    readonly property color stepDiv: dark ? "#464646" : "#cccccc"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
-    readonly property color stepBotInk: dark ? "#b0b0b0" : "#5c5c5c"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color winFieldBg: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color winFieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepTopBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color stepBotBg: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color stepDivTop: dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color stepDivBot: dark ? "#525151" : "#dddddd"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#b0b0b0" : "#898989"
+    readonly property color stepBotInk: dark ? "#808080" : "#b8b8b8"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -71,7 +72,8 @@ Item {
                 ctx.closePath(); ctx.clip()
                 ctx.fillStyle = root.stepTopBg; ctx.fillRect(0, 0, w, 10)
                 ctx.fillStyle = root.stepBotBg; ctx.fillRect(0, 10, w, 10)
-                ctx.fillStyle = root.stepDiv; ctx.fillRect(3.5, 9.5, 10, 1)
+                ctx.fillStyle = root.stepDivTop; ctx.fillRect(3.5, 9.5, 10, 0.5)
+                ctx.fillStyle = root.stepDivBot; ctx.fillRect(3.5, 10.0, 10, 0.5)
                 ctx.restore()
                 ctx.strokeStyle = root.chevronInk; ctx.lineWidth = 1.2
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
