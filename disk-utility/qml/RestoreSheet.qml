@@ -2,42 +2,43 @@ import QtQuick
 import QtQuick.Effects
 import Ambrosia
 
-// Restore Volume sheet, pixel-matched to macOS 26 Disk Utility's
-// SURestoreSheetController.nib (480×175 pt).
+// Restore Volume sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility
+// (480×175 pt).
 Item {
     id: sheet
 
     property var window: null
     property bool activeControls: true
     property bool matchNib: false
+    property bool showNewVolumeOption: false
     property alias cardItem: card
 
     property string diskName: "Disk"
-    property string headingText: "Would you like to restore to \"" + diskName + "\"?"
-    property string bodyText: "\"" + diskName + "\" will be erased and replaced with the data on the volume selected below. Choose the volume you would like to restore to \"" + diskName + "\"."
+    property string headingText: "Restore to \u201c" + diskName + "\u201d?"
+    property string bodyText: "\u201c" + diskName + "\u201d will be erased and replaced with the data from the volume selected below. You can\u2019t undo this action. Choose the volume you would like to restore to \u201c" + diskName + "\u201d."
     property var sourceOptions: []
     property string selectedSource: ""
     property bool restoreToNewVolume: false
-    property string iconKind: "disk"
+    property string iconKind: "image"
     property var onRestore: null
     property var onPickImage: null
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ececec"
+    readonly property color ground: Theme.dark ? "#2b2828" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#363636" : "#e3e3e3")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+        ? (Theme.dark ? "#3e3b3b" : "#efefef")
+        : (Theme.dark ? "#343231" : "#ebebeb")
+    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
     readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#212121"
+    readonly property color accentBlue: "#007aff"
+    readonly property color headingInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
+    readonly property color labelInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
+    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
 
     function open(icon, name, sources, cb) {
-        iconKind = icon || "disk";
+        iconKind = icon || "image";
         diskName = name || "Disk";
-        headingText = "Would you like to restore to \"" + diskName + "\"?";
-        bodyText = "\"" + diskName + "\" will be erased and replaced with the data on the volume selected below. Choose the volume you would like to restore to \"" + diskName + "\".";
+        headingText = "Restore to \u201c" + diskName + "\u201d?";
+        bodyText = "\u201c" + diskName + "\u201d will be erased and replaced with the data from the volume selected below. You can\u2019t undo this action. Choose the volume you would like to restore to \u201c" + diskName + "\u201d.";
         sourceOptions = (sources && sources.length > 0) ? sources : ["No volumes available"];
         selectedSource = sourceOptions[0] || "";
         restoreToNewVolume = false;
@@ -86,12 +87,11 @@ Item {
         id: card
         width: 480
         height: 175
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
-        radius: sheet.matchNib ? 0 : 12
+        anchors.centerIn: parent
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.width: (sheet.matchNib || !Theme.dark) ? 0 : 1
+        border.color: "#454242"
         clip: true
 
         // 64×64 volume/disk icon slot (x=20, y=20)
@@ -155,9 +155,29 @@ Item {
             radius: 6
             color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
+            // Small drive badge inside source popup (x=13, y=5, 13×14 pt)
+            Rectangle {
+                x: 13
+                y: 5
+                width: 12
+                height: 14
+                radius: 2
+                color: Theme.dark ? "#b2b2b6" : "#b8b8bc"
+                border.width: 0.5
+                border.color: Qt.rgba(0, 0, 0, 0.25)
+                Rectangle {
+                    y: parent.height - 3
+                    width: parent.width
+                    height: 3
+                    bottomLeftRadius: 2
+                    bottomRightRadius: 2
+                    color: "#7e7e84"
+                }
+            }
+
             Text {
-                x: 10
-                width: parent.width - 28
+                x: 30
+                width: parent.width - 50
                 height: parent.height
                 text: sheet.selectedSource
                 color: sheet.btnInk
@@ -215,7 +235,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Image…"
+                text: "Image..."
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -231,8 +251,9 @@ Item {
             }
         }
 
-        // "Restore to new volume" checkbox (x=110, y=135, 16×16)
+        // "Restore to new volume" checkbox (shown when restoring container / optional)
         Item {
+            visible: sheet.showNewVolumeOption
             x: 110
             y: 135
             width: 175
