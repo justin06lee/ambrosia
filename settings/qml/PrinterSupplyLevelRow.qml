@@ -1,14 +1,15 @@
 import QtQuick
 import Ambrosia
 
-// Printer Supply Level row, pixel-matched to macOS 26
+// Printer Supply Level row, pixel-matched to macOS 27.3
 // PrintingPrivate.framework SupplyBarSingleColor.nib (478×20 pt)
 // and SupplyOK_Unkown.nib (478×24 pt when statusOnly is true).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     property bool statusOnly: false
-    property string supplyName: "Black Toner"
+    property string supplyName: "<Supply Name>"
     property string statusText: "OK"
     property bool warning: true
     property real level: -1 // 0..1 when populated, <0 for unpopulated placeholder
@@ -18,9 +19,9 @@ Rectangle {
     implicitHeight: statusOnly ? 24 : 20
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#ffffff" : "#000000"
 
     Text {
         x: 16; y: root.statusOnly ? 4 : 2; width: 260; height: 16
@@ -31,12 +32,13 @@ Rectangle {
 
     // Low-supply warning triangle (17×15 at 283.5,2.5)
     Canvas {
+        id: warnCanvas
         x: 283.5; y: 2.5; width: 17; height: 15
         visible: !root.statusOnly && root.warning
         onVisibleChanged: if (visible) requestPaint()
         onPaint: {
             var ctx = getContext("2d"); ctx.reset()
-            ctx.fillStyle = Theme.dark ? "#f9d101" : "#ffcd07"
+            ctx.fillStyle = root.dark ? "#ffd601" : "#ffcc02"
             ctx.beginPath()
             ctx.moveTo(8.5, 0.8)
             ctx.quadraticCurveTo(9.5, 0.8, 10.1, 1.9)
@@ -49,11 +51,15 @@ Rectangle {
             ctx.closePath()
             ctx.fill()
 
-            ctx.fillStyle = Theme.dark ? "#222222" : "#1c1c1c"
+            ctx.fillStyle = root.dark ? "#222222" : "#1c1c1c"
             ctx.fillRect(7.8, 4.8, 1.4, 5.2)
             ctx.beginPath()
             ctx.arc(8.5, 11.9, 0.9, 0, Math.PI * 2)
             ctx.fill()
+        }
+        Connections {
+            target: root
+            function onDarkChanged() { warnCanvas.requestPaint() }
         }
     }
 
@@ -61,9 +67,9 @@ Rectangle {
     Rectangle {
         x: 302; y: 2; width: 160; height: 16; radius: 4
         visible: !root.statusOnly && root.level >= 0
-        color: Theme.dark ? "#2c2c2e" : "#e5e5ea"
+        color: root.dark ? "#2c2c2e" : "#e5e5ea"
         border.width: 0.5
-        border.color: Theme.dark ? "#3e3e40" : "#cccccc"
+        border.color: root.dark ? "#3e3e40" : "#cccccc"
         clip: true
         Rectangle {
             x: 1; y: 1; height: 14; radius: 3
