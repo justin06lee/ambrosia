@@ -1,3 +1,5 @@
+// macOS 27.3 Golden Gate Automator Crop Images By Percentages pane — pixel-matched to
+// Crop Images main.nib Percentage tab (461x102) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -10,15 +12,16 @@ Item {
 
     property bool dk: Theme.dark
     property int modeIndex: 0
-    property var modeOptions: ["To Dimensions", "By Percentage"]
+    property var modeOptions: ["By Percentages", "To Dimensions"]
     property int widthIndex: 0
     property var sizeOptions: ["100", "200", "320", "640", "800", "1024", "1280", "1920"]
     property int heightIndex: 0
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color chevInk: dk ? "#d8d8d8" : "#303030"
 
     onDkChanged: {
         modeChev.requestPaint()
@@ -37,7 +40,7 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = root.popInk
+            ctx.strokeStyle = root.chevInk
             ctx.lineWidth = 1.25
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -89,6 +92,7 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         color: root.labelInk
         renderType: Text.QtRendering
     }
@@ -130,6 +134,7 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
         color: root.labelInk
         renderType: Text.QtRendering
     }
