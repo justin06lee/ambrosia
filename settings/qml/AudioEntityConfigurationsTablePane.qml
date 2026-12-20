@@ -1,5 +1,5 @@
 // AudioEntityConfigurationsTablePane.qml — AVB/Audio entity configurations 2-column table pane
-// Reference: macOS 26 AACEntitiesSetupConfigurationsViewController-view-400x321 (400x321)
+// Reference: macOS 27.3 Golden Gate AACEntitiesSetupConfigurationsViewController-view-400x321 (400x321)
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,19 +15,27 @@ Item {
 
     signal rowActivated(int index)
 
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSepColor: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSepShadow: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colSepColor: dark ? "#424242" : "#e5e5e5"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color borderColor: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color borderInnerColor: dark ? "#3a3a3a" : "#ededed"
+    readonly property color hdrSepColor: dark ? "#393939" : "#e5e5e5"
+    readonly property color hdrSepShadow: dark ? "#343434" : "#eaeaea"
+    readonly property color colSepColor: dark ? "#414141" : "#e5e5e5"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
-        border.width: 1
+        border.width: 0.5
         border.color: root.borderColor
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            color: "transparent"
+            border.width: 0.5
+            border.color: root.borderInnerColor
+        }
     }
 
     Item {
@@ -74,7 +82,6 @@ Item {
     }
 
     Rectangle {
-        visible: root.dark
         x: 1
         y: 29
         width: parent.width - 2

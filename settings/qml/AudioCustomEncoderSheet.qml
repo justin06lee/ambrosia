@@ -1,3 +1,4 @@
+// macOS 27.3 Golden Gate CoreAudioAUUI AppleAACConverter Custom Encoder Settings sheet (314x231).
 import QtQuick
 import Ambrosia
 
@@ -21,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -69,8 +70,8 @@ Item {
             height: 24
             radius: 6
             color: pArea.pressed
-                   ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-                   : (root.dk ? "#303030" : "#e3e3e3")
+                   ? (root.dk ? "#464646" : "#e0e0e0")
+                   : (root.dk ? "#3b3a3a" : "#efefef")
 
             Text {
                 x: 12
@@ -173,7 +174,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dk ? "#343434" : "#dedede"
+            color: root.dk ? "#403f3f" : "#ebebeb"
         }
 
         // Active left track
@@ -183,7 +184,7 @@ Item {
             width: sliderWrap.knobCenterX
             height: 4
             radius: 2
-            color: root.dk ? "#515151" : "#bfbfbf"
+            color: root.dk ? "#626161" : "#d0d0d0"
         }
 
         // 10 tick marks below track
@@ -195,7 +196,7 @@ Item {
                 width: 2
                 height: 2
                 radius: 1
-                color: root.dk ? "#565656" : "#b6b6b6"
+                color: root.dk ? "#666666" : "#c9c9c9"
             }
         }
 
@@ -207,6 +208,8 @@ Item {
             height: 18
             radius: 5
             color: "#ffffff"
+            border.width: root.dk ? 0 : 0.5
+            border.color: "#d4d4d4"
         }
 
         MouseArea {
@@ -247,8 +250,8 @@ Item {
         height: 24
         radius: 6
         color: cancelArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#464646" : "#e0e0e0")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -273,8 +276,8 @@ Item {
         height: 24
         radius: 6
         color: okArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dk ? "#464646" : "#e0e0e0")
+               : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent

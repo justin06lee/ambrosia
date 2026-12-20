@@ -1,5 +1,5 @@
 // AudioEntityNamesTablePane.qml — AVB/network audio entity names configuration table
-// Reference: macOS 26 AACEntitiesSetupNamesViewController-view-672x293
+// Reference: macOS 27.3 Golden Gate AACEntitiesSetupNamesViewController-view-672x293
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,21 +15,30 @@ Item {
     signal rowSelected(int index)
     signal identifyRequested(int index)
 
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerSepColor: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadowColor: "#2e2e2e"
-    readonly property color colDivColor: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerTextColor: dark ? "#fafafa" : "#060606"
+    readonly property color borderColor: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color borderInnerColor: dark ? "#3a3a3a" : "#ededed"
+    readonly property color headerSepColor: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerShadowColor: dark ? "#343434" : "#eaeaea"
+    readonly property color colDivColor: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerTextColor: dark ? "#e5e5e5" : "#262626"
     readonly property color rowTextColor: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color selRowBg: dark ? "#2a4a7a" : "#0a60ff"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
-        border.width: 1
+        border.width: 0.5
         border.color: root.borderColor
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            color: "transparent"
+            border.width: 0.5
+            border.color: root.borderInnerColor
+        }
 
         // Header horizontal separator
         Rectangle {
@@ -40,9 +49,8 @@ Item {
             color: root.headerSepColor
         }
 
-        // Subtle Dark-mode header shadow line
+        // Subtle header shadow line
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
