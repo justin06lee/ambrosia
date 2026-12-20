@@ -15,14 +15,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 11
         text: root.label
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -33,10 +33,10 @@ Item {
         y: 6
         width: 76
         height: 26
-        radius: 6.5
-        color: root.dk ? "#161616" : "#ffffff"
+        radius: 6
+        color: root.dk ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -44,7 +44,7 @@ Item {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.codeText
-            color: root.dk ? "#e1e1e1" : "#212121"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
