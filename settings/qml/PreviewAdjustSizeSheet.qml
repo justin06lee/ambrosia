@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Preview Adjust Size sheet (PVDocumentSizing-win-415x409, 415x409pt).
-// Measured against macOS 26 Preview PVDocumentSizing in Dark and Light modes.
+// Measured against macOS 27.3 Preview PVDocumentSizing in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 415
@@ -11,39 +11,39 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property string fitInto: "No Value"
-    property bool fitIntoEnabled: false
+    property string fitInto: "Item1"
+    property bool fitIntoEnabled: true
     property string widthValue: ""
     property string heightValue: ""
     property string resolutionValue: ""
-    property string sizeUnit: "No Value"
-    property string resolutionUnit: "No Value"
+    property string sizeUnit: "Item1"
+    property string resolutionUnit: "Item1"
     property bool scaleProportionally: false
-    property bool scaleProportionallyEnabled: false
+    property bool scaleProportionallyEnabled: true
     property bool resampleImage: false
-    property string resultingSizeLine1: ""
-    property string resultingSizeLine2: ""
+    property string resultingSizeLine1: "System Font Text"
+    property string resultingSizeLine2: "System Font Text"
 
     signal cancelled()
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color controlText: dark ? "#e0e0e0" : "#222222"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color primaryText: dark ? "#ffffff" : "#000000"
+    readonly property color controlText: dark ? "#e5e5e5" : "#2c2c2c"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
-    readonly property color popupFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color popupDisabledFill: dark ? "#2d2d2d" : "#e4e4e4"
-    readonly property color disabledText: dark ? "#616161" : "#acacac"
-    readonly property color checkDisabledFill: dark ? "#303030" : "#e2e2e2"
-    readonly property color checkDisabledText: dark ? "#5b5b5b" : "#b0b0b0"
-    readonly property color checkEnabledFill: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color checkCheckedFill: dark ? "#444444" : "#cdcdcd"
-    readonly property color lockColor: dark ? "#5c5c5c" : "#b2b2b2"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color popupDisabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledText: dark ? "#686767" : "#b8b8b8"
+    readonly property color checkDisabledFill: dark ? "#383737" : "#efefef"
+    readonly property color checkDisabledText: dark ? "#686767" : "#b8b8b8"
+    readonly property color checkEnabledFill: dark ? "#484747" : "#e5e5e5"
+    readonly property color checkCheckedFill: dark ? "#535252" : "#dcdcdc"
+    readonly property color lockColor: dark ? "#a8a8a8" : "#6b6b6b"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e5e5e5" : "#2c2c2c"
 
     Rectangle {
         anchors.fill: parent
@@ -367,7 +367,7 @@ Item {
 
         Text {
             x: 14
-            y: 12
+            y: 10
             text: root.resultingSizeLine1
             visible: text.length > 0
             font.family: Theme.uiFont
@@ -376,7 +376,7 @@ Item {
         }
         Text {
             x: 14
-            y: 36
+            y: 34
             text: root.resultingSizeLine2
             visible: text.length > 0
             font.family: Theme.uiFont

@@ -2,25 +2,25 @@ import QtQuick
 import Ambrosia
 
 // Preview Inspector File Info pane (PVInspectorHydraFileInfo-view-320x136, 320x136).
-// Pixel-matched against macOS 26 Preview.app (PVInspectorHydraFileInfo.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Preview.app (PVInspectorHydraFileInfo.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 320
     implicitHeight: 136
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string fileName: "-"
-    property string documentType: "-"
-    property string fileSize: "-"
-    property string creationDate: "-"
-    property string modificationDate: "-"
+    property string fileName: "<<DO NOT LOCAL>>"
+    property string documentType: "<<DO NOT LOCAL>>"
+    property string fileSize: "<<DO NOT LOCAL>>"
+    property string creationDate: "<<DO NOT LOCAL>>"
+    property string modificationDate: "<<DO NOT LOCAL>>"
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color valueText: dark ? "#9f9f9f" : "#747474"
-    readonly property color divColor: dark ? "#393939" : "#dddddd"
+    readonly property color valueText: dark ? "#ffffff" : "#000000"
+    readonly property color divColor: dark ? "#474646" : "#eaeaea"
 
     component InfoRow: Item {
         id: ir
@@ -35,7 +35,7 @@ Rectangle {
             color: root.labelText
         }
         Text {
-            x: 123; y: 0; width: 190
+            x: 121; y: 0; width: 192
             text: ir.value
             font.family: Theme.uiFont; font.pixelSize: 11
             color: root.valueText
