@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 482
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string ownerSummary: "Shared Library"
     property string suggestedPeopleSummary: "No people selected"
     property bool suggestionsEnabled: true
@@ -21,18 +23,20 @@ Rectangle {
     signal addOtherPeopleClicked()
     signal deleteSharedLibraryClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkOnTick: "#ffffff"
-    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: activeControls
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     component ShButton: Rectangle {
         property string label: ""
         signal clicked()
-        x: 98; height: 24; radius: 6
+        x: 98; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
