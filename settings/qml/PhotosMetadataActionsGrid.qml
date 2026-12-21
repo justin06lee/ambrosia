@@ -29,15 +29,15 @@ Rectangle {
             height: 20
             radius: 5
             color: btnMa.pressed
-                ? (root.dark ? "#4b4a4a" : "#d8d8d8")
-                : (root.dark ? "#3b3a3a" : "#efefef")
+                ? (root.dark ? "#444242" : "#dadada")
+                : (root.dark ? "#353333" : "#ebebeb")
 
             Text {
                 anchors.centerIn: parent
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#ffffff" : "#000000"
+                color: root.dark ? "#e0e0e0" : "#242424"
             }
 
             MouseArea {

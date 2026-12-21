@@ -24,7 +24,7 @@ Item {
         text: root.locationText
         font.family: Theme.uiFont
         font.pixelSize: 12
-        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d2d2d2" : "#404040"
         renderType: Text.QtRendering
     }
 }
