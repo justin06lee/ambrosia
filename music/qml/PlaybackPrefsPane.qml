@@ -32,16 +32,16 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
-    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: root.dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color trackCol: root.dark ? "#403f3f" : "#ebebeb"
-    readonly property color activeTrackCol: root.dark ? "#626161" : "#d0d0d0"
-    readonly property color tickCol: root.dark ? "#666666" : "#c9c9c9"
+    readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
+    readonly property color divCol: root.dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color checkOffFill: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: root.dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: root.dark ? "#e3e2e2" : "#212121"
+    readonly property color trackCol: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color activeTrackCol: root.dark ? "#565454" : "#c5c5c5"
+    readonly property color tickCol: root.dark ? "#5a5959" : "#bdbdbd"
 
     component PlayCheck: Item {
         property bool checked: false
@@ -212,7 +212,7 @@ Rectangle {
     PlayPopup { y: 880; width: 173.5; label: root.videoStreaming }
 
     Text { x: 50; y: 913; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    PlayPopup { y: 909; width: 197.5; label: root.videoDownload }
+    PlayPopup { y: 909; width: 197.5; height: 23; label: root.videoDownload }
 
     // Bottom full-width divider (y=939.5)
     Rectangle { x: 0; y: 939.5; width: root.width; height: 1; color: root.divCol }

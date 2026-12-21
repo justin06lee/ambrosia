@@ -23,14 +23,12 @@ Item {
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function resetDefaults() {
         sampleRate = "Auto";

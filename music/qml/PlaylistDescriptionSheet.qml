@@ -20,12 +20,10 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color editorFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFace: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
     readonly property color placeholderInk: dark ? "#6e6e6e" : "#8e8e8e"
 
     function open(titleText, currentDesc) {
