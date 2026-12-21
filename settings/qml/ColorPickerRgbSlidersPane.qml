@@ -21,9 +21,9 @@ Item {
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color labelText: dark ? "#c9c9c9" : "#444444"
-    readonly property color valText: dark ? "#e5e5e5" : "#262626"
+    readonly property color valText: dark ? "#fafafa" : "#060606"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -61,7 +61,7 @@ Item {
                 ctx.closePath(); ctx.clip()
                 const cell = 7.5
                 const c0 = root.dark ? "#ffffff" : "#e5e5e5"
-                const c1 = root.dark ? "#323232" : "#ffffff"
+                const c1 = root.dark ? "#333333" : "#ffffff"
                 const cols = Math.ceil(width / cell) + 1
                 for (let row = 0; row < 3; row++) {
                     for (let col = 0; col < cols; col++) {
