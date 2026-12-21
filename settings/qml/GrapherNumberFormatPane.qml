@@ -24,19 +24,19 @@ Rectangle {
     readonly property var notationOptions: ["Scientific", "Engineering"]
     readonly property var useOptions: ["Never", "From:", "Always"]
 
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color ctrlText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color popText: dark ? "#e6e6e6" : "#2f2f2f"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color popFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
-    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color stepFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color stepDiv: dark ? "#636262" : "#cfcfcf"
-    readonly property color stepChev: dark ? "#b2b2b2" : "#858585"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color popFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color chkOffFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color chkOnFill: dark ? "#484646" : "#d5d5d5"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color stepFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color stepDiv: dark ? "#575555" : "#c4c4c4"
+    readonly property color stepChev: dark ? "#a2a1a1" : "#777777"
 
     component SmallCheck: Item {
         id: sc
