@@ -6,12 +6,13 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 252
-    implicitHeight: 24
+    implicitHeight: 26
     width: implicitWidth
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var accountTypes: ["CardDAV", "LDAP", "Exchange"]
     property int currentIndex: 0
 
@@ -25,13 +26,13 @@ Item {
     Rectangle {
         id: pill
         x: 0
-        y: 0
+        y: 1
         width: 252
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#474646" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#434141" : "#dbdbdb")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -39,7 +40,7 @@ Item {
             text: root.accountTypes[root.currentIndex] || "CardDAV"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -52,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

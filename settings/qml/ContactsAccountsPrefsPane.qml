@@ -18,9 +18,9 @@ Item {
     signal helpClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fgColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: dark ? "#717070" : "#c1c1c1"
+    readonly property color btnColor: dark ? "#353333" : "#ebebeb"
+    readonly property color fgColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color dividerColor: dark ? "#646363" : "#b4b4b4"
 
     onDarkChanged: segCanvas.requestPaint()
 

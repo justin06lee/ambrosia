@@ -16,9 +16,9 @@ Item {
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryColor: dark ? "#dad9d9" : "#515151"
     readonly property color mutedColor: "#a7a7a7"
-    readonly property color checkFill: isCompany ? (dark ? "#4c4b4b" : "#e2e2e2") : (dark ? "#403f3f" : "#ebebeb")
-    readonly property color checkMark: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color checkLabelColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkFill: isCompany ? (dark ? "#434141" : "#dbdbdb") : (dark ? "#393838" : "#e6e6e6")
+    readonly property color checkMark: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkLabelColor: dark ? "#dedddd" : "#272727"
 
     onDarkChanged: checkCanvas.requestPaint()
     onIsCompanyChanged: checkCanvas.requestPaint()
