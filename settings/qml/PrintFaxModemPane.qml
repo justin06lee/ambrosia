@@ -16,11 +16,11 @@ Rectangle {
     property bool soundOn: true
     property bool waitForDialTone: true
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color offFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color onFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color onGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color offFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color onFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color onGlyph: dark ? "#e3e2e2" : "#212121"
 
     component RadioBtn: Item {
         id: rb
