@@ -42,7 +42,7 @@ Rectangle {
     Text {
         x: 34; y: 9; width: 65; height: 16
         text: root.message
-        color: root.dark ? "#8b8b8b" : "#6c6c6c"
+        color: root.dark ? "#9c9b9b" : "#6c6c6c"
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter

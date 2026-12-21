@@ -17,17 +17,18 @@ Item {
     implicitHeight: 393
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color searchGlyph: dark ? "#9c9c9c" : "#767676"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
-    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -109,7 +110,7 @@ Item {
             }
 
             Rectangle { x: 1; y: 28; width: 601; height: 1; color: root.hdrSep }
-            Rectangle { visible: root.dark; x: 1; y: 29; width: 601; height: 0.5; color: root.hdrSubSep }
+            Rectangle { x: 1; y: 29; width: 601; height: 0.5; color: root.hdrSubSep }
 
             ListView {
                 x: 1; y: 30; width: 601; height: 249; clip: true
@@ -126,14 +127,14 @@ Item {
         Rectangle {
             x: 479; y: 349; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 557; y: 349; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "OK"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.attributes) }
         }
     }

@@ -23,10 +23,10 @@ Rectangle {
 
     readonly property color headingInk: dark ? "#d9d8d8" : "#383838"
     readonly property color scopeInk: scopeSelected
-        ? (dark ? "#e5e5e5" : "#262626")
+        ? (dark ? "#fafafa" : "#060606")
         : (dark ? "#9c9c9c" : "#767676")
-    readonly property color pillFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color pillInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color pillFill: dark ? "#353333" : "#ebebeb"
+    readonly property color pillInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 10.5; y: 8.5; height: 15

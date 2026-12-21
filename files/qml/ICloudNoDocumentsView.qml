@@ -13,8 +13,8 @@ Rectangle {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color cloudStroke: dark ? "#686767" : "#c8c8c8"
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#fafafa" : "#060606"
     readonly property color linkInk: dark ? "#419cff" : "#0168da"
 
     width: 431

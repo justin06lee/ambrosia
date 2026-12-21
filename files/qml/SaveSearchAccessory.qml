@@ -2,26 +2,26 @@ import QtQuick
 import Ambrosia
 
 // Finder Save Smart Folder accessory view, pixel-matched to macOS 27.3
-// Finder's NavSaveSearch.nib (131×30 pt).
+// Finder's NavSaveSearch.nib (135×32 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 131
-    implicitHeight: 30
+    implicitWidth: 135
+    implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool addToSidebar: false
+    property bool addToSidebar: true
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
 
     Item {
-        x: 10; y: 6; width: 118; height: 16
+        x: 10.5; y: 8; width: 118; height: 16
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
