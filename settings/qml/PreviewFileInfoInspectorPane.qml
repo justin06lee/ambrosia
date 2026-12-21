@@ -18,9 +18,9 @@ Rectangle {
     property string creationDate: "<<DO NOT LOCAL>>"
     property string modificationDate: "<<DO NOT LOCAL>>"
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color valueText: dark ? "#ffffff" : "#000000"
-    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color valueText: dark ? "#fbfbfb" : "#050505"
+    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     component InfoRow: Item {
         id: ir
