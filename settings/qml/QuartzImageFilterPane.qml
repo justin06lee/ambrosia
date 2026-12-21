@@ -15,12 +15,12 @@ Item {
     property bool hasBypass: false
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cbOffBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

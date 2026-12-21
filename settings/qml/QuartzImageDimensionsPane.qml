@@ -16,13 +16,13 @@ Rectangle {
     property string heightValue: "0"
     property bool disableColorCorrection: false
 
-    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color boxFill: root.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#474646" : "#dbdbdb"
-    readonly property color cbOnFill: root.dark ? "#545353" : "#dcdcdc"
-    readonly property color cbOffFill: root.dark ? "#484747" : "#e5e5e5"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color boxFill: root.dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: root.dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color cbOnFill: root.dark ? "#4a4848" : "#d3d3d3"
+    readonly property color cbOffFill: root.dark ? "#3f3e3e" : "#dfdfdf"
 
     // Image Dimensions section
     Text {
@@ -122,7 +122,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
