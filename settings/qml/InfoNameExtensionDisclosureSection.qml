@@ -18,14 +18,14 @@ Item {
     property bool hideExtension: false
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color titleColor: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color titleColor: dark ? "#e3e2e2" : "#212121"
     readonly property color chevColor: dark ? "#808080" : "#bfbfbf"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent

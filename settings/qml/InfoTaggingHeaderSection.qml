@@ -16,12 +16,24 @@ Rectangle {
     property string modifiedLabel: "Modified:"
     property string modifiedValue: ""
     property string tagsText: ""
+    property url iconSource: ""
 
-    readonly property color primaryInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color primaryInk: dark ? "#e3e2e2" : "#212121"
     readonly property color secondaryInk: dark ? "#c8c8c8" : "#444444"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color sepInk: dark ? "#474646" : "#eaeaea"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color sepInk: dark ? "#3f3d3d" : "#e5e5e5"
+
+    Image {
+        x: 10
+        y: 10
+        width: 34
+        height: 34
+        visible: root.iconSource.toString().length > 0
+        source: root.iconSource
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+    }
 
     Text {
         x: 49

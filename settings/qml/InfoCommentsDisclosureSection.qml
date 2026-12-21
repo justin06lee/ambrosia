@@ -15,10 +15,10 @@ Rectangle {
     property string commentsText: ""
 
     readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color dividerInk: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
 
     // Disclosure chevron
     Canvas {

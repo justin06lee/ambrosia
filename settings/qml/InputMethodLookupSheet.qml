@@ -15,14 +15,14 @@ Rectangle {
     property int selectedRow: -1
     property var rowsData: []
 
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color dividerInk: dark ? "#454545" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color dividerInk: dark ? "#424242" : "#e5e5e5"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
 
     // Query input field
     Rectangle {
@@ -118,14 +118,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#383838" : "#e5e5e5"
         }
         Rectangle {
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: root.dark ? "#323232" : "#e9e9e9"
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         // Alternating 19pt rows (y=73.5..257 in window => local 29.5..213)
