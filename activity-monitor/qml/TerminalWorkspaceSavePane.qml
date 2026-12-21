@@ -12,13 +12,13 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool restoreAllCommands: false
-    property bool useAtStartup: false
+    property bool restoreAllCommands: true
+    property bool useAtStartup: true
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Restore all commands (20, 20)
     Item {
@@ -33,13 +33,16 @@ Rectangle {
             radius: 4
             color: root.restoreAllCommands ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.restoreAllCommands
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.dark ? "#e5e5e5" : "#262626"
+                anchors.fill: parent
+                property color ink: root.dark ? "#e3e2e2" : "#212121"
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d"); c.reset();
+                    c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
+                    c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
+                }
             }
         }
         Text {
@@ -84,13 +87,16 @@ Rectangle {
             radius: 4
             color: root.useAtStartup ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.useAtStartup
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.dark ? "#e5e5e5" : "#262626"
+                anchors.fill: parent
+                property color ink: root.dark ? "#e3e2e2" : "#212121"
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d"); c.reset();
+                    c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
+                    c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
+                }
             }
         }
         Text {

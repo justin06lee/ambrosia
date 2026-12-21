@@ -16,17 +16,17 @@ Rectangle {
     property bool useAtStartup: false
     property bool runCommand: false
     property string commandText: ""
-    property bool runInsideShell: true
+    property bool runInsideShell: false
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
     readonly property color disText: dark ? "#686767" : "#b8b8b8"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color checkGlyph: dark ? "#e5e5e5" : "#262626"
-    readonly property color disCheckActiveFill: dark ? "#3a3939" : "#f0f0f0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color disCheckActiveFill: dark ? "#343333" : "#ededed"
     readonly property color disCheckGlyph: dark ? "#767575" : "#b5b5b5"
 
     Text {
@@ -195,7 +195,7 @@ Rectangle {
             radius: 4
             color: root.runCommand
                 ? (root.runInsideShell ? root.checkActiveFill : root.checkFill)
-                : (root.runInsideShell ? root.disCheckActiveFill : (root.dark ? "#292929" : "#e9e9e9"))
+                : (root.runInsideShell ? root.disCheckActiveFill : root.checkFill)
 
             Canvas {
                 id: disCheckCanvas
@@ -227,7 +227,7 @@ Rectangle {
             text: "Run inside shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.runCommand ? root.btnText : root.disText
+            color: root.btnText
         }
         MouseArea {
             anchors.fill: parent
