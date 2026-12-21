@@ -18,7 +18,7 @@ Rectangle {
         x: 160; y: 128; width: 160.5; height: 16
         text: root.message
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#808080" : "#919191"
+        color: root.dark ? "#898989" : "#9c9c9c"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

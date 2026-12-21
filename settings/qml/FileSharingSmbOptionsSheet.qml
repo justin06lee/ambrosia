@@ -18,18 +18,18 @@ Rectangle {
     signal doneClicked()
 
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlInk: dark ? "#e3e3e3" : "#262626"
-    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbChkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color hdrInk: dark ? "#ffffff" : "#2c2c2c"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbChkInk: dark ? "#e3e2e2" : "#212121"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color wellAlt: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color colSep: dark ? "#454545" : "#e5e5e5"
+    readonly property color colSep: dark ? "#444444" : "#e5e5e5"
 
     Rectangle {
         x: 20; y: 20; width: 16; height: 16; radius: 4.5
@@ -108,7 +108,7 @@ Rectangle {
         }
 
         Rectangle { x: 1; y: 28; width: 347; height: 1; color: root.hdrSep }
-        Rectangle { x: 1; y: 29; width: 347; height: 0.5; color: root.dark ? "#323232" : "#e9e9e9" }
+        Rectangle { x: 1; y: 29; width: 347; height: 0.5; color: root.dark ? "#323232" : "#e8e8e8" }
 
         Item {
             x: 1; y: 29; width: 347; height: 96
