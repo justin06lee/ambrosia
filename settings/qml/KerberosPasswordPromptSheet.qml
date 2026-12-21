@@ -21,13 +21,13 @@ Rectangle {
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disInk: dark ? "#616060" : "#b8b8b8"
 
     // Key outline glyph (33.3×50 at 28,20.5)
     Canvas {

@@ -17,9 +17,9 @@ Rectangle {
 
     signal closeClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Key outline glyph (33.3×50 at 28,15.5)
     Canvas {
@@ -52,7 +52,7 @@ Rectangle {
         x: 20; y: 89; width: 837; height: 347
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         Text {
             x: 8; y: 8; width: 821; height: 331

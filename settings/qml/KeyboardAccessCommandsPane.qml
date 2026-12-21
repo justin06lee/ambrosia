@@ -26,7 +26,7 @@ Rectangle {
         height: 150
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -39,7 +39,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 22
                 color: index === root.selectedIndex
-                    ? (root.dk ? "#0a58ca" : "#0064e1")
+                    ? Theme.accent
                     : "transparent"
 
                 Text {
@@ -47,7 +47,7 @@ Rectangle {
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: typeof modelData === "string" ? modelData : (modelData.name || "")
-                    color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#dfdfdf" : "#262626")
+                    color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#fbfbfb" : "#050505")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     renderType: Text.QtRendering
@@ -71,12 +71,12 @@ Rectangle {
         width: 124.5
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Restore Defaults")
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
