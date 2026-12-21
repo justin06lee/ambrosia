@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 428
-    implicitHeight: 106
+    implicitHeight: 107
     width: implicitWidth
     height: implicitHeight
 
@@ -13,9 +13,9 @@ Item {
     signal resendRequested()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -45,7 +45,7 @@ Item {
 
     Rectangle {
         x: 137.5
-        y: 62.5
+        y: 63
         width: 153
         height: 20
         radius: 5
