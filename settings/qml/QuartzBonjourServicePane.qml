@@ -15,11 +15,11 @@ Rectangle {
     property string serviceType: "_afpovertcp._tcp."
     property var presets: ["_afpovertcp._tcp.", "_http._tcp.", "_ssh._tcp.", "_ipp._tcp."]
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
     readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
     readonly property color comboChev: dark ? "#e6e6e6" : "#222222"
 
