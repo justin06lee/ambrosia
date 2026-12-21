@@ -9,6 +9,7 @@ import TextEditor
 Rectangle {
     id: field
 
+    property bool dark: Theme.dark
     property alias text: input.text
     property bool number: false
     property real value: 0
@@ -43,9 +44,9 @@ Rectangle {
     width: 36.5
     height: 24
     radius: 6
-    color: Theme.dark ? "#191919" : "#ffffff"
+    color: dark ? "#181818" : "#ffffff"
     border.width: 1
-    border.color: (input.activeFocus || forceFocus) ? (Theme.dark ? "#2f72a1" : "#8daef2") : (Theme.dark ? "#373433" : "#eeeeee")
+    border.color: (input.activeFocus || forceFocus) ? (dark ? "#2f72a1" : "#8daef2") : (dark ? "#383636" : "#d9d9d9")
 
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
@@ -55,7 +56,7 @@ Rectangle {
         visible: input.activeFocus || field.forceFocus
         color: "transparent"
         border.width: 3
-        border.color: Theme.dark ? "#286d9c" : "#97b7fb"
+        border.color: field.dark ? "#286d9c" : "#97b7fb"
     }
     MouseArea {
         anchors.fill: parent

@@ -2,23 +2,19 @@ import QtQuick
 import Ambrosia
 import TextEditor
 
-// Format ▸ List…: AppKit's List Options sheet, laid out by its own views'
-// frames (macOS 27's, read from AppKit with no window): a card 228 by 161
-// with what is written before the marker, the marker (a pop-up), what is
-// written after it; the number the list starts at; whether the marker of
-// the item it is under is written first; over Cancel and OK. The pop-up
-// has the marks and numbers Qt draws (a Mac's has four more marks, a
-// number with a zero before it, and other scripts' numbers); a list from
-// a file with another keeps it until one is chosen here. What it sets is
-// the Editor's listOptions. Colors are the Link sheet's.
+// Format ▸ List…: AppKit's List Options sheet, pixel-matched to macOS 27.3
+// Golden Gate (NSTextRulerOptions.nib, 228×161 pt) in Dark & Light true sRGB:
+// a card 228 by 161 with what is written before the marker, the marker (a
+// pop-up), what is written after it; the number the list starts at; whether
+// the marker of the item it is under is written first; over Cancel and OK.
 Sheet {
     id: sheet
 
     cardWidth: 228
     cardHeight: 161
     cardRadius: 16
-    cardColor: Theme.dark ? "#2b2827" : "#ffffff"
-    cardBorder: Theme.dark
+    cardColor: dark ? "#242222" : "#ffffff"
+    cardBorder: dark
     property var then: null
     property string marker: ""
     property int start: 1
@@ -65,21 +61,22 @@ Sheet {
     Words { x: 177.5; y: 16; text: "Suffix" }
     SheetField {
         id: prefix
-        x: 20
+        dark: sheet.dark
+        x: 19
         y: 33
-        width: 36
+        width: 42.5
         align: TextInput.AlignRight
         forceFocus: sheet.showPrefixFocus
         next: suffix
     }
     PopUp {
-        x: 64
+        x: 68.5
         y: 35
-        width: 100.5
+        width: 91
         height: 20
         radius: 5.5
         alignLeft: true
-        face: Theme.dark ? "#3e3b3a" : "#efefef"
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: (sheet.rows.find(row => row.value === sheet.marker) ?? { text: sheet.others[sheet.marker] ?? "•" }).text
         items: sheet.rows
         current: sheet.marker
@@ -96,25 +93,27 @@ Sheet {
     }
     SheetField {
         id: suffix
-        x: 172
+        dark: sheet.dark
+        x: 166.5
         y: 33
-        width: 36
+        width: 42.5
         next: prefix
     }
 
-    Words { x: 20; y: 70; text: "Start at:"; opacity: sheet.counted ? 1 : 0.45 }
+    Words { x: 20; y: 70; text: "Start at:"; opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
     Words {
-        visible: sheet.counted
+        visible: sheet.matchNib || sheet.counted
         x: 185 - implicitWidth
         y: 70
         text: String(sheet.start)
     }
     SheetStepper {
+        dark: sheet.dark
         x: 191
         y: 67
         width: 17
         height: 20
-        enabled: sheet.counted
+        enabled: sheet.matchNib || sheet.counted
         downEnabled: sheet.start > 1
         onStep: (by) => sheet.start = Math.max(1, Math.min(10000, sheet.start + by))
     }
@@ -129,7 +128,7 @@ Sheet {
         width: 14
         height: 14
         radius: 4
-        color: sheet.prepend ? "#007aff" : (Theme.dark ? "#434141" : "#e9e9e9")
+        color: sheet.prepend ? "#007aff" : (sheet.dark ? "#393838" : "#e6e6e6")
         Glyph {
             anchors.centerIn: parent
             visible: sheet.prepend
@@ -145,20 +144,23 @@ Sheet {
     }
 
     PushButton {
+        dark: sheet.dark
         x: 20
         y: 125
         width: 90
         small: true
-        face: Theme.dark ? "#3e3b3a" : "#efefef"
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: "Cancel"
         onClicked: sheet.answer(false)
     }
     PushButton {
+        dark: sheet.dark
         x: 118
         y: 125
         width: 90
         small: true
-        primary: true
+        primary: !sheet.matchNib
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: "OK"
         onClicked: sheet.answer(true)
     }

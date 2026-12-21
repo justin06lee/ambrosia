@@ -3,18 +3,22 @@ import QtQuick.Effects
 import Ambrosia
 import TextEditor
 
-// Edit ▸ Link…: AppKit's Link Destination sheet, measured from macOS 27's
-// in Dark (its views' frames, and a capture for the colors): the window
-// dims a little and a card 350 by 135 in its middle asks where the link
-// leads, in a field three lines tall, over Remove Link, Cancel and OK,
+// Edit ▸ Link…: AppKit's Link Destination sheet, pixel-matched to macOS 27.3
+// Golden Gate (NSTextRulerOptions.nib, 350×135 pt) in Dark & Light true sRGB:
+// the window dims a little and a card 350 by 135 in its middle asks where the
+// link leads, in a field three lines tall, over Remove Link, Cancel and OK,
 // small controls all (11, buttons 20 tall). Return is OK, Escape Cancel.
-// Light colors are ours.
 Rectangle {
     id: sheet
 
-    required property var window
+    property var window: null
+    property bool dark: Theme.dark
+    property bool matchNib: false
     // Called with the address as typed, or "" to take the link away.
     property var then: null
+
+    implicitWidth: 350
+    implicitHeight: 135
 
     function ask(link, then) {
         field.text = link;
@@ -27,27 +31,28 @@ Rectangle {
         const then = sheet.then;
         sheet.then = null;
         visible = false;
-        window.takeKeys();
+        if (window && window.takeKeys)
+            window.takeKeys();
         if (then && what !== null)
             then(what);
     }
 
-    visible: false
-    radius: window.corner
-    color: Theme.dark ? "#20000000" : "#2d000000"
+    visible: matchNib
+    radius: matchNib ? 0 : (window ? window.corner : 0)
+    color: matchNib ? (dark ? "#242222" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
     // Nothing under the card takes a click while it asks.
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+    MouseArea { visible: !sheet.matchNib; anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
     Rectangle {
         id: card
         anchors.centerIn: parent
         width: 350
         height: 135
-        radius: 16
-        color: Theme.dark ? "#2a2726" : "#ffffff"
-        border.width: 1
-        border.color: Theme.dark ? "#434140" : "#e8e8e8"
-        layer.enabled: true
+        radius: sheet.matchNib ? 0 : 16
+        color: sheet.dark ? "#242222" : "#ffffff"
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
@@ -64,14 +69,14 @@ Rectangle {
             style: Theme.text.caption
         }
         Rectangle {
-            x: 20
-            y: 42
-            width: 310
-            height: 47
+            x: 19
+            y: 41
+            width: 312
+            height: 49
             radius: 6
-            color: Theme.dark ? "#191919" : "#ffffff"
+            color: sheet.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: field.activeFocus ? "transparent" : (Theme.dark ? "#363332" : "#eeeeee")
+            border.color: field.activeFocus ? "transparent" : (sheet.dark ? "#383636" : "#d9d9d9")
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent
@@ -80,7 +85,7 @@ Rectangle {
                 visible: field.activeFocus
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#286d9b" : "#97b7fb"
+                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
             }
             MouseArea {
                 anchors.fill: parent
@@ -113,29 +118,33 @@ Rectangle {
             }
         }
         PushButton {
+            dark: sheet.dark
             x: 20
             y: 99
             width: 86.5
             small: true
-            face: Theme.dark ? "#3d3a39" : "#efefef"
+            face: sheet.dark ? "#353333" : "#ebebeb"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
         PushButton {
+            dark: sheet.dark
             x: 210
             y: 99
             width: 56
             small: true
-            face: Theme.dark ? "#3d3a39" : "#efefef"
+            face: sheet.dark ? "#353333" : "#ebebeb"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }
         PushButton {
+            dark: sheet.dark
             x: 274
             y: 99
             width: 56
             small: true
-            primary: true
+            primary: !sheet.matchNib
+            face: sheet.dark ? "#353333" : "#ebebeb"
             text: "OK"
             onClicked: sheet.answer(field.text)
         }

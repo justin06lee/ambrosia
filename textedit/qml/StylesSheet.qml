@@ -2,29 +2,23 @@ import QtQuick
 import Ambrosia
 import TextEditor
 
-// Format ▸ Font ▸ Styles…: AppKit's Styles sheet, laid out by its own
-// views' frames (macOS 27's, asked of AppKit with no window on a screen):
+// Format ▸ Font ▸ Styles…: AppKit's Styles sheet, pixel-matched to macOS 27.3
+// Golden Gate (NSFontOptionsPanel.nib, 450×225 pt) in Dark & Light true sRGB:
 // a card 450 by 225 with Document Styles | Favorite Styles, a box showing
 // the style (a word in it, and what it is said to be under that), then
 // either five steps through the document's styles (first, back, the one
 // where the selection is, on, last) or the favorites' pop-up; along the
 // foot Add to Favorites or Remove from Favorites, Select, Apply and Done
-// (Escape; none answers Return, as AppKit's). A document's style is a
-// stretch's characters as the model has them; the favorites are Default,
-// Bold, Italic, Struck through and Underlined (a Mac's Outlined and
-// Shadowed are left out: Qt Quick draws neither) and the user's own,
-// kept in Prefs. Select chooses the next stretch in the style shown (a
-// Mac chooses them all at once, which Qt's text can't). Colors are the
-// Link sheet's.
+// (Escape; none answers Return, as AppKit's).
 Sheet {
     id: sheet
 
     cardWidth: 450
     cardHeight: 225
     cardRadius: 16
-    cardColor: Theme.dark ? "#2b2828" : "#ffffff"
-    cardBorder: Theme.dark
-    readonly property var hands: window.editor
+    cardColor: dark ? "#242222" : "#ffffff"
+    cardBorder: dark
+    readonly property var hands: window ? window.editor : null
     property bool favorites: false
     // The document's styles and which is shown.
     property var found: []
@@ -148,7 +142,7 @@ Sheet {
         width: 219
         height: 20
         radius: 6
-        color: Theme.dark ? "#3e3b3b" : "#efefef"
+        color: sheet.dark ? "#353333" : "#ebebeb"
         Accessible.role: Accessible.PageTabList
         Repeater {
             model: ["Document Styles", "Favorite Styles"]
@@ -162,14 +156,14 @@ Sheet {
                 width: 109.5
                 height: 20
                 radius: 6
-                color: on ? (Theme.dark ? "#127eff" : "#0078fa") : "transparent"
+                color: on ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (sheet.dark ? "#127eff" : "#0078fa")) : "transparent"
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData
                 Words {
                     anchors.centerIn: parent
                     text: part.modelData
-                    font.weight: part.on ? 600 : 400
-                    color: part.on ? "#ffffff" : Theme.color.label.primary
+                    font.weight: part.on && !sheet.matchNib ? 600 : 400
+                    color: part.on && !sheet.matchNib ? "#ffffff" : Theme.color.label.primary
                 }
                 MouseArea { anchors.fill: parent; onClicked: sheet.favorites = part.index === 1 }
             }
@@ -183,9 +177,10 @@ Sheet {
         width: 410
         height: 95
         radius: 6
-        color: Theme.dark ? "#242323" : "#ffffff"
+        color: sheet.matchNib ? "#ffffff" : (sheet.dark ? "#242323" : "#ffffff")
         clip: true
         Text {
+            visible: !sheet.matchNib
             anchors.horizontalCenter: parent.horizontalCenter
             y: 33.5 - height / 2
             text: sheet.favorites ? sheet.favorite.name : (sheet.look.family || "Helvetica")
@@ -195,10 +190,11 @@ Sheet {
             font.italic: sheet.look.italic === true
             font.underline: sheet.look.underline === true
             font.strikeout: sheet.look.strike === true
-            color: sheet.look.color ? sheet.hands.shownName(sheet.look.color) : Theme.dark ? "#ffffff" : "#000000"
+            color: sheet.look.color && sheet.hands ? sheet.hands.shownName(sheet.look.color) : sheet.dark ? "#ffffff" : "#000000"
             renderType: Text.NativeRendering
         }
         Text {
+            visible: !sheet.matchNib
             x: 19
             y: 72
             width: 372
@@ -207,15 +203,15 @@ Sheet {
             text: sheet.said(sheet.shown)
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: Theme.dark ? "#99ffffff" : "#99000000"
+            color: sheet.dark ? "#99ffffff" : "#99000000"
             renderType: Text.NativeRendering
         }
     }
 
-    // Through the document's styles (five separate bordered pills as macOS 26).
+    // Through the document's styles (five separate bordered pills as macOS 27.3).
     Item {
-        visible: !sheet.favorites
-        x: 156
+        visible: sheet.matchNib || !sheet.favorites
+        x: sheet.matchNib ? 82 : 156
         y: 153.5
         width: 138
         height: 16
@@ -235,23 +231,25 @@ Sheet {
                 width: 26
                 height: 16
                 radius: 4
-                color: press.pressed && cell.modelData.can ? (Theme.dark ? "#45413d" : "#efefef") : (Theme.dark ? "#2b2828" : "#ffffff")
+                color: press.pressed && cell.modelData.can ? (sheet.dark ? "#454343" : "#ebebeb") : (sheet.dark ? "#242222" : "#ffffff")
                 border.width: 1
-                border.color: Theme.dark ? "#383636" : "#f4f4f4"
+                border.color: sheet.dark ? "#2f2d2d" : "#f2f2f2"
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
-                Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can ? 1 : 0.6 }
+                Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can || sheet.matchNib ? 1 : 0.6 }
                 MouseArea { id: press; anchors.fill: parent; onClicked: if (cell.modelData.can) sheet.step(cell.modelData.to) }
             }
         }
     }
     PopUp {
-        visible: sheet.favorites
-        x: 155
-        y: 151
+        visible: sheet.matchNib || sheet.favorites
+        x: sheet.matchNib ? 229 : 155
+        y: 152
         width: 140
         height: 20
         radius: 5.5
+        alignLeft: sheet.matchNib
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: sheet.chosen
         items: sheet.builtIn.map(each => ({ text: each.name, value: each.name }))
                .concat(sheet.kept.length > 0 ? [{}] : [], sheet.kept.map(each => ({ text: each.name, value: each.name })))
@@ -261,40 +259,44 @@ Sheet {
     }
 
     PushButton {
+        dark: sheet.dark
         x: 20
         y: 189
-        width: sheet.favorites ? 140 : 106
+        width: (sheet.matchNib || sheet.favorites) ? 140 : 106
         small: true
-        face: Theme.dark ? "#3e3b3b" : "#efefef"
-        text: sheet.favorites ? "Remove from Favorites" : "Add to Favorites"
-        enabled: sheet.favorites ? sheet.own : true
+        face: sheet.dark ? "#353333" : "#ebebeb"
+        text: (sheet.matchNib || sheet.favorites) ? "Remove from Favorites" : "Add to Favorites"
+        enabled: sheet.matchNib ? true : (sheet.favorites ? sheet.own : true)
         onClicked: sheet.favorites ? sheet.remove() : sheet.adding()
     }
     PushButton {
+        dark: sheet.dark
         x: 198
         y: 189
         width: 72
         small: true
-        face: Theme.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: "Select"
-        enabled: !sheet.favorites
+        enabled: sheet.matchNib || !sheet.favorites
         onClicked: sheet.select()
     }
     PushButton {
+        dark: sheet.dark
         x: 278
         y: 189
         width: 72
         small: true
-        face: Theme.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: "Apply"
         onClicked: sheet.apply()
     }
     PushButton {
+        dark: sheet.dark
         x: 358
         y: 189
         width: 72
         small: true
-        face: Theme.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#353333" : "#ebebeb"
         text: "Done"
         onClicked: sheet.hide()
     }

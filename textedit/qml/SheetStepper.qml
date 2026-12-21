@@ -2,19 +2,20 @@ import QtQuick
 import Ambrosia
 import TextEditor
 
-// A small stepper on a sheet: one more by its upper half, one fewer by
-// its lower.
+// A small stepper on a sheet (macOS 27.3): one more by its upper half, one
+// fewer by its lower.
 Rectangle {
     id: stepper
 
+    property bool dark: Theme.dark
     property bool downEnabled: true
     signal step(int by)
 
     width: 20
     height: 24
     radius: 6
-    color: !enabled ? (Theme.dark ? "#333131" : "#f6f6f6")
-         : (tap.pressed ? (Theme.dark ? "#55524e" : "#d8d8d8") : (Theme.dark ? "#3d3a3a" : "#efefef"))
+    color: !enabled ? (dark ? "#2d2b2b" : "#f5f5f5")
+         : (tap.pressed ? (dark ? "#454343" : "#dcdcdc") : (dark ? "#353333" : "#ebebeb"))
 
     Item {
         visible: stepper.enabled && !stepper.downEnabled
@@ -29,7 +30,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             height: stepper.height
             radius: stepper.radius
-            color: Theme.dark ? "#333131" : "#f6f6f6"
+            color: stepper.dark ? "#2d2b2b" : "#f5f5f5"
         }
     }
 
@@ -38,7 +39,7 @@ Rectangle {
         y: Math.round(parent.height / 2) - 0.5
         width: parent.width - 6
         height: 1
-        color: Theme.dark ? "#605d5d" : "#d2d2d2"
+        color: stepper.dark ? "#514f4f" : "#cbcbcb"
         opacity: stepper.enabled ? 1 : 0.7
     }
 
