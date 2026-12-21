@@ -10,15 +10,16 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property int countIndex: 0
     property var countOptions: ["1", "2", "3", "4", "5", "6"]
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
-    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
-    readonly property color chevInk: dk ? "#d8d8d8" : "#303030"
+    readonly property color labelInk: dk ? "#fafafa" : "#060606"
+    readonly property color popFill: dk ? "#353333" : "#ebebeb"
+    readonly property color popInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color chevInk: dk ? "#e0e0e0" : "#242424"
 
     onDkChanged: countChev.requestPaint()
 

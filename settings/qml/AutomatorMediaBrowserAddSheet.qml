@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     default property alias content: browserSlot.data
 
     signal cancelRequested()
@@ -37,15 +38,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#474646" : "#e2e2e2")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#454343" : "#dcdcdc")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -63,15 +64,15 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-            ? (root.dk ? "#474646" : "#e2e2e2")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#454343" : "#dcdcdc")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
