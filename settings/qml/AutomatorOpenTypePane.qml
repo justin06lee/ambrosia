@@ -15,10 +15,10 @@ Rectangle {
     property string selectedType: ""
     property var documentTypes: [""]
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chevInk: dark ? "#d8d8d8" : "#303030"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 90; y: 24; width: 35.5

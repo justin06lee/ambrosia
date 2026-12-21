@@ -10,20 +10,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property int durationSeconds: 5
     property int minDuration: 0
     property int maxDuration: 999
     signal durationEdited(int seconds)
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color ink: dk ? "#fafafa" : "#060606"
     readonly property color fieldBg: dk ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepTop: dk ? "#3b3a3a" : "#efefef"
-    readonly property color stepBot: dk ? "#302f2f" : "#f7f7f7"
-    readonly property color stepDiv: dk ? "#525151" : "#dddddd"
-    readonly property color stepChev: dk ? "#b6b6b6" : "#626262"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
+    readonly property color stepTop: dk ? "#353333" : "#ebebeb"
+    readonly property color stepBot: dk ? "#2d2b2b" : "#f5f5f5"
+    readonly property color stepDiv: dk ? "#514f4f" : "#cbcbcb"
+    readonly property color stepDivBot: dk ? "#484646" : "#d5d5d5"
+    readonly property color stepChev: dk ? "#a4a3a3" : "#767676"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -34,9 +36,9 @@ Item {
         renderType: Text.QtRendering
     }
 
-    // Numeric field (232.5, 8, 34x24, r=6)
+    // Numeric field (233, 8, 34x24, r=6)
     Rectangle {
-        x: 232.5; y: 8; width: 34; height: 24; radius: 6
+        x: 233; y: 8; width: 34; height: 24; radius: 6
         color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
         TextInput {
             anchors.fill: parent
@@ -55,9 +57,9 @@ Item {
         }
     }
 
-    // Stepper (273.5, 9, 17x20, r=5)
+    // Stepper (274, 9, 17x20, r=5)
     Item {
-        x: 273.5; y: 9; width: 17; height: 20
+        x: 274; y: 9; width: 17; height: 20
         Canvas {
             id: stepC; anchors.fill: parent
             onPaint: {
@@ -77,8 +79,9 @@ Item {
                 ctx.lineTo(r, h); ctx.quadraticCurveTo(0, h, 0, h - r); ctx.closePath()
                 ctx.fillStyle = root.stepBot; ctx.fill()
                 ctx.restore()
-                // Divider
-                ctx.fillStyle = root.stepDiv; ctx.fillRect(3, 10.0, w - 6, 1)
+                // Divider (exact 1 pt split across top/bottom halves)
+                ctx.fillStyle = root.stepDiv; ctx.fillRect(3, 9.5, w - 6, 0.5)
+                ctx.fillStyle = root.stepDivBot; ctx.fillRect(3, 10.0, w - 6, 0.5)
                 // Chevrons
                 ctx.strokeStyle = root.stepChev; ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(5.6, 6.4); ctx.lineTo(8.5, 3.6); ctx.lineTo(11.4, 6.4); ctx.stroke()

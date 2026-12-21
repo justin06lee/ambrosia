@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property bool repeatEnabled: false
     property bool shuffleEnabled: false
 
@@ -36,8 +37,8 @@ Item {
             height: 14
             radius: 4
             color: root.repeatEnabled
-                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#434141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: repTick
@@ -46,7 +47,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -70,7 +71,7 @@ Item {
             text: "Repeat"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -96,8 +97,8 @@ Item {
             height: 14
             radius: 4
             color: root.shuffleEnabled
-                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#434141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: shufTick
@@ -106,7 +107,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -130,7 +131,7 @@ Item {
             text: "Shuffle"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
