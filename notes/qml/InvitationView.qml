@@ -6,6 +6,7 @@ import Ambrosia
 Rectangle {
     id: view
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property string headingText: "Do not localize"
@@ -13,15 +14,15 @@ Rectangle {
     property string buttonText: "Do not localize"
     signal acceptClicked()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: (activeControls && !matchNib)
         ? "#017aff"
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: activeControls ? "#0066d6" : (Theme.dark ? "#464544" : "#d6d6d6")
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color detailInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color iconInk: Theme.dark ? "#6a6a6a" : "#8c8c8c"
-    readonly property color btnInk: activeControls ? "#ffffff" : (Theme.dark ? "#dfdfdf" : "#212121")
+        : (dark ? "#343434" : "#eeeeee")
+    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (dark ? "#444242" : "#dadada")
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color detailInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color iconInk: dark ? "#6a6a6a" : "#8c8c8c"
+    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
 
     width: 300
     height: 300
@@ -33,8 +34,8 @@ Rectangle {
         y: 63
         width: 22
         height: 19
-        property bool dark: Theme.dark
-        onDarkChanged: requestPaint()
+        property color ink: view.iconInk
+        onInkChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
             c.clearRect(0, 0, width, height);

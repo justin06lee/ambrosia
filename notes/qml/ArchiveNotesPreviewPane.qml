@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 420
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string headerTitle: "Do not localize"
     property string headerSubtitle: "Do not localize"
@@ -21,11 +22,11 @@ Rectangle {
     signal previousClicked()
     signal nextClicked()
 
-    readonly property color primaryInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color secondaryInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnPillFill: Theme.dark ? "#323131" : "#f5f5f5"
-    readonly property color arrowInk: Theme.dark ? "#adadad" : "#8d8d8d"
-    readonly property color spinnerInk: Theme.dark ? "#767575" : "#a7a7a7"
+    readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnPillFill: "transparent"
+    readonly property color arrowInk: dark ? "#8e8d8d" : "#8d8d8d"
+    readonly property color spinnerInk: dark ? "#767575" : "#a7a7a7"
 
     // Previous arrow pill button (x=8, y=10.5, 18.5×18.5)
     Rectangle {
@@ -138,6 +139,7 @@ Rectangle {
         y: 208
         spacing: 4
         Text {
+            anchors.horizontalCenter: parent.horizontalCenter
             text: root.statusTitle
             color: root.primaryInk
             font.family: Theme.uiFont
@@ -145,6 +147,7 @@ Rectangle {
             font.weight: Font.DemiBold
         }
         Text {
+            anchors.horizontalCenter: parent.horizontalCenter
             text: root.statusSubtitle
             color: root.secondaryInk
             font.family: Theme.uiFont
