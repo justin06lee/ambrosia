@@ -26,7 +26,7 @@ Rectangle {
         height: 179
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
 
         // Table header (28pt)
         Item {
@@ -42,7 +42,7 @@ Rectangle {
                 width: 3
                 height: 3
                 radius: 1.5
-                color: root.dk ? "#e5e5e5" : "#242424"
+                color: root.dk ? "#fbfbfb" : "#050505"
             }
 
             // Column divider 1 (global x=71 -> local 37)
@@ -52,14 +52,14 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
 
             Text {
                 x: 43.5
                 y: 7.5
                 text: qsTr("Items to import")
-                color: root.dk ? "#e5e5e5" : "#242424"
+                color: root.dk ? "#fbfbfb" : "#050505"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -73,7 +73,7 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
         }
 
@@ -83,15 +83,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dk ? "#393939" : "#e5e5e5"
+            color: root.dk ? "#383838" : "#e5e5e5"
         }
         Rectangle {
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            visible: root.dk
-            color: "#343434"
+            color: root.dk ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -107,7 +106,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 20
                 color: index === root.selectedIndex
-                    ? (root.dk ? "#0a58ca" : "#0064e1")
+                    ? Theme.accent
                     : "transparent"
 
                 Text {

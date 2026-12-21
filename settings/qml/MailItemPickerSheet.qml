@@ -19,16 +19,16 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellStripe: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubRule: dark ? "#343434" : "#ffffff"
-    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4a4949" : "#dfdfdf"
-    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
+    readonly property color wellStripe: dark ? "#292929" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubRule: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
@@ -78,7 +78,6 @@ Item {
             width: 366
             height: 0.5
             color: root.hdrSubRule
-            visible: root.dark
         }
 
         // Alternating 16pt stripes
@@ -96,7 +95,7 @@ Item {
             delegate: Rectangle {
                 width: ListView.view.width
                 height: 16
-                color: index === root.selectedIndex ? "#007aff" : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
                 Text {
                     x: 33.5
                     anchors.verticalCenter: parent.verticalCenter
