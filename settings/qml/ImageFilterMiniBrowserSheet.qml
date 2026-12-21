@@ -26,9 +26,9 @@ Rectangle {
         width: 273
         height: 18
         radius: 9
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: glassCanvas
@@ -41,7 +41,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#adadad" : "#878787"
+                ctx.strokeStyle = isDark ? "#a6a5a5" : "#828282"
                 ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -64,7 +64,7 @@ Rectangle {
             onTextChanged: root.searchQuery = text
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             verticalAlignment: TextInput.AlignVCenter
             clip: true
 
@@ -75,7 +75,7 @@ Rectangle {
                 visible: searchInput.text.length === 0
                 font.family: Theme.uiFont
                 font.pixelSize: 10
-                color: root.dark ? "#adadad" : "#878787"
+                color: root.dark ? "#a6a5a5" : "#828282"
             }
         }
     }
@@ -106,11 +106,11 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
                 var rows = isDark ? [
-                    [1.0, 2.0, "#4e4d4d"], [3.0, 2.5, "#4d4c4c"], [5.5, 2.0, "#4c4b4b"],
-                    [7.5, 1.5, "#4b4949"], [9.0, 2.0, "#494949"], [11.0, 2.0, "#494848"],
-                    [13.0, 1.5, "#484747"], [14.5, 3.5, "#474646"]
+                    [1.0, 2.0, "#454343"], [3.0, 2.5, "#444242"], [5.5, 2.0, "#434141"],
+                    [7.5, 1.5, "#424040"], [9.0, 2.0, "#413f3f"], [11.0, 2.0, "#403f3f"],
+                    [13.0, 1.5, "#3f3e3e"], [14.5, 3.5, "#3f3d3d"]
                 ] : [
-                    [1.0, 6.0, "#f9f9f9"], [7.0, 2.5, "#f8f8f8"],
+                    [1.0, 2.5, "#fafafa"], [3.5, 3.5, "#f9f9f9"], [7.0, 2.5, "#f8f8f8"],
                     [9.5, 3.0, "#f7f7f7"], [12.5, 3.5, "#f6f6f6"], [16.0, 2.0, "#f5f5f5"]
                 ]
                 for (var i = 0; i < rows.length; i++) {
@@ -119,7 +119,7 @@ Rectangle {
                 }
 
                 // Outer 1pt border and middle 2pt divider
-                ctx.fillStyle = isDark ? "#676666" : "#b4b4b4"
+                ctx.fillStyle = isDark ? "#5b5959" : "#b4b4b4"
                 ctx.fillRect(0, 0, width, 1)
                 ctx.fillRect(0, height - 1, width, 1)
                 ctx.fillRect(0, 0, 1, height)
@@ -160,8 +160,8 @@ Rectangle {
             height: 12
             radius: 3
             color: root.previewEnabled
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cbCheck
@@ -172,7 +172,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.5
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -191,7 +191,7 @@ Rectangle {
             text: "Preview"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
         }
 
         MouseArea {
@@ -208,15 +208,15 @@ Rectangle {
         height: 16
         radius: 4
         color: cancelArea.pressed
-            ? (root.dark ? "#454444" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {
@@ -234,15 +234,15 @@ Rectangle {
         height: 16
         radius: 4
         color: okArea.pressed
-            ? (root.dark ? "#454444" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {

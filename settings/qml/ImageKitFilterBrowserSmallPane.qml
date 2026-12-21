@@ -40,9 +40,9 @@ Item {
         width: 337
         height: 22
         radius: 11
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: searchIconCanvas
@@ -53,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#adadad" : "#878787"
+                ctx.strokeStyle = root.dark ? "#a6a5a5" : "#828282"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -76,7 +76,7 @@ Item {
             onTextChanged: root.searchText = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             renderType: Text.QtRendering
             clip: true
 
@@ -85,7 +85,7 @@ Item {
                 text: "Search"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#adadad" : "#878787"
+                color: root.dark ? "#a6a5a5" : "#828282"
                 renderType: Text.QtRendering
             }
         }
@@ -114,18 +114,18 @@ Item {
                 var ctx = getContext("2d")
                 ctx.reset()
                 var rows = root.dark ? [
-                    [1.0, 2.0, "#4e4d4d"], [3.0, 3.0, "#4d4c4c"], [6.0, 1.5, "#4c4b4b"],
-                    [7.5, 2.5, "#4b4949"], [10.0, 2.0, "#494949"], [12.0, 1.5, "#494848"],
-                    [13.5, 2.5, "#484747"], [16.0, 3.0, "#474646"]
+                    [1.0, 2.0, "#454343"], [3.0, 3.0, "#444242"], [6.0, 1.5, "#434141"],
+                    [7.5, 2.5, "#424040"], [10.0, 2.0, "#413f3f"], [12.0, 1.5, "#403f3f"],
+                    [13.5, 2.5, "#3f3e3e"], [16.0, 3.0, "#3f3d3d"]
                 ] : [
-                    [1.0, 6.0, "#f9f9f9"], [7.0, 3.0, "#f8f8f8"],
-                    [10.0, 3.0, "#f7f7f7"], [13.0, 3.5, "#f6f6f6"], [16.5, 2.5, "#f5f5f5"]
+                    [1.0, 2.5, "#fafafa"], [3.5, 4.0, "#f9f9f9"], [7.5, 3.0, "#f8f8f8"],
+                    [10.5, 2.5, "#f7f7f7"], [13.0, 4.0, "#f6f6f6"], [17.0, 2.0, "#f5f5f5"]
                 ]
                 for (var i = 0; i < rows.length; i++) {
                     ctx.fillStyle = rows[i][2]
                     ctx.fillRect(1, rows[i][0], 42, rows[i][1])
                 }
-                ctx.fillStyle = root.dark ? "#676666" : "#b4b4b4"
+                ctx.fillStyle = root.dark ? "#5b5959" : "#b4b4b4"
                 ctx.fillRect(0, 0, 44, 1)
                 ctx.fillRect(0, 19, 44, 1)
                 ctx.fillRect(0, 0, 1, 20)
@@ -160,13 +160,13 @@ Item {
                 var ctx = getContext("2d")
                 ctx.reset()
                 ctx.fillStyle = root.previewEnabled
-                    ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                    : (root.dark ? "#403f3f" : "#ebebeb")
+                    ? (root.dark ? "#434141" : "#dbdbdb")
+                    : (root.dark ? "#393838" : "#e6e6e6")
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, 14, 14, 3.5, 3.5)
                 ctx.fill()
                 if (root.previewEnabled) {
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -185,7 +185,7 @@ Item {
             text: "Preview"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             renderType: Text.QtRendering
         }
 
@@ -203,15 +203,15 @@ Item {
         height: 20
         radius: 5
         color: cancelMa.pressed
-            ? (root.dark ? "#454444" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -230,15 +230,15 @@ Item {
         height: 20
         radius: 5
         color: okMa.pressed
-            ? (root.dark ? "#454444" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
