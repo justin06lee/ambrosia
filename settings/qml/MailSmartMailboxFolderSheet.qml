@@ -15,10 +15,11 @@ Item {
     signal accepted(string name)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -66,7 +67,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -80,7 +81,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
