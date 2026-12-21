@@ -1,5 +1,5 @@
 // WirelessCaptureSnifferSheet.qml — Wireless Diagnostics Wi-Fi frame capture sniffer sheet
-// Reference: macOS 26 WDCapture-win-484x237 (opaque 484x227)
+// Reference: macOS 27.3 Golden Gate WDCapture (484x227)
 import QtQuick
 import Ambrosia 1.0
 
@@ -18,13 +18,13 @@ Item {
 
     signal startToggled(bool capturing, string channel, string channelWidth)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color controlBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color controlPressedBg: dark ? "#3e3e3e" : "#d3d3d3"
-    readonly property color controlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color chevronColor: dark ? "#d8d8d8" : "#282828"
+    readonly property color controlBg: dark ? "#353333" : "#ebebeb"
+    readonly property color controlPressedBg: dark ? "#464444" : "#dcdcdc"
+    readonly property color controlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevronColor: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: {
         chanChevron.requestPaint()

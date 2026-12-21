@@ -1,4 +1,4 @@
-// macOS 26 Wi-Fi Add Profile "Show password" checkbox row (CWAddProfileDialog-view-450x18).
+// macOS 27.3 Golden Gate Wi-Fi Add Profile "Show password" checkbox row (CWAddProfileDialog, 450x18).
 import QtQuick
 import Ambrosia
 
@@ -7,13 +7,14 @@ Item {
     implicitWidth: 450
     implicitHeight: 18
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property bool showPassword: true
     signal toggled(bool checked)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -22,19 +23,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.showPassword
-                   ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                   : (root.isDark ? "#343434" : "#dedede")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: showChk
                 anchors.fill: parent
                 visible: root.showPassword
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -50,7 +51,7 @@ Item {
             text: "Show password"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 

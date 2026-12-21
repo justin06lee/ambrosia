@@ -1,11 +1,11 @@
-// macOS 26 Wireless Diagnostics Additional Information pane (WDAdditionalInfo-view-446x306).
+// macOS 27.3 Golden Gate Wireless Diagnostics Additional Information pane (WDAdditionalInfo, 446x302).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 446
-    implicitHeight: 306
+    implicitHeight: 302
     width: implicitWidth
     height: implicitHeight
 
@@ -16,10 +16,10 @@ Item {
 
     Rectangle {
         x: 0
-        y: 4
+        y: 0
         width: 446
         height: 302
-        color: root.dark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
 
         Text {
             x: 20
@@ -55,9 +55,9 @@ Item {
             width: 408
             height: 184
             radius: 6
-            color: root.dark ? "#161616" : "#ffffff"
+            color: root.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#333333" : "#d1d1d1"
+            border.color: root.dark ? "#383636" : "#d9d9d9"
 
             Text {
                 x: 7
