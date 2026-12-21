@@ -10,7 +10,8 @@ Item {
     implicitWidth: 611
     implicitHeight: 582
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property bool showPreview: !matchNib
     property bool showMap: !matchNib
@@ -48,21 +49,19 @@ Item {
 
     signal adjusted(string newDateText, string zone, string city)
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color dpFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color dpRim: Theme.dark ? "#323131" : "#efefef"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color dpFill: dark ? "#171717" : "#ffffff"
+    readonly property color dpRim: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color comboBtnFill: dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(title, sourceUrl, dateStr) {
         photoTitle = title && title.length > 0 ? title : "Selected Photo";
@@ -210,6 +209,10 @@ Item {
         Rectangle {
             x: 490.5; y: 100.5; width: 19.5; height: 24; radius: 6
             color: sheet.ctrlFill
+            Rectangle {
+                x: 3; y: 11.5; width: parent.width - 6; height: 1
+                color: sheet.dark ? "#555353" : "#cbcbcb"
+            }
             Canvas {
                 anchors.fill: parent
                 property color ink: sheet.labelInk
@@ -350,7 +353,7 @@ Item {
 
         // Bottom buttons: Revert, Cancel, Adjust
         Rectangle {
-            x: 20; y: 538; width: 63.5; height: 24; radius: 6.5
+            x: 20; y: 538; width: 63.5; height: 24; radius: 7
             color: revMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -366,7 +369,7 @@ Item {
         }
 
         Rectangle {
-            x: 443; y: 538; width: 68; height: 24; radius: 6.5
+            x: 443; y: 538; width: 68; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -379,7 +382,7 @@ Item {
         }
 
         Rectangle {
-            x: 523; y: 538; width: 68; height: 24; radius: 6.5
+            x: 523; y: 538; width: 68; height: 24; radius: 7
             color: adjMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

@@ -23,9 +23,9 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: 25
@@ -55,7 +55,7 @@ Rectangle {
         y: 52
         width: 220.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -141,7 +141,7 @@ Rectangle {
         y: 125
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -164,7 +164,7 @@ Rectangle {
         y: 125
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {

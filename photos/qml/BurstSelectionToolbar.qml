@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property int photoCount: 0
     property string burstTitle: "Burst (" + photoCount + " Photos)"
     property string promptText: "Make a Selection"
@@ -21,11 +23,11 @@ Rectangle {
     signal cancelled()
     signal doneClicked()
 
-    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color primaryFill: "#017aff"
-    readonly property color primaryInk: "#ffffff"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryFill: activeControls ? "#017aff" : btnFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
 
     Text {
         x: 8; y: 8; width: 142; height: 17
@@ -46,9 +48,9 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Cancel button (x=769, y=4, w=66, h=24, r=6)
+    // Cancel button (x=769, y=4, w=66, h=24, r=7)
     Rectangle {
-        x: root.width - 138; y: 4; width: 66; height: 24; radius: 6
+        x: root.width - 138; y: 4; width: 66; height: 24; radius: 7
         color: root.btnFill
 
         Text {
@@ -67,9 +69,9 @@ Rectangle {
         }
     }
 
-    // Done button (x=843, y=4, w=56, h=24, r=6 — macOS 27.3 default blue)
+    // Done button (x=843, y=4, w=56, h=24, r=7)
     Rectangle {
-        x: root.width - 64; y: 4; width: 56; height: 24; radius: 6
+        x: root.width - 64; y: 4; width: 56; height: 24; radius: 7
         color: root.primaryFill
 
         Text {

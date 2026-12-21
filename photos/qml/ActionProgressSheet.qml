@@ -10,7 +10,8 @@ Item {
     implicitWidth: 445
     implicitHeight: 68
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property alias cardItem: card
 
@@ -18,10 +19,10 @@ Item {
     property real progress: 0.0
     property var onCancel: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color stopFill: Theme.dark ? "#a8a8a8" : "#919191"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color stopFill: dark ? "#9c9b9b" : "#7f7f7f"
 
     function open(title, cb) {
         heading = title || "Working…";
@@ -44,7 +45,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -55,7 +56,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -71,7 +72,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // 48×48 Photos icon placeholder (hidden in nib match mode)
@@ -81,9 +82,9 @@ Item {
             width: 48
             height: 48
             radius: 10
-            color: Theme.dark ? "#2c2c2e" : "#ffffff"
+            color: sheet.dark ? "#2c2c2e" : "#ffffff"
             border.width: 1
-            border.color: Theme.dark ? "#3c3c3e" : "#d8d8d8"
+            border.color: sheet.dark ? "#3c3c3e" : "#d8d8d8"
             visible: !sheet.matchNib
         }
 
@@ -102,16 +103,21 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Progress bar (76, 30, 329×8, r=4, 0.5pt rim)
+        // Progress bar (76, 30, 329×8, r=4, nested 0.5pt rim)
         Rectangle {
             x: 76
             y: 30
             width: 329
             height: 8
             radius: 4
-            color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-            border.width: 0.5
-            border.color: Theme.dark ? "#454444" : "#e5e5e5"
+            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                radius: 3.5
+                color: sheet.dark ? "#353333" : "#f0f0f0"
+            }
 
             Rectangle {
                 x: 0
@@ -119,7 +125,7 @@ Item {
                 width: Math.max(4, Math.round(329 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.progress > 0 && sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                color: sheet.progress > 0 && sheet.activeControls ? sheet.accentBlue : "#ababab"
             }
         }
 
@@ -134,7 +140,7 @@ Item {
 
             Canvas {
                 anchors.fill: parent
-                property bool dark: Theme.dark
+                property bool dark: sheet.dark
                 onDarkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
