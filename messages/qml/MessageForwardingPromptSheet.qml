@@ -17,10 +17,10 @@ Rectangle {
     signal turnOnClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color iconColor: dark ? "#a8a8a8" : "#919191"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color iconColor: dark ? "#9c9b9b" : "#7f7f7f"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Dual speech-bubble icon (111..162, 29.5..71)
     Canvas {
