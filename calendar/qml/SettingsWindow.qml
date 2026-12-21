@@ -15,16 +15,16 @@ PreferencesWindow {
 
     wide: tabs[current]?.wide ?? 537
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#312e2d" : "#ffffff"
-    ground: dark ? "#292623" : "#ffffff"
-    hairline: dark ? "#3a3837" : "#e8e8e8"
+    strip: dark ? "#2b2929" : "#ffffff"
+    ground: dark ? "#242222" : "#ffffff"
+    hairline: dark ? "#383636" : "#e5e5e5"
     accent: Look.red
-    readonly property color ruleColor: dark ? "#474643" : "#e5e5e5"
-    readonly property color boxFill: dark ? "#312e2d" : "#f8f8f8"
-    readonly property color groundPopup: dark ? "#3b3938" : "#efefef"
-    readonly property color cardPopup: dark ? "#45413d" : "#e7e7e7"
-    readonly property color disabledPopup: dark ? "#32302e" : "#f5f5f5"
-    readonly property color checkOff: dark ? "#41403d" : "#e9e9e9"
+    readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color groundPopup: dark ? "#353333" : "#ebebeb"
+    readonly property color cardPopup: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color disabledPopup: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color checkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color checkAccent: dark ? "#ff484a" : "#fa373b"
     readonly property color linkBlue: dark ? "#188cff" : "#007aff"
 
