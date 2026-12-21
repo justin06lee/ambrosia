@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 271
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string sheetTitle: "Manage Account Access"
     property string statusText: "<Do not localize>"
     property bool loading: true
@@ -21,18 +23,18 @@ Rectangle {
     signal removeClicked()
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color zebraFill: Theme.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: Theme.dark ? "#343434" : "#eaeaea"
-    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color segDiv: Theme.dark ? "#545454" : "#cfcfcf"
-    readonly property color spinInk: Theme.dark ? "#666666" : "#b8b8b8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color zebraFill: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colDivider: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#ffffff" : "#343434"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color segDiv: dark ? "#696767" : "#b4b4b4"
+    readonly property color spinInk: dark ? "#666666" : "#b8b8b8"
     readonly property color accentBlue: "#017aff"
 
     Text {
@@ -89,7 +91,7 @@ Rectangle {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
         }
 
-        Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: root.segDiv }
+        Rectangle { x: 24; y: 5; width: 1; height: 14; color: root.segDiv }
 
         Item {
             x: 24; y: 0; width: 24; height: 24
@@ -136,8 +138,8 @@ Rectangle {
     // Small Done button (x=290, y=229, w=72, h=20, r=5)
     Rectangle {
         x: 290; y: 229; width: 72; height: 20; radius: 5
-        color: root.accentBlue
-        Text { anchors.centerIn: parent; text: "Done"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        color: root.activeControls ? root.accentBlue : root.btnFill
+        Text { anchors.centerIn: parent; text: "Done"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
     }
 }
