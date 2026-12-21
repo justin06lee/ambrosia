@@ -268,6 +268,7 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorActionOptionsBar.qml
         qml/ScreenSharingBlockPrefsPane.qml
         qml/ScreenSharingDisplayPrefsPane.qml
+        qml/ScreenSharingQualityPrefsPane.qml
         qml/AirPortPrefsPane.qml
         qml/AirPortRestartSheet.qml
         qml/AirPortRestoreDefaultsSheet.qml

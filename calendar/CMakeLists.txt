@@ -94,6 +94,9 @@ qt_add_qml_module(ambrosia-calendar
         qml/PrintPreviewSheet.qml
         qml/ManageAccountAccessSheet.qml
         qml/AvailabilitySheet.qml
+        qml/AlertInstanceRow.qml
+        qml/CustomAlertSheet.qml
+        qml/AddEventsSheet.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
