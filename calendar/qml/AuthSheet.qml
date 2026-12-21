@@ -9,6 +9,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool useAppIcon: true
@@ -17,18 +18,21 @@ Item {
     property string subtitle: "Enter your login and password to access this calendar."
     property var onAccepted: null
 
+    implicitWidth: 448
+    implicitHeight: 176
+    width: implicitWidth
+    height: implicitHeight
+
     readonly property bool canConfirm: loginInput.text.trim().length > 0
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
-    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: Theme.dark ? "#767575" : "#b8b8b8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
 
     function ask(titleText, msgText, then) {
         heading = titleText || "Authentication required";
@@ -65,7 +69,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -207,9 +212,9 @@ Item {
             }
         }
 
-        // Cancel button (x=272, y=132, w=72, h=24, r=6.5)
+        // Cancel button (x=272, y=132, w=72, h=24, r=7)
         Rectangle {
-            x: 272; y: 132; width: 72; height: 24; radius: 6.5
+            x: 272; y: 132; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -223,9 +228,9 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=356, y=132, w=72, h=24, r=6.5)
+        // OK button (x=356, y=132, w=72, h=24, r=7)
         Rectangle {
-            x: 356; y: 132; width: 72; height: 24; radius: 6.5
+            x: 356; y: 132; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.matchNib && !sheet.canConfirm) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

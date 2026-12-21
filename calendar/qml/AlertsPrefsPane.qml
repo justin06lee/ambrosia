@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 391
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string accountLabel: ""
     property string eventsAlert: ""
     property string allDayAlert: ""
@@ -23,21 +25,21 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color cardFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color cardCtrlFill: Theme.dark ? "#424141" : "#e9e9e9"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color cardCheckOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkOnTick: "#ffffff"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cardCtrlFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cardCheckOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#484646" : "#d5d5d5")
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     component CalPopup: Rectangle {
         property string label: ""
         property bool inCard: false
         signal clicked()
-        width: 181; height: 24; radius: 6
+        width: 181; height: 24; radius: 7
         color: inCard ? root.cardCtrlFill : root.ctrlFill
 
         Text {
