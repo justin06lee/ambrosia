@@ -17,9 +17,9 @@ Item {
     signal configureClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#b4b4b4" : "#5c5c5c"
-    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color buttonText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelColor: dark ? "#dad9d9" : "#515151"
+    readonly property color buttonBg: dark ? "#353333" : "#ebebeb"
+    readonly property color buttonText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

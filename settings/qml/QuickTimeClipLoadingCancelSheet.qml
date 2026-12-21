@@ -16,10 +16,11 @@ Item {
     signal cancelRequested()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color barBg: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color barBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color barBg: dark ? "#353333" : "#f0f0f0"
+    readonly property color barBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -37,7 +38,7 @@ Item {
             x: 0; y: 0
             width: Math.max(4, Math.min(parent.width, Math.round(root.progress * parent.width)))
             height: 8; radius: 4
-            color: "#a9a9a9"
+            color: "#aaaaaa"
         }
     }
 
@@ -57,7 +58,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.ink
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
