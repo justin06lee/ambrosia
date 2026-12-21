@@ -7,7 +7,9 @@ import Ambrosia
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property bool showFocusRing: false
     property alias cardItem: card
 
@@ -18,21 +20,19 @@ Item {
     property var unitOptions: ["KB", "MB", "GB", "TB"]
     property var onDone: null
 
-    readonly property color ground: Theme.dark ? "#2c2a28" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3f3d3b" : "#efefef")
-        : (Theme.dark ? "#343231" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3c3a39" : "#eeeeee"
-    readonly property color focusRing: Theme.dark ? "#296e9c" : "#97b7fb"
-    readonly property color focusInnerRim: Theme.dark ? "#3073a1" : "#8daef2"
-    readonly property color placeholderInk: Theme.dark ? "#a1a1a1" : "#8b8b8b"
-    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
-    readonly property color labelInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color focusRing: dark ? "#296e9c" : "#97b7fb"
+    readonly property color focusInnerRim: dark ? "#3073a1" : "#8daef2"
+    readonly property color placeholderInk: dark ? "#a1a1a1" : "#8b8b8b"
+    readonly property color primaryFill: (activeControls && !matchNib) ? "#007aff" : ctrlFill
+    readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(r, ru, q, qu, cb) {
         reserveSize = r || "";
@@ -56,10 +56,12 @@ Item {
     z: 50
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
+        visible: !sheet.matchNib
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.accept()
@@ -71,15 +73,15 @@ Item {
         anchors.centerIn: parent
         width: 342
         height: 240
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: Theme.dark ? 1 : 0
+        border.width: (!sheet.matchNib && sheet.dark) ? 1 : 0
         border.color: "#464342"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1

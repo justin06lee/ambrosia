@@ -17,16 +17,16 @@ Item {
     implicitWidth: 824
     implicitHeight: 150
 
-    readonly property color ground: dark ? "#272727" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
-    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
-    readonly property color btnPressed: dark ? "#4e4e4e" : "#dcdcdc"
-    readonly property color segDiv: dark ? "#686868" : "#c4c4c4"
+    readonly property color tableRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
+    readonly property color colTick: dark ? "#444444" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -67,7 +67,7 @@ Item {
             }
 
             Rectangle { x: 1; y: 28; width: 822; height: 1; color: root.hdrSep }
-            Rectangle { visible: root.dark; x: 1; y: 29; width: 822; height: 0.5; color: root.hdrSubSep }
+            Rectangle { x: 1; y: 29; width: 822; height: 0.5; color: root.hdrSubSep }
 
             ListView {
                 x: 1; y: 30; width: 822; height: 63; clip: true

@@ -9,6 +9,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property real cardRadius: 16
     property alias cardItem: card
@@ -20,18 +21,18 @@ Item {
     property bool finished: false
     property var logLines: []
 
-    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color trackFill: Theme.dark ? "#3e3e3e" : "#f3f3f3"
-    readonly property color trackRim: Theme.dark ? "#474747" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color chevronInk: Theme.dark ? "#808080" : "#bfbfbf"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
 
     function start(name) {
         diskName = name || "Disk";
@@ -122,10 +123,17 @@ Item {
             width: 368
             height: 8
             radius: 4
-            color: sheet.trackFill
-            border.width: 0.5
-            border.color: sheet.trackRim
+            color: sheet.trackRim
             clip: true
+
+            Rectangle {
+                x: 0.5
+                y: 0.5
+                width: parent.width - 1
+                height: parent.height - 1
+                radius: 3.5
+                color: sheet.trackFill
+            }
 
             Item {
                 x: 0

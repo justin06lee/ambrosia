@@ -9,26 +9,27 @@ import Ambrosia
 Item {
     id: sheet
 
-    required property var window
+    property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property real cardRadius: 16
     property string volumeName: ""
     property string errorText: ""
     property var onChanged: null
 
-    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#414141" : "#e0e0e0"
-    readonly property color hintFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hintRim: Theme.dark ? "#444444" : "#eaeaea"
-    readonly property color keyFill: Theme.dark ? "#494949" : "#f9f9f9"
-    readonly property color keyRim: Theme.dark ? "#646464" : "#b4b4b4"
-    readonly property color btnFace: Theme.dark ? "#3e3e3e" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#ebebeb"
+    readonly property color hintFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color hintRim: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color keyFill: dark ? "#424040" : "#f8f8f8"
+    readonly property color keyRim: dark ? "#5b5959" : "#b4b4b4"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#007aff" : btnFace
     readonly property color primaryInk: activeControls ? "#ffffff" : bodyInk
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
 
     function open(name, then) {
         volumeName = name || "";
@@ -172,16 +173,16 @@ Item {
             Canvas {
                 anchors.centerIn: parent
                 width: 12; height: 18
-                property bool dark: Theme.dark
+                property bool dark: sheet.dark
                 onDarkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     ctx.clearRect(0, 0, width, height);
-                    const fg = dark ? "#ffffff" : "#262626";
+                    const fg = dark ? "#e4e3e3" : "#2a2a2a";
                     ctx.fillStyle = fg;
                     // Key head circle with hole
                     ctx.beginPath(); ctx.arc(6, 5.2, 4.2, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = dark ? "#494949" : "#f9f9f9";
+                    ctx.fillStyle = dark ? "#424040" : "#f8f8f8";
                     ctx.beginPath(); ctx.arc(6, 4.8, 1.5, 0, Math.PI * 2); ctx.fill();
                     // Key shaft + teeth
                     ctx.fillStyle = fg;
