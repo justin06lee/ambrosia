@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 33
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string criterionText: ""
     property bool canRemove: true
 
@@ -19,12 +20,12 @@ Rectangle {
     signal removeClicked()
     signal addClicked()
 
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
 
-    // Criterion popup button (x=4, y=4.5, w=130, h=24, r=6)
+    // Criterion popup button (x=4, y=4.5, w=130, h=24, r=7)
     Rectangle {
-        x: 4; y: 4.5; width: 130; height: 24; radius: 6
+        x: 4; y: 4.5; width: 130; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {

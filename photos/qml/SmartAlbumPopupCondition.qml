@@ -10,17 +10,18 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string operatorLabel: ""
     property string valueLabel: ""
 
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
 
     component CondPopup: Rectangle {
         property string label: ""
-        width: 57.5; height: 24; radius: 6
+        width: 57.5; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
