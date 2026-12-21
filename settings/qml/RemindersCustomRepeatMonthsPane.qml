@@ -28,7 +28,7 @@ Rectangle {
             radius: 8
             color: root.selectedMode === 0
                 ? Theme.accent
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 anchors.centerIn: parent
@@ -46,7 +46,7 @@ Rectangle {
             text: "Each"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {
@@ -71,7 +71,7 @@ Rectangle {
             radius: 8
             color: root.selectedMode === 1
                 ? Theme.accent
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 anchors.centerIn: parent
@@ -89,7 +89,7 @@ Rectangle {
             text: "On the"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {
