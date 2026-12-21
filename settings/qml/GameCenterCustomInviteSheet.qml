@@ -15,9 +15,9 @@ Rectangle {
     property string inviteMessage: ""
     signal doneClicked(string message)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         x: 412; y: 10; width: 56; height: 24; radius: 6
