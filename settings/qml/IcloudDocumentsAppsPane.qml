@@ -25,7 +25,7 @@ Item {
         text: "Apps that store documents and data in iCloud will appear here:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#2c2c2c"
+        color: root.dark ? "#e3e2e2" : "#212121"
         renderType: Text.QtRendering
     }
 
@@ -36,7 +36,7 @@ Item {
         height: 316
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         Item {
             x: 1
@@ -55,7 +55,7 @@ Item {
                     height: 42
                     color: (index % 2 === 0)
                            ? (root.dark ? "#1e1e1e" : "#ffffff")
-                           : (root.dark ? "#2c2c2c" : "#f4f5f5")
+                           : (root.dark ? "#292929" : "#f4f5f5")
                 }
             }
 
@@ -76,19 +76,19 @@ Item {
                         height: 16
                         radius: 4
                         color: modelData.enabled
-                               ? (root.isDark ? "#484848" : "#e2e2e2")
-                               : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                               ? (root.dark ? "#434141" : "#dbdbdb")
+                               : (root.dark ? "#393838" : "#e6e6e6")
 
                         Canvas {
                             id: appTick
                             anchors.fill: parent
                             visible: !!modelData.enabled
-                            property bool dk: root.isDark
+                            property bool dk: root.dark
                             onDkChanged: requestPaint()
                             onPaint: {
                                 var ctx = getContext("2d")
                                 ctx.reset()
-                                ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                                ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                                 ctx.lineWidth = 1.7
                                 ctx.lineCap = "round"
                                 ctx.lineJoin = "round"
