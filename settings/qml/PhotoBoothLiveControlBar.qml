@@ -30,7 +30,7 @@ Item {
         width: 92
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: root.captureMode === 0 ? 0 : (root.captureMode === 1 ? 32 : 62)
@@ -38,7 +38,7 @@ Item {
             width: root.captureMode === 0 ? 32 : 30
             height: 24
             radius: 6
-            color: root.dark ? "#5a5959" : "#d6d6d6"
+            color: root.dark ? "#4f4d4d" : "#cdcdcd"
         }
 
         Repeater {
@@ -68,14 +68,14 @@ Item {
         width: 96
         height: 24
         radius: 6
-        color: effMa.pressed ? (root.dark ? "#4b4a4a" : "#e0e0e0") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: effMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Effects"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
