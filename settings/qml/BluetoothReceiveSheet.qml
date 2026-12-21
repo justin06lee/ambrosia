@@ -20,9 +20,9 @@ Rectangle {
 
     signal stopClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Folder icon (47×47 at 21,17)
     Item {
@@ -56,15 +56,15 @@ Rectangle {
     // Progress bar (21,78 235×6, radius 3)
     Rectangle {
         x: 21; y: 78; width: 235; height: 6; radius: 3
-        color: root.dark ? "#3b3a3a" : "#f3f3f3"
+        color: root.dark ? "#353333" : "#f0f0f0"
         border.width: 0.5
-        border.color: root.dark ? "#454444" : "#e5e5e5"
+        border.color: root.dark ? "#3d3b3b" : "#dfdfdf"
         clip: true
 
         Rectangle {
             x: 0; y: 0; height: 6; radius: 3
             width: root.progress > 0 ? Math.max(6, Math.min(235, 235 * root.progress)) : 3
-            color: root.progress > 0 ? (root.dark ? "#0d7eff" : "#0078fb") : "#a9a9a9"
+            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
         }
     }
 
