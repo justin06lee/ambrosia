@@ -35,7 +35,7 @@ Item {
         height: 198
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
         clip: true
 
         // Column header bar
@@ -63,7 +63,7 @@ Item {
                 y: 6
                 width: 1
                 height: 16
-                color: root.dark ? "#454545" : "#e5e5e5"
+                color: root.dark ? "#424242" : "#e5e5e5"
             }
 
             Text {
@@ -85,7 +85,7 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#383838" : "#e5e5e5"
         }
         Rectangle {
             x: 1
@@ -93,7 +93,7 @@ Item {
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: root.dark ? "#323232" : "#e9e9e9"
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         // Zebra body
@@ -117,7 +117,7 @@ Item {
                         ? Theme.accent
                         : ((index % 2 === 0)
                             ? (root.dark ? "#1e1e1e" : "#ffffff")
-                            : (root.dark ? "#2c2c2c" : "#f4f5f5"))
+                            : (root.dark ? "#292929" : "#f4f5f5"))
 
                     Row {
                         visible: index < root.entries.length
@@ -168,15 +168,15 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-            ? (root.dark ? "#464545" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -196,15 +196,15 @@ Item {
         height: 24
         radius: 6
         color: removeMa.pressed
-            ? (root.dark ? "#464545" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Remove"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -223,9 +223,9 @@ Item {
         width: 155
         height: 26
         radius: 13
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: searchIcon
@@ -236,7 +236,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#adadad" : "#878787"
+                ctx.strokeStyle = root.dark ? "#a6a5a5" : "#828282"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -260,7 +260,7 @@ Item {
             text: "Search"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#adadad" : "#878787"
+            color: root.dark ? "#a6a5a5" : "#828282"
             renderType: Text.QtRendering
         }
 

@@ -37,7 +37,7 @@ Item {
         height: 103
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -47,14 +47,14 @@ Item {
             delegate: Rectangle {
                 width: ListView.view.width
                 height: 20
-                color: index === root.selectedIndex ? "#0064e1" : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
                 Text {
                     x: 6
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    color: index === root.selectedIndex ? "#ffffff" : (root.isDark ? "#fafafa" : "#060606")
+                    color: index === root.selectedIndex ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
                     renderType: Text.QtRendering
                 }
                 MouseArea {
@@ -72,14 +72,14 @@ Item {
         width: 62.5
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "New"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -96,14 +96,14 @@ Item {
         width: 63
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Modify"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -120,14 +120,14 @@ Item {
         width: 62.5
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Rename"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -144,7 +144,7 @@ Item {
         y: 141.5
         width: 204
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     // Left stacked fields (Δx, Δy, Δz)
@@ -152,17 +152,17 @@ Item {
         x: 0; y: 153; width: 24; horizontalAlignment: Text.AlignRight
         text: "\u0394x:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 29; y: 148; width: 72.5; height: 23; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.dxText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.dxText = text
         }
     }
@@ -171,17 +171,17 @@ Item {
         x: 0; y: 175; width: 24; horizontalAlignment: Text.AlignRight
         text: "\u0394y:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 29; y: 170; width: 72.5; height: 23; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.dyText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.dyText = text
         }
     }
@@ -190,17 +190,17 @@ Item {
         x: 0; y: 197; width: 24; horizontalAlignment: Text.AlignRight
         text: "\u0394z:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 29; y: 192; width: 72.5; height: 24; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.dzText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.dzText = text
         }
     }
@@ -210,17 +210,17 @@ Item {
         x: 103; y: 153; width: 23; horizontalAlignment: Text.AlignRight
         text: "\u03c6:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 132; y: 148; width: 77; height: 23; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.phiText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.phiText = text
         }
     }
@@ -229,17 +229,17 @@ Item {
         x: 103; y: 175; width: 23; horizontalAlignment: Text.AlignRight
         text: "\u03b8:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 132; y: 170; width: 77; height: 23; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.thetaText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.thetaText = text
         }
     }
@@ -248,47 +248,47 @@ Item {
         x: 103; y: 197; width: 23; horizontalAlignment: Text.AlignRight
         text: "\u03c8:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 132; y: 192; width: 77; height: 24; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.psiText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.psiText = text
         }
     }
 
     // Stacked NSTextField overlap seams (2pt overlap at y=170 and y=192)
-    Rectangle { x: 35; y: 170; width: 60.5; height: 1; color: root.dark ? "#323232" : "#dedede" }
-    Rectangle { x: 35; y: 171; width: 60.5; height: 1; color: root.dark ? "#181818" : "#fefefe" }
-    Rectangle { x: 35; y: 192; width: 60.5; height: 1; color: root.dark ? "#323232" : "#dedede" }
-    Rectangle { x: 35; y: 193; width: 60.5; height: 1; color: root.dark ? "#181818" : "#fefefe" }
-    Rectangle { x: 138; y: 170; width: 65; height: 1; color: root.dark ? "#323232" : "#dedede" }
-    Rectangle { x: 138; y: 171; width: 65; height: 1; color: root.dark ? "#181818" : "#fefefe" }
-    Rectangle { x: 138; y: 192; width: 65; height: 1; color: root.dark ? "#323232" : "#dedede" }
-    Rectangle { x: 138; y: 193; width: 65; height: 1; color: root.dark ? "#181818" : "#fefefe" }
+    Rectangle { x: 35; y: 170; width: 60.5; height: 1; color: root.dark ? "#2c2c2c" : "#d9d9d9" }
+    Rectangle { x: 35; y: 171; width: 60.5; height: 1; color: root.dark ? "#171717" : "#fefefe" }
+    Rectangle { x: 35; y: 192; width: 60.5; height: 1; color: root.dark ? "#2c2c2c" : "#d9d9d9" }
+    Rectangle { x: 35; y: 193; width: 60.5; height: 1; color: root.dark ? "#171717" : "#fefefe" }
+    Rectangle { x: 138; y: 170; width: 65; height: 1; color: root.dark ? "#2c2c2c" : "#d9d9d9" }
+    Rectangle { x: 138; y: 171; width: 65; height: 1; color: root.dark ? "#171717" : "#fefefe" }
+    Rectangle { x: 138; y: 192; width: 65; height: 1; color: root.dark ? "#2c2c2c" : "#d9d9d9" }
+    Rectangle { x: 138; y: 193; width: 65; height: 1; color: root.dark ? "#171717" : "#fefefe" }
 
     // Bottom Zoom row
     Text {
         x: 40; y: 223; width: 54; horizontalAlignment: Text.AlignRight
         text: "Zoom:"
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
     Rectangle {
         x: 100.5; y: 218; width: 55; height: 24; radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#171717" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.zoomText
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onTextEdited: root.zoomText = text
         }
     }
