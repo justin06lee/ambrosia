@@ -19,9 +19,9 @@ Rectangle {
     property string zMin: ""
     property string zMax: ""
 
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#323131" : "#efefef"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#2e2c2c" : "#ebebeb"
 
     Rectangle {
         x: 57; y: 4; width: 158; height: 24; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder

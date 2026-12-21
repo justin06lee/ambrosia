@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 300
-    implicitHeight: 190
+    implicitHeight: 187
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -31,9 +31,9 @@ Item {
         x: 20
         y: 24
         width: 260
-        height: 146
+        height: 143
         radius: 11
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
     }
 
     Text {
@@ -63,9 +63,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#474646" : "#dbdbdb"
+        border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
 
         TextInput {
             anchors.fill: parent
@@ -102,11 +102,11 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dark ? "#424141" : "#e9e9e9"
+                ctx.fillStyle = root.dark ? "#3b3939" : "#e4e4e4"
                 ctx.fillRect(0, 0, width, height)
-                ctx.fillStyle = root.dark ? "#636262" : "#cfcfcf"
+                ctx.fillStyle = root.dark ? "#575555" : "#c4c4c4"
                 ctx.fillRect(0, 11.5, width, 1)
-                ctx.strokeStyle = root.dark ? "#b2b2b2" : "#858585"
+                ctx.strokeStyle = root.dark ? "#a2a1a1" : "#777777"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(6, 7.8); ctx.lineTo(10, 4.0); ctx.lineTo(14, 7.8); ctx.stroke()
@@ -142,9 +142,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#474646" : "#dbdbdb"
+        border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
 
         TextInput {
             anchors.fill: parent
@@ -181,11 +181,11 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dark ? "#424141" : "#e9e9e9"
+                ctx.fillStyle = root.dark ? "#3b3939" : "#e4e4e4"
                 ctx.fillRect(0, 0, width, height)
-                ctx.fillStyle = root.dark ? "#636262" : "#cfcfcf"
+                ctx.fillStyle = root.dark ? "#575555" : "#c4c4c4"
                 ctx.fillRect(0, 11.5, width, 1)
-                ctx.strokeStyle = root.dark ? "#b2b2b2" : "#858585"
+                ctx.strokeStyle = root.dark ? "#a2a1a1" : "#777777"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(6, 7.8); ctx.lineTo(10, 4.0); ctx.lineTo(14, 7.8); ctx.stroke()
@@ -207,7 +207,7 @@ Item {
     // Row 2
     Text {
         x: 120
-        y: 128.5
+        y: 127.5
         text: "="
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -217,13 +217,13 @@ Item {
 
     Rectangle {
         x: 133.5
-        y: 124
+        y: 122.5
         width: 107.5
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#474646" : "#dbdbdb"
+        border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
 
         TextInput {
             anchors.fill: parent
@@ -242,7 +242,7 @@ Item {
 
     Item {
         x: 246
-        y: 125
+        y: 123.5
         width: 20
         height: 24
 
@@ -260,11 +260,11 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dark ? "#424141" : "#e9e9e9"
+                ctx.fillStyle = root.dark ? "#3b3939" : "#e4e4e4"
                 ctx.fillRect(0, 0, width, height)
-                ctx.fillStyle = root.dark ? "#636262" : "#cfcfcf"
+                ctx.fillStyle = root.dark ? "#575555" : "#c4c4c4"
                 ctx.fillRect(0, 11.5, width, 1)
-                ctx.strokeStyle = root.dark ? "#b2b2b2" : "#858585"
+                ctx.strokeStyle = root.dark ? "#a2a1a1" : "#777777"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(6, 7.8); ctx.lineTo(10, 4.0); ctx.lineTo(14, 7.8); ctx.stroke()
