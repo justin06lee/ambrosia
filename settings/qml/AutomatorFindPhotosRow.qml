@@ -8,16 +8,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int targetIndex: 0
     property var targetOptions: ["photos", "albums"]
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
 
-    onDkChanged: targetChev.requestPaint()
+    onDarkChanged: targetChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent

@@ -1,4 +1,4 @@
-// macOS 26 Screen Time Communication Limits pane — pixel-matched to
+// macOS 27.3 Screen Time Communication Limits pane — pixel-matched to
 // ScreenTimeSettingsUI_STScreenTimeCommunicationViewController_NSViewController-dyN-VT-R48-view-433x124
 // in Dark & Light modes at 2x Retina.
 import QtQuick
@@ -15,12 +15,12 @@ Item {
     property bool dark: Theme.dark
     property int selectedPolicy: 2 // 0 = Contacts Only, 1 = Contacts & Groups, 2 = Everyone
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color radioOffFill: dark ? "#343434" : "#dedede"
-    readonly property color radioOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotColor: dark ? "#e1e1e1" : "#202020"
+    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDotColor: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
