@@ -9,22 +9,24 @@ Item {
     height: implicitHeight
     clip: true
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var viewModes: ["Review All Changes", "Additions Only", "Modifications Only", "Deletions Only"]
     property int viewModeIndex: 0
     signal viewModeSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
         x: 105; y: 3
         text: "View:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
         renderType: Text.QtRendering
     }
 
@@ -52,5 +54,5 @@ Item {
         }
     }
 
-    onDkChanged: viewChev.requestPaint()
+    onDarkChanged: viewChev.requestPaint()
 }

@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// System Information Privacy Agreement sheet, pixel-matched to macOS 26
+// System Information Privacy Agreement sheet, pixel-matched to macOS 27.3
 // System Information.app SPWindow.nib (559×128 pt).
 Rectangle {
     id: root
@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string heading: "Privacy Agreement"
     property string bodyText: ""
     property string sendTitle: "Send Diagnostics"
@@ -19,9 +20,9 @@ Rectangle {
     signal cancelClicked()
     signal sendClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Folder icon (64×64 frame at 20,20)
     Item {
@@ -53,13 +54,13 @@ Rectangle {
 
     Rectangle {
         x: 335.5; y: 84; width: 80; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 427.5; y: 84; width: 109.5; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: root.sendTitle; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: root.sendTitle; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sendClicked() }
     }
 }
