@@ -19,9 +19,9 @@ Item {
 
     readonly property color outerBg: dark ? "#242222" : "#ffffff"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color borderColor: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color iconColor: dark ? "#adadad" : "#8a8a8a"
-    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color borderColor: dark ? "#383636" : "#d9d9d9"
+    readonly property color iconColor: dark ? "#9e9e9e" : "#777777"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
 
     onDarkChanged: lensCanvas.requestPaint()
 

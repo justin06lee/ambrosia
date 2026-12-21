@@ -90,8 +90,8 @@ Rectangle {
             height: 14
             radius: 4
             color: root.isCompany
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chkCanvas
@@ -102,7 +102,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -129,7 +129,7 @@ Rectangle {
             text: "Company"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e3e3e3" : "#343434"
+            color: root.dark ? "#dedddd" : "#272727"
         }
     }
 }
