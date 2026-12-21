@@ -6,15 +6,18 @@ import Ambrosia
 Rectangle {
     id: overlay
 
+    property bool dark: Theme.dark
     property bool matchNib: false
     property string labelText: "Loading…"
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color spinnerInk: Theme.dark ? "#666666" : "#8e8e8e"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color spinnerInk: dark ? "#666666" : "#8e8e8e"
     readonly property color labelInk: "#929292"
 
-    width: 148
-    height: 64
+    implicitWidth: 149
+    implicitHeight: 64
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     // 16×16 spinner (20, 24)
@@ -23,12 +26,12 @@ Rectangle {
         y: 24
         width: 16
         height: 16
-        property bool dark: Theme.dark
-        onDarkChanged: requestPaint()
+        property color ink: overlay.spinnerInk
+        onInkChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
             c.clearRect(0, 0, width, height);
-            c.strokeStyle = overlay.spinnerInk;
+            c.strokeStyle = ink;
             c.lineWidth = 1.5;
             c.lineCap = "round";
             for (let i = 0; i < 8; i++) {

@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 219
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string heading: "Import data from:"
     property var sources: []
     property int selectedSource: 0
@@ -20,7 +21,7 @@ Rectangle {
 
     signal sourceSelected(int index)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 19; y: 15; width: root.width - 38; height: 16
@@ -41,8 +42,8 @@ Rectangle {
                 Rectangle {
                     width: 16; height: 16; radius: 8
                     color: root.selectedSource === index
-                        ? (Theme.dark ? "#067eff" : "#0078f9")
-                        : (Theme.dark ? "#343434" : "#dedede")
+                        ? (root.dark ? "#0d7eff" : "#0078fb")
+                        : (root.dark ? "#393838" : "#e6e6e6")
                     Rectangle {
                         anchors.centerIn: parent; width: 6; height: 6; radius: 3
                         visible: root.selectedSource === index; color: "#ffffff"
