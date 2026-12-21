@@ -30,19 +30,17 @@ Item {
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function resetDefaults() {
         bitRate = "192 kbps";

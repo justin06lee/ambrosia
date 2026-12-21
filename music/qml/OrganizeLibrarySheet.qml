@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Ambrosia
 
 // File ▸ Organize Library…, pixel-matched to macOS 27.3 Music's
-// OrganizeLibraryOptions.nib (460×225 pt sheet: Consolidate files checkbox +
+// OrganizeLibraryOptions.nib (460×232 pt sheet: Consolidate files checkbox +
 // description, Reorganize / Upgrade to iTunes Media organization checkbox +
 // description, Cancel and OK buttons).
 Item {
@@ -14,7 +14,7 @@ Item {
     property bool activeControls: true
     property alias cardItem: card
     implicitWidth: 460
-    implicitHeight: 225
+    implicitHeight: 232
     property bool consolidate: false
     property bool reorganize: false
     property string consolidateDesc: "Copy all media files used by your library into the Media folder. Original files will remain in their current locations."
@@ -23,15 +23,13 @@ Item {
 
     readonly property bool canConfirm: consolidate || reorganize
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color btnFace: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
 
     function open() {
         consolidate = false;
@@ -72,7 +70,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 460
-        height: 225
+        height: 232
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -135,15 +133,15 @@ Item {
             }
         }
 
-        // Consolidate files (x=20, y=13)
+        // Consolidate files (x=20, y=20)
         CheckRow {
-            x: 20; y: 13
+            x: 20; y: 20
             label: "Consolidate files"
             checked: sheet.consolidate
             onToggled: sheet.consolidate = !sheet.consolidate
         }
         Text {
-            x: 39; y: 33.5; width: 400
+            x: 39; y: 40.5; width: 400
             wrapMode: Text.WordWrap
             text: sheet.consolidateDesc
             font.family: Theme.uiFont
@@ -154,15 +152,15 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Upgrade to iTunes Media organization (x=20, y=89)
+        // Upgrade to iTunes Media organization (x=20, y=96)
         CheckRow {
-            x: 20; y: 89
+            x: 20; y: 96
             label: "Upgrade to iTunes Media organization"
             checked: sheet.reorganize
             onToggled: sheet.reorganize = !sheet.reorganize
         }
         Text {
-            x: 39; y: 113.5; width: 400
+            x: 39; y: 120.5; width: 400
             wrapMode: Text.WordWrap
             text: sheet.reorganizeDesc
             font.family: Theme.uiFont
@@ -173,9 +171,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Cancel button (x=288, y=181, w=70, h=24, r=6.5)
+        // Cancel button (x=288, y=188, w=70, h=24, r=6.5)
         Rectangle {
-            x: 288; y: 181; width: 70; height: 24; radius: 6.5
+            x: 288; y: 188; width: 70; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -187,9 +185,9 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=370, y=181, w=70, h=24, r=6.5)
+        // OK button (x=370, y=188, w=70, h=24, r=6.5)
         Rectangle {
-            x: 370; y: 181; width: 70; height: 24; radius: 6.5
+            x: 370; y: 188; width: 70; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.canConfirm && !sheet.matchNib) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

@@ -24,22 +24,20 @@ Item {
     signal confirmed(var prefs)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e5e5e5" : "#303030")
+        : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(name) {
         libraryName = name && name.length > 0 ? name : "My Library";
@@ -134,10 +132,9 @@ Item {
 
         // Prompt heading
         Text {
-            visible: !sheet.matchNib
             x: 32; y: 20; width: 310
             text: "Automatically copy new purchases from “" + sheet.libraryName + "” for:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
