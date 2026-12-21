@@ -18,9 +18,9 @@ Rectangle {
     signal okClicked()
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         x: 20; y: 19; width: 459; height: 133

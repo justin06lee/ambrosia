@@ -19,10 +19,10 @@ Item {
     signal cancelled()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
-    readonly property color segDivider: dark ? "#717070" : "#c1c1c1"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color segDivider: dark ? "#646363" : "#b4b4b4"
     readonly property color lockColor: dark ? "#9a9a9a" : "#7b7b7b"
 
     Rectangle {
