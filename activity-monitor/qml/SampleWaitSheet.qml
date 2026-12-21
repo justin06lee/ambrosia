@@ -7,6 +7,7 @@ import Ambrosia
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property real cardRadius: 16
     property alias cardItem: card
@@ -15,14 +16,14 @@ Item {
 
     signal cancelled()
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dcdcdc"
-    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
-    readonly property color titleInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color barFill: (activeControls && progress > 0) ? "#007aff" : "#aaaaaa"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     anchors.fill: parent
     visible: false
@@ -80,24 +81,23 @@ Item {
             width: 310
             height: 8
             radius: 4
-            color: sheet.trackFill
-            border.width: 0.5
-            border.color: sheet.trackRim
-            clip: true
+            color: sheet.trackRim
 
-            Item {
-                x: 0
-                y: 0
-                width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
-                height: parent.height
+            Rectangle {
+                x: 0.5
+                y: 0.5
+                width: parent.width - 1
+                height: parent.height - 1
+                radius: 3.5
+                color: sheet.trackFill
                 clip: true
 
                 Rectangle {
                     x: 0
                     y: 0
-                    width: Math.max(parent.height, parent.width)
+                    width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
                     height: parent.height
-                    radius: 4
+                    radius: 3.5
                     color: sheet.barFill
                 }
             }

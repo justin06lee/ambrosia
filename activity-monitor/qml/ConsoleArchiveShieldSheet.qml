@@ -18,13 +18,14 @@ Rectangle {
     signal cancelClicked()
     signal showAllClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSubLine: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
 
     // Caution triangle + folder badge (64×64 at 20,20; badge 32×32 at 52,52)
     Item {
@@ -102,7 +103,7 @@ Rectangle {
             Rectangle { x: 450; y: 6; width: 1; height: 15; color: root.headerSep }
         }
         Rectangle { x: 1; y: 28; width: 480; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 480; height: 0.5; color: "#343434"; visible: root.dark }
+        Rectangle { x: 1; y: 29; width: 480; height: 0.5; color: root.headerSubLine }
     }
 
     Rectangle {

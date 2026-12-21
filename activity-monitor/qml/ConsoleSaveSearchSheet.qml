@@ -18,9 +18,9 @@ Rectangle {
     signal cancelClicked()
     signal saveClicked(string name)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20; y: 22; width: 97.5; height: 16
@@ -33,7 +33,7 @@ Rectangle {
         x: 124.5; y: 17; width: 302; height: 26; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             id: nameInput
             anchors.fill: parent
