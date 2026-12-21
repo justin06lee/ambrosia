@@ -12,35 +12,36 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool autoRotate: false
+    property bool autoRotate: true
     property bool scaleToFit: false
+    property bool subRadiosEnabled: scaleToFit
     property string scaleText: ""
-    property bool fillEntirePaper: false
-    property int colorModeIndex: 0
-    property int intentIndex: 0
-    property bool intentEnabled: false
-    property bool blackPointCompensation: false
-    property bool blackPointEnabled: false
+    property bool fillEntirePaper: true
+    property int colorModeIndex: 1
+    property int intentIndex: 3
+    property bool intentEnabled: true
+    property bool blackPointCompensation: true
+    property bool blackPointEnabled: true
 
     readonly property var colorModes: ["Prematch to printer profile", "Hand off to printer", "Print as color target"]
     readonly property var intents: ["Perceptual", "Relative Colorimetric", "Saturation", "Absolute Colorimetric"]
 
     signal helpClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e5e5e5" : "#262626"
-    readonly property color disRadioFill: dark ? "#323131" : "#f5f5f5"
-    readonly property color disCheckFill: dark ? "#343232" : "#f5f5f5"
-    readonly property color disText: dark ? "#767575" : "#b8b8b8"
-    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disPopupText: dark ? "#767575" : "#b8b8b8"
-    readonly property color colorPopupText: dark ? "#767575" : "#b8b8b8"
+    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color disRadioFill: dark ? "#2e2d2d" : "#f5f5f5"
+    readonly property color disCheckFill: dark ? "#302f2f" : "#f5f5f5"
+    readonly property color disText: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color disPopupFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disPopupText: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color colorPopupText: dark ? "#e0e0e0" : "#242424"
 
     // Auto Rotate checkbox (15, 7, 16x16)
     Item {
@@ -188,10 +189,10 @@ Rectangle {
             width: 16
             height: 16
             radius: 8
-            color: root.scaleToFit ? (!root.fillEntirePaper ? root.checkActiveFill : root.checkFill) : root.disRadioFill
+            color: root.subRadiosEnabled ? (!root.fillEntirePaper ? root.checkActiveFill : root.checkFill) : root.disRadioFill
 
             Rectangle {
-                visible: root.scaleToFit && !root.fillEntirePaper
+                visible: root.subRadiosEnabled && !root.fillEntirePaper
                 x: 5
                 y: 5
                 width: 6
@@ -206,11 +207,11 @@ Rectangle {
             text: "Print Entire Image"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.scaleToFit ? root.btnText : root.disText
+            color: root.subRadiosEnabled ? root.btnText : root.disText
         }
         MouseArea {
             anchors.fill: parent
-            enabled: root.scaleToFit
+            enabled: root.subRadiosEnabled
             onClicked: root.fillEntirePaper = false
         }
     }
@@ -226,10 +227,10 @@ Rectangle {
             width: 16
             height: 16
             radius: 8
-            color: root.scaleToFit ? (root.fillEntirePaper ? root.checkActiveFill : root.checkFill) : root.disRadioFill
+            color: root.subRadiosEnabled ? (root.fillEntirePaper ? root.checkActiveFill : root.checkFill) : root.disRadioFill
 
             Rectangle {
-                visible: root.scaleToFit && root.fillEntirePaper
+                visible: root.subRadiosEnabled && root.fillEntirePaper
                 x: 5
                 y: 5
                 width: 6
@@ -244,11 +245,11 @@ Rectangle {
             text: "Fill Entire Paper"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.scaleToFit ? root.btnText : root.disText
+            color: root.subRadiosEnabled ? root.btnText : root.disText
         }
         MouseArea {
             anchors.fill: parent
-            enabled: root.scaleToFit
+            enabled: root.subRadiosEnabled
             onClicked: root.fillEntirePaper = true
         }
     }

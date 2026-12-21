@@ -13,33 +13,43 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    property bool autoRotate: false
+    property bool autoRotate: true
     property bool scaleToFit: false
-    property bool fillPaper: false
+    property bool subRadiosEnabled: scaleToFit
+    property bool fillPaper: true
     property string scaleText: ""
-    property string colorMode: "Prematch to printer profile"
-    property string intent: "Perceptual"
-    property bool intentEnabled: false
-    property bool blackPointComp: false
+    property string colorMode: "Hand off to printer"
+    property string intent: "Absolute Colorimetric"
+    property bool intentEnabled: true
+    property bool blackPointComp: true
 
     signal helpClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
-    readonly property color ctrlBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color radOnBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color disCtrlBg: dark ? "#323131" : "#f5f5f5"
-    readonly property color disChkBg: dark ? "#343232" : "#f5f5f5"
-    readonly property color dotInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popDisFill: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color ctrlBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color radOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color disCtrlBg: dark ? "#2e2d2d" : "#f5f5f5"
+    readonly property color disChkBg: dark ? "#302f2f" : "#f5f5f5"
+    readonly property color dotInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popDisFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     // Auto Rotate checkbox (15,7)
     Rectangle {
         x: 15; y: 7; width: 16; height: 16; radius: 4.5
-        color: root.ctrlBg
+        color: root.autoRotate ? root.radOnBg : root.ctrlBg
+        Canvas {
+            visible: root.autoRotate; anchors.fill: parent
+            property color ink: root.dotInk; onInkChanged: requestPaint()
+            onPaint: {
+                var c = getContext("2d"); c.clearRect(0, 0, width, height)
+                c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
+                c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
+            }
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.autoRotate = !root.autoRotate }
     }
     Text { x: 37; y: 7; height: 16; text: "Auto Rotate"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
@@ -77,26 +87,26 @@ Rectangle {
     // Sub-radios (111,66 and 111,84)
     Rectangle {
         x: 111; y: 66; width: 16; height: 16; radius: 8
-        color: root.scaleToFit ? root.ctrlBg : root.disCtrlBg
-        Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.scaleToFit && !root.fillPaper }
-        MouseArea { anchors.fill: parent; enabled: root.scaleToFit; onClicked: root.fillPaper = false }
+        color: root.subRadiosEnabled ? (!root.fillPaper ? root.radOnBg : root.ctrlBg) : root.disCtrlBg
+        Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.subRadiosEnabled && !root.fillPaper }
+        MouseArea { anchors.fill: parent; enabled: root.subRadiosEnabled; onClicked: root.fillPaper = false }
     }
-    Text { x: 133; y: 66; height: 16; text: "Print Entire Image"; color: root.scaleToFit ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 133; y: 66; height: 16; text: "Print Entire Image"; color: root.subRadiosEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
         x: 111; y: 84; width: 16; height: 16; radius: 8
-        color: root.scaleToFit ? root.ctrlBg : root.disCtrlBg
-        Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.scaleToFit && root.fillPaper }
-        MouseArea { anchors.fill: parent; enabled: root.scaleToFit; onClicked: root.fillPaper = true }
+        color: root.subRadiosEnabled ? (root.fillPaper ? root.radOnBg : root.ctrlBg) : root.disCtrlBg
+        Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.subRadiosEnabled && root.fillPaper }
+        MouseArea { anchors.fill: parent; enabled: root.subRadiosEnabled; onClicked: root.fillPaper = true }
     }
-    Text { x: 133; y: 84; height: 16; text: "Fill Entire Paper"; color: root.scaleToFit ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 133; y: 84; height: 16; text: "Fill Entire Paper"; color: root.subRadiosEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
 
     // Color row (15,119 & popup 66.5,115 216×24)
     Text { x: 17; y: 119; width: 38.5; height: 16; text: "Color:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 66.5; y: 115; width: 216; height: 24; radius: 7
         color: root.popFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.colorMode; color: root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.colorMode; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
             x: 196; y: 6; width: 12; height: 12
             property color ink: root.labelInk
@@ -133,7 +143,16 @@ Rectangle {
     // Use Black Point Compensation checkbox (66.5,175)
     Rectangle {
         x: 66.5; y: 175; width: 16; height: 16; radius: 4.5
-        color: root.intentEnabled ? root.ctrlBg : root.disChkBg
+        color: root.intentEnabled ? (root.blackPointComp ? root.radOnBg : root.ctrlBg) : root.disChkBg
+        Canvas {
+            visible: root.intentEnabled && root.blackPointComp; anchors.fill: parent
+            property color ink: root.dotInk; onInkChanged: requestPaint()
+            onPaint: {
+                var c = getContext("2d"); c.clearRect(0, 0, width, height)
+                c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
+                c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
+            }
+        }
         MouseArea { anchors.fill: parent; enabled: root.intentEnabled; onClicked: root.blackPointComp = !root.blackPointComp }
     }
     Text { x: 88.5; y: 175; height: 16; text: "Use Black Point Compensation"; color: root.intentEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }

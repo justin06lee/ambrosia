@@ -21,18 +21,18 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color browserBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color sqBorder: dark ? "#676666" : "#b4b4b4"
-    readonly property color sqTop: dark ? "#4e4d4d" : "#fafafa"
-    readonly property color sqBot: dark ? "#474646" : "#f5f5f5"
-    readonly property color sqGlyph: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbMark: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color sqBorder: dark ? "#5b5959" : "#b4b4b4"
+    readonly property color sqTop: dark ? "#454343" : "#fafafa"
+    readonly property color sqBot: dark ? "#3f3d3d" : "#f5f5f5"
+    readonly property color sqGlyph: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbMark: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color phInk: dark ? "#8e8d8d" : "#787878"
 
     // Capsule Search field (20,15 335×24) with 1pt outer bezel
@@ -75,6 +75,8 @@ Rectangle {
         border.width: 1; border.color: root.sqBorder
         gradient: Gradient {
             GradientStop { position: 0.0; color: root.sqTop }
+            GradientStop { position: 0.17; color: root.sqTop }
+            GradientStop { position: 0.83; color: root.sqBot }
             GradientStop { position: 1.0; color: root.sqBot }
         }
         Rectangle { anchors.centerIn: parent; width: 9; height: 1.5; color: root.sqGlyph }
@@ -86,6 +88,8 @@ Rectangle {
         border.width: 1; border.color: root.sqBorder
         gradient: Gradient {
             GradientStop { position: 0.0; color: root.sqTop }
+            GradientStop { position: 0.17; color: root.sqTop }
+            GradientStop { position: 0.83; color: root.sqBot }
             GradientStop { position: 1.0; color: root.sqBot }
         }
         Rectangle { anchors.centerIn: parent; width: 9; height: 1.5; color: root.sqGlyph }

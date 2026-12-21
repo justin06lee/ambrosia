@@ -23,12 +23,12 @@ Rectangle {
 
     signal resetAllClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackActive: dark ? "#616060" : "#d0d0d0"
-    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     component SliderRow: Item {
         id: row
@@ -199,6 +199,7 @@ Rectangle {
     SliderRow { y: 211.5; label: "Sharpness:"; iconKind: "sharpness"; horizontalThumb: true; value: root.sharpness; onValueChanged: root.sharpness = value }
 
     Rectangle { x: 16; y: 245; width: 286; height: 1; color: root.dividerColor }
+    Rectangle { x: 0; y: 345; width: 143; height: 1; color: root.dividerColor }
 
     Rectangle {
         x: 94; y: 261.5; width: 130; height: 24; radius: 7
