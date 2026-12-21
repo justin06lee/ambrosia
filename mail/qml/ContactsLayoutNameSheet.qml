@@ -17,12 +17,12 @@ Rectangle {
     signal cancelled()
     signal accepted(string name)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disBtnText: dark ? "#6f6e6e" : "#9a9a9a"
 
     Text {
@@ -66,7 +66,7 @@ Rectangle {
         y: 69
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -84,7 +84,7 @@ Rectangle {
         y: 69
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: root.layoutName.length > 0 ? root.btnFill : root.disBtnFill
 
         Text {
