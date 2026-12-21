@@ -8,24 +8,25 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string query: ""
     property var items: [] // [{name, kind}]
     property int selectedIndex: -1
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color placeholderInk: dk ? "#9e9e9e" : "#969696"
-    readonly property color tableBorder: dk ? "#353535" : "#e5e5e5"
-    readonly property color headerRule1: dk ? "#383838" : "#e5e5e5"
-    readonly property color headerRule2: dk ? "#2e2e2e" : "#e5e5e5"
-    readonly property color headerVDiv: dk ? "#424242" : "#e5e5e5"
-    readonly property color rowEven: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dk ? "#292929" : "#f4f5f5"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#ffffff" : "#272727"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderInk: dark ? "#9e9e9e" : "#777777"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerRule1: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerRule2: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerVDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
 
-    onDkChanged: searchIcon.requestPaint()
+    onDarkChanged: searchIcon.requestPaint()
 
     Rectangle {
         anchors.fill: parent

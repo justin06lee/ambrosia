@@ -1,4 +1,4 @@
-// macOS 26 Spotlight Privacy empty locations list (SPEPrivacyView-view-314x199).
+// macOS 27.3 Spotlight Privacy empty locations list (SPEPrivacyView-view-314x199).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 199
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var locations: []
