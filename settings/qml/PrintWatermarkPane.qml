@@ -20,16 +20,16 @@ Rectangle {
 
     signal fontClicked()
 
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnDisFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnDisFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color btnDisText: dark ? "#767575" : "#b8b8b8"
-    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segSelFill: dark ? "#4b4949" : "#e3e3e3"
-    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color segFill: dark ? "#353333" : "#ebebeb"
+    readonly property color segSelFill: dark ? "#424040" : "#dcdcdc"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
     readonly property color iconMuted: dark ? "#848383" : "#b4b4b4"
     readonly property color iconUnsel: dark ? "#7a7979" : "#bdbdbd"
-    readonly property color fieldText: dark ? "#ffffff" : "#000000"
+    readonly property color fieldText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         x: 11; y: -1; width: 456; height: 66; radius: 7
