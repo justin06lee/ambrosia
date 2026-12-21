@@ -1,5 +1,5 @@
-// VocabularyListSheet.qml — macOS 26 Accessibility Voice Control Vocabulary List sheet
-// Nib: AccessibilitySettingsExtension.appex/VocabularyListWindow-win-274x425 (274x428)
+// VocabularyListSheet.qml — macOS 27.3 Accessibility Voice Control Vocabulary List sheet
+// Nib: AccessibilitySettingsExtension.appex/VocabularyListWindow (274x428)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,8 +9,9 @@ Rectangle {
     implicitHeight: 428
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var entriesModel: []
     property int selectedIndex: -1
     signal addClicked()
@@ -18,12 +19,14 @@ Rectangle {
     signal cancelClicked()
     signal saveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color wellFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color segDiv: Theme.dark ? "#646464" : "#adadad"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
+
+    onDarkChanged: segGlyphs.requestPaint()
 
     Rectangle {
         x: 20; y: 20; width: 234; height: 356
@@ -37,7 +40,7 @@ Rectangle {
             model: root.entriesModel
             delegate: Rectangle {
                 width: ListView.view.width; height: 24
-                color: index === root.selectedIndex ? (Theme.dark ? "#2c5aa0" : "#0063e1") : "transparent"
+                color: index === root.selectedIndex ? (root.dark ? "#2c5aa0" : "#0063e1") : "transparent"
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
