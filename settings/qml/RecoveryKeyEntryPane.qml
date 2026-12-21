@@ -1,4 +1,4 @@
-// RecoveryKeyEntryPane.qml — macOS 26 iCloud CDP Recovery Key entry & verification view
+// RecoveryKeyEntryPane.qml — macOS 27.3 iCloud CDP Recovery Key entry & verification view
 // Nib: AuthKitUI.framework/AKiCDPRecoveryKeyViewController-view-450x250 (450x250)
 import QtQuick
 import Ambrosia 1.0
@@ -9,15 +9,20 @@ Rectangle {
     implicitHeight: 250
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string recoveryKey: ""
     property bool busy: true
     property bool showError: false
+    property string forgotLinkText: "Don't have your recovery key?"
+    signal forgotKeyClicked()
 
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color spinInk: Theme.dark ? "#5c5c5c" : "#b2b2b2"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color spinInk: dark ? "#6d6c6c" : "#c5c5c5"
+
+    onDarkChanged: rkSpin.requestPaint()
 
     // Clipped top edge matches NSTextField at y=0 (outer border clipped at y=-1)
     Item {
@@ -34,7 +39,7 @@ Rectangle {
                 onTextChanged: root.recoveryKey = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: Theme.dark ? "#ffffff" : "#000000"
+                color: root.dark ? "#ffffff" : "#000000"
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
             }
@@ -47,8 +52,23 @@ Rectangle {
         text: "The recovery key you entered is not valid."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: Theme.dark ? "#ff453a" : "#ff3b30"
+        color: root.dark ? "#ff453a" : "#ff3b30"
         horizontalAlignment: Text.AlignHCenter
+    }
+
+    Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 56
+        text: root.forgotLinkText
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Medium
+        color: "#007aff"
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.forgotKeyClicked()
+        }
     }
 
     // Centered 8-blade progress spinner (16x16)
@@ -70,10 +90,6 @@ Rectangle {
                 ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
                 ctx.stroke()
             }
-        }
-        Connections {
-            target: Theme
-            function onDarkChanged() { rkSpin.requestPaint() }
         }
     }
 }

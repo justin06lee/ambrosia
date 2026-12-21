@@ -1,5 +1,5 @@
-// macOS 26 Reminders Custom Early Alert sheet — pixel-matched to
-// RemindersUICore_TTRMCustomEarlyAlertViewController_TTRMCustomEarlyAlertViewController-view-240x128
+// macOS 27.3 Reminders Custom Early Alert sheet — pixel-matched to
+// RemindersUICore_TTRMCustomEarlyAlertViewController (settled 240x136)
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -7,7 +7,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 240
-    implicitHeight: 128
+    implicitHeight: 136
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -20,23 +20,23 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dedede"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
     }
 
-    // Amount text field (20,12 50x24 -> outer 1pt border 19,11 52x26, r: 7)
+    // Amount text field (outer 1pt border 19,19 52x26, r: 7)
     Rectangle {
         x: 19
-        y: 11
+        y: 19
         width: 52
         height: 26
         radius: 7
@@ -60,10 +60,10 @@ Item {
         }
     }
 
-    // Unit NSPopUpButton (78,12 142x24, r: 6)
+    // Unit NSPopUpButton (78,20 142x24, r: 6)
     Rectangle {
         x: 78
-        y: 12
+        y: 20
         width: 142
         height: 24
         radius: 6
@@ -120,10 +120,10 @@ Item {
         }
     }
 
-    // Cancel button (20,84 95x24, r: 6)
+    // Cancel button (20,92 95x24, r: 6)
     Rectangle {
         x: 20
-        y: 84
+        y: 92
         width: 95
         height: 24
         radius: 6
@@ -144,10 +144,10 @@ Item {
         }
     }
 
-    // OK button (125,84 95x24, r: 6)
+    // OK button (125,92 95x24, r: 6)
     Rectangle {
         x: 125
-        y: 84
+        y: 92
         width: 95
         height: 24
         radius: 6

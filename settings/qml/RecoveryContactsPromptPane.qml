@@ -16,10 +16,10 @@ Item {
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color linkBlue: dark ? "#0091ff" : "#0088ff"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color linkBlue: dark ? "#0090ff" : "#0088ff"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
