@@ -19,9 +19,10 @@ Item {
     signal addRowRequested()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#242424"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -60,7 +61,7 @@ Item {
         x: 151
         y: 7
         text: "to:"
-        color: root.ink
+        color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
