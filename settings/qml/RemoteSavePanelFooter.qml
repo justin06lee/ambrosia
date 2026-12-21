@@ -1,4 +1,4 @@
-// macOS 26 AppKit Remote Save Panel footer bar (NSRemoteSavePanel-view-856x333).
+// macOS 27.3 AppKit Remote Save Panel footer bar (NSRemoteSavePanel-view-856x333).
 import QtQuick
 import Ambrosia
 
@@ -6,8 +6,11 @@ Item {
     id: root
     implicitWidth: 856
     implicitHeight: 333
+    width: implicitWidth
+    height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool keepChangesInOriginal: true
     signal newFolderRequested()
     signal newDocumentRequested()
@@ -18,17 +21,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 0.5
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Rectangle {
         x: 0; y: 235.5; width: parent.width; height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Item {
@@ -37,19 +40,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.keepChangesInOriginal
-                   ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                   : (root.isDark ? "#343434" : "#dedede")
+                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                   : (root.dark ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: keepChk
                 anchors.fill: parent
                 visible: root.keepChangesInOriginal
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -65,7 +68,7 @@ Item {
             text: "Keep changes in original document"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -82,14 +85,14 @@ Item {
         y: 289
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -99,10 +102,10 @@ Item {
         }
     }
 
-    SaveBtn { x: 21.5;  width: 90;  label: "New Folder";      onTriggered: root.newFolderRequested() }
-    SaveBtn { x: 122.5; width: 114; label: "New Document";    onTriggered: root.newDocumentRequested() }
-    SaveBtn { x: 247.5; width: 76;  label: "Options";         onTriggered: root.optionsRequested() }
-    SaveBtn { x: 334.5; width: 87;  label: "Don\u2019t Save"; onTriggered: root.dontSaveRequested() }
-    SaveBtn { x: 671.5; width: 76;  label: "Cancel";          onTriggered: root.cancelRequested() }
-    SaveBtn { x: 758.5; width: 76;  label: "Save";            onTriggered: root.saveRequested() }
+    SaveBtn { x: 20;  width: 93;  label: "New Folder";      onTriggered: root.newFolderRequested() }
+    SaveBtn { x: 121; width: 117; label: "New Document";    onTriggered: root.newDocumentRequested() }
+    SaveBtn { x: 246; width: 79;  label: "Options";         onTriggered: root.optionsRequested() }
+    SaveBtn { x: 333; width: 90;  label: "Don\u2019t Save"; onTriggered: root.dontSaveRequested() }
+    SaveBtn { x: 670; width: 79;  label: "Cancel";          onTriggered: root.cancelRequested() }
+    SaveBtn { x: 757; width: 79;  label: "Save";            onTriggered: root.saveRequested() }
 }
