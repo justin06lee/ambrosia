@@ -1,4 +1,4 @@
-// macOS 26 Terminal Settings Window Groups tab pane (TTAppPreferences-WindowGroups_t0i2-667x511).
+// macOS 27.3 Terminal Settings Window Groups tab pane (TTAppPreferences-WindowGroups_t0i2-667x511).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 667
     implicitHeight: 511
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var windowGroups: []
     property int selectedIndex: -1
 
@@ -17,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         text: "A window group is a configuration of one or more Terminal windows. Use the \u201CSave Windows as\nGroup...\u201D item in the Window menu to save a new one."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -40,7 +41,7 @@ Item {
         height: 396
         color: root.isDark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.isDark ? "#353535" : "#e5e5e5"
 
         Item {
             x: 1
@@ -59,7 +60,7 @@ Item {
                     height: 19
                     color: (index % 2 === 0)
                            ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
+                           : (root.isDark ? "#292929" : "#f4f5f5")
                 }
             }
 
@@ -105,17 +106,23 @@ Item {
             var ctx = getContext("2d")
             ctx.reset()
             var g = ctx.createLinearGradient(0, 1, 0, height - 1)
-            g.addColorStop(0, dk ? "#4b4b4b" : "#fafafa")
-            g.addColorStop(1, dk ? "#424242" : "#f5f5f5")
+            if (dk) {
+                g.addColorStop(0.0, "#454343")
+                g.addColorStop(0.72, "#3f3e3e")
+                g.addColorStop(1.0, "#3f3d3d")
+            } else {
+                g.addColorStop(0.0, "#fafafa")
+                g.addColorStop(1.0, "#f5f5f5")
+            }
             ctx.fillStyle = g
             ctx.fillRect(1, 1, width - 2, height - 2)
-            ctx.strokeStyle = dk ? "#646464" : "#b4b4b4"
+            ctx.strokeStyle = dk ? "#5b5959" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Divider at x=21..22
-            ctx.fillStyle = dk ? "#909090" : "#b4b4b4"
+            ctx.fillStyle = dk ? "#848383" : "#b4b4b4"
             ctx.fillRect(21, 1, 1, height - 2)
-            var fg = dk ? "#e7e7e7" : "#313131"
+            var fg = dk ? "#e1e1e1" : "#242424"
             ctx.strokeStyle = fg
             ctx.fillStyle = fg
             // -
@@ -149,14 +156,14 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
