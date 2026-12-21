@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property var dayLabels: [
         "<<do not localize>>", "<<do not localize>>", "<<do not localize>>",
         "<<do not localize>>", "<<do not localize>>", "<<do not localize>>",
@@ -24,21 +26,21 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkOnTick: "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepDiv: Theme.dark ? "#5b5b5b" : "#cdcdcd"
-    readonly property color accentBlue: "#017aff"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color stepDiv: dark ? "#585757" : "#c4c4c4"
+    readonly property color accentBlue: "#0078fb"
 
     component TimeStepper: Rectangle {
         width: 17; height: 20; radius: 5
-        color: Theme.dark ? "#3b3a3a" : "#ffffff"
-        Rectangle { x: 2; y: 9.5; width: 13; height: 1; color: root.stepDiv; visible: Theme.dark }
+        color: root.ctrlFill
+        Rectangle { x: 2; y: 9.5; width: 13; height: 1; color: root.stepDiv }
         Canvas {
             anchors.fill: parent
             property color ink: root.ctrlInk
@@ -133,8 +135,8 @@ Rectangle {
 
     Rectangle {
         x: 285; y: 225; width: 72; height: 20; radius: 5
-        color: root.accentBlue
-        Text { anchors.centerIn: parent; text: "OK"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        color: root.activeControls ? root.accentBlue : root.ctrlFill
+        Text { anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }
