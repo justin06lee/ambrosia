@@ -40,8 +40,8 @@ Item {
             height: 16
             radius: 5
             color: root.optionFiveTimes
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk1Canvas
@@ -50,7 +50,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -74,7 +74,7 @@ Item {
             text: "Press the Option key five times to toggle Mouse Keys"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -98,8 +98,8 @@ Item {
             height: 16
             radius: 5
             color: root.ignoreBuiltInTrackpad
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk2Canvas
@@ -108,7 +108,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -132,7 +132,7 @@ Item {
             text: "Ignore built-in trackpad when Mouse Keys is on"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -150,7 +150,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -166,7 +166,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -175,7 +175,7 @@ Item {
             width: Math.round(root.initialDelay * (parent.width - 19)) + 9.5
             height: 6
             radius: 3
-            color: root.dark ? "#626161" : "#d0d0d0"
+            color: root.dark ? "#565454" : "#c5c5c5"
         }
 
         Repeater {
@@ -187,7 +187,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dark ? "#666666" : "#c9c9c9"
+                color: root.dark ? "#5b5a5a" : "#bdbdbd"
             }
         }
 
@@ -218,7 +218,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -229,7 +229,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -241,7 +241,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -257,7 +257,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -266,7 +266,7 @@ Item {
             width: Math.round(root.maximumSpeed * (parent.width - 19)) + 9.5
             height: 6
             radius: 3
-            color: root.dark ? "#626161" : "#d0d0d0"
+            color: root.dark ? "#565454" : "#c5c5c5"
         }
 
         Repeater {
@@ -278,7 +278,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dark ? "#666666" : "#c9c9c9"
+                color: root.dark ? "#5b5a5a" : "#bdbdbd"
             }
         }
 
@@ -309,7 +309,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -320,7 +320,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -331,13 +331,13 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelMa.pressed ? (root.dark ? "#4a4949" : "#d5d5d5") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: cancelMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -353,13 +353,13 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dark ? "#4a4949" : "#d5d5d5") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea {
