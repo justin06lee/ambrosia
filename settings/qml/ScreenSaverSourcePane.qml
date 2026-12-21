@@ -18,12 +18,12 @@ Rectangle {
     property bool shuffleOrder: true
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color cbFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbMark: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbMark: dark ? "#e3e2e2" : "#212121"
 
     onDarkChanged: { srcChev.requestPaint(); srcTick.requestPaint() }
 

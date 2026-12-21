@@ -24,14 +24,14 @@ Rectangle {
     signal removeClicked(int index)
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color tableBorder: dark ? "#424242" : "#eaeaea"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color tableBorder: dark ? "#404040" : "#e8e8e8"
     readonly property color rowBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color rowAlt: dark ? "#2c2c2c" : "#f4f5f5"
 
     // Allow screen sharing requests from:
     Item {
@@ -192,17 +192,17 @@ Rectangle {
         height: 20
         color: "transparent"
         border.width: 1
-        border.color: root.dark ? "#676666" : "#b4b4b4"
+        border.color: root.dark ? "#5b5959" : "#b4b4b4"
 
         Rectangle {
             x: 1; y: 1; width: 21; height: 18
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#4e4d4d" : "#fafafa" }
-                GradientStop { position: 1.0; color: root.dark ? "#474646" : "#f5f5f5" }
+                GradientStop { position: 0.0; color: root.dark ? "#454343" : "#fafafa" }
+                GradientStop { position: 1.0; color: root.dark ? "#3f3d3d" : "#f5f5f5" }
             }
         }
-        Rectangle { x: 6.5; y: 9.5; width: 10; height: 1.5; color: root.dark ? "#e5e5e5" : "#303030" }
-        Rectangle { x: 10.75; y: 5.25; width: 1.5; height: 10; color: root.dark ? "#e5e5e5" : "#303030" }
+        Rectangle { x: 6.5; y: 9.5; width: 10; height: 1.5; color: root.dark ? "#e0e0e0" : "#242424" }
+        Rectangle { x: 10.75; y: 5.25; width: 1.5; height: 10; color: root.dark ? "#e0e0e0" : "#242424" }
         MouseArea { anchors.fill: parent; onClicked: root.addClicked() }
     }
 
@@ -214,20 +214,20 @@ Rectangle {
         color: "transparent"
         border.width: 1
         border.color: (root.canRemove || root.selectedIndex >= 0)
-                      ? (root.dark ? "#676666" : "#b4b4b4")
+                      ? (root.dark ? "#5b5959" : "#b4b4b4")
                       : (root.dark ? "#3a3a3a" : "#d5d5d5")
 
         Rectangle {
             x: 1; y: 1; width: 21; height: 18
             gradient: Gradient {
-                GradientStop { position: 0.0; color: (root.canRemove || root.selectedIndex >= 0) ? (root.dark ? "#4e4d4d" : "#fafafa") : (root.dark ? "#2f2f2f" : "#f8f8f8") }
-                GradientStop { position: 1.0; color: (root.canRemove || root.selectedIndex >= 0) ? (root.dark ? "#474646" : "#f5f5f5") : (root.dark ? "#2c2c2c" : "#f6f6f6") }
+                GradientStop { position: 0.0; color: (root.canRemove || root.selectedIndex >= 0) ? (root.dark ? "#454343" : "#fafafa") : (root.dark ? "#2f2f2f" : "#f8f8f8") }
+                GradientStop { position: 1.0; color: (root.canRemove || root.selectedIndex >= 0) ? (root.dark ? "#3f3d3d" : "#f5f5f5") : (root.dark ? "#2c2c2c" : "#f6f6f6") }
             }
         }
         Rectangle {
             x: 6.5; y: 9.5; width: 10; height: 1.5
             color: (root.canRemove || root.selectedIndex >= 0)
-                   ? (root.dark ? "#e5e5e5" : "#303030")
+                   ? (root.dark ? "#e0e0e0" : "#242424")
                    : (root.dark ? "#6d6d6d" : "#c3c3c3")
         }
         MouseArea {
@@ -243,6 +243,6 @@ Rectangle {
         y: 334
         width: 1
         height: 20
-        color: root.dark ? "#919191" : "#b4b4b4"
+        color: root.dark ? "#848383" : "#b4b4b4"
     }
 }
