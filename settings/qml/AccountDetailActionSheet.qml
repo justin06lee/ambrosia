@@ -19,10 +19,10 @@ Rectangle {
         y: 197
         width: 90
         height: 24
-        radius: 6
+        radius: 7
         color: cancelArea.pressed
             ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -44,10 +44,10 @@ Rectangle {
         y: 197
         width: 90
         height: 24
-        radius: 6
+        radius: 7
         color: okArea.pressed
             ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent

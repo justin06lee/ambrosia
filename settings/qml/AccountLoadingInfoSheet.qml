@@ -58,17 +58,17 @@ Rectangle {
         }
     }
 
-    // OK push button: x=419..480 (w=61), y=217..241 (h=24), r=6
+    // OK push button: x=419..480 (w=61), y=217..241 (h=24), r=7
     Rectangle {
         id: okBtn
         x: 419
         y: 217
         width: 61
         height: 24
-        radius: 6
+        radius: 7
         color: okMa.pressed
             ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent

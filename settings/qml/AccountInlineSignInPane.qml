@@ -25,14 +25,14 @@ Rectangle {
         radius: 4
         color: "transparent"
         border.width: 0.5
-        border.color: root.dark ? "#676666" : "#919191"
+        border.color: root.dark ? "#5b5959" : "#7f7f7f"
 
         Rectangle {
             x: 0.5
             y: 15.5
             width: parent.width - 1
             height: 0.5
-            color: root.dark ? "#484747" : "#cbcbcb"
+            color: root.dark ? "#3f3e3e" : "#bfbfbf"
         }
     }
 
@@ -55,10 +55,10 @@ Rectangle {
         y: 72
         width: 140
         height: 24
-        radius: 6
+        radius: 7
         color: nextMa.pressed
             ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent

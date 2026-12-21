@@ -11,6 +11,7 @@ Rectangle {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string fullName: "FirstName LastName"
     property string emailAddress: "example@icloud.com"
     property string roleHeading: "Account Beneficiary for FirstName"
@@ -24,8 +25,8 @@ Rectangle {
 
     readonly property color primaryText: isDark ? "#ffffff" : "#000000"
     readonly property color secondaryText: isDark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color dividerColor: isDark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: isDark ? "#3b3a3a" : "#efefef"
+    readonly property color dividerColor: isDark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: isDark ? "#353333" : "#ebebeb"
     readonly property color btnPress: isDark ? "#454444" : "#dcdcdc"
 
     // Contact avatar placeholder ring (20, 20, 44×44, 0.5pt rim)
@@ -37,7 +38,7 @@ Rectangle {
         radius: 22
         color: "transparent"
         border.width: 0.5
-        border.color: root.isDark ? "#0f0f0f" : "#8e8e8e"
+        border.color: root.isDark ? "#111010" : "#7b7b7b"
     }
 
     Text {
@@ -88,7 +89,7 @@ Rectangle {
 
     // Remove button
     Rectangle {
-        x: 20; y: 164; width: 72.5; height: 24; radius: 6
+        x: 20; y: 164; width: 72.5; height: 24; radius: 7
         color: removeArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
@@ -103,7 +104,7 @@ Rectangle {
 
     // View Access Key button
     Rectangle {
-        x: 206; y: 164; width: 126; height: 24; radius: 6
+        x: 206; y: 164; width: 126; height: 24; radius: 7
         color: keyArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
@@ -118,7 +119,7 @@ Rectangle {
 
     // Request Access button
     Rectangle {
-        x: 344; y: 164; width: 121; height: 24; radius: 6
+        x: 344; y: 164; width: 121; height: 24; radius: 7
         color: reqArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
@@ -141,7 +142,7 @@ Rectangle {
 
     // Done button
     Rectangle {
-        x: 409; y: 220; width: 56; height: 24; radius: 6
+        x: 409; y: 220; width: 56; height: 24; radius: 7
         color: doneArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
