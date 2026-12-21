@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Directory Utility loading progress sheet (MainWindow, 302x105).
+// Directory Utility loading progress sheet (MainWindow, 302x106).
 // Pixel-matched against macOS 27.3 Directory Utility.app (MainWindow.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 302
-    implicitHeight: 105
+    implicitHeight: 106
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -16,12 +16,12 @@ Rectangle {
     property real progress: 0.01
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Text {
         x: 50.5
-        y: 20.5
+        y: 21.5
         width: 206
         text: root.message
         font.family: Theme.uiFont
@@ -30,11 +30,11 @@ Rectangle {
         renderType: Text.QtRendering
     }
 
-    // Horizontal progress indicator (48, 61, 206x8)
+    // Horizontal progress indicator (48, 62, 206x8)
     Rectangle {
         id: track
         x: 48
-        y: 61
+        y: 62
         width: 206
         height: 8
         radius: 4

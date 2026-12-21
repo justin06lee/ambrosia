@@ -31,24 +31,23 @@ Item {
             x: 29.5; anchors.verticalCenter: parent.verticalCenter
             text: "Name"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-            color: root.dark ? "#ffffff" : "#262626"
+            color: root.dark ? "#ffffff" : "#2c2c2c"
             renderType: Text.QtRendering
         }
-        Rectangle { x: 204; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
+        Rectangle { x: 204; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
 
         Text {
             x: 210.5; anchors.verticalCenter: parent.verticalCenter
             text: "Value"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-            color: root.dark ? "#ffffff" : "#262626"
+            color: root.dark ? "#ffffff" : "#2c2c2c"
             renderType: Text.QtRendering
         }
-        Rectangle { x: 455; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
-        Rectangle { x: 487; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#414141" : "#e5e5e5" }
+        Rectangle { x: 455; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
     }
 
-    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.dark ? "#393939" : "#e5e5e5" }
-    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
+    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.dark ? "#3d3d3d" : "#e5e5e5" }
+    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#323232" : "#e8e8e8" }
 
     // 5 inset rounded zebra pills
     Repeater {
@@ -60,20 +59,19 @@ Item {
             width: 478
             height: 17
             radius: 6
-            color: root.dark ? "#2d2d2d" : "#f4f5f5"
+            color: root.dark ? "#2c2c2c" : "#f4f5f5"
         }
     }
 
     // Middle control strip (window ground #242222 / #ffffff)
-    Rectangle { x: 0; y: 204; width: parent.width; height: 1; color: root.dark ? "#474646" : "#eaeaea" }
-    Rectangle { x: 0; y: 205; width: parent.width; height: 37; color: root.dark ? "#242222" : "#ffffff" }
+    Rectangle { x: 0; y: 204; width: parent.width; height: 38; color: root.dark ? "#242222" : "#ffffff" }
 
     // + | - segmented pill
     Rectangle {
         x: 8; y: 213; width: 44; height: 20; radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
-        Rectangle { x: 22; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
+        Rectangle { x: 22; y: 3.5; width: 1; height: 13; color: root.dark ? "#646363" : "#b4b4b4" }
 
         Canvas {
             id: pmGlyphs
@@ -83,7 +81,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#747373" : "#bcbcbc"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25; ctx.lineCap = "round"
                 // +
                 ctx.beginPath()
@@ -105,7 +103,7 @@ Item {
     Rectangle {
         id: modeSeg
         x: 72; y: 213; width: 148; height: 20; radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
         readonly property var labels: ["Text", "Data", "PList", "Image"]
         readonly property var xs: [0, 32, 64, 96, 148]
 
@@ -130,7 +128,7 @@ Item {
                     text: modeSeg.labels[index]
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    color: root.viewMode === index ? "#ffffff" : (root.dark ? "#e5e5e5" : "#303030")
+                    color: root.viewMode === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
                     renderType: Text.QtRendering
                 }
 
@@ -145,12 +143,12 @@ Item {
             }
         }
 
-        Rectangle { x: 32; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
-        Rectangle { x: 64; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
-        Rectangle { x: 96; y: 3.5; width: 1; height: 13; color: root.dark ? "#717070" : "#c1c1c1" }
+        Rectangle { x: 32; y: 3.5; width: 1; height: 13; color: root.dark ? "#646363" : "#b4b4b4" }
+        Rectangle { x: 64; y: 3.5; width: 1; height: 13; color: root.dark ? "#646363" : "#b4b4b4" }
+        Rectangle { x: 96; y: 3.5; width: 1; height: 13; color: root.dark ? "#646363" : "#b4b4b4" }
     }
 
-    Rectangle { x: 0; y: 242; width: parent.width; height: 1; color: root.dark ? "#3e3e3e" : "#eaeaea" }
+    Rectangle { x: 0; y: 242; width: parent.width; height: 1; color: root.dark ? "#3a3a3a" : "#e8e8e8" }
 
     TextEdit {
         x: 10; y: 250; width: parent.width - 20; height: parent.height - 258

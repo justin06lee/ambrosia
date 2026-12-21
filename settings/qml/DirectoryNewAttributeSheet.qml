@@ -1,12 +1,12 @@
 // macOS 27.3 Directory Utility New Attribute sheet (DirectoryEditor).
-// Pixel-matched against macOS 27.3 DefaultDirEditorPlugin-win-433x128 (433×128 pt) in Dark & Light.
+// Pixel-matched against macOS 27.3 DefaultDirEditorPlugin-win-433x135 (433×135 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
 Item {
     id: root
     implicitWidth: 433
-    implicitHeight: 128
+    implicitHeight: 135
     width: implicitWidth
     height: implicitHeight
 
@@ -20,10 +20,10 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     onDarkChanged: chevronCanvas.requestPaint()
 
@@ -34,7 +34,7 @@ Item {
 
     Text {
         x: 20
-        y: 15
+        y: 22
         text: "New attribute of type:"
         color: root.labelColor
         font.family: Theme.uiFont
@@ -43,15 +43,15 @@ Item {
         renderType: Text.QtRendering
     }
 
-    // Type popup button (x:159.5 y:13 w:253.5 h:20)
+    // Type popup button (x:159.5 y:20 w:253.5 h:20)
     Rectangle {
         id: typePopup
         x: 159.5
-        y: 13
+        y: 20
         width: 253.5
         height: 20
         radius: 5
-        color: popupArea.pressed ? (root.dark ? "#4c4b4b" : "#dcdcdc") : root.controlFill
+        color: popupArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.controlFill
 
         Text {
             x: 10
@@ -99,10 +99,10 @@ Item {
         }
     }
 
-    // Attribute name field (x:158.5 y:39 w:255.5 h:26)
+    // Attribute name field (x:158.5 y:46 w:255.5 h:26)
     Rectangle {
         x: 158.5
-        y: 39
+        y: 46
         width: 255.5
         height: 26
         radius: 6
@@ -124,14 +124,14 @@ Item {
         }
     }
 
-    // Cancel button (x:269 y:84 w:66 h:24)
+    // Cancel button (x:269 y:91 w:66 h:24)
     Rectangle {
         x: 269
-        y: 84
+        y: 91
         width: 66
         height: 24
-        radius: 7
-        color: cancelArea.pressed ? (root.dark ? "#4c4b4b" : "#dcdcdc") : root.controlFill
+        radius: 6
+        color: cancelArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.controlFill
 
         Text {
             anchors.centerIn: parent
@@ -149,14 +149,14 @@ Item {
         }
     }
 
-    // OK button (x:347 y:84 w:66 h:24)
+    // OK button (x:347 y:91 w:66 h:24)
     Rectangle {
         x: 347
-        y: 84
+        y: 91
         width: 66
         height: 24
-        radius: 7
-        color: okArea.pressed ? (root.dark ? "#4c4b4b" : "#dcdcdc") : root.controlFill
+        radius: 6
+        color: okArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.controlFill
 
         Text {
             anchors.centerIn: parent
