@@ -14,28 +14,29 @@ Item {
     property string searchQuery: ""
     property var participants: []
     property int selectedIndex: -1
+    property bool assignEnabled: true
 
     signal cancelled()
     signal assigned(int index)
 
-    readonly property bool canAssign: selectedIndex >= 0 && selectedIndex < participants.length
+    readonly property bool canAssign: assignEnabled || (selectedIndex >= 0 && selectedIndex < participants.length)
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color titleColor: dark ? "#dad9d9" : "#515151"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color searchFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color searchBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color searchFill: dark ? "#181818" : "#ffffff"
+    readonly property color searchBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color searchPlaceholder: dark ? "#9e9e9e" : "#767676"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#404040" : "#e9e9e9"
+    readonly property color wellBorder: dark ? "#404040" : "#e8e8e8"
     readonly property color headerDivider: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color headerSubDivider: dark ? "#323232" : "#ffffff"
-    readonly property color colDivider: dark ? "#454545" : "#e5e5e5"
-    readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#484747" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnDisabledFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color btnDisabledText: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color headerSubDivider: dark ? "#323232" : "#e8e8e8"
+    readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerText: dark ? "#ffffff" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnDisabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnDisabledText: dark ? "#616060" : "#b6b6b6"
 
     Rectangle {
         anchors.fill: parent
@@ -156,7 +157,7 @@ Item {
         Rectangle { x: 488; y: 7; width: 1; height: 16; color: root.colDivider }
 
         Rectangle { x: 1; y: 28; width: 517; height: 1; color: root.headerDivider }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: 517; height: 0.5; color: root.headerSubDivider }
+        Rectangle { x: 1; y: 29; width: 517; height: 0.5; color: root.headerSubDivider }
 
         ListView {
             x: 1
