@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 158
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property string findText: ""
     property string replaceText: ""
@@ -26,20 +27,20 @@ Rectangle {
     signal previousClicked()
     signal nextClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color mutedInk: Theme.dark ? "#7d7d7d" : "#7b7b7b"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
-    readonly property color checkOffFill: Theme.dark ? "#3e3d3d" : "#e9e9e9"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color mutedInk: dark ? "#7d7d7d" : "#7b7b7b"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: activeControls
         ? "#007aff"
-        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e6e6e5" : "#262626")
+        : (dark ? "#e3e2e2" : "#212121")
 
     component ComboBoxField: Rectangle {
         id: cb

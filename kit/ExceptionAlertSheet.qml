@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 333
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool showIcon: true
     property string heading: "Internal Error"
     property string message: "An uncaught exception was raised. Choose \"Continue\" to continue running in an inconsistent state. Choose \"Crash\" to halt the application and file a bug with Crash Reporter. Choosing \"Crash\" will result in the loss of all unsaved data."
@@ -22,11 +23,11 @@ Rectangle {
     signal crashClicked()
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
 
     // App icon slot (64×64)
     Canvas {
@@ -52,7 +53,7 @@ Rectangle {
     Text {
         x: 92; y: 20; width: 367; height: 16
         text: root.heading
-        color: Theme.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
