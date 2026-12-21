@@ -23,23 +23,23 @@ Rectangle {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+        ? (dark ? "#353333" : "#ebebeb")
+        : (dark ? "#2d2b2b" : "#f5f5f5")
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color checkChecked: activeControls
         ? "#007aff"
-        : (dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e5e5e5" : "#303030")
+        : (dark ? "#e3e2e2" : "#212121")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
     readonly property color statusInk: dark ? "#909090" : (matchNib ? "#ffffff" : "#767676")
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color wellInnerBorder: dark ? "#3a3a3a" : "#ededed"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color wellInnerBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color wellEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellOdd: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color wellOdd: dark ? "#292929" : "#f4f5f5"
 
     implicitWidth: 750
     implicitHeight: 425

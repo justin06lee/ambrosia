@@ -17,11 +17,11 @@ Rectangle {
     signal cancelled()
     signal insertClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20

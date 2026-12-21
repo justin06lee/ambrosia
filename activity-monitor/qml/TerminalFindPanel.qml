@@ -22,16 +22,16 @@ Rectangle {
     signal nextClicked()
     signal historyMenuClicked()
 
-    readonly property color labelText: dark ? "#e6e6e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
-    readonly property color comboChevron: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color checkFill: dark ? "#3e3d3d" : "#e9e9e9"
-    readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e6e6e5" : "#262626")
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e6e6e5" : "#262626"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color comboChevron: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18
