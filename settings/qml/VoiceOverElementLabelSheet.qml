@@ -1,35 +1,38 @@
-// VoiceOverElementLabelSheet.qml — macOS 26 VoiceOver Custom Element Label sheet
-// Nib: ScreenReader.framework/SCRUIElementDictionary-win-498x136 (498x136)
+// VoiceOverElementLabelSheet.qml — macOS 27.3 VoiceOver Custom Element Label sheet
+// Nib: ScreenReaderUIServer.app/SCRUIElementDictionary.nib (498x136)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 498
     implicitHeight: 136
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string elementLabel: ""
     signal cancelClicked()
     signal saveClicked(string label)
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
-    // Left element thumbnail bezel (top & bottom rounded caps matching macOS 26 NSImageView)
+    // Left element thumbnail bezel (top & bottom rounded caps matching macOS 27.3 NSImageView)
     Canvas {
         id: thumbBezel
         x: 18; y: 18; width: 100; height: 100
+        property bool darkMode: root.dark
+        onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var rim = Theme.dark ? "#666666" : "#ffffff"
-            var capFill = Theme.dark ? "#272727" : "#ececec"
+            var rim = root.dark ? "#6a6969" : "#ffffff"
+            var capFill = root.dark ? "#2d2b2b" : "#f5f5f5"
 
             // Top cap fill (y: 2..8.5)
             ctx.fillStyle = capFill

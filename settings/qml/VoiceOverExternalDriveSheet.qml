@@ -1,26 +1,27 @@
 import QtQuick
 import Ambrosia
 
-// VoiceOver Portable Preferences External Drive selector sheet, pixel-matched to macOS 26
+// VoiceOver Portable Preferences External Drive selector sheet, pixel-matched to macOS 27.3
 // VoiceOver Utility GeneralView.nib (316×273 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 316
     implicitHeight: 273
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 19; y: 14; width: 200; height: 16
