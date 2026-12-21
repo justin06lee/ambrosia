@@ -2,12 +2,12 @@ import QtQuick
 import Ambrosia
 
 // Inline file-operation conflict/error banner inside ProgressWindow, pixel-matched
-// to macOS 27.3 Finder's ProgressErrorView.nib (399×79 pt).
+// to macOS 27.3 Finder's ProgressErrorView.nib (399×81 pt).
 Rectangle {
     id: root
 
     implicitWidth: 399
-    implicitHeight: 79
+    implicitHeight: 81
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -24,12 +24,12 @@ Rectangle {
     signal buttonClicked(int index)
 
     readonly property color checkFill: applyToAll
-        ? (dark ? "#4c4b4b" : "#e2e2e2")
-        : (dark ? "#403f3f" : "#ebebeb")
-    readonly property color checkInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+        ? (dark ? "#434141" : "#dbdbdb")
+        : (dark ? "#393838" : "#e6e6e6")
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
 
     Image {
         x: 18; y: 8; width: 32; height: 32
@@ -49,9 +49,9 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Small checkbox "Apply to All" (x=12, y=56, 14×14, r=4)
+    // Small checkbox "Apply to All" (x=12, y=52, 14×14, r=4)
     Item {
-        x: 12; y: 56; width: 88; height: 14
+        x: 12; y: 52; width: 88; height: 14
         visible: root.showApplyToAll
 
         Rectangle {
@@ -94,7 +94,7 @@ Rectangle {
         }
     }
 
-    // Three small action buttons (x=113, 207, 301; y=47; 86×20; r=5)
+    // Three small action buttons (x=113, 207, 301; y=49; 86×20; r=5)
     Repeater {
         model: [
             { x: 113, label: root.button1Label, idx: 0 },
@@ -103,7 +103,7 @@ Rectangle {
         ]
         delegate: Rectangle {
             required property var modelData
-            x: modelData.x; y: 47; width: 86; height: 20; radius: 5
+            x: modelData.x; y: 49; width: 86; height: 20; radius: 5
             color: root.btnFill
 
             Text {

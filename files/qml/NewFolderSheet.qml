@@ -19,11 +19,12 @@ Item {
     implicitHeight: 182
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -88,14 +89,14 @@ Item {
         Rectangle {
             x: 161.5; y: 138; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 235.5; y: 138; width: 64.5; height: 24; radius: 7
             color: createMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Create"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Create"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: createMa; anchors.fill: parent; onClicked: root.accepted(root.folderName) }
         }
     }
