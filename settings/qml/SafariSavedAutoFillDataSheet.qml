@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Safari Saved AutoFill Data sheet (AutoFillPreferences-win-368x289, 368x289pt).
-// Measured against macOS 26 Safari AutoFillPreferences in Dark and Light modes.
+// Measured against macOS 27.3 Safari AutoFillPreferences in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 368
@@ -18,18 +18,18 @@ Item {
     signal removeAll()
     signal done()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerDivider: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerSubDivider: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color colDivider: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color emptyText: dark ? "#808080" : "#8c8c8c"
-    readonly property color rowText: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerDivider: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSubDivider: dark ? "#343434" : "#eaeaea"
+    readonly property color colDivider: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerText: dark ? "#fbfbfb" : "#050505"
+    readonly property color emptyText: dark ? "#8e8e8e" : "#9e9e9e"
+    readonly property color rowText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -76,7 +76,6 @@ Item {
             color: root.headerDivider
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: 326
