@@ -14,16 +14,18 @@ Rectangle {
     property bool dark: Theme.dark
     property var keychains: ["login", "System"]
     property int keychainIndex: 0
-    property bool trustEnabled: false
+    property bool trustEnabled: true
     property bool trustChecked: false
 
     signal learnMoreClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
-    readonly property color disCheckFill: dark ? "#343232" : "#f5f5f5"
-    readonly property color disCheckText: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkText: dark ? "#dedddd" : "#272727"
+    readonly property color disCheckFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disCheckText: dark ? "#5a5959" : "#bdbdbd"
 
     Text {
         x: 14
@@ -108,7 +110,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.trustEnabled ? (root.trustChecked ? Theme.accent : root.btnFill) : root.disCheckFill
+            color: root.trustEnabled ? (root.trustChecked ? Theme.accent : root.chkOffFill) : root.disCheckFill
         }
 
         Text {
@@ -117,7 +119,7 @@ Rectangle {
             text: "On this machine, trust certificates signed by this CA"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.trustEnabled ? root.labelText : root.disCheckText
+            color: root.trustEnabled ? root.chkText : root.disCheckText
         }
 
         MouseArea {
@@ -137,7 +139,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Learn More…"
+            text: "Learn More..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
