@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool alternatePointerEnabled: false
 
     signal toggled(bool enabled)
@@ -36,8 +37,8 @@ Item {
             height: 16
             radius: 5
             color: root.alternatePointerEnabled
-                ? (root.dk ? "#0d7eff" : "#0078fb")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#424141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: altTick
@@ -46,7 +47,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -88,8 +89,8 @@ Item {
         y: 3
         width: 82
         height: 24
-        radius: 6
-        color: optMa.pressed ? (root.dk ? "#4a4949" : "#dcdcdc") : (root.dk ? "#3b3a3a" : "#efefef")
+        radius: 7
+        color: optMa.pressed ? (root.dk ? "#4a4949" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
