@@ -15,12 +15,13 @@ Rectangle {
 
     signal createSignatureClicked()
 
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color sepColor: dark ? "#4e4d4d" : "#e0e0e0"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color sepColor: dark ? "#454343" : "#d9d9d9"
 
     Rectangle {
         x: 0; y: 93.5; width: parent.width; height: 0.5
+        visible: root.dark
         color: root.sepColor
     }
 

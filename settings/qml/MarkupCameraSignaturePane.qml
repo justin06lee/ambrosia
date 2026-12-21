@@ -16,9 +16,9 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color captionColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color captionColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -26,9 +26,9 @@ Item {
     }
 
     // Blue camera alignment baseline guide (y=199..201.5, full width)
-    Rectangle { x: 0; y: 199.0; width: parent.width; height: 0.5; color: root.dark ? "#10379c" : "#94acff" }
-    Rectangle { x: 0; y: 199.5; width: parent.width; height: 1.5; color: root.dark ? "#0e379e" : "#91a9fe" }
-    Rectangle { x: 0; y: 201.0; width: parent.width; height: 0.5; color: root.dark ? "#242225" : "#fdfdfe" }
+    Rectangle { x: 0; y: 199.0; width: parent.width; height: 0.5; color: root.dark ? "#12368e" : "#82a7ff" }
+    Rectangle { x: 0; y: 199.5; width: parent.width; height: 1.5; color: root.dark ? "#123791" : "#7fa5ff" }
+    Rectangle { x: 0; y: 201.0; width: parent.width; height: 0.5; color: root.dark ? "#242325" : "#fcfdff" }
 
     Text {
         x: 0
@@ -50,7 +50,7 @@ Item {
         width: 56
         height: 24
         radius: 6
-        color: clearArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: clearArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent
@@ -74,7 +74,7 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: cancelArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent
@@ -98,7 +98,7 @@ Item {
         width: 56
         height: 24
         radius: 6
-        color: doneArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: doneArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent
