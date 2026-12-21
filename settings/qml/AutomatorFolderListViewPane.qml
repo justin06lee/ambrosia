@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property int iconSizeMode: 0 // 0 = Small, 1 = Large
     property var textSizes: ["10 pt", "11 pt", "12 pt", "13 pt", "14 pt", "16 pt"]
     property int textSizeIndex: 2
@@ -37,7 +38,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -48,7 +49,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -68,13 +69,13 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 7
                 color: root.iconSizeMode === modelData.idx
-                    ? (root.dk ? "#0d7eff" : "#0078fb")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
                 Rectangle {
                     visible: root.iconSizeMode === modelData.idx
                     anchors.centerIn: parent
                     width: 5; height: 5; radius: 2.5
-                    color: "#ffffff"
+                    color: root.dk ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -84,7 +85,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 
@@ -103,7 +104,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -113,7 +114,7 @@ Item {
         width: 66
         height: 20
         radius: 5
-        color: tsMa.pressed ? (root.dk ? "#474646" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: tsMa.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -121,7 +122,7 @@ Item {
             text: root.textSizes[root.textSizeIndex] || "12 pt"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -134,7 +135,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -177,8 +178,8 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 4
                 color: checked
-                    ? (root.dk ? "#0d7eff" : "#0078fb")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
 
                 Canvas {
                     id: chk
@@ -187,7 +188,7 @@ Item {
                     onPaint: {
                         var ctx = getContext("2d")
                         ctx.reset()
-                        ctx.strokeStyle = "#ffffff"
+                        ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                         ctx.lineWidth = 1.7
                         ctx.lineCap = "round"
                         ctx.lineJoin = "round"
@@ -210,7 +211,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 
