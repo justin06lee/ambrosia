@@ -4,22 +4,23 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 400
-    implicitHeight: 110
+    implicitHeight: 92
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int dictionaryIndex: 0
     property var dictionaries: ["Automatic", "New Oxford American Dictionary", "Oxford Dictionary of English", "Sanseido Super Daijirin", "Apple Dictionary"]
     signal canceled()
     signal accepted()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
-    onDkChanged: dictChev.requestPaint()
+    onDarkChanged: dictChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent
@@ -87,7 +88,7 @@ Item {
 
     Rectangle {
         x: 259.5
-        y: 57
+        y: 48
         width: 66
         height: 24
         radius: 6
@@ -111,7 +112,7 @@ Item {
 
     Rectangle {
         x: 337.5
-        y: 66
+        y: 48
         width: 42.5
         height: 24
         radius: 6
