@@ -7,9 +7,12 @@ import Ambrosia
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 522
+    implicitHeight: 230
 
     property string headingText: "Sign in to Apple Music"
     property string explanationText: "Enter your Apple Account and password to access your Apple Music library and store purchases."
@@ -21,23 +24,21 @@ Item {
     property var onSignIn: null
     property var onCreateAccount: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color chkFill: rememberPassword
-        ? (activeControls ? (Theme.dark ? "#0d7eff" : "#0078fb") : (Theme.dark ? "#3e3e3e" : "#cbcbcb"))
-        : (Theme.dark ? "#403f3f" : "#ebebeb")
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color mutedInk: Theme.dark ? "#c8c8c8" : "#555555"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+        ? (activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb"))
+        : (dark ? "#393838" : "#e6e6e6")
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color mutedInk: dark ? "#c8c8c8" : "#555555"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(cb) {
         accountText = "";
@@ -69,7 +70,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -77,7 +79,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -89,11 +91,11 @@ Item {
         width: 522
         height: 230
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // 64×64 icon slot (20, 20)

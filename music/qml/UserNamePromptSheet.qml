@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string heading: ""
     property string detail: ""
     property string userName: ""
@@ -20,9 +21,9 @@ Rectangle {
     height: 147
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color accentBlue: "#017aff"
 
     Canvas {
@@ -84,9 +85,9 @@ Rectangle {
         width: 302.5
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -140,7 +141,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 292.5
+        x: 301
         y: 103
         width: 66
         height: 24
@@ -163,11 +164,11 @@ Rectangle {
         width: 74
         height: 24
         radius: 6
-        color: root.accentBlue
+        color: root.activeControls ? root.accentBlue : root.ctrlFill
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

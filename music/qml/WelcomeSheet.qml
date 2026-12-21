@@ -6,11 +6,12 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 586
     implicitHeight: 534
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string iconSource: ""
     property string title: "<<< DO NOT LOCALIZE >>>"
@@ -20,9 +21,9 @@ Rectangle {
 
     signal continueClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     Image {
         x: 68; y: 48; width: 85; height: 85
@@ -59,7 +60,7 @@ Rectangle {
                 Column {
                     width: 450; spacing: 2
                     Text { text: modelData.title || ""; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
-                    Text { text: modelData.body || ""; width: 450; wrapMode: Text.WordWrap; color: Theme.dark ? "#b0b0b0" : "#555555"; font.family: Theme.uiFont; font.pixelSize: 12 }
+                    Text { text: modelData.body || ""; width: 450; wrapMode: Text.WordWrap; color: root.dark ? "#b0b0b0" : "#555555"; font.family: Theme.uiFont; font.pixelSize: 12 }
                 }
             }
         }
