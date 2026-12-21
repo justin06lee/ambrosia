@@ -1,4 +1,4 @@
-// macOS 26 Wireless Diagnostics not-connected pane (WDNotConnected-view-446x306).
+// macOS 27.3 Wireless Diagnostics not-connected pane (WDNotConnected-view-446x306).
 import QtQuick
 import Ambrosia
 
@@ -7,11 +7,12 @@ Item {
     implicitWidth: 446
     implicitHeight: 306
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,7 +24,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -36,7 +37,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -49,7 +50,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }

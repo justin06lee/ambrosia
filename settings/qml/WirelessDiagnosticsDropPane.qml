@@ -2,24 +2,24 @@ import QtQuick
 import Ambrosia
 
 // Wireless Diagnostics Dropped Connection pane (WDDropDetected, 446x306).
-// Pixel-matched against macOS 26 Wireless Diagnostics.app (WDDropDetected.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Wireless Diagnostics.app (WDDropDetected.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 446
     implicitHeight: 306
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string headingText: "Dropped connection detected on October 5, 2012-2014 at 1:12 PM."
     property int selectedAction: 1 // 0=Monitor my Wi-Fi connection, 1=Continue to summary
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color radioOffFill: dark ? "#343434" : "#dedede"
-    readonly property color radioOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
 
     Text {
         x: 20; y: 20; width: 385
