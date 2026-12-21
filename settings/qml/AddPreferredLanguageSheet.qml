@@ -20,12 +20,12 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     onDarkChanged: {
         searchGlyph.requestPaint()
@@ -189,7 +189,7 @@ Item {
         y: 364
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
 
         Text {
@@ -213,7 +213,7 @@ Item {
         y: 364
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: addArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
 
         Text {

@@ -22,20 +22,20 @@ Rectangle {
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderText: dark ? "#989898" : "#808080"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardFieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color disPopupFill: dark ? "#393737" : "#f1f1f1"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardFieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color popupFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color disPopupFill: dark ? "#333232" : "#ededed"
     readonly property color popupText: dark ? "#e5e5e5" : "#303030"
     readonly property color disPopupText: dark ? "#7d7c7c" : "#a8a8a8"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerDiv: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerDiv: dark ? "#444444" : "#e5e5e5"
     readonly property color rowBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color rowAlt: dark ? "#2c2c2c" : "#f4f5f5"
 
     // Search capsule (1pt outside 24, 20, 438x24 -> 23, 19, 440x26, radius 13)
     Rectangle {
@@ -138,14 +138,13 @@ Rectangle {
             Rectangle { x: 0; y: 27; width: 436; height: 1; color: root.headerLine }
         }
 
-        // Subtle 0.5pt dark hairline under header at y=81.0
+        // Subtle 0.5pt hairline under header at y=81.0
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: 436
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
 
         // Striped 16pt rows (25, 81, 436x166)
@@ -213,7 +212,7 @@ Rectangle {
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 12; width: 342; height: 26; radius: 6
+            x: 81; y: 12; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.cardFieldBorder
             TextInput {
@@ -235,7 +234,7 @@ Rectangle {
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 44; width: 342; height: 26; radius: 6
+            x: 81; y: 44; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.cardFieldBorder
             TextInput {
@@ -257,7 +256,7 @@ Rectangle {
             color: root.labelText
         }
         Rectangle {
-            x: 83; y: 76; width: 338; height: 24; radius: 6
+            x: 83; y: 76; width: 338; height: 24; radius: 7
             color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
 
             Text {

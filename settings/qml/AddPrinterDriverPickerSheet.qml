@@ -21,12 +21,12 @@ Rectangle {
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderText: dark ? "#989898" : "#808080"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color rowBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color rowAlt: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Small search capsule (210, 19, 201x22, radius 11)
@@ -143,7 +143,7 @@ Rectangle {
         y: 293
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -161,7 +161,7 @@ Rectangle {
         y: 293
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {

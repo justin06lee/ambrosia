@@ -24,10 +24,10 @@ Rectangle {
         y: 44
         width: 422
         height: 24
-        radius: 6
+        radius: 7
         color: folderMa.pressed
             ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             visible: root.folderName.length > 0
@@ -82,10 +82,10 @@ Rectangle {
         x: 19
         width: 424
         height: 26
-        radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        radius: 7.5
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             visible: inp.text.length === 0
@@ -130,10 +130,10 @@ Rectangle {
         y: 151
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: btnMa.pressed
             ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
