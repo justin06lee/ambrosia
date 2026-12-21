@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 244
-    implicitHeight: 43
+    implicitHeight: 46
     width: implicitWidth
     height: implicitHeight
 
@@ -14,9 +14,9 @@ Item {
     signal stepsEdited(string value)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle {
         anchors.fill: parent
@@ -25,7 +25,7 @@ Item {
 
     Text {
         x: 78
-        y: 7
+        y: 8
         text: "Number of Steps:"
         color: root.ink
         font.family: Theme.uiFont
@@ -37,7 +37,7 @@ Item {
         x: 178
         y: 3
         width: 47
-        height: 21
+        height: 24
         radius: 6
         color: root.fieldBg
         border.width: 1

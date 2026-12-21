@@ -5,8 +5,8 @@ import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 236
-    implicitHeight: 61
+    implicitWidth: 246
+    implicitHeight: 64
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -25,24 +25,24 @@ Item {
     }
 
     Text {
-        x: 5
-        y: 23.5
+        x: 4
+        y: 24
         text: "Integrate:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#303030"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 70.5
-        y: 18.5
-        width: 145.5
+        y: 20
+        width: 155.5
         height: 24
         radius: 6
         color: popMa.pressed
-            ? (root.dark ? "#464545" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -50,7 +50,7 @@ Item {
             text: root.selectedMode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -63,7 +63,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
