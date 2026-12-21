@@ -3,29 +3,30 @@ import QtQuick.Effects
 import Ambrosia
 
 // Music operation progress sheet, pixel-matched to macOS 27.3 Music's
-// ProgressDialog.nib (340×99 pt).
+// ProgressDialog.nib (340×116 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 340
+    implicitHeight: 116
 
     property string heading: ""
     property string timeRemaining: ""
     property real progress: 0.0
     property var onStop: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: "#007aff"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color subInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color subInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(title, cb) {
         heading = title || "";
@@ -48,7 +49,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -59,7 +61,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -69,19 +71,19 @@ Item {
     Rectangle {
         id: card
         width: 340
-        height: 99
+        height: 116
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Top heading (20, 8, 300×16)
+        // Top heading (20, 25, 300×16)
         Text {
             x: 20
-            y: 8
+            y: 25
             width: 300
             height: 16
             text: sheet.heading
@@ -92,16 +94,23 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Small progress bar (20, 38, 220×6, r=3, 0.5pt rim)
+        // Small progress bar (20, 55, 220×6, r=3, nested 0.5pt rim)
         Rectangle {
             x: 20
-            y: 38
+            y: 55
             width: 220
             height: 6
             radius: 3
-            color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-            border.width: 0.5
-            border.color: Theme.dark ? "#454444" : "#e5e5e5"
+            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+
+            Rectangle {
+                x: 0.5
+                y: 0.5
+                width: parent.width - 1
+                height: parent.height - 1
+                radius: 2.5
+                color: sheet.dark ? "#353333" : "#f0f0f0"
+            }
 
             Rectangle {
                 x: 0
@@ -109,14 +118,14 @@ Item {
                 width: Math.max(3, Math.round(220 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 6
                 radius: 3
-                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                color: sheet.activeControls ? sheet.accentBlue : "#ababab"
             }
         }
 
-        // Stop button (250, 29, 70×24, r=6)
+        // Stop button (250, 46, 70×24, r=6)
         Rectangle {
             x: 250
-            y: 29
+            y: 46
             width: 70
             height: 24
             radius: 6
@@ -137,10 +146,10 @@ Item {
             }
         }
 
-        // Time remaining label (20, 63, 300×16)
+        // Time remaining label (20, 80, 300×16)
         Text {
             x: 20
-            y: 63
+            y: 80
             width: 300
             height: 16
             text: sheet.timeRemaining !== "" ? sheet.timeRemaining : "time remaining"
