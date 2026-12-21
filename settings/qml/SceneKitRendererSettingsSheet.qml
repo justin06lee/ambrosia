@@ -1,5 +1,5 @@
 // SceneKitRendererSettingsSheet.qml — SceneKit 3D renderer debug and inspection settings HUD
-// Reference: macOS 26 SCNRendererOptions-win-644x598
+// Reference: macOS 27.3 SCNRendererOptions-win-644x598
 import QtQuick
 import Ambrosia 1.0
 
@@ -13,7 +13,7 @@ Item {
     property string debugOption: "None"
     property string antialiasing: "MSAA 4x"
     property string superSampling: "1x"
-    property string cameraMode: "Fly"
+    property string cameraMode: "Turntable"
     property string manipulatorSpace: "Local"
     property bool retina: true
     property bool defaultLighting: false
@@ -26,33 +26,33 @@ Item {
     property bool syncWithVbl: true
     property bool frozen: false
     property bool playing: false
-    property real drawCallProgress: 0.0
-    property real sceneTimeProgress: 0.0
-    property color viewBgColor: "#000000"
-    property color sceneBgColor: "#000000"
+    property real drawCallProgress: 1.0
+    property real sceneTimeProgress: 0.5
+    property color viewBgColor: "#1537ff"
+    property color sceneBgColor: "#1537ff"
 
     signal closeClicked()
     signal freezeToggled(bool frozen)
     signal inspectClicked()
     signal benchmarkClicked()
 
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#282828" : "#f0f0f0"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
     readonly property color titleColor: dark ? "#e8e8e8" : "#3a3a3a"
     readonly property color disabledTextColor: dark ? "#6e6e6e" : "#9c9c9c"
-    readonly property color divColor: dark ? "#424242" : "#d8d8d8"
-    readonly property color ctrlBg: dark ? "#383838" : "#dedede"
-    readonly property color ctrlPressedBg: dark ? "#464646" : "#cecece"
-    readonly property color ctrlText: dark ? "#e0e0e0" : "#1d1d1d"
-    readonly property color chkUnsel: dark ? "#3d3d3d" : "#d8d8d8"
-    readonly property color chkSel: dark ? "#464646" : "#cecece"
-    readonly property color chkDis: dark ? "#333333" : "#e4e4e4"
+    readonly property color divColor: dark ? "#494949" : "#dcdcdc"
+    readonly property color ctrlBg: dark ? "#3f3f3f" : "#e1e1e1"
+    readonly property color ctrlPressedBg: dark ? "#4e4e4e" : "#cecece"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color chkUnsel: dark ? "#444444" : "#dddddd"
+    readonly property color chkSel: dark ? "#4f4f4f" : "#d5d5d5"
+    readonly property color chkDis: dark ? "#363636" : "#e6e6e6"
     readonly property color comboBg: dark ? "#171717" : "#ffffff"
-    readonly property color comboBorder: dark ? "#3c3c3c" : "#cccccc"
-    readonly property color wellOuter: dark ? "#3d3d3d" : "#d8d8d8"
+    readonly property color comboBorder: dark ? "#424242" : "#d2d2d2"
+    readonly property color wellOuter: dark ? "#444444" : "#dddddd"
     readonly property color splitBorder: dark ? "#1a1a1a" : "#e5e5e5"
-    readonly property color closeBg: dark ? "#525252" : "#b8b8b8"
+    readonly property color closeBg: dark ? "#565656" : "#bbbbbb"
 
     component MiniPopUp: Rectangle {
         id: mp
@@ -124,14 +124,24 @@ Item {
 
     component MiniCombo: Rectangle {
         id: cb
+        property string currentText: "None"
         width: 127; height: 18; radius: 4
         color: root.comboBg
         border.width: 1
         border.color: root.comboBorder
 
+        Text {
+            x: 6
+            anchors.verticalCenter: parent.verticalCenter
+            text: cb.currentText
+            font.family: Theme.uiFont
+            font.pixelSize: 10
+            color: root.textColor
+        }
+
         Rectangle {
             x: parent.width - 17; y: 2; width: 15; height: 14; radius: 3
-            color: root.dark ? "#2b2b2b" : "#e8e8e8"
+            color: root.dark ? "#343434" : "#ededed"
             Canvas {
                 id: cbArr
                 anchors.fill: parent
@@ -204,11 +214,11 @@ Item {
     }
 
     // Draw-call slider + stepper
-    Rectangle { x: 84; y: 76; width: 186; height: 4; radius: 2; color: root.chkUnsel }
-    Rectangle { x: 84 + root.drawCallProgress * 176; y: 70.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
+    Rectangle { x: 84; y: 76; width: 186; height: 4; radius: 2; color: root.dark ? "#555555" : "#d0d0d0" }
+    Rectangle { x: 84 + root.drawCallProgress * 179; y: 70.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
     Rectangle {
         x: 277; y: 70.5; width: 13; height: 16; radius: 4; color: root.ctrlBg
-        Rectangle { x: 0; y: 8; width: 13; height: 8; radius: 4; color: root.dark ? "#303030" : "#d4d4d4" }
+        Rectangle { x: 0; y: 8; width: 13; height: 8; radius: 4; color: root.dark ? "#323232" : "#e8e8e8" }
     }
     MiniCheck { x: 80; y: 85.5; enabledControl: false }
     Text { x: 96; y: 86; text: "isolate"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.disabledTextColor }
@@ -272,7 +282,8 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: root.playing = !root.playing }
     }
     Rectangle { x: 434; y: 149; width: 130; height: 4; radius: 2; color: root.chkUnsel }
-    Rectangle { x: 434 + root.sceneTimeProgress * 120; y: 143.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
+    Rectangle { x: 434; y: 149; width: Math.max(4, root.sceneTimeProgress * 122 + 4); height: 4; radius: 2; color: root.dark ? "#646464" : "#c4c4c4" }
+    Rectangle { x: 434 + root.sceneTimeProgress * 122; y: 143.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
     Rectangle {
         x: 571; y: 139.5; width: 30; height: 20; radius: 5; color: root.ctrlBg
         Text { anchors.centerIn: parent; text: "\u21bb"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.ctrlText }

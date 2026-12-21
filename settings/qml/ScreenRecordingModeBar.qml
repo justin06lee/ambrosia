@@ -1,4 +1,4 @@
-// Screen Recording & Capture Mode Bar (macOS 26 CommandShift5-view-1269x21)
+// Screen Recording & Capture Mode Bar (macOS 27.3 CommandShift5-view-1269x21)
 // 1269x21 pt ⇧⌘5 control strip: 3-way screenshot capture segmented control,
 // 3-way screen recording segmented control, and "Save to: Desktop" pill.
 import QtQuick
@@ -21,13 +21,13 @@ Item {
     signal recordModeSelected(int index)
     signal destinationClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color pillColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color activeSegColor: dark ? "#4a4a4a" : "#c7c7c7"
-    readonly property color dividerColor: dark ? "#646464" : "#adadad"
-    readonly property color iconColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color activeIconColor: dark ? "#e3e3e3" : "#1e1e1e"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color pillColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color activeSegColor: dark ? "#5a5959" : "#d6d6d6"
+    readonly property color dividerColor: dark ? "#717070" : "#c1c1c1"
+    readonly property color iconColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color activeIconColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
 
     onDarkChanged: iconsCanvas.requestPaint()
     onCaptureIndexChanged: iconsCanvas.requestPaint()
