@@ -14,9 +14,9 @@ Item {
     signal useCoverPageToggled(bool enabled)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
-    readonly property color swOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color swOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color swOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color swOn: dark ? "#434141" : "#dbdbdb"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 

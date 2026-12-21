@@ -19,9 +19,9 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: 12
-        color: root.dark ? "#2c2b2b" : "#f9f9f9"
+        color: root.dark ? "#2a2828" : "#f8f8f8"
         border.width: 1
-        border.color: root.dark ? "#353434" : "#f4f4f4"
+        border.color: root.dark ? "#302e2e" : "#f1f1f1"
 
         Text {
             x: 13
@@ -30,53 +30,63 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
         }
 
-        Rectangle {
-            x: 413.5
+        // macOS 27.3 borderless PMPopUpButton inside Print card (right-aligned value + 20x20 circular badge at 447.5, 7)
+        Item {
+            x: 200
             y: 5
-            width: 57.5
+            width: 271
             height: 24
-            radius: 6
-            color: popArea.pressed
-                ? (root.dark ? "#4d4c4c" : "#dcdcdc")
-                : (root.dark ? "#414040" : "#eaeaea")
 
             Text {
-                x: 8
+                x: 0
+                width: 235.5
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignRight
                 text: root.templates[root.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#2c2c2c"
+                color: root.dark ? "#e0e0e0" : "#242424"
             }
 
-            Canvas {
-                id: chevCanvas
-                x: 39.5
-                y: 6
-                width: 12
-                height: 12
-                property bool isDark: root.dark
-                onIsDarkChanged: requestPaint()
-                onPaint: {
-                    var ctx = getContext("2d")
-                    ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = isDark ? "#e5e5e5" : "#2c2c2c"
-                    ctx.lineWidth = 1.4
-                    ctx.lineCap = "round"
-                    ctx.lineJoin = "round"
-                    ctx.beginPath()
-                    ctx.moveTo(2.5, 4.5)
-                    ctx.lineTo(5.5, 1.5)
-                    ctx.lineTo(8.5, 4.5)
-                    ctx.stroke()
-                    ctx.beginPath()
-                    ctx.moveTo(2.5, 7.5)
-                    ctx.lineTo(5.5, 10.5)
-                    ctx.lineTo(8.5, 7.5)
-                    ctx.stroke()
+            Rectangle {
+                x: 247.5
+                y: 2
+                width: 20
+                height: 20
+                radius: 10
+                color: popArea.pressed
+                    ? (root.dark ? "#484747" : "#d6d6d6")
+                    : (root.dark ? "#3a3939" : "#e5e5e5")
+
+                Canvas {
+                    id: chevCanvas
+                    x: 4
+                    y: 4
+                    width: 12
+                    height: 12
+                    property bool isDark: root.dark
+                    onIsDarkChanged: requestPaint()
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.strokeStyle = isDark ? "#e0e0e0" : "#242424"
+                        ctx.lineWidth = 1.4
+                        ctx.lineCap = "round"
+                        ctx.lineJoin = "round"
+                        ctx.beginPath()
+                        ctx.moveTo(2.5, 4.5)
+                        ctx.lineTo(5.5, 1.5)
+                        ctx.lineTo(8.5, 4.5)
+                        ctx.stroke()
+                        ctx.beginPath()
+                        ctx.moveTo(2.5, 7.5)
+                        ctx.lineTo(5.5, 10.5)
+                        ctx.lineTo(8.5, 7.5)
+                        ctx.stroke()
+                    }
                 }
             }
 
