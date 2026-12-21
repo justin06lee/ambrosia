@@ -2,41 +2,42 @@ import QtQuick
 import Ambrosia
 
 // Traditional Chinese Pinyin Input Source preferences pane (TCIMPinyinPreferencesModule, 400x399).
-// Pixel-matched against macOS 26 CoreChineseEngine.framework (TCIMPinyinPreferencesModule.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 CoreChineseEngine.framework (TCIMPinyinPreferencesModule.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 400
     implicitHeight: 399
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool useLastLatinLayout: true
     property var shuangpinLayouts: ["Default", "Sogou", "Pinyin Jiajia", "Weiruan", "Xiaohe", "Changyong"]
-    property int shuangpinIndex: -1
+    property int shuangpinIndex: 0
     property var orientations: ["Horizontal", "Vertical"]
     property int orientationIndex: 0
     property var fontSizes: ["14", "16", "18", "24", "36"]
-    property int fontSizeIndex: -1
-    property bool predictiveCompletions: false
-    property bool correctSpelling: false
+    property int fontSizeIndex: 4
+    property bool predictiveCompletions: true
+    property bool correctSpelling: true
     property bool correctFuzzyPinyin: false
-    property bool adjustWordFrequency: false
-    property bool useHalfwidthPunctuation: false
+    property bool adjustWordFrequency: true
+    property bool useHalfwidthPunctuation: true
 
     signal shuangpinHelpClicked()
     signal fuzzyAdvancedClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
-    readonly property color btnDisFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisText: dark ? "#636363" : "#a6a6a6"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnDisFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnDisText: dark ? "#6d6d6d" : "#a6a6a6"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color ruleColor: dark ? "#393838" : "#e6e6e6"
 
     component CheckRow: Item {
         id: cr
@@ -136,23 +137,25 @@ Rectangle {
     }
 
     CheckRow { y: 197; label: "Show predictive completions"; checked: root.predictiveCompletions; onToggled: root.predictiveCompletions = !root.predictiveCompletions }
+    Rectangle { x: 39; y: 233; width: 322; height: 1; color: root.ruleColor }
     CheckRow { y: 254; label: "Correct spelling"; checked: root.correctSpelling; onToggled: root.correctSpelling = !root.correctSpelling }
     CheckRow { y: 295; width: 148; label: "Correct fuzzy pinyin"; checked: root.correctFuzzyPinyin; onToggled: root.correctFuzzyPinyin = !root.correctFuzzyPinyin }
 
     Rectangle {
         x: 205; y: 293; width: 81; height: 20; radius: 5
-        color: root.correctFuzzyPinyin ? root.btnFill : root.btnDisFill
+        color: root.btnFill
         Text {
-            anchors.centerIn: parent; text: "Advanced…"
+            anchors.centerIn: parent; text: "Advanced..."
             font.family: Theme.uiFont; font.pixelSize: 12
-            color: root.correctFuzzyPinyin ? root.btnText : root.btnDisText
+            color: root.btnText
         }
         MouseArea {
-            anchors.fill: parent; enabled: root.correctFuzzyPinyin
+            anchors.fill: parent
             onClicked: root.fuzzyAdvancedClicked()
         }
     }
 
     CheckRow { y: 336; label: "Adjust word frequency"; checked: root.adjustWordFrequency; onToggled: root.adjustWordFrequency = !root.adjustWordFrequency }
     CheckRow { y: 362; label: "Use halfwidth punctuation"; checked: root.useHalfwidthPunctuation; onToggled: root.useHalfwidthPunctuation = !root.useHalfwidthPunctuation }
+    Rectangle { x: 39; y: 398; width: 322; height: 1; color: root.ruleColor }
 }

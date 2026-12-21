@@ -1,5 +1,5 @@
-// macOS 26 Trackpad Gesture configuration row (MultitouchSupport / Trackpad).
-// Pixel-matched against macOS 26 NGestureRow-view-373x163 (373×163 pt) in Dark & Light.
+// macOS 27.3 Trackpad Gesture configuration row (PreferencePanesSupport NGestureRow).
+// Pixel-matched against macOS 27.3 NGestureRow (373×163 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,13 +17,15 @@ Item {
 
     signal optionsRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color chkFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color chkMark: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color chkTextColor: dark ? "#dedddd" : "#272727"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     onDarkChanged: chkCanvas.requestPaint()
     onCheckedChanged: chkCanvas.requestPaint()
@@ -37,7 +39,7 @@ Item {
         x: 54
         y: 34
         text: root.groupTitle
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
@@ -81,7 +83,7 @@ Item {
         x: 85
         y: 88
         text: root.gestureTitle
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -92,7 +94,7 @@ Item {
         x: 93
         y: 104
         text: root.gestureDetail
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 11
     }
@@ -104,7 +106,7 @@ Item {
         width: 78
         height: 24
         radius: 6
-        color: optArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: optArea.pressed ? (root.dark ? "#434141" : "#dcdcdc") : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Options..."; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: optArea; anchors.fill: parent; onClicked: root.optionsRequested() }
