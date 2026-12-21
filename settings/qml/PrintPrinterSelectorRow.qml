@@ -29,40 +29,46 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
-    Rectangle {
-        x: 418.5; y: 3; width: 57.5; height: 24; radius: 6
-        color: popArea.pressed
-            ? (root.dark ? "#4c4b4b" : "#dedede")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+    // macOS 27.3 borderless PMPopUpButton (right-aligned value + 20x20 circular chevron badge at 452.5, 5)
+    Item {
+        x: 200; y: 3; width: 276; height: 24
 
         Text {
-            x: 10
+            x: 0; width: 240.5
             anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignRight
             text: root.printers[root.currentIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
-        Canvas {
-            id: prnChev
-            x: parent.width - 17; y: 6; width: 12; height: 12
-            onPaint: {
-                var ctx = getContext("2d")
-                ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"
-                ctx.lineWidth = 1.4
-                ctx.lineCap = "round"
-                ctx.lineJoin = "round"
-                ctx.beginPath()
-                ctx.moveTo(2.5, 4.5); ctx.lineTo(5.5, 1.5); ctx.lineTo(8.5, 4.5)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(2.5, 7.5); ctx.lineTo(5.5, 10.5); ctx.lineTo(8.5, 7.5)
-                ctx.stroke()
+        Rectangle {
+            x: 252.5; y: 2; width: 20; height: 20; radius: 10
+            color: popArea.pressed
+                ? (root.dark ? "#444242" : "#dadada")
+                : (root.dark ? "#353333" : "#ebebeb")
+
+            Canvas {
+                id: prnChev
+                x: 4; y: 4; width: 12; height: 12
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                    ctx.lineWidth = 1.4
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(2.5, 4.5); ctx.lineTo(5.5, 1.5); ctx.lineTo(8.5, 4.5)
+                    ctx.stroke()
+                    ctx.beginPath()
+                    ctx.moveTo(2.5, 7.5); ctx.lineTo(5.5, 10.5); ctx.lineTo(8.5, 7.5)
+                    ctx.stroke()
+                }
             }
         }
 
