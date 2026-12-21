@@ -79,6 +79,11 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/TerminalSpacingPopover.qml
         qml/TerminalRestoreColorBar.qml
         qml/TerminalTitleHelpPopover.qml
+        qml/TerminalGeneralPrefsPane.qml
+        qml/TerminalWindowGroupsPrefsPane.qml
+        qml/TerminalEncodingsPrefsPane.qml
+        qml/TerminalWorkingDirHelpPopover.qml
+        qml/TerminalDocDirHelpPopover.qml
         qml/glyphs.js
         qml/monitor.mjs
 )
