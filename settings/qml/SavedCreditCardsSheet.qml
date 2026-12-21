@@ -16,13 +16,14 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color emptyTextColor: dark ? "#dbdbdb" : "#4f4f4f"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color emptyTextColor: dark ? "#dad9d9" : "#515151"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     onDarkChanged: segIcons.requestPaint()
 
@@ -74,7 +75,7 @@ Item {
         color: root.btnFill
 
         Rectangle {
-            x: 31.5
+            x: 32
             y: 5
             width: 1
             height: 14
@@ -126,7 +127,7 @@ Item {
         width: 76
         height: 24
         radius: 6
-        color: doneArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: doneArea.pressed ? root.btnPressed : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Done"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: doneArea; anchors.fill: parent; onClicked: root.doneRequested() }

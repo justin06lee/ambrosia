@@ -23,14 +23,14 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
-    readonly property color controlText: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkText: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color controlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkChecked: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -101,6 +101,85 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.primaryText
+    }
+
+    component TabLayoutTile: Item {
+        id: tile
+        property bool selected: false
+        property bool compact: false
+        signal clicked()
+        width: 76
+        height: 54
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 8
+            color: "transparent"
+            border.width: tile.selected ? 2 : 0
+            border.color: "#007aff"
+        }
+
+        // Original Ambrosia sunset-horizon mini preview (70x48, r=5)
+        Rectangle {
+            x: 3; y: 3; width: 70; height: 48; radius: 5
+            clip: true
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#687490" }
+                GradientStop { position: 0.48; color: "#b59172" }
+                GradientStop { position: 0.56; color: "#503932" }
+                GradientStop { position: 0.78; color: "#9c827d" }
+                GradientStop { position: 1.0; color: "#5e535e" }
+            }
+
+            // Mini browser window chrome distinguishing Separate vs Compact
+            Rectangle {
+                x: 8; y: 9; width: 54; height: 39; radius: 4
+                color: root.dark ? "#2c2b2b" : "#f5f5f5"
+                border.width: 0.5
+                border.color: root.dark ? "#474646" : "#d0d0d0"
+
+                // Toolbar / tab strip
+                Rectangle {
+                    x: 4; y: 4; width: tile.compact ? 22 : 46; height: 5; radius: 2.5
+                    color: root.dark ? "#4a4848" : "#dcdcdc"
+                }
+                Rectangle {
+                    visible: tile.compact
+                    x: 28; y: 4; width: 22; height: 5; radius: 2.5
+                    color: root.dark ? "#3a3838" : "#e8e8e8"
+                }
+                Rectangle {
+                    visible: !tile.compact
+                    x: 4; y: 11; width: 22; height: 4; radius: 2
+                    color: root.dark ? "#3e3c3c" : "#e4e4e4"
+                }
+                Rectangle {
+                    visible: !tile.compact
+                    x: 28; y: 11; width: 22; height: 4; radius: 2
+                    color: root.dark ? "#353333" : "#ececec"
+                }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: tile.clicked()
+        }
+    }
+
+    TabLayoutTile {
+        x: 309; y: 72
+        selected: !root.compactLayout
+        compact: false
+        onClicked: root.compactLayout = false
+    }
+
+    TabLayoutTile {
+        x: 401; y: 72
+        selected: root.compactLayout
+        compact: true
+        onClicked: root.compactLayout = true
     }
 
     Text {
