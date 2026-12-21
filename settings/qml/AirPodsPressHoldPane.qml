@@ -18,9 +18,9 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color chkCheckedFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color chkUncheckedFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chkCheckedFill: dark ? "#424141" : "#dbdbdb"
+    readonly property color chkUncheckedFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -53,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.9
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -89,7 +89,7 @@ Item {
         x: 260.5
         width: 102.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {

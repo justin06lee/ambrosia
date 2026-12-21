@@ -22,7 +22,7 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     readonly property var rows: [
         { k: "Model:", y: 21, v: root.modelText },
@@ -60,7 +60,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 359; y: 70; width: 147; height: 24; radius: 6
+        x: 359; y: 70; width: 147; height: 24; radius: 7
         color: root.btnFill
         Text {
             anchors.centerIn: parent

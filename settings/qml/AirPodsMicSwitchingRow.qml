@@ -18,7 +18,7 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
     readonly property color popupText: dark ? "#e5e5e5" : "#303030"
     readonly property color chevColor: dark ? "#e5e5e5" : "#303030"
 
@@ -44,7 +44,7 @@ Item {
         y: 0
         width: 174
         height: 24
-        radius: 6
+        radius: 7
         color: root.popupFill
 
         Text {
