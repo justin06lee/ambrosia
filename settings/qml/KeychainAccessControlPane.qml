@@ -23,21 +23,21 @@ Rectangle {
     signal removeAppClicked()
     signal saveClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledInk: dark ? "#616060" : "#b8b8b8"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color pmFill: dark ? "#454444" : "#efefef"
-    readonly property color pmBorder: dark ? "#676666" : "#b0b0b0"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color pmFill: dark ? "#454343" : "#efefef"
+    readonly property color pmBorder: dark ? "#5b5959" : "#afafaf"
 
     // Radio 1: Allow all applications
     Item {
@@ -106,7 +106,7 @@ Rectangle {
 
         Text { x: 11; y: 8; height: 14; text: "Name"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrLine }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: parent.width - 2; height: 0.5; color: "#323232" }
+        Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.dark ? "#2e2e2e" : "#e5e5e5" }
     }
 
     // + / - square buttons (exact macOS 27.3 smallSquare stepped gradient)
@@ -122,8 +122,8 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
                 var rows = dk
-                    ? ["#424141","#424141","#424141","#444242","#444242","#444242","#444242","#454444","#454444","#454444","#464545","#464545","#464545","#474646","#474646","#474646","#484747","#484747","#484747","#494848","#494848","#494848","#494949","#494949","#494949","#4b4949","#4b4949","#4b4949","#4c4b4b","#4c4b4b","#4c4b4b","#4d4c4c","#4d4c4c","#4d4c4c","#4d4c4c","#4e4d4d"]
-                    : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e9e9e9","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#ededed","#ededed","#efefef","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
+                    ? ["#3b3939","#3b3939","#3b3939","#3c3a3a","#3c3a3a","#3c3a3a","#3c3a3a","#3d3b3b","#3d3b3b","#3d3b3b","#3e3c3c","#3e3c3c","#3e3c3c","#3f3d3d","#3f3d3d","#3f3d3d","#3f3e3e","#3f3e3e","#3f3e3e","#403f3f","#403f3f","#403f3f","#413f3f","#413f3f","#413f3f","#424040","#424040","#424040","#434141","#434141","#434141","#444242","#444242","#444242","#444242","#454343"]
+                    : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e8e8e8","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#eeeeee","#eeeeee","#efefef","#f0f0f0","#f0f0f0","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
                 for (var i = 0; i < rows.length; i++) {
                     ctx.fillStyle = rows[i]
                     ctx.fillRect(0, i * 0.5, width, 0.5)
@@ -146,8 +146,8 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
                 var rows = dk
-                    ? ["#424141","#424141","#424141","#444242","#444242","#444242","#444242","#454444","#454444","#454444","#464545","#464545","#464545","#474646","#474646","#474646","#484747","#484747","#484747","#494848","#494848","#494848","#494949","#494949","#494949","#4b4949","#4b4949","#4b4949","#4c4b4b","#4c4b4b","#4c4b4b","#4d4c4c","#4d4c4c","#4d4c4c","#4d4c4c","#4e4d4d"]
-                    : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e9e9e9","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#ededed","#ededed","#efefef","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
+                    ? ["#3b3939","#3b3939","#3b3939","#3c3a3a","#3c3a3a","#3c3a3a","#3c3a3a","#3d3b3b","#3d3b3b","#3d3b3b","#3e3c3c","#3e3c3c","#3e3c3c","#3f3d3d","#3f3d3d","#3f3d3d","#3f3e3e","#3f3e3e","#3f3e3e","#403f3f","#403f3f","#403f3f","#413f3f","#413f3f","#413f3f","#424040","#424040","#424040","#434141","#434141","#434141","#444242","#444242","#444242","#444242","#454343"]
+                    : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e8e8e8","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#eeeeee","#eeeeee","#efefef","#f0f0f0","#f0f0f0","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
                 for (var i = 0; i < rows.length; i++) {
                     ctx.fillStyle = rows[i]
                     ctx.fillRect(0, i * 0.5, width, 0.5)
@@ -158,6 +158,7 @@ Rectangle {
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeAppClicked() }
     }
+    Rectangle { x: 43; y: 255; width: 1; height: 18; color: root.dark ? "#848383" : "#afafaf" }
 
     Rectangle {
         x: 373.5; y: 254; width: 94.5; height: 20; radius: 5

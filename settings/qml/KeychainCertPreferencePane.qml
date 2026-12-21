@@ -32,7 +32,7 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -42,9 +42,9 @@ Item {
         width: 360.5
         height: 24
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -83,9 +83,9 @@ Item {
         width: 360.5
         height: 24
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -124,7 +124,7 @@ Item {
         width: 190
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 9
@@ -181,7 +181,7 @@ Item {
         height: 174
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         Text {
             anchors.fill: parent
@@ -190,7 +190,7 @@ Item {
             text: root.certificateDetails
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
     }
@@ -202,8 +202,8 @@ Item {
         height: 20
         radius: 5
         color: root.dirty
-               ? (root.dark ? "#3b3a3a" : "#efefef")
-               : (root.dark ? "#302f2f" : "#f7f7f7")
+               ? (root.dark ? "#353333" : "#ebebeb")
+               : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
@@ -211,8 +211,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dirty
-                   ? (root.dark ? "#e5e5e5" : "#303030")
-                   : (root.dark ? "#6d6d6d" : "#c3c3c3")
+                   ? (root.dark ? "#e0e0e0" : "#242424")
+                   : (root.dark ? "#616060" : "#b8b8b8")
             renderType: Text.QtRendering
         }
 
