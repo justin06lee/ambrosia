@@ -18,11 +18,11 @@ Rectangle {
     signal disagreed()
     signal agreed()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 23

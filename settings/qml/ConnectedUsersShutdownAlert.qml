@@ -20,11 +20,11 @@ Item {
     signal cancelClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
     readonly property color badgeColor: "#969899"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressedBg: dark ? "#474646" : "#dfdfdf"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: powerBadge.requestPaint()
 

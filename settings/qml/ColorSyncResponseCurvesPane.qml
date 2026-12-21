@@ -7,7 +7,8 @@ Item {
     implicitWidth: 510
     implicitHeight: 340
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var channels: ["Red", "Green", "Blue"]
     property int channelIndex: 0
     property string minimumValue: ""
@@ -27,7 +28,7 @@ Item {
         width: 84.5
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             x: 11.5
@@ -35,7 +36,7 @@ Item {
             text: root.channels[root.channelIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -51,7 +52,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -80,7 +81,7 @@ Item {
         text: "Minimum:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -90,7 +91,7 @@ Item {
         text: root.minimumValue
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -102,7 +103,7 @@ Item {
         text: "Maximum:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -112,7 +113,7 @@ Item {
         text: root.maximumValue
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -124,7 +125,7 @@ Item {
         text: "Gamma:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -134,7 +135,7 @@ Item {
         text: root.gammaValue
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }
