@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Mail Verifying Server Settings sheet, pixel-matched to macOS 27.3
-// Mail's PreferencesWindow.storyboardc NSViewController-dpn-C2-0G0 (191×80 pt).
+// Mail's PreferencesWindow.storyboardc NSViewController-dpn-C2-0G0 (190.5×80 pt).
 Rectangle {
     id: root
 
@@ -36,11 +36,11 @@ Rectangle {
             ctx.lineWidth = 1.6
             var cx = 8, cy = 8
             for (var i = 0; i < 8; i++) {
-                var a = (i * Math.PI) / 4 - Math.PI / 2
-                var alpha = 0.16 + 0.44 * ((8 - i) / 8)
+                var a = -Math.PI / 2 - (i * Math.PI) / 4
+                var alpha = 0.275 - i * 0.034
                 ctx.strokeStyle = dark
-                    ? "rgba(255,255,255," + alpha.toFixed(2) + ")"
-                    : "rgba(0,0,0," + alpha.toFixed(2) + ")"
+                    ? "rgba(255,255,255," + alpha.toFixed(3) + ")"
+                    : "rgba(0,0,0," + alpha.toFixed(3) + ")"
                 ctx.beginPath()
                 ctx.moveTo(cx + Math.cos(a) * 3.2, cy + Math.sin(a) * 3.2)
                 ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
