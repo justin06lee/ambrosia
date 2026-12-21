@@ -54,6 +54,7 @@ qt_add_qml_module(ambrosia-messages
         qml/NewFaceTimePickerPane.qml
         qml/QuickMessageComposeSheet.qml
         qml/MessageForwardingPromptSheet.qml
+        qml/MessagesIMessageSettingsPane.qml
 )
 
 target_include_directories(ambrosia-messages PRIVATE src ../kit)
