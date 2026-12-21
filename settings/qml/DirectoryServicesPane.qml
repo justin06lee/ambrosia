@@ -20,15 +20,15 @@ Rectangle {
     signal applyClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color headerInk: dark ? "#ffffff" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerInk: dark ? "#ffffff" : "#2c2c2c"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#444444" : "#e5e5e5"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
 
     // Services table (36,23 737×426)
     Rectangle {
@@ -36,10 +36,6 @@ Rectangle {
         color: root.rowEven
         border.width: 1; border.color: root.tableBorder
         clip: true
-
-        // Top/left header bezel (NSTableHeaderView)
-        Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: root.dark ? "#242424" : "#fcfcfc" }
-        Rectangle { x: 0; y: 0; width: 1; height: 28; color: root.dark ? "#242424" : "#fcfcfc" }
 
         // Alternating 20pt row stripes clipped strictly inside 1pt border
         Item {
@@ -68,7 +64,7 @@ Rectangle {
             Rectangle { x: 705; y: 6; width: 1; height: 16; color: root.headerSep }
         }
         Rectangle { x: 1; y: 28; width: 735; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 735; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
+        Rectangle { x: 1; y: 29; width: 735; height: 0.5; color: root.dark ? "#323232" : "#e8e8e8" }
     }
 
     // Square edit pencil button (36,456 23×20)
@@ -80,20 +76,32 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var g = ctx.createLinearGradient(0, 1, 0, height - 1)
-            g.addColorStop(0, dk ? "#4e4d4d" : "#fafafa")
-            g.addColorStop(1, dk ? "#474646" : "#f5f5f5")
-            ctx.fillStyle = g
-            ctx.fillRect(1, 1, width - 2, height - 2)
-            ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
+            if (dk) {
+                ctx.fillStyle = "#454343"; ctx.fillRect(1, 1, width - 2, 2)
+                ctx.fillStyle = "#444242"; ctx.fillRect(1, 3, width - 2, 3)
+                ctx.fillStyle = "#434141"; ctx.fillRect(1, 6, width - 2, 1.5)
+                ctx.fillStyle = "#424040"; ctx.fillRect(1, 7.5, width - 2, 2.5)
+                ctx.fillStyle = "#413f3f"; ctx.fillRect(1, 10, width - 2, 2)
+                ctx.fillStyle = "#403f3f"; ctx.fillRect(1, 12, width - 2, 1.5)
+                ctx.fillStyle = "#3f3e3e"; ctx.fillRect(1, 13.5, width - 2, 2.5)
+                ctx.fillStyle = "#3f3d3d"; ctx.fillRect(1, 16, width - 2, 3)
+            } else {
+                ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, width - 2, 2.5)
+                ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3.5, width - 2, 3.5)
+                ctx.fillStyle = "#f8f8f8"; ctx.fillRect(1, 7, width - 2, 3)
+                ctx.fillStyle = "#f7f7f7"; ctx.fillRect(1, 10, width - 2, 3)
+                ctx.fillStyle = "#f6f6f6"; ctx.fillRect(1, 13, width - 2, 3.5)
+                ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 16.5, width - 2, 2.5)
+            }
+            ctx.strokeStyle = dk ? "#5b5959" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
-            ctx.strokeStyle = dk ? "#e7e7e7" : "#313131"
+            ctx.strokeStyle = dk ? "#e3e2e2" : "#2a2a2a"
             ctx.lineWidth = 1.4; ctx.lineCap = "round"
             ctx.beginPath()
             ctx.moveTo(7.5, 14.5); ctx.lineTo(15.0, 7.0)
             ctx.stroke()
-            ctx.fillStyle = dk ? "#e7e7e7" : "#313131"
+            ctx.fillStyle = dk ? "#e3e2e2" : "#2a2a2a"
             ctx.beginPath()
             ctx.moveTo(6.5, 15.5); ctx.lineTo(8.5, 14.8); ctx.lineTo(7.2, 13.5)
             ctx.closePath(); ctx.fill()

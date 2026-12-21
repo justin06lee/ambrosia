@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Directory Utility NIS Server Configuration sheet (NISPanel, 451x326).
+// Directory Utility NIS Server Configuration sheet (NISPanel, 451x332).
 // Pixel-matched against macOS 27.3 Directory Utility.app (NIS.daplug/NISPanel.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 451
-    implicitHeight: 326
+    implicitHeight: 332
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -20,19 +20,19 @@ Rectangle {
     signal accepted()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkLabelText: dark ? "#e3e3e3" : "#343434"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkLabelText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color scrollBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color scrollBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color scrollBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 20
-        y: 14
+        y: 20
         text: "NIS Server Configuration"
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -42,7 +42,7 @@ Rectangle {
 
     Text {
         x: 38
-        y: 46
+        y: 52
         width: 91
         horizontalAlignment: Text.AlignRight
         text: "Domain name:"
@@ -54,7 +54,7 @@ Rectangle {
 
     Rectangle {
         x: 134
-        y: 41
+        y: 47
         width: 298
         height: 26
         radius: 6
@@ -78,7 +78,7 @@ Rectangle {
 
     Text {
         x: 38
-        y: 74
+        y: 80
         width: 91
         horizontalAlignment: Text.AlignRight
         text: "Servers:"
@@ -90,7 +90,7 @@ Rectangle {
 
     Rectangle {
         x: 135
-        y: 74
+        y: 80
         width: 296
         height: 70
         color: root.scrollBg
@@ -112,7 +112,7 @@ Rectangle {
 
     Text {
         x: 135
-        y: 152
+        y: 158
         width: 312
         text: "Add NIS server name(s) or IP address(es) for better\nsecurity. You must use IP address(es) if DNS is not\navailable on your network."
         wrapMode: Text.WordWrap
@@ -123,10 +123,10 @@ Rectangle {
         renderType: Text.QtRendering
     }
 
-    // Checkbox: Use NIS domain for authentication (20, 210, 16x16)
+    // Checkbox: Use NIS domain for authentication (20, 216, 16x16)
     Item {
         x: 20
-        y: 210
+        y: 216
         width: 240
         height: 16
 
@@ -142,7 +142,7 @@ Rectangle {
                 text: "\u2713"
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.dark ? "#e7e7e7" : "#2c2c2c"
+                color: root.dark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -164,7 +164,7 @@ Rectangle {
 
     Text {
         x: 40
-        y: 234
+        y: 240
         width: 400
         text: "Enabling use for authentication will add the directory domain\n\"/NIS/<domain name>\" to the authentication search policy."
         wrapMode: Text.WordWrap
@@ -175,10 +175,10 @@ Rectangle {
         renderType: Text.QtRendering
     }
 
-    // Cancel button (287, 282, 66x24)
+    // Cancel button (287, 288, 66x24)
     Rectangle {
         x: 287
-        y: 282
+        y: 288
         width: 66
         height: 24
         radius: 7
@@ -200,10 +200,10 @@ Rectangle {
         }
     }
 
-    // OK button (365, 282, 66x24)
+    // OK button (365, 288, 66x24)
     Rectangle {
         x: 365
-        y: 282
+        y: 288
         width: 66
         height: 24
         radius: 7

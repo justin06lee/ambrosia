@@ -13,14 +13,15 @@ Item {
     property bool dark: Theme.dark
     property var servers: []
     property int selectedIndex: -1
+    property bool removeEnabled: true
 
     signal addServerRequested()
     signal removeServerRequested(int index)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellStripe: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color wellStripe: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
@@ -80,60 +81,62 @@ Item {
             id: odcPm
             anchors.fill: parent
             property bool isDark: root.dark
-            property bool canRemove: root.selectedIndex >= 0
+            property bool canRemove: root.removeEnabled
             onIsDarkChanged: requestPaint()
             onCanRemoveChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                // Left (+) button fill: x=1..22, y=1..19
-                if (isDark) {
-                    ctx.fillStyle = "#4e4d4d"; ctx.fillRect(1, 1, 21, 2);
-                    ctx.fillStyle = "#4d4c4c"; ctx.fillRect(1, 3, 21, 3);
-                    ctx.fillStyle = "#4c4b4b"; ctx.fillRect(1, 6, 21, 1.5);
-                    ctx.fillStyle = "#4b4949"; ctx.fillRect(1, 7.5, 21, 2.5);
-                    ctx.fillStyle = "#494949"; ctx.fillRect(1, 10, 21, 2);
-                    ctx.fillStyle = "#494848"; ctx.fillRect(1, 12, 21, 1.5);
-                    ctx.fillStyle = "#484747"; ctx.fillRect(1, 13.5, 21, 2.5);
-                    ctx.fillStyle = "#474646"; ctx.fillRect(1, 16, 21, 3);
-                } else {
-                    ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, 21, 2);
-                    ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3, 21, 4.5);
-                    ctx.fillStyle = "#f8f8f8"; ctx.fillRect(1, 7.5, 21, 3);
-                    ctx.fillStyle = "#f7f7f7"; ctx.fillRect(1, 10.5, 21, 2.5);
-                    ctx.fillStyle = "#f6f6f6"; ctx.fillRect(1, 13, 21, 4);
-                    ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 17, 21, 2);
+                function fillEnabled(rx, rw) {
+                    if (isDark) {
+                        ctx.fillStyle = "#454343"; ctx.fillRect(rx, 1, rw, 2);
+                        ctx.fillStyle = "#444242"; ctx.fillRect(rx, 3, rw, 3);
+                        ctx.fillStyle = "#434141"; ctx.fillRect(rx, 6, rw, 1.5);
+                        ctx.fillStyle = "#424040"; ctx.fillRect(rx, 7.5, rw, 2.5);
+                        ctx.fillStyle = "#413f3f"; ctx.fillRect(rx, 10, rw, 2);
+                        ctx.fillStyle = "#403f3f"; ctx.fillRect(rx, 12, rw, 1.5);
+                        ctx.fillStyle = "#3f3e3e"; ctx.fillRect(rx, 13.5, rw, 2.5);
+                        ctx.fillStyle = "#3f3d3d"; ctx.fillRect(rx, 16, rw, 3);
+                    } else {
+                        ctx.fillStyle = "#fafafa"; ctx.fillRect(rx, 1, rw, 2.5);
+                        ctx.fillStyle = "#f9f9f9"; ctx.fillRect(rx, 3.5, rw, 3.5);
+                        ctx.fillStyle = "#f8f8f8"; ctx.fillRect(rx, 7, rw, 3);
+                        ctx.fillStyle = "#f7f7f7"; ctx.fillRect(rx, 10, rw, 3);
+                        ctx.fillStyle = "#f6f6f6"; ctx.fillRect(rx, 13, rw, 3.5);
+                        ctx.fillStyle = "#f5f5f5"; ctx.fillRect(rx, 16.5, rw, 2.5);
+                    }
                 }
-                // Right (-) button fill: x=23..44, y=1..19
-                if (isDark) {
-                    ctx.fillStyle = "#3a3939"; ctx.fillRect(23, 1, 21, 5);
-                    ctx.fillStyle = "#393737"; ctx.fillRect(23, 6, 21, 4.5);
-                    ctx.fillStyle = "#373636"; ctx.fillRect(23, 10.5, 21, 3);
-                    ctx.fillStyle = "#363535"; ctx.fillRect(23, 13.5, 21, 5.5);
+                // Left (+) fill
+                fillEnabled(1, 21);
+                // Right (-) fill
+                if (canRemove) {
+                    fillEnabled(23, 21);
                 } else {
-                    ctx.fillStyle = "#fcfcfc"; ctx.fillRect(23, 1, 21, 6);
-                    ctx.fillStyle = "#fbfbfb"; ctx.fillRect(23, 7, 21, 6);
-                    ctx.fillStyle = "#f9f9f9"; ctx.fillRect(23, 13, 21, 6);
+                    var gd = ctx.createLinearGradient(0, 1, 0, height - 1);
+                    gd.addColorStop(0, isDark ? "#3a3939" : "#fcfcfc");
+                    gd.addColorStop(1, isDark ? "#363535" : "#f9f9f9");
+                    ctx.fillStyle = gd;
+                    ctx.fillRect(23, 1, 21, height - 2);
                 }
                 // Left (+) border
-                ctx.fillStyle = isDark ? "#676666" : "#b4b4b4";
+                ctx.fillStyle = isDark ? "#5b5959" : "#b4b4b4";
                 ctx.fillRect(0, 0, 22, 1);
                 ctx.fillRect(0, 19, 22, 1);
                 ctx.fillRect(0, 0, 1, 20);
                 // Right (-) border
-                ctx.fillStyle = isDark ? "#484747" : "#dadada";
+                ctx.fillStyle = canRemove ? (isDark ? "#5b5959" : "#b4b4b4") : (isDark ? "#484747" : "#dadada");
                 ctx.fillRect(23, 0, 22, 1);
                 ctx.fillRect(23, 19, 22, 1);
                 ctx.fillRect(44, 0, 1, 20);
                 // Shared center divider at x=22 (global x=32)
-                ctx.fillStyle = isDark ? "#7d7c7c" : "#b4b4b4";
+                ctx.fillStyle = isDark ? "#848383" : "#b4b4b4";
                 ctx.fillRect(22, 0, 1, 20);
                 // + glyph centered at (11.5, 10)
-                ctx.fillStyle = isDark ? "#e7e7e7" : "#252525";
+                ctx.fillStyle = isDark ? "#e3e2e2" : "#2a2a2a";
                 ctx.fillRect(6, 9.25, 11, 1.5);
                 ctx.fillRect(10.75, 4.5, 1.5, 11);
                 // - glyph centered at (33.5, 10)
-                ctx.fillStyle = canRemove ? (isDark ? "#e7e7e7" : "#252525") : (isDark ? "#737272" : "#c7c7c7");
+                ctx.fillStyle = canRemove ? (isDark ? "#e3e2e2" : "#2a2a2a") : (isDark ? "#737272" : "#c7c7c7");
                 ctx.fillRect(29, 9.5, 9, 1);
             }
         }
