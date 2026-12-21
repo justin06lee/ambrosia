@@ -19,7 +19,7 @@ Rectangle {
     signal optionClicked()
 
     readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         x: 0; y: 0; width: 147.5; height: 24; radius: 6

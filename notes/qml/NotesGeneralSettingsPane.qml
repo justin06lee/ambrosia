@@ -35,7 +35,7 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkInk: dark ? "#e0e0e0" : "#242424"
     readonly property color helperInk: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
@@ -44,7 +44,7 @@ Rectangle {
     readonly property color sliderFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
     readonly property color trackGray: dark ? "#393838" : "#e6e6e6"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     component SettingPopup: Rectangle {
         property string label: ""
@@ -183,7 +183,7 @@ Rectangle {
                 required property int index
                 x: Math.round(10 + (index / 6.0) * 351) - 1
                 y: 14; width: 2; height: 2; radius: 1
-                color: root.dark ? "#585656" : "#b8b8b8"
+                color: root.dark ? "#5a5959" : "#bdbdbd"
             }
         }
 
