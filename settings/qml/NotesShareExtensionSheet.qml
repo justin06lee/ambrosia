@@ -18,14 +18,14 @@ Rectangle {
     signal cancelClicked()
     signal saveClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color wellBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color wellBorder: dark ? "#3a3939" : "#e5e5e5"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color phInk: dark ? "#a8a8a8" : "#828282"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color phInk: dark ? "#a6a5a5" : "#828282"
 
     onDarkChanged: searchIcon.requestPaint()
 

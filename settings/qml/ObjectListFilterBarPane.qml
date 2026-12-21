@@ -35,7 +35,7 @@ Item {
     // Divider hairline
     Rectangle {
         x: 0; y: 426; width: parent.width; height: 0.5
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     // Bottom filter toolbar
@@ -49,7 +49,7 @@ Item {
         x: 3; y: 429; width: 191; height: 26; radius: 13
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: magIcon
@@ -57,7 +57,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#a8a8a8" : "#828282"
+                ctx.strokeStyle = root.dark ? "#a6a5a5" : "#828282"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -76,7 +76,7 @@ Item {
             text: root.filterText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             onTextEdited: {
                 root.filterText = text
                 root.filterChanged(text)
@@ -89,7 +89,7 @@ Item {
             text: "Filter"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#a8a8a8" : "#828282"
+            color: root.dark ? "#a6a5a5" : "#828282"
         }
     }
 
@@ -99,8 +99,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: root.parentsEnabled
-                ? (root.showParents ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb"))
-                : (root.dark ? "#302f2f" : "#f7f7f7")
+                ? (root.showParents ? (root.dark ? "#434141" : "#dbdbdb") : (root.dark ? "#393838" : "#e6e6e6"))
+                : (root.dark ? "#2d2b2b" : "#f5f5f5")
             Canvas {
                 id: parentsChk
                 anchors.fill: parent
@@ -108,7 +108,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.2); ctx.stroke()
                 }
@@ -120,8 +120,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.parentsEnabled
-                ? (root.dark ? "#e5e5e5" : "#242424")
-                : (root.dark ? "#686767" : "#b8b8b8")
+                ? (root.dark ? "#e0e0e0" : "#242424")
+                : (root.dark ? "#616060" : "#b8b8b8")
         }
         MouseArea {
             anchors.fill: parent
@@ -135,7 +135,7 @@ Item {
         x: 259; y: 435; width: 45; height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
-            color: root.showCells ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb")
+            color: root.showCells ? (root.dark ? "#434141" : "#dbdbdb") : (root.dark ? "#393838" : "#e6e6e6")
             Canvas {
                 id: cellsChk
                 anchors.fill: parent
@@ -143,7 +143,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.2); ctx.stroke()
                 }
@@ -154,7 +154,7 @@ Item {
             text: "Cells"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent

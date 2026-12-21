@@ -21,7 +21,7 @@ Rectangle {
         text: root.heading
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {
@@ -29,7 +29,7 @@ Rectangle {
         y: 89.5
         width: 440
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Rectangle {
@@ -40,15 +40,15 @@ Rectangle {
         height: 24
         radius: 6
         color: radarMa.pressed
-            ? (root.dark ? "#474646" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: root.actionText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {
