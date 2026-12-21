@@ -120,6 +120,11 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactsImportProgressSheet.qml
         qml/ContactsImportConfirmSheet.qml
         qml/ContactsEncodingAccessoryPane.qml
+        qml/ContactsSelectEncodingsSheet.qml
+        qml/ContactsImportReviewSheet.qml
+        qml/ContactsTextImportSheet.qml
+        qml/ContactsListPrintPane.qml
+        qml/ContactsCardMergeBanner.qml
         qml/AccountInfoSheet.qml
         qml/RuleActionRow.qml
 )
