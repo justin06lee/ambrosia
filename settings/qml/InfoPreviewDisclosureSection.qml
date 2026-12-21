@@ -63,7 +63,7 @@ Rectangle {
             text: root.sectionTitle
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             renderType: Text.QtRendering
         }
 
@@ -92,6 +92,6 @@ Rectangle {
         y: 159.5
         width: parent.width
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 }

@@ -18,11 +18,11 @@ Rectangle {
     signal popupClicked()
     signal changeAllClicked()
 
-    readonly property color textInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color textInk: dark ? "#e3e2e2" : "#212121"
     readonly property color chevInk: dark ? "#808080" : "#bfbfbf"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color sepInk: dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color sepInk: dark ? "#3f3d3d" : "#e5e5e5"
 
     Item {
         id: headerRow
