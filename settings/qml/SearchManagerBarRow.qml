@@ -1,4 +1,4 @@
-// macOS 26 Search Manager labeled search bar row (SearchManager-view-425x31).
+// macOS 27.3 Search Manager labeled search bar row (Shortcut.framework/SearchManager, 425x31).
 import QtQuick
 import Ambrosia
 
@@ -6,6 +6,8 @@ Item {
     id: root
     implicitWidth: 425
     implicitHeight: 31
+    width: implicitWidth
+    height: implicitHeight
 
     property bool isDark: Theme.dark
     property string labelText: "Search"
@@ -14,25 +16,25 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
-        x: 20; width: 81
+        x: 53; width: 47
         anchors.verticalCenter: parent.verticalCenter
         horizontalAlignment: Text.AlignRight
         text: root.labelText
         font.family: Theme.uiFont
-        font.pixelSize: 13
-        color: root.isDark ? "#dfdfdf" : "#000000"
+        font.pixelSize: 14
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 109; y: 3; width: 312; height: 26; radius: 13
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.isDark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.isDark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: magIcon
@@ -42,7 +44,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#9a9a9a" : "#707070"
+                ctx.strokeStyle = root.isDark ? "#a8a8a8" : "#808080"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -62,8 +64,8 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.query
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            font.pixelSize: 14
+            color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
             onTextEdited: {
                 root.query = text
