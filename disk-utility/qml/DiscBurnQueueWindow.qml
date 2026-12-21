@@ -22,13 +22,14 @@ Rectangle {
 
     signal stopBurnClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSubLine: dark ? "#323232" : "#e8e8e8"
+    readonly property color headerSep: dark ? "#444444" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     // Top burn queue table (0,1 540×140)
     Rectangle {
@@ -45,7 +46,7 @@ Rectangle {
             Text { x: 368; y: 0; height: 27; text: "Progress"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
         }
         Rectangle { x: 1; y: 28; width: 538; height: 1; color: root.headerLine }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: 538; height: 0.5; color: "#343434" }
+        Rectangle { x: 1; y: 29; width: 538; height: 0.5; color: root.headerSubLine }
     }
 
     // Active burn status pane (y=150..347)
@@ -60,13 +61,13 @@ Rectangle {
     // Session progress bar (178,209 184×8)
     Rectangle {
         x: 178; y: 209; width: 184; height: 8; radius: 4
-        color: root.trackFill
-        border.width: 0.5; border.color: root.trackBorder
+        color: root.trackBorder
         clip: true
+        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1; radius: 3.5; color: root.trackFill }
         Rectangle {
             x: 0; y: 0
             width: Math.max(4, Math.min(184, Math.round(184 * root.sessionProgress)))
-            height: 8; radius: 4; color: root.dark ? "#b2b2b2" : "#b8b8b8"
+            height: 8; radius: 4; color: "#aaaaaa"
         }
     }
     Text {
@@ -79,13 +80,13 @@ Rectangle {
     // Track progress bar (178,276 184×8)
     Rectangle {
         x: 178; y: 276; width: 184; height: 8; radius: 4
-        color: root.trackFill
-        border.width: 0.5; border.color: root.trackBorder
+        color: root.trackBorder
         clip: true
+        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1; radius: 3.5; color: root.trackFill }
         Rectangle {
             x: 0; y: 0
             width: Math.max(4, Math.min(184, Math.round(184 * root.trackProgress)))
-            height: 8; radius: 4; color: root.dark ? "#b2b2b2" : "#b8b8b8"
+            height: 8; radius: 4; color: "#aaaaaa"
         }
     }
     Text {

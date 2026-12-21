@@ -16,9 +16,9 @@ Rectangle {
     property string descriptionText: "Erase Description - do not localize"
     property real progress: 0.0
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     // Hand-drawn optical erase emblem (56×56 at 23.5, 19)
     Canvas {
@@ -60,13 +60,13 @@ Rectangle {
 
     Rectangle {
         x: 100; y: 65; width: 308; height: 8; radius: 4
-        color: root.trackFill
-        border.width: 0.5; border.color: root.trackBorder
+        color: root.trackBorder
         clip: true
+        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1; radius: 3.5; color: root.trackFill }
         Rectangle {
             x: 0; y: 0
             width: Math.max(4, Math.min(308, Math.round(308 * root.progress)))
-            height: 8; radius: 4; color: root.dark ? "#b2b2b2" : "#b8b8b8"
+            height: 8; radius: 4; color: "#aaaaaa"
         }
     }
 }
