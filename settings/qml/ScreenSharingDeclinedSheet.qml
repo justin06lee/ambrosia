@@ -15,15 +15,15 @@ Item {
 
     signal accepted()
 
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnTextColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
     readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
     readonly property color capFill: "#aaaaaa"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnPressedFill: dark ? "#444242" : "#dadada"
 
     Rectangle {
         anchors.fill: parent
