@@ -28,7 +28,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -40,7 +40,7 @@ Item {
         radius: 6.5
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -51,7 +51,7 @@ Item {
             text: String(root.copies)
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onEditingFinished: {
                 var n = parseInt(text, 10)
                 if (!isNaN(n)) {
@@ -90,8 +90,8 @@ Item {
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, r, r)
                 ctx.fillStyle = canInc
-                                ? (darkMode ? "#3b3a3a" : "#efefef")
-                                : (darkMode ? "#302f2f" : "#f7f7f7")
+                                ? (darkMode ? "#353333" : "#ebebeb")
+                                : (darkMode ? "#2d2b2b" : "#f5f5f5")
                 ctx.fill()
                 ctx.restore()
 
@@ -103,21 +103,21 @@ Item {
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, r, r)
                 ctx.fillStyle = canDec
-                                ? (darkMode ? "#3b3a3a" : "#efefef")
-                                : (darkMode ? "#302f2f" : "#f7f7f7")
+                                ? (darkMode ? "#353333" : "#ebebeb")
+                                : (darkMode ? "#2d2b2b" : "#f5f5f5")
                 ctx.fill()
                 ctx.restore()
 
                 // Middle horizontal divider
-                ctx.fillStyle = darkMode ? "#5b5b5b" : "#d5d5d5"
+                ctx.fillStyle = darkMode ? "#514f4f" : "#cbcbcb"
                 ctx.fillRect(0, 11.5, width, 0.5)
-                ctx.fillStyle = darkMode ? "#525151" : "#dddddd"
+                ctx.fillStyle = darkMode ? "#484646" : "#d5d5d5"
                 ctx.fillRect(0, 12.0, width, 0.5)
 
                 // Up chevron
                 ctx.strokeStyle = canInc
-                                  ? (darkMode ? "#cccccc" : "#3a3a3a")
-                                  : (darkMode ? "#6e6e6e" : "#9c9c9c")
+                                  ? (darkMode ? "#b5b5b5" : "#5c5c5c")
+                                  : (darkMode ? "#929191" : "#727272")
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -129,8 +129,8 @@ Item {
 
                 // Down chevron
                 ctx.strokeStyle = canDec
-                                  ? (darkMode ? "#cccccc" : "#3a3a3a")
-                                  : (darkMode ? "#9a9a9a" : "#767676")
+                                  ? (darkMode ? "#b5b5b5" : "#5c5c5c")
+                                  : (darkMode ? "#929191" : "#727272")
                 ctx.beginPath()
                 ctx.moveTo(6.5, 15.8)
                 ctx.lineTo(10.0, 19.3)

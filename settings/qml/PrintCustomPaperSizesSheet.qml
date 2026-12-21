@@ -30,19 +30,19 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color tableBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color tableAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderText: dark ? "#9e9e9e" : "#767676"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color sqBorder: dark ? "#676666" : "#afafaf"
-    readonly property color sqBorderGear: dark ? "#676666" : "#b4b4b4"
-    readonly property color sqGlyph: dark ? "#e7e7e7" : "#2f2f2f"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color sqBorder: dark ? "#5b5959" : "#afafaf"
+    readonly property color sqBorderGear: dark ? "#5b5959" : "#b4b4b4"
+    readonly property color sqGlyph: dark ? "#e3e2e2" : "#212121"
 
     component NumField: Rectangle {
         id: nf
@@ -129,10 +129,10 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 24; height: 21
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e3e3e3" }
-                GradientStop { position: 0.30; color: root.dark ? "#454444" : "#eaeaea" }
-                GradientStop { position: 0.72; color: root.dark ? "#4a4949" : "#f3f3f3" }
-                GradientStop { position: 1.0; color: root.dark ? "#4e4d4d" : "#f7f7f7" }
+                GradientStop { position: 0.0; color: root.dark ? "#3b3939" : "#e3e3e3" }
+                GradientStop { position: 0.35; color: root.dark ? "#3e3c3c" : "#ececec" }
+                GradientStop { position: 0.72; color: root.dark ? "#413f3f" : "#f3f3f3" }
+                GradientStop { position: 1.0; color: root.dark ? "#444242" : "#f7f7f7" }
             }
         }
         Rectangle { x: 8; y: 11; width: 10; height: 1; color: root.sqGlyph }
@@ -145,10 +145,10 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 24; height: 21
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e3e3e3" }
-                GradientStop { position: 0.30; color: root.dark ? "#454444" : "#eaeaea" }
-                GradientStop { position: 0.72; color: root.dark ? "#4a4949" : "#f3f3f3" }
-                GradientStop { position: 1.0; color: root.dark ? "#4e4d4d" : "#f7f7f7" }
+                GradientStop { position: 0.0; color: root.dark ? "#3b3939" : "#e3e3e3" }
+                GradientStop { position: 0.35; color: root.dark ? "#3e3c3c" : "#ececec" }
+                GradientStop { position: 0.72; color: root.dark ? "#413f3f" : "#f3f3f3" }
+                GradientStop { position: 1.0; color: root.dark ? "#444242" : "#f7f7f7" }
             }
         }
         Rectangle { x: 8; y: 11; width: 10; height: 1; color: root.sqGlyph }
@@ -160,8 +160,8 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 32; height: 21
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#4e4d4d" : "#fafafa" }
-                GradientStop { position: 1.0; color: root.dark ? "#474646" : "#f5f5f5" }
+                GradientStop { position: 0.0; color: root.dark ? "#454343" : "#fafafa" }
+                GradientStop { position: 1.0; color: root.dark ? "#3f3d3d" : "#f5f5f5" }
             }
         }
         Canvas {

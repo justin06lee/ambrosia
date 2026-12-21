@@ -19,16 +19,16 @@ Rectangle {
     signal cancelled()
     signal accepted(int selectedIndex)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderText: dark ? "#989898" : "#808080"
     readonly property color tableBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color tableAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerBottom: dark ? "#383838" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     // NSSearchField capsule bezel draws around AppKit frame (12, 12, 335x22) -> (11, 10, 337x26)
     Rectangle {
@@ -149,7 +149,7 @@ Rectangle {
                 y: 0
                 width: 333
                 height: 0.5
-                color: root.dark ? "#343434" : "#eaeaea"
+                color: root.dark ? "#2e2e2e" : "#e5e5e5"
             }
 
             ListView {
