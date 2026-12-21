@@ -20,7 +20,7 @@ Rectangle {
     height: 190
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
 
     readonly property var topRows: [
         { label: "File name:", value: root.fileName, y: 5 },
@@ -71,7 +71,7 @@ Rectangle {
         y: 114.5
         width: 300
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Repeater {

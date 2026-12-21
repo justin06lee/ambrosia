@@ -114,7 +114,7 @@ Rectangle {
             width: 66
             height: 24
             radius: 7
-            face: Theme.dark ? "#44403d" : "#efefef"
+            face: Theme.dark ? "#44403d" : "#ebebeb"
             text: "Cancel"
             onClicked: sheet.done(false)
         }

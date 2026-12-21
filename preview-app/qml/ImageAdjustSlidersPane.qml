@@ -15,12 +15,12 @@ Rectangle {
 
     signal resetAllClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackFill: dark ? "#616060" : "#d0d0d0"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // First 5 sliders (18pt vertical pill thumbs)
     Repeater {
