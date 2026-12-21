@@ -112,6 +112,9 @@ qt_add_qml_module(ambrosia-photos
         qml/PhotoBoothMigrationSheet.qml
         qml/PhotoBoothProfileSheet.qml
         qml/PhotoBoothLibraryChooserSheet.qml
+        qml/QuickTimeAboutSheet.qml
+        qml/QuickTimeJobsWindow.qml
+        qml/QuickTimeJobProgressRow.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml

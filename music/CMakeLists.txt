@@ -85,6 +85,7 @@ qt_add_qml_module(ambrosia-music
         qml/GeneralPrefsPane.qml
         qml/PlaybackPrefsPane.qml
         qml/CollaboratorListSheet.qml
+        qml/MusicAboutSheet.qml
 )
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)

@@ -273,6 +273,7 @@ qt_add_qml_module(ambrosia-settings
         qml/AppStoreButtonPromptRow.qml
         qml/AppStoreCheckboxRow.qml
         qml/AppStorePopUpRow.qml
+        qml/ChessAboutSheet.qml
         qml/AirPortPrefsPane.qml
         qml/AirPortRestartSheet.qml
         qml/AirPortRestoreDefaultsSheet.qml
