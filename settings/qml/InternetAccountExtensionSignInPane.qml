@@ -18,12 +18,13 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderColor: dark ? "#a8a8a8" : "#808080"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderColor: dark ? "#a6a5a5" : "#828282"
     readonly property color legalColor: dark ? "#939393" : "#787878"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -154,12 +155,12 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: cancelArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -178,12 +179,12 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: signArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: signArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Sign In"
-            color: root.textColor
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }

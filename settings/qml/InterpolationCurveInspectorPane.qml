@@ -16,16 +16,16 @@ Item {
     property string valueText: ""
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
-    readonly property color radioText: dark ? "#e5e5e5" : "#242424"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color radioText: dark ? "#e3e2e2" : "#212121"
     readonly property color subText: dark ? "#787878" : "#767676"
-    readonly property color radioUnchecked: dark ? "#484747" : "#e5e5e5"
-    readonly property color radioChecked: dark ? "#525151" : "#dddddd"
-    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color boxBorder: dark ? "#141212" : "#a5a5a5"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color radioUnchecked: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color radioChecked: dark ? "#484646" : "#d5d5d5"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
+    readonly property color boxBorder: dark ? "#151414" : "#949494"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle {
         anchors.fill: parent
