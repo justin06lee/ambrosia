@@ -7,7 +7,8 @@ Item {
     implicitWidth: 455
     implicitHeight: 140
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     property real testToneVolume: 0.601
     property bool allowSeparateLayouts: false
 
@@ -43,8 +44,8 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.fillStyle = dk ? "#a7a7a7" : "#919191"
-            ctx.strokeStyle = dk ? "#a7a7a7" : "#919191"
+            ctx.fillStyle = dk ? "#9c9b9b" : "#7f7f7f"
+            ctx.strokeStyle = dk ? "#9c9b9b" : "#7f7f7f"
             ctx.beginPath()
             ctx.moveTo(3, 7); ctx.lineTo(6, 7); ctx.lineTo(10, 3.8); ctx.lineTo(10, 14.2); ctx.lineTo(6, 11); ctx.lineTo(3, 11)
             ctx.closePath(); ctx.fill()
@@ -69,7 +70,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.isDark ? "#403f3f" : "#ebebeb"
+            color: root.isDark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0
@@ -77,7 +78,7 @@ Item {
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.testToneVolume + 10))
                 height: 6
                 radius: 3
-                color: root.isDark ? "#0d7eff" : "#0078fb"
+                color: root.isDark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -90,7 +91,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.isDark ? "#605f5f" : "#d0d0d0"
+                color: root.isDark ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -102,7 +103,7 @@ Item {
             radius: 8
             color: "#ffffff"
             border.width: root.isDark ? 0 : 0.5
-            border.color: "#e6e6e6"
+            border.color: "#d4d4d4"
         }
 
         MouseArea {
@@ -130,8 +131,8 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.fillStyle = dk ? "#a7a7a7" : "#919191"
-            ctx.strokeStyle = dk ? "#a7a7a7" : "#919191"
+            ctx.fillStyle = dk ? "#9c9b9b" : "#7f7f7f"
+            ctx.strokeStyle = dk ? "#9c9b9b" : "#7f7f7f"
             ctx.beginPath()
             ctx.moveTo(2, 7); ctx.lineTo(5, 7); ctx.lineTo(9, 3.8); ctx.lineTo(9, 14.2); ctx.lineTo(5, 11); ctx.lineTo(2, 11)
             ctx.closePath(); ctx.fill()
@@ -151,8 +152,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.allowSeparateLayouts
-                   ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
-                   : (root.isDark ? "#403f3f" : "#ebebeb")
+                   ? (root.isDark ? "#434141" : "#dbdbdb")
+                   : (root.isDark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: sepTick
@@ -163,7 +164,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -180,7 +181,7 @@ Item {
             text: "Allow separate configuration of stereo and multichannel layouts"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
