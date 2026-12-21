@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string appName: "Name"
 
     signal chooseRequested()
@@ -49,10 +50,10 @@ Item {
         y: 59
         width: 80.5
         height: 24
-        radius: 6
+        radius: 7
         color: chooseMa.pressed
             ? (root.dk ? "#454444" : "#dcdcdc")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent

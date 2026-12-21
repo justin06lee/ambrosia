@@ -20,7 +20,7 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
@@ -46,7 +46,7 @@ Item {
         y: 32
         width: 160
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -110,7 +110,7 @@ Item {
         y: 64
         width: 63.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
