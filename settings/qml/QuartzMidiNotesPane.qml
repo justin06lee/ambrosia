@@ -20,19 +20,19 @@ Rectangle {
 
     signal selectSourcesClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color popFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color popText: dark ? "#e5e5e5" : "#262626"
-    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
-    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color sqBorder: dark ? "#6d6c6c" : "#b4b4b4"
-    readonly property color sqTop: dark ? "#555454" : "#f9f9f9"
-    readonly property color sqBot: dark ? "#4e4d4d" : "#f5f5f5"
-    readonly property color sqOnTop: dark ? "#979797" : "#d6d6d6"
-    readonly property color sqOnBot: dark ? "#979797" : "#c9c9c9"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color popFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color chkOnFill: dark ? "#484646" : "#d5d5d5"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color sqBorder: dark ? "#605f5f" : "#b4b4b4"
+    readonly property color sqTop: dark ? "#4b4949" : "#fafafa"
+    readonly property color sqBot: dark ? "#454343" : "#f5f5f5"
+    readonly property color sqOnTop: dark ? "#8a8989" : "#d7d7d7"
+    readonly property color sqOnBot: dark ? "#8a8989" : "#c9c9c9"
 
     component SmallSquareBg: Canvas {
         id: sqBg
@@ -44,24 +44,24 @@ Rectangle {
             var ctx = getContext("2d");
             ctx.clearRect(0, 0, width, height);
             if (active && darkMode) {
-                ctx.fillStyle = "#979797";
+                ctx.fillStyle = "#8a8989";
                 ctx.fillRect(0, 0, width, height);
                 return;
             }
             var rows = darkMode ? [
-                "#6d6c6c","#6d6c6c","#555454","#555454","#555454","#555454","#545454","#545454",
-                "#545454","#545454","#545454","#545454","#525252","#525252","#525252","#525151",
-                "#525151","#525151","#525151","#515050","#515050","#515050","#515050","#504f4f",
-                "#504f4f","#504f4f","#504f4f","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e",
-                "#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#6d6c6c","#6d6c6c"
+                "#605f5f","#605f5f","#4b4949","#4b4949","#4b4949","#4b4949","#4a4848","#4a4848",
+                "#4a4848","#4a4848","#4a4848","#4a4848","#494747","#494747","#494747","#484646",
+                "#484646","#484646","#484646","#474646","#474646","#474646","#474646","#464545",
+                "#464545","#464545","#464545","#454444","#454444","#454444","#454444","#454444",
+                "#454343","#454343","#454343","#454343","#454343","#454343","#605f5f","#605f5f"
             ] : (active ? [
-                "#b4b4b4","#b4b4b4","#d6d6d6","#d6d6d6","#d6d6d6","#d6d6d6","#d6d6d6","#d5d5d5",
+                "#b4b4b4","#b4b4b4","#d7d7d7","#d6d6d6","#d6d6d6","#d6d6d6","#d6d6d6","#d5d5d5",
                 "#d5d5d5","#d5d5d5","#d4d4d4","#d4d4d4","#d3d3d3","#d3d3d3","#d3d3d3","#d2d2d2",
-                "#d1d1d1","#d1d1d1","#d0d0d0","#d0d0d0","#d0d0d0","#d0d0d0","#cfcfcf","#cecece",
-                "#cecece","#cdcdcd","#cbcbcb","#cbcbcb","#cbcbcb","#cbcbcb","#cbcbcb","#cacaca",
+                "#d1d1d1","#d1d1d1","#d0d0d0","#d0d0d0","#cfcfcf","#cfcfcf","#cfcfcf","#cecece",
+                "#cecece","#cdcdcd","#cccccc","#cccccc","#cbcbcb","#cbcbcb","#cbcbcb","#cacaca",
                 "#cacaca","#cacaca","#c9c9c9","#c9c9c9","#c9c9c9","#c9c9c9","#b4b4b4","#b4b4b4"
             ] : [
-                "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
+                "#b4b4b4","#b4b4b4","#fafafa","#fafafa","#fafafa","#fafafa","#fafafa","#f9f9f9",
                 "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8",
                 "#f8f8f8","#f8f8f8","#f8f8f8","#f8f8f8","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7",
                 "#f7f7f7","#f7f7f7","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6",
@@ -183,7 +183,7 @@ Rectangle {
                 readonly property bool isOn: (root.octaveMask & (1 << index)) !== 0
                 x: index * 21; y: 0; width: 21; height: 20
                 SmallSquareBg { visible: octCell.isOn; anchors.fill: parent; active: true }
-                Rectangle { visible: index > 0; x: 0; y: 0; width: 1; height: 20; color: root.dark ? "#959494" : "#b4b4b4" }
+                Rectangle { visible: index > 0; x: 0; y: 0; width: 1; height: 20; color: root.dark ? "#888787" : "#b4b4b4" }
                 Text { anchors.centerIn: parent; text: String(index); font.family: Theme.uiFont; font.pixelSize: 11; color: root.popText }
                 MouseArea { anchors.fill: parent; onClicked: root.octaveMask ^= (1 << index) }
             }
