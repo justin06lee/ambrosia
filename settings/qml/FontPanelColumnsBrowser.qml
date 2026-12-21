@@ -128,11 +128,11 @@ Item {
     // Header bottom divider
     Rectangle {
         x: 0; y: 39.5; width: parent.width; height: 0.5
-        color: root.dark ? "#424242" : "#eaeaea"
+        color: root.dark ? "#404040" : "#e8e8e8"
     }
     Rectangle {
         x: 0; y: 40.0; width: parent.width; height: 0.5
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
     Rectangle {
         visible: root.dark
@@ -152,7 +152,7 @@ Item {
                 width: 1
                 height: 14
                 radius: 0.5
-                color: root.dark ? "#424242" : "#e5e5e5"
+                color: root.dark ? "#404040" : "#e8e8e8"
             }
             Rectangle {
                 visible: root.dark
@@ -167,7 +167,7 @@ Item {
                 y: 40
                 width: 0.5
                 height: root.height - 40
-                color: root.dark ? "#474646" : "#eaeaea"
+                color: root.dark ? "#3f3d3d" : "#e5e5e5"
             }
         }
     }
@@ -194,7 +194,7 @@ Item {
 
     Rectangle {
         x: 636; y: 57; width: 79; height: 0.5
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
     Rectangle {
         visible: root.dark
@@ -212,7 +212,7 @@ Item {
         // Upper track
         Rectangle {
             x: 8; y: 0; width: 6; height: parent.height; radius: 3
-            color: root.dark ? "#3d3d3d" : "#ebebeb"
+            color: root.dark ? "#393939" : "#e9e9e9"
         }
         // Lower active track
         Rectangle {
@@ -221,7 +221,7 @@ Item {
             width: 6
             height: parent.height - parent.thumbCenterY
             radius: 3
-            color: root.dark ? "#5d5d5d" : "#d0d0d0"
+            color: root.dark ? "#595959" : "#cccccc"
         }
         // Thumb knob
         Rectangle {
