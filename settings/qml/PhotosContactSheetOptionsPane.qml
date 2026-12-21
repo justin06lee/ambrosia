@@ -27,14 +27,14 @@ Item {
     // Top hairline
     Rectangle {
         x: 0.5; y: 0; width: 237; height: 1
-        color: root.dark ? "#171515" : "#b9b9b9"
+        color: root.dark ? "#181717" : "#ababab"
     }
 
     // Columns row
     Text {
         x: 2; y: 19; width: 58; horizontalAlignment: Text.AlignRight
         text: "Columns:"; font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
 
     Item {
@@ -42,13 +42,13 @@ Item {
 
         Rectangle {
             x: 0; y: 8.5; width: parent.width; height: 4; radius: 2
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(4, (parent.width - 10) * root.columnsPos + 5)
                 height: 4; radius: 2
-                color: root.dark ? "#626161" : "#d0d0d0"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -57,7 +57,7 @@ Item {
             Rectangle {
                 required property real modelData
                 x: modelData; y: 15.5; width: 1.5; height: 1.5; radius: 0.75
-                color: root.dark ? "#666666" : "#c9c9c9"
+                color: root.dark ? "#5b5a5a" : "#bdbdbd"
             }
         }
 
@@ -67,7 +67,7 @@ Item {
             width: 10; height: 17; radius: 5
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: "#e6e6e6"
+            border.color: "#dcdcdc"
         }
 
         MouseArea {
@@ -85,13 +85,13 @@ Item {
     Rectangle {
         x: 193; y: 16; width: 42; height: 24; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.columnsText
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true; clip: true; renderType: Text.QtRendering
             onTextEdited: root.columnsText = text
         }
@@ -101,7 +101,7 @@ Item {
     Text {
         x: 2; y: 46; width: 58; horizontalAlignment: Text.AlignRight
         text: "Margin:"; font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"; renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering
     }
 
     Item {
@@ -109,13 +109,13 @@ Item {
 
         Rectangle {
             x: 0; y: 7.5; width: parent.width; height: 4; radius: 2
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(4, (parent.width - 17) * root.marginPos + 8.5)
                 height: 4; radius: 2
-                color: root.dark ? "#626161" : "#d0d0d0"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -125,7 +125,7 @@ Item {
             width: 17; height: 13; radius: 6.5
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: "#e6e6e6"
+            border.color: "#dcdcdc"
         }
 
         MouseArea {
@@ -143,13 +143,13 @@ Item {
     Rectangle {
         x: 193; y: 43; width: 42; height: 24; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.marginText
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true; clip: true; renderType: Text.QtRendering
             onTextEdited: root.marginText = text
         }
@@ -158,15 +158,15 @@ Item {
     // Bottom row: Captions + unit popup
     Rectangle {
         x: 4; y: 79; width: 78; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
-        Text { anchors.centerIn: parent; text: "Captions"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#ffffff" : "#000000"; renderType: Text.QtRendering }
+        color: root.dark ? "#353333" : "#ebebeb"
+        Text { anchors.centerIn: parent; text: "Captions"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.captionsRequested() }
     }
 
     Rectangle {
         x: 164; y: 79; width: 70; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
-        Text { x: 11.5; anchors.verticalCenter: parent.verticalCenter; text: root.units[root.unitIndex]; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#ffffff" : "#000000"; renderType: Text.QtRendering }
+        color: root.dark ? "#353333" : "#ebebeb"
+        Text { x: 11.5; anchors.verticalCenter: parent.verticalCenter; text: root.units[root.unitIndex]; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering }
         Canvas {
             id: uChev
             width: 8; height: 12
@@ -176,7 +176,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(1.5, 4.5); ctx.lineTo(4, 2); ctx.lineTo(6.5, 4.5)

@@ -14,9 +14,9 @@ Item {
     property string titleText: "Photo Booth needs to update your existing files"
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
-    readonly property color barBg: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color barBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color barBg: dark ? "#353333" : "#f0f0f0"
+    readonly property color barBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Rectangle {
         anchors.fill: parent
