@@ -1,5 +1,5 @@
 // VfxRendererSettingsSheet.qml — VFX 3D renderer debug and world settings HUD
-// Reference: macOS 26 VFXRendererOptions-win-644x598
+// Reference: macOS 27.3 VFXRendererOptions (644x598)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,9 +10,10 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string debugOption: "None"
     property string antialiasing: "MSAA 4x"
-    property string cameraMode: "Fly"
+    property string cameraMode: "Turntable"
     property string manipulatorSpace: "Local"
     property string preferredFps: ""
     property bool retina: true
@@ -22,26 +23,26 @@ Item {
     property bool rendersContinuously: false
     property bool syncWithVbl: true
     property bool frozen: false
-    property real drawCallProgress: 0.0
-    property color viewBgColor: "#000000"
-    property color worldBgColor: "#000000"
+    property real drawCallProgress: 1.0
+    property color viewBgColor: "#1537ff"
+    property color worldBgColor: "#1537ff"
 
     signal closeClicked()
     signal freezeToggled(bool frozen)
     signal inspectClicked()
 
-    readonly property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#282828" : "#f0f0f0"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color textColor: dark ? "#e5e5e5" : "#252525"
     readonly property color titleColor: dark ? "#e8e8e8" : "#3a3a3a"
     readonly property color disabledTextColor: dark ? "#6e6e6e" : "#9c9c9c"
     readonly property color divColor: dark ? "#424242" : "#d8d8d8"
     readonly property color ctrlBg: dark ? "#383838" : "#dedede"
     readonly property color ctrlPressedBg: dark ? "#464646" : "#cecece"
-    readonly property color ctrlText: dark ? "#e0e0e0" : "#1d1d1d"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#252525"
     readonly property color chkUnsel: dark ? "#3d3d3d" : "#d8d8d8"
     readonly property color chkSel: dark ? "#464646" : "#cecece"
     readonly property color chkDis: dark ? "#333333" : "#e4e4e4"
+    readonly property color sliderFill: dark ? "#4b4b4b" : "#c8c8c8"
     readonly property color comboBg: dark ? "#171717" : "#ffffff"
     readonly property color comboBorder: dark ? "#3c3c3c" : "#cccccc"
     readonly property color wellOuter: dark ? "#3d3d3d" : "#d8d8d8"
@@ -107,8 +108,14 @@ Item {
 
     component MiniCombo: Rectangle {
         id: cb
+        property string value: "None"
         width: 127; height: 18; radius: 4
         color: root.comboBg; border.width: 1; border.color: root.comboBorder
+        Text {
+            x: 6; width: parent.width - 24; anchors.verticalCenter: parent.verticalCenter
+            text: cb.value; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 10
+            color: root.ctrlText
+        }
         Rectangle {
             x: parent.width - 17; y: 2; width: 15; height: 14; radius: 3; color: root.dark ? "#2b2b2b" : "#e8e8e8"
             Canvas {
@@ -178,10 +185,29 @@ Item {
         MouseArea { id: freezeArea; anchors.fill: parent; onClicked: { root.frozen = !root.frozen; root.freezeToggled(root.frozen) } }
     }
     Rectangle { x: 84; y: 76; width: 186; height: 4; radius: 2; color: root.chkUnsel }
-    Rectangle { x: 84 + root.drawCallProgress * 176; y: 70.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
+    Rectangle { x: 84; y: 76; width: Math.max(4, root.drawCallProgress * 183); height: 4; radius: 2; color: root.sliderFill }
+    Rectangle {
+        x: 84 + root.drawCallProgress * 179; y: 70.5; width: 8; height: 15; radius: 4; color: "#ffffff"
+        border.width: root.dark ? 0 : 0.5; border.color: "#cccccc"
+    }
     Rectangle {
         x: 277; y: 70.5; width: 13; height: 16; radius: 4; color: root.ctrlBg
-        Rectangle { x: 0; y: 8; width: 13; height: 8; radius: 4; color: root.dark ? "#303030" : "#d4d4d4" }
+        Rectangle { x: 0; y: 8; width: 13; height: 8; radius: 4; color: root.dark ? "#303030" : "#e6e6e6" }
+        Canvas {
+            id: miniStepCv
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                ctx.strokeStyle = root.dark ? "#a8a8a8" : "#555555"
+                ctx.lineWidth = 1.1; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(4.0, 5.5); ctx.lineTo(6.5, 3.0); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(4.0, 10.5); ctx.lineTo(6.5, 13.0); ctx.lineTo(9.0, 10.5)
+                ctx.stroke()
+            }
+            Connections { target: root; function onDarkChanged() { miniStepCv.requestPaint() } }
+        }
     }
     MiniCheck { x: 80; y: 85.5; enabledControl: false }
     Text { x: 96; y: 86; text: "isolate"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.disabledTextColor }
@@ -209,7 +235,7 @@ Item {
     Text { x: 35; y: 128; text: "Allows camera control"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.textColor }
     MiniCheck { x: 145; y: 127.5; checked: root.useFreeCam; onToggled: root.useFreeCam = !root.useFreeCam }
     Text { x: 161; y: 128; text: "Use free cam"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.textColor }
-    MiniPopUp { x: 236; y: 125.5; width: 79; label: root.cameraMode; onClicked: root.cameraMode = root.cameraMode === "Fly" ? "Orbit" : "Fly" }
+    MiniPopUp { x: 236; y: 125.5; width: 79; label: root.cameraMode; onClicked: root.cameraMode = root.cameraMode === "Turntable" ? "Fly" : "Turntable" }
 
     Text { x: 21; y: 148; text: "Point of View"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.textColor }
     MiniCombo { x: 93; y: 145 }
@@ -230,8 +256,12 @@ Item {
     Text { x: 329; y: 168; text: "Preferred FPS"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.textColor }
     Rectangle {
         x: 391; y: 163; width: 34; height: 20
-        color: "transparent"
-        border.width: 1; border.color: root.dark ? "#414141" : "#b8b8b8"
+        color: root.bgColor
+        border.width: 1; border.color: root.dark ? "#414141" : "#b5b5b5"
+        Rectangle {
+            anchors.fill: parent; anchors.margins: 2
+            color: root.dark ? "#1e1e1e" : "#ffffff"
+        }
         Text {
             visible: root.preferredFps.length === 0
             anchors.centerIn: parent
@@ -270,8 +300,39 @@ Item {
 
     Text { x: 329; y: 218; text: "Manipulators"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.textColor }
     MiniPopUp { x: 389; y: 215.5; width: 65; label: root.manipulatorSpace; onClicked: root.manipulatorSpace = root.manipulatorSpace === "Local" ? "World" : "Local" }
-    Rectangle { x: 460; y: 215.5; width: 26; height: 16; radius: 4; color: root.ctrlBg }
-    Rectangle { x: 492; y: 215.5; width: 26; height: 16; radius: 4; color: root.ctrlBg }
+    Rectangle {
+        x: 460; y: 215.5; width: 26; height: 16; radius: 4; color: root.ctrlBg
+        Canvas {
+            id: manipBtn1
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                ctx.strokeStyle = root.ctrlText; ctx.fillStyle = root.ctrlText
+                ctx.lineWidth = 1.0
+                ctx.beginPath(); ctx.moveTo(10, 8); ctx.lineTo(16, 8); ctx.stroke()
+                ctx.beginPath(); ctx.arc(13, 5.5, 1.0, 0, Math.PI * 2); ctx.fill()
+                ctx.beginPath(); ctx.arc(13, 10.5, 1.0, 0, Math.PI * 2); ctx.fill()
+            }
+            Connections { target: root; function onDarkChanged() { manipBtn1.requestPaint() } }
+        }
+    }
+    Rectangle {
+        x: 492; y: 215.5; width: 26; height: 16; radius: 4; color: root.ctrlBg
+        Canvas {
+            id: manipBtn2
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                ctx.strokeStyle = root.ctrlText
+                ctx.lineWidth = 1.0
+                ctx.beginPath(); ctx.arc(13, 8, 3.2, 0, Math.PI * 2); ctx.stroke()
+                ctx.beginPath(); ctx.moveTo(13, 3.5); ctx.lineTo(13, 12.5); ctx.moveTo(8.5, 8); ctx.lineTo(17.5, 8); ctx.stroke()
+            }
+            Connections { target: root; function onDarkChanged() { manipBtn2.requestPaint() } }
+        }
+    }
 
     MiniPopUp { x: 19; y: 243.5; width: 86; label: "Export As..." }
 

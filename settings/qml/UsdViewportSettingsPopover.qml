@@ -1,4 +1,4 @@
-// UsdViewportSettingsPopover — Preview RealityKit 3D viewport settings popover (macOS 26 PVUSDViewportSettings-view-328x191).
+// UsdViewportSettingsPopover — Preview RealityKit 3D viewport settings popover (macOS 27.3 PVUSDViewportSettings, 328x191).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,8 +8,9 @@ Rectangle {
     implicitHeight: 191
     width: 328
     height: 191
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property int rendererIndex: 0
     property var renderers: ["RealityKit", "OpenUSD Storm", "Raytracer"]
     property real slider0: 0.102
@@ -21,14 +22,22 @@ Rectangle {
 
     signal resetRequested()
 
-    readonly property color popupFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color popupInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color dividerInk: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color trackFill: Theme.dark ? "#515151" : "#bfbfbf"
-    readonly property color trackRest: Theme.dark ? "#343434" : "#dedede"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color dividerInk: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackRest: dark ? "#393838" : "#e6e6e6"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+
+    Text {
+        x: 8.5; y: 22; width: 120
+        horizontalAlignment: Text.AlignRight
+        text: "Renderer:"
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        color: root.labelInk
+    }
 
     // Renderer PopUpButton
     Rectangle {
@@ -54,7 +63,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -88,9 +97,9 @@ Rectangle {
     // 3 Slider + Numeric Input rows
     Repeater {
         model: [
-            { yTrack: 72, yThumb: 67, yField: 62, idx: 0 },
-            { yTrack: 100, yThumb: 95, yField: 90, idx: 1 },
-            { yTrack: 128, yThumb: 123, yField: 118, idx: 2 }
+            { label: "Shadow Distance:", yLabel: 65, yTrack: 72, yThumb: 67, yField: 62, idx: 0 },
+            { label: "Exposure:", yLabel: 93, yTrack: 100, yThumb: 95, yField: 90, idx: 1 },
+            { label: "Gamma:", yLabel: 121, yTrack: 128, yThumb: 123, yField: 118, idx: 2 }
         ]
 
         delegate: Item {
@@ -99,6 +108,14 @@ Rectangle {
             y: 0
             width: root.width
             height: root.height
+
+            Text {
+                x: 8.5; y: modelData.yLabel; width: 120
+                horizontalAlignment: Text.AlignRight
+                text: modelData.label
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                color: root.labelInk
+            }
 
             readonly property real frac: modelData.idx === 0 ? root.slider0
                                        : modelData.idx === 1 ? root.slider1
@@ -125,7 +142,7 @@ Rectangle {
                 color: root.trackFill
             }
 
-            // macOS 26 pill thumb
+            // macOS 27.3 pill thumb
             Rectangle {
                 x: row.thumbX
                 y: modelData.yThumb
@@ -133,6 +150,8 @@ Rectangle {
                 height: 14
                 radius: 7
                 color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
             }
 
             MouseArea {
@@ -183,14 +202,22 @@ Rectangle {
         }
     }
 
-    // Bottom action button (sz=1)
+    // Bottom action button ("Reset All")
     Rectangle {
-        x: 149
+        x: 127.5
         y: 153
-        width: 30
+        width: 73
         height: 20
         radius: 5
         color: root.popupFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Reset All"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.popupInk
+        }
 
         MouseArea {
             anchors.fill: parent

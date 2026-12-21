@@ -1,5 +1,5 @@
-// macOS 26 Vietnamese Input Method Orthography preferences — pixel-matched to
-// VIMPreferencePane-win-400x79 (VietnameseIM.app) in Dark & Light modes at 2x Retina.
+// macOS 27.3 Vietnamese Input Method Orthography preferences — pixel-matched to
+// VIMPreferencePane (VietnameseIM.app, 400x81) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -14,11 +14,11 @@ Item {
     property bool dark: Theme.dark
     property bool useModernOrthography: false
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color cbLabelColor: dark ? "#dddddd" : "#262626"
-    readonly property color cbFill: dark ? "#343434" : "#dedede"
-    readonly property color cbCheckedFill: dark ? "#0a84ff" : "#007aff"
+    readonly property color cbLabelColor: dark ? "#dedddd" : "#272727"
+    readonly property color cbFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbCheckedFill: dark ? "#434141" : "#dbdbdb"
 
     Rectangle {
         anchors.fill: parent
