@@ -89,6 +89,9 @@ qt_add_qml_module(ambrosia-preview
         qml/ImageView.qml
         qml/SizeCard.qml
         qml/DocumentSizingSheet.qml
+        qml/PdfGoToPageSheet.qml
+        qml/HydraExporterOptionsBar.qml
+        qml/InspectorImageMetadataPane.qml
         qml/AdjustColorCard.qml
         qml/AdjustColorPane.qml
         qml/ToneMappingPane.qml
