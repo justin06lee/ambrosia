@@ -30,7 +30,7 @@ Item {
         text: "Direction:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -41,7 +41,7 @@ Item {
         width: 160
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -49,7 +49,7 @@ Item {
             text: root.direction
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -62,7 +62,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -95,7 +95,7 @@ Item {
         text: "Speed:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -107,7 +107,7 @@ Item {
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -118,7 +118,7 @@ Item {
             onTextChanged: root.speedText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
             renderType: Text.QtRendering
         }
@@ -154,19 +154,19 @@ Item {
                 ctx.clip()
 
                 // top half
-                ctx.fillStyle = root.dark ? "#3b3a3a" : "#efefef"
+                ctx.fillStyle = root.dark ? "#353333" : "#ebebeb"
                 ctx.fillRect(0, 0, width, 11.5)
                 // divider (2 half-pt lines matching macOS 27.3 NSStepper)
-                ctx.fillStyle = root.dark ? "#5b5b5b" : "#d5d5d5"
+                ctx.fillStyle = root.dark ? "#514f4f" : "#cbcbcb"
                 ctx.fillRect(0, 11.5, width, 0.5)
-                ctx.fillStyle = root.dark ? "#525151" : "#dddddd"
+                ctx.fillStyle = root.dark ? "#484646" : "#d5d5d5"
                 ctx.fillRect(0, 12.0, width, 0.5)
                 // bottom half
-                ctx.fillStyle = root.dark ? "#302f2f" : "#f7f7f7"
+                ctx.fillStyle = root.dark ? "#2d2b2b" : "#f5f5f5"
                 ctx.fillRect(0, 12.5, width, 11.5)
 
                 // up chevron
-                ctx.strokeStyle = root.dark ? "#b8b8b8" : "#646464"
+                ctx.strokeStyle = root.dark ? "#b5b5b5" : "#5c5c5c"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -177,7 +177,7 @@ Item {
                 ctx.stroke()
 
                 // down chevron
-                ctx.strokeStyle = root.dark ? "#9a9a9a" : "#767676"
+                ctx.strokeStyle = root.dark ? "#929191" : "#727272"
                 ctx.beginPath()
                 ctx.moveTo(5.8, 16.5)
                 ctx.lineTo(9.75, 20.3)
