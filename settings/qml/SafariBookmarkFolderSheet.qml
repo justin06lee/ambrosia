@@ -20,12 +20,12 @@ Rectangle {
     signal cancelled()
     signal chooseClicked(int collectionIndex, int folderIndex)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color paneFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color sepOverPane: dark ? "#424242" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color sepOverPane: dark ? "#404040" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 18

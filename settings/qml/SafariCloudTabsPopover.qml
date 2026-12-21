@@ -17,7 +17,7 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#dad9d9" : "#515151"
-    readonly property color cloudStroke: dark ? "#666666" : "#c9c9c9"
+    readonly property color cloudStroke: dark ? "#5a5959" : "#bdbdbd"
 
     Rectangle {
         anchors.fill: parent
