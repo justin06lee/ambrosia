@@ -1526,6 +1526,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverVerbosityTextPane.qml
         qml/VoiceOverWebGeneralPane.qml
         qml/VoiceOverActivitiesSheet.qml
+        qml/AirPortAnalyticsSheet.qml
+        qml/AirPortPasswordPromptSheet.qml
+        qml/AirPortUnsupportedPopover.qml
+        qml/AirPortProblemInfoPopover.qml
+        qml/AirPortProblemDetailSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
