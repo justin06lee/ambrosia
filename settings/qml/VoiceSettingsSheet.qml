@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Speech / Accessibility Voice Settings sheet (VoiceSettingsSheet, 382x246).
-// Pixel-matched against macOS 26 SpeechObjects.framework (VoiceSettingsSheet.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate SpeechObjects.framework (VoiceSettingsSheet.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 382
     implicitHeight: 246
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var voices: ["Use System Voice"]
@@ -23,16 +23,16 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
-    readonly property color chkFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color trackFill: dark ? "#343434" : "#dedede"
-    readonly property color trackActive: dark ? "#515151" : "#bfbfbf"
-    readonly property color tickColor: dark ? "#4f4f4f" : "#bebebe"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
+    readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
 
     Text {
         x: 41; y: 24; width: 42.5
@@ -123,6 +123,8 @@ Rectangle {
         Rectangle {
             x: root.rate * (parent.width - 20); y: 0; width: 20; height: 16; radius: 8
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#e6e6e6"
         }
 
         MouseArea {
@@ -192,6 +194,8 @@ Rectangle {
         Rectangle {
             x: root.volume * (parent.width - 20); y: 0; width: 20; height: 16; radius: 8
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#e6e6e6"
         }
 
         MouseArea {
