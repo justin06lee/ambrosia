@@ -8,14 +8,15 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
-    property bool showNewVolumeOption: false
+    property bool showNewVolumeOption: true
     property alias cardItem: card
 
     property string diskName: "Disk"
-    property string headingText: "Restore to \u201c" + diskName + "\u201d?"
-    property string bodyText: "\u201c" + diskName + "\u201d will be erased and replaced with the data from the volume selected below. You can\u2019t undo this action. Choose the volume you would like to restore to \u201c" + diskName + "\u201d."
+    property string headingText: "Would you like to restore to \"" + diskName + "\"?"
+    property string bodyText: "\"" + diskName + "\" will be erased and replaced with the data from the volume selected below. You can't undo this action. Choose the volume you would like to restore to \"" + diskName + "\"."
     property var sourceOptions: []
     property string selectedSource: ""
     property bool restoreToNewVolume: false
@@ -23,16 +24,14 @@ Item {
     property var onRestore: null
     property var onPickImage: null
 
-    readonly property color ground: Theme.dark ? "#2b2828" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3e3b3b" : "#efefef")
-        : (Theme.dark ? "#343231" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
-    readonly property color chkOffFill: Theme.dark ? "#343434" : "#d5d5d5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color accentBlue: "#007aff"
-    readonly property color headingInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
-    readonly property color labelInk: Theme.dark ? "#e2e2e2" : "#2c2c2c"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(icon, name, sources, cb) {
         iconKind = icon || "image";
@@ -157,6 +156,7 @@ Item {
 
             // Small drive badge inside source popup (x=13, y=5, 13×14 pt)
             Rectangle {
+                visible: !sheet.matchNib
                 x: 13
                 y: 5
                 width: 12
