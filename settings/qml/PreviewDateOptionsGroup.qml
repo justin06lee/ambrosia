@@ -16,9 +16,10 @@ Item {
     property bool checkSubOption: false
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbLabelColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbCheckedFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTickColor: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
@@ -47,7 +48,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.cbTickColor
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -104,7 +105,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.cbTickColor
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"

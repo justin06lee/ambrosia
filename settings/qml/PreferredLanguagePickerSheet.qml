@@ -21,15 +21,15 @@ Item {
     signal languageAdded(int index)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#ffffff" : "#000000"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color btnText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -133,7 +133,7 @@ Item {
                 width: parent ? parent.width : 0
                 height: 24
                 color: index === root.selectedIndex
-                    ? (root.dark ? "#2b4d80" : "#0063e1")
+                    ? Theme.accent
                     : "transparent"
                 Text {
                     x: 10

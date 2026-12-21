@@ -20,12 +20,12 @@ Item {
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color popupBg: dark ? "#353333" : "#ebebeb"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
     readonly property color placeholderText: dark ? "#868686" : "#808080"
-    readonly property color chevronInk: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color chevronInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
