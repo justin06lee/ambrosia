@@ -26,20 +26,20 @@ Item {
         text: "Password:"
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 165; y: 65; width: 224; height: 26; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
             text: root.password; font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"; clip: true
+            color: root.dark ? "#fbfbfb" : "#050505"; clip: true
             onTextEdited: root.password = text
         }
     }
@@ -68,20 +68,20 @@ Item {
         text: "Verify:"
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 165; y: 99; width: 224; height: 26; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
             text: root.verifyPassword; font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"; clip: true
+            color: root.dark ? "#fbfbfb" : "#050505"; clip: true
             onTextEdited: root.verifyPassword = text
         }
     }
@@ -89,28 +89,31 @@ Item {
     // Password strength entropy bar (SFEntropyBarView, x: 166.5, y: 132.5, 221x15)
     Rectangle {
         x: 166.5; y: 132.5; width: 221; height: 15; radius: 4.5
-        color: root.dark ? "#1a1818" : "#c7c7c7"
+        color: root.dark ? "#1a1919" : "#bbbbbb"
         clip: true
         Rectangle {
-            x: 0; y: 0.5; width: parent.width; height: 14; radius: 4
-            color: "#000000"
+            x: 0.5; y: 0.5; width: parent.width - 1; height: 14; radius: 4
+            color: "#4b4b4b"
             clip: true
-            Rectangle { x: 0; y: 0; width: parent.width; height: 7; radius: 4; color: root.dark ? "#878787" : "#ffffff" }
-            Rectangle { x: 0; y: 4; width: parent.width; height: 3; color: root.dark ? "#878787" : "#ffffff" }
-            Rectangle { x: 0; y: 7; width: parent.width; height: 6; color: root.dark ? "#1e1e1e" : "#ffffff" }
-            Rectangle { x: 0; y: 0; width: parent.width; height: 0.5; color: "#5d5d5d" }
-            Rectangle { x: 0; y: 0.5; width: parent.width; height: 0.5; color: "#797979" }
-            Rectangle { x: 0; y: 13; width: parent.width; height: 1; color: "#000000" }
+            Rectangle {
+                x: 0.5; y: 0.5; width: parent.width - 1; height: 13; radius: 3.5
+                color: "#666666"
+                clip: true
+                Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 6; radius: 3; color: root.dark ? "#787878" : "#ffffff" }
+                Rectangle { x: 0.5; y: 3.5; width: parent.width - 1; height: 3; color: root.dark ? "#787878" : "#ffffff" }
+                Rectangle { x: 0.5; y: 6.5; width: parent.width - 1; height: 6; color: root.dark ? "#1e1e1e" : "#ffffff" }
+            }
+            Rectangle { x: 0.5; y: 13; width: parent.width - 1; height: 1; color: "#000000" }
         }
     }
 
     Rectangle {
         x: 20; y: 197; width: 24; height: 24; radius: 12
-        color: hMa.pressed ? (root.dark ? "#474646" : "#e2e2e2") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: hMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "?"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: hMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
@@ -118,11 +121,11 @@ Item {
 
     Rectangle {
         x: 271; y: 197; width: 68; height: 24; radius: 6
-        color: cMa.pressed ? (root.dark ? "#474646" : "#e2e2e2") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: cMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: cMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
@@ -130,11 +133,11 @@ Item {
 
     Rectangle {
         x: 351; y: 197; width: 68; height: 24; radius: 6
-        color: okMa.pressed ? (root.dark ? "#474646" : "#e2e2e2") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "OK"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea {
