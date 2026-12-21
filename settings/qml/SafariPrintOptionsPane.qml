@@ -15,8 +15,8 @@ Rectangle {
     property bool printBackgrounds: false
     property bool printHeadersAndFooters: false
 
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkText: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
 
     Item {
         x: 122.5
