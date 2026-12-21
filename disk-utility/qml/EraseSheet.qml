@@ -8,7 +8,9 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property bool showIcon: true
     property string diskKind: "image"
     property alias cardItem: card
@@ -26,20 +28,18 @@ Item {
     property int securityLevel: 0
     property var onErase: null
 
-    readonly property color ground: Theme.dark ? "#2b2827" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3e3b3a" : "#efefef")
-        : (Theme.dark ? "#343231" : "#ebebeb")
-    readonly property color ctrlPressed: Theme.dark ? "#4c4948" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
-    readonly property color focusRing: Theme.dark ? "#286d9c" : "#97b7fb"
-    readonly property color focusInnerRim: Theme.dark ? "#2f72a1" : "#8daef2"
-    readonly property color selectionFill: Theme.dark ? "#3f638b" : "#b3d7ff"
-    readonly property color selectionInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color headingInk: Theme.dark ? "#e2e2e1" : "#2c2c2c"
-    readonly property color labelInk: Theme.dark ? "#e2e2e1" : "#2c2c2c"
-    readonly property color btnInk: Theme.dark ? "#e4e4e4" : "#282828"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color focusRing: dark ? "#286d9c" : "#97b7fb"
+    readonly property color focusInnerRim: dark ? "#2f72a1" : "#8daef2"
+    readonly property color selectionFill: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color selectionInk: dark ? "#ffffff" : "#000000"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(name, wholeDisk, formats, initialFmt, cb) {
         diskName = name || "Disk";
@@ -79,10 +79,12 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
+        visible: !sheet.matchNib
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
@@ -94,15 +96,15 @@ Item {
         anchors.centerIn: parent
         width: 485
         height: sheet.showScheme ? 256 : 226
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: Theme.dark ? 1 : 0
+        border.width: (!sheet.matchNib && sheet.dark) ? 1 : 0
         border.color: "#454241"
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -147,10 +149,10 @@ Item {
             color: sheet.labelInk
         }
 
-        // Name: row (y = 106).
+        // Name: row (y = 104).
         Text {
             x: 78
-            y: 110
+            y: 108
             width: 58
             height: 16
             text: "Name:"
@@ -165,7 +167,7 @@ Item {
 
         Item {
             x: 145
-            y: 106
+            y: 104
             width: 256
             height: 24
 
@@ -209,10 +211,10 @@ Item {
             }
         }
 
-        // Format: row (y = 138).
+        // Format: row (y = 136).
         Text {
             x: 78
-            y: 142
+            y: 140
             width: 58
             height: 16
             text: "Format:"
@@ -227,7 +229,7 @@ Item {
 
         Rectangle {
             x: 145
-            y: 138
+            y: 136
             width: 256
             height: 24
             radius: 6
@@ -278,11 +280,11 @@ Item {
             }
         }
 
-        // Scheme: row (y = 170).
+        // Scheme: row (y = 168).
         Text {
             visible: sheet.showScheme
             x: 78
-            y: 174
+            y: 172
             width: 58
             height: 16
             text: "Scheme:"
@@ -298,7 +300,7 @@ Item {
         Rectangle {
             visible: sheet.showScheme
             x: 145
-            y: 170
+            y: 168
             width: 256
             height: 24
             radius: 6

@@ -21,16 +21,16 @@ Item {
     implicitWidth: 475
     implicitHeight: showDetails ? 260 : 142
 
-    readonly property color ground: dark ? "#2b2828" : "#ffffff"
-    readonly property color headingInk: dark ? "#e2e2e2" : "#2c2c2c"
-    readonly property color ink: dark ? "#e2e2e2" : "#2c2c2c"
-    readonly property color trackBg: dark ? "#3f3e3e" : "#f2f2f2"
-    readonly property color trackRim: dark ? "#474645" : "#e3e3e3"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackBg: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color fillBg: "#007aff"
-    readonly property color chevronInk: dark ? "#a09f9e" : "#8b8b8b"
-    readonly property color btnBg: done ? "#007aff" : (dark ? "#3e3b3b" : "#efefef")
-    readonly property color btnPressed: done ? "#0066d6" : (dark ? "#4c4948" : "#dcdcdc")
-    readonly property color btnInk: done ? "#ffffff" : (dark ? "#e4e4e4" : "#282828")
+    readonly property color chevronInk: dark ? "#808080" : "#8b8b8b"
+    readonly property color btnBg: done ? "#007aff" : (dark ? "#353333" : "#ebebeb")
+    readonly property color btnPressed: done ? "#0066d6" : (dark ? "#454343" : "#dcdcdc")
+    readonly property color btnInk: done ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
 
     Rectangle {
         anchors.fill: parent
@@ -94,10 +94,17 @@ Item {
             width: 363
             height: 8
             radius: 4
-            color: root.trackBg
-            border.width: 0.5
-            border.color: root.trackRim
+            color: root.trackRim
             clip: true
+
+            Rectangle {
+                x: 0.5
+                y: 0.5
+                width: parent.width - 1
+                height: parent.height - 1
+                radius: 3.5
+                color: root.trackBg
+            }
 
             Rectangle {
                 x: 0

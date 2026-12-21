@@ -8,6 +8,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property real cardRadius: 16
     property alias cardItem: card
@@ -15,17 +16,17 @@ Item {
     property var onDone: null
     property string errorText: ""
 
-    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#353535" : "#e0e0e0"
-    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#444444" : "#eaeaea"
-    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(name, callback) {
         targetName = name || "";
@@ -180,14 +181,14 @@ Item {
         Rectangle {
             x: 365; y: 54; width: 20; height: 20
             border.width: 1
-            border.color: Theme.dark ? "#565656" : "#b4b4b4"
+            border.color: sheet.dark ? "#5b5959" : "#b4b4b4"
             gradient: Gradient {
-                GradientStop { position: 0.0; color: keyMa.pressed ? (Theme.dark ? "#333333" : "#e8e8e8") : (Theme.dark ? "#404040" : "#fafafa") }
-                GradientStop { position: 1.0; color: keyMa.pressed ? (Theme.dark ? "#2c2c2c" : "#dcdcdc") : (Theme.dark ? "#393939" : "#f5f5f5") }
+                GradientStop { position: 0.0; color: keyMa.pressed ? (sheet.dark ? "#333333" : "#e8e8e8") : (sheet.dark ? "#454343" : "#fafafa") }
+                GradientStop { position: 1.0; color: keyMa.pressed ? (sheet.dark ? "#2c2c2c" : "#dcdcdc") : (sheet.dark ? "#3f3d3d" : "#f5f5f5") }
             }
             Canvas {
                 anchors.fill: parent
-                property color keyInk: Theme.dark ? "#e3e3e3" : "#252525"
+                property color keyInk: sheet.dark ? "#e3e2e2" : "#252525"
                 onKeyInkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
@@ -198,7 +199,7 @@ Item {
                     ctx.arc(10, 7.2, 4.1, 0, Math.PI * 2);
                     ctx.fill();
                     // Inner hole of key head
-                    ctx.fillStyle = Theme.dark ? "#3e3e3e" : "#f9f9f9";
+                    ctx.fillStyle = sheet.dark ? "#424040" : "#f8f8f8";
                     ctx.beginPath();
                     ctx.arc(10, 6.2, 1.35, 0, Math.PI * 2);
                     ctx.fill();
