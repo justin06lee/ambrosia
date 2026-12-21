@@ -11,6 +11,7 @@ Item {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property real zoom: 0.0
     property bool effectsOpen: false
     signal takePhoto()
@@ -53,11 +54,11 @@ Item {
     // Slider track + pill thumb
     Item {
         id: sliderArea
-        x: 44; y: 244; width: 127.5; height: 20
+        x: 44; y: 244; width: 128; height: 20
 
         Rectangle {
             x: 0; y: 8; width: parent.width; height: 4; radius: 2
-            color: root.isDark ? "#403f3f" : "#ebebeb"
+            color: root.isDark ? "#393838" : "#e6e6e6"
         }
 
         // Subtle thumb halo in Light mode
@@ -145,7 +146,7 @@ Item {
     // Camera capture button
     Rectangle {
         x: 13; y: 280; width: 37; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Canvas {
             id: camIcon
@@ -153,8 +154,8 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                var fg = root.isDark ? "#e5e5e5" : "#303030"
-                var bg = root.isDark ? "#3b3a3a" : "#efefef"
+                var fg = root.isDark ? "#e0e0e0" : "#242424"
+                var bg = root.isDark ? "#353333" : "#ebebeb"
                 ctx.fillStyle = fg
                 // Camera body (rounded rect)
                 var rx = 0, ry = 2.2, rw = 16, rh = 10.3, r = 2.2
@@ -200,13 +201,13 @@ Item {
     // Cancel button
     Rectangle {
         x: 98; y: 280; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -217,13 +218,13 @@ Item {
     // Done button
     Rectangle {
         x: 171; y: 280; width: 56; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
