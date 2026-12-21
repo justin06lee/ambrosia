@@ -77,6 +77,11 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/DiscBurnProgressSheet.qml
         qml/DiscEraseProgressSheet.qml
         qml/DiscBurnQueueWindow.qml
+        qml/ImageFormatAccessoryPane.qml
+        qml/EmptyWorkspacePane.qml
+        qml/DeviceWorkspacePane.qml
+        qml/RaidWorkspacePane.qml
+        qml/VolumeWorkspacePane.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
         qml/Glyph.qml
