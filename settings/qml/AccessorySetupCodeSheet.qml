@@ -20,9 +20,9 @@ Rectangle {
     signal accepted(string code)
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
@@ -41,7 +41,7 @@ Rectangle {
         y: 63
         width: 74
         height: 43
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -78,7 +78,7 @@ Rectangle {
         y: 63
         width: 58
         height: 43
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -115,7 +115,7 @@ Rectangle {
         y: 63
         width: 74
         height: 43
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -139,7 +139,7 @@ Rectangle {
         y: 145
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -157,7 +157,7 @@ Rectangle {
         y: 145
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {

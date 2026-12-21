@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
 
     property bool isDark: Theme.dark
-    property bool checked: false
+    property alias dark: root.isDark
+    property bool checked: true
     property string label: "Enable this account"
     signal toggled(bool checked)
 
@@ -27,10 +28,10 @@ Item {
         x: 15; y: 5; width: 145; height: 16
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 4
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.checked
-                ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
-                : (root.isDark ? "#403f3f" : "#ebebeb")
+                ? (root.isDark ? "#434141" : "#dbdbdb")
+                : (root.isDark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cbGlyph
@@ -39,7 +40,7 @@ Item {
                     var ctx = getContext("2d")
                     ctx.reset()
                     if (!root.checked) return
-                    ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                    ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
