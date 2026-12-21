@@ -11,7 +11,7 @@ PreferencesWindow {
     dark: App.dark
     forceActive: App.active
     wide: tabs[current]?.wide ?? 794
-    ground: dark ? "#292623" : "#ffffff"
+    ground: dark ? "#242222" : "#ffffff"
     strip: dark ? "#312e2d" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     tabs: [
@@ -21,12 +21,12 @@ PreferencesWindow {
         { title: "Advanced", glyph: "gears", page: advanced, wide: 882 },
     ]
 
-    readonly property color btnFace: dark ? "#3b3938" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color sepColor: dark ? "#474643" : "#e8e8e8"
-    readonly property color chkOff: dark ? "#41403d" : "#e9e9e9"
-    readonly property color sliderTrack: dark ? "#41403d" : "#e9e9e9"
-    readonly property color sliderFillInactive: dark ? "#5d5d5d" : "#d0d0d0"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color sliderTrack: dark ? "#393838" : "#e6e6e6"
+    readonly property color sliderFillInactive: dark ? "#565454" : "#c5c5c5"
 
     component Label13: Text {
         color: settings.colors.label.primary
