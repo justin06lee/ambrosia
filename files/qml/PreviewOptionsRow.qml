@@ -19,13 +19,13 @@ Rectangle {
 
     signal toggled(bool checked)
 
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color checkedFill: activeControls
         ? (dark ? "#067eff" : "#0078f9")
-        : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color uncheckedFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color uncheckedFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
 
     // Horizontal NSBox separator (y=3.5, 1 pt)
     Rectangle {
